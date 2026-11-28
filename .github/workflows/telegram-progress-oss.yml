@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/telegram-progress-oss.yml'
       - 'packages/telegram-world-progress/skills/telegram-world-progress/scripts/**'
+concurrency:
+  group: telegram-progress-oss-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -20,10 +23,12 @@ jobs:
           node-version: '22'
       - name: Resolve exact candidate HEAD
         id: target
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/649",{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||p.head?.ref!=="feat/telegram-world-news-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/649",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||p.head?.ref!=="feat/telegram-world-news-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: mpaykin1/World_server
@@ -40,6 +45,7 @@ jobs:
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         env:
           CANDIDATE_SHA: ${{ steps.target.outputs.sha }}
+        shell: bash
         run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" miniflare | tee "$RUNNER_TEMP/telegram-d1.json"
       - name: Verify native fallback separately
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
