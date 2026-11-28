@@ -40,9 +40,14 @@ jobs:
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         env:
           CANDIDATE_SHA: ${{ steps.target.outputs.sha }}
-        run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" miniflare
+        run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" miniflare | tee "$RUNNER_TEMP/telegram-d1.json"
       - name: Verify native fallback separately
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         env:
           CANDIDATE_SHA: ${{ steps.target.outputs.sha }}
         run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" sqlite
+      - name: Route current D1 result through real OSS chain
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node d1-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json"
