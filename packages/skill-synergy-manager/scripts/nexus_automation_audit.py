@@ -23,6 +23,10 @@ def digest(a, now, include_paused=False):
     if not a.get('is_enabled') and not include_paused:
         return None
     issues = []
+    task_id = a.get('id')
+    if not isinstance(task_id, str) or not task_id.strip():
+        issues.append({'kind': 'invalid_task_id', 'certainty': 'observed'})
+        task_id = None
 
     def mapping(value, field):
         if value is None:
@@ -90,7 +94,7 @@ def digest(a, now, include_paused=False):
         issues.append({'kind': 'possibly_idle_run', 'certainty': 'suspected'})
     # Skill evidence must be checked against actual artifacts/commands.
     return {
-        'task_id': a.get('id'), 'title': a.get('title'),
+        'task_id': task_id, 'title': a.get('title'),
         'is_enabled': bool(a.get('is_enabled')),
         'last_run_id': run.get('id'), 'status': status,
         'has_result': bool(result), 'issues': issues,
