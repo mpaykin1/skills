@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026112922'
+    if: github.head_ref == 'nexus/hourly-p3-2026112923'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -346,5 +346,14 @@ jobs:
               expected = [{'kind':'unexpected_completed_at','certainty':'observed'}] if supplied and value is not None else []
               assert item['status']=='in_progress' and item['issues']==expected, item
           print('RUNNING_COMPLETION_GUARD_PASS')
+          # Non-string and blank IDs cannot establish result provenance.
+          for bad_id in (True, 1, [], {}, ' ', None):
+              for left, right in ((bad_id,bad_id),(bad_id,'valid'),('valid',bad_id)):
+                  run = {'id':left,'recorded_status':'completed'}
+                  result = {'run_id':right,'is_failure_message':True}
+                  item = digest({'is_enabled':True,'run_details':{'last_run':run,'latest_result':result}}, now)
+                  assert not item['has_result']
+                  assert {i['kind'] for i in item['issues']} == {'unlinked_result','completed_without_result'}, item
+          print('STRICT_RUN_ID_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
