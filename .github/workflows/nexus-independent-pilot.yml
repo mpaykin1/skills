@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p5-2026112915'
+    if: github.head_ref == 'nexus/hourly-p5-2026112918'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -344,5 +344,16 @@ jobs:
                   assert not result.stdout and src.read_text() == original
                   assert alias.is_symlink() and hard.samefile(src)
           print('INPUT_OUTPUT_ALIAS_GUARD_PASS')
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)
+              src = p/'deep.json'
+              out = p/'audit.json'
+              src.write_text('{"automations":'+ '['*10000 + '0' + ']'*10000 + '}',encoding='utf-8')
+              out.write_text('previous',encoding='utf-8')
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(src)]
+              result = subprocess.run(cmd+['--out',str(out)],capture_output=True,text=True)
+              assert result.returncode != 0 and result.stderr.strip() == 'Invalid snapshot: unable to read or decode JSON input'
+              assert not result.stdout and out.read_text() == 'previous'
+          print('DEEP_JSON_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
