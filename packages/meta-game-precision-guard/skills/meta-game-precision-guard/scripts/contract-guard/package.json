@@ -1,6 +1,6 @@
 {
   "name": "meta-precision-contract-guard",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,10 +8,13 @@
   },
   "scripts": {
     "validate": "node runner.mjs",
-    "solve": "node z3-bridge.mjs"
+    "solve": "node z3-bridge.mjs",
+    "graph": "node graph-bridge.mjs"
   },
   "dependencies": {
     "ajv": "8.17.1",
-    "z3-solver": "4.15.3"
+    "z3-solver": "4.15.3",
+    "xstate": "5.32.1",
+    "@xstate/graph": "3.0.4"
   }
 }
