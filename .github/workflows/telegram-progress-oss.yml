@@ -35,12 +35,26 @@ jobs:
           ref: ${{ steps.target.outputs.sha }}
           path: world-server-candidate
           persist-credentials: false
+      - name: Resolve economy candidate HEAD
+        id: economy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/648",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||p.head?.ref!=="feat/meta-personal-world-economy-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.economy.outputs.sha }}
+          path: world-server-economy
+          persist-credentials: false
       - name: Install isolated OSS dependencies
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           npm ls --depth=0
-          node --input-type=module -e 'for(const n of ["miniflare","@octokit/rest","xstate","fast-check"])await import(n);console.log("All four OSS modules imported")'
+          node --input-type=module -e 'for(const n of ["miniflare","@octokit/rest","xstate","fast-check","@electric-sql/pglite","zod"])await import(n);console.log("All six OSS modules imported")'
       - name: Verify exact candidate using real local D1
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         env:
@@ -57,3 +71,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node d1-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json"
+      - name: Execute canonical PostgreSQL economy in PGlite
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.economy.outputs.sha }}
+        shell: bash
+        run: node pg-local.mjs "$GITHUB_WORKSPACE/world-server-economy" "$CANDIDATE_SHA" | tee "$RUNNER_TEMP/telegram-pg.json"
+      - name: Route both local results through validated OSS chain
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node pg-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json" "$RUNNER_TEMP/telegram-pg.json"
