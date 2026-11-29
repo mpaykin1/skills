@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/adaptive-r2-retry-p3-20261129'
+    if: github.head_ref == 'nexus/hourly-p3-2026112913'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -280,5 +280,25 @@ jobs:
               expected = {'failed'} if value == 'failed' else {'no_update'} if value == 'no_update' else set()
               assert {i['kind'] for i in item['issues']} == expected
           print('EXPLICIT_STATUS_GUARD_PASS')
+          for supplied, value, offset, expected in [
+              (False, None, 301, set()),
+              (True, None, 0, {'invalid_scheduled_for'}),
+              (True, '', 0, {'invalid_scheduled_for'}),
+              (True, False, 0, {'invalid_scheduled_for'}),
+              (True, 'bad-date', 0, {'invalid_scheduled_for'}),
+              (True, now.isoformat(), 300, set()),
+              (True, now.isoformat(), 301, {'early_run_start'}),
+              (True, now.isoformat(), -1, set()),
+          ]:
+              run = {'id':'schedule-test','recorded_status':'completed',
+                     'started_at':(now-timedelta(seconds=offset)).isoformat()}
+              if supplied:
+                  run['scheduled_for'] = value
+              item = digest({'id':'schedule-test','is_enabled':True,'run_details':{
+                  'last_run':run,'latest_result':{'run_id':'schedule-test','content_text':'done'}}}, now)
+              assert item['status'] == 'completed'
+              assert {i['kind'] for i in item['issues']} == expected
+              assert all(i['certainty']=='observed' for i in item['issues'])
+          print('SCHEDULED_FOR_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
