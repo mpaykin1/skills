@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p1-2026112910'
+    if: github.head_ref == 'nexus/hourly-p1-2026112913'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -303,5 +303,21 @@ jobs:
                       assert report['unknown_enabled_tasks_checked']==expected
                       assert report['active_tasks_checked']+report['paused_tasks_checked']+report['unknown_enabled_tasks_checked']==len(report['tasks'])
           print('UNKNOWN_ENABLED_AGGREGATE_GUARD_PASS')
+          # Account for every input entry, including excluded paused tasks.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              mixed = [{'id':'on','is_enabled':True},{'id':'off','is_enabled':False},{'id':'unknown','is_enabled':0},None,42,{'id':'missing'}]
+              for entries, invalid, paused in [(mixed,2,1),([],0,0),([None],1,0)]:
+                  p.write_text(json.dumps({'automations':entries}), encoding='utf-8')
+                  for flags in ([],['--include-paused']):
+                      report = json.loads(subprocess.check_output(cmd+flags,text=True))
+                      excluded = 0 if flags else paused
+                      assert report['total_task_entries']==len(entries)
+                      assert report['excluded_paused_entries']==excluded
+                      assert report['invalid_task_entries']==invalid
+                      assert report['total_task_entries']==len(report['tasks'])+excluded+invalid
+                      assert report['active_tasks_checked']+report['paused_tasks_checked']+report['unknown_enabled_tasks_checked']==len(report['tasks'])
+          print('INPUT_COVERAGE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
