@@ -48,6 +48,14 @@ def digest(a, now, include_paused=False):
         issues.append({'kind': 'stale_result', 'certainty': 'observed'})
         result = {}
     # Inspect timestamps only after result correlation.
+    if 'scheduled_for' in result:
+        result_schedule = parse_dt(result['scheduled_for'])
+        if result_schedule is None:
+            issues.append({'kind': 'invalid_result_scheduled_for', 'certainty': 'observed'})
+        else:
+            run_schedule = parse_dt(run.get('scheduled_for'))
+            if run_schedule is not None and abs((result_schedule - run_schedule).total_seconds()) > 300:
+                issues.append({'kind': 'result_schedule_mismatch', 'certainty': 'observed'})
     if 'created_at' in result:
         created = parse_dt(result['created_at'])
         if created is None:
