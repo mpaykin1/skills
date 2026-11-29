@@ -42,7 +42,9 @@ def digest(a, now, include_paused=False):
     elif raw_status is not None:
         issues.append({'kind': 'unknown_run_status', 'certainty': 'observed'})
     # A result from a different run cannot describe the current run.
-    if result and not (run.get('id') and result.get('run_id')):
+    run_id = run.get('id')
+    result_id = result.get('run_id')
+    if result and not (isinstance(run_id, str) and run_id.strip() and isinstance(result_id, str) and result_id.strip()):
         issues.append({'kind': 'unlinked_result', 'certainty': 'observed'})
         result = {}
     elif run.get('id') and result.get('run_id') and run['id'] != result['run_id']:
