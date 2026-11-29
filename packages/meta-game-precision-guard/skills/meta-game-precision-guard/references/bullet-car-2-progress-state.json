@@ -1,0 +1,197 @@
+{
+  "project": "bullet-car-2",
+  "cycles": [
+    {
+      "id": "2026-11-29-flight-formation",
+      "accepted": true,
+      "advanced": [
+        "air-maneuvers",
+        "group-tactics",
+        "lossless-assets"
+      ],
+      "completed": [
+        "air-maneuvers\u0000m1",
+        "group-tactics\u0000m1",
+        "lossless-assets\u0000m1",
+        "lossless-assets\u0000m2"
+      ],
+      "candidateHash": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+    }
+  ],
+  "items": [
+    {
+      "id": "group-tactics",
+      "title": "Collective monster tactics",
+      "priority": 1,
+      "missed": 0,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Distinct coordinated pursuit roles observed in real encounters",
+          "state": "verified",
+          "evidence": [
+            {
+              "path": "/tmp/bcprogress/finalcheck.json",
+              "sha256": "b155fcf0271251710c87b597fb6710049b9425cbdcec84b5c2804f212b61643f"
+            },
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Formation.html",
+              "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+            }
+          ],
+          "lastObservation": "Ordinary encounter: at t=3.82 first three slots pressure/flank/reserve, distances 23.7/23.8/28.4 m; t=9.38 distances 3.9/3.7/8.2 m",
+          "observedAfter": "Six ground creatures with separate roles and actual independently changing positions",
+          "observedBefore": "Shared target pursuit without persistent pressure/flank/reserve roles"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Coordinated attack windows and avoidance without forced hits",
+          "state": "open"
+        }
+      ],
+      "nextAction": "Replay close-range attack windows, separation, interruptions and misses",
+      "lastAttempt": 0
+    },
+    {
+      "id": "anatomy-sync",
+      "title": "Anatomically credible limb-motion synchronization",
+      "priority": 1,
+      "missed": 3,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Audit actual full-pose clips and world-space stride/contact per creature class",
+          "state": "open"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Correct full-pose source animation and validate stance, flight and landing across speeds",
+          "state": "open"
+        }
+      ],
+      "nextAction": "Audit actual full-pose clips and world-space stride/contact per creature class"
+    },
+    {
+      "id": "air-maneuvers",
+      "title": "Diverse airborne attacks",
+      "priority": 1,
+      "missed": 0,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Multiple distinct feasible authored airborne approaches observed",
+          "state": "verified",
+          "evidence": [
+            {
+              "path": "/tmp/bcprogress/finalcheck.json",
+              "sha256": "b155fcf0271251710c87b597fb6710049b9425cbdcec84b5c2804f212b61643f"
+            },
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Formation.html",
+              "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+            }
+          ],
+          "lastObservation": "Ordinary exit + role swap, 3 flying creatures; at game t=6.00 sweep/spiral strike, dive recover; t=9.88 dive strike while others stage",
+          "observedAfter": "Observed distinct sweep/spiral/dive slots with stage, strike and recovery, altitude 3.2–5.9 m and changing world positions",
+          "observedBefore": "Single wave path shared by all slots, simple oscillating altitude"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Validate altitude, contact, recovery, missed attacks and obstacle clearance",
+          "state": "open"
+        }
+      ],
+      "nextAction": "Observe actual contact, misses, clearance and recovery at close range in vehicle and on foot",
+      "lastAttempt": 0
+    },
+    {
+      "id": "stack-lighting",
+      "title": "Dynamic Sprite Stacking lighting",
+      "priority": 1,
+      "missed": 3,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Existing volume poses respond to world lights with stable depth and color",
+          "state": "open",
+          "lastObservation": "World-space lighting implemented in source for driver/gunner/walking and existing prop/stack draw paths; ordinary gameplay with no exceptions, but independent rendered lighting comparison not performed"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Verify moving light/occlusion and performance without source or visual loss",
+          "state": "open"
+        }
+      ],
+      "nextAction": "Compare visible same-source sprite brightness while aiming light and toggling light, including occlusion and performance",
+      "lastAttempt": 0
+    },
+    {
+      "id": "lossless-assets",
+      "title": "Lossless mathematical resource compression",
+      "priority": 1,
+      "missed": 0,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Inventory duplicate payloads and actual supported lossless encoding candidates",
+          "state": "verified",
+          "evidence": [
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Formation.html",
+              "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+            }
+          ],
+          "lastObservation": "Decoded SHA256 9baed3a82a26425bb87d4c251f883733da19ce040e69dfcaabf0d66ce88daccd; remaining 39 payloads byte identical",
+          "observedAfter": "Zopfli gzip 1,492,713 bytes, decoded 9,204,975 bytes identical",
+          "observedBefore": "Original base64 gzip 2,309,964 characters"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Deliver smaller complete HTML with decoded-resource parity and working offline playback",
+          "state": "verified",
+          "evidence": [
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Formation.html",
+              "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+            },
+            {
+              "path": "/tmp/bcprogress/finalcheck.json",
+              "sha256": "b155fcf0271251710c87b597fb6710049b9425cbdcec84b5c2804f212b61643f"
+            }
+          ],
+          "lastObservation": "317,692 bytes saved. Node syntax and actual Chromium set_content tested. File URL and full campaign not verified.",
+          "observedAfter": "5,076,841 bytes standalone HTML, startup and ordinary gameplay with no HTTP requests",
+          "observedBefore": "5,394,533 bytes standalone HTML"
+        }
+      ],
+      "nextAction": "Close selected compression task; do not repeat generic compression recommendation",
+      "lastAttempt": 0
+    },
+    {
+      "id": "replace-legacy-art",
+      "title": "Replace remaining primitive visual models with authentic Sprite Stacking",
+      "priority": 1,
+      "missed": 3,
+      "milestones": [
+        {
+          "id": "m1",
+          "acceptance": "Inventory actual legacy primitives and locate approved detailed source assets",
+          "state": "open"
+        },
+        {
+          "id": "m2",
+          "acceptance": "Replace each identified visual model with real source-derived volumetric poses, within byte budget",
+          "state": "open"
+        }
+      ],
+      "nextAction": "Inventory actual legacy primitives and locate approved detailed source assets"
+    }
+  ],
+  "lastBuild": {
+    "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c",
+    "bytes": 5076841,
+    "filename": "Bullet_Car_2_Precision_Formation.html",
+    "sourceSha256": "757ce2e44a54466ea3e16fc14536f2ed8fb1dfdfa1eb5da6183ee3543c577bff",
+    "verificationScope": "Actual ordinary-input startup/foot exit/role swap/encounters and shooting, no HTTP requests or JS errors; full campaign, device FPS, file://, full pose and contact coverage not verified; parity flag applies to observed and source-preserved scope only."
+  }
+}
