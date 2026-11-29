@@ -16,6 +16,17 @@
         "lossless-assets\u0000m2"
       ],
       "candidateHash": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c"
+    },
+    {
+      "id": "2026-11-29-source-pose-anatomy",
+      "accepted": true,
+      "advanced": [
+        "anatomy-sync"
+      ],
+      "completed": [
+        "anatomy-sync\u0000source-pose-baseline"
+      ],
+      "candidateHash": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5"
     }
   ],
   "items": [
@@ -23,7 +34,7 @@
       "id": "group-tactics",
       "title": "Collective monster tactics",
       "priority": 1,
-      "missed": 0,
+      "missed": 1,
       "milestones": [
         {
           "id": "m1",
@@ -56,12 +67,39 @@
       "id": "anatomy-sync",
       "title": "Anatomically credible limb-motion synchronization",
       "priority": 1,
-      "missed": 3,
+      "missed": 0,
       "milestones": [
+        {
+          "id": "source-pose-baseline",
+          "acceptance": "Inventory all embedded ground and marine full-pose clips, measure common source-space support baseline in game units, correct shared render anchor and action timing without editing source pose bytes; identify missing anatomy annotations explicitly.",
+          "state": "verified",
+          "evidence": [
+            {
+              "path": "/tmp/bc_anatomy_audit.json",
+              "sha256": "6fd5ab93c16aa89b5e8889ff4325b8168375189b77cccb876b6519821de68e74"
+            },
+            {
+              "path": "/tmp/bc_motion_check.json",
+              "sha256": "17ce2534ccbd37068291af30ccf290c26fbe9a818e139015fd17ee35f2210dc5"
+            },
+            {
+              "path": "/tmp/bcanatomy-check.json",
+              "sha256": "1cb9edc280f036fda58921c9e1544c3ef591306b655c41fcf9f558bc9c283d51"
+            },
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Anatomy.html",
+              "sha256": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5"
+            }
+          ],
+          "lastObservation": "181 ground pose entries across 14 species and 128 frames across 15 marine models audited. Lowest-band source projected corrections for crawler 0.364m and toy horse 0.368m; actual true contact still unverified. Ordinary Chromium ground spider wave and marine wave executed, no JS errors or network requests.",
+          "observedBefore": "All source voxel poses projected from z=0 despite nonzero shared lowest locomotion plane; hit animation used fixed .25s even on .12/.16s events; fallback action sampled wrong timeline",
+          "observedAfter": "13 ground classes have shared source baseline correction, excluding floating wraith; actual event duration used for hit; fallback uses distance-driven run phase; phase not advanced while leaping or attacking. All 40 long payloads preserved exactly or byte-identical after gzip decoding."
+        },
         {
           "id": "m1",
           "acceptance": "Audit actual full-pose clips and world-space stride/contact per creature class",
-          "state": "open"
+          "state": "open",
+          "lastObservation": "Source occupancy and rendered world scale measured for all available ground poses; actual annotated joint/foot trajectory and independently calibrated stride absent. Spider has one run pose; spider/hound lack dedicated attack/hit/death, grandmother/bloater lack attack/hit/death; idle absent for 14 source ground/floating types."
         },
         {
           "id": "m2",
@@ -69,13 +107,14 @@
           "state": "open"
         }
       ],
-      "nextAction": "Audit actual full-pose clips and world-space stride/contact per creature class"
+      "nextAction": "Locate original approved rig or complete poses; inspect actual support phases and stride for each species; no invented frames.",
+      "lastAttempt": 1
     },
     {
       "id": "air-maneuvers",
       "title": "Diverse airborne attacks",
       "priority": 1,
-      "missed": 0,
+      "missed": 1,
       "milestones": [
         {
           "id": "m1",
@@ -108,13 +147,13 @@
       "id": "stack-lighting",
       "title": "Dynamic Sprite Stacking lighting",
       "priority": 1,
-      "missed": 3,
+      "missed": 4,
       "milestones": [
         {
           "id": "m1",
           "acceptance": "Existing volume poses respond to world lights with stable depth and color",
           "state": "open",
-          "lastObservation": "World-space lighting implemented in source for driver/gunner/walking and existing prop/stack draw paths; ordinary gameplay with no exceptions, but independent rendered lighting comparison not performed"
+          "lastObservation": "Corrected target self-occlusion exclusion. Actual 192x192 sprite draw calls with brightness 1.0508 and 1.1427 observed during ordinary Chromium play; not yet same model/pixel matched comparison or full depth/color validation."
         },
         {
           "id": "m2",
@@ -122,8 +161,8 @@
           "state": "open"
         }
       ],
-      "nextAction": "Compare visible same-source sprite brightness while aiming light and toggling light, including occlusion and performance",
-      "lastAttempt": 0
+      "nextAction": "Capture same stationary source sprite with light on/off and occlusion, compare pixels and timings.",
+      "lastAttempt": 1
     },
     {
       "id": "lossless-assets",
@@ -171,12 +210,13 @@
       "id": "replace-legacy-art",
       "title": "Replace remaining primitive visual models with authentic Sprite Stacking",
       "priority": 1,
-      "missed": 3,
+      "missed": 4,
       "milestones": [
         {
           "id": "m1",
           "acceptance": "Inventory actual legacy primitives and locate approved detailed source assets",
-          "state": "open"
+          "state": "open",
+          "lastObservation": "Legacy procedural tower, sign structure, windshield/deck and held-arm shape located. Existing source collection contains genuine underwater RGBA-slice assets and multiview atlas props, but no approved exact corresponding full-volume source for tower/cabin/arm; do not replace by arbitrary unrelated model or flat atlas."
         },
         {
           "id": "m2",
@@ -184,14 +224,15 @@
           "state": "open"
         }
       ],
-      "nextAction": "Inventory actual legacy primitives and locate approved detailed source assets"
+      "nextAction": "Locate exact original tower, vehicle interior and arm sources or approved detailed model; preserve original until authentic replacement exists.",
+      "lastAttempt": 1
     }
   ],
   "lastBuild": {
-    "sha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c",
-    "bytes": 5076841,
-    "filename": "Bullet_Car_2_Precision_Formation.html",
-    "sourceSha256": "757ce2e44a54466ea3e16fc14536f2ed8fb1dfdfa1eb5da6183ee3543c577bff",
-    "verificationScope": "Actual ordinary-input startup/foot exit/role swap/encounters and shooting, no HTTP requests or JS errors; full campaign, device FPS, file://, full pose and contact coverage not verified; parity flag applies to observed and source-preserved scope only."
+    "sha256": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5",
+    "bytes": 5057279,
+    "filename": "Bullet_Car_2_Precision_Anatomy.html",
+    "sourceSha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c",
+    "verificationScope": "Source audit, exact decoded asset parity, JS syntax, Chromium ordinary ground spider and marine encounters, role switch, light and firing; full campaign, complete anatomy/stance, same-model lighting comparison, file URL and mobile FPS unverified. Parity scoped to source and observed paths."
   }
 }
