@@ -125,7 +125,10 @@ def main():
     invalid_task_entries = sum(not isinstance(a, dict) for a in raw['automations'])
     tasks = [x for a in raw['automations'] if isinstance(a, dict) if (x := digest(a, now, include_paused=args.include_paused))]
     issues = sum(len(t['issues']) for t in tasks) + invalid_task_entries
-    report = {'active_tasks_checked': sum(t['is_enabled'] is True for t in tasks),
+    excluded_paused = sum(isinstance(a, dict) and a.get('is_enabled') is False for a in raw['automations']) if not args.include_paused else 0
+    report = {'total_task_entries': len(raw['automations']),
+              'excluded_paused_entries': excluded_paused,
+              'active_tasks_checked': sum(t['is_enabled'] is True for t in tasks),
               'paused_tasks_checked': sum(t['is_enabled'] is False for t in tasks),
               'unknown_enabled_tasks_checked': sum(t['is_enabled'] is None for t in tasks), 'issues': issues,
               'invalid_task_entries': invalid_task_entries,
