@@ -15,13 +15,16 @@ export function decide(plan,s){
  const percent=Math.round(summary.reduce((a,g)=>a+g.points,0)*10)/10;
  const local=s?.localD1;
  const localCurrent=local&&local.repo==='mpaykin1/World_server'&&hex(local.sha)&&['miniflare','sqlite'].includes(local.engine)&&['local_pass','local_failed'].includes(local.status)&&s?.inventory?.complete===true&&s.inventory.pulls?.some(p=>p.repo===local.repo&&p.n===649&&p.state==='open'&&p.sha===local.sha);
- const result=(state,next,reason)=>({state,next,reason,percent,accepted:all.filter(accepted).length,total:34,groups:summary,localD1:localCurrent?{status:local.status,engine:local.engine,sha:local.sha,accepted:false}:null});
+ const pg=s?.localPG;
+ const pgCurrent=pg&&pg.repo==='mpaykin1/World_server'&&hex(pg.sha)&&pg.engine==='pglite'&&['local_pass','local_failed'].includes(pg.status)&&s?.inventory?.complete===true&&s.inventory.pulls?.some(p=>p.repo===pg.repo&&p.n===648&&p.state==='open'&&p.sha===pg.sha);
+ const result=(state,next,reason)=>({state,next,reason,percent,accepted:all.filter(accepted).length,total:34,groups:summary,localPG:pgCurrent?{status:pg.status,engine:pg.engine,sha:pg.sha,accepted:false}:null,localD1:localCurrent?{status:local.status,engine:local.engine,sha:local.sha,accepted:false}:null});
  if(!repos.every(r=>hex(heads[r])))return result('refresh',null,'Fetch exact current HEAD for both repos');
  const external=s?.inventory?.pulls?.filter(p=>p.state==='open'&&p.workflows?.some(w=>w.conclusion==='failure'))||[];
  if(s?.inventory&&s.inventory.complete!==true)return result('refresh',null,'GitHub inventory incomplete');
  const failed=rows.find(r=>current(r)&&checks(r)&&r.requiredChecks.some(c=>['failure','cancelled','timed_out','action_required'].includes(c.conclusion)));
  if(failed)return result('repair',failed.id,'Repair required CI without weakening it');
  if(localCurrent&&local.status==='local_failed')return result('repair','TG31','Fix reproducible local D1 failure; cloud release gate remains mandatory');
+ if(pgCurrent&&pg.status==='local_failed')return result('repair','TG19','Fix reproducible PostgreSQL economy failure; cloud acceptance remains separate');
  if(external.length)return result('repair','TG01','Inspect exact-head failed workflows for PR '+external.map(p=>p.n).join(', ')+'; distinguish quota from source defects');
  const claimed=rows.find(r=>r.status==='accepted'&&!accepted({id:r.id}));if(claimed)return result('verify',claimed.id,'Revalidate acceptance on exact HEAD');
  const waiting=rows.find(r=>current(r)&&checks(r)&&r.requiredChecks.some(c=>c.conclusion!=='success'));if(waiting)return result('verify',waiting.id,'Required checks not green');
