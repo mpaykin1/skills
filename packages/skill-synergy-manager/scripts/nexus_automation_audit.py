@@ -135,6 +135,13 @@ def main():
               'tasks': tasks}
     encoded = json.dumps(report, ensure_ascii=True, indent=2) + '\n'
     if args.out:
+        try:
+            if args.out.resolve() == args.snapshot.resolve() or (
+                args.out.exists() and args.out.samefile(args.snapshot)
+            ):
+                raise SystemExit('Output must differ from input snapshot')
+        except (OSError, RuntimeError):
+            raise SystemExit('Unable to validate audit output') from None
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
