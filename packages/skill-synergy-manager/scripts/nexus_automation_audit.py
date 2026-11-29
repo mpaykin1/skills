@@ -36,10 +36,11 @@ def digest(a, now, include_paused=False):
     run = mapping(rd.get('last_run'), 'last_run')
     result = mapping(rd.get('latest_result'), 'latest_result')
     raw_status = run.get('recorded_status')
-    status = raw_status or 'unknown'
-    if raw_status and raw_status not in ('completed', 'failed', 'no_update', 'in_progress'):
+    status = 'unknown'
+    if isinstance(raw_status, str) and raw_status in ('completed', 'failed', 'no_update', 'in_progress'):
+        status = raw_status
+    elif raw_status is not None:
         issues.append({'kind': 'unknown_run_status', 'certainty': 'observed'})
-        status = 'unknown'
     # A result from a different run cannot describe the current run.
     if result and not (run.get('id') and result.get('run_id')):
         issues.append({'kind': 'unlinked_result', 'certainty': 'observed'})
