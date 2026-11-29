@@ -108,7 +108,7 @@ def main():
     args = ap.parse_args()
     try:
         raw = json.loads(args.snapshot.read_text(encoding='utf-8'))
-    except (OSError, UnicodeError, json.JSONDecodeError):
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
         raise SystemExit('Invalid snapshot: unable to read or decode JSON input') from None
     if not isinstance(raw, dict) or not isinstance(raw.get('automations'), list):
         raise SystemExit('Expected object with automations list')
