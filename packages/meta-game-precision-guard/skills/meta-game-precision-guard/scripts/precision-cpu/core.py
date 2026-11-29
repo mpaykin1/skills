@@ -73,3 +73,22 @@ def constrained_grid(width,height,tiles,adjacency,fixed,walkable,start,goal,seed
         return None
     ans=solve({c:{fixed[c]} if c in fixed else set(domain) for c in cells})
     return {'status':'GRID_CANDIDATE_RUNTIME_UNVERIFIED' if ans is not None else 'NO_CANDIDATE_WITHIN_BUDGET','nodes':n,'grid':[[ans[x,y] for x in range(width)] for y in range(height)] if ans else None}
+
+
+def repair_triangle(vertices, faces, approved_loop, max_area):
+    # Only explicitly approved geometry-only missing triangular face.
+    v=np.asarray(vertices,float); f=np.asarray(faces,int); loop=tuple(int(i) for i in approved_loop)
+    if len(loop)!=3 or len(set(loop))!=3 or not np.isfinite(max_area) or max_area<=0: raise ValueError('invalid approved patch')
+    before=mesh_audit(v,f,[],0); boundary={tuple(sorted(e)) for e in before['boundary_edges']}
+    if before['nonmanifold_edges'] or before['degenerate_faces']: raise ValueError('source not eligible')
+    wanted={tuple(sorted((loop[i],loop[(i+1)%3]))) for i in range(3)}
+    if not wanted<=boundary or any(sum(i in e for e in boundary)!=2 for i in loop): raise ValueError('not an isolated triangular boundary')
+    oriented={(int(row[i]),int(row[(i+1)%3])) for row in f for i in range(3)}
+    candidates=[loop,loop[::-1]]
+    patch=next((p for p in candidates if all((p[(i+1)%3],p[i]) in oriented for i in range(3))),None)
+    if patch is None: raise ValueError('boundary orientation inconsistent')
+    a,b,c=v[list(patch)]; area=float(np.linalg.norm(np.cross(b-a,c-a))/2)
+    if not 0<area<=max_area: raise ValueError('patch exceeds approved area')
+    candidate=np.vstack([f,patch]); after=mesh_audit(v,candidate,[],0)
+    if {tuple(sorted(e)) for e in after['boundary_edges']} != boundary-wanted or after['nonmanifold_edges'] or after['degenerate_faces']: raise ValueError('repair regression')
+    return {'status':'STATIC_PATCH_CANDIDATE_RUNTIME_UNVERIFIED','faces':candidate.tolist(),'added_face':list(patch),'area':area}
