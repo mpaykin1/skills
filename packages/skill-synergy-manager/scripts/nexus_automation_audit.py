@@ -92,9 +92,13 @@ def digest(a, now, include_paused=False):
     needles = ('новых изменений не внесено', '0 п.п.', 'ничего не изменено', 'no changes made', 'no commits')
     if any(x in text.lower() for x in needles):
         issues.append({'kind': 'possibly_idle_run', 'certainty': 'suspected'})
+    title = a.get('title')
+    if title is not None and not isinstance(title, str):
+        issues.append({'kind': 'invalid_task_title', 'certainty': 'observed'})
+        title = None
     # Skill evidence must be checked against actual artifacts/commands.
     return {
-        'task_id': task_id, 'title': a.get('title'),
+        'task_id': task_id, 'title': title,
         'is_enabled': bool(a.get('is_enabled')),
         'last_run_id': run.get('id'), 'status': status,
         'has_result': bool(result), 'issues': issues,
