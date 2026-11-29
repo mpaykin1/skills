@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/adaptive-r2-p2-20261128'
+    if: github.head_ref == 'nexus/adaptive-r2-retry-p2-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -282,5 +282,22 @@ jobs:
               assert report['tasks'][-1]['task_id']=='valid-task'
               assert not any(i['kind']=='invalid_task_id' for i in report['tasks'][-1]['issues'])
           print('SAFE_TASK_ID_GUARD_PASS')
+          # Title type validation and redaction through the CLI.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              values = ['valid title', {'private-title-sentinel':'hidden'}, ['private-list-sentinel'], None, 42, False, '']
+              entries = [{'id':str(i),'title':v,'is_enabled':True} for i,v in enumerate(values)]
+              entries.append({'id':'missing-title','is_enabled':True})
+              p.write_text(json.dumps({'automations':entries}), encoding='utf-8')
+              output = subprocess.check_output(cmd,text=True)
+              assert 'private-title-sentinel' not in output and 'private-list-sentinel' not in output
+              items = json.loads(output)['tasks']
+              for i,item in enumerate(items):
+                  expected = values[i] if i < len(values) else None
+                  invalid = expected is not None and not isinstance(expected,str)
+                  assert item['title'] == (None if invalid else expected)
+                  assert [x for x in item['issues'] if x['kind']=='invalid_task_title'] == ([{'kind':'invalid_task_title','certainty':'observed'}] if invalid else [])
+          print('SAFE_TASK_TITLE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
