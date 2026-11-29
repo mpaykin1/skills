@@ -3,6 +3,7 @@ from pathlib import Path
 import core
 import hb
 import advanced
+import native
 
 def read(p):
     if p.stat().st_size>16_000_000: raise ValueError('input exceeds 16 MB')
@@ -15,7 +16,7 @@ def run(plan,manifest):
     cases={(c['contractId'],c['scenarioId']):c for c in plan['cases']}
     categories={'mesh':{'animation','rendering','physics'},'patch':{'rendering','physics'},
         'support':{'physics','world'},'motion':{'animation','physics','npc'},'grid':{'diversity','world'},'shape':{'typography','ui'},
-        'planar_patch':{'physics','rendering'},'silhouette':{'animation','rendering'},'intercept':{'npc','physics','animation'}}
+        'planar_patch':{'physics','rendering'},'silhouette':{'animation','rendering'},'intercept':{'npc','physics','animation'},'nonplanar_patch':{'physics','rendering'},'surface_distance':{'physics','rendering','animation'},'ballistic':{'npc','physics','animation'}}
     jobs=manifest['jobs']
     if not 1<=len(jobs)<=128: raise ValueError('job count out of range')
     results=[]; seen=set()
@@ -40,6 +41,11 @@ def run(plan,manifest):
             r=advanced.planar_patch(d['vertices'],d['faces'],d['loop'],d['tolerance'],d['max_area'])
         elif kind=='silhouette': r=advanced.silhouette(d['alpha'],d['threshold'],d['min_pixels'])
         elif kind=='intercept': r=advanced.intercept(d['times'],d['layers'],d['target'],d['obstacles'],d['radius'],d['speed'],d['accel'],d['initial_velocity'],d['reach'],d.get('budget',100000))
+        elif kind=='nonplanar_patch':
+            if d.get('geometryOnlyApproved') is not True: raise ValueError('explicit geometry-only approval required')
+            r=native.patch(d['vertices'],d['faces'],d['loop'],d['max_radius'],d['max_area'])
+        elif kind=='surface_distance': r=native.clearance(d['vertices'],d['faces'],d['points'])
+        elif kind=='ballistic': r=native.ballistic(d['origin'],d['target'],d['target_velocity'],d['gravity'],d['speed_limit'],d['durations'],d['min_up'])
         else:
             if d.get('licenseApproved') is not True: raise ValueError('font permission required')
             r=hb.compare(d['source'],d['candidate'],d['samples'])
