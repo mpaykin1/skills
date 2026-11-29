@@ -19,6 +19,9 @@ If invoked with a game, or a request to improve/check/fix it, execute this workf
 
 Trigger for every game creation, repair, physics, level, NPC, vehicle, interaction, transition, input, inventory, UI, typography, text, content generation or optimization change. FINISH first; meta6 read-only; work in authorized sandbox. Use with Solid Motion Guard, Animated World Guard and Anti-Freeze Guard. Preserve source art, gameplay, saves and controls. No user-facing test files or reports unless requested.
 
+**Mandatory postflight (section 27):** before every game delivery audit actual milestone progress, run the executable result gate, persist the ledger even on a blocked cycle, and repair any recycled next plan. Do not count a new artifact as verified progress without independent acceptance.
+
+
 ## 1. Build independent gameplay contracts
 Read approved design, gameplay.md, level data, assets, input bindings, spawn factories, collision layers, state machines, event consumers and all reachable variants. Enumerate each interactive object, action, player role, level, difficulty and object state; identify gaps from actual code, not just visible UI. Derive expectations from approved intent, never simply from current buggy behavior. Unknown intent is UNVERIFIED, not a made-up rule; preserve deliberate stylization. For each mechanic define id, source, actor, object/material, allowed/forbidden action, preconditions, boundary values with units, expected state and visible/audio/physics consequences, event cardinality/order, deadline, route policy, reset/save behavior, independent observation and scenario coverage. Record intentionally decorative/trigger/solid/destructible classification. A visible door or prompt is not proof of accessibility.
 
