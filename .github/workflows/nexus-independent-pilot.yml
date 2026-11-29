@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026112910'
+    if: github.head_ref == 'nexus/hourly-p4-2026112911'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -314,5 +314,13 @@ jobs:
               result_end_case({'created_at':now.isoformat(),'completed_at':earlier},{kind,'completed_without_result'},link)
               result_end_case({'completed_at':'bad'},{kind,'completed_without_result'},link)
           print('RESULT_COMPLETED_AT_GUARD_PASS')
+          # Linked completion cannot be more than five minutes in the future.
+          for offset, expected in [(299,set()),(300,set()),(301,{'future_result_completed_at'})]:
+              end = (now+timedelta(seconds=offset)).isoformat()
+              result_end_case({'created_at':now.isoformat(),'completed_at':end},expected)
+              result_end_case({'completed_at':end},expected)
+          for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+              result_end_case({'completed_at':(now+timedelta(hours=1)).isoformat()},{kind,'completed_without_result'},link)
+          print('FUTURE_RESULT_COMPLETED_AT_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
