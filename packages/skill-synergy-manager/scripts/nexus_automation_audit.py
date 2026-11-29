@@ -78,6 +78,8 @@ def digest(a, now, include_paused=False):
         elif (parse_dt(run['started_at']) - now).total_seconds() > 300:
             issues.append({'kind': 'future_started_at', 'certainty': 'observed'})
     if status == 'in_progress':
+        if run.get('completed_at') is not None:
+            issues.append({'kind': 'unexpected_completed_at', 'certainty': 'observed'})
         t = parse_dt(run.get('started_at'))
         if t is None:
             issues.append({'kind': 'missing_or_invalid_started_at', 'certainty': 'observed'})
