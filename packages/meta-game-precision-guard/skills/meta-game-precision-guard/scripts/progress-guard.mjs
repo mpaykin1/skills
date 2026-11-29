@@ -12,7 +12,7 @@ function gate(ledger,plan,outcome=null,verify=()=>false){
   if(t.milestones.some(m=>m.state==="open"))open.push(t);
  }
  if(!plan||!nonempty(plan.cycle)||plan.project!==ledger.project||ledger.cycles.some(c=>c.id===plan.cycle)||!Array.isArray(plan.targets)||!plan.targets.length||!nonempty(plan.baseline))fail("invalid/reused plan");
- const ranked=open.slice().sort((a,b)=>Number(b.missed>=2)-Number(a.missed>=2)||a.priority-b.priority||b.missed-a.missed||a.id.localeCompare(b.id));
+ const ranked=open.slice().sort((a,b)=>Number(b.missed>=2)-Number(a.missed>=2)||a.priority-b.priority||(a.lastAttempt??-1)-(b.lastAttempt??-1)||b.missed-a.missed||a.id.localeCompare(b.id));
  const emergency=plan.emergency;
  if(emergency&&(!nonempty(emergency.reason)||!nonempty(emergency.reproduction)||!nonempty(emergency.evidence)||!verify(emergency.evidence,emergency.sha256)))fail("emergency requires real reproduction evidence");
  const targetKeys=new Set();
@@ -44,7 +44,7 @@ function gate(ledger,plan,outcome=null,verify=()=>false){
    if(!nonempty(r.blocker)||!nonempty(r.alternateRoute))fail("blocker needs cause and alternative");
    t.blocker={cause:r.blocker,alternateRoute:r.alternateRoute};
   }
-  t.nextAction=r.nextAction;
+  t.nextAction=r.nextAction;t.lastAttempt=ledger.cycles.length;
  }
  if(seen.size!==targetKeys.size)fail("missing planned outcome");
  for(const t of next.items){if(t.milestones.some(m=>m.state==="open"))t.missed=advanced.has(t.id)?0:t.missed+1;else t.missed=0}
