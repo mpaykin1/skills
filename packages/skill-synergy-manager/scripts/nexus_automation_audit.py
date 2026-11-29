@@ -72,6 +72,9 @@ def digest(a, now, include_paused=False):
             started = parse_dt(run.get('started_at'))
             if started is not None and (scheduled - started).total_seconds() > 300:
                 issues.append({'kind': 'early_run_start', 'certainty': 'observed'})
+    if status != 'in_progress' and 'started_at' in run:
+        if parse_dt(run['started_at']) is None:
+            issues.append({'kind': 'missing_or_invalid_started_at', 'certainty': 'observed'})
     if status == 'in_progress':
         t = parse_dt(run.get('started_at'))
         if t is None:
