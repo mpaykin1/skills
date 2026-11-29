@@ -133,7 +133,7 @@ def main():
                                     'count': invalid_task_entries}] if invalid_task_entries else []),
               'notes': 'Diagnostics only; no skill usage or code changes verified',
               'tasks': tasks}
-    encoded = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
+    encoded = json.dumps(report, ensure_ascii=True, indent=2) + '\n'
     if args.out:
         temporary = None
         try:
