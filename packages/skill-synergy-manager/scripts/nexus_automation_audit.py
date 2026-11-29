@@ -5,6 +5,8 @@ machine-readable triage, not an assertion that a skill executed.
 """
 import argparse
 import json
+import os
+import tempfile
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -133,7 +135,21 @@ def main():
               'tasks': tasks}
     encoded = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
     if args.out:
-        args.out.write_text(encoded, encoding='utf-8')
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
+                                             dir=args.out.parent, delete=False) as stream:
+                temporary = stream.name
+                stream.write(encoded)
+            os.replace(temporary, args.out)
+        except (OSError, UnicodeError):
+            raise SystemExit('Unable to write audit report') from None
+        finally:
+            if temporary is not None:
+                try:
+                    os.unlink(temporary)
+                except OSError:
+                    pass
     else:
         print(encoded, end='')
 
