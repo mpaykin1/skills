@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/quad-pilot-4-20261127'
+    if: github.head_ref == 'nexus/adaptive-r2-retry-p3-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -264,5 +264,21 @@ jobs:
                   report = json.loads(subprocess.check_output(cmd+flags,text=True))
                   assert report['active_tasks_checked']==active and report['paused_tasks_checked']==paused
           print('DUPLICATE_TASK_ID_GUARD_PASS')
+          # Explicit malformed status values must not bypass diagnostics.
+          missing = object()
+          for value in (0, False, [], {}, '', 1, True, ['synthetic-private-status'], {'synthetic-private-status': 1}, 'synthetic-private-status', ' '):
+              item = strict_case(value, dict.fromkeys(flags, False))
+              assert item['status'] == 'unknown'
+              assert item['issues'] == [{'kind':'unknown_run_status','certainty':'observed'}]
+              assert 'synthetic-private-status' not in json.dumps(item)
+          for value in (missing, None, 'completed', 'failed', 'no_update', 'in_progress'):
+              run = {'id':'status-test','started_at':now.isoformat()}
+              if value is not missing: run['recorded_status'] = value
+              item = digest({'id':'status-test','is_enabled':True,'run_details':{
+                  'last_run':run,'latest_result':{'run_id':'status-test','content_text':'done'}}}, now)
+              assert item['status'] == ('unknown' if value is missing or value is None else value)
+              expected = {'failed'} if value == 'failed' else {'no_update'} if value == 'no_update' else set()
+              assert {i['kind'] for i in item['issues']} == expected
+          print('EXPLICIT_STATUS_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
