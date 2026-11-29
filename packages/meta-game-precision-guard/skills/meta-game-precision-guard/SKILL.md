@@ -1,8 +1,8 @@
 ---
 name: meta-game-precision-guard
-description: Mandatory gameplay detail and interaction fidelity guard for META GAMES. Discover every intended player action, world-object affordance, condition, alternative route and consequence; verify real gameplay and repair root causes; enforce typography, clean player UI, lossless mathematical optimization and meaningful gameplay diversity.
+description: Mandatory gameplay detail and interaction fidelity guard for META GAMES. Discover every intended player action, world-object affordance, condition, alternative route and consequence; verify real gameplay and repair root causes; enforce typography, clean player UI, lossless mathematical optimization meaningful gameplay diversity, and mandatory micro-detail checks across physics, animation, living environments, rendering, camera, sound, NPCs, UI and world affordances.
 ---
-# META Game Precision Guard 1.1.0
+# META Game Precision Guard 1.2.0
 
 Trigger for every game creation, repair, physics, level, NPC, vehicle, interaction, transition, input, inventory, UI, typography, text, content generation or optimization change. FINISH first; meta6 read-only; work in authorized sandbox. Use with Solid Motion Guard, Animated World Guard and Anti-Freeze Guard. Preserve source art, gameplay, saves and controls. No user-facing test files or reports unless requested.
 
@@ -60,3 +60,67 @@ Before every game build/repair/optimization discover mathematical opportunities 
 - Reuse existing Three.js/meshoptimizer/glTF-Transform/BVH, FastNoiseLite Voxel Game Creator, Rapier/Recast/YUKA, XState, Mechflow/Optuna, fast-check/iv4xr/Playwright, Anti-Freeze, Animation Quality and other compatible installed adapters. Verify exact version, license, actual invocation and producer/consumer contracts. New candidate tools only when a measured gap exists; avoid duplicate engines and runtime dependencies. Candidate fontTools (https://github.com/fonttools/fonttools), zstd (https://github.com/facebook/zstd), WFC (https://github.com/mxgmn/WaveFunctionCollapse), axe-core (https://github.com/dequelabs/axe-core); Z3 as above. Use appropriate browser/WASM bridge only after verified compatibility. Avoid claiming installed/executed merely because named.
 - Mandatory diversity opportunity review: identify combinations of existing mechanics/objects that create materially different tactical choices, routes, enemy behavior, challenges, reactions, interactions or discoveries, not just reskins. Preserve the existing feature set and approved difficulty/progression. Add only compatible features within the user's authorized improvement scope; separate proposals from implementation and never force redesign. Validate every new combination with independent contracts, playable paths and held-out seeds; compare actual distinct reachable states/choices (equivalence classes), solvability, repetitive patterns, replayability, frame time and bytes. Apply constraints and weights to prevent unfair or repetitive combinations. Do not add a feature that compromises the no-loss baseline or bloats a strict size-reduction task; quantify actual tradeoffs.
 - Release gate extends section 6: compare real gameplay and rendered frames under identical seed/camera/time/viewport/settings and semantic/event invariants across existing features. For strict lossless, require exact decoded protected data and visual/semantic parity; platform rendering nondeterminism cannot justify reducing fidelity. No claimed win unless final delivered bytes/FPS or demonstrated diversity improve under comparable conditions without regressions; actual device FPS only from device measurements. Verify all text surfaces, no leaked developer text, and no lost essential information. If unavailable mark UNVERIFIED; no reports/test artifacts to the user unless requested.
+
+
+## 9. Mandatory micro-detail quality inventory (all 11 categories)
+Apply in addition to sections 1–8, never in place of Solid Motion, Animated World or Anti-Freeze. Audit every reachable level, camera, actor, prop, material and supported input mode. Derive criteria from approved art and gameplay contracts. An intentionally stylized or nonphysical rule is acceptable only when supported by design and consistent; do not force realism into a fantasy or abstract game. For absent features confirm N/A from actual inventory; do not introduce unrequested mechanics just to satisfy a check.
+
+### 9.1 Physical credibility
+- Feet/body grounded at correct terrain elevation; no sinking, hovering, unauthorized interpenetration, tunneling or false floor support. Check foot contact during idle, walk, sprint, jumping and slope/stair transitions; airborne states are intentional. Character-character contacts/avoidance must match collision policy.
+- Mass, inertia, friction, gravity and impact response follow approved material/weight; heavy objects require appropriately greater force; fragments fall, bounce or settle as designed. Verify destruction and collision state together.
+- Wheels rotate according to actual travel and wheel radius, accounting for intentional braking, slip and airborne rotation; visual steering, suspension and contact agree with physics. No duplicated movement.
+- Weapons, equipment and clothing stay attached to intended joints/grips; detect unintended body clipping across all relevant poses, including crouch, attack, death and role changes. Preserve original approved geometry and animation.
+
+### 9.2 Animation micro-continuity
+- Check transitions between idle/walk/run/jump/attack/hit/death and every authored action; no pops, freezes, sliding feet, skipped events, wrong-facing attacks, flipped orientation or unexpected scale changes.
+- Gaze and head/body orientation respond to actual target or intended direction; hands contact grips, doors, tools and props at action frames. Preserve contact frames and authored anatomy.
+- Hair, clothing, belts and accessories move plausibly where the design calls for secondary motion, without clipping or detachment. Independent NPC phases/variation, not synchronized clones unless intentional choreography. Full independent poses for sprite assets; never substitute global sprite wobble.
+- Verify actual render frames and physics trajectory, not just clip presence or timeline metadata. Delegate contact and rig repair to Animation Quality/Hero Animator/Solid Motion.
+
+### 9.3 Living environment and material response
+- Where present and intended: grass bends when actors move through it; water ripples/splashes on contact; smoke responds to wind; appropriate tracks/footprints persist for defined lifetime on suitable surfaces; fire lights neighboring surfaces; vegetation has non-identical motion phases and amplitude.
+- Couple environmental reactions to real contact, weather, speed, location and material, with bounded lifetime/pooling. No static effect pretending to react, no repeated global synchronized oscillation, no wind-inconsistent smoke. No obstruction of essential controls or excessive effects.
+- Destruction persists until approved respawn/reset/repair/save policy; restore actual gameplay state on reload. Do not use particle effects as substitutes for true destruction. Coordinate Animated World Guard, Game Style Forge and existing physics/VFX adapters.
+
+### 9.4 Lighting, rendering and visual coherence
+- Shadows correspond to light direction, geometry and motion; reflections correspond to visible surroundings under the intended optical model. Check unintended leaks through opaque walls; preserve deliberately magical lighting and authorized art direction.
+- Texture scale, UV orientation, seams, mipmapping, material appearance and effects must match the scene. Check z-fighting, shimmer, aliasing, incorrect transparent sort, popping and streaming/LOD transitions while moving and turning. Prevent abrupt object appearance except deliberate game events.
+- Keep palette, silhouette, geometry language, texture treatment, light, fog and VFX consistent with the approved style across all assets. No unapproved primitive substitutes, unrelated visual styles or missing animated content. Compare real sequences and representative camera angles via Game Style Forge/Game Visual Debugging; use existing Spector/WebGL diagnostics only for actual renderer defects.
+
+### 9.5 Camera and player visibility
+- Test camera swept volume vs walls, ceilings and props; no clipping, uncontrolled jumps, oscillation, direction-change jerk, unwanted inversion or disorientation. Preserve intentional shake and cinematics; use stable damping and accessible sensitivity options where present.
+- Maintain intended hero framing, line of sight, hazard readability and approach/exit visibility, including tight corridors, moving platforms, vehicle turns, low FPS and portrait/landscape. Do not reveal hazards that are meant to be concealed; avoid changing challenge or using camera teleport to fix physical routing.
+- Check transitions, occlusion recovery, near plane, safe areas and camera reset; camera must never change authoritative physics position.
+
+### 9.6 Sound micro-detail
+- Footsteps follow surface/material and actual foot contact; vehicle pitch and sound follow actual engine state/RPM, acceleration and braking as authored; collision/impact sounds match materials and intensity.
+- Spatial attenuation and direction agree with source position/listener, with intended occlusion/reverb; music reflects authored events/mood and transitions without accidental abrupt cuts or repeated loop artifacts.
+- Ensure events play exactly when intended (no doubles or dropped events), no audio leak after pause/death/restart, no clipped peaks or accidental silence; test mute/volume and browser user-gesture audio start. Never disable original audio to hide a freeze. Preserve approved tracks and audio policy; use existing Anti-Freeze action/audio gate.
+
+### 9.7 Enemy and NPC intelligence
+- Line-of-sight checks against real occluders unless a specifically approved supernatural/sensor ability says otherwise. Verify pursuit/interception, obstacle avoidance, path alternatives, target selection and collision/crowd separation; no accidental stacking, getting stuck, teleporting or attacking outside physical reach.
+- Check behavior variation, reaction delays, attack windup/contact/recovery, last-known position and spawn fairness against game design. No unjustified appearance directly in front of player or impossible escape routes. Ensure meaningful state transitions with real movement and valid path execution; timeout alone is not proof of impossible route.
+- Reuse Recast for candidate paths, YUKA for steering intent, XState for independent state contracts, Rapier for actual motion. No second physics engine or bot-specific shortcuts.
+
+### 9.8 Interface micro-detail
+- Extend section 7: visual consistency of buttons/icons, clarity and accessible labels, no unnecessary text, no overlap with important objects or other controls. All controls respond correctly to real input including touch, simultaneous keys, held/released actions and pointer cancellation.
+- Visually distinguish available/disabled actions; ensure displayed availability matches actual preconditions. Check HUD accuracy after damage, reload, role change, interaction, pause, reload and restart. Preserve necessary cues and accessibility. No developer-only text or accidental standard UI style.
+- Inspect all supported screens/orientations at actual gameplay sizes. Do not merely hide an unusable control or remove essential warnings.
+
+### 9.9 World affordances and cause/effect
+- Open doors provide actual clear paths when intended; usable-looking stairs support climbing; collectable items can be picked up when conditions are met; broken bridges lose support after destruction when required; dead enemies cannot deal new attacks except explicit authored post-death effects. Visible prop classification and behavior must agree.
+- Check locks/keys, materials, traps, state changes, actual geometry vs collision, interaction ranges, animation/audio feedback, saved states, reset and repeated interaction. Decorative objects must not mislead about interactive affordances; no invisible barriers or ghost collisions unless explicitly designed.
+- Verify legitimate player actions and physical traversal, not direct debug state injection. Preserve intentional alternative routes and blocked routes.
+
+### 9.10 Meaningful diversity and player decisions
+- Review obvious repetitive layouts, identical encounters, repeated NPC phases, redundant actions, route dominance and meaningless choice; distinguish intentional motif or pacing from accidental duplication. Find multiple legitimate ways to reach a goal when the design permits.
+- Discover combinations of existing assets/mechanics that add distinct tactical decisions, discoveries, environmental reactions and scenarios while preserving predictable rules. Prioritize actual meaningful differences, not just seed count, recolors or cosmetic changes.
+- Follow section 8 for scope authorization, constraint-based generation, solvable routes, balance, held-out seeds, feature retention and size/performance budgets. Do not replace authored levels or invent new features outside authorized improvement scope.
+
+### 9.11 Mathematical optimization and nonregression
+- Audit duplicate resources, reusable immutable meshes/textures/clips, redundant calculations, compact state representations and deterministic parameterized diversity. Prefer lossless deduplication, instancing, indexing, spatial acceleration, exact compression and cached pure computation with correct invalidation.
+- Follow section 8 and Anti-Freeze: measure final shipped bytes including decoders, frame timing, memory and actual gameplay on comparable workloads; preserve all original graphics, animations, features, input, sound, authored geometry and physics. Never substitute procedural primitives or cut features to improve metrics.
+- Confirm independent state for reused instances, exact protected-data/semantic parity, offline compatibility and no extra startup freeze. No false claims of lossless improvement or diversity from theoretical capacity.
+
+## 10. Micro-detail release policy
+For every item in 9.1–9.11, map to actual mechanic/asset/material/UI state, independent expected behavior, applicable boundary cases and real observations. Check transitions and cross-system consequences (e.g. impact -> physics -> state -> animation -> sound -> traversability -> save). Use ordinary input, fixed seeds where appropriate, actual render frames, world contacts/events, audio checks, supported viewport and low-FPS scenarios; do not rely on screenshots alone or self-asserted state. Fail on observed violation, mark UNVERIFIED on missing proof; confirm N/A only from actual scope. Fix reusable root cause in owning skill first when authorized, then project sandbox, rerun affected and related existing checks. Do not alter approved thresholds or weaken guards. No verified release with unresolved applicable required FAIL/UNVERIFIED. Deliver playable result only when requested; no user-facing diagnostic artifacts or reports unless explicitly requested. Keep prior 1.1 typography, clean UI and strict lossless requirements intact.
