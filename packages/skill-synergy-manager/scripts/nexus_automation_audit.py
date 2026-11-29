@@ -73,6 +73,9 @@ def digest(a, now, include_paused=False):
         else:
             if (result_end - now).total_seconds() > 300:
                 issues.append({'kind': 'future_result_completed_at', 'certainty': 'observed'})
+            started = parse_dt(run.get('started_at'))
+            if started is not None and (started - result_end).total_seconds() > 300:
+                issues.append({'kind': 'result_completed_before_run', 'certainty': 'observed'})
             result_created = parse_dt(result.get('created_at'))
             if result_created is not None and result_end < result_created:
                 issues.append({'kind': 'invalid_result_chronology', 'certainty': 'observed'})
