@@ -25,9 +25,10 @@ function gate(ledger,plan,outcome=null,verify=()=>false){
  }
  if(ranked.length&&!emergency&&!plan.targets.some(x=>x.id===ranked[0].id))fail("priority bypass: "+ranked[0].id);
  if(!outcome)return {accepted:true,priority:ranked[0]?.id??null};
- if(outcome.cycle!==plan.cycle||!Array.isArray(outcome.results)||!nonempty(outcome.candidate)||outcome.candidate===plan.baseline||!integer(outcome.beforeBytes)||!integer(outcome.afterBytes)||!nonempty(outcome.beforeHash)||!nonempty(outcome.afterHash))fail("invalid outcome");
- if(outcome.afterBytes>outcome.beforeBytes||outcome.assetParity!==true||outcome.gameplayParity!==true||outcome.beforeHash===outcome.afterHash)fail("release budget/parity/no-op gate");
- if(!verify(plan.baseline,outcome.beforeHash,outcome.beforeBytes)||!verify(outcome.candidate,outcome.afterHash,outcome.afterBytes))fail("artifact hash/size verification failed");
+ if(outcome.cycle!==plan.cycle||!Array.isArray(outcome.results)||!integer(outcome.beforeBytes)||!nonempty(outcome.beforeHash)||!verify(plan.baseline,outcome.beforeHash,outcome.beforeBytes))fail("invalid outcome/baseline");
+ const changed=nonempty(outcome.candidate)&&outcome.candidate!==plan.baseline&&nonempty(outcome.afterHash)&&outcome.beforeHash!==outcome.afterHash;
+ if(changed&&(!integer(outcome.afterBytes)||outcome.afterBytes>outcome.beforeBytes||outcome.assetParity!==true||outcome.gameplayParity!==true||!verify(outcome.candidate,outcome.afterHash,outcome.afterBytes)))fail("release budget/parity/artifact gate");
+ if(!changed&&outcome.results.some(r=>r.status==="verified"))fail("cannot verify a game implementation without changed artifact");
  const next=JSON.parse(JSON.stringify(ledger)),advanced=new Set(),completed=[],seen=new Set();
  for(const r of outcome.results){
   const key=r.id+"\0"+r.milestone,x=plan.targets.find(t=>t.id===r.id&&t.milestone===r.milestone);
@@ -49,8 +50,8 @@ function gate(ledger,plan,outcome=null,verify=()=>false){
  for(const t of next.items){if(t.milestones.some(m=>m.state==="open"))t.missed=advanced.has(t.id)?0:t.missed+1;else t.missed=0}
  const priorityAdvanced=!ranked.length||advanced.has(ranked[0].id);
  const accepted=advanced.size>0&&(priorityAdvanced||Boolean(emergency));
- next.cycles.push({id:plan.cycle,accepted,advanced:[...advanced],completed,candidateHash:outcome.afterHash});
- return {accepted,reason:accepted?"structural gate passed; independent gameplay acceptance still required":"no verified priority progress",ledger:next};
+ next.cycles.push({id:plan.cycle,accepted,advanced:[...advanced],completed,candidateHash:changed?outcome.afterHash:null});
+ return {accepted,gameCandidate:changed,reason:accepted?"structural gate passed; independent gameplay acceptance still required":"no verified priority progress",ledger:next};
 }
 const [mode,ledgerPath,planPath,resultPath]=process.argv.slice(2);
 try{
@@ -59,5 +60,5 @@ try{
  if(!["plan","result"].includes(mode)||!ledgerPath||!planPath||mode==="result"&&!resultPath)throw Error("usage: node progress-guard.mjs plan|result ledger.json plan.json [result.json]");
  const r=gate(read(ledgerPath),read(planPath),mode==="result"?read(resultPath):null,verify);
  if(mode==="result"&&r.ledger){const tmp=ledgerPath+".tmp";writeFileSync(tmp,JSON.stringify(r.ledger,null,2)+"\n");renameSync(tmp,ledgerPath)}
- console.log(JSON.stringify({accepted:r.accepted,priority:r.priority,reason:r.reason}));if(!r.accepted)process.exitCode=2;
+ console.log(JSON.stringify({accepted:r.accepted,priority:r.priority,gameCandidate:r.gameCandidate,reason:r.reason}));if(!r.accepted)process.exitCode=2;
 }catch(e){console.error(e.message);process.exitCode=2}
