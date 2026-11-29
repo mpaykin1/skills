@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026112916'
+    if: github.head_ref == 'nexus/hourly-p4-2026112918'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -359,5 +359,24 @@ jobs:
                   assert all(i['certainty']=='observed' for i in item['issues'])
                   assert item['status']=='completed' and item['code_change']=='unverified'
           print('RESULT_COMPLETED_BEFORE_RUN_GUARD_PASS')
+          # Correlated completion timestamps must agree within clock skew.
+          for offset in (-301,-300,0,300,301):
+              for link in ('r','old',None):
+                  latest = {'completed_at':(now+timedelta(seconds=offset)).isoformat()}
+                  if link is not None: latest['run_id'] = link
+                  item = digest({'id':'end-match','is_enabled':True,'run_details':{
+                      'last_run':{'id':'r','recorded_status':'completed','completed_at':now.isoformat()},
+                      'latest_result':latest}},now)
+                  expected = set()
+                  if link=='r':
+                      if abs(offset)>300: expected.add('result_completion_mismatch')
+                      if offset>300: expected.add('future_result_completed_at')
+                  else:
+                      expected = {('stale_result' if link=='old' else 'unlinked_result'),'completed_without_result'}
+                  assert {i['kind'] for i in item['issues']} == expected, item
+                  assert all(i['certainty']=='observed' for i in item['issues'])
+                  assert item['status']=='completed' and item['code_change']=='unverified'
+          result_end_case({'completed_at':now.isoformat()},set())
+          print('RESULT_COMPLETION_MATCH_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
