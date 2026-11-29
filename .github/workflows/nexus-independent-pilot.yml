@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026112911'
+    if: github.head_ref == 'nexus/hourly-p4-2026112913'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -322,5 +322,29 @@ jobs:
           for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
               result_end_case({'completed_at':(now+timedelta(hours=1)).isoformat()},{kind,'completed_without_result'},link)
           print('FUTURE_RESULT_COMPLETED_AT_GUARD_PASS')
+          # Linked result schedule must agree with the run within five minutes.
+          def result_schedule_case(fields, expected, run_fields=None, link='r'):
+              run = {'id':'r','recorded_status':'completed'}
+              run.update({'scheduled_for':now.isoformat()} if run_fields is None else run_fields)
+              latest = dict(fields)
+              if link is not None: latest['run_id'] = link
+              item = digest({'id':'schedule-test','is_enabled':True,'run_details':{
+                  'last_run':run,'latest_result':latest}}, now)
+              assert {i['kind'] for i in item['issues']} == expected, item
+              assert all(i['certainty']=='observed' for i in item['issues'])
+              assert item['status']=='completed' and item['code_change']=='unverified'
+          result_schedule_case({},set())
+          for offset in (-301,-300,0,300,301):
+              value = (now+timedelta(seconds=offset)).isoformat()
+              result_schedule_case({'scheduled_for':value},
+                  {'result_schedule_mismatch'} if abs(offset)>300 else set())
+          for bad in (None,False,42,[],{},'', 'bad'):
+              result_schedule_case({'scheduled_for':bad},{'invalid_result_scheduled_for'})
+          for run_fields in ({},{'scheduled_for':'bad'}):
+              result_schedule_case({'scheduled_for':now.isoformat()},set(),run_fields)
+          for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+              for value in ('bad',(now+timedelta(hours=1)).isoformat()):
+                  result_schedule_case({'scheduled_for':value},{kind,'completed_without_result'},link=link)
+          print('RESULT_SCHEDULED_FOR_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
