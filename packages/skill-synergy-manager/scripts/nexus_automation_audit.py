@@ -58,6 +58,14 @@ def digest(a, now, include_paused=False):
                 issues.append({'kind': 'result_before_run', 'certainty': 'observed'})
             if (created - now).total_seconds() > 300:
                 issues.append({'kind': 'future_result_created_at', 'certainty': 'observed'})
+    if 'completed_at' in result:
+        result_end = parse_dt(result['completed_at'])
+        if result_end is None:
+            issues.append({'kind': 'invalid_result_completed_at', 'certainty': 'observed'})
+        else:
+            result_created = parse_dt(result.get('created_at'))
+            if result_created is not None and result_end < result_created:
+                issues.append({'kind': 'invalid_result_chronology', 'certainty': 'observed'})
     for flag in ('is_failure_message', 'requires_user_action', 'content_truncated'):
         if flag in result and not isinstance(result[flag], bool):
             issues.append({'kind': 'invalid_result_flag', 'certainty': 'observed', 'field': flag})
