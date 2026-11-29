@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026112916'
+    if: github.head_ref == 'nexus/hourly-p3-2026112917'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -318,5 +318,23 @@ jobs:
                   assert sum(i['kind']=='future_started_at' for i in item['issues']) == int(offset>300)
                   assert all(i['certainty']=='observed' for i in item['issues'] if i['kind']=='future_started_at')
           print('TERMINAL_FUTURE_START_GUARD_PASS')
+          # Failed and no-update terminal runs have the same completion chronology.
+          for state in ('failed','no_update'):
+              for supplied, end, expected in [
+                  (False,None,set()),
+                  (True,None,{'invalid_completed_at'}),
+                  (True,'bad-date',{'invalid_completed_at'}),
+                  (True,now.isoformat(),set()),
+                  (True,(now-timedelta(seconds=1)).isoformat(),{'invalid_run_chronology'}),
+                  (True,(now+timedelta(seconds=300)).isoformat(),set()),
+                  (True,(now+timedelta(seconds=301)).isoformat(),{'future_completed_at'}),
+              ]:
+                  run = {'id':'terminal-end','recorded_status':state,'started_at':now.isoformat()}
+                  if supplied: run['completed_at'] = end
+                  item = digest({'is_enabled':True,'run_details':{'last_run':run}}, now)
+                  assert item['status']==state
+                  assert {i['kind'] for i in item['issues']} == expected | {state}, item
+                  assert all(i['certainty']=='observed' for i in item['issues'])
+          print('TERMINAL_COMPLETION_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
