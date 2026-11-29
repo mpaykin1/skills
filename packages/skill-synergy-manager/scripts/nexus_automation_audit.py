@@ -104,7 +104,10 @@ def main():
     ap.add_argument('--out', type=Path)
     ap.add_argument('--include-paused', action='store_true', help='Inspect paused tasks without activating them')
     args = ap.parse_args()
-    raw = json.loads(args.snapshot.read_text(encoding='utf-8'))
+    try:
+        raw = json.loads(args.snapshot.read_text(encoding='utf-8'))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise SystemExit('Invalid snapshot: unable to read or decode JSON input') from None
     if not isinstance(raw, dict) or not isinstance(raw.get('automations'), list):
         raise SystemExit('Expected object with automations list')
     # Validate identity across the entire snapshot before filtering or counting.
