@@ -64,6 +64,14 @@ def digest(a, now, include_paused=False):
         issues.append({'kind': 'no_update', 'certainty': 'observed'})
     if result.get('content_truncated') is True:
         issues.append({'kind': 'truncated_result', 'certainty': 'observed'})
+    if 'scheduled_for' in run:
+        scheduled = parse_dt(run['scheduled_for'])
+        if scheduled is None:
+            issues.append({'kind': 'invalid_scheduled_for', 'certainty': 'observed'})
+        else:
+            started = parse_dt(run.get('started_at'))
+            if started is not None and (scheduled - started).total_seconds() > 300:
+                issues.append({'kind': 'early_run_start', 'certainty': 'observed'})
     if status == 'in_progress':
         t = parse_dt(run.get('started_at'))
         if t is None:
