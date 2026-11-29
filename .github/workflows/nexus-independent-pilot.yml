@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026112913'
+    if: github.head_ref == 'nexus/hourly-p4-2026112916'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -346,5 +346,18 @@ jobs:
               for value in ('bad',(now+timedelta(hours=1)).isoformat()):
                   result_schedule_case({'scheduled_for':value},{kind,'completed_without_result'},link=link)
           print('RESULT_SCHEDULED_FOR_GUARD_PASS')
+          # Linked completion cannot substantially precede run start.
+          for offset in (-301,-300,-299,0):
+              for link in ('r','old',None):
+                  latest = {'completed_at':(now+timedelta(seconds=offset)).isoformat()}
+                  if link is not None: latest['run_id'] = link
+                  item = digest({'id':'end-start','is_enabled':True,'run_details':{
+                      'last_run':{'id':'r','recorded_status':'completed','started_at':now.isoformat()},
+                      'latest_result':latest}},now)
+                  expected = ({'result_completed_before_run'} if offset < -300 else set()) if link=='r' else {('stale_result' if link=='old' else 'unlinked_result'),'completed_without_result'}
+                  assert {i['kind'] for i in item['issues']} == expected, item
+                  assert all(i['certainty']=='observed' for i in item['issues'])
+                  assert item['status']=='completed' and item['code_change']=='unverified'
+          print('RESULT_COMPLETED_BEFORE_RUN_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
