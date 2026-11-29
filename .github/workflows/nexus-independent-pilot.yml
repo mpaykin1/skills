@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/quad-pilot-4-20261127'
+    if: github.head_ref == 'nexus/adaptive-r2-retry-p4-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -264,5 +264,33 @@ jobs:
                   report = json.loads(subprocess.check_output(cmd+flags,text=True))
                   assert report['active_tasks_checked']==active and report['paused_tasks_checked']==paused
           print('DUPLICATE_TASK_ID_GUARD_PASS')
+          # Linked result timestamps, including exact skew boundaries.
+          def result_time(value, expected, link='r', supplied=True, started=None):
+              run = {'id':'r','recorded_status':'completed',
+                     'started_at':started if started is not None else (now-timedelta(seconds=600)).isoformat()}
+              latest = {'content_text':'done'}
+              if link is not None: latest['run_id'] = link
+              if supplied: latest['created_at'] = value
+              item = digest({'id':'result-time','is_enabled':True,'run_details':{
+                  'last_run':run,'latest_result':latest}}, now)
+              assert {i['kind'] for i in item['issues']} == expected, item
+              assert all(i['certainty']=='observed' for i in item['issues'])
+              assert item['status']=='completed' and item['code_change']=='unverified' and item['skill_use']=='unverified'
+              assert item['has_result'] == (link=='r')
+          result_time(None,set(),supplied=False)
+          for offset, expected in [
+              (-901,{'result_before_run'}),(-900,set()),(-899,set()),
+              (-600,set()),(0,set()),(299,set()),(300,set()),
+              (301,{'future_result_created_at'})
+          ]:
+              result_time((now+timedelta(seconds=offset)).isoformat(),expected)
+          for bad in (None,42,False,[],{},'','not-a-date'):
+              result_time(bad,{'invalid_result_created_at'})
+          for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+              for value in ('bad-date',(now-timedelta(hours=1)).isoformat(),(now+timedelta(hours=1)).isoformat()):
+                  result_time(value,{kind,'completed_without_result'},link=link)
+          result_time(now.isoformat(),set(),started='bad-start')
+          result_time((now+timedelta(seconds=301)).isoformat(),{'future_result_created_at'},started='bad-start')
+          print('RESULT_CREATED_AT_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
