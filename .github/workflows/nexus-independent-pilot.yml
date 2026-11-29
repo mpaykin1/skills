@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p5-2026112914'
+    if: github.head_ref == 'nexus/hourly-p5-2026112915'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -327,5 +327,22 @@ jobs:
               subprocess.run(cmd+['--out',str(out)],check=True)
               assert json.loads(out.read_text(encoding='utf-8'))['tasks'][0]['title'] == title
           print('SURROGATE_OUTPUT_GUARD_PASS')
+          # Never overwrite the input snapshot, including aliases.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)
+              src = p/'snapshot.json'
+              original = '{"automations":[]}'
+              src.write_text(original,encoding='utf-8')
+              alias = p/'alias.json'
+              alias.symlink_to(src)
+              hard = p/'hard.json'
+              hard.hardlink_to(src)
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(src)]
+              for out in (src, alias, hard):
+                  result = subprocess.run(cmd+['--out',str(out)],capture_output=True,text=True)
+                  assert result.returncode != 0 and result.stderr.strip() == 'Output must differ from input snapshot'
+                  assert not result.stdout and src.read_text() == original
+                  assert alias.is_symlink() and hard.samefile(src)
+          print('INPUT_OUTPUT_ALIAS_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
