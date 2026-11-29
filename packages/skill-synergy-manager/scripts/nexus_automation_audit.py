@@ -47,6 +47,17 @@ def digest(a, now, include_paused=False):
     elif run.get('id') and result.get('run_id') and run['id'] != result['run_id']:
         issues.append({'kind': 'stale_result', 'certainty': 'observed'})
         result = {}
+    # Inspect timestamps only after result correlation.
+    if 'created_at' in result:
+        created = parse_dt(result['created_at'])
+        if created is None:
+            issues.append({'kind': 'invalid_result_created_at', 'certainty': 'observed'})
+        else:
+            started = parse_dt(run.get('started_at'))
+            if started is not None and (started - created).total_seconds() > 300:
+                issues.append({'kind': 'result_before_run', 'certainty': 'observed'})
+            if (created - now).total_seconds() > 300:
+                issues.append({'kind': 'future_result_created_at', 'certainty': 'observed'})
     for flag in ('is_failure_message', 'requires_user_action', 'content_truncated'):
         if flag in result and not isinstance(result[flag], bool):
             issues.append({'kind': 'invalid_result_flag', 'certainty': 'observed', 'field': flag})
