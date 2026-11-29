@@ -3,7 +3,14 @@ name: blockwild-evolution
 description: "BLOCKWILD Evolution: improve the user-supplied compiled Unity BLOCKWILD → standalone HTML game using existing authored skills; identify bottlenecks, research compatible open-source, integrate real improvements, improve this skill's own reproducible pipeline. Sprite stacking first, original-content protection and measurable progress."
 ---
 
-# BLOCKWILD EVOLUTION — адаптивный строитель игры, v0.7.0
+# BLOCKWILD EVOLUTION — адаптивный строитель игры, v0.9.0
+
+## ОБЯЗАТЕЛЬНО: Precision No-Primitives & No-Size-Growth v0.9
+Читай `references/V20_PRECISION_NO_PRIMITIVES.md` до любого игрового улучшения. Для новых объектов **запрещена примитивная процедурная графика**: только исходные или утверждённые полноценные объёмные Sprite Stacking RGBA-срезы с неизменной внешностью и анимациями; реальные плоскости земли/воды разрешены. Никакие лица/руки/ноги не могут отделяться от туловища из-за дыр в срезах. Проверяй pivot/scale, соприкосновение с землёй, клипы поворота и движение при загрузке каждого ассета.
+
+Изменённый автономный HTML **не больше исходного в байтах** без прямого согласия пользователя. Шаги: зафиксировать baseline → сохранить world/audio/controls и identity хешами → предварительно вычислять неизменную геометрию вместо O(N) тригонометрии в кадре → кешировать screen-space gradient и WebGL-uniform → отсекать только полностью невидимые графические примитивы с запасом → измерить кадры и ввод → откатить регрессии → выпустить автономный HTML. Игровой цикл, персонажи, AI, коллизии и события не выключать ради FPS. Ни LPIPS, ни OpenCV не доказывают 100% сохранение игровой логики; только проверенные маршруты могут получить PASS. Проверка WebGL2 обязательна отдельно, без неё статус UNVERIFIED.
+
+Скилл META Game Precision Guard обнаруживать по точному ID; при отсутствии применять META GAME REPAIR Anti-Freeze Guard + Solid Motion Guard и честно указывать замену, без ложного заявления о запуске отсутствующего скилла. Встроенный воспроизводимый конвейер v20: `scripts/precision_optimize_v20.py`, вход v19 HTML; выход должен быть меньше без потери исходных данных.
 
 ## Триггеры
 «Улучши BLOCKWILD», «продолжи перенос ZIP в HTML», «сделай максимум через sprite stacking», «найди следующий open-source для BLOCKWILD», «повышай процент», «развивай свой скилл». Используй самые свежие исходные ZIP, HTML и правки владельца. Не создавай новую игрушку с тем же названием вместо восстановления текущей.
