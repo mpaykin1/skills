@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/quad-pilot-4-20261127'
+    if: github.head_ref == 'nexus/adaptive-r2-retry-p5-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -264,5 +264,29 @@ jobs:
                   report = json.loads(subprocess.check_output(cmd+flags,text=True))
                   assert report['active_tasks_checked']==active and report['paused_tasks_checked']==paused
           print('DUPLICATE_TASK_ID_GUARD_PASS')
+          # CLI input errors must be sanitized and never produce or overwrite reports.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)
+              src = p/'private-input-sentinel.json'
+              out = p/'audit.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(src)]
+              for payload in (b'{"private-content-sentinel":', bytes([255,254]), None):
+                  if src.exists(): src.unlink()
+                  if payload is not None: src.write_bytes(payload)
+                  for flags in ([], ['--out',str(out)]):
+                      result = subprocess.run(cmd+flags,capture_output=True,text=True)
+                      assert result.returncode != 0
+                      assert result.stderr.strip() == 'Invalid snapshot: unable to read or decode JSON input'
+                      assert not result.stdout and not out.exists()
+                  out.write_text('existing-report',encoding='utf-8')
+                  result = subprocess.run(cmd+['--out',str(out)],capture_output=True,text=True)
+                  assert result.returncode != 0 and out.read_text() == 'existing-report'
+                  out.unlink()
+              src.write_text(json.dumps({'automations':[]}),encoding='utf-8')
+              report = json.loads(subprocess.check_output(cmd,text=True))
+              assert report['tasks'] == [] and report['issues'] == 0
+              subprocess.run(cmd+['--out',str(out)],check=True)
+              assert json.loads(out.read_text()) == report
+          print('CLI_INPUT_ERROR_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
