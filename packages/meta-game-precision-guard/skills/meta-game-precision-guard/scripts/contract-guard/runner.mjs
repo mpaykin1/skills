@@ -18,7 +18,7 @@ const threshold=obj({id,quantity:str,unit:str,value:{type:'number'},comparator:{
 const sample=obj({threshold:id,relation:{enum:['below','equal','above']}});
 const action=obj({id,command:str,parameters:{type:'object',additionalProperties:true}});
 const outcome=obj({id,description:str,observations:refList});
-const scenario=obj({id,condition:{enum:['normal','denied','boundary','combined','repeat','recovery','reset','low-fps','route']},description:str,actions:arr(action),expects:refList,samples:arr(sample,0)});
+const scenario=obj({id,condition:{enum:['normal','denied','boundary','combined','repeat','recovery','reset','low-fps','route']},description:str,routeBranch:{enum:['break','bypass','blocked','not-applicable']},actions:arr(action),expects:refList,samples:arr(sample,0)});
 const contract=obj({
   id,category:{enum:categories},source:str,actor:str,object:str,
   classification:{enum:['solid','destructible','trigger','decorative','actor','system','interface','other']},
@@ -71,6 +71,7 @@ export function validateContracts(data){
         if(!observations.has(ref)) errors.push(prefix+'outcome '+o.id+' uses undeclared observation '+ref);
     for(const s of c.scenarios){
       indexed(s.actions,prefix+s.id+' actions',errors);
+      if((s.condition==='route')!==(s.routeBranch!=='not-applicable')) errors.push(prefix+s.id+' route condition/branch mismatch');
       for(const ref of s.expects){
         if(!outcomes.has(ref)) errors.push(prefix+s.id+' unknown outcome '+ref);
         usedOutcomes.add(ref);
@@ -86,10 +87,10 @@ export function validateContracts(data){
       for(const relation of ['below','equal','above'])
         if(!covered.get(t.id)?.has(relation)) errors.push(prefix+t.id+' missing boundary '+relation);
     for(const o of c.outcomes) if(!usedOutcomes.has(o.id)) errors.push(prefix+'untested outcome '+o.id);
-    if(c.routePolicy!=='not-applicable'&&!c.scenarios.some(s=>s.condition==='route'))
-      errors.push(prefix+'route policy without route scenario');
-    if(c.classification==='destructible'&&c.routePolicy==='must-break'&&!c.thresholds.length)
-      errors.push(prefix+'destruction threshold missing');
+    const routeRequirements={'must-break':['break'],'break-or-bypass':['break','bypass'],'must-bypass':['bypass'],'blocked':['blocked'],'not-applicable':[]}[c.routePolicy];
+    const routeBranches=new Set(c.scenarios.filter(s=>s.condition==='route').map(s=>s.routeBranch));
+    for(const branch of routeRequirements) if(!routeBranches.has(branch)) errors.push(prefix+'missing route branch '+branch);
+    for(const branch of routeBranches) if(!routeRequirements.includes(branch)) errors.push(prefix+'route branch contradicts policy: '+branch);
     if(!c.scenarios.some(s=>s.condition===(c.allowed?'normal':'denied')))
       errors.push(prefix+'missing primary allowed/denied scenario');
   }
@@ -104,7 +105,7 @@ export function makePlan(data){
   const cases=data.contracts.flatMap(c=>c.scenarios.map(s=>({
     contractId:c.id,scenarioId:s.id,category:c.category,actor:c.actor,object:c.object,
     allowed:c.allowed,preconditions:c.preconditions,routePolicy:c.routePolicy,
-    condition:s.condition,description:s.description,actions:s.actions,
+    condition:s.condition,description:s.description,routeBranch:s.routeBranch,actions:s.actions,
     thresholds:c.thresholds,samples:s.samples,
     expected:s.expects.map(id=>c.outcomes.find(o=>o.id===id)),
     observations:c.observations.map(id=>observations[id])
