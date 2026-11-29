@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/adaptive-r2-retry-p5-20261129'
+    if: github.head_ref == 'nexus/hourly-p5-2026112913'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -288,5 +288,32 @@ jobs:
               subprocess.run(cmd+['--out',str(out)],check=True)
               assert json.loads(out.read_text()) == report
           print('CLI_INPUT_ERROR_GUARD_PASS')
+          # Atomic output: missing parent and injected replacement failure.
+          import runpy, sys
+          from unittest.mock import patch
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)
+              src = p/'snapshot.json'
+              src.write_text(json.dumps({'automations':[]}),encoding='utf-8')
+              script = root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'
+              cmd = ['python3',str(script),str(src)]
+              result = subprocess.run(cmd+['--out',str(p/'private-missing'/'audit.json')],capture_output=True,text=True)
+              assert result.returncode != 0 and result.stderr.strip() == 'Unable to write audit report'
+              assert not result.stdout
+              out = p/'audit.json'
+              out.write_text('previous',encoding='utf-8')
+              before = set(p.iterdir())
+              with patch.object(sys,'argv',[str(script),str(src),'--out',str(out)]), patch('os.replace',side_effect=OSError('private sentinel')):
+                  try:
+                      runpy.run_path(str(script),run_name='__main__')
+                  except SystemExit as exc:
+                      assert str(exc) == 'Unable to write audit report'
+                  else:
+                      raise AssertionError('replacement failure was ignored')
+              assert out.read_text() == 'previous' and set(p.iterdir()) == before
+              subprocess.run(cmd+['--out',str(out)],check=True)
+              assert json.loads(out.read_text())['tasks'] == []
+              assert set(p.iterdir()) == before
+          print('ATOMIC_OUTPUT_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
