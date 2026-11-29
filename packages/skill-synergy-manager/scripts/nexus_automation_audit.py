@@ -121,7 +121,7 @@ def main():
         if not isinstance(entry, dict):
             continue
         task_id = entry.get('id')
-        if isinstance(task_id, str) and task_id:
+        if isinstance(task_id, str) and task_id.strip():
             if task_id in seen_ids:
                 raise SystemExit('Invalid snapshot: duplicate nonempty task ID')
             seen_ids.add(task_id)
