@@ -2,6 +2,7 @@ import argparse, json
 from pathlib import Path
 import core
 import hb
+import advanced
 
 def read(p):
     if p.stat().st_size>16_000_000: raise ValueError('input exceeds 16 MB')
@@ -13,7 +14,8 @@ def run(plan,manifest):
         if not plan.get(k) or plan[k]!=manifest.get(k): raise ValueError('identity mismatch '+k)
     cases={(c['contractId'],c['scenarioId']):c for c in plan['cases']}
     categories={'mesh':{'animation','rendering','physics'},'patch':{'rendering','physics'},
-        'support':{'physics','world'},'motion':{'animation','physics','npc'},'grid':{'diversity','world'},'shape':{'typography','ui'}}
+        'support':{'physics','world'},'motion':{'animation','physics','npc'},'grid':{'diversity','world'},'shape':{'typography','ui'},
+        'planar_patch':{'physics','rendering'},'silhouette':{'animation','rendering'},'intercept':{'npc','physics','animation'}}
     jobs=manifest['jobs']
     if not 1<=len(jobs)<=128: raise ValueError('job count out of range')
     results=[]; seen=set()
@@ -33,6 +35,11 @@ def run(plan,manifest):
         elif kind=='grid':
             r=core.constrained_grid(d['width'],d['height'],d['tiles'],{k:{tuple(p) for p in v} for k,v in d['adjacency'].items()},
                 {(x,y):t for x,y,t in d['fixed']},set(d['walkable']),tuple(d['start']),tuple(d['goal']),d['seed'],d.get('budget',10000))
+        elif kind=='planar_patch':
+            if d.get('geometryOnlyApproved') is not True: raise ValueError('explicit geometry-only approval required')
+            r=advanced.planar_patch(d['vertices'],d['faces'],d['loop'],d['tolerance'],d['max_area'])
+        elif kind=='silhouette': r=advanced.silhouette(d['alpha'],d['threshold'],d['min_pixels'])
+        elif kind=='intercept': r=advanced.intercept(d['times'],d['layers'],d['target'],d['obstacles'],d['radius'],d['speed'],d['accel'],d['initial_velocity'],d['reach'],d.get('budget',100000))
         else:
             if d.get('licenseApproved') is not True: raise ValueError('font permission required')
             r=hb.compare(d['source'],d['candidate'],d['samples'])
