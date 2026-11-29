@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/quad-pilot-4-20261127'
+    if: github.head_ref == 'nexus/adaptive-r2-retry-p1-20261129'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -264,5 +264,33 @@ jobs:
                   report = json.loads(subprocess.check_output(cmd+flags,text=True))
                   assert report['active_tasks_checked']==active and report['paused_tasks_checked']==paused
           print('DUPLICATE_TASK_ID_GUARD_PASS')
+          # Invalid enabled states are diagnosed in both modes, never counted.
+          enabled_cases = {'automations': [
+              {'id':'on','is_enabled':True},
+              {'id':'off','is_enabled':False},
+              {'id':'string','is_enabled':'false'},
+              {'id':'number','is_enabled':1},
+              {'id':'zero','is_enabled':0},
+              {'id':'null','is_enabled':None},
+              {'id':'missing'},
+              {'id':'object','is_enabled':{}},
+              {'id':'array','is_enabled':[]}
+          ]}
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              p.write_text(json.dumps(enabled_cases), encoding='utf-8')
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              for flags, paused in [([],0),(['--include-paused'],1)]:
+                  report = json.loads(subprocess.check_output(cmd+flags,text=True))
+                  assert report['active_tasks_checked']==1 and report['paused_tasks_checked']==paused
+                  items = {t['task_id']:t for t in report['tasks']}
+                  assert items['on']['is_enabled'] is True
+                  assert ('off' in items)==bool(paused)
+                  if paused: assert items['off']['is_enabled'] is False
+                  for key in ('string','number','zero','null','missing','object','array'):
+                      assert items[key]['is_enabled'] is None
+                      assert {'kind':'invalid_enabled_state','certainty':'observed'} in items[key]['issues']
+                  assert sum(i['kind']=='invalid_enabled_state' for t in items.values() for i in t['issues'])==7
+          print('STRICT_ENABLED_STATE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
