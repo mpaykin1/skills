@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026113006'
+    if: github.head_ref == 'nexus/hourly-p3-2026113007'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -393,5 +393,16 @@ jobs:
               assert [i for i in item['issues'] if i['kind']=='invalid_last_run_id'] == expected, item
               assert 'private-id-sentinel' not in json.dumps(item)
           print('LAST_RUN_ID_OUTPUT_GUARD_PASS')
+          # Malformed enabled flags cannot inflate active task counts.
+          for value in ('false', 'true', 1, 0, [], {}, None):
+              task = {'is_enabled':value,'run_details':{'last_run':{'recorded_status':'no_update'}}}
+              assert type(task['is_enabled']) is not bool
+              for include in (False, True):
+                  item = digest(task, now, include_paused=include)
+                  assert item['is_enabled'] is False
+                  assert {'kind':'invalid_is_enabled','certainty':'observed'} in item['issues']
+          assert digest({'is_enabled':False}, now) is None
+          assert digest({'is_enabled':True}, now)['is_enabled'] is True
+          print('STRICT_ENABLED_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
