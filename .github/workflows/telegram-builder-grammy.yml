@@ -1,0 +1,49 @@
+name: Telegram Games Builder grammY compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ai/chatgpt/telegram-games-builder-*'
+    paths:
+      - '.github/workflows/telegram-builder-grammy.yml'
+      - 'packages/telegram-games-builder/skills/telegram-games-builder/scripts/**'
+permissions:
+  contents: read
+concurrency:
+  group: telegram-builder-grammy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve exact existing bot candidate
+        id: bot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/649",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.bot.outputs.sha }}
+          path: bot-candidate
+          persist-credentials: false
+      - name: Install pinned transport dependencies
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm ls --depth=0
+      - name: Verify original webhook through grammY in isolated D1
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node grammy-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
