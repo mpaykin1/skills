@@ -5,6 +5,7 @@ machine-readable triage, not an assertion that a skill executed.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -20,12 +21,19 @@ def parse_dt(v):
 
 
 def parse_result_dt(v):
-    """Reject result timestamps without an explicit timezone."""
+    """Reject missing zones and malformed UTC offset components."""
     if not isinstance(v, str) or not v.strip():
         return None
+    if not v.endswith('Z'):
+        offset = re.search(r'[+-]([0-9]{2})(?::?([0-9]{2}))?(?::?([0-9]{2})(?:[.,][0-9]+)?)?$', v[10:])
+        if offset is None:
+            return None
+        h, m, s = (int(part or 0) for part in offset.groups())
+        if h >= 24 or m >= 60 or s >= 60:
+            return None
     try:
         x = datetime.fromisoformat(v[:-1] + '+00:00' if v.endswith('Z') else v)
-        return x if x.utcoffset() is not None else None
+        return x.astimezone(timezone.utc) if x.utcoffset() is not None else None
     except (ValueError, OverflowError):
         return None
 
