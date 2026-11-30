@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p1-2026112913'
+    if: github.head_ref == 'nexus/hourly-p1-2026113005'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -319,5 +319,25 @@ jobs:
                       assert report['total_task_entries']==len(report['tasks'])+excluded+invalid
                       assert report['active_tasks_checked']+report['paused_tasks_checked']+report['unknown_enabled_tasks_checked']==len(report['tasks'])
           print('INPUT_COVERAGE_GUARD_PASS')
+          # Weighted aggregates, including repeated kinds and suspected issues.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              entries = [snapshot['automations'][0], snapshot['automations'][1], paused_snapshot['automations'][1], None, 42]
+              for fixture in (entries, []):
+                  p.write_text(json.dumps({'automations':fixture}), encoding='utf-8')
+                  for flags in ([],['--include-paused']):
+                      report = json.loads(subprocess.check_output(cmd+flags,text=True))
+                      kinds = {'failed':1,'invalid_task_entries':2,'possibly_idle_run':1} if fixture else {}
+                      certainty = {'observed':3,'suspected':1} if fixture else {}
+                      if fixture and flags:
+                          kinds['completed_without_result'] = 1
+                          certainty['observed'] += 1
+                      assert report['issue_counts_by_kind']==kinds, report
+                      assert report['issue_counts_by_certainty']==certainty, report
+                      assert list(report['issue_counts_by_kind'])==sorted(kinds)
+                      assert list(report['issue_counts_by_certainty'])==sorted(certainty)
+                      assert sum(kinds.values())==sum(certainty.values())==report['issues']
+          print('ISSUE_AGGREGATES_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
