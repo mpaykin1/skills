@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p1-2026113006'
+    if: github.head_ref == 'nexus/hourly-p1-2026113009'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m py_compile packages/skill-synergy-manager/scripts/nexus_automation_audit.py
           python3 - <<'PY'
           import json, pathlib, subprocess, tempfile
           root = pathlib.Path.cwd()
@@ -356,5 +357,30 @@ jobs:
                       assert actual[0]+actual[1]-actual[2]==1
                       assert report['issues'] > actual[2]
           print('DISTINCT_TASK_COUNTS_GUARD_PASS')
+          # Status distribution counts checked tasks only, not issue events.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              entries = [
+                  {'id':'s1','is_enabled':True,'run_details':{'last_run':{'recorded_status':'failed'}}},
+                  {'id':'s2','is_enabled':True,'run_details':{'last_run':{'recorded_status':'unexpected'}}},
+                  {'id':'s3','is_enabled':None},
+                  {'id':'s4','is_enabled':False,'run_details':{'last_run':{'recorded_status':'no_update'}}},
+                  {'id':'s5','is_enabled':True,'run_details':{'last_run':{'recorded_status':'completed'}}},
+                  {'id':'s6','is_enabled':True,'run_details':{'last_run':{'recorded_status':'in_progress'}}},
+                  None, 42]
+              for fixture in (entries, [], [None,42]):
+                  p.write_text(json.dumps({'automations':fixture}), encoding='utf-8')
+                  for flags in ([],['--include-paused']):
+                      report = json.loads(subprocess.check_output(cmd+flags,text=True))
+                      expected = {'completed':1,'failed':1,'in_progress':1,'unknown':2} if fixture == entries else {}
+                      if fixture == entries and flags: expected['no_update'] = 1
+                      actual = report['task_counts_by_status']
+                      assert actual == expected, (actual,expected)
+                      assert list(actual) == sorted(expected)
+                      assert sum(actual.values()) == len(report['tasks'])
+                      assert 'unexpected' not in actual
+                      assert sum(report['issue_counts_by_kind'].values()) == sum(report['issue_counts_by_certainty'].values()) == report['issues']
+          print('STATUS_DISTRIBUTION_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
