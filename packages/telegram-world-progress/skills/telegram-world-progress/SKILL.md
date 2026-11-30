@@ -33,3 +33,6 @@ Playwright 1.65.1 (из Meta Game Fusion) + PNGJS 7.0.0: `node scripts/browser-l
 
 ## v0.5.1 — real browser orientation
 The previous CI 46331383006 proved that the original 3D island renders two changing nonblank frames, then failed in Chromium window resizing while fullscreen. Exit DOM fullscreen, normalize the Chromium window through CDP, rotate the same page and continue the original purchase/reopen route. Do not treat this harness fix as a game/mobile-device fix. The exact candidate must pass all previous assertions; live Telegram still requires real devices.
+
+## v0.5.2 — independent frontend route and actual IndexedDB recovery
+The original browser route passed CI 46525037893. The candidate game now uses the verified Harmony journal bundle from Builder; browser-local verifies actual purchase into native IndexedDB and recovery of the lost scoped localStorage mirror. Exact-head CI still required. If all failed workflows are server-only Cloudflare preview gates and both current local server checks pass, allow independent frontend implementation with serverReleaseBlocked:true; never mark a server release accepted. Any other CI failure or stale local result still routes repair. Builder Graphlib chooses dependencies, no duplicate schedules.

@@ -7,3 +7,5 @@
 - После устранения публикационных блокеров: TG12/TG13 — отдельные сохранения и визуальные последствия Джинна, затем TG18–TG22 — настоящая авторизация и серверный интерфейс; TG28–TG30 — два независимых клиента. Один законченный шаг на запуск. Проверить безопасность bot ID и транзакции в реальном PostgreSQL. Процент accepted считать строго по плану.
 
 - Browser: v0.5.1 normalizes fullscreen before viewport rotation. Confirm fresh CI on PR36, then repair any actual game defects revealed by the unmodified purchase/reopen assertions. Do not count browser emulation as native Telegram.
+
+- Browser rotation fixed and passed 46525037893. Client PR454 now includes actual journal and account isolation; verify its current HEAD, native recovery and physical Telegram separately. Server preview failure only blocks the server release; maintain required gates and independent review.

@@ -25,6 +25,14 @@ export function decide(plan,s){
  if(failed)return result('repair',failed.id,'Repair required CI without weakening it');
  if(localCurrent&&local.status==='local_failed')return result('repair','TG31','Fix reproducible local D1 failure; cloud release gate remains mandatory');
  if(pgCurrent&&pg.status==='local_failed')return result('repair','TG19','Fix reproducible PostgreSQL economy failure; cloud acceptance remains separate');
+ // Failed server preview gates must remain unresolved, but do not prohibit
+ // independent frontend work when both actual local server candidates passed.
+ const previewOnly=external.length>0&&external.every(p=>p.repo==='mpaykin1/World_server'&&[648,649].includes(p.n)&&p.workflows.filter(w=>w.conclusion==='failure').every(w=>w.name==='Cloudflare Exact-Head Preview'));
+ const frontendIds=new Set(['TG05','TG06','TG07','TG08','TG09','TG23','TG24','TG25','TG26','TG33']);
+ if(previewOnly&&localCurrent&&local.status==='local_pass'&&pgCurrent&&pg.status==='local_pass'){
+  const independent=all.find(t=>frontendIds.has(t.id)&&!accepted(t));
+  if(independent)return {...result('finish',independent.id,'Continue independent frontend work via Builder dependency graph; server preview failures remain unresolved'),serverReleaseBlocked:true,blockedServerPRs:external.map(p=>p.n)};
+ }
  if(external.length)return result('repair','TG01','Inspect exact-head failed workflows for PR '+external.map(p=>p.n).join(', ')+'; distinguish quota from source defects');
  const claimed=rows.find(r=>r.status==='accepted'&&!accepted({id:r.id}));if(claimed)return result('verify',claimed.id,'Revalidate acceptance on exact HEAD');
  const waiting=rows.find(r=>current(r)&&checks(r)&&r.requiredChecks.some(c=>c.conclusion!=='success'));if(waiting)return result('verify',waiting.id,'Required checks not green');

@@ -47,8 +47,7 @@ try{
  await page.locator('#back').click();await page.locator('#worldMarket button').first().click();await until(async()=>{const v=await island();return v&&v.draws>0;},'Market island did not load');
  if(await start.isVisible())await start.click();const count=(await island()).count;await page.locator('#worldPurchase').click();await until(async()=>{const v=await island();return v&&v.count>count;},'Purchase did not place an object');await page.locator('#back').click();
  assert.equal(Number(await page.locator('#worldCoins').innerText()),80);checks.push('actual purchase and local debit');
- // The actual integrated game must have persisted its purchase to native Dexie,
- // not only the synchronous legacy localStorage copy.
+ // Check the actual integrated native Dexie journal, not just localStorage.
  await until(async()=>page.evaluate(async()=>{
   if(!window.MetaHarmonyJournal)return false;
   const j=window.MetaHarmonyJournal.createHarmonyJournal('browser');
@@ -59,8 +58,7 @@ try{
  }), 'Native Dexie journal did not persist actual purchase');
  checks.push('actual game purchase persisted to native IndexedDB');
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#harmonyMode').click({timeout:30000});await until(async()=>{const v=await island();return v&&v.draws>0&&v.count>count;},'Purchased object did not persist');await page.locator('#back').click();assert.equal(Number(await page.locator('#worldCoins').innerText()),80);checks.push('reload restores purchase');
- // Simulate loss of the synchronous mirror while keeping the original page open.
- // A new same-origin page must restore from the real IndexedDB journal.
+ // New same-origin page with the synchronous mirror removed must restore IDB.
  await page.evaluate(()=>localStorage.removeItem('meta_world_v1_browser'));
  const recovery=await context.newPage();recovery.on('pageerror',e=>errors.push(e.message));
  await recovery.goto(url,{waitUntil:'domcontentloaded'});
