@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>META ДОПРОС</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d15;color:#e6edf5;font:15px system-ui;padding:clamp(14px,4vw,44px)}main{max-width:1050px;margin:auto}h1{letter-spacing:.14em;color:#9bd5ef}small{color:#9caec2}textarea{width:100%;height:320px;background:#111b29;color:#d9e9f4;border:1px solid #39506b;border-radius:10px;padding:14px;font:13px monospace}button{background:#182c3c;color:#e1f6ff;border:1px solid #4d8da7;padding:12px 15px;border-radius:8px;margin:4px;cursor:pointer}pre{white-space:pre-wrap;background:#101721;padding:16px;border-radius:8px;line-height:1.7}.bar{height:3px;background:linear-gradient(90deg,transparent,#8cf1e9,transparent);animation:scan 2s linear infinite}@keyframes scan{from{transform:translateX(-40%);opacity:.2}to{transform:translateX(40%);opacity:1}}@media(prefers-reduced-motion:reduce){.bar{animation:none}}</style><main><small>META SKILLS / STRUCTURAL PREFLIGHT</small><h1>ДОПРОС</h1><p>Проверка контракта скила: зависимости, данные, утверждения, инварианты и завершение. Не анализ скрытого мышления.</p><div class="bar"></div><p><button id="bad">Дефектный пример</button><button id="good">Исправленный пример</button><button id="run">Проверить JSON</button></p><textarea id="input" spellcheck="false" aria-label="Контракт JSON"></textarea><pre id="out" aria-live="polite"></pre><small>Локальная диагностика. Нулевое число находок не доказывает семантическую корректность или фактическое исполнение.</small></main><script>
+"use strict";
+const bad={initial:["request"],steps:[{id:"a",requires:["b"],reads:["missing"],writes:["output"],owner:"A",operation:"external",terminal:false},{id:"b",requires:["a"],reads:[],writes:["output"],owner:"B",operation:"local",terminal:false}],assertions:[{id:"c",claim:"Готово",evidence:[]}],invariants:[{key:"preserved",value:true}],results:[{key:"preserved",value:false}],complete:true};
+const good={initial:["request"],steps:[{id:"a",requires:[],reads:["request"],writes:["draft"],owner:"A",operation:"external",terminal:false,onError:"BLOCKED"},{id:"b",requires:["a"],reads:["draft"],writes:["output"],owner:"B",operation:"local",terminal:true}],assertions:[{id:"c",claim:"Контракт примера задан",evidence:["Встроенный учебный JSON, не подтверждение внешнего выполнения"]}],invariants:[{key:"preserved",value:true}],results:[{key:"preserved",value:true}],complete:true};
+const arr=a=>Array.isArray(a),str=x=>typeof x==="string"&&x.trim().length>0,ss=a=>arr(a)&&a.every(str),obj=x=>x!==null&&typeof x==="object"&&!arr(x);
+function check(c){
+const f=[],add=(code,msg)=>f.push(code+" — "+msg);
+if(!obj(c)||!ss(c.initial)||!arr(c.steps)||!c.steps.length||!arr(c.assertions)||!arr(c.invariants)||!arr(c.results)||typeof c.complete!=="boolean")return ["INVALID — неполный контракт"];
+if(c.steps.length>500)return ["INVALID — максимум 500 этапов"];
+const m=new Map(),owners=new Map();
+for(const s of c.steps){
+if(!obj(s)||!str(s.id)||!ss(s.requires)||!ss(s.reads)||!ss(s.writes)||!str(s.owner)||!["external","local"].includes(s.operation)||typeof s.terminal!=="boolean"){add("INVALID","Некорректный этап");continue}
+if(m.has(s.id)){add("DUPLICATE_ID",s.id);continue}m.set(s.id,s);
+for(const w of s.writes){if(owners.has(w)&&owners.get(w)!==s.owner)add("DUPLICATE_OWNER",w);owners.set(w,s.owner)}
+if(s.operation==="external"&&!str(s.onError))add("MISSING_ERROR_BRANCH",s.id)
+}
+const color=new Map();
+function visit(id){if(color.get(id)===1){add("CYCLE",id);return}if(color.get(id)===2)return;color.set(id,1);for(const d of m.get(id).requires){if(!m.has(d))add("UNKNOWN_DEP",id+" → "+d);else visit(d)}color.set(id,2)}
+for(const id of m.keys())visit(id);
+for(const [id,s] of m){const seen=new Set([id]),available=new Set(c.initial),stack=[...s.requires];while(stack.length){const p=stack.pop();if(seen.has(p)||!m.has(p))continue;seen.add(p);const q=m.get(p);q.writes.forEach(w=>available.add(w));stack.push(...q.requires)}for(const r of s.reads)if(!available.has(r))add("MISSING_INPUT",id+": "+r)}
+if(!c.assertions.length)add("UNSUPPORTED","Нет проверяемых утверждений");
+for(const a of c.assertions){if(!obj(a)||!str(a.id)||!str(a.claim)||!ss(a.evidence)||!a.evidence.length)add("UNSUPPORTED",obj(a)&&str(a.id)?a.id:"утверждение без источника")}
+const vals=new Map();for(const r of c.results){if(!obj(r)||!str(r.key)||!Object.hasOwn(r,"value"))add("INVALID","Некорректный результат");else if(vals.has(r.key))add("DUPLICATE_RESULT",r.key);else vals.set(r.key,r.value)}
+function canon(x){if(arr(x))return "["+x.map(canon).join(",")+"]";if(obj(x))return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canon(x[k])).join(",")+"}";return JSON.stringify(x)}
+for(const i of c.invariants){if(!obj(i)||!str(i.key)||!Object.hasOwn(i,"value"))add("INVALID","Некорректный инвариант");else if(!vals.has(i.key)||canon(vals.get(i.key))!==canon(i.value))add("INVARIANT",i.key)}
+if(c.complete&&(![...m.values()].some(s=>s.terminal)||f.length))add("FALSE_SUCCESS","Завершение заявлено при отсутствии терминального этапа или наличии находок");
+return [...new Set(f)]
+}
+const input=document.getElementById("input"),out=document.getElementById("out");
+function run(){try{const f=check(JSON.parse(input.value));out.textContent=(f.length?"НАЙДЕНО: "+f.length+"\n\n"+f.join("\n"):"NO_FINDINGS — структурных находок нет; семантика и реальное исполнение не проверены.")}catch(e){out.textContent="INVALID — "+e.message}}
+function load(x){input.value=JSON.stringify(x,null,2);run()}
+document.getElementById("bad").onclick=()=>load(bad);document.getElementById("good").onclick=()=>load(good);document.getElementById("run").onclick=run;load(bad);
+</script></html>
