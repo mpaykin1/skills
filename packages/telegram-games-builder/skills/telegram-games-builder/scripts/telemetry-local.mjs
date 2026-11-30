@@ -30,7 +30,34 @@ try{
  const s=diag.snapshot(), find=(op,outcome)=>s.metrics.find(m=>m.operation===op&&m.outcome===outcome);
  for(const [op,outcome] of [['save.sync','retained'],['save.sync','synced'],['telegram.send','rate_limited'],['telegram.send','ok'],['plan.route','work'],['plan.route','error']])assert.ok(find(op,outcome));
  assert.equal(find('plan.route','work').count,81);assert.equal(s.recent.length,32);assert.ok(s.metrics.every(m=>Number.isFinite(m.totalMs)&&m.totalMs>=0));
- assert.doesNotMatch(JSON.stringify(s),/SENSITIVE_FIXTURE_DATA|100000001|LOCAL_FIXTURE|https:\/\//);
+ // Validate exact fields, not decimal substrings in floating-point timings.
+ function privacy(snapshot){
+  const keys=(o,expected)=>assert.deepEqual(Object.keys(o).sort(),expected.slice().sort());
+  keys(snapshot,['metrics','recent']);
+  const operations=new Set(['telegram.send','save.sync','plan.route']);
+  const outcomes=new Set(['ok','error','rate_limited','rejected','retained','synced','stale','busy','empty','work','blocked','local_complete']);
+  const duration=n=>assert.ok(typeof n==='number'&&Number.isFinite(n)&&n>=0&&n!==Number(A));
+  for(const row of snapshot.metrics){
+   keys(row,['operation','outcome','count','totalMs','maxMs']);
+   assert.ok(operations.has(row.operation)&&outcomes.has(row.outcome));
+   assert.ok(Number.isSafeInteger(row.count)&&row.count>0&&row.count!==Number(A));
+   duration(row.totalMs);duration(row.maxMs);
+  }
+  for(const row of snapshot.recent){
+   keys(row,['operation','outcome','durationMs','status']);
+   assert.ok(operations.has(row.operation)&&outcomes.has(row.outcome));
+   duration(row.durationMs);assert.ok([0,1,2].includes(row.status));
+  }
+ }
+ privacy(s);
+ // A valid duration may contain the account digits as its decimal suffix.
+ const decimal=structuredClone(s);decimal.metrics[0].totalMs=64.63364100000001;privacy(decimal);
+ for(const mutate of [
+  x=>{x.metrics[0].account=A;},
+  x=>{x.metrics[0].operation=token;},
+  x=>{x.recent[0].durationMs=Number(A);},
+  x=>{x.recent[0].outcome='SENSITIVE_FIXTURE_DATA';}
+ ]){const bad=structuredClone(s);mutate(bad);assert.throws(()=>privacy(bad));}
  await diag.close();assert.equal(choose(plan,{},diag).next,'TG05');
  console.log(JSON.stringify({status:'local_pass',engine:'opentelemetry+grammy+dexie+msw+graphlib+xstate+zod',sha,checks:['retained outbox','confirmed sync','429 classification','successful delivery','DAG routing','error classification','bounded local metrics','secret exclusion','shutdown preserves operation'],production:false,exporter:false}));
 }finally{server.close();store.close();await store.db.delete();await diag.close()}

@@ -26,3 +26,5 @@
 - CI 46525783386: OpenTelemetry 3.1.1 PASS, native browser step blocked by 320 KiB bundle limit. v1.6.2 uses Zod Mini; rerun all gates, check exact byte size and actual native IndexedDB, then use only the verified artifact. Do not increase the cap or drop validation.
 
 - Native Chromium IndexedDB and build succeeded on CI 46526453812 (130290 bytes). Verified bundle is now in assets/harmony-journal.js. Use exact byte provenance, preserve localStorage fallback, no extra remote writer. Verify current frontend PR454 after wiring, actual Telegram devices, and independent review.
+
+- v1.6.4: CI PR77 46533102541 генерирует точный npm lock для существующего World_server; при интеграции использовать официальный grammy/web, существующий D1 и webhook, ограниченный список отправок, без новых workers. Проверить прямой вызов реального обработчика и cron новостей. Последний клиентский HEAD 46bd6858325aa7961b4931344c00fb1821593187: все 10 checks зелёные и Chromium 46527724858 PASS. Независимое ревью и публикация остаются обязательными.

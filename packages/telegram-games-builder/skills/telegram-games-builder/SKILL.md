@@ -69,3 +69,7 @@ CI 46525783386 confirmed the maintained OpenTelemetry SDK and all previous six O
 
 ## v1.6.3 — verified browser bundle
 `assets/harmony-journal.js` is the exact 130290-byte generated module from successful native Chromium step of CI 46526453812. SHA256 is in NOTICE.txt. Deploy only with the accompanying licenses. Integrate into the personal world startup and local snapshot path as an optional journal; keep existing scoped localStorage as synchronous fallback and Telegram CloudStorage as the sole cloud sender. No production deployment is inferred.
+
+
+## v1.6.4 — контроль серверной интеграции
+Проверка grammY выбирает реальный обработчик World_server, если канонический package.json содержит закреплённую зависимость 1.38.3; иначе проверяется изолированный адаптер. В последнем случае не выдавать результат за интеграцию в сервер. OpenTelemetry: проверка приватности проверяет точный набор полей, допустимые operation/outcome и числовые диапазоны; ловушки на секрет, лишний account и числовой ID. Исправлена ложная реакция на цифры внутри дробной части времени. Не менять webhook регистрации, D1, тарифы или production.

@@ -16,16 +16,18 @@ const mf=new Miniflare({modules:true,script:'export default {fetch(){return new 
 try{const db=await mf.getD1Database('TELEGRAM_DB'),env={TELEGRAM_DB:db,TELEGRAM_BOT_TOKEN:token};
  for(const f of readdirSync(join(root,'migrations/telegram-d1')).filter(x=>/^\d+.*\.sql$/.test(x)).sort())for(const s of readFileSync(join(root,'migrations/telegram-d1',f),'utf8').replace(/^\s*--.*$/gm,'').split(';').map(x=>x.trim()).filter(Boolean))await db.prepare(s).run();
  const bot=await import(pathToFileURL(join(root,'telegram-game.mjs')).href),state=await import(pathToFileURL(join(root,'telegram-state.mjs')).href),news=await import(pathToFileURL(join(root,'telegram-world-news.mjs')).href);
- const handle=bindExistingWebhook(bot.handleTelegramWebhook,upstream),secret=await bot.webhookSecret(token),chat={id:100000001,type:'private'};
+ const integrated=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).dependencies?.grammy==='1.38.3';
+ const handle=integrated?(request,env)=>bot.handleTelegramWebhook(request,env,upstream):bindExistingWebhook(bot.handleTelegramWebhook,upstream);
+ const secret=await bot.webhookSecret(token),chat={id:100000001,type:'private'};
  const run=(update,header=secret)=>handle(new Request('https://local.invalid/api/telegram/webhook',{method:'POST',headers:{'x-telegram-bot-api-secret-token':header},body:JSON.stringify(update)}),env);
  const cmd=(id,text)=>({update_id:id,message:{chat,text}});
  assert.equal((await run(cmd(1,'/start'),'bad')).status,403);assert.equal(sent.length,0);
  assert.equal((await run(cmd(1,'/start'))).status,200);const first=sent.at(-1);assert.equal(first.payload.reply_markup.inline_keyboard.flat().length,7);
  const before=await state.loadSession(db,chat.id),count=sent.length;await run(cmd(1,'/start'));assert.equal(sent.length,count);
  rejectMedia=true;assert.equal((await run(cmd(2,'/start'))).status,200);assert.equal(sent.at(-1).method,'sendMessage');assert.equal(sent.at(-1).payload.reply_markup.inline_keyboard.flat().length,7);rejectMedia=false;
- const adapter=createTelegramTransport(token,upstream);await news.newsCommand(cmd(3,'/news_on'),env,adapter);await db.prepare('UPDATE telegram_world_news SET next_at=0 WHERE chat_id=?').bind(String(chat.id)).run();limited=true;await news.sendDueWorldNews(env,adapter);limited=false;const row=await db.prepare('SELECT next_at FROM telegram_world_news WHERE chat_id=?').bind(String(chat.id)).first();assert.ok(row.next_at>=Math.floor(Date.now()/1000)+410);
+ const adapter=createTelegramTransport(token,upstream);if(integrated)assert.equal((await run(cmd(3,'/news_on'))).status,200);else await news.newsCommand(cmd(3,'/news_on'),env,adapter);await db.prepare('UPDATE telegram_world_news SET next_at=0 WHERE chat_id=?').bind(String(chat.id)).run();limited=true;await news.sendDueWorldNews(env,integrated?upstream:adapter);limited=false;const row=await db.prepare('SELECT next_at FROM telegram_world_news WHERE chat_id=?').bind(String(chat.id)).first();assert.ok(row.next_at>=Math.floor(Date.now()/1000)+410);
  assert.deepEqual((await state.loadSession(db,chat.id)).world,before.world);
  await fc.assert(fc.asyncProperty(fc.string({minLength:1,maxLength:50}),async text=>{const r=await adapter('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',body:JSON.stringify({chat_id:chat.id,text})});assert.equal(r.status,200);assert.equal(sent.at(-1).payload.text,text);}),{numRuns:16,seed:77});
  await assert.rejects(()=>adapter('https://api.telegram.org/bot'+token+'/setWebhook',{method:'POST',body:'{}'}));
- console.log(JSON.stringify({status:'local_pass',sha,engine:'grammy+miniflare+zod+fast-check',checks:['webhook signature','seven original buttons','replay','media fallback','news 429 backoff','unchanged world','16 payload cases','no webhook mutation'],production:false}));
+ console.log(JSON.stringify({status:'local_pass',sha,engine:'grammy+miniflare+zod+fast-check',integrated,checks:['webhook signature','seven original buttons','replay','media fallback','news 429 backoff','unchanged world','16 payload cases','no webhook mutation'],production:false}));
 }finally{await mf.dispose();}
