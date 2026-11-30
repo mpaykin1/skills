@@ -65,7 +65,9 @@ def digest(a, now, include_paused=False):
             issues.append({'kind': 'invalid_result_scheduled_for', 'certainty': 'observed'})
         else:
             run_schedule = parse_dt(run.get('scheduled_for'))
-            if run_schedule is not None and abs((result_schedule - run_schedule).total_seconds()) > 300:
+            if run_schedule is None:
+                issues.append({'kind': 'result_schedule_unverifiable', 'certainty': 'observed'})
+            elif abs((result_schedule - run_schedule).total_seconds()) > 300:
                 issues.append({'kind': 'result_schedule_mismatch', 'certainty': 'observed'})
     if 'created_at' in result:
         created = parse_result_dt(result['created_at'])
