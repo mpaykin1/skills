@@ -20,9 +20,13 @@ def parse_dt(v):
 
 
 def digest(a, now, include_paused=False):
-    if not a.get('is_enabled') and not include_paused:
+    enabled = a.get('is_enabled') is True
+    invalid_enabled = 'is_enabled' in a and not isinstance(a['is_enabled'], bool)
+    if not enabled and not include_paused and not invalid_enabled:
         return None
     issues = []
+    if invalid_enabled:
+        issues.append({'kind': 'invalid_is_enabled', 'certainty': 'observed'})
 
     def mapping(value, field):
         if value is None:
@@ -115,7 +119,7 @@ def digest(a, now, include_paused=False):
     # Skill evidence must be checked against actual artifacts/commands.
     return {
         'task_id': a.get('id'), 'title': a.get('title'),
-        'is_enabled': bool(a.get('is_enabled')),
+        'is_enabled': enabled,
         'last_run_id': run_id, 'status': status,
         'has_result': bool(result), 'issues': issues,
         'skill_use': 'unverified', 'code_change': 'unverified',
