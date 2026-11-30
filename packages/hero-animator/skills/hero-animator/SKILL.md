@@ -86,5 +86,5 @@ The builder separates the objective from sound/pause controls on desktop and fro
 
 `test_adventure.mjs` проверяет тот же held/pressed input до победы, включая реальный AI-урон, смерть, рестарт и бросок. `test_complete_builder.py PACK.json` проверяет реальный набор и отрицательные случаи: потерянный вид, внешний URL, неверный canonical SHA, выход за атлас. Сборщик встраивает изображения/JS без CDN/fetch и сохраняет исходный HTML. После сборки обязательна отдельная браузерная offline проверка keyboard/touch в desktop/portrait/landscape и реальное прохождение; structural PASS не равен художественному PASS. Новые исходники и неутверждённые кадры не включать в approved папку автоматически.
 
-
-
+## META ASSETS connection — meta-code-assets-v1
+До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.
