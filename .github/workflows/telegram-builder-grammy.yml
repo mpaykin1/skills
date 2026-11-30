@@ -1,0 +1,118 @@
+name: Telegram Games Builder OSS integration
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ai/chatgpt/telegram-games-builder-*'
+    paths:
+      - '.github/workflows/telegram-builder-grammy.yml'
+      - 'packages/telegram-games-builder/skills/telegram-games-builder/scripts/**'
+permissions:
+  contents: read
+concurrency:
+  group: telegram-builder-grammy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve exact existing bot candidate
+        id: bot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/649",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.bot.outputs.sha }}
+          path: bot-candidate
+          persist-credentials: false
+      - name: Prepare existing bot dependency lock
+        working-directory: bot-candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if node -e 'process.exit(require("./package.json").dependencies.grammy === "1.38.3" ? 0 : 1)'; then
+            npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          else
+            cp package-lock.json "$RUNNER_TEMP/meta-telegram-original-lock.json"
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact grammy@1.38.3 zod@4.4.3
+            node -e 'const a=require(process.env.RUNNER_TEMP+"/meta-telegram-original-lock.json").packages,b=require("./package-lock.json").packages;const changed=Object.fromEntries(Object.entries(b).filter(([k,v])=>JSON.stringify(a[k])!==JSON.stringify(v)));const removed=Object.keys(a).filter(k=>!Object.hasOwn(b,k));console.log("META_LOCK_DELTA="+JSON.stringify({changed,removed}));'
+            git restore package.json package-lock.json
+          fi
+      - name: Test canonical server transport, not wrapper only
+        working-directory: bot-candidate
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./package.json").dependencies.grammy === "1.38.3" ? 0 : 1)'; then
+            node --test test/telegram-transport.test.mjs test/telegram-game.test.mjs
+          fi
+      - name: Install pinned transport dependencies
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm ls --depth=0
+      - name: Verify original webhook through grammY in isolated D1
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node grammy-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Verify Dexie local saves and outbox invariants
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node dexie-local.mjs
+      - name: Verify network faults through real grammY and Dexie adapters
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node msw-local.mjs
+      - name: Resolve exact economy candidate
+        id: economy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/648",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.economy.outputs.sha }}
+          path: economy-candidate
+          persist-credentials: false
+      - name: Verify real concurrent PostgreSQL transactions and Dexie recovery
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          ECONOMY_SHA: ${{ steps.economy.outputs.sha }}
+        run: node pg-concurrent.mjs "$GITHUB_WORKSPACE/economy-candidate" "$ECONOMY_SHA"
+      - name: Validate canonical dependency graph with Graphlib and XState
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node graph-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Verify local OpenTelemetry with network and graph adapters
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node telemetry-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Install pinned Chromium for native IndexedDB
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Verify actual browser persistence and build isolated client module
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node browser-storage-local.mjs "$RUNNER_TEMP/meta-harmony-journal/journal.js"
+      - name: Keep verified client module for scoped integration
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: meta-harmony-journal
+          path: ${{ runner.temp }}/meta-harmony-journal/journal.js
+          retention-days: 1
+          if-no-files-found: error
