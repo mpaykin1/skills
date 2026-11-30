@@ -1,4 +1,4 @@
-name: Telegram Games Builder grammY compatibility
+name: Telegram Games Builder transport and persistence
 on:
   workflow_dispatch:
   push:
@@ -47,3 +47,6 @@ jobs:
         env:
           BOT_SHA: ${{ steps.bot.outputs.sha }}
         run: node grammy-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Verify Dexie local saves and outbox invariants
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node dexie-local.mjs
