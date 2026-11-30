@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026113006'
+    if: github.head_ref == 'nexus/hourly-p3-2026113008'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m py_compile packages/skill-synergy-manager/scripts/nexus_automation_audit.py
           python3 - <<'PY'
           import json, pathlib, subprocess, tempfile
           root = pathlib.Path.cwd()
@@ -363,7 +364,7 @@ jobs:
               item = strict_case('completed', {'content_text':value})
               assert item['has_result'] and item['status']=='completed'
               assert item['issues']==[{'kind':'invalid_result_content_text','certainty':'observed'}], item
-          for value, expected in [('',set()),('done',set()),('no commits',{'possibly_idle_run'})]:
+          for value, expected in [('',{'completed_empty_report'}),('done',set()),('no commits',{'possibly_idle_run'})]:
               item = strict_case('completed', {'content_text':value})
               assert {i['kind'] for i in item['issues']}==expected, item
           assert not strict_case('completed', {})['issues']
@@ -393,5 +394,21 @@ jobs:
               assert [i for i in item['issues'] if i['kind']=='invalid_last_run_id'] == expected, item
               assert 'private-id-sentinel' not in json.dumps(item)
           print('LAST_RUN_ID_OUTPUT_GUARD_PASS')
+          # Empty linked completed reports are observed, not missing or failed.
+          for value in ('', ' ', chr(9)+chr(10), chr(160)):
+              assert isinstance(value,str) and not value.strip()
+              item = strict_case('completed', {'content_text':value})
+              assert item['has_result'] and item['status']=='completed'
+              assert item['issues']==[{'kind':'completed_empty_report','certainty':'observed'}], item
+              for state in ('failed','no_update','in_progress'):
+                  item = strict_case(state, {'content_text':value})
+                  assert not any(i['kind']=='completed_empty_report' for i in item['issues']), item
+              for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+                  item = strict_case('completed', {'content_text':value}, link)
+                  assert not item['has_result']
+                  assert {i['kind'] for i in item['issues']}=={kind,'completed_without_result'}, item
+          assert not strict_case('completed', {'content_text':' done '})['issues']
+          assert not strict_case('completed', {})['issues']
+          print('EMPTY_COMPLETED_REPORT_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
