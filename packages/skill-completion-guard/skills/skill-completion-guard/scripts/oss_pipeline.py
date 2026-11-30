@@ -50,7 +50,7 @@ def network(root, host):
     rc,out=run(["curl","-q","--head","--silent","--show-error","--output","/dev/null","--write-out","%{http_code}","--max-time","10","--proto","=https","https://"+host+"/"],root,15)
     return {"host":host,"exit":rc,"http":out.strip(),"status":{0:"http_response",5:"proxy_dns",6:"dns",7:"connection",28:"timeout",35:"tls",60:"tls"}.get(rc,"unknown")}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("root",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--probe",choices=["github.com","pypi.org","registry.npmjs.org"]);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("root",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--probe",choices=["github.com","pypi.org","registry.npmjs.org"]);mode=p.add_mutually_exclusive_group();mode.add_argument("--dispatch-snapshot",type=Path);mode.add_argument("--dispatch-live",action="store_true");a=p.parse_args()
     root=a.root.resolve();out=a.out.resolve()
     if not (root/"packages").is_dir(): p.error("META repository packages directory required")
     out.mkdir(parents=True,exist_ok=True)
@@ -62,7 +62,15 @@ def main():
         rc,_=run([sys.executable,str(Path(__file__).with_name("collect.py")),str(root),"--out",str(queue)],root,90)
         report["collector"]="complete" if rc==0 else "failed"
         if rc!=0 and queue.exists(): queue.unlink()
+    report["dispatch"]="not_requested"
+    if a.dispatch_snapshot or a.dispatch_live:
+        report["dispatch"]="blocked"
+        if report["collector"]=="complete" and report["discovery"]["status"]=="complete":
+            args=[sys.executable,str(Path(__file__).with_name("dispatch.py")),str(queue),"--out",str(out/"dispatch-plan.json")]
+            args+=["--snapshot",str(a.dispatch_snapshot.resolve())] if a.dispatch_snapshot else ["--live"]
+            rc,_=run(args,root,120)
+            report["dispatch"]="planned" if rc==0 else "incomplete"
     (out/"diagnostics.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("candidates=%d schema=%s collector=%s"%(len(report["discovery"]["candidates"]),report["schema"]["status"],report["collector"]))
-    return 0 if report["collector"]=="complete" and report["discovery"]["status"]=="complete" else 2
+    return 0 if report["collector"]=="complete" and report["discovery"]["status"]=="complete" and report["dispatch"] in {"not_requested","planned"} else 2
 if __name__=="__main__": raise SystemExit(main())
