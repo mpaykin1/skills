@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   policy:
-    if: github.head_ref == 'nexus/skill-automation-loop-20261130'
+    if: github.head_ref == 'nexus/cross-cycle-dedup-20261130'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -40,5 +40,20 @@ jobs:
           assert decide(s)['action']=='NOOP'
           s=state(3,3); s['slots'][0]['verified']=False
           assert decide(s)['useful']==2
+          s=state(3,3, prior_artifacts=['sha-0'], prior_goals=['enabled-validation'], require_goal=True)
+          s['slots'][0]['goal']='new-a'
+          s['slots'][1]['goal']='enabled-validation'
+          s['slots'][2]['goal']='new-b'
+          o=decide(s)
+          assert o['useful']==1 and o['action']=='REPAIR_RETRY'
+          assert [v['reason'] for v in o['rejected']]==['duplicate_artifact','duplicate_goal']
+          s=state(3,3, require_goal=True)
+          s['slots'][0]['goal']='new'
+          s['slots'][1]['goal']='new'
+          assert decide(s)['useful']==1
+          assert [v['reason'] for v in decide(s)['rejected']]==['duplicate_goal','missing_goal']
+          s=state(2,2, prior_artifacts=[' sha-0 '])
+          assert decide(s)['useful']==1
+          print('CROSS_CYCLE_DEDUP_GUARD_PASS')
           print('NEXUS_POLICY_GUARD_PASS')
           PY
