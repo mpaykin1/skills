@@ -1,11 +1,11 @@
 import Dexie from 'dexie';
-import {z} from 'zod';
+import * as z from 'zod/mini';
 
 // Local-only persistence. The old server remains authoritative for currency and Genie turns.
-const accountSchema=z.string().regex(/^(?:browser|[1-9][0-9]{0,15})$/);
+const accountSchema=z.string().check(z.regex(/^(?:browser|[1-9][0-9]{0,15})$/));
 const modeSchema=z.enum(['harmony','genie']);
-const versionSchema=z.number().int().nonnegative().safe();
-const tagSchema=z.string().min(1).max(128).nullable();
+const versionSchema=z.int().check(z.nonnegative());
+const tagSchema=z.nullable(z.string().check(z.minLength(1),z.maxLength(128)));
 const payloadSchema=z.record(z.string(),z.json());
 const MAX_BYTES=256*1024;
 export const keyFor=(account,mode)=>JSON.stringify([accountSchema.parse(account),modeSchema.parse(mode)]);
@@ -39,7 +39,7 @@ export function createSaveStore({name='meta-telegram-builder-v1',indexedDB,IDBKe
   const raw=storage.getItem('meta_world_v1_'+account);
   if(raw===null)return null;
   if(typeof raw!=='string'||new TextEncoder().encode(raw).byteLength>MAX_BYTES)throw Error('SAVE_TOO_LARGE');
-  const legacy=z.object({rev:versionSchema,world:z.string().nullable(),earned:z.array(z.string()),used:z.array(z.string())}).passthrough().parse(JSON.parse(raw));
+  const legacy=z.looseObject({rev:versionSchema,world:z.nullable(z.string()),earned:z.array(z.string()),used:z.array(z.string())}).parse(JSON.parse(raw));
   if(legacy.world!==null){const world=JSON.parse(legacy.world);if(world?.version!==7||!Array.isArray(world.objects))throw Error('INVALID_LEGACY_WORLD')}
   const data=normalize(legacy);
   return db.transaction('rw',worlds,outbox,async()=>{
@@ -50,7 +50,7 @@ export function createSaveStore({name='meta-telegram-builder-v1',indexedDB,IDBKe
  // Acknowledgement is supplied ONLY by a confirmed successful cloud operation.
  // No Telegram CloudStorage request is made here. Stale ACK never clears newer work.
  async function acknowledge(account,mode,version,baseTag,newTag){
-  const key=keyFor(account,mode);versionSchema.parse(version);tagSchema.parse(baseTag);z.string().min(1).max(128).parse(newTag);
+  const key=keyFor(account,mode);versionSchema.parse(version);tagSchema.parse(baseTag);z.string().check(z.minLength(1),z.maxLength(128)).parse(newTag);
   return db.transaction('rw',worlds,outbox,async()=>{
    const row=await worlds.get(key),queued=await outbox.get(key);
    if(!row||!queued||row.version!==version||queued.version!==version||row.remoteTag!==baseTag)return false;
@@ -60,7 +60,7 @@ export function createSaveStore({name='meta-telegram-builder-v1',indexedDB,IDBKe
  // Import a confirmed remote snapshot only if no local write is pending and the
  // exact local generation and remote base observed before fetching still match.
  async function acceptRemote(account,mode,payload,expectedVersion,baseTag,newTag){
-  const key=keyFor(account,mode),data=normalize(payload);versionSchema.parse(expectedVersion);tagSchema.parse(baseTag);z.string().min(1).max(128).parse(newTag);
+  const key=keyFor(account,mode),data=normalize(payload);versionSchema.parse(expectedVersion);tagSchema.parse(baseTag);z.string().check(z.minLength(1),z.maxLength(128)).parse(newTag);
   return db.transaction('rw',worlds,outbox,async()=>{
    const row=await worlds.get(key);
    if(await outbox.get(key)||(row?.version??0)!==expectedVersion||(row?.remoteTag??null)!==baseTag||expectedVersion>=Number.MAX_SAFE_INTEGER)conflict('REMOTE_CONFLICT');

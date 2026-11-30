@@ -2,7 +2,7 @@
 name: telegram-games-builder
 description: Разработка HTML5/Three.js игр и Telegram Mini Apps на GitHub Pages с повторным использованием существующего World_server и @World_serverbot; два режима, сохранения, новости, экономика, мультиплеер, без новых воркеров и ботов.
 ---
-# META Telegram Games Builder v1.6.1
+# META Telegram Games Builder v1.6.2
 
 ## Канон и вход
 - `mpaykin1/meta6-lab` — песочница и GitHub Pages, `telegram-mini-app/`. `meta6` только чтение. Прочитать AGENTS.md, GPT.md, FINISH и FIX, источники по allowlist. Не заменять оригинальные модели, анимации или музыку примитивами. Только бесплатные средства.
@@ -63,3 +63,6 @@ OpenTelemetry API 1.9.0 + SDK Trace Base 2.1.0 (Apache-2.0), только devDep
 
 ## v1.6.1 — native browser and maintained tracing SDK
 All six OSS gates passed CI 46411115264 on exact candidate heads; the original game browser path subsequently passed CI 46525037893 (two changing frames, landscape, actual purchase, local debit and reload). These are isolated candidate checks, not live Telegram. Migrate deprecated SDK Trace Base 2.1.0 to official @opentelemetry/sdk-trace 3.1.1 and API 1.10.0; no exporter/global registration. `harmony-journal.mjs` combines existing Dexie and Zod as a local versioned per-account persistence journal, not a second cloud sender. `browser-storage-local.mjs` bundles it with esbuild and checks real Chromium IndexedDB, reload, account separation and stale/divergent data. It can output a minified browser bundle only after PASS. Use verified bundle in separate scoped client PR; preserve legacy storage and actual Telegram cloud sync. Do not claim game integration until native game route and separate physical devices are verified.
+
+## v1.6.2 — bounded client bundle
+CI 46525783386 confirmed the maintained OpenTelemetry SDK and all previous six OSS groups. Native-browser bundle exceeded the 320 KiB gate. Use the official tree-shakable Zod Mini entry point in the Dexie store and Harmony journal, with the same regex, safe nonnegative integer, nullable, length and loose-object contracts. Do not raise the bundle limit. The existing property checks and actual native IndexedDB check must pass again; not yet a production change.

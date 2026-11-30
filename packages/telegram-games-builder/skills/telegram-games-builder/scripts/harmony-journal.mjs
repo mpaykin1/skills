@@ -1,7 +1,7 @@
 import {createSaveStore} from './dexie-save.mjs';
-import {z} from 'zod';
+import * as z from 'zod/mini';
 // A per-account local journal, not an additional cloud writer or economy authority.
-const snapshotSchema=z.object({rev:z.number().int().nonnegative().safe(),world:z.string().nullable(),earned:z.array(z.string()),used:z.array(z.string())}).passthrough();
+const snapshotSchema=z.looseObject({rev:z.int().check(z.nonnegative()),world:z.nullable(z.string()),earned:z.array(z.string()),used:z.array(z.string())});
 const normalize=value=>{
  const copy=snapshotSchema.parse(JSON.parse(JSON.stringify(value)));
  if(copy.world!==null){const w=JSON.parse(copy.world);if(w?.version!==7||!Array.isArray(w.objects))throw Error('INVALID_HARMONY_WORLD');}

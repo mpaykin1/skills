@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const entry=fileURLToPath(new URL('./harmony-journal.mjs',import.meta.url));
 const bundle=await build({entryPoints:[entry],bundle:true,format:'iife',globalName:'MetaHarmonyJournal',platform:'browser',target:['safari15','chrome100'],minify:true,legalComments:'inline',write:false});
-const code=bundle.outputFiles[0].contents;assert.ok(code.byteLength<320*1024,'Unexpected client persistence bundle size');
+const code=bundle.outputFiles[0].contents;assert.ok(code.byteLength<320*1024,'Unexpected client persistence bundle size: '+code.byteLength+' bytes');
 const server=createServer((req,res)=>{if(req.url==='/journal.js'){res.writeHead(200,{'content-type':'text/javascript'});res.end(code)}else if(req.url==='/'){res.writeHead(200,{'content-type':'text/html'});res.end('<!doctype html><meta charset="utf-8"><script src="/journal.js"></script>')}else{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;const checks=[];
