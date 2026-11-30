@@ -33,7 +33,7 @@ export function buildGraphs(raw){
  return {engineering,acceptance};
 }
 const factsSchema=z.object({verifiedLocal:z.array(z.enum(ids)).default([]),unavailableLanes:z.array(z.enum(['frontend','backend','mixed','device','release'])).default([]),serverReleaseBlocked:z.boolean().default(false)}).strict();
-export function choose(raw,facts={}){
+function chooseCore(raw,facts={}){
  const {engineering:g,acceptance}=buildGraphs(raw),f=factsSchema.parse(facts),done=new Set(f.verifiedLocal),unavailable=new Set(f.unavailableLanes);
  if(f.serverReleaseBlocked)unavailable.add('release'); // no impact on backend local verification or frontend implementation
  const topological=alg.topsort(g),ready=[],blocked=[];
@@ -46,3 +46,5 @@ export function choose(raw,facts={}){
  const actor=createActor(machine).start(),state=actor.getSnapshot().value;actor.stop();
  return {state,next:ready[0]?.id??null,ready,blocked,taskCount:g.nodeCount(),dependencyCount:g.edgeCount(),acceptanceGroupOrder:alg.topsort(acceptance),releaseAccepted:false};
 }
+
+export function choose(raw,facts={},diagnostics=null){return diagnostics?diagnostics.measureSync('plan.route',()=>chooseCore(raw,facts),r=>r.state):chooseCore(raw,facts);}
