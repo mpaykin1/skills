@@ -16,7 +16,7 @@ def run(args, cwd, timeout=30):
 def scan(root):
     if not shutil.which("rg"):
         return {"status":"unknown","reason":"ripgrep unavailable","candidates":[]}
-    rc,out=run(["rg","--json","--ignore-case","--hidden","-g","!.git/**","-g","!**/node_modules/**","-g","!**/.venv/**","-g","!**/completion-events.jsonl","-g","*.md","-g","*.txt","-g","*.py","-g","*.js","-g","*.mjs",PATTERN,"packages"],root,90)
+    rc,out=run(["rg","--json","--ignore-case","--hidden","-g","*.md","-g","*.txt","-g","*.py","-g","*.js","-g","*.mjs","-g","!**/.git/**","-g","!**/node_modules/**","-g","!**/.venv/**","-g","!**/completion-events.jsonl",PATTERN,"packages"],root,90)
     hits=[]
     for line in out.splitlines():
         obj=json.loads(line)
