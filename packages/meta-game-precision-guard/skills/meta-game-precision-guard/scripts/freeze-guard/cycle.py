@@ -31,24 +31,32 @@ def metrics(snapshot):
     return {'raf_p95_ms':pct(.95),'raf_p99_ms':pct(.99),'raf_max_ms':frames[-1],
             'raf_samples':len(frames),'long_task_ms':sum(x['duration'] for x in snapshot['long']) if snapshot['longSupported'] else None}
 
-def run_phase(factory, replay, observe, mode, identity, workload, cycles=2):
+def run_phase(factory, replay, observe, mode, identity, workload, cycles=2, stage=None):
     """factory() is a context manager yielding a fresh, initialized trusted Playwright page.
     replay(page) performs normal input; observe(page) returns independent JSON outcome.
     Invoke in an independently time-bounded worker. Each phase uses a fresh context.
     """
     if mode not in MODES or not 2<=cycles<=8: raise ValueError('invalid phase/cycles')
     if not all(identity.get(k) for k in ('game','revision','contractHash','scenarioId','sha256')): raise ValueError('missing identity')
+    notify=stage or (lambda name: None)
     outcomes=[]; errors=[]; data={}
+    notify('browser_open')
     with factory() as page:
+        notify('browser_ready')
         page.on('pageerror',lambda e:errors.append(str(e)[:500])); page.on('crash',lambda:errors.append('page crash'))
         cdp=page.context.new_cdp_session(page) if mode!='clean' else None
         def one():
+            n=len(outcomes)
+            notify('replay:'+str(n))
             replay(page)
+            notify('observation:'+str(n))
             result=observe(page); json.dumps(result,allow_nan=False)
             if result is None: raise ValueError('missing independent outcome')
             outcomes.append(result)
+            notify('observed:'+str(n))
         def all_cycles():
             for _ in range(cycles): one()
+        notify('diagnostic_setup:'+mode)
         if mode=='clean':
             if not page.evaluate('Boolean(window.__precisionFreezeProbe)'): page.evaluate(watchdog.PROBE)
             # Clear only observer samples, not the game or authoritative state.
@@ -70,6 +78,8 @@ def run_phase(factory, replay, observe, mode, identity, workload, cycles=2):
             data=allocation.summarize(allocation.capture(cdp,all_cycles))
         else:
             interaction.install(page); all_cycles(); page.wait_for_timeout(350); data=interaction.summarize(interaction.capture(page))
+        notify('browser_close')
+    notify('phase_complete')
     return {'status':'PHASE_OBSERVED_RUNTIME_UNVERIFIED','mode':mode,'identity':identity,'workloadHash':workload_hash(workload),'cycles':cycles,'outcomes':outcomes,'errors':errors,'data':data}
 
 def compare_clean(before,after,expected,tolerances):
