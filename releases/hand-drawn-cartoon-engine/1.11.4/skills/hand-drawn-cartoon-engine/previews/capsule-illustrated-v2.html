@@ -1,0 +1,100 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atmospheric descent — illustrated motion preview</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a111e}svg{display:block;width:100dvw;height:100dvh}</style><svg id="world" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Рисованная капсула с человеком над планетой"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#090e18"/><stop offset=".55" stop-color="#162936"/><stop offset="1" stop-color="#365b70"/></linearGradient>
+<radialGradient id="ocean" cx=".36" cy="0" r="1"><stop stop-color="#9ccac5"/><stop offset=".44" stop-color="#286a75"/><stop offset="1" stop-color="#123c51"/></radialGradient>
+<linearGradient id="land" x2=".2" y2="1"><stop stop-color="#f9d9a0"/><stop offset=".4" stop-color="#a79b65"/><stop offset="1" stop-color="#6d745c"/></linearGradient>
+<linearGradient id="cap" x2=".85" y2="1"><stop stop-color="#f5dfb0"/><stop offset=".55" stop-color="#c9a77a"/><stop offset="1" stop-color="#82715c"/></linearGradient>
+<linearGradient id="steel" x2=".4" y2="1"><stop stop-color="#bac4c7"/><stop offset=".65" stop-color="#667c88"/><stop offset="1" stop-color="#3b4b59"/></linearGradient>
+<linearGradient id="glass" x2="1" y2=".1"><stop stop-color="#b9e5ec" stop-opacity=".48"/><stop offset=".34" stop-color="#ceeaf2" stop-opacity=".10"/><stop offset=".78" stop-color="#8bc2d4" stop-opacity=".28"/><stop offset="1" stop-color="#c5ecf4" stop-opacity=".50"/></linearGradient>
+<linearGradient id="trail" x2="0" y2="1"><stop stop-color="#f6c795" stop-opacity="0"/><stop offset=".62" stop-color="#f0d2a5" stop-opacity=".20"/><stop offset="1" stop-color="#fff1c6" stop-opacity=".64"/></linearGradient>
+<linearGradient id="haze" x2="0" y2="1"><stop stop-color="#ffe9af" stop-opacity=".43"/><stop offset=".7" stop-color="#ffd8a5" stop-opacity="0"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="7"/></filter><filter id="glow"><feGaussianBlur stdDeviation="3.6"/></filter><clipPath id="window"><path d="M-35-59 Q0-65 35-59 L32 48 Q0 58-32 48Z"/></clipPath><clipPath id="planetClip"><path d="M-750 130 Q-260-156 0-154 Q310-158 750 140V800H-750Z"/></clipPath>
+</defs><rect id="bg" fill="url(#sky)" width="100%" height="100%"/><g id="stars"/><g id="planet"><path d="M-750 130 Q-260-156 0-154 Q310-158 750 140" fill="none" stroke="#a7f8f0" stroke-width="15" opacity=".65" filter="url(#blur)"/><path d="M-750 130 Q-260-156 0-154 Q310-158 750 140V800H-750Z" fill="url(#ocean)" stroke="#1a3740" stroke-width="3"/><g clip-path="url(#planetClip)" stroke="#4f4937" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+<path fill="url(#land)" d="M-740-75 Q-683-47-633-81 Q-594-112-553-92 Q-510-71-463-96 Q-423-118-390-96 Q-354-83-333-107 Q-309-118-284-105 Q-267-97-246-114 Q-217-132-193-115 Q-173-101-152-123 Q-125-140-104-128 Q-78-116-61-136 Q-28-155 7-138 Q40-143 74-154 Q103-161 140-149 Q151-135 169-129 Q187-124 190-111 Q198-94 229-86 Q255-75 241-57 Q226-39 245-21 Q268 6 248 27 Q234 43 208 47 Q185 48 177 69 Q172 86 149 99 Q125 110 126 133 Q126 149 100 164 Q80 172 74 193 Q67 215 41 226 Q12 231 5 257 Q-6 279-34 285 Q-65 296-76 320 Q-93 338-121 329 Q-149 319-160 287 Q-177 267-205 265 Q-228 264-241 241 Q-252 215-279 209 Q-307 208-324 184 Q-335 166-365 161 Q-396 157-405 135 Q-412 117-444 104 Q-478 92-479 66 Q-477 47-510 42 Q-543 34-551 13 Q-560-5-584 8 Q-607 16-634 2 Q-663-17-692-5 L-740-16Z"/>
+<path fill="#c28f68" d="M166-151 Q207-152 229-130 Q251-110 282-116 Q311-119 332-96 Q353-73 382-78 Q418-86 448-49 Q466-21 445-7 Q416 4 406 31 Q396 56 369 60 Q342 58 332 81 Q320 104 288 97 Q267 92 273 64 Q279 43 259 27 Q243 14 252-12 Q261-31 244-47 Q221-63 230-79 Q218-92 192-100 Q182-119 166-151Z"/>
+<path fill="#a78663" d="M-520 48 Q-501 77-480 83 Q-455 86-454 110 Q-455 134-432 148 Q-404 164-413 188 Q-422 207-402 235 Q-384 260-405 284 Q-430 309-463 277 Q-488 251-512 249 Q-540 235-549 208 Q-552 187-580 173 Q-604 159-593 129 Q-582 104-608 85 Q-632 67-620 40 Q-592 12-565 30 Q-544 44-520 48Z"/>
+<path fill="#b3b17a" stroke="none" opacity=".33" d="M-690-59Q-507-113-420-53T-210-77T-26-109T169-115Q89-61 66-9Q-2 16-95-6T-248 12T-414 20T-548-4Z"/>
+<path fill="#eac18a" stroke="none" opacity=".38" d="M-310-112Q-160-157 3-138T155-140L184-109Q136-84 74-90T-55-65T-190-68T-310-61Z"/>
+<path fill="#827c52" stroke="none" opacity=".24" d="M-386 40Q-245 0-207 64T-76 117T33 145Q2 236-85 281T-223 247T-340 147Z"/>
+<g fill="none" stroke="#655941" stroke-width="1.7" opacity=".9"><path d="M-505-82q16 15 39 13t31 9q11 18 44 12t53 20q12 11 35 3M-246-114q12 23-5 34t12 26q19 8 8 25t31 26M-104-128q-14 15-1 30t-27 24q-23 2-14 23t-9 31M74-154q-4 18-27 20t-20 22q-5 11-29 11t-20 19q4 17-18 30t-21 28M169-129q-20 18-13 38t-27 22q-30-2-25 23t-28 18M208 47q-21-17-41-2t-40 1q-19-18-38 3t-38 11q-28-3-34 22M126 133q-23-12-45 9t-37 11q-20-9-40 12M-479 66q30-19 58-6t36 3q21-12 38 4t31 8M-324 184q-8-24 13-36t-2-27q-27-15-10-35M-205 265q13-13 3-32t16-38q21-14 8-35t14-25M-76 320q-13-24 8-46t4-31q-20-10-6-34t-7-29M5 257q-19-11-25-28t-31-12M-120 46q-18 18-44 7t-30 17q-7 24-29 18M-42 105q17-20-2-31t13-28M-365 161q-19-8-26-23t-27-13M282-116q-14 23 2 44t0 44q-4 18 12 30"/></g>
+<path fill="none" stroke="#c0e5d1" stroke-width="5.2" opacity=".8" d="M-692-5Q-663-17-634 2Q-607 16-584 8Q-560-5-551 13Q-543 34-510 42Q-477 47-479 66Q-478 92-444 104M245-21Q268 6 248 27Q234 43 208 47Q185 48 177 69Q172 86 149 99Q125 110 126 133Q126 149 100 164Q80 172 74 193"/>
+<rect x="-750" y="-160" width="1500" height="420" fill="url(#haze)" stroke="none"/>
+</g><path d="M-750 130 Q-260-156 0-154 Q310-158 750 140" fill="none" stroke="#bff1e5" stroke-width="4"/></g>
+<g id="capsule"><g id="wake"><path d="M-27-83Q-30-137-12-241Q0-302 7-350Q17-277 25-220Q42-128 35-79Z" fill="url(#trail)" filter="url(#blur)"/><path d="M-18-78Q-17-172-2-264Q4-313 7-348Q7-257 18-174Q25-111 20-78Z" fill="url(#trail)" opacity=".40" filter="url(#blur)"/></g><g id="sparks" opacity=".38"/><path d="M-37-62 Q-43-94 0-105 Q35-104 39-62L34 60Q25 91 0 94Q-25 90-35 60Z" fill="#bbdce1" opacity=".36" filter="url(#glow)"/><path d="M-35-59Q0-65 35-59L32 48Q0 58-32 48Z" fill="#8fb6c5" stroke="#292f33" stroke-width="2.5"/><g clip-path="url(#window)"><path d="M-30 46Q0 52 30 46" stroke="#50646b" stroke-width="3" fill="none"/><path d="M-29-52L-27 44M27-52L25 44" stroke="#d5e3de" stroke-width="2.4" opacity=".7"/><g id="person" fill="none" stroke="#242b2d" stroke-linecap="round" stroke-linejoin="round"><path id="legsFar" stroke="#394345" stroke-width="2.15"/><path id="armsFar" stroke="#394345" stroke-width="2.1"/><path id="body" stroke-width="2.6"/><path id="legs" stroke-width="2.6"/><path id="arms" stroke-width="2.45"/><g id="head"><ellipse rx="9.7" ry="10.5" fill="#faf1d9" stroke-width="2.1"/><path d="M-5-5Q-2-8 1-8" stroke="#fff8e2" stroke-width="1.2"/></g></g><path d="M-35-59Q0-65 35-59L32 48Q0 58-32 48Z" fill="url(#glass)"/><path d="M-30-54L-23-54-29 39M17-53L24-53 20-15" fill="none" stroke="#e0f8f4" stroke-width="2.8" opacity=".60"/><path d="M-20-40l10-11m28 71 7-10" stroke="#f0fffc" stroke-width="1.7" opacity=".5"/></g><path d="M-36-62Q-36-90-13-100Q4-107 21-94Q34-84 38-62Q1-72-36-62Z" fill="url(#cap)" stroke="#302e2e" stroke-width="3"/><path d="M-30-74Q-21-95-2-99" stroke="#fff0c8" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-39-65Q0-76 40-64L40-58Q0-68-39-59Z" fill="#c5ac83" stroke="#2a3032" stroke-width="2.4"/><path d="M-34-57L-30 48M34-57L30 48" stroke="#303b42" stroke-width="5"/><path d="M-35-56L-32 46M32-56L28 46" stroke="#c1cdd0" stroke-width="1.5"/><path d="M-37 49Q0 59 37 49L34 60Q26 86 4 89Q-25 90-34 60Z" fill="url(#steel)" stroke="#30383d" stroke-width="3"/><path d="M-36 49Q0 57 36 49L37 55Q0 64-37 55Z" fill="#99a6ab" stroke="#30383d" stroke-width="2.2"/><path d="M-25 65Q-16 79 4 80L20 73" fill="none" stroke="#d2d6cf" stroke-width="1.5" opacity=".46"/></g></svg><script>
+// Native independent helper: no third-party runtime dependency.
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const finite=(...x)=>x.every(Number.isFinite);
+// 2D two-link analytic IK. bend = +1/-1; maxFlex in radians from straight.
+function twoBoneIK(root,target,l1,l2,{bend=1,maxFlex=Math.PI,minFlex=0}={}){
+ if(!finite(root.x,root.y,target.x,target.y,l1,l2,bend,maxFlex,minFlex)||l1<=0||l2<=0||minFlex<0||maxFlex>Math.PI||maxFlex<minFlex)throw new RangeError('Invalid IK input');
+ const dx=target.x-root.x,dy=target.y-root.y,d=Math.hypot(dx,dy),a=d>1e-9?Math.atan2(dy,dx):0;
+ const dist=f=>Math.sqrt(Math.max(0,l1*l1+l2*l2+2*l1*l2*Math.cos(f)));
+ const near=dist(maxFlex),far=dist(minFlex),r=clamp(d,near,far),sign=bend<0?-1:1;
+ const flex=Math.acos(clamp((r*r-l1*l1-l2*l2)/(2*l1*l2),-1,1));
+ const shoulder=r<1e-9?a-sign*Math.PI/2:a-Math.atan2(sign*l2*Math.sin(flex),l1+l2*Math.cos(flex));
+ const elbow=shoulder+sign*flex;
+ const joint={x:root.x+l1*Math.cos(shoulder),y:root.y+l1*Math.sin(shoulder)};
+ const end={x:joint.x+l2*Math.cos(elbow),y:joint.y+l2*Math.sin(elbow)};
+ return {joint,end,shoulder,elbow,flex,reachable:Math.hypot(end.x-target.x,end.y-target.y)<1e-6};
+}
+// Analytic critically damped step for fixed target over dt (seconds).
+function damp(value,velocity,target,omega,dt){
+ if(!finite(value,velocity,target,omega,dt)||omega<=0||dt<0)throw new RangeError('Invalid spring input');
+ const x=value-target,k=velocity+omega*x,e=Math.exp(-omega*dt);
+ return {value:target+(x+k*dt)*e,velocity:(velocity-omega*k*dt)*e};
+}
+// Relative free acceleration in rotating local coordinates (2D radians, SI).
+function localAcceleration({gravity,capsuleAcceleration,angle,omega=0,alpha=0,position={x:0,y:0},velocity={x:0,y:0}}){
+ const x=gravity.x-capsuleAcceleration.x,y=gravity.y-capsuleAcceleration.y,c=Math.cos(angle),s=Math.sin(angle);
+ return {x:c*x+s*y+omega*omega*position.x+alpha*position.y+2*omega*velocity.y,y:-s*x+c*y+omega*omega*position.y-alpha*position.x-2*omega*velocity.x};
+}
+
+const $=x=>document.getElementById(x),ns='http://www.w3.org/2000/svg';
+const TAU=Math.PI*2, period=14, dt=1/120;let seed=9301;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const star=[];for(let i=0;i<37;i++){let s=document.createElementNS(ns,'circle'),x=rand(),y=rand(),r=.27+rand()*.9;s.setAttribute('r',r);s.setAttribute('fill',i%7?'#b6ccd4':'#fff0ce');$('stars').append(s);star.push({s,x,y,r,phase:rand()*TAU})}
+const sparks=[];for(let i=0;i<11;i++){let s=document.createElementNS(ns,'path');s.setAttribute('stroke','#fff0c7');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-width',.5+rand()*.8);$('sparks').append(s);sparks.push({s,phase:rand(),x:rand()*48-24})}
+let W,H,S,t=0,acc=0,last=null;
+function resize(){W=innerWidth;H=innerHeight;S=W>H?Math.min(H/620,W/1040):Math.min(W/570,H/1060);$('world').setAttribute('viewBox',`0 0 ${W} ${H}`);for(const q of star){q.s.setAttribute('cx',q.x*W);q.s.setAttribute('cy',q.y*H*.8)}}
+addEventListener('resize',resize);resize();
+const mix=(a,b,t)=>a+(b-a)*t, smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}, gate=(p,a,b,c,d)=>smooth((p-a)/(b-a))*(1-smooth((p-c)/(d-c)));
+const V=(x,y)=>({x,y}), n=p=>`${p.x.toFixed(3)} ${p.y.toFixed(3)}`;
+// Steady-state damped oscillator, exact periodic input (no discontinuous cycle reset).
+function response(amplitude,w,k,c,phase,at){const delta=k-w*w,den=delta*delta+(c*w)**2;return amplitude*(delta*Math.sin(w*at+phase)-c*w*Math.cos(w*at+phase))/den}
+function limb(a,b,l1,l2,bend,maxFlex=2.65,minFlex=.10){const p=twoBoneIK(a,b,l1,l2,{bend,maxFlex,minFlex});return {...p,path:`M${n(a)} L${n(p.joint)} L${n(p.end)}`}}
+// All coordinates in cabin-local art units. Artistic kinematic approximation, not rigid-body collision.
+// A contact is reported only if the target is within the IK reach. No second physics engine.
+function pose(at){let p=(at%period)/period,w=TAU/period;
+ const brace=gate(p,.10,.24,.41,.54), float=gate(p,.53,.65,.82,.95), settle=1-brace-float;
+ const drift=response(23,w*2,12,5,.5,at)+response(9,w*3,12,5,1.7,at);
+ const vertical=response(20,w,15,5,1.2,at);
+ const hip=V(clamp(drift+4.3*brace-2.2*float,-5.5,5.5),mix(20,7.8,float)+vertical-2.4*brace);
+ const lean=.08+response(.9,w*2,5,3,.2,at)+.19*brace-.12*float;
+ const breath=.35*Math.sin(w*6*at);
+ const shoulder=V(hip.x+24*Math.sin(lean),hip.y-24*Math.cos(lean));
+ const headAngle=lean*.46+.12*Math.sin(w*2*at-.7);
+ const neck=V(shoulder.x+2*Math.sin(lean),shoulder.y-2*Math.cos(lean));
+ const head=V(neck.x+11.4*Math.sin(headAngle),neck.y-11.4*Math.cos(headAngle));
+ const rightRoot=V(shoulder.x+1.8,shoulder.y+1.2), leftRoot=V(shoulder.x-1.8,shoulder.y+1.2);
+ const rightHand=V(mix(hip.x+8+3*Math.sin(w*2*at),26.2,brace)-3*float, mix(hip.y+4,shoulder.y+5,brace)-15*float+breath);
+ const leftHand=V(mix(hip.x-8-3*Math.sin(w*2*at+.6),-24,brace)-2*float,mix(hip.y+3,shoulder.y+10,brace)-9*float-breath);
+ const rightFoot=V(mix(8.3+1.2*brace,15.5,float),mix(47,hip.y+20,float));
+ const leftFoot=V(mix(-8.5-2*brace,-13.0,float),mix(47,hip.y+17,float));
+ const L=limb(leftRoot,leftHand,13.1,12.7,1), R=limb(rightRoot,rightHand,13.1,12.7,-1);
+ const LL=limb(V(hip.x-.7,hip.y),leftFoot,14.5,14.2,1,2.5,.10), RL=limb(V(hip.x+.7,hip.y),rightFoot,14.5,14.2,-1,2.5,.10);
+ return {hip,shoulder,head,headAngle,neck,L,R,LL,RL,brace,float,settle,lean,breath};
+}
+function render(){let w=TAU/period, p=pose(t), tilt=.14+.065*Math.sin(w*2*t)+.025*Math.sin(w*3*t),cx=W*(W>H?.62:.675)+S*13*Math.sin(w*t),cy=H*(W>H?.48:.535)+S*12*Math.sin(w*t+.4);
+ $('planet').setAttribute('transform',`translate(${W*.5+S*9*Math.sin(w*t)} ${H*(W>H?.93:.735)+S*7*Math.sin(w*t)}) scale(${Math.max(W/565,H/1300)} ${Math.max(W/1850,H/1750)})`);
+ $('capsule').setAttribute('transform',`translate(${cx} ${cy}) rotate(${tilt*180/Math.PI}) scale(${S})`);
+ $('wake').setAttribute('opacity',.85+.09*Math.sin(w*5*t));
+ for(const q of star)q.s.setAttribute('opacity',.23+.13*Math.sin(w*2*t+q.phase)+q.r*.12);
+ for(const q of sparks){let f=(q.phase+t/period*4)%1,y=-83-f*230,x=q.x*(.6+f*.6);q.s.setAttribute('d',`M${x} ${y}l${x*.03} ${-4-8*f}`);q.s.setAttribute('opacity',Math.sin(f*Math.PI)*.5)}
+ $('head').setAttribute('transform',`translate(${n(p.head)}) rotate(${p.headAngle*180/Math.PI})`);
+ $('body').setAttribute('d',`M${n(p.neck)} Q${p.hip.x+Math.sin(p.lean)*12+p.breath} ${p.hip.y-12} ${n(p.hip)}`);
+ $('armsFar').setAttribute('d',p.L.path);$('arms').setAttribute('d',p.R.path);
+ const foot=(l,side)=>l.path+` l${side*2.4} 0.3`;
+ $('legsFar').setAttribute('d',foot(p.LL,-1));$('legs').setAttribute('d',foot(p.RL,1));
+ window.__cartoonSample={time:t,arms:p.R.path+' '+p.L.path,legs:p.RL.path+' '+p.LL.path,head:p.head,hip:p.hip,brace:p.brace,float:p.float,limbs:[p.L,p.R,p.LL,p.RL].map(q=>({joint:q.joint,end:q.end,reachable:q.reachable}))};
+}
+function frame(now){if(last===null)last=now;acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;while(acc>=dt){t+=dt;acc-=dt}render();requestAnimationFrame(frame)}
+render();requestAnimationFrame(frame);
+</script></html>

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "location-photo-to-3d",
+  "version": "0.4.1",
+  "description": "ЛОКАЦИЯ: MoGe-2 + Depth Anything V2 + MobileSAM + OpenCV 4 на CPU; структурные линии и маски защищают 3D-геометрию при уточнении глубины; автономный HTML.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ЛОКАЦИЯ — Photo to 3D",
+        "shortDescription": "Фото в 3D-локацию и автономный HTML без GPU",
+        "longDescription": "Four cooperative CPU engines: MoGe-2 textured geometry; Depth Anything V2 Small relative depth; MobileSAM instance-edge guard; OpenCV 4 Canny/Hough architecture-line guard, combined without replacing source geometry or textures. Offline WebGL2 HTML.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ]
+      }
+    }
+  },
+  "skills": "./skills"
+}
