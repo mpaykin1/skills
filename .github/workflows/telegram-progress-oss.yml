@@ -1,0 +1,122 @@
+name: Telegram Progress OSS bootstrap
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/telegram-progress-oss.yml'
+      - 'packages/telegram-world-progress/skills/telegram-world-progress/scripts/**'
+concurrency:
+  group: telegram-progress-oss-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  local-d1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve exact candidate HEAD
+        id: target
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/649",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||p.head?.ref!=="feat/telegram-world-news-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.target.outputs.sha }}
+          path: world-server-candidate
+          persist-credentials: false
+      - name: Resolve economy candidate HEAD
+        id: economy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/648",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||p.head?.ref!=="feat/meta-personal-world-economy-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.economy.outputs.sha }}
+          path: world-server-economy
+          persist-credentials: false
+      - name: Install canonical bot runtime when transport is integrated
+        working-directory: world-server-candidate
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./package.json").dependencies.grammy === "1.38.3" ? 0 : 1)'; then
+            npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Install isolated OSS dependencies
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm ls --depth=0
+          node --input-type=module -e 'for(const n of ["miniflare","@octokit/rest","xstate","fast-check","@electric-sql/pglite","zod","@playwright/test","pngjs"])await import(n);console.log("All eight OSS modules imported")'
+      - name: Verify exact candidate using real local D1
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.target.outputs.sha }}
+        shell: bash
+        run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" miniflare | tee "$RUNNER_TEMP/telegram-d1.json"
+      - name: Verify native fallback separately
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.target.outputs.sha }}
+        run: node d1-local.mjs "$GITHUB_WORKSPACE/world-server-candidate" "$CANDIDATE_SHA" sqlite
+      - name: Route current D1 result through real OSS chain
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node d1-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json"
+      - name: Execute canonical PostgreSQL economy in PGlite
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.economy.outputs.sha }}
+        shell: bash
+        run: node pg-local.mjs "$GITHUB_WORKSPACE/world-server-economy" "$CANDIDATE_SHA" | tee "$RUNNER_TEMP/telegram-pg.json"
+      - name: Route both local results through validated OSS chain
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node pg-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json" "$RUNNER_TEMP/telegram-pg.json"
+      - name: Resolve exact frontend candidate HEAD
+        id: frontend
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/meta6-lab/pulls/454",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/meta6-lab"||p.head?.ref!=="feat/personal-world-telegram-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/meta6-lab
+          ref: ${{ steps.frontend.outputs.sha }}
+          path: meta6-lab-candidate
+          persist-credentials: false
+          sparse-checkout: |
+            telegram-mini-app
+            observer-world-en-v7
+            scripts/platform/verify-personal-world-isolation.mjs
+            scripts/platform/mutate-personal-world-isolation.mjs
+          sparse-checkout-cone-mode: false
+      - name: Verify personal-world account isolation and four mutations
+        run: node "$GITHUB_WORKSPACE/meta6-lab-candidate/scripts/platform/mutate-personal-world-isolation.mjs"
+      - name: Install pinned Playwright Chromium
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Execute real Mini App browser path
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.frontend.outputs.sha }}
+        shell: bash
+        run: node browser-local.mjs "$GITHUB_WORKSPACE/meta6-lab-candidate" "$CANDIDATE_SHA"
