@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026113000'
+    if: github.head_ref == 'nexus/hourly-p3-2026113001'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -365,5 +365,17 @@ jobs:
               assert {i['kind'] for i in item['issues']}==expected, item
           assert not strict_case('completed', {})['issues']
           print('RESULT_CONTENT_TYPE_GUARD_PASS')
+          # Offset timestamps outside representable UTC range must not crash audit.
+          for value in ('0001-01-01T00:00:00+01:00','9999-12-31T23:59:59-01:00'):
+              for field, kind in [('scheduled_for','invalid_scheduled_for'),('started_at','missing_or_invalid_started_at'),('completed_at','invalid_completed_at')]:
+                  run = {'id':'overflow','recorded_status':'completed','started_at':now.isoformat()}
+                  run[field] = value
+                  assert run[field] == value
+                  item = digest({'is_enabled':True,'run_details':{'last_run':run,'latest_result':{'run_id':'overflow','content_text':'done'}}}, now)
+                  assert item['issues']==[{'kind':kind,'certainty':'observed'}], item
+          run = {'id':'offset','recorded_status':'completed','started_at':'2026-01-01T01:00:00+01:00','scheduled_for':'2026-01-01T00:00:00Z'}
+          item = digest({'is_enabled':True,'run_details':{'last_run':run,'latest_result':{'run_id':'offset','content_text':'done'}}}, now)
+          assert not any(i['kind'] in ('invalid_scheduled_for','missing_or_invalid_started_at','early_run_start') for i in item['issues']), item
+          print('UTC_RANGE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
