@@ -7,9 +7,14 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
+import psutil
 from pathlib import Path
 
 MAX_OUTPUT = 16 * 1024 * 1024
+ERROR_CODES = frozenset((
+    "DEPENDENCY_MISSING", "SUBPROCESS_FAILED", "SUBPROCESS_TIMEOUT",
+    "FILE_MISSING", "PERMISSION_DENIED", "INVALID_INPUT", "RUNTIME_ERROR"))
 
 
 def supervise(argv, stage_timeout=20, total_timeout=120):
@@ -18,7 +23,17 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
     if not all(isinstance(x, str) and x for x in argv) or not (1 <= stage_timeout <= total_timeout <= 600):
         raise ValueError('invalid supervisor arguments')
     start = time.monotonic()
+    run_id = uuid.uuid4().hex
     p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+    owned = {}
+    root = psutil.Process(p.pid)
+    def track():
+        for parent in [root, *list(owned.values())]:
+            try:
+                for child in parent.children(recursive=True):
+                    owned.setdefault((child.pid, child.create_time()), child)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
     sel = selectors.DefaultSelector()
     sel.register(p.stdout, selectors.EVENT_READ)
     deadline = start + stage_timeout
@@ -27,9 +42,13 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
     buf = b''
     received = 0
     result = None
+    error = None
+    timeline = []
+    rc = None
     status = 'WORKER_EXIT_RUNTIME_UNVERIFIED'
     try:
         while True:
+            track()
             remaining = min(deadline, start + total_timeout) - time.monotonic()
             if remaining <= 0:
                 status = 'WATCHDOG_TIMEOUT_RUNTIME_UNVERIFIED'
@@ -44,8 +63,12 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
                 except subprocess.TimeoutExpired:
                     status = 'WATCHDOG_TIMEOUT_RUNTIME_UNVERIFIED'
                     break
-                if not buf and rc == 0 and result is not None:
+                if not buf and rc == 0 and result is not None and error is None:
                     status = 'SUPERVISED_RESULT_RUNTIME_UNVERIFIED'
+                elif not buf and rc != 0 and error is not None and result is None:
+                    status = 'WORKER_REPORTED_ERROR_RUNTIME_UNVERIFIED'
+                elif error is not None or (rc == 0 and result is None) or buf:
+                    status = 'WORKER_PROTOCOL_ERROR_RUNTIME_UNVERIFIED'
                 break
             received += len(chunk)
             if received > MAX_OUTPUT:
@@ -57,7 +80,7 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
                 raw, buf = buf.split(b'\n', 1)
                 try:
                     msg = json.loads(raw, parse_constant=lambda _: (_ for _ in ()).throw(ValueError('nonfinite JSON')))
-                    if not isinstance(msg, dict) or result is not None:
+                    if not isinstance(msg, dict) or result is not None or error is not None:
                         raise ValueError('unexpected message')
                     if msg.get('kind') == 'stage':
                         name = msg['name']
@@ -65,9 +88,12 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
                             raise ValueError('invalid stage')
                         seen.add(name)
                         last = name
+                        timeline.append({'stage':name,'elapsed_ms':round((time.monotonic()-start)*1000,3)})
                         deadline = time.monotonic() + stage_timeout
                     elif msg.get('kind') == 'result' and set(msg) == {'kind', 'data'} and isinstance(msg['data'], dict):
                         result = msg['data']
+                    elif msg.get('kind') == 'error' and set(msg) == {'kind', 'code'} and msg['code'] in ERROR_CODES:
+                        error = msg['code']
                     else:
                         raise ValueError('invalid message')
                 except (ValueError, TypeError, KeyError):
@@ -78,19 +104,42 @@ def supervise(argv, stage_timeout=20, total_timeout=120):
                 break
     finally:
         sel.close()
+        track()
         # The worker was launched as leader of a dedicated process group.
         # Do not signal unrelated processes. Detached descendants need separate containment.
         try:
             os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+        for child in owned.values():
+            try:
+                if child.is_running() and child.status() != psutil.STATUS_ZOMBIE:
+                    child.kill()
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        _, survivors = psutil.wait_procs(list(owned.values()), timeout=1)
+        live_survivors = []
+        for child in survivors:
+            try:
+                if child.is_running() and child.status() != psutil.STATUS_ZOMBIE:
+                    live_survivors.append(child.pid)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
         p.stdout.close()
         try:
             p.wait(timeout=2)
         except subprocess.TimeoutExpired:
             p.kill()
             p.wait(timeout=2)
-    return {'status': status, 'last_stage': last, 'stage_count': len(seen),
+    if live_survivors:
+        status = 'PROCESS_CLEANUP_INCOMPLETE_RUNTIME_UNVERIFIED'
+    if status == 'SUPERVISED_RESULT_RUNTIME_UNVERIFIED':
+        result = {**result, 'runId':run_id}
+    return {'status': status, 'runId':run_id, 'last_stage': last, 'stage_count': len(seen),
+            'stage_timeline': timeline, 'worker_exit_code':p.returncode,
+            'error_code':error if status == 'WORKER_REPORTED_ERROR_RUNTIME_UNVERIFIED' else None,
+            'tracked_descendants':len(owned), 'live_tracked_survivors':live_survivors,
+            'cleanup_scope':'process group and observed descendants only; not containment proof',
             'elapsed_s': round(time.monotonic()-start, 3),
             'result': result if status == 'SUPERVISED_RESULT_RUNTIME_UNVERIFIED' else None}
 
@@ -129,6 +178,17 @@ def run_worker(config_path):
     emit('result', data=result)
 
 
+def error_code(exc):
+    for cls, code in ((ModuleNotFoundError,'DEPENDENCY_MISSING'),
+                      (subprocess.TimeoutExpired,'SUBPROCESS_TIMEOUT'),
+                      (subprocess.CalledProcessError,'SUBPROCESS_FAILED'),
+                      (FileNotFoundError,'FILE_MISSING'),
+                      (PermissionError,'PERMISSION_DENIED'),
+                      (ValueError,'INVALID_INPUT'), (KeyError,'INVALID_INPUT')):
+        if isinstance(exc, cls): return code
+    return 'RUNTIME_ERROR'
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser()
@@ -138,7 +198,11 @@ def main():
     p.add_argument('--total-timeout', type=float, default=180)
     a = p.parse_args()
     if a.worker:
-        run_worker(a.config)
+        try:
+            run_worker(a.config)
+        except Exception as exc:
+            emit('error',code=error_code(exc))
+            return 2
     else:
         result = supervise([sys.executable, str(Path(__file__).resolve()), str(a.config.resolve()), '--worker'], a.stage_timeout, a.total_timeout)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
