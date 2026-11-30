@@ -1,0 +1,24 @@
+# FreeMoCap × Dawn Geometry — 0.5.0
+
+Upstream: https://github.com/freemocap/freemocap/tree/18901a2f4a1007aee25184de8ba37e7c535356b3 (AGPL-3.0; reference pin inherited from Blender Model Animation Enhancer, not installed). Separate CPU capture application. Use a reviewed release and compatible dependencies in isolated environment. Keep capture local, authorized and calibrated; no synthetic mocap, no AGPL code in shipped browser. Current bridge supports named MediaPipe 3D body arrays only. Capture from calibrated synced cameras or import licensed processed data. Long gaps need genuine recapture/SkellyForge review. No automatic events from marker velocity.
+
+## Executable route
+Resolve `skills://plugins/blender-model-animation-enhancer/freemocap-hybrid/skill.md` and its `references/integration.md`. Materialize the actual existing `scripts/prepare_capture.py`, `scripts/retarget_ik.py` on CPU worker. Inspect their source, compute SHA256 from the reviewed versions and use `bridges.json` with keys `prepare_capture` and `retarget_ik`. No replacements masquerading as original code. Requires NumPy in Python, Blender 4.5 LTS with approved Rigify rig, actual capture and actual scripts. Run from Dawn skill root:
+
+```sh
+python scripts/dawn_mocap.py prepare --body /capture/mediapipe_body_3d_xyz.npy --capture-config capture.json --source approved.blend --retarget-config retarget.json --bridge-hashes bridges.json --prepare-bridge /reviewed/prepare_capture.py --retarget-bridge /reviewed/retarget_ik.py --out /new/draft
+```
+
+Capture and retarget configuration follow the existing bridge contract (rights, actual input hashes, explicit marker order, calibrated floor/basis/units/fps, explicit IK mapping and approved reference pose, root_mode, action and start_frame). The wrapper writes actual targets hash into a new retarget config; never edits either original. Dawn budget is 12–601 inclusive samples per clip; split longer clips deliberately, preserve transition and event timing. Capture clip name equals Dawn clip name; hero_id equals assetId. Draft JSON records source, capture, scripts, targets, generated blend, FPS, root mode and exact clip interval. Partial results without draft.json are not usable.
+
+## Correction and release
+The bridge creates **location keys on IK controls only**, not full rotational retarget or automatic action authoring. Correct pole targets, orientations, shoulder/pelvis, spine, fingers, weapon grip, foot contacts, takeoff/land and artistic poses using actual Rigify and NLA authored actions. Match original FPS and clip interval; for altered timing re-prepare a matching capture segment or author a separate non-mocap clip. Preserve source and draft. For a game Rapier/controller owns world movement; in_place is preferred; world root motion is not applied twice. Do not infer cues, auto-trigger hero attacks or duplicate controllers. Apply Animation Quality actual contact gate and eight-view review before approval. For a creature, transfer only plausible movement and author anatomy-specific corrections.
+
+Prepare normal Dawn `bake.json` for the final reviewed .blend; see blender-nla.md and opensubdiv.md. `review.json` binds `approved_blend_sha256`, `draft_sha256`, `targets_sha256`, `clip_recipe_sha256` (SHA256 of JSON clip object with sorted keys, separators comma/colon, Python default ASCII escaping); explicit booleans `owner_approved`, `contacts_reviewed`, `rotations_reviewed`, `root_motion_reviewed`, `events_reviewed`, `identity_reviewed`. Do not set these from metadata alone or invent approval. Review must concern the exact edited blend and NLA clip including layers. The adapter does not cryptographically authenticate the reviewer or prove visual quality.
+
+```sh
+python scripts/dawn_mocap.py bind --draft-dir /new/draft --approved-blend reviewed.blend --review review.json --bake-config bake.json --out bound.json
+blender --background reviewed.blend --python-exit-code 1 --python scripts/dawn_blender.py -- --config bound.json --nla-module /reviewed/nla_layers.py --out /new/clip
+```
+
+The existing Blender worker checks the bound source hash, canonical clip hash, frame interval, rig, hero and FPS before producing any geometry. Manifest carries capture/approval provenance only, not the original capture or personal data arrays. NLA drives both the unchanged rig and optional post-rig OpenSubdiv refinement; all positions, depth poses, semantic curves and true emissive tube RGBA slices come from the same evaluated frame. Existing Three.js runtime samples them in lockstep; GLSL and selective bloom add light, not substitute for motion. Full-body sprite volumes require Asset Forge as before. No new runtime dependency or duplicate animation clock. Preserve old art, collision, fallback and existing memory guards. Do not claim native capture, retarget, render or improvement without actual execution. No reports unless asked.
