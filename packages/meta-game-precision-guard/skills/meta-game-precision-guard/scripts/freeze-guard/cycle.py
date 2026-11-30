@@ -13,7 +13,7 @@ import deep_probe
 import interaction
 import watchdog
 
-MODES=('clean','cpu','heap','trace','allocation','interaction')
+MODES=('clean','cpu','heap','trace','allocation','interaction','trend')
 
 def file_identity(path):
     p=Path(path).resolve(strict=True)
@@ -44,7 +44,7 @@ def run_phase(factory, replay, observe, mode, identity, workload, cycles=2, stag
     with factory() as page:
         notify('browser_ready')
         page.on('pageerror',lambda e:errors.append(str(e)[:500])); page.on('crash',lambda:errors.append('page crash'))
-        cdp=page.context.new_cdp_session(page) if mode!='clean' else None
+        cdp=page.context.new_cdp_session(page) if mode not in ('clean','trend') else None
         def one():
             n=len(outcomes)
             notify('replay:'+str(n))
@@ -63,6 +63,23 @@ def run_phase(factory, replay, observe, mode, identity, workload, cycles=2, stag
             page.evaluate('()=>{const p=window.__precisionFreezeProbe;p.frames.length=0;p.long.length=0;p.events.length=0;}')
             all_cycles(); page.wait_for_timeout(200)
             snap=page.evaluate(watchdog.SNAP,None); data=metrics(snap); data['events']=snap['events']
+        elif mode=='trend':
+            import trend_capture
+            settings=workload.get('settings',workload)['trendCapture']
+            window_ms,count=settings['window_ms'],settings['count']
+            if type(window_ms) is not int or not 100<=window_ms<=5000 or type(count) is not int or not 8<=count<=120:
+                raise ValueError('invalid predeclared trend window')
+            trend_capture.start(page)
+            try:
+                all_cycles()
+                remaining=page.evaluate('([w,n])=>window.__pgTrend.start+w*n-performance.now()',[window_ms,count])
+                if remaining<0:
+                    raise ValueError('replay exceeded predeclared trend window')
+                notify('trend_observation_tail')
+                page.wait_for_timeout(remaining+200)
+            finally:
+                raw=trend_capture.stop(page)
+            data=trend_capture.windows(raw,window_ms,count)
         elif mode=='cpu':
             cdp.send('Profiler.enable'); cdp.send('Profiler.start')
             try: all_cycles()
