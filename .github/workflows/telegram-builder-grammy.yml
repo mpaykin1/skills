@@ -1,4 +1,4 @@
-name: Telegram Games Builder OSS dependency routing
+name: Telegram Games Builder OSS integration
 on:
   workflow_dispatch:
   push:
@@ -78,3 +78,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           BOT_SHA: ${{ steps.bot.outputs.sha }}
         run: node graph-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Verify local OpenTelemetry with network and graph adapters
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node telemetry-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
