@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026113011'
+    if: github.head_ref == 'nexus/hourly-p3-2026113013'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -414,7 +414,7 @@ jobs:
           for state, link, content, supplied, delivery, expected in [
               ('completed','r','done',True,'unknown',{'report_delivery_unknown'}),
               ('completed','r','done',False,None,set()),
-              ('completed','r','done',True,'delivered',set()),
+              ('completed','r','done',True,'delivered',{'invalid_delivery_status'}),
               ('completed','old','done',True,'unknown',{'stale_result','completed_without_result'}),
               ('completed',None,'done',True,'unknown',{'unlinked_result','completed_without_result'}),
               ('completed','r','',True,'unknown',{'completed_empty_report'}),
@@ -435,5 +435,19 @@ jobs:
               assert {i['kind'] for i in item['issues']}==expected, item
               assert all(i['certainty']=='observed' for i in item['issues'])
           print('REPORT_DELIVERY_UNKNOWN_GUARD_PASS')
+          # Reject unsupported delivery values without exposing them or inferring delivery.
+          for supplied, value in [(False,None),(True,None),(True,'unknown'),(True,'delivered'),
+                                  (True,'failed'),(True,''),(True,' unknown '),(True,False),
+                                  (True,0),(True,[]),(True,{'private-delivery-sentinel':1})]:
+              rd = {'last_run':{'id':'r','recorded_status':'completed'},
+                    'latest_result':{'run_id':'r','content_text':'done'}}
+              if supplied:
+                  rd['delivery_status'] = value
+              assert ('delivery_status' in rd) == supplied
+              item = digest({'is_enabled':True,'run_details':rd}, now)
+              expected = [] if value is None else [{'kind':'report_delivery_unknown' if value=='unknown' else 'invalid_delivery_status','certainty':'observed'}]
+              assert item['issues']==expected and item['has_result'] and item['status']=='completed', item
+              assert 'private-delivery-sentinel' not in json.dumps(item)
+          print('INVALID_DELIVERY_STATUS_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
