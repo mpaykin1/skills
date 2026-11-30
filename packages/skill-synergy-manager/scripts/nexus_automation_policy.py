@@ -12,16 +12,42 @@ def decide(s):
     if any(v["status"] not in ("PASS", "FAIL", "UNVERIFIED", "PENDING", "NOT_STARTED") for v in slots):
         raise ValueError("invalid status")
     started = sum(v.get("started") is True for v in slots)
-    seen = set()
+    def identity(value):
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    def ledger(field):
+        values = s.get(field, [])
+        if not isinstance(values, list) or any(identity(v) is None for v in values):
+            raise ValueError("invalid deduplication ledger")
+        return {identity(v) for v in values}
+
+    seen = ledger("prior_artifacts")
+    goals = ledger("prior_goals")
+    require_goal = s.get("require_goal") is True
     x = 0
+    rejected = []
     for v in slots:
-        if v["status"] == "PASS":
-            key = v.get("artifact")
-            if v.get("started") is True and v.get("verified") is True and isinstance(key, str) and key.strip() and key not in seen:
-                seen.add(key)
-                x += 1
+        if v["status"] != "PASS":
+            continue
+        key = identity(v.get("artifact"))
+        goal = identity(v.get("goal"))
+        if v.get("started") is not True or v.get("verified") is not True or key is None:
+            reason = "unverified"
+        elif key in seen:
+            reason = "duplicate_artifact"
+        elif require_goal and goal is None:
+            reason = "missing_goal"
+        elif goal is not None and goal in goals:
+            reason = "duplicate_goal"
+        else:
+            seen.add(key)
+            if goal is not None:
+                goals.add(goal)
+            x += 1
+            continue
+        rejected.append({"slot": v["slot"], "reason": reason})
     out = {"n": n, "useful": x, "started": started, "planned": n,
-           "percent": 100*x/n, "coverage": 100*started/n}
+           "percent": 100*x/n, "coverage": 100*started/n, "rejected": rejected}
     if s.get("already_closed") is True:
         return dict(out, action="NOOP", low_streak=streak)
     if s.get("closed") is not True:
