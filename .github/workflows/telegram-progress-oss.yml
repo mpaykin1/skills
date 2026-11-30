@@ -13,7 +13,7 @@ permissions:
 jobs:
   local-d1:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -54,7 +54,7 @@ jobs:
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           npm ls --depth=0
-          node --input-type=module -e 'for(const n of ["miniflare","@octokit/rest","xstate","fast-check","@electric-sql/pglite","zod"])await import(n);console.log("All six OSS modules imported")'
+          node --input-type=module -e 'for(const n of ["miniflare","@octokit/rest","xstate","fast-check","@electric-sql/pglite","zod","@playwright/test","pngjs"])await import(n);console.log("All eight OSS modules imported")'
       - name: Verify exact candidate using real local D1
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         env:
@@ -82,3 +82,30 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node pg-progress.mjs "$GITHUB_WORKSPACE/world-server-candidate/TELEGRAM_META_GAMES_PLAN.json" "$RUNNER_TEMP/telegram-d1.json" "$RUNNER_TEMP/telegram-pg.json"
+      - name: Resolve exact frontend candidate HEAD
+        id: frontend
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/meta6-lab/pulls/454",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/meta6-lab"||p.head?.ref!=="feat/personal-world-telegram-20261127"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR identity");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/meta6-lab
+          ref: ${{ steps.frontend.outputs.sha }}
+          path: meta6-lab-candidate
+          persist-credentials: false
+          sparse-checkout: |
+            telegram-mini-app
+            observer-world-en-v7
+          sparse-checkout-cone-mode: false
+      - name: Install pinned Playwright Chromium
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Execute real Mini App browser path
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        env:
+          CANDIDATE_SHA: ${{ steps.frontend.outputs.sha }}
+        shell: bash
+        run: node browser-local.mjs "$GITHUB_WORKSPACE/meta6-lab-candidate" "$CANDIDATE_SHA"
