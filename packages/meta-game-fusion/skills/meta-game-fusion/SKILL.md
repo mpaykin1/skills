@@ -337,3 +337,7 @@ bitECS is MPL-2.0; retain `vendor/bitecs/LICENSE`, preserve upstream-source
 access and comply with notices when distributing minified executable bundles.
 The npm package is NOT bundled and must not be represented as installed.
 No browser PASS without actual browser execution in portrait and landscape.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+В применимых игровых задачах: сенсорные кнопки только с понятными пиктограммами без видимых надписей; невидимые aria-label сохранять. Отдельная кнопка бега запрещена: автоматический бег от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать игровые ограничения, гистерезис, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге физики, синхронизация анимации с реальной скоростью после коллизии. Не дублировать физический движок, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю. Nexus распространяет контракт также на все применимые дочерние и новые авторские скиллы.

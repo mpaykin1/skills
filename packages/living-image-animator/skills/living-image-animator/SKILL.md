@@ -73,3 +73,7 @@ python scripts/yuka_delivery.py source.png --scene scene.json --out output \
 ```
 
 When any genuine engine or original art is missing, fail clearly. All prior technology, original visual style rules and full-body anti-deformation thresholds remain unchanged.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+При применимых игровых задачах: экранные сенсорные кнопки только с понятными пиктограммами без видимого текста, aria-label невидим. Отдельная кнопка бега запрещена: бег автоматически от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать гистерезис, игровые ограничения, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге; анимация от реальной скорости после коллизий. Не дублировать физику, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю.

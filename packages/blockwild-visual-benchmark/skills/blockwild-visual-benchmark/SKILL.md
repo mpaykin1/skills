@@ -41,3 +41,7 @@ Images accepted: PNG files or identical recursive relative paths of PNGs in each
 
 ## Safety / release gates
 Original BLOCKWILD Windows ZIP, native gameplay, author's art, 95 material IDs, HTML v9/v10 remain immutable. No protected `meta6` writes, no unauthorized distribution of Unity assets or copyrighted weights. No public game URL or visual PASS unless browser frames and runtime were genuinely verified. Follow animated-world-guard, source identity and licensing rules. Source license: see `references/LPIPS_UPSTREAM.md`.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+При применимых игровых задачах: экранные сенсорные кнопки только с понятными пиктограммами без видимого текста, aria-label невидим. Отдельная кнопка бега запрещена: бег автоматически от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать гистерезис, игровые ограничения, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге; анимация от реальной скорости после коллизий. Не дублировать физику, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю.

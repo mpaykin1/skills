@@ -161,3 +161,7 @@ Use the supplied source model for each graphic iteration so a model never change
 - Three-BVH-CSG is experimental: validate CSG result and fail safely; never crash scene or claim guaranteed manifold geometry. Cap runtime cuts to avoid frame spikes.
 - Vendor `three-bvh-csg` from official npm registry SHA-512-verified package using `vendor_engines.py`; no fake local module when DNS unavailable. Do not claim offline or a live deployment unless observed.
 - Keep prior 11 technologies and the full-screen portrait/landscape living-world guard; no new game loop or model substitution.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+При применимых игровых задачах: экранные сенсорные кнопки только с понятными пиктограммами без видимого текста, aria-label невидим. Отдельная кнопка бега запрещена: бег автоматически от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать гистерезис, игровые ограничения, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге; анимация от реальной скорости после коллизий. Не дублировать физику, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю.

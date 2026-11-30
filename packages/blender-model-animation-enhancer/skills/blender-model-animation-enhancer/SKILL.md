@@ -251,3 +251,7 @@ python scripts/run_enhancer.py --input hero-controls.blend --output hero-game.gl
 No dependency installation from untrusted assets. Do not run unknown user-provided custom Blender scripts. The official Rigger exporter has optional custom-script execution; disable this in the bridge. No automatic animation triggered without explicit player input. Keep existing plugin URL and identity; never create a second competing plugin.
 
 Bundled additions: `scripts/rigger_worker.py`, `scripts/rigger_blender.py`, `scripts/get_official_rigger_source.sh`, `references/RIGGER_BRIDGE.md`, `vendor/Rigger-SOURCE.md`.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+При применимых игровых задачах: экранные сенсорные кнопки только с понятными пиктограммами без видимого текста, aria-label невидим. Отдельная кнопка бега запрещена: бег автоматически от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать гистерезис, игровые ограничения, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге; анимация от реальной скорости после коллизий. Не дублировать физику, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю.
