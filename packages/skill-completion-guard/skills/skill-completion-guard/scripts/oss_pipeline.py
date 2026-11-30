@@ -2,6 +2,7 @@
 """Read-only OSS discovery/validation; only structured, reviewed events enter the queue."""
 import argparse, json, re, shutil, subprocess, sys
 from pathlib import Path
+from dependency_retry import dependency_graph, retry_probe
 PATTERN = r"TODO|FIXME|HACK|EAI_AGAIN|ENOTFOUND|Could not resolve host|not installed|not verified|blocked|не удалось|не проверено|не установ"
 SCHEMA = {"type":"object","required":["skill","target","operation","status","category","command","observed","next_step","acceptance","source"],"properties":{k:{"type":"string","minLength":1,"pattern":r"\S"} for k in ("skill","target","operation","command","observed","next_step","acceptance","source","evidence")}}
 SCHEMA["properties"].update(status={"enum":["blocked","failed","unknown","verified"]},category={"enum":["dns","network","tls","permission","dependency","build","runtime","timeout","resource","license","publication","integration","verification","other"]})
@@ -55,7 +56,8 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     queue=out/"codex-tasks.json"
     if queue.exists(): queue.unlink()
-    report={"discovery":scan(root),"schema":validate(root),"dependencies":dependency(root),"network":network(root,a.probe),"collector":"not_run"}
+    report={"discovery":scan(root),"schema":validate(root),"dependencies":dependency(root),"network":retry_probe(network,root,a.probe),"collector":"not_run"}
+    report["dependency_graph"]=dependency_graph(root,report["dependencies"],out)
     if report["schema"]["status"]=="valid":
         rc,_=run([sys.executable,str(Path(__file__).with_name("collect.py")),str(root),"--out",str(queue)],root,90)
         report["collector"]="complete" if rc==0 else "failed"
