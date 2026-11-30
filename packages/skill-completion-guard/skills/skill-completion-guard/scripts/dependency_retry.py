@@ -12,7 +12,7 @@ def execute(args, cwd, timeout=30):
     except (OSError, subprocess.TimeoutExpired):
         return None, ""
 
-def dependency_graph(root, check):
+def dependency_graph(root, check, out):
     result = {"scope":"current Python interpreter only","check_status":check["status"]}
     # Use pipdeptree when installed in the same interpreter; graph data stays local.
     rc, raw = execute([sys.executable,"-m","pipdeptree","--warn","fail","--json"], root, 45)
@@ -21,13 +21,16 @@ def dependency_graph(root, check):
             nodes = json.loads(raw)
             if not isinstance(nodes,list): raise ValueError("not a graph")
             edges = sum(len(n["dependencies"]) for n in nodes)
-            return {**result,"engine":"pipdeptree","exit":rc,"nodes":len(nodes),"edges":edges,"status":"captured"}
+            (out/"dependency-tree.local.txt").write_text(raw,encoding="utf-8")
+            return {**result,"local_graph":"dependency-tree.local.txt","engine":"pipdeptree","exit":rc,"nodes":len(nodes),"edges":edges,"status":"captured"}
         except (ValueError,KeyError,TypeError):
             pass
     if not shutil.which("uv"):
         return {**result,"engine":None,"status":"unknown"}
     rc, raw = execute(["uv","--offline","pip","tree","--python",sys.executable,"--strict","--depth","2","--show-version-specifiers"],root,45)
-    return {**result,"engine":"uv","exit":rc,"status":"captured" if raw.strip() and rc in (0,1) else "unknown","tree_lines":len(raw.splitlines())}
+    if raw.strip() and rc in (0,1):
+        (out/"dependency-tree.local.txt").write_text(raw,encoding="utf-8")
+    return {**result,"local_graph":"dependency-tree.local.txt" if raw.strip() and rc in (0,1) else None,"engine":"uv","exit":rc,"status":"captured" if raw.strip() and rc in (0,1) else "unknown","tree_lines":len(raw.splitlines())}
 
 def retry_probe(probe, root, host):
     if not host:
