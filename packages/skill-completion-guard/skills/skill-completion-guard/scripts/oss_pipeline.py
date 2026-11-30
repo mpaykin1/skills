@@ -57,7 +57,7 @@ def main():
     queue=out/"codex-tasks.json"
     if queue.exists(): queue.unlink()
     report={"discovery":scan(root),"schema":validate(root),"dependencies":dependency(root),"network":retry_probe(network,root,a.probe),"collector":"not_run"}
-    report["dependency_graph"]=dependency_graph(root,report["dependencies"])
+    report["dependency_graph"]=dependency_graph(root,report["dependencies"],out)
     if report["schema"]["status"]=="valid":
         rc,_=run([sys.executable,str(Path(__file__).with_name("collect.py")),str(root),"--out",str(queue)],root,90)
         report["collector"]="complete" if rc==0 else "failed"
