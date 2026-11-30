@@ -59,6 +59,8 @@ def digest(a, now, include_paused=False):
     raw_text = result.get('content_text')
     if 'content_text' in result and not isinstance(raw_text, str):
         issues.append({'kind': 'invalid_result_content_text', 'certainty': 'observed'})
+    if status == 'completed' and isinstance(raw_text, str) and not raw_text.strip():
+        issues.append({'kind': 'completed_empty_report', 'certainty': 'observed'})
     text = raw_text if isinstance(raw_text, str) else ''
     if not run:
         issues.append({'kind': 'no_last_run', 'certainty': 'observed'})
