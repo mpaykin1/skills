@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 import {execFileSync} from 'node:child_process';
 import {readFileSync, realpathSync} from 'node:fs';
 import {join} from 'node:path';
@@ -43,7 +44,7 @@ try{
  assert.equal((await state(a,101)).account.crystals,115);assert.equal((await state(b,104)).account.crystals,65);assert.equal((await state(c,104)).assets[0].id,bought.asset_id);assert.equal((await state(a,101)).assets.length,0);checks.push('double acceptance prevented; conserved balances');
  const offer2=await action(a,104,'offer',{buyer:'101',asset_id:bought.asset_id,price:20});const race=await Promise.allSettled([action(a,101,'accept',{offer_id:offer2.offer_id}),action(b,104,'cancel',{offer_id:offer2.offer_id})]);one(race,/OFFER_NOT_OPEN/);
  const seller=await state(a,104),buyer=await state(b,101);assert.equal(seller.account.crystals+buyer.account.crystals,180);assert.equal(seller.assets.length+buyer.assets.length,1);checks.push('accept versus cancel preserves ownership');
- await action(a,105,'save',{revision:0,objects:[]});const objects1=[{kind:'granary',x:1}],objects2=[{kind:'school',x:2}];one(await Promise.allSettled([action(a,105,'save',{revision:1,objects:objects1}),action(b,105,'save',{revision:1,objects:objects2})]),/WORLD_CONFLICT/);const winner=await state(c,105);assert.equal(winner.island.revision,2);assert.ok([objects1,objects2].some(o=>JSON.stringify(o)===JSON.stringify(winner.island.objects)));checks.push('concurrent island revisions');
+ await action(a,105,'save',{revision:0,objects:[]});const objects1=[{kind:'granary',x:1}],objects2=[{kind:'school',x:2}];one(await Promise.allSettled([action(a,105,'save',{revision:1,objects:objects1}),action(b,105,'save',{revision:1,objects:objects2})]),/WORLD_CONFLICT/);const winner=await state(c,105);assert.equal(winner.island.revision,2);assert.ok([objects1,objects2].some(o=>isDeepStrictEqual(o,winner.island.objects)));checks.push('concurrent island revisions');
  // Real SQL + actual Dexie outbox: injected fixture transport, no production endpoint.
  store=createSaveStore({name:'meta-pg-'+randomUUID(),indexedDB,IDBKeyRange});const id='106';const local={objects:[{kind:'guild',x:4}]};await store.save(id,'harmony',local,0);
  const send=async p=>{const result=await action(a,p.account,'save',{revision:Number(p.baseTag||0),objects:p.data.objects});return {account:p.account,mode:p.mode,version:p.version,baseTag:p.baseTag,newTag:String(result.revision)};};
