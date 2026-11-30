@@ -1,0 +1,16 @@
+import {pathToFileURL} from 'node:url';
+const targets=[['mpaykin1/meta6-lab',454],['mpaykin1/World_server',648],['mpaykin1/World_server',649],['mpaykin1/skills',36]];
+const hex=s=>/^[0-9a-f]{40}$/i.test(s||'');
+const allowed=new Set(targets.map(([r])=>r));
+export async function client(){
+ const token=process.env.GITHUB_TOKEN||process.env.GH_TOKEN;
+ let Octokit;try{({Octokit}=await import('@octokit/rest'))}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e}
+ if(Octokit){const gh=new Octokit({auth:token,request:{timeout:15000}});return {engine:'octokit',get:async path=>{const r=await gh.request('GET '+path);return {data:r.data,link:r.headers.link||''}}};}
+ return {engine:'native-fetch',get:async path=>{const r=await fetch('https://api.github.com'+path,{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(token?{Authorization:'Bearer '+token}:{})},redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Object.assign(new Error('GitHub HTTP '+r.status),{status:r.status});return {data:await r.json(),link:r.headers.get('link')||''}}};
+}
+async function pages(api,path,key){const out=[];for(let i=1;i<=20;i++){const {data,link}=await api.get(path+(path.includes('?')?'&':'?')+'per_page=100&page='+i);const rows=key?data[key]:data;if(!Array.isArray(rows))throw Error('Unexpected list');out.push(...rows);if(!/rel="next"/.test(link))return out;}throw Error('Pagination incomplete');}
+export async function collect(api){const pulls=[],heads={},errors=[];
+ for(const [repo,n] of targets){if(!allowed.has(repo))throw Error('Unexpected repository');try{const {data:p}=await api.get(`/repos/${repo}/pulls/${n}`);if(!hex(p.head?.sha)||!hex(p.base?.sha)||p.head?.repo?.full_name!==repo)throw Error('Unexpected PR identity');const sha=p.head.sha;const runs=await pages(api,`/repos/${repo}/actions/runs?head_sha=${sha}`,'workflow_runs');const exact=runs.filter(r=>r.head_sha===sha);const checkRuns=await pages(api,`/repos/${repo}/commits/${sha}/check-runs`,'check_runs');const checks=checkRuns.filter(x=>x.head_sha===sha).map(x=>({name:x.name,sha,status:x.status,conclusion:x.conclusion,id:x.id,url:x.html_url}));let required=null;try{const {data:b}=await api.get(`/repos/${repo}/branches/${encodeURIComponent(p.base.ref)}/protection/required_status_checks`);required=b.contexts||null;}catch{};pulls.push({repo,n,sha,baseSha:p.base.sha,baseRef:p.base.ref,merged:p.merged===true,state:p.state,mergeable:p.mergeable,checks,required,workflows:exact.map(x=>({name:x.name,id:x.id,status:x.status,conclusion:x.conclusion,url:x.html_url}))});}catch(e){errors.push({repo,n,status:e.status||null,message:'GitHub facts unavailable'});}}
+ for(const repo of allowed){try{const {data:r}=await api.get(`/repos/${repo}`);const {data:b}=await api.get(`/repos/${repo}/branches/${encodeURIComponent(r.default_branch)}`);if(!hex(b.commit?.sha))throw Error('Missing SHA');heads[repo]=b.commit.sha;}catch{errors.push({repo,message:'Default branch HEAD unavailable'});}}
+ return {schema:'telegram-github-facts-v1',engine:api.engine,observedAt:new Date().toISOString(),heads,pulls,errors,complete:errors.length===0&&pulls.length===targets.length};}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const f=await collect(await client());console.log(JSON.stringify(f,null,2));if(!f.complete)process.exitCode=2;}

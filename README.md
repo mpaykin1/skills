@@ -15,3 +15,8 @@
 ### Автоматический контроль автозадач Skill Nexus
 
 Модуль `packages/skill-synergy-manager/skills/nexus-automation-supervisor/SKILL.md` требуется при каждом цикле Skill Nexus :48. Получи полный текущий реестр скилов и `Automations.peek` по всем активным задачам, затем отдельные `peek({jawbone_id})` с результатами запуска. Различай упоминание скила в инструкции и реально подтверждённый вызов/артефакт. Выявляй повторные нулевые прогоны, блокеры, нарушения ownership, неосуществлённые OSS-зависимости и исправляй одну проверенную первопричину. Для структурированного снимка доступен `scripts/nexus_automation_audit.py` (stdlib). `scripts/nexus_oss_venv.py` принимает только зафиксированный `==version` и SHA-256 lockfile, по умолчанию ничего не устанавливает, при `--execute` устанавливает только в изолированную среду. Реальный запуск CLI не доказывает работу исходных игровых инструментов. Четыре задачи SYMPHONIA не перенастраиваются без доказанного дефекта; не меняй их роль, расписания и защищённые пути.
+
+
+## Current release mirror (2026-12-01)
+
+`catalog-current.json` tracks the current owned ChatGPT packages, with per-release public source snapshots under `releases/<name>/<version>/`. `catalog.json` resolves to the current snapshots; previous `packages/` paths remain for compatibility. Repository-only skills are tracked separately. A version match is not full binary parity. For every update, apply the [Nexus release synchronization companion](packages/skill-synergy-manager/skills/nexus-release-sync/SKILL.md) and existing installed Nexus OSS Evolution gate; run `python scripts/check_current_catalog.py` after checkout. Never publish credentials, private assets or unchecked vendor content.

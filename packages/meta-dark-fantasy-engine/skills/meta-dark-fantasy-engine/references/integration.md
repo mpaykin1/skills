@@ -1,0 +1,11 @@
+# Integration order — stages 1–2 adapters implemented, upstream runtime blocked
+0. Reuse existing META adapters: Three.js, Rapier, Recast, Quarks, postprocessing, webgl-noise, glTF Transform, meshoptimizer, KTX2. Check one compatible pinned Three.js revision, exact upstream commit/tag and license before vendoring.
+1. EffekseerForWebGL 1.80.3 https://github.com/effekseer/EffekseerForWebGL — planned pinned legacy WebGL runtime and WASM (native download blocked; router and adapter implemented), authoring editor separately; share Three camera, context, state and event clock; integrate before adding other VFX engines. Preserve existing Quarks adapter for ambient particles. No duplicate draw or independent RAF. Validate upstream runtime/license and bundled effect asset rights.
+2. THREE-CustomShaderMaterial https://github.com/FarazzShaikh/THREE-CustomShaderMaterial — MIT, pinned candidate `three-custom-shader-material@6.4.0`; source/API adapter `runtime/magic-material.mjs` implemented; npm DNS EAI_AGAIN, upstream bytes not bundled, real CSM compatibility unverified. Shared GLSL material preview runs independently of CSM. No vertex displacement in this stage; preserve original geometry, maps and shadows.
+3. xatlas https://github.com/jpcy/xatlas — MIT; offline UV2/lightmap unwrap, bake static lighting in Blender or Embree; keep authored UV0 and vertex/skin mapping intact; no runtime overhead.
+4. Yuka https://github.com/Mugen87/yuka — MIT; tactical state machines, perception and steering intent; Recast owns routes and Rapier owns movement. No competing physics.
+5. Optional WebGPU only after WebGL baseline, retain WebGL fallback. Measure frame time before considering a second particle library or ECS; avoid redundant runtimes.
+LYGIA is source-available under Prosperity/Patron licensing; do not assume commercial use is free. Reuse MIT ashima/webgl-noise instead.
+Each phase: pin version + license, implement narrow adapter, compare visible before/after, run with existing scene, check actual mobile and offline behavior, update demo. Do not mark installed before actual runtime verification.
+
+Official release: https://github.com/effekseer/Effekseer/releases/download/1803/EffekseerForWebGL1.80.3.zip . Modern API: https://github.com/effekseer/EffekseerForWeb (separate migration). No upstream bytes bundled.
