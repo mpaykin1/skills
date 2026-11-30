@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   policy:
-    if: github.head_ref == 'nexus/cross-cycle-dedup-20261130'
+    if: github.head_ref == 'nexus/zero-load-recovery-20261201'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -55,5 +55,25 @@ jobs:
           s=state(2,2, prior_artifacts=[' sha-0 '])
           assert decide(s)['useful']==1
           print('CROSS_CYCLE_DEDUP_GUARD_PASS')
+          stop=state(1,0,repair_applied=True)
+          stop['low_streak']=1
+          o=decide(stop)
+          assert o['action']=='STOP_WORK' and o['next_n']==0 and o['low_streak']==2
+          for streak in (0,1,2):
+              z=state(0,0)
+              z['low_streak']=streak
+              o=decide(z)
+              assert o['action']=='NOOP' and o['next_n']==0
+              assert o['percent'] is None and o['coverage'] is None
+              assert o['low_streak']==streak
+          z=state(0,0)
+          z['slots']=[dict(slot='unexpected',status='PASS')]
+          try:
+              decide(z)
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('N=0 with slots accepted')
+          print('ZERO_LOAD_POLICY_GUARD_PASS')
           print('NEXUS_POLICY_GUARD_PASS')
           PY
