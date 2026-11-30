@@ -73,14 +73,22 @@ def admit(plan, scenario, game, adapter):
     return identity, workload, case
 
 
-def callbacks(adapter, case):
+def callbacks(adapter, case, stage=None):
     """Adapter is explicitly trusted source, not executable code read from scenario JSON."""
     expected = {o['id']: o for o in case['expected']}
     required = {oid for outcome in expected.values() for oid in outcome['observations']}
 
+    notify = stage or (lambda name: None)
+    invocation = 0
+
     def replay(page):
-        for action in case['actions']:
+        nonlocal invocation
+        n = invocation
+        invocation += 1
+        for i, action in enumerate(case['actions']):
+            notify(f'action:{n}:{i}')
             adapter.perform(page, action)
+            notify(f'action_done:{n}:{i}')
 
     def observe(page):
         actual = adapter.observe(page, case['observations'])
@@ -95,15 +103,15 @@ def callbacks(adapter, case):
     return replay, observe
 
 
-def run(plan, scenario, game, adapter_path, adapter, mode, cycles=2):
+def run(plan, scenario, game, adapter_path, adapter, mode, cycles=2, stage=None):
     """Caller must use independent process watchdog and verify adapter provenance."""
     import cycle
     if not getattr(adapter, '__file__', None) or Path(adapter.__file__).resolve() != Path(adapter_path).resolve():
         raise ValueError('loaded adapter does not match approved path')
     identity, workload, case = admit(plan, scenario, game, adapter_path)
-    replay, observe = callbacks(adapter, case)
+    replay, observe = callbacks(adapter, case, stage=stage)
     result = cycle.run_phase(lambda: adapter.factory(Path(game).resolve(), scenario['workload']),
-                             replay, observe, mode, identity, workload, cycles)
+                             replay, observe, mode, identity, workload, cycles, stage=stage)
     result['contract_status'] = ('CONTRACT_OUTCOME_REJECTED' if any(not all(o['outcomes'].values()) for o in result['outcomes'])
                                  else 'CONTRACT_OUTCOMES_OBSERVED_RUNTIME_UNVERIFIED')
     return result
