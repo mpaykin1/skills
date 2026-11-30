@@ -116,7 +116,7 @@ def run(plan, scenario, game, adapter_path, adapter, mode, cycles=2, stage=None)
                                  else 'CONTRACT_OUTCOMES_OBSERVED_RUNTIME_UNVERIFIED')
     return result
 
-def compare_contract_clean(before, after, case, tolerances):
+def compare_contract_clean(before, after, case, tolerances, absolute_limits=None):
     """Keep raw observations intact; compare independently evaluated outcome IDs.
     Caller must verify all original observation tolerances and protected asset parity.
     """
@@ -135,4 +135,4 @@ def compare_contract_clean(before, after, case, tolerances):
     if not before or not after:
         raise ValueError('missing comparable runs')
     expected = [dict.fromkeys(ids, True) for _ in range(before[0]['cycles'])]
-    return cycle.compare_clean([project(r) for r in before], [project(r) for r in after], expected, tolerances)
+    return cycle.compare_clean([project(r) for r in before], [project(r) for r in after], expected, tolerances, absolute_limits=absolute_limits)
