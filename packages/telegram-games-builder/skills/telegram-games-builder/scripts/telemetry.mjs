@@ -1,5 +1,5 @@
 import {SpanStatusCode} from '@opentelemetry/api';
-import {BasicTracerProvider} from '@opentelemetry/sdk-trace-base';
+import {TracerProvider} from '@opentelemetry/sdk-trace';
 const operations=['telegram.send','save.sync','plan.route'];
 const outcomes=['ok','error','rate_limited','rejected','retained','synced','stale','busy','empty','work','blocked','local_complete'];
 // Local bounded metrics only. No global registration, exporter, collector or user data.
@@ -13,8 +13,8 @@ export function createDiagnostics(){
   prev.count++;prev.totalMs+=ms;prev.maxMs=Math.max(prev.maxMs,ms);totals.set(key,prev);
   recent.push({operation,outcome,durationMs:ms,status:span.status.code});if(recent.length>32)recent.shift();
  },forceFlush:async()=>{},shutdown:async()=>{}};
- const provider=new BasicTracerProvider({spanProcessors:[processor]});
- const tracer=provider.getTracer('meta-telegram-games-builder','1.6.0');
+ const provider=new TracerProvider({spanProcessors:[processor]});
+ const tracer=provider.getTracer('meta-telegram-games-builder','1.6.1');
  const begin=op=>{if(closed||!operations.includes(op))return null;try{return tracer.startSpan(op)}catch{return null}};
  const end=(span,outcome)=>{if(!span)return;try{const o=outcomes.includes(outcome)?outcome:'error';span.setAttribute('meta.outcome',o);span.setStatus({code:['error','rejected','rate_limited','retained','stale','blocked'].includes(o)?SpanStatusCode.ERROR:SpanStatusCode.OK});span.end()}catch{/* Diagnostics must not change gameplay. */}};
  const classify=(fn,value)=>{try{return fn(value)}catch{return 'error'}};
