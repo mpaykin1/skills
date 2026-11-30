@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p1-2026113005'
+    if: github.head_ref == 'nexus/hourly-p1-2026113006'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -339,5 +339,22 @@ jobs:
                       assert list(report['issue_counts_by_certainty'])==sorted(certainty)
                       assert sum(kinds.values())==sum(certainty.values())==report['issues']
           print('ISSUE_AGGREGATES_GUARD_PASS')
+          # Distinct task counts: overlapping certainties, repeated events, invalid entries.
+          with tempfile.TemporaryDirectory() as tmp:
+              p = pathlib.Path(tmp)/'snapshot.json'
+              cmd = ['python3',str(root/'packages/skill-synergy-manager/scripts/nexus_automation_audit.py'),str(p)]
+              entries = [snapshot['automations'][0], snapshot['automations'][4], snapshot['automations'][5], snapshot['automations'][3], paused_snapshot['automations'][1], None, 42]
+              for fixture, flags, expected in [(entries,[],(2,2,3)),(entries,['--include-paused'],(3,2,4)),([],[],(0,0,0)),([],['--include-paused'],(0,0,0)),([None,42],[],(0,0,0))]:
+                  p.write_text(json.dumps({'automations':fixture}), encoding='utf-8')
+                  report = json.loads(subprocess.check_output(cmd+flags,text=True))
+                  actual = tuple(report[k] for k in ('tasks_with_observed_issues','tasks_with_suspected_issues','tasks_with_any_issue'))
+                  assert actual == expected, (actual,expected,report)
+                  assert sum(report['issue_counts_by_kind'].values()) == sum(report['issue_counts_by_certainty'].values()) == report['issues']
+                  if fixture == entries:
+                      assert report['invalid_task_entries']==2
+                      assert report['issue_counts_by_certainty']['observed'] > actual[0]
+                      assert actual[0]+actual[1]-actual[2]==1
+                      assert report['issues'] > actual[2]
+          print('DISTINCT_TASK_COUNTS_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
