@@ -99,7 +99,11 @@ jobs:
           sparse-checkout: |
             telegram-mini-app
             observer-world-en-v7
+            scripts/platform/verify-personal-world-isolation.mjs
+            scripts/platform/mutate-personal-world-isolation.mjs
           sparse-checkout-cone-mode: false
+      - name: Verify personal-world account isolation and four mutations
+        run: node "$GITHUB_WORKSPACE/meta6-lab-candidate/scripts/platform/mutate-personal-world-isolation.mjs"
       - name: Install pinned Playwright Chromium
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         run: npx --no-install playwright install --with-deps chromium
