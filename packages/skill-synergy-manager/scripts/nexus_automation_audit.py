@@ -19,6 +19,17 @@ def parse_dt(v):
         return None
 
 
+def parse_result_dt(v):
+    """Reject result timestamps without an explicit timezone."""
+    if not isinstance(v, str) or not v.strip():
+        return None
+    try:
+        x = datetime.fromisoformat(v[:-1] + '+00:00' if v.endswith('Z') else v)
+        return x if x.utcoffset() is not None else None
+    except (ValueError, OverflowError):
+        return None
+
+
 def digest(a, now, include_paused=False):
     if not a.get('is_enabled') and not include_paused:
         return None
@@ -49,7 +60,7 @@ def digest(a, now, include_paused=False):
         result = {}
     # Inspect timestamps only after result correlation.
     if 'scheduled_for' in result:
-        result_schedule = parse_dt(result['scheduled_for'])
+        result_schedule = parse_result_dt(result['scheduled_for'])
         if result_schedule is None:
             issues.append({'kind': 'invalid_result_scheduled_for', 'certainty': 'observed'})
         else:
@@ -57,7 +68,7 @@ def digest(a, now, include_paused=False):
             if run_schedule is not None and abs((result_schedule - run_schedule).total_seconds()) > 300:
                 issues.append({'kind': 'result_schedule_mismatch', 'certainty': 'observed'})
     if 'created_at' in result:
-        created = parse_dt(result['created_at'])
+        created = parse_result_dt(result['created_at'])
         if created is None:
             issues.append({'kind': 'invalid_result_created_at', 'certainty': 'observed'})
         else:
@@ -67,7 +78,7 @@ def digest(a, now, include_paused=False):
             if (created - now).total_seconds() > 300:
                 issues.append({'kind': 'future_result_created_at', 'certainty': 'observed'})
     if 'completed_at' in result:
-        result_end = parse_dt(result['completed_at'])
+        result_end = parse_result_dt(result['completed_at'])
         if result_end is None:
             issues.append({'kind': 'invalid_result_completed_at', 'certainty': 'observed'})
         else:
@@ -79,7 +90,7 @@ def digest(a, now, include_paused=False):
             run_end = parse_dt(run.get('completed_at'))
             if run_end is not None and abs((result_end - run_end).total_seconds()) > 300:
                 issues.append({'kind': 'result_completion_mismatch', 'certainty': 'observed'})
-            result_created = parse_dt(result.get('created_at'))
+            result_created = parse_result_dt(result.get('created_at'))
             if result_created is not None and result_end < result_created:
                 issues.append({'kind': 'invalid_result_chronology', 'certainty': 'observed'})
     for flag in ('is_failure_message', 'requires_user_action', 'content_truncated'):
