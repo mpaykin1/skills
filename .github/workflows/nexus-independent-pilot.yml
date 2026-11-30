@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026113004'
+    if: github.head_ref == 'nexus/hourly-p4-2026113006'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -340,8 +340,15 @@ jobs:
                   {'result_schedule_mismatch'} if abs(offset)>300 else set())
           for bad in (None,False,42,[],{},'', 'bad'):
               result_schedule_case({'scheduled_for':bad},{'invalid_result_scheduled_for'})
-          for run_fields in ({},{'scheduled_for':'bad'}):
-              result_schedule_case({'scheduled_for':now.isoformat()},set(),run_fields)
+          for run_fields in ({},{'scheduled_for':None},{'scheduled_for':'bad'},{'scheduled_for':42}):
+              assert not run_fields or run_fields['scheduled_for'] in (None,'bad',42)
+              result_schedule_case({'scheduled_for':now.isoformat()},{'result_schedule_unverifiable'},run_fields)
+              result_schedule_case({'scheduled_for':'bad'},{'invalid_result_scheduled_for'},run_fields)
+              result_schedule_case({},set(),run_fields)
+              for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+                  result_schedule_case({'scheduled_for':now.isoformat()},{kind,'completed_without_result'},run_fields,link)
+          result_schedule_case({'scheduled_for':now.isoformat()},set(),{'scheduled_for':now.isoformat()})
+          print('RESULT_SCHEDULE_UNVERIFIABLE_GUARD_PASS')
           for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
               for value in ('bad',(now+timedelta(hours=1)).isoformat()):
                   result_schedule_case({'scheduled_for':value},{kind,'completed_without_result'},link=link)
