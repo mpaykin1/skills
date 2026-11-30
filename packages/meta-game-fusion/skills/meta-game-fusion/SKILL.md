@@ -337,3 +337,7 @@ bitECS is MPL-2.0; retain `vendor/bitecs/LICENSE`, preserve upstream-source
 access and comply with notices when distributing minified executable bundles.
 The npm package is NOT bundled and must not be represented as installed.
 No browser PASS without actual browser execution in portrait and landscape.
+
+
+## META ASSETS — обязательный общий стандарт
+До и после работы с ассетами применять `../meta-assets-library/SKILL.md`: поиск, SHA-256, сохранение результатов в `/META ASSETS`. Сохранять прежние правила.
