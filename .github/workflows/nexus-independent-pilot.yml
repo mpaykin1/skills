@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026112923'
+    if: github.head_ref == 'nexus/hourly-p3-2026113000'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -355,5 +355,15 @@ jobs:
                   assert not item['has_result']
                   assert {i['kind'] for i in item['issues']} == {'unlinked_result','completed_without_result'}, item
           print('STRICT_RUN_ID_GUARD_PASS')
+          # Malformed prose must not generate a false idle-run suspicion.
+          for value in (None, False, 0, ['no commits'], {'no commits': True}):
+              item = strict_case('completed', {'content_text':value})
+              assert item['has_result'] and item['status']=='completed'
+              assert item['issues']==[{'kind':'invalid_result_content_text','certainty':'observed'}], item
+          for value, expected in [('',set()),('done',set()),('no commits',{'possibly_idle_run'})]:
+              item = strict_case('completed', {'content_text':value})
+              assert {i['kind'] for i in item['issues']}==expected, item
+          assert not strict_case('completed', {})['issues']
+          print('RESULT_CONTENT_TYPE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
