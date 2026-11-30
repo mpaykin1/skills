@@ -5,3 +5,5 @@
 - PR 36 был конфликтным: аккуратно перенести только свои файлы на свежий main, сохранить meta-live-html-standard, не удалять чужие изменения. Синхронизировать каталог и демо по правилам Nexus. Не отключать обязательные gates.
 - Cloudflare code 10037: квота 100 Workers. Claude должен независимо оценить безопасное освобождение только доказанно ненужных preview по правилам проекта, без удаления чужих/боевых ресурсов. Без подтверждённых полномочий ничего не удалять.
 - После устранения публикационных блокеров: TG12/TG13 — отдельные сохранения и визуальные последствия Джинна, затем TG18–TG22 — настоящая авторизация и серверный интерфейс; TG28–TG30 — два независимых клиента. Один законченный шаг на запуск. Проверить безопасность bot ID и транзакции в реальном PostgreSQL. Процент accepted считать строго по плану.
+
+- Browser: v0.5.1 normalizes fullscreen before viewport rotation. Confirm fresh CI on PR36, then repair any actual game defects revealed by the unmodified purchase/reopen assertions. Do not count browser emulation as native Telegram.
