@@ -2,7 +2,7 @@
 name: telegram-games-builder
 description: Разработка HTML5/Three.js игр и Telegram Mini Apps на GitHub Pages с повторным использованием существующего World_server и @World_serverbot; два режима, сохранения, новости, экономика, мультиплеер, без новых воркеров и ботов.
 ---
-# META Telegram Games Builder v1.0.0
+# META Telegram Games Builder v1.1.0
 
 ## Канон и вход
 - `mpaykin1/meta6-lab` — песочница и GitHub Pages, `telegram-mini-app/`. `meta6` только чтение. Прочитать AGENTS.md, GPT.md, FINISH и FIX, источники по allowlist. Не заменять оригинальные модели, анимации или музыку примитивами. Только бесплатные средства.
@@ -37,3 +37,6 @@ description: Разработка HTML5/Three.js игр и Telegram Mini Apps н
 
 ## Следующее действие
 Прочитать CODEX_NEXT.md. Выполнить одну реально полезную правку в разрешённой ветке. Для проекта показывать живую игру и проверенную ссылку, без отчётных артефактов если пользователь не просил. Для самого скилла demo показывает реальную функцию маршрутизации, не изображает готовность игры.
+
+## v1.1 — grammY transport (1/6)
+grammY 1.38.3 (MIT, официальный tag v1.38.3) добавлен в scripts/package.json вместе с уже используемыми Zod, Miniflare и fast-check. Вызов `bindExistingWebhook` оборачивает существующий `handleTelegramWebhook` только через его параметр fetcher: D1, подпись, семь кнопок, игровые расчёты и callback не переписываются. Не включать адаптер в production автоматически. Не менять webhook, не запускать polling, не ретраить неоднозначные отправки. Регистрация webhook остаётся в существующем сервере. Zod валидирует payload, grammY вызывает Bot API, Miniflare запускает каноническую D1, fast-check генерирует варианты, Octokit проверяет SHA и CI, XState направляет следующий этап. `node scripts/grammy-local.mjs /path/to/clean/World_server SHA` — только PR 649 с news module и одноразовая база, синтетический токен и подставная доставка. Локальный PASS не подтверждает live Telegram. До успешного запуска GitHub Actions статус OSS — подготовлен, не установлен. Следующие 5 OSS этапов: Dexie, MSW, Testcontainers, Graphlib, OpenTelemetry (только по реальной потребности). После них сквозная приёмка, не равная готовности всей игры.
