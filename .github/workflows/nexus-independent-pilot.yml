@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p4-2026113006'
+    if: github.head_ref == 'nexus/repair-p4-offset-20261130'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,6 +21,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m py_compile packages/skill-synergy-manager/scripts/nexus_automation_audit.py
           python3 - <<'PY'
           import json, pathlib, subprocess, tempfile
           root = pathlib.Path.cwd()
@@ -400,5 +401,13 @@ jobs:
           result_end_case({'created_at':now.isoformat(),'completed_at':naive},{'invalid_result_completed_at'})
           assert chronology(naive,True,naive)==set()
           print('RESULT_EXPLICIT_TIMEZONE_GUARD_PASS')
+          # Python normalizes malformed UTC offset minutes/seconds.
+          for suffix in ('+00:60','-00:60','+0060','+00:00:60'):
+              bad = naive + suffix
+              for field in ('scheduled_for','created_at','completed_at'):
+                  result_schedule_case({field:bad},{'invalid_result_'+field})
+                  for link, kind in [('old','stale_result'),(None,'unlinked_result')]:
+                      result_schedule_case({field:bad},{kind,'completed_without_result'},link=link)
+          print('RESULT_OFFSET_RANGE_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
