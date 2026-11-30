@@ -2,7 +2,7 @@
 name: telegram-games-builder
 description: Разработка HTML5/Three.js игр и Telegram Mini Apps на GitHub Pages с повторным использованием существующего World_server и @World_serverbot; два режима, сохранения, новости, экономика, мультиплеер, без новых воркеров и ботов.
 ---
-# META Telegram Games Builder v1.3.0
+# META Telegram Games Builder v1.6.1
 
 ## Канон и вход
 - `mpaykin1/meta6-lab` — песочница и GitHub Pages, `telegram-mini-app/`. `meta6` только чтение. Прочитать AGENTS.md, GPT.md, FINISH и FIX, источники по allowlist. Не заменять оригинальные модели, анимации или музыку примитивами. Только бесплатные средства.
@@ -60,3 +60,6 @@ MSW 2.11.6 (MIT, официальный тег v2.11.6) — только devDepe
 
 ## v1.6 — OpenTelemetry (6/6)
 OpenTelemetry API 1.9.0 + SDK Trace Base 2.1.0 (Apache-2.0), только devDependencies. `telemetry.mjs` создаёт локальный BasicTracerProvider без глобальной регистрации и внешнего exporter. Три фиксированные операции telegram.send, save.sync, plan.route; счётчик, суммарная/максимальная задержка и последние 32 события, только разрешённые статусы, без токенов, URL, аккаунтов, сообщений, payload и исключений. Опциональные параметры диагностики в grammY, Dexie outbox и Graphlib/XState не меняют старые вызовы. MSW проверяет ошибку сети/429, Zod проверяет квитанции, Graphlib выбирает этап, Octokit проверяет SHA в прежнем CI. Miniflare и Testcontainers сохраняют проверки реальной D1 и SQL, fast-check инварианты. Не подключать SDK к production автоматически или добавлять collector. `node scripts/telemetry-local.mjs WORLD_SERVER_CHECKOUT SHA` проверяет реальный SDK, сбой и восстановление, ограничение памяти и отсутствие секретов. CI 46405722836 подтвердил предыдущие пять этапов (включая три независимых PostgreSQL-соединения и 34 задачи/65 рёбер). Для нового этапа ждать фактического результата CI, локальный npm не гарантирован. После всех шести — общая приёмка и отдельно подключение к живой игре/боту.
+
+## v1.6.1 — native browser and maintained tracing SDK
+All six OSS gates passed CI 46411115264 on exact candidate heads; the original game browser path subsequently passed CI 46525037893 (two changing frames, landscape, actual purchase, local debit and reload). These are isolated candidate checks, not live Telegram. Migrate deprecated SDK Trace Base 2.1.0 to official @opentelemetry/sdk-trace 3.1.1 and API 1.10.0; no exporter/global registration. `harmony-journal.mjs` combines existing Dexie and Zod as a local versioned per-account persistence journal, not a second cloud sender. `browser-storage-local.mjs` bundles it with esbuild and checks real Chromium IndexedDB, reload, account separation and stale/divergent data. It can output a minified browser bundle only after PASS. Use verified bundle in separate scoped client PR; preserve legacy storage and actual Telegram cloud sync. Do not claim game integration until native game route and separate physical devices are verified.
