@@ -126,6 +126,10 @@ def main():
     tasks = [x for a in raw['automations'] if isinstance(a, dict) if (x := digest(a, now, include_paused=args.include_paused))]
     issues = sum(len(t['issues']) for t in tasks) + invalid_task_entries
     excluded_paused = sum(isinstance(a, dict) and a.get('is_enabled') is False for a in raw['automations']) if not args.include_paused else 0
+    by_status = {}
+    for task in tasks:
+        status = task['status']
+        by_status[status] = by_status.get(status, 0) + 1
     by_kind = {}
     by_certainty = {}
     for task in tasks:
@@ -138,7 +142,8 @@ def main():
         by_certainty['observed'] = by_certainty.get('observed', 0) + invalid_task_entries
     # Count each checked task once per certainty, not each issue event.
     task_certainties = [{i['certainty'] for i in t['issues']} for t in tasks]
-    report = {'tasks_with_observed_issues': sum('observed' in c for c in task_certainties),
+    report = {'task_counts_by_status': dict(sorted(by_status.items())),
+              'tasks_with_observed_issues': sum('observed' in c for c in task_certainties),
               'tasks_with_suspected_issues': sum('suspected' in c for c in task_certainties),
               'tasks_with_any_issue': sum(bool(c) for c in task_certainties),
               'issue_counts_by_kind': dict(sorted(by_kind.items())),
