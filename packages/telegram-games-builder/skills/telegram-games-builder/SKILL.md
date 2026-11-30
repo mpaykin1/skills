@@ -2,7 +2,7 @@
 name: telegram-games-builder
 description: Разработка HTML5/Three.js игр и Telegram Mini Apps на GitHub Pages с повторным использованием существующего World_server и @World_serverbot; два режима, сохранения, новости, экономика, мультиплеер, без новых воркеров и ботов.
 ---
-# META Telegram Games Builder v1.6.2
+# META Telegram Games Builder v1.6.3
 
 ## Канон и вход
 - `mpaykin1/meta6-lab` — песочница и GitHub Pages, `telegram-mini-app/`. `meta6` только чтение. Прочитать AGENTS.md, GPT.md, FINISH и FIX, источники по allowlist. Не заменять оригинальные модели, анимации или музыку примитивами. Только бесплатные средства.
@@ -66,3 +66,6 @@ All six OSS gates passed CI 46411115264 on exact candidate heads; the original g
 
 ## v1.6.2 — bounded client bundle
 CI 46525783386 confirmed the maintained OpenTelemetry SDK and all previous six OSS groups. Native-browser bundle exceeded the 320 KiB gate. Use the official tree-shakable Zod Mini entry point in the Dexie store and Harmony journal, with the same regex, safe nonnegative integer, nullable, length and loose-object contracts. Do not raise the bundle limit. The existing property checks and actual native IndexedDB check must pass again; not yet a production change.
+
+## v1.6.3 — verified browser bundle
+`assets/harmony-journal.js` is the exact 130290-byte generated module from successful native Chromium step of CI 46526453812. SHA256 is in NOTICE.txt. Deploy only with the accompanying licenses. Integrate into the personal world startup and local snapshot path as an optional journal; keep existing scoped localStorage as synchronous fallback and Telegram CloudStorage as the sole cloud sender. No production deployment is inferred.
