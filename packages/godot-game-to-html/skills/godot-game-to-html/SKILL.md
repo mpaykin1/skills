@@ -33,3 +33,7 @@ See `skills/sprite-stacking-scene-parts/SKILL.md` and `skills/sprite-stacking-pr
 ## Runtime and rights
 
 Only authored/rights-approved original game files, stable SHA256 provenance, unchanged animation/camera identities. Source art and author rights must persist. WebGL2 is required for 3D stack textures; fallback to actual original native WebGL/GLB/Pixi when absent, not to approximate Canvas cubes. No third-party executables are vendored in this plugin. Scene viewer ≠ full Godot/Unity game. Do not claim public deployment without actual URL. No unsolicited reports, handoff, test/evidence artifacts.
+
+
+## META Mobile Controls & Motion Standard — обязательное правило
+При применимых игровых задачах: экранные сенсорные кнопки только с понятными пиктограммами без видимого текста, aria-label невидим. Отдельная кнопка бега запрещена: бег автоматически от большого радиального отклонения левого джойстика либо длительной фактической ходьбы. Учитывать гистерезис, игровые ограничения, отмену ввода и мультитач. Достоверные разгон, торможение, инерция, поворот и остановка героев и транспорта на фиксированном шаге; анимация от реальной скорости после коллизий. Не дублировать физику, не ломать исходные действия. Полный контракт: `standards/mobile-controls-motion.md` в корне META SKILLS; при автономном использовании соблюдать эти правила. Для неигровых задач — не создавать UI, передавать контракт игровому потребителю.
