@@ -2,7 +2,7 @@
 name: skill-completion-guard
 description: Обязательная проверка незавершённых работ при создании, обновлении и интеграции каждого META-скилла. Фиксирует реальные блокеры, формирует дедуплицированные задачи Codex и проверяет устранение.
 ---
-# Skill Completion Guard 1.0.0
+# Skill Completion Guard 1.1.0
 Запускай после каждого создания/изменения скилла, даже при частичном результате или ошибке, и перед завершением цикла Skill Nexus. Не подменяй выполнение описанием.
 1. Сверь запрос, запланированные и реально выполненные шаги, команды, exit codes, импорты, сборку, runtime, лицензии, доступ к исходникам, публикацию и demo.html. Непроверенное = unknown, не success. DNS (EAI_AGAIN, ENOTFOUND, temporary failure in name resolution), TLS, HTTP, ограничения сети, прав, CPU/GPU, timeout, отсутствующие библиотеки, несовместимые версии, неисполненные проверки и интеграции — отдельные категории. Не угадывай причину.
 2. На каждый реальный незавершённый шаг добавь JSON-объект в append-only completion-events.jsonl в папке конкретного скилла: skill (slug), target (путь или имя компонента), operation (стабильный идентификатор шага), status (blocked|failed|unknown|verified), category (dns|network|tls|permission|dependency|build|runtime|timeout|resource|license|publication|integration|verification|other), command (без секретов), observed (редактированная фактическая ошибка), next_step, acceptance, source (commit/лог/путь), evidence (для verified: конкретный результат проверки). Не публикуй токены, персональные сведения, приватные логи. Если недоступна запись, сохрани локально и сообщи путь/невозможность.
@@ -12,3 +12,13 @@ description: Обязательная проверка незавершённы�
 6. Codex исправляет первопричину в новой ветке/PR, не меняет main, игры и чужие PR, не отключает проверки. Для DNS повторить исходную установку в разрешённой среде с сетью и проверить версию, импорт, реального потребителя; не обходить сетевые ограничения. При невозможности оставить конкретный следующий шаг. Закрывать Issue только после подтверждённого исполнения исходного критерия и записи verified с источником точного HEAD; не закрывать по наличию документации.
 7. Nexus: сначала обработать накопленный интеграционный долг, затем новый OSS. Использовать существующие разрешённые задачи, без создания новых расписаний. Не выдавать автоматический запуск Codex или применение ко всем скиллам за факт без наблюдаемого результата.
 Демонстрация: demo.html открывает фактический JSON очереди локально; не отправляет данные в сеть.
+
+## OSS pipeline 1.1.0
+Run from any directory: `python <skill>/scripts/oss_pipeline.py <repository-root> --out <fresh-local-directory>`. Add `--probe github.com` only if a network diagnosis is required and permitted. No automatic installs, no network by default.
+- ripgrep 14.1.1 (locally available) discovers candidate file paths and line numbers; it never turns TODO or instruction text into verified bugs. Review candidates at exact HEAD before journaling.
+- jsonschema 4.26.0 (locally available) validates all event fields and requires evidence for verified; invalid or missing validator prevents queue generation.
+- uv 0.10.0 (locally available) checks current Python environment offline; never generalize that result to all skills. For target dependencies use a separate locked environment. Never modify shared runtime to resolve conflicts.
+- curl 8.10.1 (locally available) optionally diagnoses DNS/TLS/HTTP without transferring raw logs; HTTP response alone is not successful installation. Distinguish transient vs permanent failures, no unrestricted retry.
+- collect.py consumes only validated reviewed journals and generates deterministic keys. Its queue goes to demo.html and GitHub connector; diagnostics.json is separate, not a success certificate. A discovery or schema error must not be hidden by successful dispatch.
+- Existing Nexus OSS Evolution validates provenance, Progress Guard prioritizes integration debt, CLI Anything supplies actual execution, Automation Supervisor observes the cycle, Skill Evolution distributes confirmed fixes. Do not require separate schedulers.
+Observed local checks: rg JSON match, conditional JSON Schema, uv pip check (failed due moviepy/Pillow conflict), curl GitHub (DNS failure). Exact complete pipeline on full repo is unverified; see completion-events.jsonl and CODEX.md.
