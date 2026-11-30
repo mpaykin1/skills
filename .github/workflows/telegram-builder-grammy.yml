@@ -1,4 +1,4 @@
-name: Telegram Games Builder transport, persistence and transactions
+name: Telegram Games Builder OSS dependency routing
 on:
   workflow_dispatch:
   push:
@@ -72,3 +72,9 @@ jobs:
         env:
           ECONOMY_SHA: ${{ steps.economy.outputs.sha }}
         run: node pg-concurrent.mjs "$GITHUB_WORKSPACE/economy-candidate" "$ECONOMY_SHA"
+      - name: Validate canonical dependency graph with Graphlib and XState
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BOT_SHA: ${{ steps.bot.outputs.sha }}
+        run: node graph-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
