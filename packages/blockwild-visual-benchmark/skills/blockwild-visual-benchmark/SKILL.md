@@ -41,3 +41,6 @@ Images accepted: PNG files or identical recursive relative paths of PNGs in each
 
 ## Safety / release gates
 Original BLOCKWILD Windows ZIP, native gameplay, author's art, 95 material IDs, HTML v9/v10 remain immutable. No protected `meta6` writes, no unauthorized distribution of Unity assets or copyrighted weights. No public game URL or visual PASS unless browser frames and runtime were genuinely verified. Follow animated-world-guard, source identity and licensing rules. Source license: see `references/LPIPS_UPSTREAM.md`.
+
+## META ASSETS connection — meta-code-assets-v1
+До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.

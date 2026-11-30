@@ -161,3 +161,6 @@ Use the supplied source model for each graphic iteration so a model never change
 - Three-BVH-CSG is experimental: validate CSG result and fail safely; never crash scene or claim guaranteed manifold geometry. Cap runtime cuts to avoid frame spikes.
 - Vendor `three-bvh-csg` from official npm registry SHA-512-verified package using `vendor_engines.py`; no fake local module when DNS unavailable. Do not claim offline or a live deployment unless observed.
 - Keep prior 11 technologies and the full-screen portrait/landscape living-world guard; no new game loop or model substitution.
+
+## META ASSETS connection — meta-code-assets-v1
+До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.

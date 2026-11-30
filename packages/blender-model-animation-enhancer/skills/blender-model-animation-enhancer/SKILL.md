@@ -251,3 +251,6 @@ python scripts/run_enhancer.py --input hero-controls.blend --output hero-game.gl
 No dependency installation from untrusted assets. Do not run unknown user-provided custom Blender scripts. The official Rigger exporter has optional custom-script execution; disable this in the bridge. No automatic animation triggered without explicit player input. Keep existing plugin URL and identity; never create a second competing plugin.
 
 Bundled additions: `scripts/rigger_worker.py`, `scripts/rigger_blender.py`, `scripts/get_official_rigger_source.sh`, `references/RIGGER_BRIDGE.md`, `vendor/Rigger-SOURCE.md`.
+
+## META ASSETS connection — meta-code-assets-v1
+До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.
