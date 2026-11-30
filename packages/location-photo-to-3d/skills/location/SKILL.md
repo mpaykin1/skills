@@ -50,3 +50,6 @@ Explicit fallback when optional stages unavailable: `--opencv-mode off` skips on
 - User's outcome is the HTML itself, not reports. Keep outputs minimal, link only files that exist.
 
 Sources: `reference/MOGE.md`, `reference/DEPTH_ANYTHING_V2.md`, `reference/MOBILESAM.md`, `reference/OPENCV.md`.
+
+## META ASSETS connection — meta-code-assets-v1
+До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.
