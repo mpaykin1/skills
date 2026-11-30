@@ -1,4 +1,4 @@
-name: Telegram Games Builder network resilience
+name: Telegram Games Builder transport, persistence and transactions
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   compatibility:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -53,3 +53,22 @@ jobs:
       - name: Verify network faults through real grammY and Dexie adapters
         working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
         run: node msw-local.mjs
+      - name: Resolve exact economy candidate
+        id: economy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'const r=await fetch("https://api.github.com/repos/mpaykin1/World_server/pulls/648",{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+process.env.GITHUB_TOKEN}});if(!r.ok)throw Error("GitHub HTTP "+r.status);const p=await r.json();if(p.head?.repo?.full_name!=="mpaykin1/World_server"||!/^[a-f0-9]{40}$/.test(p.head?.sha||""))throw Error("Unexpected PR");console.log("sha="+p.head.sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/World_server
+          ref: ${{ steps.economy.outputs.sha }}
+          path: economy-candidate
+          persist-credentials: false
+      - name: Verify real concurrent PostgreSQL transactions and Dexie recovery
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        env:
+          ECONOMY_SHA: ${{ steps.economy.outputs.sha }}
+        run: node pg-concurrent.mjs "$GITHUB_WORKSPACE/economy-candidate" "$ECONOMY_SHA"
