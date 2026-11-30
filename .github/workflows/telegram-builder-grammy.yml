@@ -83,3 +83,16 @@ jobs:
         env:
           BOT_SHA: ${{ steps.bot.outputs.sha }}
         run: node telemetry-local.mjs "$GITHUB_WORKSPACE/bot-candidate" "$BOT_SHA"
+      - name: Install pinned Chromium for native IndexedDB
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Verify actual browser persistence and build isolated client module
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node browser-storage-local.mjs "$RUNNER_TEMP/meta-harmony-journal/journal.js"
+      - name: Keep verified client module for scoped integration
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: meta-harmony-journal
+          path: ${{ runner.temp }}/meta-harmony-journal/journal.js
+          retention-days: 1
+          if-no-files-found: error
