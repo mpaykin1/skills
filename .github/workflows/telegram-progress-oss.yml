@@ -49,6 +49,13 @@ jobs:
           ref: ${{ steps.economy.outputs.sha }}
           path: world-server-economy
           persist-credentials: false
+      - name: Install canonical bot runtime when transport is integrated
+        working-directory: world-server-candidate
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./package.json").dependencies.grammy === "1.38.3" ? 0 : 1)'; then
+            npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          fi
       - name: Install isolated OSS dependencies
         working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
         run: |
