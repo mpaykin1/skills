@@ -136,7 +136,12 @@ def main():
     if invalid_task_entries:
         by_kind['invalid_task_entries'] = invalid_task_entries
         by_certainty['observed'] = by_certainty.get('observed', 0) + invalid_task_entries
-    report = {'issue_counts_by_kind': dict(sorted(by_kind.items())),
+    # Count each checked task once per certainty, not each issue event.
+    task_certainties = [{i['certainty'] for i in t['issues']} for t in tasks]
+    report = {'tasks_with_observed_issues': sum('observed' in c for c in task_certainties),
+              'tasks_with_suspected_issues': sum('suspected' in c for c in task_certainties),
+              'tasks_with_any_issue': sum(bool(c) for c in task_certainties),
+              'issue_counts_by_kind': dict(sorted(by_kind.items())),
               'issue_counts_by_certainty': dict(sorted(by_certainty.items())),
               'total_task_entries': len(raw['automations']),
               'excluded_paused_entries': excluded_paused,
