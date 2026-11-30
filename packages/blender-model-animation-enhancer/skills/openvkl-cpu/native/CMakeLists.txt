@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(meta_vkl_cpu LANGUAGES CXX)
-find_package(openvkl 2.0.1 EXACT CONFIG REQUIRED)
-add_executable(meta_vkl_cpu render.cpp)
-target_compile_features(meta_vkl_cpu PRIVATE cxx_std_17)
-target_link_libraries(meta_vkl_cpu PRIVATE openvkl::openvkl openvkl::openvkl_module_cpu_device)
