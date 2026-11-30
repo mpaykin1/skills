@@ -82,7 +82,7 @@ def run_phase(factory, replay, observe, mode, identity, workload, cycles=2, stag
     notify('phase_complete')
     return {'status':'PHASE_OBSERVED_RUNTIME_UNVERIFIED','mode':mode,'identity':identity,'workloadHash':workload_hash(workload),'cycles':cycles,'outcomes':outcomes,'errors':errors,'data':data}
 
-def compare_clean(before,after,expected,tolerances):
+def compare_clean(before,after,expected,tolerances,absolute_limits=None):
     """Compare >=3 distinct clean runs; expected is independent approved outcome sequence.
     Caller independently verifies provenance, comparable conditions, and visual/physics parity.
     """
@@ -99,6 +99,11 @@ def compare_clean(before,after,expected,tolerances):
     if len(expected)!=first['cycles']: raise ValueError('independent expected outcomes required')
     for r in after:
         if r['errors'] or r['data'].get('events') or r['outcomes']!=expected: failures.append('candidate outcome/error: '+r['runId'])
+    absolute_failures=[]
+    if absolute_limits is not None:
+        from run_limits import check_limits
+        absolute_failures=check_limits(after,absolute_limits)
+        failures.extend('absolute budget: '+x['runId']+' '+x['metric'] for x in absolute_failures)
     rows={}
     allowed={'raf_p95_ms','raf_p99_ms','raf_max_ms','long_task_ms'}
     if set(tolerances)!=allowed: raise ValueError('predeclared tolerances for all metrics required')
@@ -107,4 +112,4 @@ def compare_clean(before,after,expected,tolerances):
         if not math.isfinite(limit) or limit<0 or any(x is None or not math.isfinite(x) or x<0 for x in a+b): raise ValueError('missing/invalid comparable metric '+k)
         x,y=statistics.median(a),statistics.median(b); rows[k]={'before':x,'after':y,'delta':y-x,'allowed_regression':limit}
         if y-x>limit: failures.append(k+' median regression')
-    return {'status':'REJECTED' if failures else 'CLEAN_PROXY_NONREGRESSION_RUNTIME_UNVERIFIED','failures':failures,'metrics':rows,'bytes_before':old['bytes'],'bytes_after':new['bytes']}
+    return {'status':'REJECTED' if failures else 'CLEAN_PROXY_NONREGRESSION_RUNTIME_UNVERIFIED','failures':failures,'absolute_budget_checked':absolute_limits is not None,'absolute_failures':absolute_failures,'metrics':rows,'bytes_before':old['bytes'],'bytes_after':new['bytes']}
