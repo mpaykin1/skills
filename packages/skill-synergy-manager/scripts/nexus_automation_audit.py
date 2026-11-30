@@ -14,8 +14,8 @@ def parse_dt(v):
         return None
     try:
         x = datetime.fromisoformat(v.replace('Z', '+00:00'))
-        return x if x.tzinfo else x.replace(tzinfo=timezone.utc)
-    except ValueError:
+        return x.astimezone(timezone.utc) if x.tzinfo else x.replace(tzinfo=timezone.utc)
+    except (ValueError, OverflowError):
         return None
 
 
