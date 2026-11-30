@@ -33,6 +33,9 @@ def digest(a, now, include_paused=False):
         return value
 
     rd = mapping(a.get('run_details'), 'run_details')
+    # Delivery metadata is a contract observation, not proof of delivery.
+    if 'delivery_status' in rd and rd['delivery_status'] is not None and rd['delivery_status'] != 'unknown':
+        issues.append({'kind': 'invalid_delivery_status', 'certainty': 'observed'})
     run = mapping(rd.get('last_run'), 'last_run')
     result = mapping(rd.get('latest_result'), 'latest_result')
     raw_status = run.get('recorded_status')
