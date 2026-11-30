@@ -98,10 +98,33 @@ def callbacks(adapter, case):
 def run(plan, scenario, game, adapter_path, adapter, mode, cycles=2):
     """Caller must use independent process watchdog and verify adapter provenance."""
     import cycle
+    if not getattr(adapter, '__file__', None) or Path(adapter.__file__).resolve() != Path(adapter_path).resolve():
+        raise ValueError('loaded adapter does not match approved path')
     identity, workload, case = admit(plan, scenario, game, adapter_path)
     replay, observe = callbacks(adapter, case)
     result = cycle.run_phase(lambda: adapter.factory(Path(game).resolve(), scenario['workload']),
                              replay, observe, mode, identity, workload, cycles)
-    if any(not all(o['outcomes'].values()) for o in result['outcomes']):
-        result['status'] = 'CONTRACT_OUTCOME_REJECTED'
+    result['contract_status'] = ('CONTRACT_OUTCOME_REJECTED' if any(not all(o['outcomes'].values()) for o in result['outcomes'])
+                                 else 'CONTRACT_OUTCOMES_OBSERVED_RUNTIME_UNVERIFIED')
     return result
+
+def compare_contract_clean(before, after, case, tolerances):
+    """Keep raw observations intact; compare independently evaluated outcome IDs.
+    Caller must verify all original observation tolerances and protected asset parity.
+    """
+    import cycle
+    ids = {o['id'] for o in case['expected']}
+    if not ids:
+        raise ValueError('no approved outcomes')
+    def project(r):
+        projected = []
+        for o in r['outcomes']:
+            v = o['outcomes']
+            if set(v) != ids or any(type(x) is not bool for x in v.values()) or not isinstance(o['observations'], dict):
+                raise ValueError('missing evaluated observations')
+            projected.append(v)
+        return {**r, 'outcomes': projected}
+    if not before or not after:
+        raise ValueError('missing comparable runs')
+    expected = [dict.fromkeys(ids, True) for _ in range(before[0]['cycles'])]
+    return cycle.compare_clean([project(r) for r in before], [project(r) for r in after], expected, tolerances)
