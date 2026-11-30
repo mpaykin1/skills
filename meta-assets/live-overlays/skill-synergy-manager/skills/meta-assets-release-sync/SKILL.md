@@ -1,0 +1,8 @@
+---
+name: meta-assets-release-sync
+description: Synchronize every owner-authored plugin with META ASSETS using exact current release, immutable source overlays, per-skill TODOs and readback; resume stage 3 without overwriting work.
+---
+# Stage 3: live release synchronization
+Apply `../meta-assets-library/SKILL.md` and `../meta-checkpoint-guard/SKILL.md`. Read the working branch routes.json and source-index.json. Enumerate all owned personal plugins with pagination; do not modify third-party apps. Confirm current release and exact primary entrypoint and shared contract using get_plugin_files. Distinguish branch source from published plugin and local module from native runtime. Use a trusted current export or byte-verified source for overlay; preserve all omitted files. Do not replace a newer release with a stale branch. Use guarded update_plugin with expected_release_id, read back new primary hook and library contract, then save immutable checkpoint of the overlay and actual versions. Record each verified live connection in routes.json without changing main/meta6. If archive download or update is unavailable, append exact task to CODEX-TODO.md in the actual skill when accessible; otherwise use the branch route TODO and mark it pending. Never claim completion from an inventory entry or an upload without readback.
+
+Continue until all owned skill primary entrypoints require the common contract. Then stage 4 real library population; stage 5 actual downstream reuse; only then Dawn Geometry autonomous cat-and-box-world demo. Preserve native feline motion blockers and original art. No new schedules.
