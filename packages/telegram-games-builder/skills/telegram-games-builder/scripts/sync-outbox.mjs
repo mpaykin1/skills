@@ -4,9 +4,9 @@ const tag=z.string().min(1).max(128);
 const receipt=z.object({account:z.string(),mode:z.enum(['harmony','genie']),version:z.number().int().positive().safe(),baseTag:tag.nullable(),newTag:tag});
 // send is an injected, authenticated transport. No invented production endpoint.
 // A call is explicit; never retry an ambiguous remote commit automatically.
-export function createOutboxSync(store,send){
+export function createOutboxSync(store,send,diagnostics=null){
  const busy=new Set();
- return async(account,mode)=>{
+ const sync=async(account,mode)=>{
   const key=keyFor(account,mode);
   if(busy.has(key))return {status:'busy'};
   busy.add(key);
@@ -20,4 +20,5 @@ export function createOutboxSync(store,send){
    return {status:await store.acknowledge(account,mode,row.version,row.remoteTag,ack.newTag)?'synced':'stale',version:row.version};
   }finally{busy.delete(key);}
  };
+ return (account,mode)=>diagnostics?diagnostics.measure('save.sync',()=>sync(account,mode),r=>r.status):sync(account,mode);
 }
