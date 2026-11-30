@@ -47,7 +47,29 @@ try{
  await page.locator('#back').click();await page.locator('#worldMarket button').first().click();await until(async()=>{const v=await island();return v&&v.draws>0;},'Market island did not load');
  if(await start.isVisible())await start.click();const count=(await island()).count;await page.locator('#worldPurchase').click();await until(async()=>{const v=await island();return v&&v.count>count;},'Purchase did not place an object');await page.locator('#back').click();
  assert.equal(Number(await page.locator('#worldCoins').innerText()),80);checks.push('actual purchase and local debit');
+ // The actual integrated game must have persisted its purchase to native Dexie,
+ // not only the synchronous legacy localStorage copy.
+ await until(async()=>page.evaluate(async()=>{
+  if(!window.MetaHarmonyJournal)return false;
+  const j=window.MetaHarmonyJournal.createHarmonyJournal('browser');
+  try{
+   const saved=await j.restore({rev:0,world:null,earned:[],used:[]});
+   return Number(saved.spent)===20&&JSON.parse(saved.world||'null')?.objects?.length>0;
+  }finally{j.close();}
+ }), 'Native Dexie journal did not persist actual purchase');
+ checks.push('actual game purchase persisted to native IndexedDB');
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#harmonyMode').click({timeout:30000});await until(async()=>{const v=await island();return v&&v.draws>0&&v.count>count;},'Purchased object did not persist');await page.locator('#back').click();assert.equal(Number(await page.locator('#worldCoins').innerText()),80);checks.push('reload restores purchase');
+ // Simulate loss of the synchronous mirror while keeping the original page open.
+ // A new same-origin page must restore from the real IndexedDB journal.
+ await page.evaluate(()=>localStorage.removeItem('meta_world_v1_browser'));
+ const recovery=await context.newPage();recovery.on('pageerror',e=>errors.push(e.message));
+ await recovery.goto(url,{waitUntil:'domcontentloaded'});
+ await recovery.waitForFunction(()=>!document.getElementById('worldGo').disabled);
+ assert.equal(Number(await recovery.locator('#worldCoins').innerText()),80);
+ const restored=await recovery.evaluate(()=>JSON.parse(localStorage.getItem('meta_world_v1_browser')||'null'));
+ assert.ok(restored&&JSON.parse(restored.world).objects.length>count,'Journal did not restore actual island');
+ await recovery.close();
+ checks.push('native IndexedDB recovers lost localStorage mirror');
  assert.deepEqual(errors,[],'Uncaught browser errors');checks.push('no uncaught JS errors');
  console.log(JSON.stringify({...result,status:'local_pass'}));
 }catch(e){console.log(JSON.stringify({...result,status:'local_failed',error:String(e.message).slice(0,400)}));process.exitCode=1;}finally{await browser?.close();await new Promise(r=>server.close(r));}
