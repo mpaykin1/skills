@@ -27,6 +27,17 @@
         "anatomy-sync\u0000source-pose-baseline"
       ],
       "candidateHash": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5"
+    },
+    {
+      "id": "2026-11-30-light-and-contact",
+      "accepted": false,
+      "advanced": [
+        "stack-lighting"
+      ],
+      "completed": [
+        "stack-lighting\u0000m1"
+      ],
+      "candidateHash": "c5249ef72863fc4caf805d8b91c861d1fb694fce725b8a9bb7e35db303497bc4"
     }
   ],
   "items": [
@@ -34,7 +45,7 @@
       "id": "group-tactics",
       "title": "Collective monster tactics",
       "priority": 1,
-      "missed": 1,
+      "missed": 2,
       "milestones": [
         {
           "id": "m1",
@@ -57,17 +68,18 @@
         {
           "id": "m2",
           "acceptance": "Coordinated attack windows and avoidance without forced hits",
-          "state": "open"
+          "state": "open",
+          "lastObservation": "Attack reach now requires overlap of actual world-space vertical body spans and contact ray ends at nearest rotated truck surface instead of center. Ordinary startup, motion, stop, exit, swap, fire and encounters worked without JS errors; close-range coordinated hit/miss/interrupt coverage incomplete."
         }
       ],
-      "nextAction": "Replay close-range attack windows, separation, interruptions and misses",
-      "lastAttempt": 0
+      "nextAction": "Replay ordinary close-range ground encounters and count hits, retreat, cancellation and separation.",
+      "lastAttempt": 2
     },
     {
       "id": "anatomy-sync",
       "title": "Anatomically credible limb-motion synchronization",
       "priority": 1,
-      "missed": 0,
+      "missed": 1,
       "milestones": [
         {
           "id": "source-pose-baseline",
@@ -114,7 +126,7 @@
       "id": "air-maneuvers",
       "title": "Diverse airborne attacks",
       "priority": 1,
-      "missed": 1,
+      "missed": 2,
       "milestones": [
         {
           "id": "m1",
@@ -137,23 +149,40 @@
         {
           "id": "m2",
           "acceptance": "Validate altitude, contact, recovery, missed attacks and obstacle clearance",
-          "state": "open"
+          "state": "open",
+          "lastObservation": "Same vertical overlap and surface ray apply to air attacks. Ordinary air wave observed stage/recover/strike and altitudes in snapshot, but actual successful and missed contact events not independently covered."
         }
       ],
-      "nextAction": "Observe actual contact, misses, clearance and recovery at close range in vehicle and on foot",
-      "lastAttempt": 0
+      "nextAction": "Replay ordinary close-range air encounters with role and light transitions; measure actual height and damage event.",
+      "lastAttempt": 2
     },
     {
       "id": "stack-lighting",
       "title": "Dynamic Sprite Stacking lighting",
       "priority": 1,
-      "missed": 4,
+      "missed": 0,
       "milestones": [
         {
           "id": "m1",
           "acceptance": "Existing volume poses respond to world lights with stable depth and color",
-          "state": "open",
-          "lastObservation": "Corrected target self-occlusion exclusion. Actual 192x192 sprite draw calls with brightness 1.0508 and 1.1427 observed during ordinary Chromium play; not yet same model/pixel matched comparison or full depth/color validation."
+          "state": "verified",
+          "lastObservation": "10 matched sprite draws, 488 samples; strongest example opaque pixel count 3434 both, RGB sum 376730 -> 414938 (10.14%); no errors. Offscreen re-render of actual draw source with actual filter, not full-screen visual proof. Depth/placement match by identity and rounded coordinates.",
+          "evidence": [
+            {
+              "path": "/tmp/bclight-pixels.json",
+              "sha256": "b519a15adb1cf4914cc3b166ad96872c258c702085c27c2067f5ca24d9874d84"
+            },
+            {
+              "path": "/tmp/bclight-observed.json",
+              "sha256": "1104d0ca7fd242368679e9a6f1106f61afe3be315cfe2355cf75448e38a4b6bf"
+            },
+            {
+              "path": "/mnt/data/Bullet_Car_2_Precision_Light.html",
+              "sha256": "c5249ef72863fc4caf805d8b91c861d1fb694fce725b8a9bb7e35db303497bc4"
+            }
+          ],
+          "observedBefore": "Horizontal bearing-only cone with different gameplay and rendering formulas; no matched source-pixel validation.",
+          "observedAfter": "Shared normalized 3D cone incorporates aim height and actual world terrain/target altitude; campaign key, partner and receiver use lighting path; actual same source Canvas identity and draw coordinates matched under normal F and held F."
         },
         {
           "id": "m2",
@@ -161,8 +190,8 @@
           "state": "open"
         }
       ],
-      "nextAction": "Capture same stationary source sprite with light on/off and occlusion, compare pixels and timings.",
-      "lastAttempt": 1
+      "nextAction": "Verify blocked line of sight and clean timing across matched seeds/roles and vertical aiming; full screen pixel coverage still open.",
+      "lastAttempt": 2
     },
     {
       "id": "lossless-assets",
@@ -210,13 +239,13 @@
       "id": "replace-legacy-art",
       "title": "Replace remaining primitive visual models with authentic Sprite Stacking",
       "priority": 1,
-      "missed": 4,
+      "missed": 5,
       "milestones": [
         {
           "id": "m1",
           "acceptance": "Inventory actual legacy primitives and locate approved detailed source assets",
           "state": "open",
-          "lastObservation": "Legacy procedural tower, sign structure, windshield/deck and held-arm shape located. Existing source collection contains genuine underwater RGBA-slice assets and multiview atlas props, but no approved exact corresponding full-volume source for tower/cabin/arm; do not replace by arbitrary unrelated model or flat atlas."
+          "lastObservation": "Reopened exact HTML, inspected 32 source props, 18 underwater models and all four embedded gzip asset dictionaries. Truck and hand/torch external volumes exist but no confirmed exact cabin interior or radio tower model; searched conversation/library and GitHub meta6/meta6-lab for original patch archive and tower GLB; only game HTML results, GitHub code searches empty. Existing source-prop atlases are not true stacks. No fake substitution."
         },
         {
           "id": "m2",
@@ -224,15 +253,19 @@
           "state": "open"
         }
       ],
-      "nextAction": "Locate exact original tower, vehicle interior and arm sources or approved detailed model; preserve original until authentic replacement exists.",
-      "lastAttempt": 1
+      "nextAction": "Obtain and inspect actual approved model geometry; convert to volumetric slices and verify functional composition within byte cap.",
+      "lastAttempt": 2,
+      "blocker": {
+        "cause": "Exact approved source geometry for legacy cabin/tower/sign structure/arm extension not found in inspected materials.",
+        "alternateRoute": "Recover original Patch asset archive or matching licensed detailed model with verified identity and complete volume conversion via Asset Forge; inspect embedded hand/torch and truck submeshes for reusable exact geometry before sourcing unrelated models."
+      }
     }
   ],
   "lastBuild": {
-    "sha256": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5",
-    "bytes": 5057279,
-    "filename": "Bullet_Car_2_Precision_Anatomy.html",
-    "sourceSha256": "1bf363b6c5040d7a335c76b6a8272fd1a4e68ef93eec8396700f8b63d1b8ba0c",
-    "verificationScope": "Source audit, exact decoded asset parity, JS syntax, Chromium ordinary ground spider and marine encounters, role switch, light and firing; full campaign, complete anatomy/stance, same-model lighting comparison, file URL and mobile FPS unverified. Parity scoped to source and observed paths."
+    "sha256": "c5249ef72863fc4caf805d8b91c861d1fb694fce725b8a9bb7e35db303497bc4",
+    "bytes": 5057265,
+    "filename": "Bullet_Car_2_Precision_Light.html",
+    "sourceSha256": "355fb5fb7eec1bbededbb81216a9433cfe1cd41a702ed631e063edd8d0353ad5",
+    "verificationScope": "All 40 long payloads identical, Node syntax, ordinary Chromium movement, braking, exit, role switch, firing, aerial encounter and matched actual sprite draw/filter pixels; no JS errors or network requests in observed scenario. Full campaign, close attack hit/miss and file URL/mobile FPS not verified. Structural gate rejected cycle because top legacy-model task blocked; candidate is partial preview, not approved complete release."
   }
 }
