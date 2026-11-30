@@ -43,6 +43,9 @@ def digest(a, now, include_paused=False):
         issues.append({'kind': 'unknown_run_status', 'certainty': 'observed'})
     # A result from a different run cannot describe the current run.
     run_id = run.get('id')
+    if run_id is not None and not (isinstance(run_id, str) and run_id.strip()):
+        issues.append({'kind': 'invalid_last_run_id', 'certainty': 'observed'})
+        run_id = None
     result_id = result.get('run_id')
     if result and not (isinstance(run_id, str) and run_id.strip() and isinstance(result_id, str) and result_id.strip()):
         issues.append({'kind': 'unlinked_result', 'certainty': 'observed'})
@@ -113,7 +116,7 @@ def digest(a, now, include_paused=False):
     return {
         'task_id': a.get('id'), 'title': a.get('title'),
         'is_enabled': bool(a.get('is_enabled')),
-        'last_run_id': run.get('id'), 'status': status,
+        'last_run_id': run_id, 'status': status,
         'has_result': bool(result), 'issues': issues,
         'skill_use': 'unverified', 'code_change': 'unverified',
     }
