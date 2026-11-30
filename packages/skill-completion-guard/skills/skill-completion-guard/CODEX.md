@@ -1,4 +1,4 @@
-# Codex — незавершённые работы v1.1.0
+# Codex — незавершённые работы v1.2.0
 
 Основная очередь: [Issue #92](https://github.com/mpaykin1/skills/issues/92). Реальные открытые события: `completion-events.jsonl`.
 
@@ -7,3 +7,9 @@
 3. Подключить фактический вызов из Nexus, затем dispatch через существующий GitHub connector. Не создавать второй планировщик; не дублировать #92. Установку и закрытие подтверждать по точному HEAD.
 4. Дополнительные OSS: pipdeptree (граф зависимостей, если uv недостаточно), Tenacity (ограниченные повторы исключительно временных ошибок), gh (только как резерв коннектору), actionlint (если изменяется Actions), OSV-Scanner (по lockfiles), XState (переиспользовать существующий Nexus Progress Guard, не создавать конкурирующий state machine). Их установка и рабочая интеграция не подтверждены. Закрепить upstream/версии и проверять реального потребителя; не ставить ради количества.
 5. Установленный ChatGPT-плагин и GitHub main не обновлены. После проверок синхронизировать существующую/новую авторизованную релизную идентичность, не создавать дубль.
+
+## Stage 1.2.0 — concrete remaining work
+- pipdeptree and Tenacity absent; uv offline install failed, PyPI DNS exit 6. In approved network environment pin and install them into isolated runtime, prove optional graph and retry backends execute. Do not change shared Python.
+- `uv pip tree` fallback actually ran (913 lines, exit 0); warning confirms MoviePy/Pillow conflict, not resolved. Inspect affected consumer before changing dependencies.
+- Verify exact new `dependency_retry.py` and pipeline on checkout, including retry counts, absence of network by default, local-only graph file and repeat issue deduplication. Do not treat source adapters as installed OSS.
+- Next after these blockers: GitHub CLI optional transport, with connector preference; check exact marker and issue body before writes. Do not duplicate existing Issue #92.
