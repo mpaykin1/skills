@@ -1,4 +1,4 @@
-name: Telegram Games Builder transport and persistence
+name: Telegram Games Builder network resilience
 on:
   workflow_dispatch:
   push:
@@ -50,3 +50,6 @@ jobs:
       - name: Verify Dexie local saves and outbox invariants
         working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
         run: node dexie-local.mjs
+      - name: Verify network faults through real grammY and Dexie adapters
+        working-directory: packages/telegram-games-builder/skills/telegram-games-builder/scripts
+        run: node msw-local.mjs
