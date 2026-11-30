@@ -18,3 +18,6 @@ python scripts/nipplejs_delivery.py source.png --scene scene.json --out output \
 ```
 
 For exact schema, mobile constraints, licenses and build flags read `skills/living-image-animator/references/nipplejs-integration.md`. `scene.json.browser_controls` optionally defines `player_actor`, `joystick_px`, `deadzone`, `speed_multiplier`, `tap_to_move`, `keyboard`, `show_desktop`. A real game URL additionally requires real web hosting and browser verification. Do not claim the runtime has been launched unless that happens.
+
+## Shared Lucide / automatic locomotion contract
+Use the canonical `packages/meta-game-fusion/skills/meta-game-fusion/mobile-motion/README.md` and adjacent source module in the META SKILLS repository (copy verified module and license into build if necessary). NippleJS remains the analog source and Matter.js remains sole physical authority. No separate run button and no visible mobile action labels; preserve hold and multitouch. Actual bridge wiring is pending; see Codex tasks in the canonical module.
