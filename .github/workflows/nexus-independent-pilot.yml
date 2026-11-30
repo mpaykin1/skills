@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   skill-source-pilot:
-    if: github.head_ref == 'nexus/hourly-p3-2026113001'
+    if: github.head_ref == 'nexus/hourly-p3-2026113006'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -353,7 +353,10 @@ jobs:
                   result = {'run_id':right,'is_failure_message':True}
                   item = digest({'is_enabled':True,'run_details':{'last_run':run,'latest_result':result}}, now)
                   assert not item['has_result']
-                  assert {i['kind'] for i in item['issues']} == {'unlinked_result','completed_without_result'}, item
+                  expected = {'unlinked_result','completed_without_result'}
+                  if left is not None and not (isinstance(left,str) and left.strip()):
+                      expected.add('invalid_last_run_id')
+                  assert {i['kind'] for i in item['issues']} == expected, item
           print('STRICT_RUN_ID_GUARD_PASS')
           # Malformed prose must not generate a false idle-run suspicion.
           for value in (None, False, 0, ['no commits'], {'no commits': True}):
@@ -377,5 +380,18 @@ jobs:
           item = digest({'is_enabled':True,'run_details':{'last_run':run,'latest_result':{'run_id':'offset','content_text':'done'}}}, now)
           assert not any(i['kind'] in ('invalid_scheduled_for','missing_or_invalid_started_at','early_run_start') for i in item['issues']), item
           print('UTC_RANGE_GUARD_PASS')
+          # Invalid last-run IDs must never escape into the report.
+          for supplied, value in [(False,None),(True,None),(True,False),(True,0),(True,[]),(True,{'private-id-sentinel':1}),(True,''),(True,' '+chr(9)),(True,' valid ')]:
+              run = {'recorded_status':'no_update'}
+              if supplied:
+                  run['id'] = value
+              assert ('id' in run) == supplied
+              item = digest({'is_enabled':True,'run_details':{'last_run':run}}, now)
+              valid = isinstance(value,str) and bool(value.strip())
+              assert item['last_run_id'] == (value if valid else None), item
+              expected = [{'kind':'invalid_last_run_id','certainty':'observed'}] if value is not None and not valid else []
+              assert [i for i in item['issues'] if i['kind']=='invalid_last_run_id'] == expected, item
+              assert 'private-id-sentinel' not in json.dumps(item)
+          print('LAST_RUN_ID_OUTPUT_GUARD_PASS')
           print('SOURCE_RUNNER_PASS; native ChatGPT skill access and native installed skill execution not tested')
           PY
