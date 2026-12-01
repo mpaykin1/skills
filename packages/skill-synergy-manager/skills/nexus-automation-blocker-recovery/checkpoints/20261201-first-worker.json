@@ -1,0 +1,41 @@
+{
+  "project_id": "skill-nexus",
+  "checkpoint_id": "20261201-first-worker",
+  "parent_checkpoint_id": "20261201-rollout",
+  "utc": "2026-12-01 11:30:22 UTC",
+  "producer": "Codex / META CHECKPOINT GUARD 1.2",
+  "stage": "first scheduled worker artifact",
+  "source_revisions": {
+    "rollout": "037236cf06271feab1251a56c7f77aebe4a0acf6",
+    "worker": "9760fe099acf00652fb0a0a32e976dd76f089017"
+  },
+  "artifact": "https://github.com/mpaykin1/skills/pull/110",
+  "changed_paths": [
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/START_HERE.md",
+      "sha256": "47c084d0e9a2664b3364cc19a054978b12d7a0de4a0f049f48c52505da1a1c20",
+      "bytes": 565
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/PROGRESS.json",
+      "sha256": "6660a6004a451cdb2aa4340a03096bb01e8db1c7b0217d8bedd4d758c2db79d1",
+      "bytes": 1133
+    }
+  ],
+  "verification": {
+    "receipt": "scheduled worker created a new PR",
+    "independent_tests": "2 unittest tests passed on exact source",
+    "native_registry": "empty, GitHub source fallback reported",
+    "module_inside_automation": "unconfirmed",
+    "coordinator": "awaiting hourly closure"
+  },
+  "blockers": [
+    "META ASSETS and canonical private META FINISH ledger: library read/upload tools unavailable in this session",
+    "Hourly production acceptance requires independent new worker artifacts across consecutive scheduled cycles"
+  ],
+  "next_action": "Reconcile coordinator report, confirm in-run module execution and consecutive hours above 80%.",
+  "sync": {
+    "meta_assets": "pending",
+    "meta_finish": "pending"
+  }
+}
