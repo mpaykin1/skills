@@ -1,0 +1,18 @@
+name: Nexus FINISH queue bridge
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  queue:
+    if: github.head_ref == 'lab/nexus-finish-queue-20261201'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          python3 -m py_compile packages/skill-synergy-manager/skills/nexus-finish-bridge/nexus_finish_queue.py
+          python3 packages/skill-synergy-manager/skills/nexus-finish-bridge/verify_queue.py
