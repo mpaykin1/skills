@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "game-style-forge",
+  "version": "1.16.6",
+  "description": "Game Style Forge: Three.js/GLSL living worlds, Rapier, Recast, CSG/BVH, original animation and RenderDoc native GPU diagnostics. Spector.js browser WebGL diagnostics. WebGL Lint strict startup diagnostics. glslang CPU shader validation and Mesa llvmpipe CPU rendering. Mesa Lavapipe CPU Vulkan and SPIR-V validation. Khronos Vulkan Validation Layers core and synchronization diagnostics.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "defaultPrompt": "Используй один и тот же Game Style Forge. При видео определи отдельные сцены с PySceneDetect 0.7.3 (только если runtime действительно установлен), выбери качественные ключевые кадры, сохрани палитры OpenCV и подготовь отдельные кадры для MiDaS. Сборка должна позволять переключать палитру сцены клавишей N без изменения героя/физики Rapier. Без PySceneDetect обозначай OpenCV fallback. Никогда не называй нескачанный runtime установленным. На v1.8 обязательно сохраняй Rapier как единственную физику. Используй three-mesh-bvh для статичной геометрии импортированных GLB, точных лучевых запросов и препятствий камеры, E — сканирование поверхности. Не считай BVH физическим коллайдером.\nДля графических задач обязательно сначала выполни skills/cpu-execution-first/SKILL.md и scripts/cpu_preflight.py внутри этого скила. Применяй реальные доступные CPU-инструменты, не считай наличие адаптера исполнением.",
+        "displayName": "Game Style Forge",
+        "longDescription": "Видео в игру: Three.js/GLSL, OpenCV, PySceneDetect, MiDaS, Rapier, Postprocessing, glTF-Transform и three-mesh-bvh v0.9.18 для точных геометрических запросов и обхода препятствий камерой. Плагин остаётся единым и версионируется. RenderDoc CLI для нативной GPU-диагностики, без подмены браузерных измерений. Spector.js для WebGL: общий контур с RenderDoc, Blender, Sprite Stacking и Playwright. WebGL Lint: проверка инициализации и ошибок WebGL отдельно от Spector.js и измерения FPS. glslang и Mesa llvmpipe: CPU-проверка GLSL и нативная программная отрисовка; браузерная диагностика отдельно. Lavapipe: отдельный CPU Vulkan-конвейер со SPIR-V, без подмены WebGL или GPU FPS. Vulkan Validation Layers: диагностика Vulkan core/sync на Lavapipe CPU; без подмены WebGL.",
+        "shortDescription": "Видео → игра: физика, глубина и BVH"
+      }
+    }
+  },
+  "skills": "./skills",
+  "author": {
+    "name": "Game Style Forge"
+  },
+  "keywords": [
+    "MaterialX",
+    "CPU-materials",
+    "Embree",
+    "CPU-raytracing",
+    "Lavapipe",
+    "CPU-Vulkan",
+    "OpenColorIO",
+    "CPU-color-management",
+    "Vulkan-ValidationLayers",
+    "OpenImageIO",
+    "CPU-EXR",
+    "OpenEXR",
+    "CPU-HDR-archive",
+    "OpenVKL",
+    "CPU-volume-rendering",
+    "CPU-execution-first"
+  ]
+}

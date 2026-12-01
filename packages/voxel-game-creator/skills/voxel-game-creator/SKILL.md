@@ -3,6 +3,10 @@ name: voxel-game-creator
 description: "Создаёт воксельные 3D-игры на девяти open-source проектах: Lumenwild, Voxelize, Ragnagrok Engine, Blockbench, Luanti, glTF-Transform, Meshoptimizer, Blockwild, three-mesh-bvh и Yuka. Сохраняет авторские модели, риги, анимации и оптимизирует GLB для Three.js без упрощения формы."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Voxel Game Creator v0.9 — девять открытых проектов, единый конвейер ассетов
 
 Главное — передавай пользователя к **реальной запускаемой игре**, а не к картинке или псевдо-движку из Canvas-кубиков. Подключённые MIT-исходники сохраняют собственный код, лицензию, физику и управление. Все исходники скачиваются по пинованному SHA в момент генерации, либо принимаются локальными checkout через `--source-*`. Не выдавай за скачанный и собранный проект только манифест Skill. Если в среде нет сети, сборки или публикации, прямо обозначь это; не выдумывай ссылку на публичную игру.

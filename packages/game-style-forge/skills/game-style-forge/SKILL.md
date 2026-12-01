@@ -3,6 +3,10 @@ name: game-style-forge
 description: Analyze an uploaded game video, reproduce its visual principles using a playable Three.js/GLSL game, and incrementally incorporate mutually compatible open-source projects into one persistent plugin.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Game Style Forge — production instructions
 
 ## Trigger
