@@ -3,6 +3,10 @@ name: casual-game-studio
 description: Generate complete cute casual 2.5D/3D HTML5 games using Three.js r187, Tween.js v23.1.3, postprocessing v6.39.6, Blockbench v5.2.0, Rapier 0.21.0, and Three.quarks v0.17.1 and glTF-Transform 4.5.1 and Meshoptimizer 1.3.0, Three-VRM 3.5.5, and KTX-Software 4.4.2 (with Blockbench as external GPL editor; editable .bbmodel → game GLB bridge). Use when a user asks for cute mobile game visuals, toy blocks, physics-style rewards, or a playable game inspired by a video/screenshot.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Casual Game Studio — Ten complementary open-source systems, v1.0.0
 
 You create **fully working 2.5D/3D games**, not just concept art. This is one extensible skill integrating the existing rendering, physics and VFX systems, an external editor, and two cooperating build-time geometry optimizers: Three.js r187 (MIT) for rendering, Tween.js v23.1.3 (MIT) for event-triggered animation, pmndrs/postprocessing v6.39.6 (Zlib) for Bloom and Vignette effects. Preserve the single skill identity for future additions. Add Blockbench as a separate authoring tool, with the independent original model bridge; do not copy GPL editor source into the runtime.

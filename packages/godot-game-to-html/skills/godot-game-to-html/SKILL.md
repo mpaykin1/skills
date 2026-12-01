@@ -4,6 +4,10 @@ description: >
   Original Godot/Unity source to native playable WebGL plus the most source-authentic standalone HTML visual scene possible. Sprite-stacking FIRST using independent original GLB scene mesh nodes and genuine transparent voxel slice volumes. Retains Godot, GDRETools, Unity Editor, AssetRipper, UnityPy, ILSpy/Cpp2IL, UnityGLTF, Three.js/PixiJS, KTX2/Basis, xatlas/Blender/OIDN/OpenImageIO, glTF validation and Playwright/Pixelmatch.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Godot + Unity → Autonomous HTML — META GAMES 1.18
 
 ## Fundamental rule
@@ -33,3 +37,7 @@ See `skills/sprite-stacking-scene-parts/SKILL.md` and `skills/sprite-stacking-pr
 ## Runtime and rights
 
 Only authored/rights-approved original game files, stable SHA256 provenance, unchanged animation/camera identities. Source art and author rights must persist. WebGL2 is required for 3D stack textures; fallback to actual original native WebGL/GLB/Pixi when absent, not to approximate Canvas cubes. No third-party executables are vendored in this plugin. Scene viewer ≠ full Godot/Unity game. Do not claim public deployment without actual URL. No unsolicited reports, handoff, test/evidence artifacts.
+
+
+## META ASSETS — mandatory code and asset connection (meta-code-assets-v1)
+Before and after each work stage, read `../meta-assets-library/SKILL.md`, then apply the canonical shared contract. Search and reuse compatible actual assets/code before creating duplicates; store immutable outputs and recovery checkpoints in `/META ASSETS/` and permitted public source/metadata on the authorized working branch. Preserve all prior source, models, animations, physics, guards and demos. Do not auto-execute candidates. Put exact missing work in `CODEX-TODO.md`. Never change main or meta6.
