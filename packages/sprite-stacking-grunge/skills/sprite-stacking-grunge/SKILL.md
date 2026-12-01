@@ -26,6 +26,16 @@ Grunge Horror. Постапокалиптический стиль с физич
 - До выдачи визуально просмотреть ракурсы, убедиться в непрерывности движения, постоянстве формы, отсутствии обрезки, скачка pivot, дрожания текстуры, повторяющихся паттернов, пустых/дублирующих кадров. Проверить все слои входят в сборку, размеры и шаг согласованы. Не выдавать отчёт, тесты или evidence без запроса. При неполной готовности явно обозначить, что отсутствует.
 - Интеграция Three.js: использовать реальные RGBA-срезы в локальных XY-плоскостях с шагом Z, корректной глубиной и alphaTest/depthWrite для непрозрачной маски; для вида строго вдоль плоскостей и полупрозрачных материалов использовать объёмный raymarch или многовидовые атласы, созданные из этого же стека. Не утверждать, что одни XY-плоскости без альтернативы корректны на всех углах. Для игры сохранять один pivot, физические коллайдеры и раздельные движущиеся части. Поддерживать мобильный FPS через согласованные LOD, а не подмену объекта.
 
+
+## Runtime regression gate (patch candidate)
+Before accepting a sprite locomotion or collision repair, capture a live game trace. Use `scripts/runtime_motion_gate.py TRACE.json` for animation cadence, root speed, and planted-contact drift; use `scripts/swept_collision_gate.py TRACE.json` for visible-solid coverage and swept body motion. Missing runtime telemetry is BLOCKED, never PASS. Keep the source engine physics authoritative; these scripts diagnose traces and do not replace physics.
+
+
+## Experimental inferred motion from original views
+For legacy offline HTML containing multiple original views, an experimental authoring path may infer a volume and render articulated pose atlases. This is a reconstructed candidate, not recovered original geometry and not hand-painted or art-approved full-body character art. Preserve source identity textures, original input hashes, inferred anatomy and pose provenance. Keep `art_reviewed:false` until a human reviews and explicitly approves the output. Never bypass strict source/art approval gates.
+
+The project adapter is `scripts/bake_inferred_motion.py --source-html INPUT.html --output-dir OUT [--source-zip INPUT.zip] --names NAME...`; missing source sheets must block that name. Do not overwrite input HTML or existing output folders without an explicit separate destination.
+
 ## Ошибки NOCTURNE → правила (A2, обязательный допуск)
 
 Применять до выпуска, без ослабления прежних gate; профильный скил проверяет свою область и передаёт остальные проверки владельцу подсистемы. Если правило неприменимо — обосновать предметно; если проверка применима, но недоступна — BLOCKED, не PASS. Ниже команды/шаги — требования, а не утверждение о состоявшемся прогоне.
@@ -44,3 +54,6 @@ Grunge Horror. Постапокалиптический стиль с физич
 12. **Изоляция и iPhone.** IIFE/ES module с единственной явной публичной точкой; WebKit/iPhone viewport, через addInitScript до загрузки занять глобалы t,P,g,W,H, убедиться что они не перезаписаны, 0 page errors, игровая сцена и ввод реально работают. Не считать Chromium/iPhone viewport доказательством WebKit.
 
 Вход preflight actors: JSON `{expected_actor_ids:[...],actors:[{actor_id,model_id}],manifest:{assets:[{id,clips:[{clip_id}]}]}}`. Census независим от bindings; manifest — реальный planner/exporter. Вход build: `{baseline_path,baseline_sha256,anchors:[...],assembled_scripts:[...]}` (пути относительно cwd). Ненулевой exit = FAIL; PASS ограничен проверенной областью. Выполнить остальные шаги ботов на реальных исходниках; при недоступности окружения записать конкретный blocker. Не подменять проверки заглушками и не считать этап готовым только по preflight.
+
+## Версия пакета 0.2.0 — NOCTURNE A3 (кандидат)
+Сохранены инструкции установленного релиза 0.1.2; добавлены правила A2. Не считать пакет опубликованным или полным без сверки файлов текущего релиза и A4. Blender/WebKit остаются открыты.
