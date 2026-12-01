@@ -2,6 +2,10 @@
 name: grange
 description: Sprite-stacking-first transparent Grunge Horror game GIFs, preserving approved reference identity, volume and motion.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # Grange — художественный стандарт и П0–П43
 Для любой игры и любого заказа. Создавай настоящие GIF, не промпты, сетки или статичные картинки. Референс `references/car-style.png` — пример живописного автомобиля, не универсальная форма. Полные правила, примеры, декодер и актуальный чекер: https://github.com/mpaykin1/meta6-lab/tree/main/asset-packs/incoming/bullet-car-gif . Повтор запроса: сначала прочитай PROGRESS.md, не переделывай готовое.
 

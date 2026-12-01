@@ -35,9 +35,11 @@ export function createSocial({host,port='443',serverKey,secure=true}){
   clearLocalSession(){session=null;}
  };
 }
-export function makeInvite(page,{gameId,mode,roomId,queue='invite'}){
+export function makeInvite(page,{gameId,mode,roomId,queue='invite',provider}){
  if(!validGameId(gameId)||!['p2p','server'].includes(mode)||typeof roomId!=='string'||!/^[-_a-z0-9]{1,128}$/i.test(roomId)||!['invite','public'].includes(queue))throw Error('Invalid invite');
+ if(provider!==undefined&&(mode!=='p2p'||!['peerjs','trystero'].includes(provider)))throw Error('Invalid P2P provider');
+ if(provider==='peerjs'&&(!/^[a-f0-9]{32}$/.test(roomId)||gameId!==gameId.toLowerCase()))throw Error('Invalid PeerJS invite');
  const url=new URL(page);if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS game URL required');
  // Do not propagate unrelated query strings, fragments, tokens or device IDs.
- url.search='';url.hash='';url.searchParams.set('game',gameId);url.searchParams.set('mp',mode);url.searchParams.set('room',roomId);url.searchParams.set('queue',queue);return url.toString();
+ url.search='';url.hash='';url.searchParams.set('game',gameId);url.searchParams.set('mp',mode);url.searchParams.set('room',roomId);url.searchParams.set('queue',queue);if(provider)url.searchParams.set('provider',provider);return url.toString();
 }

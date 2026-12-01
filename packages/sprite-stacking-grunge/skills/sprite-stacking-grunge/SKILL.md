@@ -2,6 +2,10 @@
 name: sprite-stacking-grunge
 description: Создаёт игровые 3D-объекты в реалистичном Grunge Horror посредством настоящего Sprite Stacking, с прозрачными PNG-срезами, полным 360° GIF и анимацией по заданию. Используй для транспорта, оружия, предметов, механизмов, архитектуры, существ и послойных 3D-ассетов.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # Sprite Stacking Grunge Horror
 
 ## Художественный стандарт (обязателен)
@@ -25,3 +29,13 @@ Grunge Horror. Постапокалиптический стиль с физич
 - ZIP: исходные прозрачные PNG-срезы, stack.json, ключевые ракурсы PNG, GIF, исходник геометрии/материалов если создан, код сборки. Не подменять файлами-заглушками. По запросу автономный HTML без CDN с реальным объёмным рендером, управление мышью/тачем, yaw/pitch, без подмены GIF-плоскостью. Не публиковать в чужих репозиториях без запроса.
 - До выдачи визуально просмотреть ракурсы, убедиться в непрерывности движения, постоянстве формы, отсутствии обрезки, скачка pivot, дрожания текстуры, повторяющихся паттернов, пустых/дублирующих кадров. Проверить все слои входят в сборку, размеры и шаг согласованы. Не выдавать отчёт, тесты или evidence без запроса. При неполной готовности явно обозначить, что отсутствует.
 - Интеграция Three.js: использовать реальные RGBA-срезы в локальных XY-плоскостях с шагом Z, корректной глубиной и alphaTest/depthWrite для непрозрачной маски; для вида строго вдоль плоскостей и полупрозрачных материалов использовать объёмный raymarch или многовидовые атласы, созданные из этого же стека. Не утверждать, что одни XY-плоскости без альтернативы корректны на всех углах. Для игры сохранять один pivot, физические коллайдеры и раздельные движущиеся части. Поддерживать мобильный FPS через согласованные LOD, а не подмену объекта.
+
+
+## Runtime regression gate (patch candidate)
+Before accepting a sprite locomotion or collision repair, capture a live game trace. Use `scripts/runtime_motion_gate.py TRACE.json` for animation cadence, root speed, and planted-contact drift; use `scripts/swept_collision_gate.py TRACE.json` for visible-solid coverage and swept body motion. Missing runtime telemetry is BLOCKED, never PASS. Keep the source engine physics authoritative; these scripts diagnose traces and do not replace physics.
+
+
+## Experimental inferred motion from original views
+For legacy offline HTML containing multiple original views, an experimental authoring path may infer a volume and render articulated pose atlases. This is a reconstructed candidate, not recovered original geometry and not hand-painted or art-approved full-body character art. Preserve source identity textures, original input hashes, inferred anatomy and pose provenance. Keep `art_reviewed:false` until a human reviews and explicitly approves the output. Never bypass strict source/art approval gates.
+
+The project adapter is `scripts/bake_inferred_motion.py --source-html INPUT.html --output-dir OUT [--source-zip INPUT.zip] --names NAME...`; missing source sheets must block that name. Do not overwrite input HTML or existing output folders without an explicit separate destination.
