@@ -281,3 +281,6 @@ Bundled additions: `scripts/rigger_worker.py`, `scripts/rigger_blender.py`, `scr
 
 ## Версия пакета 1.11.0 — NOCTURNE A3 (кандидат)
 Исходник текущего установленного релиза 1.10.6 сохранён; правила A2 и исторический результат Claude добавлены. Его проверки относятся к его окружению, не к этому запуску. Не публиковать до проверки комплектности пакета, A4 и необходимых runtime gates. 
+
+## A4 — Geometry / резервный CPU-режим
+Основной кандидат Geometry: `scripts/build_geometry_demo.py`. Резервный режим Orbit: `scripts/build_cpu_orbit.py` + `scripts/cpu-orbit.template.html`; запуск `python scripts/build_cpu_orbit.py <walk-directory> Orbit.html` на разрешённых оригинальных 16 `*_full.glb` NPC-01. Восемь ракурсов, 128 CPU-рендеров, один цикл 16 fps, Canvas 2D без сети, без изменения исходной геометрии. Не подменяет нативный Blender, NLA или проверку контактов. Не считать второй отдельной демонстрацией пакета; сохранить как альтернативный режим до объединения с Geometry. Приватный результат в META ASSETS/nocturne/checkpoints/20261201-a4-orbit; открытие Chromium через set_content проверено в двух ориентациях, WebKit/WebGL не подтверждены. Сам шаблон не является готовым HTML.
