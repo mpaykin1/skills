@@ -3,6 +3,10 @@ name: living-image-animator
 description: Genuine original separate full-body 2D/2.5D PNG cel animation, with Krita, OpenToonz, Pixelorama, SAM 2/MMPose/DeepLabCut, ControlNet Aux/ComfyUI, Godot/Blender, Tiled/LDtk, PixiJS8 with A*/Matter/viewport/culling/tiles/FX/particles, nipplejs mobile control, YUKA 0.7.8 NPC AI steering, Howler spatial speech and NEW Rhubarb 1.14.0 lip sync from exact original painted whole-body mouth variants. APNG/WebP and FFmpeg video export. No warps, no substituted characters.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Living Image Animator v0.35 — original 2D/2.5D cels × Rhubarb speech × Howler audio
 
 **Deliverable:** Authentic verified **40–60 second seamless 24fps+ full-scene GIF** and ZIP of all source-authored transparent RGBA PNG full-body poses. When requested and genuine tool/author sources exist, export optional original PNG/APNG/lossless WebP, Godot/Blender 2.5D projects, PixiJS standalone HTML game, FFmpeg MP4/WebM and Rhubarb lip-sync audio HTML. Do not invent source artworks, installed libraries, generated files, checkpoints, video export, real browser playability, game links, or successful tests. No unrequested reports, handoffs or evidence in user-visible output.
@@ -73,3 +77,7 @@ python scripts/yuka_delivery.py source.png --scene scene.json --out output \
 ```
 
 When any genuine engine or original art is missing, fail clearly. All prior technology, original visual style rules and full-body anti-deformation thresholds remain unchanged.
+
+## Runtime integration check (local candidate)
+
+After authored frame/locomotion contracts pass, integrated sprite locomotion can be checked with the Hero Animator `runtime_motion_gate.py` using actual source frame, root trajectory, and planted paw/foot positions. Keep the original-poses, identity, and anti-deformation rules; this check cannot legitimize interpolated or fabricated poses. Static geometry contacts can use the corresponding swept-collider gate when the game exposes authoritative post-physics samples.
