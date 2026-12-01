@@ -64,3 +64,7 @@ Before every game/asset production cycle and presentation read and apply `../met
 
 ## Версия пакета 0.3.0 — NOCTURNE A3 (кандидат)
 Сохранены прежние функции и добавлены правила A2. Это версия исходников, не свидетельство публикации/установки. Исторические проверки Claude относятся только к его сборке; Blender/WebKit и реальные игровые адаптеры остаются открыты до повторного запуска. Не считать отсутствие demo.html завершением A4.
+
+
+## Atlas — autonomous source-inventory preview (NOCTURNE A4)
+Use `scripts/build_atlas.py ORIGINAL_V07.html scripts/Atlas.template.html Atlas.html` with the original private NOCTURNE source from META ASSETS. Preserve original model exports and clip timing; `Atlas.inventory.json` is observed export metadata, not a complete schema-validated production manifest. The private installed package contains the named `Atlas.html` candidate, no new placeholder models. Read `ATLAS.md`. Do not replace any game, existing demo or prior checkpoints. Chromium offline portrait/landscape verified; direct file URL, WebKit, full source-rig acceptance remain pending.
