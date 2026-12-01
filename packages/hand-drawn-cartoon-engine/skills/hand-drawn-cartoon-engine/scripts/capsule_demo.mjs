@@ -47,6 +47,14 @@ for (const limb of limbs) {
  });
  physics.chain(id,{upperJoint,lowerJoint,l1,l2,bend,maxFlex:2.6});
 }
+physics.cabin('handrail', {walls:[
+ {...point(24,5),hx:1.4/scale,hy:8/scale},
+]});
+const grippingArm = limbs[1];
+let attempted=false;
+let gripStarts=0;
+let gripEnds=0;
+let lastGripEnd=null;
 let contacts=0;
 let activeSeconds=0;
 let previousVelocity = cabin.linvel();
@@ -68,12 +76,39 @@ export function advanceCabin(seconds) {
   // The capsule alternates coasting and smooth acceleration. Ramp starts and ends at zero velocity.
   const q=Math.min(1,Math.max(0,(phase-3)/9));
   const motion=Math.sin(Math.PI*q)**4;
-  physics.moveCabin('cabin',point(16*motion,-25*motion),.16*motion);
+  const cabinPosition=point(16*motion,-25*motion), angle=.16*motion;
+  physics.moveCabin('cabin',cabinPosition,angle);
+  physics.moveCabin('handrail',cabinPosition,angle);
+  const seeking=phase>=.5&&phase<5.5;
+  if(phase<.5)attempted=false;
+  let held=physics.isGripping('rail');
+  if(!seeking&&held){
+   physics.releaseGrip('rail');
+   held=false;
+  }
+  if(seeking&&!attempted){
+   held=physics.tryGrip('rail',{
+    hand:'rightArmLower',support:'handrail',tip:{x:grippingArm.l2/2,y:0},
+    contactRadius:3/scale,stiffness:40,damping:1.8,maxForce:4,maxStretch:4/scale,
+   });
+   if(held){
+    attempted=true;
+    physics.release('rightArm');
+   }
+  }
   for (const {id,bend,arm} of limbs) {
-   const target=arm?point(-bend*(18+3*Math.sin(t*1.2)),3+5*Math.cos(t)):point(-bend*13,39+3*Math.sin(t+bend));
+   if(id==='rightArm'&&held)continue;
+   const target=id==='rightArm'&&seeking?point(24,5):arm?point(-bend*(18+3*Math.sin(t*1.2)),3+5*Math.cos(t)):point(-bend*13,39+3*Math.sin(t+bend));
    physics.reach(id,target,{frame:'cabin',stiffness:.5,damping:.02,maxForce:.08});
   }
  },sampleCabin);
+ for(const event of clock.gripEvents){
+  if(event.started)gripStarts++;
+  else{
+   gripEnds++;
+   lastGripEnd=event.reason;
+  }
+ }
  contacts+=clock.contacts.filter(e=>e.started&&(e.a==='cabin'||e.b==='cabin')).length;
  activeSeconds=clock.time;
 }
@@ -100,5 +135,5 @@ export function drawPassenger() {
   return `M${xy(end(a,-l1/2))}L${xy(end(a,l1/2))}L${xy(end(b,l2/2))}`;
  });
  return {head,top,bottom,headAngle:90-bodies.head.angle*180/Math.PI,arms:paths.slice(0,2).join(' '),
-         legs:paths.slice(2).join(' '),paths,contacts,time:activeSeconds,cabin:motion};
+         legs:paths.slice(2).join(' '),paths,contacts,grip:{held:physics.isGripping('rail'),starts:gripStarts,ends:gripEnds,lastEnd:lastGripEnd},time:activeSeconds,cabin:motion};
 }

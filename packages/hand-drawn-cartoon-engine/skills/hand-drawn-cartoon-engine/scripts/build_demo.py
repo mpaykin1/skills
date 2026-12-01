@@ -48,6 +48,7 @@ requestAnimationFrame(frame);
         cwd=root / 'scripts', input=scene, text=True, capture_output=True, check=True,
     ).stdout.replace('</script', '<\\/script')
     license_text = (root / 'references/LICENSE-RAPIER.txt').read_text(encoding='utf8')
+    art = art.replace('<g id="person"', '<path d="M25-4 Q22-3 22 0 L23 10 Q23 14 26 14" fill="none" stroke="#425661" stroke-width="2.8" stroke-linecap="round"/><path d="M23 0 L24 10" stroke="#c4d5d5" opacity=".85" stroke-linecap="round"/><g id="person"', 1)
     art += '<!-- Rapier 2D © Dimforge contributors.\n' + license_text + '\n-->\n'
     art = art.replace('Atmospheric descent — illustrated motion preview', 'Atmospheric descent — Rapier preview')
     (root / 'demo.html').write_text(art + '<script type="module">' + bundle + '</script></html>\n', encoding='utf8')

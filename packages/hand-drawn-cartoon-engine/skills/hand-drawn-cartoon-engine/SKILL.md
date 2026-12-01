@@ -2,6 +2,24 @@
 name: hand-drawn-cartoon-engine
 description: Создавай и улучшай рисованные Hand-Drawn 2D/2.5D игры по референсам, включая stickman, анатомические IK-движения, невесомость, капсулы, физику и GLSL; сохраняй оригинальные модели и автономный HTML.
 ---
+
+## v1.11.7 — контактный захват опоры
+
+Проверь актуальный статус в `references/CODEX.md` и задачи в `CODEX-TODO.md`.
+В адаптере Rapier используй `tryGrip(id, config)` после физического шага:
+пара коллайдеров должна иметь физический контакт в пределах `contactRadius`
+от заданного локального конца `tip`. Используй отдельное тело опоры для поручня,
+если контакт со стеной рядом не должен считаться хватом. При успешном хвате
+выключи IK этой цепи через `release(chainId)`, чтобы мотор не боролся с опорой.
+Хват задаёт парные импульсы в точках крепления и отпускает при превышении
+`maxForce` или `maxStretch`. Для сценарного отпускания вызови `releaseGrip(id)`.
+Читай `isGripping(id)` на каждом шаге и `advance().gripEvents` для анимации и звука.
+Параметры подбирай под массы, размеры и фиксированный шаг конкретного рига.
+Собери `python scripts/build_demo.py` и проверь `node scripts/check_grip.mjs`.
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # Hand-Drawn Cartoon Engine 1.5.0
 
 ## Обязательная цель
@@ -112,3 +130,7 @@ OpenCV 4.13.0 фактически выполнен в текущей среде
 - В сетевой песочнице установить зависимости командой `cd scripts && npm ci --ignore-scripts --cache /tmp/cartoon-npm`. Сохранять lockfile. Из каталога скилла выполнить `python scripts/build_demo.py`: рисунок из исходного SVG, JS и WASM внутри одного `demo.html`.
 - В демонстрации Rapier отвечает за положение корпуса и конечностей. Невесомость задаётся нулевой гравитацией, движущаяся капсула передаёт импульс через настоящие коллайдеры. Шарнирные цели IK реализованы ограниченными парными угловыми импульсами. EventQueue регистрирует контакты. SVG остаётся рендерером именно этой демонстрации.
 - Paper.js и PixiJS проверены вместе с Rapier в отдельной WebGL сцене. Офлайн цепочка Blender Grease Pencil + IK → FFmpeg → OpenCV → MaxRects проверена на диагностическом исходнике. Для художественной приёмки использовать оригиналы автора и продолжить задачи из CODEX.md.
+
+
+## META ASSETS — mandatory code and asset connection (meta-code-assets-v1)
+Before and after each work stage, read `../meta-assets-library/SKILL.md`, then apply the canonical shared contract. Search and reuse compatible actual assets/code before creating duplicates; store immutable outputs and recovery checkpoints in `/META ASSETS/` and permitted public source/metadata on the authorized working branch. Preserve all prior source, models, animations, physics, guards and demos. Do not auto-execute candidates. Put exact missing work in `CODEX-TODO.md`. Never change main or meta6.
