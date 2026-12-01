@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: mpaykin1/meta6-lab
-          ref: 4537ba0d50fe0faa6e03c40790761548c230f2ff
+          ref: 849a55414c037b63228f39ace87e0424a32fa7c3
           path: harmony-candidate
           persist-credentials: false
           sparse-checkout: |
@@ -68,4 +68,4 @@ jobs:
           assert.ok(savedFounders.some(n=>n.role==='resident')&&savedFounders.some(n=>n.role==='farmer'),'Founders lost after reload');"""+anchor2)
           p.write_text(s)
           PY
-          node browser-tg05-temporary.mjs "$GITHUB_WORKSPACE/harmony-candidate" 4537ba0d50fe0faa6e03c40790761548c230f2ff
+          node browser-tg05-temporary.mjs "$GITHUB_WORKSPACE/harmony-candidate" 849a55414c037b63228f39ace87e0424a32fa7c3
