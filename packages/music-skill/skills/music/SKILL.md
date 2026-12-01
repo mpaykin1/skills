@@ -344,3 +344,7 @@ python scripts/fluidsynth_bridge.py pedal/pedalled.mid pedal.wav
 
 ## Версия пакета 0.32.0 — NOCTURNE A3 (кандидат)
 Сохранены инструкции установленного релиза 0.31.1; добавлены правила A2. Не считать пакет опубликованным или полным без сверки файлов текущего релиза и A4. Blender/WebKit остаются открыты.
+
+
+## NOCTURNE A4 — Resonance / contact audio (candidate)
+Use `scripts/footstep-audio.js` as an original optional Web Audio SFX adapter, not as a replacement for the existing music engine. Pass actual contact event IDs and foot side from the active actor's own clip, never a free-running sound timer; suppress duplicate IDs and dropped-frame bursts. Unlock audio on a real user gesture, preserve silence before activation. The private Resonance standalone candidate uses original NPC-01 atlas frames and contact records; do not copy that actor onto A-017. Offline Chromium portrait and landscape changed frames without page errors; audible output and iOS WebKit are not verified. Private original HTML/assets are retained in the owner's META ASSETS checkpoint, not exposed publicly. Do not mark B4 or A4 complete from this adapter alone.
