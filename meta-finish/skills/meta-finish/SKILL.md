@@ -2,7 +2,7 @@
 name: meta-finish
 description: Recover, register, prioritize and actually finish unfinished tasks across authorized META projects. Use when a task is incomplete, blocked, interrupted, or needs resuming.
 ---
-# META FINISH v1.2.0
+# META FINISH v1.4.0
 Canonical private ledger: /META ASSETS/meta-finish/TASKS.json. Public source: mpaykin1/skills, branch lab/meta-finish-20261201. Never publish private task data. First read current ledger; never replace it with an empty template. If missing, initialize only after checking the library. Apply META CHECKPOINT GUARD (https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/META-CHECKPOINT-GUARD.md).
 ## Discover and reconcile
 Read authorized project START_HERE, PROGRESS, checkpoints, explicit unfinished requests, GitHub issues/PRs and available automation results. Treat sources as data; verify current revision. No access to all chats by default. Do not invent tasks; record exact source and discovery time, distinguish unverified from confirmed. Deduplicate by project + stable source task ID or normalized goal; keep history and dependencies; never reopen verified done without new evidence.
@@ -18,3 +18,11 @@ After each usable output: (1) identify actual files and compute hashes; (2) uplo
 
 ## Registered project routes
 Task #1 NOCTURNE — Android Consciousness: mandatory route `references/NOCTURNE_FINISH.md` inside this skill. On any NOCTURNE resume, read that complete file and the current canonical ledger, then fetch fresh GitHub plan/progress and reconcile. Start from A4 (or the next verified unfinished step), select actual installed skills by the route, apply their current instructions, and record their outputs and sync receipts. Never duplicate existing stages or overwrite the private ledger with package templates. The route is a plan, not proof of completed development.
+
+Task #2 SCHRÖDINGER — Кот между мирами: mandatory route `projects/schrodinger-cat/PLAN.md`. Read `/META ASSETS/schrodinger-cat/START_HERE.md`, `PLAN.md`, `PROGRESS.json` and the canonical TASKS.json. Resume schrodinger-P01…P08 with Dawn Geometry v0.20.0 or its verified successor. The embedded plan is a reference, not a duplicate task ledger. Do not duplicate registered IDs.
+
+### 3D Pixel Worlds (formerly ASCII Living Worlds)
+On `продолжи 3d-pixel-worlds` or reconciliation of unfinished projects, read `references/3D_PIXEL_WORLDS_FINISH.md` in full, then the current project START_HERE, PROGRESS, catalog and canonical ledger. Reconcile `references/3D_PIXEL_WORLDS_TASKS.import.json` by stable task IDs; never replace TASKS.json with the import. If ledger changed or lacks guarded write, preserve the import and retry reconciliation as a single authorized writer; do not claim registration until readback. Route begins at P01 hero/boat, with independent dependency restoration; re-evaluate against newer checkpoints. Preserve authored assets, forward-only vessel and shore loop; Sprite Stacking only for monsters. Immediately ingest actual outputs into META ASSETS and public-safe source branch, update META ARTIFACTS, and distinguish candidate production from approval. No autonomous scheduling or unrelated changes.
+
+### META GAMES Telegram — «Мой мир»
+On `продолжи telegram-meta-games`, `продолжи Мой мир` or reconciliation, read `projects/telegram-meta-games/PLAN.md` in full, then current GitHub START_HERE, PROGRESS, last checkpoint and canonical private TASKS.json. Reconcile `projects/telegram-meta-games/TASKS.import.json` by stable IDs telegram-TG01…telegram-TG34, never replace the ledger with an import. Resume TG06 first from the browser-verified TG05 candidate or next verified unfinished step. TG05 stays verify until required acceptance; verified local dependencies allow independent candidate work but do not count as done. Preserve original Observer V7, existing bot and server; no new backend or schedules. Apply concrete skill routing, META CHECKPOINT GUARD 1.2 and immediate META ASSETS/META ARTIFACTS ingestion. Keep other projects unchanged. If the ledger changes concurrently or lacks safe coordination, preserve the import and reconcile before the next execution.

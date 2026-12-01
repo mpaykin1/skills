@@ -1,0 +1,830 @@
+{
+  "schema": 1,
+  "project": "telegram-meta-games",
+  "projectMetadata": {
+    "title": "META GAMES Telegram — Мой мир",
+    "sourcePlan": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+    "progress": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+    "nextTask": "telegram-TG06",
+    "totalStages": 34,
+    "priority": 0,
+    "constraints": [
+      "Не менять исходный Observer V7, существующего бота и сервер.",
+      "Telegram Serverless в листе ожидания; не создавать новых серверов или расписаний.",
+      "META CHECKPOINT GUARD 1.2, GitHub, META ASSETS и META ARTIFACTS."
+    ],
+    "updatedAt": "2026-12-01T11:05:00Z"
+  },
+  "tasks": [
+    {
+      "id": "telegram-TG01",
+      "project": "telegram-meta-games",
+      "title": "Ревью и обязательные проверки",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "PR 454/649 и актуальные кандидаты: обязательные CI на точном SHA, независимое ревью, сохранённые исходники",
+      "acceptance": [
+        "PR 454/649 и актуальные кандидаты: обязательные CI на точном SHA, независимое ревью, сохранённые исходники",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "PR 454/649 и актуальные кандидаты: обязательные CI на точном SHA, независимое ревью, сохранённые исходники; применимые скиллы: Progress, Nexus, Builder",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG02",
+      "project": "telegram-meta-games",
+      "title": "Публикация Mini App и /project",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Публичный Mini App и /project: точный опубликованный SHA, URL 200, бот отвечает",
+      "acceptance": [
+        "Публичный Mini App и /project: точный опубликованный SHA, URL 200, бот отвечает",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG01",
+        "telegram-TG03"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Публичный Mini App и /project: точный опубликованный SHA, URL 200, бот отвечает; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG03",
+      "project": "telegram-meta-games",
+      "title": "Приветствие и два режима",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Новый аккаунт видит приветствие, кнопку Играть и два режима; прежние сессии сохранены",
+      "acceptance": [
+        "Новый аккаунт видит приветствие, кнопку Играть и два режима; прежние сессии сохранены",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Новый аккаунт видит приветствие, кнопку Играть и два режима; прежние сессии сохранены; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG04",
+      "project": "telegram-meta-games",
+      "title": "Мобильная навигация",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Реальные iOS/Android: запуск, возврат, поворот и повторный вход",
+      "acceptance": [
+        "Реальные iOS/Android: запуск, возврат, поворот и повторный вход",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG02"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Реальные iOS/Android: запуск, возврат, поворот и повторный вход; применимые скиллы: Builder, Fusion, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG05",
+      "project": "telegram-meta-games",
+      "title": "Личный 3D-остров Observer V7",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Приёмка существующего живого острова; не повторять исправление площадок",
+      "acceptance": [
+        "Оригинальная сцена, NPC анимированы, камера и ввод работают; независимое ревью точного SHA; реальное устройство в TG04/TG34",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 1,
+      "status": "verify",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": "Независимое ревью и приёмка на реальном Telegram; кандидат прошёл browser PASS, релиз не подтверждён.",
+      "nextAction": "Приёмка существующего живого острова; не повторять исправление площадок; применимые скиллы: Builder, Progress, Animation Quality, Fusion",
+      "attempts": 0,
+      "result": "Локальный браузер: 10 проверок PASS; 202/202 seed.",
+      "verification": {
+        "scope": "candidate-browser",
+        "sha": "849a55414c037b63228f39ace87e0424a32fa7c3",
+        "run": "https://github.com/mpaykin1/skills/actions/runs/46603238482",
+        "accepted": false
+      },
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG06",
+      "project": "telegram-meta-games",
+      "title": "Строительство и размещение",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Достроить и проверить нативное размещение, удаление/коллизии и сохранение; переиспользовать editor.js, building-assets.js, world market",
+      "acceptance": [
+        "Объекты ставятся с коллизиями, сохраняются после выхода; нельзя ставить в воду, пересекать героя, маяк и здания; покупки не списываются дважды",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 0,
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Достроить и проверить нативное размещение, удаление/коллизии и сохранение; переиспользовать editor.js, building-assets.js, world market; применимые скиллы: Builder, Fusion, Repair, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG07",
+      "project": "telegram-meta-games",
+      "title": "Жители, профессии и желания",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Жители, профессии, желания, реальные взаимодействия",
+      "acceptance": [
+        "NPC ходят, работают, взаимодействуют; выполнение просьбы меняет состояние; сохранять личности и реальные клипы",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG06"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Жители, профессии, желания, реальные взаимодействия; применимые скиллы: Builder, Hero Animator, Animation Quality, Universal Narrative Game",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG08",
+      "project": "telegram-meta-games",
+      "title": "Ресурсы и развитие",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Добыча, производство, расход ресурсов, развитие",
+      "acceptance": [
+        "Полный цикл добыча → производство → строительство → расширение; локальные ресурсы не выдавать за авторитетный серверный кошелёк",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG07"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Добыча, производство, расход ресурсов, развитие; применимые скиллы: Builder, Fusion, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG09",
+      "project": "telegram-meta-games",
+      "title": "Живая атмосфера и музыка",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Живой мир и звук",
+      "acceptance": [
+        "Смена суток, погода, независимые анимации, звук после действия игрока; оригинальная вода и свет сохранены",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG08"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Живой мир и звук; применимые скиллы: Voxel Atmosphere Engine, Game Style Forge, MUSIC, Animation Quality",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG10",
+      "project": "telegram-meta-games",
+      "title": "Сохранение Гармонии",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Версии и изоляция сохранений",
+      "acceptance": [
+        "Повторный вход на двух устройствах восстанавливает свой мир, без офлайн-катастрофы; Dexie journal, CloudStorage в пределах квот, отсутствие потерь при конфликте",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG06",
+        "telegram-TG07",
+        "telegram-TG08"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Версии и изоляция сохранений; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG11",
+      "project": "telegram-meta-games",
+      "title": "Старая механика D1",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Сохранить каноническую D1-механику Джинна: старые сессии, текст, следующий день и callback",
+      "acceptance": [
+        "Сохранить каноническую D1-механику Джинна: старые сессии, текст, следующий день и callback",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Сохранить каноническую D1-механику Джинна: старые сессии, текст, следующий день и callback; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG12",
+      "project": "telegram-meta-games",
+      "title": "Изоляция режимов",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Изоляция состояний двух режимов при переключении",
+      "acceptance": [
+        "Изоляция состояний двух режимов при переключении",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG11"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Изоляция состояний двух режимов при переключении; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG13",
+      "project": "telegram-meta-games",
+      "title": "Последствия в 3D",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Связать каноническое событие последствий с изменением соответствующего 3D-объекта",
+      "acceptance": [
+        "Связать каноническое событие последствий с изменением соответствующего 3D-объекта",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG11",
+        "telegram-TG12"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Связать каноническое событие последствий с изменением соответствующего 3D-объекта; применимые скиллы: Builder, Universal Narrative Game, Fusion",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG14",
+      "project": "telegram-meta-games",
+      "title": "Желания и цепные реакции",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Не менее 6 причинных сценариев желаний с выбором и видимыми последствиями",
+      "acceptance": [
+        "Не менее 6 причинных сценариев желаний с выбором и видимыми последствиями",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG13"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Не менее 6 причинных сценариев желаний с выбором и видимыми последствиями; применимые скиллы: Universal Narrative Game, Builder",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG15",
+      "project": "telegram-meta-games",
+      "title": "Кризисы и восстановление",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Пожар, дефицит, нападение, восстановление; цена действий, реальные реакции",
+      "acceptance": [
+        "Пожар, дефицит, нападение, восстановление; цена действий, реальные реакции",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG14"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Пожар, дефицит, нападение, восстановление; цена действий, реальные реакции; применимые скиллы: Universal Narrative Game, Fusion, Voxel Atmosphere Engine",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG16",
+      "project": "telegram-meta-games",
+      "title": "Баланс риска",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Проверяемое предотвращение и восстановление, без принудительного офлайн-ущерба",
+      "acceptance": [
+        "Проверяемое предотвращение и восстановление, без принудительного офлайн-ущерба",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG15"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Проверяемое предотвращение и восстановление, без принудительного офлайн-ущерба; применимые скиллы: Builder, Progress, Universal Narrative Game",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG17",
+      "project": "telegram-meta-games",
+      "title": "Единый источник истины",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Один авторитетный store D1 либо существующая Supabase; совместимость, миграция, rollback",
+      "acceptance": [
+        "Один авторитетный store D1 либо существующая Supabase; совместимость, миграция, rollback",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Один авторитетный store D1 либо существующая Supabase; совместимость, миграция, rollback; применимые скиллы: Builder, Progress, Cloudflare/Supabase",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG18",
+      "project": "telegram-meta-games",
+      "title": "Telegram-идентификация",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Серверная проверка подписи, bot ID, срока initData; чужие/поддельные запросы отвергнуты",
+      "acceptance": [
+        "Серверная проверка подписи, bot ID, срока initData; чужие/поддельные запросы отвергнуты",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Серверная проверка подписи, bot ID, срока initData; чужие/поддельные запросы отвергнуты; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG19",
+      "project": "telegram-meta-games",
+      "title": "Серверный кошелёк и инвентарь",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Серверный кошелёк, инвентарь, идемпотентные покупки и награды",
+      "acceptance": [
+        "Серверный кошелёк, инвентарь, идемпотентные покупки и награды",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG17",
+        "telegram-TG18"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Серверный кошелёк, инвентарь, идемпотентные покупки и награды; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG20",
+      "project": "telegram-meta-games",
+      "title": "Ревизии островов",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Изоляция аккаунтов/режимов и ревизии островов; конфликты без потерь",
+      "acceptance": [
+        "Изоляция аккаунтов/режимов и ревизии островов; конфликты без потерь",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG17",
+        "telegram-TG18"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Изоляция аккаунтов/режимов и ревизии островов; конфликты без потерь; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG21",
+      "project": "telegram-meta-games",
+      "title": "Авторитетные награды",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Авторитетные награды из реальных достижений, клиент не начисляет валюту сам",
+      "acceptance": [
+        "Авторитетные награды из реальных достижений, клиент не начисляет валюту сам",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG19"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Авторитетные награды из реальных достижений, клиент не начисляет валюту сам; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG22",
+      "project": "telegram-meta-games",
+      "title": "Сервер и интерфейс",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Сквозная связь сервера с интерфейсом: баланс, покупка, размещение, повторный вход",
+      "acceptance": [
+        "Сквозная связь сервера с интерфейсом: баланс, покупка, размещение, повторный вход",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG19",
+        "telegram-TG20",
+        "telegram-TG21"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Сквозная связь сервера с интерфейсом: баланс, покупка, размещение, повторный вход; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG23",
+      "project": "telegram-meta-games",
+      "title": "Семь адаптеров",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Проверить семь существующих адаптеров достижений, без повторной выдачи",
+      "acceptance": [
+        "Проверить семь существующих адаптеров достижений, без повторной выдачи",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Проверить семь существующих адаптеров достижений, без повторной выдачи; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG24",
+      "project": "telegram-meta-games",
+      "title": "Подключение игр",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Подключить доступные Archer, Bullet Car, Symphonia, Three Worlds, Wild Train по реальным событиям",
+      "acceptance": [
+        "Подключить доступные Archer, Bullet Car, Symphonia, Three Worlds, Wild Train по реальным событиям",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG23"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Подключить доступные Archer, Bullet Car, Symphonia, Three Worlds, Wild Train по реальным событиям; применимые скиллы: Builder, Fusion, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG25",
+      "project": "telegram-meta-games",
+      "title": "Оригинальные наградные модели",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Оригинальные узнаваемые наградные GLB/RGBA stacks с разрешёнными ассетами",
+      "acceptance": [
+        "Оригинальные узнаваемые наградные GLB/RGBA stacks с разрешёнными ассетами",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Оригинальные узнаваемые наградные GLB/RGBA stacks с разрешёнными ассетами; применимые скиллы: Sprite Stacking Asset Planner/Forge, Blender Model Animation Enhancer, Animation Quality",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG26",
+      "project": "telegram-meta-games",
+      "title": "Каталог и коллекция",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Каталог и коллекция: получить, увидеть, разместить, сохранить, использовать; старые игры не сломаны",
+      "acceptance": [
+        "Каталог и коллекция: получить, увидеть, разместить, сохранить, использовать; старые игры не сломаны",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG23",
+        "telegram-TG24",
+        "telegram-TG25"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Каталог и коллекция: получить, увидеть, разместить, сохранить, использовать; старые игры не сломаны; применимые скиллы: Builder, Fusion, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG27",
+      "project": "telegram-meta-games",
+      "title": "Приглашения и визиты",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Отзывные приглашения и визиты с разрешением хозяина; гость не меняет оригинал",
+      "acceptance": [
+        "Отзывные приглашения и визиты с разрешением хозяина; гость не меняет оригинал",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG20"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Отзывные приглашения и визиты с разрешением хозяина; гость не меняет оригинал; применимые скиллы: Builder, Multiplayer Nexus, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG28",
+      "project": "telegram-meta-games",
+      "title": "Совместное присутствие",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Два реальных независимых клиента, движение аватаров и отключение; не выдавать гостевой снимок за multiplayer",
+      "acceptance": [
+        "Два реальных независимых клиента, движение аватаров и отключение; не выдавать гостевой снимок за multiplayer",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG27"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Два реальных независимых клиента, движение аватаров и отключение; не выдавать гостевой снимок за multiplayer; применимые скиллы: Multiplayer Nexus, Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG29",
+      "project": "telegram-meta-games",
+      "title": "Обмен и помощь",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Атомарный двусторонний обмен и помощь без подделки ресурсов",
+      "acceptance": [
+        "Атомарный двусторонний обмен и помощь без подделки ресурсов",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG19",
+        "telegram-TG20",
+        "telegram-TG27"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Атомарный двусторонний обмен и помощь без подделки ресурсов; применимые скиллы: Multiplayer Nexus, Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG30",
+      "project": "telegram-meta-games",
+      "title": "Совместное спасение мира",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Совместное спасение мира Джинна, права хозяина и reconnect",
+      "acceptance": [
+        "Совместное спасение мира Джинна, права хозяина и reconnect",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG13",
+        "telegram-TG28"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Совместное спасение мира Джинна, права хозяина и reconnect; применимые скиллы: Multiplayer Nexus, Universal Narrative Game, Builder",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG31",
+      "project": "telegram-meta-games",
+      "title": "Новости Джинна",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Новости Джинна: opt-in, реальные события, не чаще суток, выключение, дедупликация",
+      "acceptance": [
+        "Новости Джинна: opt-in, реальные события, не чаще суток, выключение, дедупликация",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Новости Джинна: opt-in, реальные события, не чаще суток, выключение, дедупликация; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG32",
+      "project": "telegram-meta-games",
+      "title": "Новости Гармонии",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Новости Гармонии: реальные события, корректный deep link и настройки",
+      "acceptance": [
+        "Новости Гармонии: реальные события, корректный deep link и настройки",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG10"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Новости Гармонии: реальные события, корректный deep link и настройки; применимые скиллы: Builder, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG33",
+      "project": "telegram-meta-games",
+      "title": "Визуальное и техническое качество",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Кадры, независимые анимации, FPS/память, portrait/landscape, без чёрного экрана",
+      "acceptance": [
+        "Кадры, независимые анимации, FPS/память, portrait/landscape, без чёрного экрана",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Кадры, независимые анимации, FPS/память, portrait/landscape, без чёрного экрана; применимые скиллы: Fusion, Game Style Forge, Animation Quality, Repair, Progress",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    {
+      "id": "telegram-TG34",
+      "project": "telegram-meta-games",
+      "title": "Финальная приёмка",
+      "source": "https://github.com/mpaykin1/World_server/blob/1b1d52919ab9c7a5357750640f1668c4fc98df06/TELEGRAM_META_GAMES_PLAN.json",
+      "goal": "Два реальных устройства: оба режима, сохранения, награды, новости, визит, обмен; независимое ревью",
+      "acceptance": [
+        "Два реальных устройства: оба режима, сохранения, награды, новости, визит, обмен; независимое ревью",
+        "Подтвердить актуальный SHA, требуемые проверки и независимое ревью; сохранить результат по META CHECKPOINT GUARD 1.2."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/routes/telegram-games-builder/START_HERE.md",
+      "dependencies": [
+        "telegram-TG01",
+        "telegram-TG02",
+        "telegram-TG03",
+        "telegram-TG04",
+        "telegram-TG05",
+        "telegram-TG06",
+        "telegram-TG07",
+        "telegram-TG08",
+        "telegram-TG09",
+        "telegram-TG10",
+        "telegram-TG11",
+        "telegram-TG12",
+        "telegram-TG13",
+        "telegram-TG14",
+        "telegram-TG15",
+        "telegram-TG16",
+        "telegram-TG17",
+        "telegram-TG18",
+        "telegram-TG19",
+        "telegram-TG20",
+        "telegram-TG21",
+        "telegram-TG22",
+        "telegram-TG23",
+        "telegram-TG24",
+        "telegram-TG25",
+        "telegram-TG26",
+        "telegram-TG27",
+        "telegram-TG28",
+        "telegram-TG29",
+        "telegram-TG30",
+        "telegram-TG31",
+        "telegram-TG32",
+        "telegram-TG33"
+      ],
+      "blocker": "Ожидает проверки зависимостей.",
+      "nextAction": "Два реальных устройства: оба режима, сохранения, награды, новости, визит, обмен; независимое ревью; применимые скиллы: Progress, Builder, Nexus",
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z"
+    }
+  ]
+}
