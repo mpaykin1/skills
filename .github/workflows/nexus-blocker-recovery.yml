@@ -1,0 +1,50 @@
+name: Nexus blocker recovery
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.head_ref == 'nexus/blocker-recovery-20261201'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Execute blocker decisions and policy integration
+        run: |
+          python3 -m py_compile packages/skill-synergy-manager/scripts/nexus_blocker_recovery.py
+          python3 - <<'PY'
+          import sys,json,pathlib
+          sys.path.insert(0,'packages/skill-synergy-manager/scripts')
+          from nexus_blocker_recovery import diagnose
+          from nexus_automation_policy import decide
+          def kinds(**kw): return {v['kind'] for v in diagnose(kw)['blockers']}
+          assert 'READ_WITHOUT_WRITE' in kinds(read_ok=True,write_attempted=False)
+          assert 'READ_WITHOUT_WRITE' not in kinds(read_ok=True,api_error='403')
+          assert 'DUPLICATE_GOAL' in kinds(goal_duplicate=True)
+          assert 'CI_FAILURE' in kinds(ci='failure')
+          assert 'CI_PENDING' in kinds(ci='pending')
+          assert 'PARTIAL_BRANCH' in kinds(branch_exists=True)
+          assert 'PAGE_UNAVAILABLE' in kinds(page_available=False)
+          assert 'DELIVERY_UNKNOWN' in kinds(delivery='unknown')
+          assert diagnose(dict(running=True))['action']=='WAIT'
+          assert not diagnose(dict(paused=True))['can_resume']
+          ready=dict(paused=True,restart_authorized=True,goal_verified_new=True,source_verified=True,receipt_verified=True)
+          assert diagnose(ready)['can_resume']
+          assert not diagnose(dict(ready,ci='pending'))['can_resume']
+          assert not diagnose(dict(ready,restart_authorized=False))['can_resume']
+          assert not diagnose(dict(ready,goal_duplicate=True))['can_resume']
+          assert decide(dict(n=0,low_streak=2,slots=[]))['next_n']==0
+          try: diagnose({'running':'false'})
+          except ValueError: pass
+          else: raise AssertionError('invalid boolean')
+          catalog=json.loads(pathlib.Path('catalog.json').read_text())
+          package=next(x for x in catalog['packages'] if x['name']=='skill-synergy-manager')
+          assert 'packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/SKILL.md' in package['skills']
+          assert all(pathlib.Path(p).is_file() for p in package['skills'])
+          assert pathlib.Path('packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/demo.html').is_file()
+          print('NEXUS_BLOCKER_RECOVERY_GUARD_PASS')
+          PY
