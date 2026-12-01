@@ -1,5 +1,10 @@
 # NOCTURNE production skills
 
-Exact installed release snapshots: Asset Forge 0.9.1 and Asset Planner 0.2.1. Use the embedded live-HTML standards; keep full hybrid and reference-fidelity gates. Existing common skills in this repository are dependencies: animation-quality, hero-animator, blender-model-animation-enhancer, game-style-forge, casual-game-studio, sprite-stacking-grunge, meta-game-precision-guard. Use current pinned source from this branch, not claimed integrations. Project recovery: https://github.com/mpaykin1/meta6-lab/tree/lab/nocturne-v017-recovery/projects/nocturne
+Exact UTF-8 source exports of the installed personal plugin releases, preserving package layout.
 
-Private original assets: `/META ASSETS/nocturne/` in ChatGPT Library. No release-ready claims. No main changes.
+- `sprite-stacking-asset-forge/` — v0.9.1, 20 files, release `pluginrel_6b0cc73d844c81918424ad5f7be40b27`.
+- `sprite-stacking-asset-planner/` — v0.2.1, 6 files, release `pluginrel_6b0cc743c9408191837bd3ee2f0807b0`.
+
+Verify from this directory: `sha256sum -c SHA256SUMS.txt`.
+
+These are original releases, not yet the Claude fixes or upgraded versions. No runtime tests are claimed.
