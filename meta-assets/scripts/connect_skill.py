@@ -5,6 +5,7 @@ plugin code, change original sources, or access private Library automatically.
 """
 import argparse, json, re, shutil, zipfile
 from pathlib import Path
+from checkpoint_overlay import prepare, HOOK, MARKER
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -61,6 +62,15 @@ Before and after any production, repair, code, asset or demo cycle, read and app
 """
     previous=read(todo).decode("utf-8") if (source/todo).is_file() else ""
     files[str(todo)]=(previous if "## META ASSETS — stage 3" in previous else previous.rstrip()+"\n\n"+note).lstrip("\n").encode()
+    # Enforce the guard on every skill entrypoint in the current authorized export.
+    checkpoint_files=prepare(source,root/"checkpoint-adoption"/"guard-skill.md")
+    for path,data in checkpoint_files.items():
+        if path in files and path.startswith("skills/") and path.endswith("/SKILL.md"):
+            current=files[path].decode("utf-8")
+            if MARKER not in current or "../meta-checkpoint-guard/SKILL.md" not in current:
+                files[path]=(current.rstrip()+"\n\n"+HOOK).encode("utf-8")
+        elif path not in files:
+            files[path]=data
     if ns.output.exists(): ap.error("output already exists")
     with zipfile.ZipFile(ns.output,"x",compression=zipfile.ZIP_DEFLATED) as z:
         for p,data in sorted(files.items()): z.writestr(p,data)
