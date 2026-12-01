@@ -1,0 +1,77 @@
+{
+  "project_id": "nocturne",
+  "checkpoint_id": "20261201-v022-turn-atlas",
+  "parent_checkpoint_id": "20261201-v021-contact-atlases",
+  "utc_time": "2026-12-01T08:01:35.975528+00:00",
+  "producer": "META Universal Narrative Game / Solid Motion Guard",
+  "source_revisions": {
+    "parent": {
+      "path": "nocturne_unified_21.html",
+      "bytes": 17059176,
+      "sha256": "8eb7b1a5fbde5ab271cda898b69368a964091041b41e9eaadcd3c99708f6d6ea"
+    },
+    "parent_github": "1b0363ec3ed92aaf04fe936b357b4a502eca4c54"
+  },
+  "changed_paths": [
+    {
+      "path": "nocturne_unified_22.html",
+      "bytes": 17112344,
+      "sha256": "65f329e696716d62c48f49f9476781a1862f3cd19f26d296fdec85d606f18748"
+    },
+    {
+      "path": "nocturne_motion_assets_v022.zip",
+      "bytes": 3755565,
+      "sha256": "bd2fd81495470fd174faa8d6c3e624463b0e7d62f446caeb9d7c3f35f32747cd"
+    },
+    {
+      "path": "turn-runtime-22.js",
+      "bytes": 1122,
+      "sha256": "cbd55f3eddbfab684a419de10fff98bd9b5edb90b1f536df2d15e9fdaa2febef"
+    },
+    {
+      "path": "merge22.py",
+      "bytes": 2468,
+      "sha256": "13ba6df4a995d35e0ac5b67eaba7df8bf01f1c7f928694e9b36a8b12b709cc9f"
+    },
+    {
+      "path": "turn22.py",
+      "bytes": 4602,
+      "sha256": "58a4a6e8c15b2470ad8c25cfc05af098309f2cd79f609527409e2cada3c2e2f4"
+    }
+  ],
+  "stage": "authored turn candidate",
+  "decisions": [
+    "Preserve all 426 embedded source images",
+    "24 poses from existing NPC-02 authoring source; 48 RGBA slices per pose, detail and full GLB",
+    "Match mirrored legacy camera-facing endpoints (2.52 radians), not a verified physical 180-degree direction change",
+    "One stationary turn state, facing changes after clip; reverse playback for opposite direction"
+  ],
+  "dependencies": [
+    "Existing Canvas 2.5D renderer and original assets",
+    "Python numpy, trimesh, Pillow, numba for regeneration"
+  ],
+  "launch_entry": "nocturne_unified_22.html",
+  "verification": {
+    "chromium_set_content": "120 simulated seconds; 24 turns entered, 23 completed direction reversals, zero moving turn or mid-turn reversal violations; no JS errors; portrait and landscape rendered",
+    "exported_mesh": "24 full GLB, minimum Y=0; stance ankle drift max 1.13e-16 source units between consecutive grounded samples; boot ground error 0",
+    "retained_embedded_images": 426,
+    "new_atlases": 3,
+    "direct_file_url": "not verified",
+    "artistic_approval": "unchecked",
+    "gameplay": "separate branch; not integrated"
+  },
+  "blockers": [
+    "authored stop/start transition",
+    "full anatomical and artistic acceptance; gait contacts remain partial",
+    "mesh-accurate world collision",
+    "lighting and performance",
+    "gameplay integration"
+  ],
+  "next_action": "Author stop/start poses matched to actual incoming gait phase, then full contact validation and city colliders.",
+  "sync_status": {
+    "library": "saved",
+    "github": "source and checkpoint in this commit; private HTML and models in library",
+    "plugin": "pending",
+    "artifacts": "pending"
+  }
+}

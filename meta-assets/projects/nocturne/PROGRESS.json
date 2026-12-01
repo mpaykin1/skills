@@ -1,32 +1,34 @@
 {
   "project_id": "nocturne",
   "last_known_good": "v018-unified",
-  "latest_candidate": "v021-unified",
-  "checkpoint": "meta-assets/projects/nocturne/checkpoints/20261201-v021-contact-atlases.json",
-  "source": "meta-assets/projects/nocturne/checkpoints/v021/motion-runtime-21.js",
-  "source_commit": "1b0363ec3ed92aaf04fe936b357b4a502eca4c54",
+  "latest_candidate": "v022-unified",
+  "checkpoint": "meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-atlas.json",
+  "source": "meta-assets/projects/nocturne/checkpoints/v022/turn-runtime-22.js",
+  "source_commit": "62d532f3cc127619b425c85e8cc94e545d59c742",
   "completed": [
     "v018 recovery",
     "v019 destruction physics",
     "v020 projected stride, braking, roof support and resume",
     "v021 merged 72 original-source NPC-02 poses and 3 new clips",
     "private HTML and asset archive saved",
-    "META ARTIFACTS catalog v1.3 saved"
+    "META ARTIFACTS catalog v1.3 saved",
+    "v022 four-step turn: 24 original-source full poses, 3 atlases and stationary facing state; saved private assets"
   ],
   "in_progress": [
     "full anatomical and artistic validation"
   ],
   "pending": [
-    "authored turn and stop pose transitions",
-    "mesh-level foot contacts",
-    "mesh-accurate collision",
+    "authored stop/start transitions",
+    "full mesh-level foot contacts and anatomy validation",
+    "mesh-accurate city collision",
     "lighting and optimization",
     "gameplay integration"
   ],
   "blocked": [
-    "plugin overlay publication pending",
-    "file URL blocked by browser policy"
+    "plugin and artifact sync pending",
+    "direct file launch not verified"
   ],
-  "next_action": "Author turn/stop clips and validate physical contacts; preserve original gameplay and existing assets.",
-  "verification": "Chromium set_content, 96 simulated seconds, all 3 new clips drawn, portrait and landscape rendered; no full gameplay acceptance."
+  "next_action": "Author stop/start poses matched to actual incoming gait phase, then full contact validation and city colliders.",
+  "verification": "120 simulated seconds; 24 turns entered, 23 completed direction reversals, zero moving turn or mid-turn reversal violations; no JS errors; portrait and landscape rendered; 24 full GLB, minimum Y=0; stance ankle drift max 1.13e-16 source units between consecutive grounded samples; boot ground error 0",
+  "source_commit_note": "Parent revision; v022 source is in this same record commit"
 }
