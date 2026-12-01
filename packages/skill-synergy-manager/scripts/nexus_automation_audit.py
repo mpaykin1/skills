@@ -43,6 +43,8 @@ def digest(a, now, include_paused=False):
     if enabled is False and not include_paused:
         return None
     issues = []
+    if not isinstance(a.get('id'), str) or not a['id'].strip():
+        issues.append({'kind': 'invalid_task_id', 'certainty': 'observed'})
     if not isinstance(enabled, bool):
         issues.append({'kind': 'invalid_enabled_state', 'certainty': 'observed'})
         enabled = None
