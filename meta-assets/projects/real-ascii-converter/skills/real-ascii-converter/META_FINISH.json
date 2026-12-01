@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "project": "real-ascii-converter",
+  "checkpoint": "20261201-three-isle-0.1.1",
+  "sync": "pending canonical private ledger access",
+  "tasks": [
+    {
+      "id": "real-ascii-three-parity",
+      "status": "verify",
+      "priority": 0,
+      "acceptance": [
+        "Run opening, locomotion, jump, camera, collision, combat and save/load in each biome on matched seeds",
+        "Measure frame time and aliasing on an actual mobile device",
+        "Audit custom shaders still using original rendering and validate physical glass/transmission on a source scene with glass",
+        "Test direct file:// with a browser whose local file navigation is enabled"
+      ]
+    },
+    {
+      "id": "real-ascii-asset-tools",
+      "status": "ready",
+      "priority": 1,
+      "acceptance": [
+        "Validate ACL and Ozz on the same production skeletal source using independent compression paths",
+        "Verify Material Maker glyph-driven materials and a KTX2 loader on an applicable game asset",
+        "Capture original and ASCII WebGL frames with Spector.js and WebGL Lint"
+      ]
+    },
+    {
+      "id": "real-ascii-engine-port",
+      "status": "blocked",
+      "priority": 2,
+      "dependencies": [
+        "real-ascii-three-parity"
+      ],
+      "acceptance": [
+        "Implement and verify Babylon.js, Godot and Unity material adapters on authorized source projects",
+        "Only introduce Rapier or Recast for an engine migration with a verified requirement"
+      ]
+    },
+    {
+      "id": "real-ascii-meta-sync",
+      "status": "blocked",
+      "priority": 0,
+      "acceptance": [
+        "Store the versioned checkpoint in the existing META ASSETS and read back the exact bytes",
+        "Update the canonical META ARTIFACTS entry",
+        "Merge these tasks into the current canonical META Finish ledger with a guarded write",
+        "Confirm a distribution destination authorized for the embedded game assets"
+      ]
+    }
+  ]
+}
