@@ -1,0 +1,129 @@
+{
+  "project_id": "ascii-living-worlds",
+  "checkpoint_id": "dependency-recovery-20261201",
+  "parent_checkpoint_id": null,
+  "created_utc": "2026-12-01T06:51:02.628298+00:00",
+  "producer": {
+    "name": "Codex",
+    "guard_version": "1.2"
+  },
+  "source_revisions": {
+    "github_base": "f644fad3ea116dcd68e99b7a6e4eb0d31afcdd9d",
+    "skill": null,
+    "asciicker": "msokalski/asciicker@8ff75d0c5a8d2745a8ad6a8a841dd31a46e81635",
+    "sprite_stacking": "danielwh2/sprite-stacking@9cdad390731c235c1fab6f743f5e1c0d6647e23d",
+    "libresprite": "LibreSprite/LibreSprite@cdb12a323ce5ec4fce3512bc6590a90228f15bb9",
+    "ktx": "KhronosGroup/KTX-Software@4d6fc70eaf62ad0558e63e8d97eb9766118327a6"
+  },
+  "stage": "verified_dependency_recovery_only",
+  "changed_files": [
+    {
+      "path": "PROGRESS.json",
+      "bytes": 1746,
+      "sha256": "1d4db581910db5bd35a3b26fc9d07c75462884af7b7c2e2b2cf58dd0ad85021d"
+    },
+    {
+      "path": "SHA256SUMS",
+      "bytes": 1135,
+      "sha256": "80a57e6e0c700952e8341cc18d20d36ba1b1c10d580e8de51c7f60731605be5a"
+    },
+    {
+      "path": "START_HERE.md",
+      "bytes": 2431,
+      "sha256": "c9d2f2775ed798fea2c59743b374b681e24f16f752e8c4e0b01bbbfc65cb5650"
+    },
+    {
+      "path": "downloads/KTX-Software-4.4.2-Linux-x86_64.deb",
+      "bytes": 7375900,
+      "sha256": "ca635ed489d8bf54fac8d7687056c651193de0740830a7738cc034adc63e3027"
+    },
+    {
+      "path": "downloads/asciicker-8ff75d0c.tar.gz",
+      "bytes": 37171511,
+      "sha256": "2a31a35b3b25c2e27e0b7292a2de9a0ad956c3668a195907abf2141e87a357ce"
+    },
+    {
+      "path": "downloads/libresprite-v1.3-linux-x86_64.AppImage",
+      "bytes": 98089464,
+      "sha256": "fd90bddda8135fe00f4a9a9c8c9ebd48f9b07e8782ab269be5c9efb1a851af30"
+    },
+    {
+      "path": "downloads/sprite-stacking-9cdad390.tar.gz",
+      "bytes": 3350357,
+      "sha256": "330b1f60980ae5b9cb7c8f274f08d7c8404579ad393810643cb9123e8387d209"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 128679,
+      "sha256": "3cd6b400bff7323600384d9413653d068c56a0e438afe2090e783be589e1c635"
+    },
+    {
+      "path": "package.json",
+      "bytes": 339,
+      "sha256": "dfc3df6d6f3a3c3d3c52578651fff05259ed88fe70ee504ea24b28fb10b5c998"
+    },
+    {
+      "path": "references/CODEX.md",
+      "bytes": 2514,
+      "sha256": "9ae5804fcd5c136d433e4725ee06e71acf1b20a5866ad443c0842ceadbf4a85e"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 28,
+      "sha256": "172e9ac1e2fee27cbad9a1ac0d62b903960e8c86e287f1c8f9851def49c70afd"
+    },
+    {
+      "path": "smoke.mjs",
+      "bytes": 3138,
+      "sha256": "352a9b191a03b94a3764aaf4fa949a5a1e637963d75fa15d779417c5dd7fdc39"
+    },
+    {
+      "path": "verification.log",
+      "bytes": 2140,
+      "sha256": "ced7b035b5f5caf639413f981ed4e7786cf8a1daddfba642b75a17ca7838a55a"
+    },
+    {
+      "path": "verify-offline.sh",
+      "bytes": 1813,
+      "sha256": "d1df48286196e0cff678e13bd2af9a46e65ae2e61159ed51f4e192dc4969d8d9"
+    },
+    {
+      "path": "wheels/numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 16606086,
+      "sha256": "0d8163f43acde9a73c2a33605353a4f1bc4798745a8b1d73183b28e5b435ae28"
+    },
+    {
+      "path": "wheels/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 7144542,
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    }
+  ],
+  "decisions": [
+    "Use Three.quarks 0.16.0 for r180",
+    "Keep Basis disabled",
+    "Keep recovery tools separate from unavailable skill sources"
+  ],
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.18.0",
+    "@gltf-transform/cli": "4.2.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "maxrects-packer": "2.7.3",
+    "meshoptimizer": "0.25.0",
+    "recast-navigation": "0.43.0",
+    "three": "0.180.0",
+    "three.quarks": "0.16.0"
+  },
+  "build_entry": "sh verify-offline.sh",
+  "launch_entry": null,
+  "blockers": [
+    "Original v1.11.0 skill sources unavailable",
+    "Original video unavailable",
+    "Private Library write/readback unavailable"
+  ],
+  "next_action": "Restore exact v1.11.0 from a Git ref or archive and recover the original reference video.",
+  "sync_status": {
+    "github": "pending_public_safe_recovery_record",
+    "meta_assets": "pending_private_library_tool",
+    "meta_artifacts": "pending_verified_html"
+  }
+}
