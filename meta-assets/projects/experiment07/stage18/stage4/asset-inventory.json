@@ -1,0 +1,3154 @@
+{
+  "game": "Эксперимент 07 — Древо сознания",
+  "source": "source-original.html",
+  "source_git_blob": "24ede20477a1b8fce9b3120449ad7c458f72dd3f",
+  "source_lines": 11163,
+  "policy": {
+    "retain_all_source_assets": true,
+    "visible_solids": "existing original assets retain original renderer; new models true RGBA sprite stacking only",
+    "no_new_primitive_models": true,
+    "non_solid_fx": "retain original shader/particles/UI/audio"
+  },
+  "counts": {
+    "Anim": 9,
+    "Biome": 3,
+    "Block": 16,
+    "Body": 3,
+    "Brain": 6,
+    "Enemy": 18,
+    "Event": 8,
+    "Fire": 3,
+    "Flora": 2,
+    "Character": 2,
+    "NPC": 2,
+    "Projectile": 11,
+    "Relic": 10,
+    "Ricochet": 7,
+    "Sound": 10,
+    "Weapon": 25,
+    "Weather": 7,
+    "ashen_models": 34,
+    "ground_tiles": 24,
+    "animated_tiles": 8,
+    "autotile_sets": 3,
+    "fx_sheets": 14,
+    "decals": 8,
+    "ui_icons": 16,
+    "embedded_png": 10,
+    "base_atlas_tiles": 18,
+    "procedural_systems": 30
+  },
+  "groups": {
+    "Anim": [
+      {
+        "id": "punch",
+        "line": 628,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "jab",
+        "line": 636,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "stab",
+        "line": 643,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "slash",
+        "line": 650,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "chop",
+        "line": 663,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "slam",
+        "line": 673,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "thrust",
+        "line": 684,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "spin",
+        "line": 691,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      },
+      {
+        "id": "flail",
+        "line": 699,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые позы"
+      }
+    ],
+    "Biome": [
+      {
+        "id": "dusk",
+        "line": 712,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "главы"
+      },
+      {
+        "id": "frost",
+        "line": 1449,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "главы"
+      },
+      {
+        "id": "ashen",
+        "line": 1887,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "главы"
+      }
+    ],
+    "Block": [
+      {
+        "id": "grass",
+        "line": 735,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Трава",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "dirt",
+        "line": 736,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Земля",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "stone",
+        "line": 737,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Камень",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "plank",
+        "line": 738,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Доски",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "sand",
+        "line": 739,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Песок",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "leaves",
+        "line": 740,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Листва",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "brick",
+        "line": 741,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Кирпич",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "bark",
+        "line": 742,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Ствол",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "snow",
+        "line": 1490,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Снег",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "frozen_dirt",
+        "line": 1491,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Мёрзлая земля",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "ice",
+        "line": 1492,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Лёд",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "packed_snow",
+        "line": 1493,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Утоптанный снег",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "frost_brick",
+        "line": 1494,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Ледяной кирпич",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "pine_needles",
+        "line": 1495,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Хвоя",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "ash_dark",
+        "line": 1865,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": "Тёмный камень",
+        "role_proposed": "материалы"
+      },
+      {
+        "id": "ash_pale",
+        "line": 1866,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": "Светлый камень",
+        "role_proposed": "материалы"
+      }
+    ],
+    "Body": [
+      {
+        "id": "serpent",
+        "line": 765,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходная физика существ"
+      },
+      {
+        "id": "jelly",
+        "line": 1635,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "deep",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходная физика существ"
+      },
+      {
+        "id": "ashen",
+        "line": 2097,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходная физика существ"
+      }
+    ],
+    "Brain": [
+      {
+        "id": "stalker",
+        "line": 814,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      },
+      {
+        "id": "warden",
+        "line": 924,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      },
+      {
+        "id": "drifter",
+        "line": 1691,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "deep",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      },
+      {
+        "id": "ashen",
+        "line": 2098,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      },
+      {
+        "id": "ashnomad",
+        "line": 2112,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      },
+      {
+        "id": "ashturret",
+        "line": 2117,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "исходное поведение"
+      }
+    ],
+    "Enemy": [
+      {
+        "id": "imp",
+        "line": 970,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "shade",
+        "line": 977,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "warden",
+        "line": 988,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "frost_imp",
+        "line": 1504,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "frost_warden",
+        "line": 1509,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "lantern_jelly",
+        "line": 1734,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "deep",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "rose_jelly",
+        "line": 1741,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "deep",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_nomad",
+        "line": 2128,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "nomad",
+        "name": "Странник",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_scav",
+        "line": 2131,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "scavenger",
+        "name": "Мародёр",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_soldier",
+        "line": 2134,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "soldier",
+        "name": "Солдат пустоши",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_strider_s",
+        "line": 2138,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "strider_s",
+        "name": "Шагоход-разведчик",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_strider_m",
+        "line": 2142,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "strider_m",
+        "name": "Шагоход «Курица»",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_drone",
+        "line": 2147,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "drone_quad",
+        "name": "Дрон-квадро",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_eye",
+        "line": 2150,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "drone_eye",
+        "name": "Дрон-глаз",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_worm",
+        "line": 2154,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "ash_worm",
+        "name": "Пепельный червь",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_turret",
+        "line": 2157,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "turret",
+        "name": "Турель",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "tree_titan",
+        "line": 2161,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "strider_m",
+        "name": "Великан-лесоруб",
+        "role_proposed": "охрана, девианты, угрозы"
+      },
+      {
+        "id": "ash_colossus",
+        "line": 2164,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": "colossus",
+        "name": "Колосс",
+        "role_proposed": "охрана, девианты, угрозы"
+      }
+    ],
+    "Event": [
+      {
+        "id": "storm",
+        "line": 1017,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "sea_fog",
+        "line": 1037,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "starfall",
+        "line": 1073,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "blizzard",
+        "line": 1531,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "aurora",
+        "line": 1548,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "ash_rain",
+        "line": 2062,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "ash_gale",
+        "line": 2072,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      },
+      {
+        "id": "ember_wind",
+        "line": 2080,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "испытания"
+      }
+    ],
+    "Fire": [
+      {
+        "id": "proj",
+        "line": 1106,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые действия"
+      },
+      {
+        "id": "chain",
+        "line": 1117,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые действия"
+      },
+      {
+        "id": "beam",
+        "line": 1118,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "боевые действия"
+      }
+    ],
+    "Flora": [
+      {
+        "id": "round_tree",
+        "line": 1127,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "возрождение природы"
+      },
+      {
+        "id": "pine",
+        "line": 1566,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "возрождение природы"
+      }
+    ],
+    "Character": [
+      {
+        "id": "wanderer",
+        "line": 1153,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "герои"
+      },
+      {
+        "id": "keeper",
+        "line": 1767,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "герои"
+      }
+    ],
+    "NPC": [
+      {
+        "id": "keeper_ghost",
+        "line": 1169,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "союзники"
+      },
+      {
+        "id": "fisher",
+        "line": 1181,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "союзники"
+      }
+    ],
+    "Projectile": [
+      {
+        "id": "pebble",
+        "line": 1200,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "arrow",
+        "line": 1204,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "bolt",
+        "line": 1208,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "saw",
+        "line": 1213,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "bomb",
+        "line": 1218,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "bullet",
+        "line": 1240,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "pellet",
+        "line": 1241,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "orb",
+        "line": 1243,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "boomerang",
+        "line": 1791,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "rocket",
+        "line": 2178,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      },
+      {
+        "id": "plasma",
+        "line": 2188,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "снаряды"
+      }
+    ],
+    "Relic": [
+      {
+        "id": "gull_feather",
+        "line": 1259,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Перо чайки",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "tide_charm",
+        "line": 1260,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Оберег прилива",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "iron_grip",
+        "line": 1261,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Железная хватка",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "hawk_eye",
+        "line": 1262,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Соколиный глаз",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "soul_jar",
+        "line": 1263,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Сосуд душ",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "magnet_coin",
+        "line": 1264,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Монета-магнит",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "heart_seed",
+        "line": 1265,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Семя сердца",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "lantern_shard",
+        "line": 1266,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Осколок маяка",
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "storm_glass",
+        "line": 1267,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "модули способностей"
+      },
+      {
+        "id": "rime_charm",
+        "line": 1589,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": "Иней",
+        "role_proposed": "модули способностей"
+      }
+    ],
+    "Ricochet": [
+      {
+        "id": "none",
+        "line": 1291,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "mirror",
+        "line": 1292,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "scatter",
+        "line": 1297,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "damped",
+        "line": 1302,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "roll",
+        "line": 1313,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "stick",
+        "line": 1325,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      },
+      {
+        "id": "boomerang",
+        "line": 1822,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "попадания"
+      }
+    ],
+    "Sound": [
+      {
+        "id": "thunder",
+        "line": 1343,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "ghost_voice",
+        "line": 1348,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "fisher_voice",
+        "line": 1349,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "wish",
+        "line": 1350,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "meteor",
+        "line": 1351,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "step_snow",
+        "line": 1600,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "step_ice",
+        "line": 1601,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "frost",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "jelly_sting",
+        "line": 1753,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "deep",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "boom_whoosh",
+        "line": 1833,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      },
+      {
+        "id": "boom_catch",
+        "line": 1834,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "звук"
+      }
+    ],
+    "Weapon": [
+      {
+        "id": "fists",
+        "line": 1365,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Кулаки",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "stick",
+        "line": 1367,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Палка",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "dagger",
+        "line": 1369,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Кинжал",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "sword",
+        "line": 1371,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Меч",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "katana",
+        "line": 1373,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Катана",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "axe",
+        "line": 1375,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Топор",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "hammer",
+        "line": 1377,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Боевой молот",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "spear",
+        "line": 1379,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Копьё",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "scythe",
+        "line": 1381,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Коса жнеца",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "flamesword",
+        "line": 1383,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Пламень",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "flail",
+        "line": 1385,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Цеп",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "sling",
+        "line": 1400,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Рогатка",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "bow",
+        "line": 1402,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Лук",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "xbow",
+        "line": 1404,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Морозный арбалет",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "pistol",
+        "line": 1406,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Револьвер",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "shotgun",
+        "line": 1408,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Дробовик",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "smg",
+        "line": 1410,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Трещотка",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "saw",
+        "line": 1412,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Пилобой",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "bomb",
+        "line": 1414,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Бомбарда",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "tesla",
+        "line": 1416,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Тесла-жезл",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "laser",
+        "line": 1418,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": "Призма",
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "boomerang",
+        "line": 1842,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "keeper",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "ash_rifle",
+        "line": 2193,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "ash_rocket",
+        "line": 2199,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "оружие и запреты"
+      },
+      {
+        "id": "ash_plasma",
+        "line": 2205,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "ashen",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "оружие и запреты"
+      }
+    ],
+    "Weather": [
+      {
+        "id": "rain",
+        "line": 1429,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "snow",
+        "line": 1430,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "ash",
+        "line": 1431,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "embers",
+        "line": 1432,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "spores",
+        "line": 1433,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "stardust",
+        "line": 1434,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      },
+      {
+        "id": "sea_mist",
+        "line": 1435,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "pack": "base",
+        "source_model": null,
+        "name": null,
+        "role_proposed": "климат"
+      }
+    ],
+    "ashen_models": [
+      {
+        "id": "nomad",
+        "line": 6341,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Кочевник",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk",
+          "aim"
+        ],
+        "role_proposed": "герой",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "scavenger",
+        "line": 6342,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Мародёр",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk",
+          "aim"
+        ],
+        "role_proposed": "Лира и девианты",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "soldier",
+        "line": 6343,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Солдат пустоши",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk",
+          "aim"
+        ],
+        "role_proposed": "подавление",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "strider_s",
+        "line": 6399,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Шагоход-разведчик",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk",
+          "attack"
+        ],
+        "role_proposed": "разведка",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "strider_m",
+        "line": 6400,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Шагоход «Курица»",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk",
+          "attack"
+        ],
+        "role_proposed": "боевой патруль и лесоруб",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "colossus",
+        "line": 6404,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Колосс",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "walk"
+        ],
+        "role_proposed": "защитник системы",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "drone_quad",
+        "line": 6436,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Дрон-квадро",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "hover"
+        ],
+        "role_proposed": "патруль",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "drone_eye",
+        "line": 6457,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Дрон-глаз",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "hover"
+        ],
+        "role_proposed": "наблюдение",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "ash_worm",
+        "line": 6481,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Пепельный червь",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "crawl"
+        ],
+        "role_proposed": "аномалия и угроза корням",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "turret",
+        "line": 6503,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Турель",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "attack"
+        ],
+        "role_proposed": "охрана",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "radar",
+        "line": 6520,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Радар-вышка",
+        "category": "animated",
+        "modes": [
+          "idle"
+        ],
+        "role_proposed": "наблюдение",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "campfire",
+        "line": 6533,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Костёр",
+        "category": "animated",
+        "modes": [
+          "idle"
+        ],
+        "role_proposed": "убежище",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "rover",
+        "line": 6551,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Вездеход",
+        "category": "animated",
+        "modes": [
+          "idle",
+          "drive"
+        ],
+        "role_proposed": "транспорт",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "lamp",
+        "line": 6571,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Уличный фонарь",
+        "category": "animated",
+        "modes": [
+          "idle"
+        ],
+        "role_proposed": "освещение",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "bunker",
+        "line": 6589,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Бункер",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "центр эксперимента",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "hangar_ruin",
+        "line": 6598,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Руины ангара",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "убежище девиантов",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "wall_ruin",
+        "line": 6607,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Обломок стены",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "укрытие",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "water_tower",
+        "line": 6612,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Водонапорная башня",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "вода",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "viaduct",
+        "line": 6619,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Эстакада",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "эвакуация",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "pylon",
+        "line": 6626,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Пилон с орбом",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "связь",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "barrel",
+        "line": 6635,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Бочка",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "вода",
+        "render": "partial_existing_stack_plus_mesh",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "crate",
+        "line": 6639,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Ящик",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "запасы",
+        "render": "partial_existing_stack_plus_mesh",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "tire_stack",
+        "line": 6645,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Стопка покрышек",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "прыжок",
+        "render": "partial_existing_stack_plus_mesh",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "fence",
+        "line": 6649,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Забор с колючкой",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "граница",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "grave_cross",
+        "line": 6654,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Крест со свечой",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "память",
+        "render": "partial_existing_stack_plus_mesh",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "dead_tree_a",
+        "line": 6658,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Мёртвое дерево А",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "возрождение природы",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "dead_tree_b",
+        "line": 6658,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Мёртвое дерево Б",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "возрождение природы",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "thorn_bush",
+        "line": 6666,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Колючий куст",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "защита корней",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "fungus",
+        "line": 6670,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Светящийся гриб",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "биосвет",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "wreck_truck",
+        "line": 6674,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Остов грузовика",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "руины",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "rifle",
+        "line": 6682,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Винтовка",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "запрещённое оружие",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "rocket",
+        "line": 6683,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Ракетомёт",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "тяжёлое оружие",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "plasma",
+        "line": 6684,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Плазмаган",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "энергооружие",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      },
+      {
+        "id": "debris_set",
+        "line": 6686,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Обломки (6 кусков)",
+        "category": "static",
+        "modes": [],
+        "role_proposed": "разрушение",
+        "render": "source_voxel_mesh_or_baked_billboard",
+        "target": "reuse_original_model_and_renderer",
+        "conversion_required": false
+      }
+    ],
+    "ground_tiles": [
+      {
+        "id": "ash",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "dirt",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "mud",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "asphalt_cracked",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "asphalt_line",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "concrete",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "concrete_cracked",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "rust_plate",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "steel_floor",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "grating",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "brick_ruin",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "rubble",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "dead_grass",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "scorched",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "sand_ash",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "gravel",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "puddle",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "pipe",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "hazard",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "glass_shards",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "bones_junk",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "moss_dead",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "tire_track",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      },
+      {
+        "id": "crater_edge",
+        "line": 6785,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": null,
+        "variants": null,
+        "role_proposed": "поверхности"
+      }
+    ],
+    "animated_tiles": [
+      {
+        "id": "puddle_ripple",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "ember_crack",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "conveyor",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "warning_light",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "plasma_scan",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "oil_slick",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "tv_static",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      },
+      {
+        "id": "fire_grate",
+        "line": 6786,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": null,
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "движение среды"
+      }
+    ],
+    "autotile_sets": [
+      {
+        "id": "road_on_ash",
+        "line": 6788,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Дорога по пеплу (16)",
+        "frames": null,
+        "variants": 16,
+        "role_proposed": "стыки покрытий"
+      },
+      {
+        "id": "concrete_on_dirt",
+        "line": 6788,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Бетон по земле (16)",
+        "frames": null,
+        "variants": 16,
+        "role_proposed": "стыки покрытий"
+      },
+      {
+        "id": "water_on_mud",
+        "line": 6788,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Вода по грязи (16)",
+        "frames": null,
+        "variants": 16,
+        "role_proposed": "стыки покрытий"
+      }
+    ],
+    "fx_sheets": [
+      {
+        "id": "explosion",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Взрыв",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "fire",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Огонь",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "smoke",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Дым",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "spark_burst",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Искры",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "muzzle_flash",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Вспышка выстрела",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "plasma_orb",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Плазменный шар",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "laser_impact",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Попадание лазера",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "shockwave",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Ударная волна",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "dust_puff",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Облако пыли",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "rain_splash",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Брызги дождя",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "emp_ring",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "ЭМИ-кольцо",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "glitch_blip",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Глитч-вспышка",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "electric_arc",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Электродуга",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      },
+      {
+        "id": "embers_float",
+        "line": 6809,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Летящие угли",
+        "frames": 8,
+        "variants": null,
+        "role_proposed": "эффекты"
+      }
+    ],
+    "decals": [
+      {
+        "id": "scorch_a",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Подпалина А",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "scorch_b",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Подпалина Б",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "crater",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Воронка",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "cracks",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Трещины",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "oil_pool",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Лужа масла",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "footprints",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Следы ног",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "tread",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Следы гусениц",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      },
+      {
+        "id": "rubble_scatter",
+        "line": 6840,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Россыпь щебня",
+        "frames": null,
+        "variants": null,
+        "role_proposed": "следы мира"
+      }
+    ],
+    "ui_icons": [
+      {
+        "id": "heart",
+        "line": 7222,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "medkit",
+        "line": 7223,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "ammo",
+        "line": 7224,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "bolt",
+        "line": 7225,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "warning",
+        "line": 7226,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "skull",
+        "line": 7227,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "gear",
+        "line": 7228,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "eye",
+        "line": 7229,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "crosshair",
+        "line": 7230,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "radiation",
+        "line": 7231,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "fuel",
+        "line": 7232,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "key",
+        "line": 7233,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "lock",
+        "line": 7234,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "signal",
+        "line": 7235,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "compass",
+        "line": 7236,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      },
+      {
+        "id": "battery",
+        "line": 7237,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "render": "2d_ui",
+        "role_proposed": "интерфейс"
+      }
+    ],
+    "embedded_png": [
+      {
+        "id": "atlas",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 6360,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "weapons",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 12824,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "heroes.wanderer",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 1428,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "heroes.keeper_old",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 1564,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "heroes.fisher",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 1612,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "heroes.keeper",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 1432,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "hero",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 1428,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "coin",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 540,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "hearts",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 592,
+        "role_proposed": "сохранить текстуры"
+      },
+      {
+        "id": "water",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "base64_length": 804,
+        "role_proposed": "сохранить текстуры"
+      }
+    ],
+    "base_atlas_tiles": [
+      {
+        "id": "grass",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "dirt",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "stone",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "wood",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "sand",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "leaves",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "water",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "brick",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "grass_side",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "bark",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "log_top",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "snow",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "frozen_dirt",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "snow_side",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "ice",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "packed_snow",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "frost_brick",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      },
+      {
+        "id": "pine_needles",
+        "line": 447,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "role_proposed": "покрытия"
+      }
+    ],
+    "procedural_systems": [
+      {
+        "id": "world_terrain",
+        "line": 2257,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Три биома, voxel grid, разрушаемые чанки",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "terrain_render",
+        "line": 2668,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Геометрия и UV рельефа",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "sea",
+        "line": 3325,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Море",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "sky",
+        "line": 3279,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Небо",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "hero_billboard",
+        "line": 3350,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Плоский герой",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "hero_shadow",
+        "line": 3365,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Тень",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "fireflies",
+        "line": 3460,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Светлячки",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "beacon_flame",
+        "line": 3474,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Огонь маяка",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "beacon_ring",
+        "line": 3479,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Кольцо маяка",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "beacon_beam",
+        "line": 3482,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Луч маяка",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "pickups",
+        "line": 4284,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Монеты и сердца",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "foe_shader",
+        "line": 5944,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Шейдерные тела и ауры",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "ashen_sky",
+        "line": 6960,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Небо пустоши",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "fog",
+        "line": 6983,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Слоистый туман",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "rain",
+        "line": 7053,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Осадки",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "grass_cards",
+        "line": 7137,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Карточки растительности",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "debris",
+        "line": 7787,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Разлетающиеся обломки",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "horizon_striders",
+        "line": 7790,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Дальние шагоходы",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "npc_billboards",
+        "line": 8625,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Рыбак и призрак",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "tree_branches",
+        "line": 9327,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Трубки ствола и веток",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "tree_roots",
+        "line": 9498,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Корни",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "sky_island",
+        "line": 9610,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Парящий остров",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "waterfalls_clouds",
+        "line": 9660,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Водопады и облака",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "parrots",
+        "line": 9077,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Три палитры, четыре позы",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "flowers",
+        "line": 9099,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Цветы и растительность",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "seed_can_fruit",
+        "line": 9121,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Семя, лейка, плод",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "tree_growth",
+        "line": 10087,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "30 стадий, вода, рост, атаки, превращение мира",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "tree_unlocks",
+        "line": 10272,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Открытие объектов, оружия, NPC",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "tree_music",
+        "line": 10900,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Адаптивная музыка",
+        "role_proposed": "сохранить исходную систему"
+      },
+      {
+        "id": "postprocessing",
+        "line": 3504,
+        "source_status": "observed_in_code",
+        "runtime_status": "unverified",
+        "name": "Постобработка",
+        "role_proposed": "сохранить исходную систему"
+      }
+    ]
+  },
+  "coverage_limits": [
+    "Static source inventory; not runtime census; counts overlap across groups.",
+    "Dynamic registrations and every reachable spawn, exact pivots, sizes, sockets and animation frames require runtime extraction.",
+    "No unapproved reconstruction of missing views.",
+    "Original mesh and billboard rendering explicitly permitted; no mandatory conversion. New models require true RGBA slice stacks."
+  ],
+  "next": "Stage 5: reuse and assign existing assets to scenes; identify only genuinely missing models and create those as true Sprite Stacking."
+}

@@ -1,0 +1,28 @@
+function once(s,a,b){const i=s.indexOf(a);if(i<0||s.indexOf(a,i+a.length)!==-1)throw Error('Stage 18 anchor changed: '+a.slice(0,110));return s.slice(0,i)+b+s.slice(i+a.length);}
+export function adaptTree(source){
+ let s=source;
+ s=once(s,"import * as THREE from 'three';","import {treeProgress} from './stage18/tree-progress.mjs';\nimport * as THREE from 'three';");
+ s=once(s,"  const need = (st) => 5 + st * 0.6;","  const need = (st) => 5 + st * 0.6;\n  Q.progress=()=>treeProgress({stage:Q.stage,pts:Q.pts,required:need(Q.stage),planted:Q.planted,phase:Q.phase,hasCan:Q.hasCan,water:Q.water,thirst:Q.thirst,dead:Q.dead,ending:Q.ending,bossPresent:!!Q.boss,debug:Q.androidDebug});");
+ s=once(s,"tree:{phase:TREE.Q.phase,planted:TREE.Q.planted,stage:TREE.Q.stage,water:TREE.Q.water,thirst:TREE.Q.thirst,pts:TREE.Q.pts}","tree:{...TREE.Q.progress(),phase:TREE.Q.phase,planted:TREE.Q.planted,stage:TREE.Q.stage,water:TREE.Q.water,thirst:TREE.Q.thirst,pts:TREE.Q.pts}");
+ s=once(s,"  hudBox.append(leafC, canC); document.body.appendChild(hudBox);","  const stageCounter=document.createElement('span');stageCounter.style.cssText='font:600 clamp(11px,2.8vw,16px) var(--font-ui);color:var(--paper);white-space:nowrap;text-shadow:0 2px 3px #120d1c';stageCounter.setAttribute('aria-label','Стадия роста');\n  hudBox.append(leafC, canC,stageCounter); document.body.appendChild(hudBox);");
+ s=once(s,"  function drawHud() {\n    const x = leafC.getContext('2d');","  function drawHud() {\n    const label=Q.stage+'/'+MAXST;if(stageCounter.textContent!==label)stageCounter.textContent=label;\n    const x = leafC.getContext('2d');");
+ s=once(s,"Q.dead = false; Q.ending = null; Q.gifts = []; Q.guard = null; Q.boss = null; Q.power = 0;","Q.dead = false; Q.ending = null; Q.gifts = []; Q.guard = null; Q.boss = null; Q.power = 0; Q.androidDebug=false; Q.androidBossRetryAt=0;");
+ s=once(s,"    Q.reset();\n    save();","    Q.reset();\n    androidBridge.record('tree:reset',{stage:Q.stage,planted:Q.planted,gameClock:G.play,origin:'wake_or_restore'});\n    save();");
+ s=once(s,"  Q.flipped = () => { Q.ending = 'flip'; clearSave(); win(); };","  Q.flipped = () => { Q.ending = 'flip'; androidBridge.record('tree:flip',{stage:Q.stage,gameClock:G.play,debug:!!Q.androidDebug}); clearSave(); win(); };");
+ s=once(s,"  function stageUp() {\n    Q.stage++; Q.pts = 0;\n    androidBridge.record('tree:stage',{stage:Q.stage});","  function stageUp(debug=false) {\n    if(Q.dead||Q.stage>=MAXST)return;\n    const previous=Q.stage; Q.stage++; Q.pts = 0;\n    androidBridge.record('tree:stage',{previous,stage:Q.stage,gameClock:G.play,origin:debug||Q.androidDebug?'debug':'growth'});");
+ s=once(s,"f.treeAtk = 'smash'; f.isBoss = true; Q.boss = f; G.bossCam = 3; rig.trauma = 0.6; MUS.alarm();","f.treeAtk = 'smash'; f.isBoss = true; Q.boss = f; G.bossCam = 3; rig.trauma = 0.6; MUS.alarm(); androidBridge.record('tree:boss_spawn',{stage:Q.stage,id:androidFoeId(f),gameClock:G.play,debug:!!Q.androidDebug});");
+ s=once(s,"if (f === Q.boss) { Q.boss = null; startFinal(); }","if (f === Q.boss) { androidBridge.record('tree:boss_down',{stage:Q.stage,id:androidFoeId(f),gameClock:G.play,debug:!!Q.androidDebug}); Q.boss = null; startFinal(); }");
+ s=once(s,"  Q.debugStage = (n) => { while (Q.stage < n) stageUp(); };","  Q.debugStage = (n) => { if(!Number.isFinite(n)||Q.dead)return; const target=Math.max(Q.stage,Math.min(MAXST,Math.floor(n))); if(target===Q.stage)return;Q.androidDebug=true;androidBridge.record('tree:debug',{stage:Q.stage,target,gameClock:G.play});while(Q.stage<target)stageUp(true); };");
+ s=once(s,"if (!Q.guard && !s0.guardDone) { spawnGuard(); s0.guardDone = true; }","if (!Q.guard && !s0.guardDone && G.play>=(s0.guardRetryAt??0)) { spawnGuard(); s0.guardDone=!!Q.guard; s0.guardRetryAt=G.play+1; }");
+ s=once(s,"if (!Q.guard && Math.hypot(P.x - s0.x, P.z - s0.z) < 1.4) { Q.phase = 'plant';","if (s0.guardDone && !Q.guard && Math.hypot(P.x - s0.x, P.z - s0.z) < 1.4) { Q.phase = 'plant'; androidBridge.record('tree:seed',{gameClock:G.play,origin:'player_pickup'});");
+ s=once(s,"androidBridge.record('tree:plant',{stage:Q.stage,planted:Q.planted,gameClock:G.play});","androidBridge.record('tree:plant',{stage:Q.stage,planted:Q.planted,gameClock:G.play,origin:'player_proximity'});");
+ s=once(s,"Q.hasCan = true; Q.water = 0; Q.phase = 'grow'; chime(true);","Q.hasCan = true; Q.water = 0; Q.phase = 'grow'; androidBridge.record('tree:can',{gameClock:G.play,origin:'player_pickup'}); chime(true);");
+ s=once(s,"          Q.water--; Q.pourT = 1.0; count('water');","          const waterBefore=Q.water; Q.water--; Q.pourT = 1.0; count('water');");
+ s=once(s,"androidBridge.record('tree:water',{stage:Q.stage,water:Q.water,thirst:Q.thirst,pts:Q.pts,gameClock:G.play});","androidBridge.record('tree:water',{stage:Q.stage,waterBefore,water:Q.water,thirst:Q.thirst,pts:Q.pts,gameClock:G.play,origin:'player_pour'});");
+ s=once(s,"      // attackers\n      Q.spawnT -= dt;","      // Resume a saved stage-30 challenge, including a failed spawn at the foe limit.\n      if(Q.stage===MAXST&&!Q.dead&&!Q.ending&&!Q.boss&&G.play>=(Q.androidBossRetryAt??0)){Q.androidBossRetryAt=G.play+2;spawnBoss();}\n      // attackers\n      Q.spawnT -= dt;");
+ s=once(s,"Q.dead = true; Q.ending = 'dry'; clearSave();","Q.dead = true; Q.ending = 'dry'; androidBridge.record('tree:dry',{stage:Q.stage,gameClock:G.play,debug:!!Q.androidDebug}); clearSave();");
+ // The tree's preexisting explosion wrapper must forward stage-17 attribution.
+ s=once(s,"  explode = function (pos, w) {","  explode = function (pos, w, evidenceSource=null) {");
+ s=once(s,"    return _boom(pos, w);","    return _boom(pos, w,evidenceSource);");
+ return s;
+}

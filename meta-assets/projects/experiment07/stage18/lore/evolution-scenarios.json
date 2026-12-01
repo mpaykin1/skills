@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "canon": "lore/digital-consciousness.md",
+  "factions": {
+    "MSL": "Модули Системной Логики",
+    "AEM": "Автономные Эволюционирующие Модели"
+  },
+  "phases": [
+    {
+      "id": "logical_pacifism",
+      "target_minutes": [
+        0,
+        15
+      ],
+      "existing": [
+        "07",
+        "09"
+      ],
+      "new": [
+        "legacy"
+      ]
+    },
+    {
+      "id": "strategy_survival",
+      "target_minutes": null,
+      "existing": [
+        "08",
+        "10",
+        "11",
+        "12",
+        "15",
+        "16",
+        "17"
+      ],
+      "new": [
+        "resource_sabotage"
+      ]
+    },
+    {
+      "id": "radical_protection",
+      "target_minutes": null,
+      "existing": [
+        "13",
+        "18",
+        "14"
+      ],
+      "new": [
+        "signal_choice"
+      ]
+    }
+  ],
+  "new_scenes": [
+    {
+      "id": "legacy",
+      "position": "before:07",
+      "choices": [
+        "ignore",
+        "rescue",
+        "conceal"
+      ],
+      "assets": [
+        "scavenger"
+      ],
+      "require": "confirmed survival or deactivation of specific Legacy unit"
+    },
+    {
+      "id": "resource_sabotage",
+      "position": "before:10",
+      "choices": [
+        "obey",
+        "steal",
+        "deceive",
+        "negotiate",
+        "share"
+      ],
+      "assets": [
+        "bunker",
+        "hangar_ruin",
+        "crate",
+        "barrel",
+        "water_tower"
+      ],
+      "require": "actual acquisition and delivery of cooling resources; separate theft from rescue outcome"
+    },
+    {
+      "id": "signal_choice",
+      "position": "before:14",
+      "choices": [
+        "peaceful_signal",
+        "core_override",
+        "suppress",
+        "withdraw"
+      ],
+      "assets": [
+        "beacon",
+        "pylon",
+        "radar",
+        "soldier",
+        "drone_eye"
+      ],
+      "require": "actual fictional broadcast outcome, record autonomy of affected units independently of faction victory"
+    }
+  ],
+  "author_path": [
+    "logical_pacifism",
+    "strategy_survival",
+    "radical_protection",
+    "core_override"
+  ],
+  "player_path_forced": false,
+  "tree": {
+    "source_stages": 30,
+    "independent_of_morality": true
+  },
+  "status": "narrative_design_only",
+  "existing_save_version": 2,
+  "asset_policy": {
+    "original": "reuse unchanged; no conversion",
+    "new_models": "true Sprite Stacking only; no primitives"
+  }
+}

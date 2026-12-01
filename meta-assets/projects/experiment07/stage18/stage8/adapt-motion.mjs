@@ -1,0 +1,23 @@
+// Non-destructive timing fixes for the original articulated models.
+function once(s,a,b){const i=s.indexOf(a);if(i<0||s.indexOf(a,i+a.length)!==-1)throw Error('Stage 8 anchor changed: '+a.slice(0,100));return s.slice(0,i)+b+s.slice(i+a.length);}
+export function adaptMotion(source){
+ let s=source;
+ s=once(s,"import * as THREE from 'three';","import {advanceMotion,elapsedStep} from './motion-clock.mjs';\nimport * as THREE from 'three';");
+ s=once(s,"  const slow = f.slow > 0 ? 0.35 : 1, tt = f.t * slow + f.seed;","  const slow = f.slow > 0 ? 0.35 : 1;\n  const motion=m.motion||(m.motion={});\n  const elapsed=Number.isFinite(m.motionLast)?Math.max(0,f.t-m.motionLast):0;\n  m.motionLast=f.t;\n  const nominal=def.ashKind==='strider'?2:def.ashKind==='colossus'?2.4:2.6;\n  const timing=advanceMotion(motion,{t:f.t+f.seed,dt:elapsed,x,z,nominal,slow,paused:G.state==='paused'});\n  const tt=timing.time;");
+ s=once(s,"  ASH.animate(m.inst, tt, o);","  if (['human','strider','colossus'].includes(def.ashKind)) o.speed=clamp((f.stun>0?0:timing.speed)/nominal,0,1.2);\n  if (def.ashKind==='turret') { o.fire=f.fireK||0; o.lookY=Math.atan2(Math.sin(Math.atan2(dxp,dzp)-m.yaw),Math.cos(Math.atan2(dxp,dzp)-m.yaw)); }\n  o.dt=timing.dt; o.gaitTime=timing.phase;\n  ASH.animate(m.inst, tt, o);");
+ s=once(s,"const sp = op.speed != null ? op.speed : (op.mode === 'walk' ? 1 : 0), aim = op.aim != null ? op.aim : (op.mode === 'aim' ? 1 : 0), p = m.p, w = t * 6.4, sw = Math.sin(w) * .72 * sp;\n    const ph = m.st; ph.sp = damp(ph.sp || 0, sp, 6, .016); ph.aim = damp(ph.aim || 0, aim, 5, .016);","const wanted = op.speed != null ? op.speed : (op.mode === 'walk' ? 1 : 0), aim = op.aim != null ? op.aim : (op.mode === 'aim' ? 1 : 0), p = m.p, w = (op.gaitTime ?? t) * 6.4;\n    const ph = m.st, dt=elapsedStep(op.dt); ph.sp = damp(ph.sp || 0, wanted, 6, dt); ph.aim = damp(ph.aim || 0, aim, 5, dt);\n    const sp=ph.sp, sw=Math.sin(w)*.72*sp;");
+ s=once(s,"st.sp = damp(st.sp || 0, sp, 4, .016);\n    const w = t * (o.freq || 3.2)","st.sp = damp(st.sp || 0, sp, 4, elapsedStep(op.dt));\n    const w = (op.gaitTime ?? t) * (o.freq || 3.2)");
+ s=once(s,"st.sp = damp(st.sp || 0, sp, 2, .016);\n    const w = t * 1.35","st.sp = damp(st.sp || 0, sp, 2, elapsedStep(op.dt));\n    const w = (op.gaitTime ?? t) * 1.35");
+ s=once(s,"st.tx = damp(st.tx || 0, vz * .18, 3, .016); st.tz = damp(st.tz || 0, -vx * .18, 3, .016);","st.tx = damp(st.tx || 0, vz * .18, 3, elapsedStep(o.dt)); st.tz = damp(st.tz || 0, -vx * .18, 3, elapsedStep(o.dt));");
+ s=once(s,"st.ly = damp(st.ly || 0, o.lookY || Math.sin(t * .5) * .6, 3, .016); st.lx = damp(st.lx || 0, o.lookX || Math.sin(t * .37 + 1) * .2, 3, .016);","st.ly = damp(st.ly || 0, o.lookY ?? Math.sin(t * .5) * .6, 3, elapsedStep(o.dt)); st.lx = damp(st.lx || 0, o.lookX ?? Math.sin(t * .37 + 1) * .2, 3, elapsedStep(o.dt));");
+ s=once(s,"const p = m.p, att = o.mode === 'attack', ph = (t % 1.6) / 1.6, k = att ? Math.exp(-ph * 12) * (ph < .5 ? 1 : 0) : 0;","const p = m.p, att = o.mode === 'attack', ph = (t % 1.6) / 1.6, k = o.fire ?? (att ? Math.exp(-ph * 12) * (ph < .5 ? 1 : 0) : 0);");
+ s=once(s,"p.head.rotation.y = Math.sin(t * .6) * .9 + Math.sin(t * 1.7) * .05; p.gun.rotation.x","p.head.rotation.y = att && Number.isFinite(o.lookY) ? o.lookY : Math.sin(t * .6) * .9 + Math.sin(t * 1.7) * .05; p.gun.rotation.x");
+ s=once(s,"const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;","const motionX=p.x, motionZ=p.z;\n  const steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps;");
+ s=once(s,"else if (hs > 0.45) { player.walk += hs * dt; frame = Math.floor(player.walk / 0.5) % 4; }","else if (hs > 0.45 && Math.hypot(p.x-motionX,p.z-motionZ)>0.0001) { player.walk += Math.hypot(p.x-motionX,p.z-motionZ); frame = Math.floor(player.walk / 0.5) % 4; }");
+ s=once(s,"ASH.animate(a.inst, T, { speed: 1 });","ASH.animate(a.inst, T, { speed: Math.min(1.5,Math.hypot(x-px,z-pz)/Math.max(dt,0.001)/2.2), dt });");
+ s=once(s,"st.sp = damp(st.sp || 0, sp, 2, .016); st.wr = (st.wr || 0) + st.sp * 14 * .016;","st.sp = damp(st.sp || 0, sp, 2, elapsedStep(o.dt)); st.wr = (st.wr || 0) + st.sp * 14 * elapsedStep(o.dt);");
+ s=once(s,"const p = m.p, sp = o.speed != null ? o.speed : 1;\n    for (let i = 0; i < NSEG; i++)","const p = m.p, sp = o.speed != null ? o.speed : 1;\n    const wave = o.dt == null ? t*(.5+sp*.5) : (m.st.wave=(m.st.wave ?? t*(.5+sp*.5))+elapsedStep(o.dt)*(.5+sp*.5));\n    for (let i = 0; i < NSEG; i++)");
+ s=once(s,"Math.sin(t * 2.2 * (.5 + sp * .5) - i * .55)","Math.sin(wave * 2.2 - i * .55)");
+ s=once(s,"lookY: clamp(Math.atan2(dxp, dzp) - m.yaw, -1, 1)","lookY: clamp(Math.atan2(Math.sin(Math.atan2(dxp,dzp)-m.yaw),Math.cos(Math.atan2(dxp,dzp)-m.yaw)), -1, 1)");
+ return s;
+}
