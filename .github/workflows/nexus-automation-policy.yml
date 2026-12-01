@@ -1,0 +1,59 @@
+name: Nexus automation loop policy
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  policy:
+    if: github.head_ref == 'nexus/cross-cycle-dedup-20261130'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify policy boundaries and deduplication
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'packages/skill-synergy-manager/scripts')
+          from nexus_automation_policy import decide
+          def state(n, x, **kw):
+              return dict(n=n, low_streak=0, closed=True, slots=[
+                  dict(slot=str(i), status='PASS' if i<x else 'FAIL', started=True,
+                       verified=i<x, artifact='sha-'+str(i)) for i in range(n)], **kw)
+          assert decide(state(5,4))['action']=='HOLD'
+          assert decide(state(4,4))['next_n']==5
+          assert decide(state(5,5))['next_n']==5
+          assert decide(state(3,1))['action']=='REPAIR_RETRY'
+          s=state(3,1, repair_applied=True); s['low_streak']=1
+          assert decide(s)['next_n']==2
+          s=state(1,0, repair_applied=True); s['low_streak']=1
+          assert decide(s)['action']=='STOP_WORK'
+          s=state(3,3); s['slots'][1]['artifact']=s['slots'][0]['artifact']
+          assert decide(s)['useful']==2
+          s=state(3,2); s['slots'][2]['status']='PENDING'
+          assert decide(s)['action']=='WAIT'
+          s['deadline_elapsed']=True
+          assert decide(s)['action']=='REPAIR_RETRY'
+          s=state(3,3, already_closed=True)
+          assert decide(s)['action']=='NOOP'
+          s=state(3,3); s['slots'][0]['verified']=False
+          assert decide(s)['useful']==2
+          s=state(3,3, prior_artifacts=['sha-0'], prior_goals=['enabled-validation'], require_goal=True)
+          s['slots'][0]['goal']='new-a'
+          s['slots'][1]['goal']='enabled-validation'
+          s['slots'][2]['goal']='new-b'
+          o=decide(s)
+          assert o['useful']==1 and o['action']=='REPAIR_RETRY'
+          assert [v['reason'] for v in o['rejected']]==['duplicate_artifact','duplicate_goal']
+          s=state(3,3, require_goal=True)
+          s['slots'][0]['goal']='new'
+          s['slots'][1]['goal']='new'
+          assert decide(s)['useful']==1
+          assert [v['reason'] for v in decide(s)['rejected']]==['duplicate_goal','missing_goal']
+          s=state(2,2, prior_artifacts=[' sha-0 '])
+          assert decide(s)['useful']==1
+          print('CROSS_CYCLE_DEDUP_GUARD_PASS')
+          print('NEXUS_POLICY_GUARD_PASS')
+          PY
