@@ -13,7 +13,10 @@ def check(name):
             "status": "candidate" if exe and native else "backend_unverified" if exe else "missing_harness"}
 
 def main():
-    p = argparse.ArgumentParser()
+    if sys.argv[1:2] == ["network-check"]:
+        from nexus_network import main as network_check
+        return network_check(sys.argv[2:])
+    p = argparse.ArgumentParser(epilog="Network diagnostics: network-check --help")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("inventory")
     h = sub.add_parser("help-tool")
