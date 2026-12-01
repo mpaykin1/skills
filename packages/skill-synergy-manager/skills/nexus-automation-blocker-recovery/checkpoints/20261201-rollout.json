@@ -1,0 +1,48 @@
+{
+  "project_id": "skill-nexus",
+  "checkpoint_id": "20261201-rollout",
+  "parent_checkpoint_id": "20261201-integration",
+  "utc": "2026-12-01 11:22:54 UTC",
+  "producer": "Codex / META CHECKPOINT GUARD 1.2",
+  "source_revisions": {
+    "integration": "8073f25018c8cd90b3efd0d9b9f0f890b32166ac",
+    "verified_release": "1.11.8"
+  },
+  "stage": "rollout",
+  "changed_paths": [
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/START_HERE.md",
+      "sha256": "5afd89960d1a77cd0655e1e6d8facae2b9e31113529662bd472f109da82b7a9c",
+      "bytes": 475
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/PROGRESS.json",
+      "sha256": "5c835355d37d408d9d25a506a0e4c0824039490813fdcea770dd5e60239edb91",
+      "bytes": 1056
+    }
+  ],
+  "launch": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/demo.html",
+  "dependencies": [
+    "Python 3",
+    "GitHub connector",
+    "Automations",
+    "private guarded Pages"
+  ],
+  "verification": {
+    "github_source": "exact integration commit and regression workflow passed",
+    "ci": "https://github.com/mpaykin1/skills/actions/runs/46635287765",
+    "plugin_release": "changed files read back byte-for-byte",
+    "automation_config": "one existing worker and one existing coordinator, prompts and hourly schedules verified by peek",
+    "journal": "guarded private Page STATE write and readback"
+  },
+  "blockers": [
+    "META ASSETS and canonical private META FINISH ledger: library read/upload tools unavailable in this session",
+    "Hourly production acceptance requires independent new worker artifacts across consecutive scheduled cycles"
+  ],
+  "next_action": "Reconcile the first new scheduled worker run and coordinator result. Count only independently verified, unique changes. Confirm several consecutive qualifying cycles.",
+  "sync": {
+    "github": "verified source",
+    "meta_assets": "pending: library connector unavailable",
+    "meta_finish": "pending: canonical private ledger unavailable, import provided"
+  }
+}
