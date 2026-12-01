@@ -1,0 +1,18 @@
+name: META ASSETS logical path regression
+on:
+  push:
+    branches: [nexus/work-meta-assets-pack-path-alias-20261201]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile meta-assets/scripts/verify_pack.py
+          python3 meta-assets/scripts/test_verify_pack_logical_paths.py

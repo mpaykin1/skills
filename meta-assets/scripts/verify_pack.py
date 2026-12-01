@@ -22,8 +22,8 @@ def verify(path):
         for e in entries:
             h=e.get('sha256'); p=e.get('path'); n=e.get('name')
             require(isinstance(h,str) and HEX.fullmatch(h) and p==f'objects/{h[:2]}/{h}','object path/hash')
-            require(isinstance(n,str) and n and '\\' not in n and not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts and n not in seen,'logical path')
-            seen.add(n); info=z.getinfo(p)
+            require(isinstance(n,str) and n and '\\' not in n and not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts and str(PurePosixPath(n)) not in seen,'logical path')
+            seen.add(str(PurePosixPath(n))); info=z.getinfo(p)
             require(type(e.get('bytes')) is int and e['bytes']==info.file_size,'size mismatch')
             if p not in verified:
                 d=hashlib.sha256()
