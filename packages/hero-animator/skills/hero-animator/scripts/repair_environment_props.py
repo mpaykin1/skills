@@ -72,7 +72,9 @@ def repair(src,pack,world_source):
     once('textures:ready,',"textures:ready,textureTotal:Object.keys(A).length,environment:{completeProps:true,propIds:Object.keys(HERO_PROP_PACK.assets),visible:visibleWorldProps},")
     for n,data in protected.items():
         if re.search(r'window\.'+n+r'=(.*?);</script>',src,re.S)[1]!=data:raise ValueError('Original artwork or character pack changed')
-    return src
+    from populate_world_game import populate
+    base=Path(__file__).resolve().parent.parent
+    return populate(src,json.loads((base/'assets/rich-world-assets.json').read_text(encoding='utf8')),base)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--props',type=Path);a=p.parse_args()

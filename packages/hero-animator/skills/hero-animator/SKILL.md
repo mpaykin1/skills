@@ -3,7 +3,19 @@ name: hero-animator
 description: Единый авторский GIF/PNG → 2.5D/3D генератор игр: один герой, все 4/8 направления, ручной ввод, rembg + RIFE для подготовки кадра, MaxRects для компактных атласов, Rapier 3D для физики, postprocessing для атмосферной графики. Только утверждённый арт.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Hero Animator — 3D RIG + ORIGINAL 2D ART
+
+## 0.20.0 — насыщенный проходимый мир без панорамных карточек
+
+Для КАЖДОЙ игры обязателен `references/populated-world-release.md`. Осматривать всю render graph: удаление одного обрезанного дерева или исправление одного fullscreen слоя НЕ убирает прочие прямоугольные фоновые cards. В legacy новый финальный populate_world_game.py исключает ВЕСЬ прежний landscape drawList, а runtime guard отклоняет его вызовы. Панорама остаётся только цельным дальним фоном; дым/пепел/угли — настоящие пространственные эффекты.
+
+Мир наполняется разнообразными цельными объектами по мотивам источника, не копиями одного дерева: арки/акведук, башня, стены/опоры, камни, пни/стволы, огненные трещины и очаги. Архитектура имеет реальную геометрию и5 PNG видов, отверстия и соответствующие коллизии; записывать inferred provenance. Проходы/подходы доступны, низкие объекты дают опору, опасные зоны причинно наносят урон. G→камень, J→бросок/попадание, E внутри башни→восстановление — строго по вводу. Буфер коротких Arrow taps не теряет команды между RAF и не оставляет auto-walk.
+
+Для текущей tree-fixed игры: `python scripts/populate_world_game.py OLD.html NEW.html`. Этот этап автоматически включён в repair_environment_props.py для последующих ремонтов/сборок. Реальные asset pack +5 PNG/здание +geometry/interaction scripts встроены, исходные изображения героя неизменны, управление ПК/телефона сохраняется. Запускать test_rich_world.mjs, существующие core/input tests, test_populated_game.mjs и test_architecture_views.mjs. Прямоугольные фоновые layers, metadata-only props, непроходимая нарисованная дверь, неотекстуренные бока и неподтверждённые проверки — не финальный результат.
 
 ## 0.19.0 — цельные объекты окружения, без обрезанных панорам
 
@@ -88,3 +100,15 @@ The builder separates the objective from sound/pause controls on desktop and fro
 
 
 
+
+## Runtime motion and collider regression gates (local candidate)
+
+For an existing game that plays authored sprite clips, capture a continuous, unpaused runtime trace with game time, displayed source frame index, world root position, and explicit grounded-foot world positions. Run `scripts/runtime_motion_gate.py TRACE.json`. It blocks when cadence does not follow measured travel, root speed disagrees with declared stride/frame timing, or a planted foot skates. This is a runtime integration gate; keep character frame/identity locks and anti-jerk visual review.
+
+When the game has static colliders, capture their world AABBs with visible source IDs, each visible solid's intended collision bounds, body half-extents, and consecutive post-physics positions. Run `scripts/swept_collision_gate.py TRACE.json`. It blocks invisible/out-of-bounds colliders, missing required solid coverage, endpoint overlap, and movement that tunnels fully through a solid between samples. Sample at the actual physics substep; use conservative world bounds for rotated geometry. This diagnostic supplements the existing single physics owner and never adds a second runtime solver.
+
+For a vehicle, record model-derived `visualBounds`, body-shell `bodyBounds`, `colliderBounds`, and four wheel records (`axle`, `side`, local `center`, `radius`) under the trace's `vehicles` array. The checker compares the collider and wheel layout with the exported model bounds; do not copy nominal dimensions from a prior vehicle or infer wheelbase/track from the collision tuning constants.
+
+Run the included `scripts/test_regression_gates.py` before packaging the skill changes. Its synthetic cases only validate the checker and do not count as game evidence. If telemetry is unavailable or incomplete, mark the gate BLOCKED and retain the runtime/manual regression replay.
+
+For GPU-skinned inferred-volume models, run `scripts/gpu_skinning_contract.py MODEL.json --world-height WORLD_UNITS` before browser integration, where `WORLD_UNITS` is the runtime configured model height (for example `r.modelScale`), not the source atlas height or normalized unit height. The configurable `--floor-tolerance-world` is converted to normalized units by dividing by that world height. The gate checks canonical floor/height, positive sole clearance, planted source contacts near y=0, and the no-slip invariant `localFootZ + strideBodyHeights * phase` across adjacent planted samples, including cycle wrap. It also checks palette indices/weights and joint-to-contact consistency. This is a CPU data integrity check only; shader execution, rendered feet, and planted-contact stability still require a real browser capture and visual review. Reject a quadruped model with missing foot bones instead of inventing contact markers.

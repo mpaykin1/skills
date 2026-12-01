@@ -3,13 +3,13 @@
  const ACTIONS=['idle','walk','run','jump','crouch','dodge','roll','attack','grab','hurt','death'];
  const duration={jump:.82,crouch:.3,dodge:.42,roll:.65,attack:.65,grab:.5,hurt:.45,death:1.1};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- function create({blocked=()=>false,onSound=()=>{},onWin=()=>{}}={}){
+ function create({blocked=()=>false,onSound=()=>{},onWin=()=>{},props=null}={}){
   let p,enemies,seals,time,paused,started,won,events,grabbed,hitDone,phase;
   const spawn=[[-4,2],[5,-4],[-5,-15]];
   function reset(){p={x:0,z:8,y:0,vy:0,yaw:Math.PI,hp:100,stamina:100,sprintExhausted:false,action:'idle',age:0,invulnerable:0,frame:0,travel:0,landing:0};enemies=spawn.map(([x,z],i)=>({id:i,x,z,hp:3,state:'idle',age:0,cooldown:.8+i*.2,yaw:0,flash:0,stun:0}));seals=[];time=0;paused=false;started=false;won=false;events=[];grabbed=null;hitDone=false;phase=0;}
   function emit(type,data={}){events.push({type,time,...data});if(events.length>120)events.shift();}
   function state(a){if(p.action===a)return;p.action=a;p.age=0;p.frame=0;hitDone=false;emit('action',{action:a});}
-  function release(throwing=false){if(!grabbed)return;const e=grabbed;grabbed=null;e.stun=throwing?2.4:1;e.state='stunned';e.age=0;if(throwing){e.throwVX=Math.sin(p.yaw)*7;e.throwVZ=Math.cos(p.yaw)*7;e.throwAge=.35;e.hp=Math.max(0,e.hp-2);emit('throw',{target:e.id});onSound('hit');if(!e.hp)kill(e);}else emit('release',{target:e.id});}
+  function release(throwing=false){if(!grabbed)return;const e=grabbed;grabbed=null;if(e.prop){props.release(e,throwing,p.yaw);emit(throwing?'propThrow':'propRelease',{target:e.id});if(throwing)onSound('hit');return;}e.stun=throwing?2.4:1;e.state='stunned';e.age=0;if(throwing){e.throwVX=Math.sin(p.yaw)*7;e.throwVZ=Math.cos(p.yaw)*7;e.throwAge=.35;e.hp=Math.max(0,e.hp-2);emit('throw',{target:e.id});onSound('hit');if(!e.hp)kill(e);}else emit('release',{target:e.id});}
   function kill(e){if(e.state==='dead')return;e.hp=0;e.state='dead';e.age=0;seals.push({x:e.x,z:e.z,collected:false});emit('enemyDeath',{target:e.id});}
   function damage(amount){if(p.hp<=0||p.invulnerable>0 )return false;p.hp=Math.max(0,p.hp-amount);release();p.invulnerable=.8;state(p.hp?'hurt':'death');emit('damage',{amount});onSound('hurt');return true;}
   function move(dx,dz){const ox=p.x,oz=p.z;
@@ -26,35 +26,36 @@
    p.stamina=Math.min(100,p.stamina+dt*(p.action==='run'?0:21));
    if(p.stamina<=2)p.sprintExhausted=true;
    if(p.stamina>=20)p.sprintExhausted=false;
-   const analog=input.axes?.();let mx=analog?analog.x:Number(input.held('right'))-Number(input.held('left')),mz=analog?analog.z:Number(input.held('up'))-Number(input.held('down'));
+   const analog=input.axes?.(),movingKey=k=>input.held(k)||input.pressed(k);let mx=analog?analog.x:Number(movingKey('right'))-Number(movingKey('left')),mz=analog?analog.z:Number(movingKey('up'))-Number(movingKey('down'));
    const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
    const wx=mx*Math.cos(yaw)+mz*Math.sin(yaw),wz=mx*Math.sin(yaw)-mz*Math.cos(yaw);
-   const alive=p.hp>0,grounded=p.y<=.0001;
+   const alive=p.hp>0,support=props?.floorAt(p.x,p.z)||0,grounded=p.y<=support+.0001;
    let lock=['attack','dodge','roll','grab','hurt','death'].includes(p.action);
    if(alive&&!lock&&grounded){
     if(input.pressed('attack')&&p.stamina>=16){p.stamina-=16;state('attack');onSound('attack');}
     else if(input.pressed('roll')&&p.stamina>=26){p.stamina-=26;state('roll');p.invulnerable=.48;onSound('dodge');}
     else if(input.pressed('dodge')&&p.stamina>=20){p.stamina-=20;state('dodge');p.invulnerable=.32;onSound('dodge');}
     else if(input.pressed('grab')&&p.stamina>=12){
-     const target=enemies.filter(e=>e.hp>0&&dist(e,p)<2.5&&!blocked((e.x+p.x)/2,(e.z+p.z)/2,0)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
-     if(target){p.stamina-=12;grabbed=target;target.state='grabbed';p.yaw=Math.atan2(target.x-p.x,target.z-p.z);state('grab');emit('grab',{target:target.id});}
+     const target=enemies.filter(e=>e.hp>0&&dist(e,p)<2.5&&!blocked((e.x+p.x)/2,(e.z+p.z)/2,0)).concat(props?props.grabbable().filter(e=>dist(e,p)<2.5&&(!props.canGrab||props.canGrab(e,p))):[]).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+     if(target){p.stamina-=12;grabbed=target;target.state=target.prop?'held':'grabbed';p.yaw=Math.atan2(target.x-p.x,target.z-p.z);state('grab');emit(target.prop?'propGrab':'grab',{target:target.id});}
     }else if(input.pressed('jump')){p.vy=6;state('jump');emit('jump');onSound('jump');}
    }
    if(p.action==='grab'){
     if(input.pressed('attack')){release(true);state('attack');}
     else if(!input.held('grab')){release();state('idle');}
-    else if(grabbed){grabbed.x=p.x+Math.sin(p.yaw)*1.3;grabbed.z=p.z+Math.cos(p.yaw)*1.3;}
+    else if(grabbed){grabbed.x=p.x+Math.sin(p.yaw)*1.3;grabbed.z=p.z+Math.cos(p.yaw)*1.3;if(grabbed.prop)grabbed.y=1.4;}
    }
    lock=['attack','dodge','roll','grab','hurt','death'].includes(p.action);
    let distance=0,sprinting=false;
    if(alive&&(p.action==='dodge'||p.action==='roll'))distance=move(Math.sin(p.yaw)*dt*7,Math.cos(p.yaw)*dt*7);
    else if(alive&&!lock&&len&&!input.held('crouch')){
-    const run=input.held('run')&&!p.sprintExhausted&&p.stamina>2&&grounded,speed=run?6.2:3.7;
+    const run=(input.held('run')||input.pressed('run'))&&!p.sprintExhausted&&p.stamina>2,speed=run?6.2:3.7;
     sprinting=run;
     distance=move(wx*speed*dt,wz*speed*dt);p.yaw=Math.atan2(wx,wz);
     if(run)p.stamina=Math.max(0,p.stamina-25*dt);
    }
-   if(p.y>0||p.vy>0){p.vy-=15*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0){p.vy=0;p.landing=.1;emit('land');onSound('land');}}
+   const floorAfter=props?.floorAt(p.x,p.z)||0;
+   if(p.y>floorAfter||p.vy>0){p.vy-=15*dt;p.y=Math.max(floorAfter,p.y+p.vy*dt);const ceiling=props?.ceilingAt(p.x,p.z)??Infinity;if(p.vy>0&&p.y+3.5>ceiling){p.y=Math.max(floorAfter,ceiling-3.5);p.vy=0;emit('ceilingContact');}if(p.y===floorAfter){p.vy=0;p.landing=.1;emit('land');onSound('land');}}
    if(p.action==='attack'&&p.age>=.23&&!hitDone){hitDone=true;let hit=false;
     for(const e of enemies){if(e.hp<=0||e===grabbed)continue;const d=dist(e,p),toward=Math.atan2(e.x-p.x,e.z-p.z),angle=Math.atan2(Math.sin(toward-p.yaw),Math.cos(toward-p.yaw));
      if(d<2.6&&Math.abs(angle)<1.15&&!blocked((e.x+p.x)/2,(e.z+p.z)/2,0)){e.hp--;e.flash=.3;e.stun=.8;e.state='stunned';e.age=0;hit=true;emit('hit',{target:e.id});if(e.hp===0)kill(e);}}
@@ -63,7 +64,7 @@
    if(['attack','dodge','roll','hurt'].includes(p.action)&&p.age>=duration[p.action])state('idle');
    lock=['attack','dodge','roll','grab','hurt','death'].includes(p.action);
    if(alive&&!lock){
-    if(p.y>0||p.landing>0)state('jump');else if(input.held('crouch'))state('crouch');
+    if(p.y>floorAfter+.001||p.landing>0)state('jump');else if(input.held('crouch'))state('crouch');
     else if(distance>.00001)state(sprinting?'run':'walk');else state('idle');
    }
    if((p.action==='walk'||p.action==='run')&&distance>0){phase=(phase+distance/(p.action==='run'?3.2:2.5))%1;p.frame=Math.floor(phase*8);p.travel+=distance;}
@@ -90,7 +91,7 @@
     if(!won&&seals.filter(s=>s.collected).length>=3&&p.hp>0){won=true;release();state('idle');emit('win');onSound('win');onWin(time);}else emit('portalLocked');
    }
   }
-  reset();return {update,begin,reset,damage,clearInputs(){release();},get player(){return p;},get enemies(){return enemies;},get seals(){return seals;},get time(){return time;},get paused(){return paused;},get started(){return started;},get won(){return won;},get events(){return events;},get grabbed(){return grabbed?.id??null;},get collected(){return seals.filter(s=>s.collected).length;},snapshot(){return JSON.parse(JSON.stringify({player:p,enemies,seals,time,paused,started,won,collected:seals.filter(s=>s.collected).length,grabbed:grabbed?.id??null,events}));}};
+  reset();return {update,begin,reset,damage,receiveRuinReward(id){p.hp=Math.min(100,p.hp+35);p.stamina=100;emit('ruinReward',{target:id});onSound('seal');},hitByProp(e,amount){if(e.hp<=0)return;e.hp=Math.max(0,e.hp-amount);e.stun=1;e.state='stunned';e.age=0;emit('propHit',{target:e.id,amount});onSound('hit');if(!e.hp)kill(e);},clearInputs(){release();},get player(){return p;},get enemies(){return enemies;},get seals(){return seals;},get time(){return time;},get paused(){return paused;},get started(){return started;},get won(){return won;},get events(){return events;},get grabbed(){return grabbed?.id??null;},get collected(){return seals.filter(s=>s.collected).length;},snapshot(){return JSON.parse(JSON.stringify({player:p,enemies,seals,time,paused,started,won,collected:seals.filter(s=>s.collected).length,grabbed:grabbed?.id??null,events}));}};
  }
  root.HeroAdventure=Object.freeze({version:'0.18.0',ACTIONS,create});
 })(globalThis);
