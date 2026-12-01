@@ -5,6 +5,14 @@ description: Единый авторский GIF/PNG → 2.5D/3D генерат�
 
 # Hero Animator — 3D RIG + ORIGINAL 2D ART
 
+## 0.20.0 — насыщенный проходимый мир без панорамных карточек
+
+Для КАЖДОЙ игры обязателен `references/populated-world-release.md`. Осматривать всю render graph: удаление одного обрезанного дерева или исправление одного fullscreen слоя НЕ убирает прочие прямоугольные фоновые cards. В legacy новый финальный populate_world_game.py исключает ВЕСЬ прежний landscape drawList, а runtime guard отклоняет его вызовы. Панорама остаётся только цельным дальним фоном; дым/пепел/угли — настоящие пространственные эффекты.
+
+Мир наполняется разнообразными цельными объектами по мотивам источника, не копиями одного дерева: арки/акведук, башня, стены/опоры, камни, пни/стволы, огненные трещины и очаги. Архитектура имеет реальную геометрию и5 PNG видов, отверстия и соответствующие коллизии; записывать inferred provenance. Проходы/подходы доступны, низкие объекты дают опору, опасные зоны причинно наносят урон. G→камень, J→бросок/попадание, E внутри башни→восстановление — строго по вводу. Буфер коротких Arrow taps не теряет команды между RAF и не оставляет auto-walk.
+
+Для текущей tree-fixed игры: `python scripts/populate_world_game.py OLD.html NEW.html`. Этот этап автоматически включён в repair_environment_props.py для последующих ремонтов/сборок. Реальные asset pack +5 PNG/здание +geometry/interaction scripts встроены, исходные изображения героя неизменны, управление ПК/телефона сохраняется. Запускать test_rich_world.mjs, существующие core/input tests, test_populated_game.mjs и test_architecture_views.mjs. Прямоугольные фоновые layers, metadata-only props, непроходимая нарисованная дверь, неотекстуренные бока и неподтверждённые проверки — не финальный результат.
+
 ## 0.19.0 — цельные объекты окружения, без обрезанных панорам
 
 Для КАЖДОЙ игры обязателен `references/complete-environment-props.md`. Фон/панорама и самостоятельный complete-prop — разные роли. Нельзя случайно вырезать дерево с края панорамы и расставить по миру с отсутствующей кроной/ветвями и прямоугольным фоном. RAW alpha/края проверять ДО padding, потом полный силуэт, поля>=5%, lossless RGBA, реальные пропорции и root pivot. Проверки scripts/prop_integrity_gate.py и test_prop_integrity.py не заменяют визуальный просмотр в игре. Не скрывать дефект размытием или дополнительными прозрачными рамками. Старые cropped-атласы остаются происхождением, но исключаются из активного prop registry.
@@ -86,6 +94,21 @@ The builder separates the objective from sound/pause controls on desktop and fro
 
 `test_adventure.mjs` проверяет тот же held/pressed input до победы, включая реальный AI-урон, смерть, рестарт и бросок. `test_complete_builder.py PACK.json` проверяет реальный набор и отрицательные случаи: потерянный вид, внешний URL, неверный canonical SHA, выход за атлас. Сборщик встраивает изображения/JS без CDN/fetch и сохраняет исходный HTML. После сборки обязательна отдельная браузерная offline проверка keyboard/touch в desktop/portrait/landscape и реальное прохождение; structural PASS не равен художественному PASS. Новые исходники и неутверждённые кадры не включать в approved папку автоматически.
 
+
+
+
+## Runtime motion and collider regression gates (local candidate)
+
+For an existing game that plays authored sprite clips, capture a continuous, unpaused runtime trace with game time, displayed source frame index, world root position, and explicit grounded-foot world positions. Run `scripts/runtime_motion_gate.py TRACE.json`. It blocks when cadence does not follow measured travel, root speed disagrees with declared stride/frame timing, or a planted foot skates. This is a runtime integration gate; keep character frame/identity locks and anti-jerk visual review.
+
+When the game has static colliders, capture their world AABBs with visible source IDs, each visible solid's intended collision bounds, body half-extents, and consecutive post-physics positions. Run `scripts/swept_collision_gate.py TRACE.json`. It blocks invisible/out-of-bounds colliders, missing required solid coverage, endpoint overlap, and movement that tunnels fully through a solid between samples. Sample at the actual physics substep; use conservative world bounds for rotated geometry. This diagnostic supplements the existing single physics owner and never adds a second runtime solver.
+
+For a vehicle, record model-derived `visualBounds`, body-shell `bodyBounds`, `colliderBounds`, and four wheel records (`axle`, `side`, local `center`, `radius`) under the trace's `vehicles` array. The checker compares the collider and wheel layout with the exported model bounds; do not copy nominal dimensions from a prior vehicle or infer wheelbase/track from the collision tuning constants.
+
+Run the included `scripts/test_regression_gates.py` before packaging the skill changes. Its synthetic cases only validate the checker and do not count as game evidence. If telemetry is unavailable or incomplete, mark the gate BLOCKED and retain the runtime/manual regression replay.
+
+For GPU-skinned inferred-volume models, run `scripts/gpu_skinning_contract.py MODEL.json --world-height WORLD_UNITS` before browser integration, where `WORLD_UNITS` is the runtime configured model height (for example `r.modelScale`), not the source atlas height or normalized unit height. The configurable `--floor-tolerance-world` is converted to normalized units by dividing by that world height. The gate checks canonical floor/height, positive sole clearance, planted source contacts near y=0, and the no-slip invariant `localFootZ + strideBodyHeights * phase` across adjacent planted samples, including cycle wrap. It also checks palette indices/weights and joint-to-contact consistency. This is a CPU data integrity check only; shader execution, rendered feet, and planted-contact stability still require a real browser capture and visual review. Reject a quadruped model with missing foot bones instead of inventing contact markers.
+
 ## Ошибки NOCTURNE → правила (A2, обязательный допуск)
 
 Применять до выпуска, без ослабления прежних gate; профильный скил проверяет свою область и передаёт остальные проверки владельцу подсистемы. Если правило неприменимо — обосновать предметно; если проверка применима, но недоступна — BLOCKED, не PASS. Ниже команды/шаги — требования, а не утверждение о состоявшемся прогоне.
@@ -108,3 +131,14 @@ The builder separates the objective from sound/pause controls on desktop and fro
 ### Исполняемые runtime-проверки A2
 Импортируй `scripts/nocturne-runtime-guard.mjs` из настоящего Playwright/игрового бота. `motionErrors(samples)` получает реальные позиции до/после fixed tick (x0,z0,x1,z1,dt,units_per_meter,clip) и speed_mps из независимого clip manifest, для start/stop — из соответствующего шага speed_curve, на свободном участке без препятствий. `onceErrors` проверяет настоящий номер кадра после конца once-клипа; `nearestErrors` — координаты доступных целей и фактический ID действия; `roofErrors` и `stairErrors` — фактическую высоту поверхности и независимо измеренные bounds/alpha. Любой непустой массив ошибок = FAIL. Не генерируй данные из ожидаемых результатов.
 Создавай контекст Playwright именно `webkit` с iPhone device descriptor; до navigation вызывай `const guard = await installBrowserGuard(page)`, затем после реального ввода в каждом режиме `await guard.inspect(menuSelector)` с селектором меню игры. Любая ошибка или отсутствие WebKit/игрового адаптера блокирует утверждение о готовности. Canvas-вызовы текста проверяй с кадром (возможны offscreen/clipped вызовы); не скрывай найденный видимый текст. Для текстовых, сенсорных, лестничных, прыжковых и сюжетных регрессий остаются обязательными шаги 7, 9, 11, 12 выше. Нужны живые game-specific адаптеры, а не фиктивные PASS.
+
+## 0.20.0 — runtime state machine for genuine clips (NOCTURNE A-017, исполнено)
+Пример: `projects/nocturne-android-consciousness/v07/game/walker.js`. Правила, проверенные ботом `v07/tests/walk_bot.mjs` (25 проверок PASS, альбом 844×390 и портрет 390×844):
+- Скорость тела берётся из клипа (`speed_mps × U`), start/stop — покадровая `speed_curve`; автоматический спринт — удержание направления >0.9 с, без кнопки бега.
+- Разворот — отдельный клип `turn` без смещения; лестницы — свои `stairs_up`/`stairs_down`, а не ходьба по наклону; once-клипы (shutdown) держат последний кадр.
+- Прыжок: anticipation → takeoff (импульс в конце takeoff, «прыжок с края» если край достигнут во время подготовки) → air (цикл) → land/hit по высоте падения; койот-время 0.15 с.
+- Состояние тела сохраняется только в устойчивой точке (не во время полёта/марша), восстанавливается в позе «спящий» и пробуждается клипом recovery.
+
+
+## Версия пакета 0.21.0 — NOCTURNE A3 (кандидат)
+Исходник текущего установленного релиза 0.20.2 сохранён; правила A2 и исторический результат Claude добавлены. Его проверки относятся к его окружению, не к этому запуску. Не публиковать до проверки комплектности пакета, A4 и необходимых runtime gates. 

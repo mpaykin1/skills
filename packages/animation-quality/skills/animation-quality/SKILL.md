@@ -73,6 +73,10 @@ For an existing authorized `.blend` with an explicit single-slot, single-layer, 
 - Для Sprite Stacking выполнять только на производных многовидовых GIF/APNG, не трогать исходные RGBA срезы, stack.json, риг, позы или атласы. Сначала реальные улучшения движения, потом оптимизация доставки. При наличии исходника сравнивать художественное качество по прежней рубрике отдельно от размера.
 - Реальное локальное исполнение: контрольный 12-кадровый GIF 13143 → 1881 байт (GIF) и 818 байт (WebP); APNG с полупрозрачными кадрами 1064 → 572 байта (WebP); все проверки RGBA, длительностей, loop и OpenCV прошли. На четырёх GIF Bullet Car same-format уменьшение 2.19–2.23%, точное декодированное совпадение; полный архив не обработан. Высокая степень сжатия WebP на сложных образцах не завершилась в бюджете среды, поэтому финальная конфигурация умеренная. Bitmapflow, RIFE, Blender по-прежнему имеют ранее описанные ограничения запуска.
 
+## Browser sprite runtime regression (local candidate)
+
+The existing GIF/APNG and rig contact reports remain source-asset diagnostics. For an integrated browser sprite clip, optionally complement them with the Hero Animator `runtime_motion_gate.py` using actual game-time, source-frame, root-position, and foot-contact telemetry. Require the same source SHA, clip metadata, and replay interval for baseline/candidate comparison. A passing metric does not establish anatomy or artistic quality; preserve visual review. Do not use the gate if the runtime cannot provide authoritative measurements.
+
 ## Ошибки NOCTURNE → правила (A2, обязательный допуск)
 
 Применять до выпуска, без ослабления прежних gate; профильный скил проверяет свою область и передаёт остальные проверки владельцу подсистемы. Если правило неприменимо — обосновать предметно; если проверка применима, но недоступна — BLOCKED, не PASS. Ниже команды/шаги — требования, а не утверждение о состоявшемся прогоне.
@@ -98,3 +102,10 @@ For an existing authorized `.blend` with an explicit single-slot, single-layer, 
 
 ### Строгая проверка экспортированных контактов A2.4
 До Claude check_contacts.py выполнить `node scripts/nocturne-contact-records.mjs PATH/clips.json`: проверка полноты 18 клипов, чисел, длин рядов feet/stance/speed_curve, порогов и пустых опорных выборок. Не ослабляет допуски. `limitations` требует проверки исходного рига и игрового контакта, в частности углового pivot turn, перехода takeoff и экспортированного шва цикла. PASS чисел не является PASS исходного рига/игры. Исходный Claude check_contacts.py сохранять и запускать отдельно.
+
+## Foot-contact gate v0.14.0 — NOCTURNE (исполнено 2026-12-01)
+`scripts/check_contacts.py CLIPS_JSON` — обязательный fail-closed гейт для скелетных клипов, экспортированных пайплайном `sprite-stacking-asset-forge/scripts/nocturne_cpu`. Вход: на каждый кадр мировые пятка/носок обеих стоп после запекания (без IK-констрейнтов), флаги опоры, кривая скорости, `climb` для лестниц и `loop_seam_m`. Проверки: скольжение опорной точки (пятка, а при поднятой пятке — носок) ≤0.06 м/с относительно скорости клипа, проникновение в пол ≤3 см, шов цикла ≤1 см. Реальные дефекты, которые гейт поймал и которые были исправлены в исходнике, а не допусками: перерастяжение ноги в конце опоры (лечится hip-drop), отсутствие переката с пятки, подъём таза при торможении, граница фазы на кадре 0, ложная проверка ступеней по полу. Для старта/стопа требовать шаг подтягивания задней ноги, а не скольжение к нейтрали.
+
+
+## Версия пакета 0.22.0 — NOCTURNE A3 (кандидат)
+Исходник текущего установленного релиза 0.21.14 сохранён; правила A2 и исторический результат Claude добавлены. Его проверки относятся к его окружению, не к этому запуску. Не публиковать до проверки комплектности пакета, A4 и необходимых runtime gates. 

@@ -270,3 +270,14 @@ Bundled additions: `scripts/rigger_worker.py`, `scripts/rigger_blender.py`, `scr
 12. **Изоляция и iPhone.** IIFE/ES module с единственной явной публичной точкой; WebKit/iPhone viewport, через addInitScript до загрузки занять глобалы t,P,g,W,H, убедиться что они не перезаписаны, 0 page errors, игровая сцена и ввод реально работают. Не считать Chromium/iPhone viewport доказательством WebKit.
 
 Вход preflight actors: JSON `{expected_actor_ids:[...],actors:[{actor_id,model_id}],manifest:{assets:[{id,clips:[{clip_id}]}]}}`. Census независим от bindings; manifest — реальный planner/exporter. Вход build: `{baseline_path,baseline_sha256,anchors:[...],assembled_scripts:[...]}` (пути относительно cwd). Ненулевой exit = FAIL; PASS ограничен проверенной областью. Выполнить остальные шаги ботов на реальных исходниках; при недоступности окружения записать конкретный blocker. Не подменять проверки заглушками и не считать этап готовым только по preflight.
+
+## bpy 5.3 headless — проверенные ловушки (NOCTURNE, 2026-12-01)
+- `pip install bpy==5.3.0` (Python 3.13) работает без отдельного Blender; Rigify, glTF и Cycles CPU доступны. `Material.use_nodes` помечен устаревшим (удаление в 6.0).
+- IK на голени: `use_tail=True`, иначе при `chain_count=2` в цепочку попадает позвоночник и корпус переламывается.
+- `bpy.ops.nla.bake(visual_keying=True)` в фоне дал неверный корень; надёжно: прочитать `pose_bone.matrix` всех костей на кадр, затем `basis = rest_rel⁻¹ · parent_pose⁻¹ · pose` и ключевать.
+- Каждый клип — отдельный Action на NLA-дорожке; экспорт `export_animation_mode="NLA_TRACKS"` пишет их как отдельные glTF-анимации.
+- `PoseBone.bone.select` в 5.3 отсутствует — использовать `PoseBone.select`.
+
+
+## Версия пакета 1.11.0 — NOCTURNE A3 (кандидат)
+Исходник текущего установленного релиза 1.10.6 сохранён; правила A2 и исторический результат Claude добавлены. Его проверки относятся к его окружению, не к этому запуску. Не публиковать до проверки комплектности пакета, A4 и необходимых runtime gates. 
