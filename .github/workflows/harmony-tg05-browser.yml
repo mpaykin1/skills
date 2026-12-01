@@ -1,0 +1,71 @@
+name: Harmony TG05 original browser (one-shot candidate)
+on:
+  push:
+    branches: [ai/chatgpt/harmony-tg05-browser-20261201]
+    paths: ['.github/workflows/harmony-tg05-browser.yml']
+permissions:
+  contents: read
+jobs:
+  original-island:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mpaykin1/meta6-lab
+          ref: 4537ba0d50fe0faa6e03c40790761548c230f2ff
+          path: harmony-candidate
+          persist-credentials: false
+          sparse-checkout: |
+            telegram-mini-app
+            observer-world-en-v7
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute existing real-browser route plus native founders observations
+        working-directory: packages/telegram-world-progress/skills/telegram-world-progress/scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund @playwright/test@1.65.1 pngjs@7.0.0
+          npx --no-install playwright install --with-deps chromium
+          cp browser-local.mjs browser-tg05-temporary.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('browser-tg05-temporary.mjs')
+          s=p.read_text()
+          anchor="checks.push('two nonblank changing 3D frames');"
+          assert s.count(anchor)==1
+          s=s.replace(anchor,anchor+"""
+          const founders=()=>page.evaluate(()=>{
+            const a=document.getElementById('frame').contentWindow.__OBSERVER_WORLD_V7__;
+            return a?.relations?.npcs?.filter(n=>!n.dead).map(n=>({role:n.role,x:n.x,z:n.z,frame:n.visual?.texture?.offset?.x}));
+          });
+          await until(async()=>{const a=await founders();return a?.length===2&&a.some(n=>n.role==='farmer')&&a.some(n=>n.role==='resident');},'Two native founding inhabitants missing');
+          const first=await founders();let moved=false,animated=false;
+          for(let i=0;i<8;i++){await page.waitForTimeout(350);const second=await founders();
+            moved ||= second?.some((n,j)=>Math.hypot(n.x-first[j].x,n.z-first[j].z)>.04);
+            animated ||= second?.some((n,j)=>n.frame!==first[j].frame);
+            if(moved&&animated)break;
+          }
+          assert.ok(moved&&animated,'Native founders did not visibly move and cycle texture frames');
+          checks.push('native resident and farmer move and animate');
+          const readRig=()=>page.evaluate(()=>{const a=document.getElementById('frame').contentWindow.__OBSERVER_WORLD_V7__;return {yaw:a.native.rig.yaw,x:a.native.player.pos.x,z:a.native.player.pos.z};});
+          await canvas.click();const before=await readRig();
+          await page.keyboard.down('KeyC');await page.waitForTimeout(700);await page.keyboard.up('KeyC');
+          const after=await readRig();assert.ok(Math.abs(after.yaw-before.yaw)>.02,'Native camera input did not turn');
+          await page.keyboard.down('KeyW');await page.waitForTimeout(900);await page.keyboard.up('KeyW');
+          const walk=await readRig();assert.ok(Math.hypot(walk.x-after.x,walk.z-after.z)>.03,'Native hero did not move');
+          checks.push('original camera and hero keyboard input');
+          """)
+          anchor2="checks.push('reload restores purchase');"
+          assert s.count(anchor2)==1
+          s=s.replace(anchor2,"""const savedFounders=await page.evaluate(()=>JSON.parse(JSON.parse(localStorage.getItem('meta_world_v1_browser')).world).actors);
+          assert.ok(savedFounders.some(n=>n.role==='resident')&&savedFounders.some(n=>n.role==='farmer'),'Founders lost after reload');"""+anchor2)
+          p.write_text(s)
+          PY
+          node browser-tg05-temporary.mjs "$GITHUB_WORKSPACE/harmony-candidate" 4537ba0d50fe0faa6e03c40790761548c230f2ff
