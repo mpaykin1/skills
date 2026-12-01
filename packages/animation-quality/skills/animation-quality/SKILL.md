@@ -2,6 +2,10 @@
 name: animation-quality
 description: Оценка и улучшение игровых анимаций GIF/APNG, Sprite Stacking и GLB. Измеряет до/после, выявляет рывки, дефекты циклов, пропущенные действия и выбирает подходящие авторские скилы. Не подменяет исходный арт.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # Animation Quality — оценка и улучшение анимации
 
 ## Обязательный процесс
@@ -72,3 +76,7 @@ For an existing authorized `.blend` with an explicit single-slot, single-layer, 
 - Кандидат сохраняется исключительно при уменьшении байтов и неизменности исходного файла. При несовместимости палитры, alpha, тайминга, лимите CPU или отсутствии кодека оставить исходник без изменений. Ограничение 80 млн декодированных пикселей на клип; таймаут команды 120 с. Не ослаблять сравнение для получения выигрыша. Сравнение не доказывает улучшение художественного качества, FPS игры или потребления GPU.
 - Для Sprite Stacking выполнять только на производных многовидовых GIF/APNG, не трогать исходные RGBA срезы, stack.json, риг, позы или атласы. Сначала реальные улучшения движения, потом оптимизация доставки. При наличии исходника сравнивать художественное качество по прежней рубрике отдельно от размера.
 - Реальное локальное исполнение: контрольный 12-кадровый GIF 13143 → 1881 байт (GIF) и 818 байт (WebP); APNG с полупрозрачными кадрами 1064 → 572 байта (WebP); все проверки RGBA, длительностей, loop и OpenCV прошли. На четырёх GIF Bullet Car same-format уменьшение 2.19–2.23%, точное декодированное совпадение; полный архив не обработан. Высокая степень сжатия WebP на сложных образцах не завершилась в бюджете среды, поэтому финальная конфигурация умеренная. Bitmapflow, RIFE, Blender по-прежнему имеют ранее описанные ограничения запуска.
+
+## Browser sprite runtime regression (local candidate)
+
+The existing GIF/APNG and rig contact reports remain source-asset diagnostics. For an integrated browser sprite clip, optionally complement them with the Hero Animator `runtime_motion_gate.py` using actual game-time, source-frame, root-position, and foot-contact telemetry. Require the same source SHA, clip metadata, and replay interval for baseline/candidate comparison. A passing metric does not establish anatomy or artistic quality; preserve visual review. Do not use the gate if the runtime cannot provide authoritative measurements.
