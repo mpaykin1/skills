@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import nevergrad as ng
 from refine import RECIPES, recipe, metrics
+from composition_cv import visual_guard
 
 ROLES = ('Key', 'Fill', 'Rim')
 LOW = np.array([.15, .05, .05, .55])
@@ -30,7 +31,7 @@ def score(rows):
 
 def feasible(rows, base, direct):
     return len(rows)==len(base)==len(direct) and all(
-        r['area'] >= .99*max(b['area'], d['area']) and r['finite_depth'] >= .99
+        visual_guard(r,b,d) and r['area'] >= .99*max(b['area'], d['area']) and r['finite_depth'] >= .99
         and r['white'] <= max(.08,b['white']+.02) and r['dark'] <= max(.20,b['dark']+.02)
         and r['score'] >= max(b['score'],d['score'])-.005
         for r,b,d in zip(rows,base,direct))

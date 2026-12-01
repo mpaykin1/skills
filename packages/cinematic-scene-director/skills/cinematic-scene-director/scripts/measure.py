@@ -19,7 +19,9 @@ for o in lights.objects:
         role=o.name.removeprefix('CSD ')
         if role not in recipe['energy']:raise ValueError('Unexpected light: '+o.name)
         o.data.energy*=recipe['energy'][role]
-        if o.data.type=='AREA':o.data.size*=recipe['size']
+        if o.data.type=='AREA':
+            o.data.size*=recipe['size']
+            if o.data.shape in ('RECTANGLE','ELLIPSE'):o.data.size_y*=recipe['size']
 for o in s.objects:
     if o.type=='MESH':o['category_id']=int(o==f)
 # Work on a temporary camera, preserving authored camera animation and lens.

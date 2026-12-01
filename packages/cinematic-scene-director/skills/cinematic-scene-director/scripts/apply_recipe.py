@@ -9,5 +9,7 @@ if not c:raise ValueError('Missing director collection')
 for o in c.objects:
     if o.type=='LIGHT':
         o.data.energy*=r['energy'][o.name.removeprefix('CSD ')]
-        if o.data.type=='AREA':o.data.size*=r['size']
+        if o.data.type=='AREA':
+            o.data.size*=r['size']
+            if o.data.shape in ('RECTANGLE','ELLIPSE'):o.data.size_y*=r['size']
 bpy.ops.wm.save_as_mainfile(filepath=str(a.out.resolve()))
