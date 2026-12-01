@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "mode": "merge-by-id-preserve-history",
+  "project": "NOCTURNE",
+  "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+  "route": "projects/nocturne-game/PLAN.md",
+  "tasks": [
+    {
+      "id": "nocturne-G1",
+      "project": "NOCTURNE",
+      "title": "Стыки анимаций и контакты стоп",
+      "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+      "goal": "Восстановить актуальный checkpoint; проверить все 13 клипов, все переходы и опоры на крыше; исправить только дефекты.",
+      "acceptance": [
+        "13/13 клипов и достижимые стыки реально проиграны",
+        "Контакт ≤0.06 м/с, stance ≤3% длины шага, проникновение ≤0.03 м, шов ≤0.01 м",
+        "Исходные модели, физика, хронология сохранены"
+      ],
+      "priority": 1,
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-stop.json",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Восстановить актуальный checkpoint; проверить все 13 клипов, все переходы и опоры на крыше; исправить только дефекты.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "ready",
+          "note": "План зарегистрирован по v0.22; не выполнено и не захвачено."
+        }
+      ],
+      "skills": [
+        "skills://plugins/animation-quality/animation-quality",
+        "skills://plugins/animation-quality/solid-motion-guard",
+        "skills://plugins/hero-animator/hero-animator",
+        "skills://plugins/blender-model-animation-enhancer/blender-model-animation-enhancer",
+        "skills://plugins/sprite-stacking-asset-forge/sprite-stacking-asset-forge"
+      ]
+    },
+    {
+      "id": "nocturne-G2",
+      "project": "NOCTURNE",
+      "title": "Точные коллизии и разрушения",
+      "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+      "goal": "Использовать оригинальные меши/срезы и один физический solver; учесть roof/edge, стены, обломки, CCD, проёмы; B3/B5 не дублировать.",
+      "acceptance": [
+        "Коллизии согласованы с фактической геометрией",
+        "Проверены быстрые контакты, низкий FPS, начальное пересечение и разрушения"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-stop.json",
+      "dependencies": [
+        "nocturne-G1"
+      ],
+      "blocker": null,
+      "nextAction": "Использовать оригинальные меши/срезы и один физический solver; учесть roof/edge, стены, обломки, CCD, проёмы; B3/B5 не дублировать.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План зарегистрирован по v0.22; не выполнено и не захвачено."
+        }
+      ],
+      "skills": [
+        "skills://plugins/meta-game-fusion/meta-game-fusion",
+        "skills://plugins/meta-game-repair/meta-game-repair",
+        "skills://plugins/animation-quality/solid-motion-guard",
+        "skills://plugins/sprite-stacking-asset-forge/sprite-stacking-asset-forge"
+      ]
+    },
+    {
+      "id": "nocturne-G3",
+      "project": "NOCTURNE",
+      "title": "Пространственный свет и атмосфера",
+      "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+      "goal": "Связать свет, тени, дождь, отражения и эффекты с миром и событиями без изменения оригинального арта.",
+      "acceptance": [
+        "Сравнение одинаковых ракурсов до/после",
+        "Живой мир, глубина, читаемые модели и отсутствие чёрного экрана"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-stop.json",
+      "dependencies": [
+        "nocturne-G2"
+      ],
+      "blocker": null,
+      "nextAction": "Связать свет, тени, дождь, отражения и эффекты с миром и событиями без изменения оригинального арта.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План зарегистрирован по v0.22; не выполнено и не захвачено."
+        }
+      ],
+      "skills": [
+        "skills://plugins/game-style-forge/game-style-forge",
+        "skills://plugins/voxel-atmosphere-engine/voxel-atmosphere-engine",
+        "skills://plugins/hero-animator/animated-world-guard",
+        "skills://plugins/meta-game-fusion/meta-game-fusion"
+      ]
+    },
+    {
+      "id": "nocturne-G4",
+      "project": "NOCTURNE",
+      "title": "Оптимизация без потерь",
+      "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+      "goal": "Измерить FPS, память, размер, устранить лишнее декодирование и аллокации; адаптивное качество при FPS ниже 30.",
+      "acceptance": [
+        "Измерения до/после в 390×844 и 844×390; 30 FPS целевой порог либо блокер",
+        "Все клипы, ассеты, физика, сохранения и автономность сохранены"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-stop.json",
+      "dependencies": [
+        "nocturne-G3"
+      ],
+      "blocker": null,
+      "nextAction": "Измерить FPS, память, размер, устранить лишнее декодирование и аллокации; адаптивное качество при FPS ниже 30.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План зарегистрирован по v0.22; не выполнено и не захвачено."
+        }
+      ],
+      "skills": [
+        "skills://plugins/meta-game-repair/meta-game-repair",
+        "skills://plugins/meta-game-fusion/meta-game-fusion",
+        "skills://plugins/game-style-forge/game-style-forge",
+        "skills://plugins/animation-quality/animation-quality"
+      ]
+    },
+    {
+      "id": "nocturne-G6",
+      "project": "NOCTURNE",
+      "title": "Финальный допуск объединённой игры",
+      "source": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/PROGRESS.json",
+      "goal": "Проверить итоговый HTML, реальные input, file://, Chromium, WebKit/iPhone, ветви, сохранения, живой мир; затем B9 без merge.",
+      "acceptance": [
+        "Проверены все достижимые сцены и типы, обе ориентации, звук, управление, сохранения, повторные циклы",
+        "Нет открытых блокеров; художественная проверка и обязательные одобрения",
+        "Проверены HTML, библиотека, GitHub, пакет и META ARTIFACTS; фактические ссылки"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/projects/nocturne/checkpoints/20261201-v022-turn-stop.json",
+      "dependencies": [
+        "nocturne-B7",
+        "nocturne-B8"
+      ],
+      "blocker": null,
+      "nextAction": "Проверить итоговый HTML, реальные input, file://, Chromium, WebKit/iPhone, ветви, сохранения, живой мир; затем B9 без merge.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План зарегистрирован по v0.22; не выполнено и не захвачено."
+        }
+      ],
+      "skills": [
+        "skills://plugins/animation-quality/solid-motion-guard",
+        "skills://plugins/hero-animator/animated-world-guard",
+        "skills://plugins/meta-game-repair/meta-game-repair",
+        "skills://plugins/meta-universal-narrative-game/meta-live-html-standard",
+        "skills://plugins/meta-artifacts/meta-artifacts",
+        "skills://plugins/skill-synergy-manager/meta-assets-release-sync",
+        "skills://plugins/skill-synergy-manager/nexus-progress-guard"
+      ]
+    }
+  ],
+  "patch_existing": [
+    {
+      "id": "nocturne-B7",
+      "add_dependencies": [
+        "nocturne-G4"
+      ],
+      "append_acceptance": [
+        "Интегрированы проверенные графика и физика v0.22+ в исходную управляемую ветку v0.7 без потери механик, ветвей, NPC, сохранений и управления."
+      ],
+      "append_nextAction": " Использовать результаты G1–G4; не создавать отдельную дублирующую игровую ветку и не принимать демонстрацию за игру."
+    },
+    {
+      "id": "nocturne-B9",
+      "add_dependencies": [
+        "nocturne-G6"
+      ],
+      "append_acceptance": [
+        "Финальный допуск G6 подтверждён; итоговый PR не сливать самостоятельно."
+      ],
+      "append_nextAction": " Только после G6."
+    }
+  ],
+  "rules": "Не заменять TASKS.json. Регистрировать отсутствующие ID; B7/B9 дополнять только указанными полями и только при отсутствии действующей аренды; не переоткрывать done без новой подтверждённой регрессии; при конфликте сохранить импорт и отложить."
+}

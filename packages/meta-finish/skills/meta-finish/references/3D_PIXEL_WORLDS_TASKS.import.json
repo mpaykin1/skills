@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "kind": "task-import-not-canonical-ledger",
+  "project": "3d-pixel-worlds",
+  "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+  "baseline_version": "1.15.0",
+  "baseline_counts": {
+    "candidate_created": 31,
+    "prototype_only": 5,
+    "planned": 323,
+    "approved": 0,
+    "remaining_first_production": 328,
+    "preview_active_material_families": 14
+  },
+  "tasks": [
+    {
+      "id": "3d-pixel-worlds-P01",
+      "project": "3d-pixel-worlds",
+      "title": "Герой и парусник — P0",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Создать оригинальные позы героя и детализированный парусник, не менять героя и механику",
+      "acceptance": [
+        "Паспорт ассетов, независимые 8 направлений героя; idle, walk/run, seated, board/disembark; корабль: корпус, парус, такелаж, крен, ветер",
+        "Видимый герой в лодке; только носом вперёд; причаливание, высадка, ходьба, посадка и отплытие без телепортации; исходный HTML сохранён"
+      ],
+      "priority": 0,
+      "status": "ready",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Восстановить v1.15.0, открыть каталог P0, выполнить один ассетный пакет героя/лодки с Hero Animator и Asset Forge; сохранить фактические исходники.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "ready",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P02",
+      "project": "3d-pixel-worlds",
+      "title": "Оригинальные зависимости и GPU",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Разблокировать DNS/npm/GitHub и завершить оригинальные OSS, связать адаптеры",
+      "acceptance": [
+        "Проверенные версии, лицензии и lock-файл; реально исполненные зависимости, offline bundling",
+        "Рабочий WebGL2 Three.js r180 с существующими материалами и Canvas fallback; без подмены библиотек"
+      ],
+      "priority": 0,
+      "status": "blocked",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [],
+      "blocker": "Последний checkpoint: DNS blocked, WebGL context unavailable; актуальность перепроверить при изменении условий.",
+      "nextAction": "Открыть references/CODEX.md из проекта, проверить локальный кэш/официальные источники и доступный браузер; при необходимости передать конкретный блокер Codex.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "blocked",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P03",
+      "project": "3d-pixel-worlds",
+      "title": "Берега, биомы и растительность",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Создать побережье, море, лес, красные скалы, все недостающие семейства этих категорий",
+      "acceptance": [
+        "33 семейства рельефа/биомов + 27 растительности по ID каталога, без процедурных примитивов как финального арта; коллайдеры по форме",
+        "Согласованные материалы, живые растения и переходы, 3D-геометрия; сохранение исходной сцены"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P01"
+      ],
+      "blocker": null,
+      "nextAction": "Начать с P0 берег/вода; оригинальные модели, физические поверхности и LOD.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P04",
+      "project": "3d-pixel-worlds",
+      "title": "Город, архитектура, руины",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Создать поселение, порт, древние руины и ресурсы",
+      "acceptance": [
+        "48 семейств архитектуры + 24 руин/ресурсов; модульные GLB, проёмы и коллизии; предметы с состояниями",
+        "Проверка glTF Validator до/после glTF Transform и meshoptimizer при доступности; источник сохраняется"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P03"
+      ],
+      "blocker": null,
+      "nextAction": "Собрать следующий приоритетный модуль порта, затем город и руины.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P05",
+      "project": "3d-pixel-worlds",
+      "title": "Монстры Sprite Stacking",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Создать Jadecoil и остальные 13 семейств монстров",
+      "acceptance": [
+        "13 семейств по каталогу; подлинные независимые RGBA-объёмные позы, 360°, одинаковые pivot/масштаб",
+        "Все применимые idle/walk/run/jump/attack/hit/death; физические контакты, Recast путь и Rapier движение; Solid Motion Guard"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P01",
+        "3d-pixel-worlds-P03"
+      ],
+      "blocker": null,
+      "nextAction": "Начать Jadecoil; использовать оригинальный danielwh2 только на подтверждённых исходниках; не использовать один плоский спрайт.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P06",
+      "project": "3d-pixel-worlds",
+      "title": "Остальные персонажи, транспорт и предметы",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Закрыть все недостающие семейства персонажей, транспорта и предметов",
+      "acceptance": [
+        "19 персонажей + 24 транспорт/такелаж + 41 предмет/экипировка суммарно, включая P01 без двойного счёта; полный набор применимых клипов",
+        "Единые физические сокеты, инвентарь/взаимодействие; персонажи и транспорт не Sprite Stacking"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P01",
+        "3d-pixel-worlds-P04"
+      ],
+      "blocker": null,
+      "nextAction": "Сверить фактические ID и статусы в каталоге; делать пакеты приоритетов.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P07",
+      "project": "3d-pixel-worlds",
+      "title": "Атмосфера, материалы, звук, UI",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Завершить графические материалы, эффекты и интерфейс",
+      "acceptance": [
+        "51 вода/погода/VFX + 33 звук + 15 UI; 31 ранее созданный материал довести до подтверждения, все подключаемые по ID",
+        "Живые вода/отражения/ветер/туман/свет; эффекты привязаны к физике; пиктограммы, автоспринт, мобильная адаптация"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P03",
+        "3d-pixel-worlds-P04"
+      ],
+      "blocker": null,
+      "nextAction": "Подключить остальные нужные материалы, сохранить исходные RGBA; Three.quarks только при совместимости r180.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P08",
+      "project": "3d-pixel-worlds",
+      "title": "Полная интеграция и визуальная приёмка",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Собрать живой автономный 3D мир на основе референса",
+      "acceptance": [
+        "359/359 семейств имеют действительные исходники и проверенный статус; не считать планы, 5 прототипов или 31 кандидата утверждёнными",
+        "Работа в desktop/portrait/landscape, file://, offline; живые клипы, коллизии, навигация, камера, не задом; измерение FPS, отсутствие чёрного экрана; референсная графика утверждена"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P02",
+        "3d-pixel-worlds-P04",
+        "3d-pixel-worlds-P05",
+        "3d-pixel-worlds-P06",
+        "3d-pixel-worlds-P07"
+      ],
+      "blocker": null,
+      "nextAction": "Собрать существующий demo.html с реальными ассетами и библиотеками; прогнать Animated World Guard и Solid Motion Guard.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    },
+    {
+      "id": "3d-pixel-worlds-P09",
+      "project": "3d-pixel-worlds",
+      "title": "Финальное сохранение и релиз",
+      "source": "/META ASSETS/3d-pixel-worlds/PROGRESS.json",
+      "goal": "Сохранить и проверить точку восстановления и релиз без main/meta6",
+      "acceptance": [
+        "META ASSETS: действительные файлы, SHA256, индексы и immutable checkpoint; public-safe GitHub working branch с readback; актуальная META ARTIFACTS карточка",
+        "Проверенный автономный demo.html, актуальный пакет 3D Pixel Worlds, ссылки и честный список оставшихся блокеров; done только по подтверждённым критериям"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/3d-pixel-worlds/checkpoints/v1.15.0-materials",
+      "dependencies": [
+        "3d-pixel-worlds-P08"
+      ],
+      "blocker": null,
+      "nextAction": "Сверить START_HERE, PROGRESS, CODEX, каталог, исходники и все сохранения; не выдавать кандидата за финал.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01",
+      "history": [
+        {
+          "at": "2026-12-01",
+          "status": "discovered",
+          "note": "План по прочитанному PROGRESS, START_HERE и asset-catalog v1.15.0; выполнение не начато."
+        }
+      ]
+    }
+  ]
+}

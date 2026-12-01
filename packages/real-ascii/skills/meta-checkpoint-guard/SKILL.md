@@ -1,0 +1,10 @@
+---
+name: meta-checkpoint-guard
+description: Mandatory durable checkpoint and project recovery for META authored skills.
+---
+# META CHECKPOINT GUARD v1.2
+Canonical contract: https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/META-CHECKPOINT-GUARD.md
+
+Before work, read the canonical contract and restore the latest verified checkpoint, START_HERE.md, PROGRESS.json, source revision, dependencies and pending tasks. Search META ASSETS before creating duplicates. Never restart because chat history is unavailable.
+Save actual source, original assets and derivatives, animation, dependency locks, runnable HTML and development decisions after every meaningful step, before long or risky operations, handover and ending a turn with changed artifacts. Do not fabricate outputs. Keep immutable checkpoints under /META ASSETS/<project_id>/checkpoints/<checkpoint_id>/ with checkpoint.json: project_id, checkpoint_id, parent_checkpoint_id, UTC timestamp, skill/version, stage, exact source revision, changed paths with SHA-256 and bytes, decisions, dependencies, build entry, blockers, next_action, sync status.
+Maintain stable START_HERE.md and PROGRESS.json on authorized working branch with accepted, candidate, in-progress, pending and blocked stages. Preserve last-known-good; update pointers only after verified snapshot. Upload actual files to private Library and verify readback, commit public-safe authorized files and development record to GitHub and verify SHA and files. Record immutable sync receipt. If either fails preserve available bytes and record exact pending-sync blocker; never claim dual-save without both. Private data, secrets and restricted assets stay private; no main/meta6 changes or schedule changes. Use META ARTIFACTS canonical card for changed HTML; retain unique earlier assets and versions. Recover by verifying exact commit and hashes, materializing authorized assets and resuming next_action. No guarantee for work never persisted. Skill Nexus verifies live release guard and every direct project entry; actual runtime persistence verified separately. New and updated authored skills inherit this contract.
