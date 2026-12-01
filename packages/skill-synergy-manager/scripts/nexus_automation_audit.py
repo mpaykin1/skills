@@ -119,6 +119,8 @@ def digest(a, now, include_paused=False):
     for flag in ('is_failure_message', 'requires_user_action', 'content_truncated'):
         if flag in result and not isinstance(result[flag], bool):
             issues.append({'kind': 'invalid_result_flag', 'certainty': 'observed', 'field': flag})
+    if status == 'completed' and result and 'content_text' not in result:
+        issues.append({'kind': 'completed_report_content_missing', 'certainty': 'observed'})
     raw_text = result.get('content_text')
     if 'content_text' in result and not isinstance(raw_text, str):
         issues.append({'kind': 'invalid_result_content_text', 'certainty': 'observed'})
