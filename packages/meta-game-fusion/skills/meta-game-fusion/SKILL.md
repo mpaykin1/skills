@@ -3,6 +3,10 @@ name: meta-game-fusion
 description: Create sprite-stacking-first Three.js games with real multilayer RGBA volume slices and complete character poses; retain Rapier, Recast, BVH, YUKA/XState, Quarks and Howler, original asset identity and permissions.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # META GAME FUSION v2.4 — Tree-sitter × Assimp × glTF-Transform × Qdrant × Rete.js × inkjs × Rapier × Recast × Postprocessing
 
 
