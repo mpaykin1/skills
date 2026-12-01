@@ -1,29 +1,31 @@
 {
   "project_id": "nocturne",
   "last_known_good": "v018-unified",
-  "latest_candidate": "v019-unified",
-  "checkpoint": "meta-assets/projects/nocturne/checkpoints/20261201-v019-debris.json",
-  "source": "meta-assets/projects/nocturne/checkpoints/v019/debris-physics.js",
-  "source_commit": "cd74ce608f9c35ba9629ef94d1d4c88fa11e5a0d",
+  "latest_candidate": "v020-unified",
+  "checkpoint": "meta-assets/projects/nocturne/checkpoints/20261201-v020-motion.json",
+  "source": "meta-assets/projects/nocturne/checkpoints/v020/patrol-motion.js",
+  "source_commit": "c23dd4b0e321d74831fb30850a94f00e9b73264f",
   "completed": [
     "restore v0.18",
     "shared debris physics",
     "save candidate HTML and asset-preserving checkpoint",
-    "update private artifact catalog"
+    "update private artifact catalog",
+    "v020 projected stride, braking, roof support and resume repair; private HTML saved"
   ],
   "in_progress": [
-    "v0.19 full validation"
+    "v020 full validation"
   ],
   "pending": [
-    "anatomical motion and contacts",
+    "mesh-level foot contact and turn poses",
     "mesh-accurate collision",
     "lighting and optimization",
     "gameplay integration"
   ],
   "blocked": [
-    "plugin archive upload INVALID_ARGUMENT",
-    "direct file URL blocked by browser policy"
+    "plugin archive upload pending",
+    "file URL blocked by browser policy"
   ],
-  "next_action": "Continue from v0.19 candidate, preserve v0.18 and earlier gameplay branch. Validate contacts and anatomy without replacing assets.",
-  "verification": "Chromium set_content partial runtime check; no full gameplay or artistic release acceptance"
+  "next_action": "verify original mesh-level contacts and turn poses; integrate existing playable branch without replacing assets",
+  "verification": "Chromium set_content, 120 simulated seconds, portrait and landscape rendered; full artistic and gameplay acceptance unchecked",
+  "source_commit_note": "parent revision; v020 source is in this same record commit"
 }

@@ -1,0 +1,57 @@
+{
+  "project_id": "nocturne",
+  "checkpoint_id": "20261201-v020-motion",
+  "parent_checkpoint_id": "20261201-v019-debris",
+  "utc_time": "2026-12-01T06:53:33.653564+00:00",
+  "producer": "META Universal Narrative Game 1.11.6 + Solid Motion Guard",
+  "source_revisions": {
+    "base_sha256": "b1186ab0e62e3a52655d1b65123a36cdcee4ef5613a7715ff9e07c0478976f37",
+    "parent_github_source_commit": "cd74ce608f9c35ba9629ef94d1d4c88fa11e5a0d"
+  },
+  "changed_paths": [
+    {
+      "path": "nocturne_unified_20.html",
+      "sha256": "eaa9c595eef00828f5ca5b5e1739c7b3d45800c8cdaf36265f1460f5c192b8d7",
+      "bytes": 16913554
+    },
+    {
+      "path": "patrol-motion.js",
+      "sha256": "55373c49642ca8cbbde3c88b68e519371ea8b21f52e2fa9e68f3531b68a1cb9d",
+      "bytes": 2562
+    },
+    {
+      "path": "START_HERE_v020.md",
+      "sha256": "f43a9cb695171918272a6756631a9a6211d8f3ea7e8548dcbc479066d665bf04",
+      "bytes": 1598
+    }
+  ],
+  "stage": "motion candidate",
+  "decisions": [
+    "retain all original atlas bytes",
+    "derive stride from authored gait and yaw; no new models",
+    "preserve gameplay branch separately"
+  ],
+  "dependencies": [
+    "embedded Canvas runtime",
+    "original v019 assets"
+  ],
+  "launch_entry": "nocturne_unified_20.html",
+  "verification": {
+    "chromium_set_content": "partial runtime pass, 120 simulated seconds, 34 reversals, zero bound violations",
+    "portrait_and_landscape": "rendered",
+    "direct_file_url": "blocked",
+    "artistic_approval": "unchecked"
+  },
+  "blockers": [
+    "mesh contact and full anatomical verification",
+    "gameplay integration",
+    "direct file URL blocked"
+  ],
+  "next_action": "verify original mesh-level contacts and turn poses; integrate existing playable branch without replacing assets",
+  "sync_status": {
+    "library": "saved",
+    "github": "record and source in this commit; HTML private",
+    "plugin": "overlay saved, release pending",
+    "artifacts": "pending"
+  }
+}
