@@ -36,3 +36,6 @@ Every time this plugin creates or modifies a PLAYABLE GAME, apply this contract.
 
 ## Animated fire — Mantaflow bridge
 For burning scenes use the mantaflow-fire skill and verify actual changing flame frames in both rendering paths. Never use a still flame photograph. Preserve Black Screen Guard and approved art.
+
+## META LIVE HTML STANDARD v1.0.0 — mandatory companion
+Before every applicable production cycle and HTML presentation read and apply `../meta-live-html-standard/SKILL.md` as an additional mandatory gate. A presentation is a separate automatic fullscreen living scene with no visible UI, not a replacement for playable controls. Preserve all preceding source, animation, collision and black-screen checks; do not weaken final release criteria.

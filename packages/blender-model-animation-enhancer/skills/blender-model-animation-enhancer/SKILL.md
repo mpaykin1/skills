@@ -3,6 +3,10 @@ name: blender-model-animation-enhancer
 description: "Используй для улучшения 3D-моделей, очистки мешей, сохранения ригов, полировки существующих анимаций и экспорта GLB для Three.js. Вход: GLB, glTF, FBX, OBJ, blend. Use for Blender model/animation enhancement and game-ready exports, protecting one consistent character."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Blender Model & Animation Enhancer — v1.9 (Blender + PyMeshLab + Instant Meshes + SkinTokens + Open Mocap + Rigger + Material Maker + glTF Transform + meshoptimizer + glTF Validator)
 
 
