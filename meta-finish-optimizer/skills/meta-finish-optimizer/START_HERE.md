@@ -1,0 +1,2 @@
+# Recovery
+Version 1.0.0. Read SKILL.md and TOOLS.md. Run the read-only optimizer against the current authorized ledger; never publish the ledger. Python dependencies are pinned. Offline demo uses sample data or local import. Next: measure a fixed baseline over real runs and choose one candidate improvement; never count planned work as achieved. META FINISH is the only task executor. No scheduled job is created.
