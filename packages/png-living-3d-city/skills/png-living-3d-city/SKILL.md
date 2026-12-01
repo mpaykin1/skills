@@ -3,6 +3,10 @@ name: png-living-3d-city
 description: Convert user-authored PNG or white-background JPEG architectural atlases into genuine volumetric textured GLB facades and procedurally assembled living 3D cities. Original painting on every front; no replacement with primitive shapes. Supports floating Gothic sky cities, bridges, infinite flying and atmospheric Three.js/GLSL render plans.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # PNG LIVING 3D CITY — 1.5.0
 
 ## When to invoke
