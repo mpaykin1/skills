@@ -3,6 +3,10 @@ name: voxel-atmosphere-engine
 description: Build playable atmospheric 3D/voxel-pixel worlds from an image/video/GIF with original assets in a unified Goxel + Blockbench + Blender bpy + Three.js + pmndrs/postprocessing + Rapier 0.21.0 physics pipeline. Include editable VOX, BBMODEL, GLB, night fog, glowing ruins, cinematic pixelated lighting, and proper PC/mobile controls.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
 # Voxel Atmosphere Engine 0.8.0 — Pixelorama × Goxel × Blockbench × Blender × Three.js × postprocessing
 
 Always build **a fully playable Three.js game with an actual scene**, not a collection of static sketches or a prose-only recommendation. When a user requests an improvement to the skill, update this **same plugin** and preserve working modules; avoid multiple competing skill versions. Use original graphics and disclose if an actual public playable link was not deployed.
