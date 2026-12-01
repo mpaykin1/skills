@@ -1,0 +1,62 @@
+name: Nexus consolidated recovery
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  consolidated:
+    if: github.head_ref == 'nexus/consolidated-recovery-20261201'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Cross-line compatibility
+        run: |
+          python3 -m py_compile packages/skill-synergy-manager/scripts/nexus_automation_audit.py
+          python3 - <<'PY'
+          import sys,json,pathlib,tempfile,subprocess
+          from datetime import datetime,timezone
+          sys.path.insert(0,'packages/skill-synergy-manager/scripts')
+          from nexus_automation_audit import digest,parse_dt,parse_result_dt
+          from nexus_automation_policy import decide
+          from nexus_blocker_recovery import diagnose
+          now=datetime(2026,12,1,tzinfo=timezone.utc)
+          def task(i,enabled=True,status='completed',text='done',delivery='unknown'):
+              return {'id':i,'is_enabled':enabled,'run_details':{'delivery_status':delivery,'last_run':{'id':'r','recorded_status':status,'scheduled_for':now.isoformat()},'latest_result':{'run_id':'r','content_text':text,'scheduled_for':now.isoformat()}}}
+          def kinds(t): return {x['kind'] for x in digest(t,now,True)['issues']}
+          assert kinds(task('a'))=={'report_delivery_unknown'}
+          assert 'invalid_enabled_state' in kinds(task('b','false'))
+          assert digest(task('b',False),now) is None
+          assert 'completed_empty_report' in kinds(task('c',text=' '))
+          assert 'invalid_delivery_status' in kinds(task('d',delivery='delivered'))
+          assert 'invalid_result_content_text' in kinds(task('e',text=[]))
+          assert 'unknown_run_status' in kinds(task('f',status=False))
+          t=task('g'); t['run_details']['last_run']['id']=[]
+          assert {'invalid_last_run_id','unlinked_result'} <= kinds(t)
+          assert digest(t,now,True)['last_run_id'] is None
+          t=task('h'); t['run_details']['latest_result']['scheduled_for']='2026-12-01T00:00:00+00:60'
+          assert 'invalid_result_scheduled_for' in kinds(t)
+          t=task('i'); del t['run_details']['last_run']['scheduled_for']
+          assert 'result_schedule_unverifiable' in kinds(t)
+          t=task('j'); t['run_details']['latest_result']['run_id']='other'
+          assert 'stale_result' in kinds(t) and 'report_delivery_unknown' not in kinds(t)
+          assert parse_result_dt('2026-12-01T04:00:00+04:00')==now
+          assert parse_result_dt('2026-12-01T00:00:00') is None
+          with tempfile.TemporaryDirectory() as d:
+              f=pathlib.Path(d)/'snapshot.json'
+              f.write_text(json.dumps({'automations':[task('a'),task('b','false'),task('c',False),None]}))
+              cmd=[sys.executable,'packages/skill-synergy-manager/scripts/nexus_automation_audit.py',str(f)]
+              report=json.loads(subprocess.check_output(cmd))
+              assert report['active_tasks_checked']==1 and report['unknown_enabled_tasks_checked']==1
+              assert report['excluded_paused_entries']==1 and report['invalid_task_entries']==1
+              assert sum(report['task_counts_by_status'].values())==2
+              assert sum(report['issue_counts_by_kind'].values())==report['issues']
+              report=json.loads(subprocess.check_output(cmd+['--include-paused']))
+              assert report['paused_tasks_checked']==1 and sum(report['task_counts_by_status'].values())==3
+          assert decide({'n':0,'low_streak':2,'slots':[]})['next_n']==0
+          assert any(x['kind']=='READ_WITHOUT_WRITE' for x in diagnose({'read_ok':True,'goal_verified_new':True})['blockers'])
+          print('NEXUS_CONSOLIDATED_GUARD_PASS')
+          PY
