@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   consolidated:
-    if: github.head_ref == 'nexus/hourly-p3-2026120107'
+    if: github.head_ref == 'nexus/hourly-p3-2026120109'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -75,5 +75,11 @@ jobs:
               t['run_details']['latest_result']['run_id']=link
               assert {'completed_without_result', 'stale_result' if link else 'unlinked_result'} <= kinds(t)
               assert 'completed_report_content_missing' not in kinds(t)
+          for invalid_id in (None, '', ' ', 0, False, [], {}):
+              t=task(invalid_id)
+              assert 'invalid_task_id' in kinds(t)
+          t=task('missing-id'); del t['id']
+          assert 'invalid_task_id' in kinds(t)
+          assert 'invalid_task_id' not in kinds(task('valid-id'))
           print('NEXUS_CONSOLIDATED_GUARD_PASS')
           PY
