@@ -1,0 +1,3 @@
+# META GAMES Telegram — постоянная точка продолжения
+
+Продолжи проект, не начиная заново. Прочитай [PROGRESS.json](PROGRESS.json), [последний сохранённый checkpoint](checkpoints/20261201-0340-candidate.json) и [META CHECKPOINT GUARD](../../META-CHECKPOINT-GUARD.md). Восстанови исходники по exact SHA из checkpoint. Работа по TG05 (Гармония, оригинальный Observer V7) — следующий приоритет. Сохраняй каждый завершённый шаг и обновляй эту постоянную точку, не меняя оригиналы. Библиотека: /META ASSETS/telegram-meta-games/. Текущая версия — кандидат, не опубликована. Сервер Telegram Serverless пока в листе ожидания. Не создавать новые Workers/серверы. Независимое ревью и реальное устройство — отдельные gates.
