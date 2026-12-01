@@ -1,19 +1,20 @@
 {
-  "status": "candidate_unverified",
-  "source_commit": "62070a44ae5ee6c0a103b763e80b001a081bc937",
-  "reference_blob": "30c767f83948fdba7ef49ec56ef625142138efa0",
+  "checkpoint_id": "capsule-canvas-a1-verified-20261201",
+  "source_commit": "fa835084e2123b1dfcc58b96844a592adcfed102",
   "html_blob": "e4499ca9da5eaea093d468ac2c9eb85544ce08ad",
-  "guard_blob": "5d4d1c14358575c4abf505ad86b8ee8e3caa74ac",
-  "verified": [
-    "JavaScript parsed successfully",
-    "render/frame static scan: no direct DOM mutation calls"
+  "guard_blob": "c506d9ac405fa7f41e3fc80159f3bae3216da38d",
+  "completed": [
+    "A1: Chromium inline, 4 viewports, visual parity, zero live DOM mutations, 3/3 mutations caught"
   ],
   "pending": [
-    "Real browser screenshot comparison and runtime guard",
-    "K5 three mutation checks",
-    "WebKit",
-    "private Library sync",
-    "A2 onward"
+    "A2: real WebKit occupied global check",
+    "file URL blocked by administrator",
+    "A3 onward"
   ],
-  "next": "Run canvas_guard.py against capsule-canvas.html and compare screenshots with the untouched original. Do not promote until verified."
+  "library_files": [
+    "capsule-canvas-a1.html",
+    "canvas_guard.py",
+    "capsule-motion.gif"
+  ],
+  "next": "Run WebKit A2 then A3; preserve existing private release and original art."
 }
