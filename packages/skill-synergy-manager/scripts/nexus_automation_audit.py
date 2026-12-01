@@ -5,6 +5,8 @@ machine-readable triage, not an assertion that a skill executed.
 """
 import argparse
 import json
+import os
+import tempfile
 import re
 from pathlib import Path
 from datetime import datetime, timezone
@@ -43,11 +45,17 @@ def digest(a, now, include_paused=False):
     if enabled is False and not include_paused:
         return None
     issues = []
-    if not isinstance(a.get('id'), str) or not a['id'].strip():
+    task_id = a.get('id')
+    if not isinstance(task_id, str) or not task_id.strip():
         issues.append({'kind': 'invalid_task_id', 'certainty': 'observed'})
+        task_id = None
     if not isinstance(enabled, bool):
         issues.append({'kind': 'invalid_enabled_state', 'certainty': 'observed'})
         enabled = None
+    title = a.get('title')
+    if title is not None and not isinstance(title, str):
+        issues.append({'kind': 'invalid_task_title', 'certainty': 'observed'})
+        title = None
 
     def mapping(value, field):
         if value is None:
@@ -185,7 +193,7 @@ def digest(a, now, include_paused=False):
         issues.append({'kind': 'possibly_idle_run', 'certainty': 'suspected'})
     # Skill evidence must be checked against actual artifacts/commands.
     return {
-        'task_id': a.get('id'), 'title': a.get('title'),
+        'task_id': task_id, 'title': title,
         'is_enabled': enabled,
         'last_run_id': run_id, 'status': status,
         'has_result': bool(result), 'issues': issues,
@@ -198,8 +206,15 @@ def main():
     ap.add_argument('snapshot', type=Path)
     ap.add_argument('--out', type=Path)
     ap.add_argument('--include-paused', action='store_true', help='Inspect paused tasks without activating them')
+    ap.add_argument('--now', help='Fixed ISO 8601 time with explicit timezone')
     args = ap.parse_args()
-    raw = json.loads(args.snapshot.read_text(encoding='utf-8'))
+    now = datetime.now(timezone.utc) if args.now is None else parse_result_dt(args.now)
+    if now is None:
+        raise SystemExit('Invalid audit time: expected ISO 8601 with timezone')
+    try:
+        raw = json.loads(args.snapshot.read_text(encoding='utf-8'))
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        raise SystemExit('Invalid snapshot: unable to read or decode JSON input') from None
     if not isinstance(raw, dict) or not isinstance(raw.get('automations'), list):
         raise SystemExit('Expected object with automations list')
     # Validate identity across the entire snapshot before filtering or counting.
@@ -208,11 +223,10 @@ def main():
         if not isinstance(entry, dict):
             continue
         task_id = entry.get('id')
-        if isinstance(task_id, str) and task_id:
+        if isinstance(task_id, str) and task_id.strip():
             if task_id in seen_ids:
                 raise SystemExit('Invalid snapshot: duplicate nonempty task ID')
             seen_ids.add(task_id)
-    now = datetime.now(timezone.utc)
     invalid_task_entries = sum(not isinstance(a, dict) for a in raw['automations'])
     tasks = [x for a in raw['automations'] if isinstance(a, dict) if (x := digest(a, now, include_paused=args.include_paused))]
     issues = sum(len(t['issues']) for t in tasks) + invalid_task_entries
@@ -249,9 +263,30 @@ def main():
                                     'count': invalid_task_entries}] if invalid_task_entries else []),
               'notes': 'Diagnostics only; no skill usage or code changes verified',
               'tasks': tasks}
-    encoded = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
+    encoded = json.dumps(report, ensure_ascii=True, indent=2) + '\n'
     if args.out:
-        args.out.write_text(encoded, encoding='utf-8')
+        try:
+            if args.out.resolve() == args.snapshot.resolve() or (
+                args.out.exists() and args.out.samefile(args.snapshot)
+            ):
+                raise SystemExit('Output must differ from input snapshot')
+        except (OSError, RuntimeError):
+            raise SystemExit('Unable to validate audit output') from None
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
+                                             dir=args.out.parent, delete=False) as stream:
+                temporary = stream.name
+                stream.write(encoded)
+            os.replace(temporary, args.out)
+        except (OSError, UnicodeError):
+            raise SystemExit('Unable to write audit report') from None
+        finally:
+            if temporary is not None:
+                try:
+                    os.unlink(temporary)
+                except OSError:
+                    pass
     else:
         print(encoded, end='')
 

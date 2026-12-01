@@ -1,0 +1,88 @@
+{
+  "project_id": "skill-nexus",
+  "checkpoint_id": "20261201-integration",
+  "parent_checkpoint_id": null,
+  "utc": "2026-12-01 11:18:01 UTC",
+  "producer": "Codex / META CHECKPOINT GUARD 1.2",
+  "source_revisions": {
+    "recovery": "de423302a5a22c6a977e37dad0012d6d25ffeed5",
+    "parent": "8795f5602613079451ff5bde05d0decec653c974",
+    "live_before": "1.11.7"
+  },
+  "stage": "integration candidate",
+  "changed_paths": [
+    {
+      "path": "packages/skill-synergy-manager/scripts/nexus_automation_audit.py",
+      "sha256": "ae39b878ae228051714f667e5019c8b5ff9cea83f3bfc664f2b7a9bcad6bef23",
+      "bytes": 15556
+    },
+    {
+      "path": "packages/skill-synergy-manager/scripts/nexus_automation_policy.py",
+      "sha256": "0392b515231341aba1bd8863a0f661e436a0c88e165e247d24013b08e9b98569",
+      "bytes": 3420
+    },
+    {
+      "path": "packages/skill-synergy-manager/scripts/nexus_blocker_recovery.py",
+      "sha256": "040a1122b8b0b82099f0e39210586999ff53839930841b0c6eb6717dbf9ef44b",
+      "bytes": 3862
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/SKILL.md",
+      "sha256": "a7a942446768af67ced93b6b16f4ebbc61945241f6450e8b8207bba866ab33cd",
+      "bytes": 9262
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/demo.html",
+      "sha256": "5a0dd71f7cfa955b3cb0bc4a8ab68cf6dd1a502fe64b7c66b767bb2eadf4e428",
+      "bytes": 3664
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-supervisor/SKILL.md",
+      "sha256": "656335fc612c9f02c2d3d0ad021a1a3b511511e37b7418b90cbf23b9ab7e19fc",
+      "bytes": 46014
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/skill-synergy-manager/SKILL.md",
+      "sha256": "36956127218ddfc87b5da814784cabd8a0f6378a5947ae1c8aa2a5ee42ddc252",
+      "bytes": 27566
+    },
+    {
+      "path": ".github/workflows/nexus-consolidated-recovery.yml",
+      "sha256": "9496356424d938b79718c9d030ac9d5e2826d0176f67e75763d00fdab48a2e61",
+      "bytes": 6965
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/START_HERE.md",
+      "sha256": "3d8e0a709354a29165c487c8ba6ec36f345acf389aae370f88b7de709052b580",
+      "bytes": 378
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/PROGRESS.json",
+      "sha256": "6791720d81d995c9dd2649b3be3243dbadc62fdba1931bf2bfe7deaea2d8ca04",
+      "bytes": 780
+    },
+    {
+      "path": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/META-FINISH.import.json",
+      "sha256": "7b6047fc08a605500cf19db63f5fb0ac86e599cb0d7297f0ce54d74ad052902a",
+      "bytes": 769
+    }
+  ],
+  "decision": "Four worker limit includes one coordinator in total cap of five",
+  "dependencies": [
+    "Python 3",
+    "GitHub connector",
+    "Automations",
+    "private guarded Pages"
+  ],
+  "launch": "packages/skill-synergy-manager/skills/nexus-automation-blocker-recovery/demo.html",
+  "verification": "NEXUS_CONSOLIDATED_GUARD_PASS locally",
+  "blockers": [
+    "META ASSETS and canonical private META FINISH ledger: library read/upload tools unavailable in this session",
+    "Hourly production acceptance requires independent new worker artifacts across consecutive scheduled cycles"
+  ],
+  "next_action": "Verify release and scheduled runtime",
+  "sync": {
+    "github": "checkpoint source",
+    "meta_assets": "pending"
+  }
+}

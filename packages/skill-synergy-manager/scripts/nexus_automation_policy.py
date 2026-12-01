@@ -3,6 +3,9 @@ import json
 import sys
 
 def decide(s):
+    limit = s.get("worker_limit", 4)
+    if type(limit) is not int or not 0 <= limit <= 4:
+        raise ValueError("invalid worker limit")
     n, streak = s["n"], s["low_streak"]
     slots = s["slots"]
     if type(n) is not int or not 0 <= n <= 5 or type(streak) is not int or not 0 <= streak <= (2 if n == 0 else 1):
@@ -63,8 +66,8 @@ def decide(s):
             return dict(out, action="DOWNSHIFT" if n > 1 else "STOP_WORK",
                         next_n=n-1, low_streak=2 if n == 1 else 0)
         return dict(out, action="REPAIR_RETRY", next_n=n, low_streak=1)
-    return dict(out, action="UPSHIFT" if 100*x > 80*n and n < 5 else "HOLD",
-                next_n=min(5,n+1) if 100*x > 80*n else n, low_streak=0)
+    return dict(out, action="UPSHIFT" if 100*x > 80*n and n < limit else "HOLD",
+                next_n=n + 1 if 100*x > 80*n and n < limit else n, low_streak=0)
 
 if __name__ == "__main__":
     try:
