@@ -61,3 +61,6 @@ Before every game/asset production cycle and presentation read and apply `../met
 12. **Изоляция и iPhone.** IIFE/ES module с единственной явной публичной точкой; WebKit/iPhone viewport, через addInitScript до загрузки занять глобалы t,P,g,W,H, убедиться что они не перезаписаны, 0 page errors, игровая сцена и ввод реально работают. Не считать Chromium/iPhone viewport доказательством WebKit.
 
 Вход preflight actors: JSON `{expected_actor_ids:[...],actors:[{actor_id,model_id}],manifest:{assets:[{id,clips:[{clip_id}]}]}}`. Census независим от bindings; manifest — реальный planner/exporter. Вход build: `{baseline_path,baseline_sha256,anchors:[...],assembled_scripts:[...]}` (пути относительно cwd). Ненулевой exit = FAIL; PASS ограничен проверенной областью. Выполнить остальные шаги ботов на реальных исходниках; при недоступности окружения записать конкретный blocker. Не подменять проверки заглушками и не считать этап готовым только по preflight.
+
+## Версия пакета 0.3.0 — NOCTURNE A3 (кандидат)
+Сохранены прежние функции и добавлены правила A2. Это версия исходников, не свидетельство публикации/установки. Исторические проверки Claude относятся только к его сборке; Blender/WebKit и реальные игровые адаптеры остаются открыты до повторного запуска. Не считать отсутствие demo.html завершением A4.
