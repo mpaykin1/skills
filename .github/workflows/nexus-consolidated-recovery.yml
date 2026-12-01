@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   consolidated:
-    if: github.head_ref == 'nexus/consolidated-recovery-20261201'
+    if: github.head_ref == 'nexus/hourly-p3-2026120107'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -58,5 +58,22 @@ jobs:
               assert report['paused_tasks_checked']==1 and sum(report['task_counts_by_status'].values())==3
           assert decide({'n':0,'low_streak':2,'slots':[]})['next_n']==0
           assert any(x['kind']=='READ_WITHOUT_WRITE' for x in diagnose({'read_ok':True,'goal_verified_new':True})['blockers'])
+          for status in ('completed','failed','no_update','in_progress'):
+              t=task('missing',status=status)
+              del t['run_details']['latest_result']['content_text']
+              d=digest(t,now,True)
+              assert d['has_result']
+              assert [x for x in d['issues'] if x['kind']=='completed_report_content_missing']==([{'kind':'completed_report_content_missing','certainty':'observed'}] if status=='completed' else [])
+              assert 'completed_without_result' not in kinds(t)
+              assert 'invalid_result_content_text' not in kinds(t)
+          for value,expected in ((None,'invalid_result_content_text'),('','completed_empty_report'),(' ','completed_empty_report'),('done','report_delivery_unknown')):
+              t=task('present',text=value)
+              assert expected in kinds(t) and 'completed_report_content_missing' not in kinds(t)
+          for link in ('other',None):
+              t=task('uncorrelated')
+              del t['run_details']['latest_result']['content_text']
+              t['run_details']['latest_result']['run_id']=link
+              assert {'completed_without_result', 'stale_result' if link else 'unlinked_result'} <= kinds(t)
+              assert 'completed_report_content_missing' not in kinds(t)
           print('NEXUS_CONSOLIDATED_GUARD_PASS')
           PY
