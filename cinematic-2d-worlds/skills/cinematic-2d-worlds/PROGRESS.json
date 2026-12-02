@@ -1,17 +1,19 @@
 {
-  "version": "0.4.1",
-  "parent_release": "0.4.0",
+  "version": "0.4.2",
+  "parent_release": "0.4.1",
   "release_status": "art_direction_candidate",
-  "branch": "lab/cinematic-nightshift-v041",
-  "checkpoint": "../../checkpoints/20261202-nightshift-041/checkpoint.json",
-  "previous_checkpoint": "../../checkpoints/20261202-noir-040/checkpoint.json",
+  "branch": "lab/cinematic-lantern-v042",
+  "checkpoint": "../../checkpoints/20261202-lantern-042/checkpoint.json",
+  "previous_checkpoint": "../../checkpoints/20261202-nightshift-041/checkpoint.json",
   "completed": [
     "new mandatory art direction philosophy",
     "original CPU raytraced architectural scene with 738 parts and 6 lights",
     "standalone animated Canvas composition",
     "portrait and landscape Chromium set_content, no JS errors or external HTTP requests",
     "three independently moving android pedestrian instances reusing 16 original poses, stride-based phase, perspective projection, depth masking, local color tint, contact shadow and approximate reflection",
-    "new standalone private Night Shift candidate, Chromium both orientations with changing frames, no JS errors or HTTP requests"
+    "new standalone private Night Shift candidate, Chromium both orientations with changing frames, no JS errors or HTTP requests",
+    "32 directional pose projections from unchanged GLB source; 8 albedo/normal-depth atlas pages, per-surface six-light shading, per-pixel approximate world occlusion and original stance-foot contact shadows",
+    "Lantern browser animation at 390x844 and 844x390, no JS errors or external HTTP requests"
   ],
   "retained": [
     "existing Three.js/N8AO/postprocessing build and LDtk importer",
@@ -20,18 +22,19 @@
     "META FEATURE FIRST and PROJECT FINISH GUARD"
   ],
   "pending": [
-    "art approval and diversified production characters",
-    "transfer NOIR materials and lighting into shared Three.js runtime, actual 3D occlusion, physical walking and collision",
-    "remaining animation states, transport, interiors, traversal, actual mobile FPS and deployment"
+    "art approval and diversified production characters, full motion validation",
+    "real Three.js/Rapier scene with actual colliders, full 3D lighting, navigation and gameplay",
+    "remaining animation states, transport, interiors, mobile device FPS and deployment"
   ],
   "blocked": [
     "WebGL2 context unavailable, including SwiftShader attempt",
     "file URL unverified",
     "private original reused clip not published to public GitHub"
   ],
-  "next_action": "Integrate approved diverse character models and NOIR lighting in shared Three.js/Rapier runtime. Preserve all candidate and previous assets.",
+  "next_action": "Move approved art into the shared real-time runtime; use original GLB poses, world contacts and material lighting. No further cosmetic-only cycles without concrete need.",
   "verification": {
-    "browser": "Chromium 390x844 and 844x390 set_content; animation frame differences; no JS errors or external HTTP requests",
-    "file_url": "blocked"
+    "browser": "Chromium set_content portrait and landscape; actual changing rendered frames, no JS errors or external HTTP requests",
+    "file_url": "unverified",
+    "motion": "original gait preserved, full physical contact not verified"
   }
 }
