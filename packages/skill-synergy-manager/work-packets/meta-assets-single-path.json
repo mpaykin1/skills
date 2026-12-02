@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "goal": "meta-assets:pack-verifier:noncanonical-single-path",
+  "repo": "mpaykin1/skills",
+  "base": "b40d619698ec2891bc8f06e2ce5bc6b499c2183e",
+  "pr_base": "meta-assets-code-library-v1",
+  "branch": "nexus/work-meta-assets-single-path-parity-20261202",
+  "production_guard": {
+    "path": "meta-assets/scripts/meta_pack.py",
+    "blob": "a2ec2b8dc78f45e4d77b16fc783b630b5fabd05b"
+  },
+  "files": [
+    {
+      "path": "meta-assets/scripts/verify_pack.py",
+      "operation": "update",
+      "expected_blob": "bbdffcc2820dfd2c52bda4a0f02860f340c97c02",
+      "candidate_blob": "b151ae270a95e9e333969f4541198dbc46d002a9",
+      "content": "#!/usr/bin/env python3\n\"\"\"Verify an immutable META ASSETS pack without extracting or executing content.\"\"\"\nimport hashlib,json,re,sys,zipfile\nfrom pathlib import PurePosixPath\nMAX_TOTAL=2*1024**3\nMAX_FILE=512*1024**2\nHEX=re.compile(r'^[0-9a-f]{64}$')\ndef require(c,m):\n    if not c: raise ValueError(m)\ndef verify(path):\n    with zipfile.ZipFile(path) as z:\n        infos=z.infolist(); names=[i.filename for i in infos]\n        require(len(infos)<=10000 and len(names)==len(set(names)), 'too many or duplicate entries')\n        require(sum(i.file_size for i in infos)<=MAX_TOTAL and all(i.file_size<=MAX_FILE for i in infos),'size limit')\n        require('manifest.json' in names and z.getinfo('manifest.json').file_size<=8*1024**2,'missing/large manifest')\n        m=json.loads(z.read('manifest.json')); require(m.get('schema')=='meta-asset-pack-v1','schema')\n        for k in ('asset_id','revision','producer','rights'): require(isinstance(m.get(k),str) and bool(m[k].strip()),k)\n        require(m.get('approval') in ('candidate','approved','rejected'),'approval')\n        require(m.get('visibility') in ('private','public'),'visibility')\n        entries=m.get('entries'); require(isinstance(entries,list) and 0<len(entries)<=10000,'entries')\n        seen=set(); verified=set()\n        for e in entries:\n            h=e.get('sha256'); p=e.get('path'); n=e.get('name')\n            require(isinstance(h,str) and HEX.fullmatch(h) and p==f'objects/{h[:2]}/{h}','object path/hash')\n            require(isinstance(n,str) and n and len(n)<=1024 and '\\\\' not in n and ':' not in n and not any(ord(c)<32 for c in n),'logical path')\n            logical=PurePosixPath(n)\n            require(not logical.is_absolute() and '..' not in logical.parts and n==logical.as_posix() and n!='.' and n not in seen,'logical path')\n            seen.add(n); info=z.getinfo(p)\n            require(type(e.get('bytes')) is int and e['bytes']==info.file_size,'size mismatch')\n            if p not in verified:\n                d=hashlib.sha256()\n                with z.open(info) as f:\n                    for b in iter(lambda:f.read(1024*1024),b''):d.update(b)\n                require(d.hexdigest()==h,'hash mismatch'); verified.add(p)\n        require(set(names)==verified|{'manifest.json'},'unregistered payload')\n        return {'asset_id':m['asset_id'],'revision':m['revision'],'records':len(entries),'objects':len(verified),'integrity':'verified','approval':m['approval']}\nif __name__=='__main__':\n    try: print(json.dumps(verify(sys.argv[1]),ensure_ascii=False))\n    except Exception as e: print(f'BLOCKED: {e}',file=sys.stderr);sys.exit(1)\n"
+    },
+    {
+      "path": "meta-assets/scripts/test_single_logical_path.py",
+      "operation": "create",
+      "candidate_blob": "5586c34a7bb091964b524795df2b2c6723dc3a57",
+      "content": "import hashlib, json, tempfile, unittest, zipfile\nfrom pathlib import Path\nimport meta_pack\nimport verify_pack\n\nclass SingleLogicalPath(unittest.TestCase):\n    def pack(self, path, name):\n        payload = b\"fixture\"\n        digest = hashlib.sha256(payload).hexdigest()\n        obj = f\"objects/{digest[:2]}/{digest}\"\n        manifest = dict(schema=\"meta-asset-pack-v1\", asset_id=\"fixture\", revision=\"1\", producer=\"test\", rights=\"test\", approval=\"candidate\", visibility=\"private\", entries=[dict(name=name, path=obj, sha256=digest, bytes=len(payload))])\n        with zipfile.ZipFile(path, \"w\") as z:\n            z.writestr(\"manifest.json\", json.dumps(manifest))\n            z.writestr(obj, payload)\n    def test_single_noncanonical_rejected(self):\n        with tempfile.TemporaryDirectory() as d:\n            path = Path(d)/\"pack.zip\"\n            for name in (\".\", \"models/./fox.glb\", \"models//fox.glb\", \"models/fox.glb/\", \"C:fox.glb\", \"a\\x00b\", \"a\"*1025):\n                with self.subTest(name=name):\n                    self.pack(path, name)\n                    with self.assertRaisesRegex(ValueError, \"unsafe logical path\"):\n                        meta_pack.verify(path)\n                    with self.assertRaisesRegex(ValueError, \"logical path\"):\n                        verify_pack.verify(path)\n    def test_canonical_accepted(self):\n        with tempfile.TemporaryDirectory() as d:\n            path = Path(d)/\"pack.zip\"\n            self.pack(path, \"models/fox.glb\")\n            meta_pack.verify(path)\n            self.assertEqual(verify_pack.verify(path)[\"records\"], 1)\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    {
+      "path": ".github/workflows/nexus-single-logical-path.yml",
+      "operation": "create",
+      "content": "name: META ASSETS single logical path parity\non:\n  pull_request:\n    branches: [meta-assets-code-library-v1]\npermissions:\n  contents: read\njobs:\n  parity:\n    if: github.head_ref == 'nexus/work-meta-assets-single-path-parity-20261202'\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          persist-credentials: false\n      - run: |\n          test \"$(git rev-parse HEAD)\" = \"${{ github.event.pull_request.head.sha }}\"\n          python3 -m py_compile meta-assets/scripts/verify_pack.py\n          python3 meta-assets/scripts/test_single_logical_path.py -v\n          python3 meta-assets/scripts/test_verify_pack_logical_paths.py -v\n          python3 meta-assets/scripts/test_atomic_pack_publish.py -v\n          python3 meta-assets/scripts/test_pack_interoperability.py -v\n"
+    }
+  ],
+  "local_verification": {
+    "baseline": "7 failing subtests; full verifier rejects all seven",
+    "candidate": "8 tests pass across four suites; seven invalid single paths rejected; original production meta_pack unchanged"
+  },
+  "guard": "Prepared manually, not an autonomous worker result. Use only assigned new branch. No merge. Verify current target base and reservations."
+}
