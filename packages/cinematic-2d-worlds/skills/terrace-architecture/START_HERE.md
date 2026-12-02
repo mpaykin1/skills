@@ -1,2 +1,2 @@
-# TERRACE ARCHITECTURE
-Read SKILL.md. Original model, slices and source generator are in assets/ and build_balcony.py. Open demo.html for a separate Canvas presentation. Runtime adapter lives at ../../runtime/terrace-asset.mjs. Primary CINEMATIC 2.5D WORLDS runtime 0.3.0 is preserved.
+# Terrace Architecture 0.3.2
+`demo.html` — текущий автономный Canvas-кандидат. `build_preview.py` — воспроизводимая сборка. Основной пакет: `../cinematic-2d-worlds/START_HERE.md`. GLB, срезы и предыдущий рендерер сохранены.
