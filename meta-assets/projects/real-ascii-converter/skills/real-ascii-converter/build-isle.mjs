@@ -4,6 +4,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build,transform} from 'esbuild';
 import {flattenTiles} from './flatten-png.mjs';
+import {patchMapIcons} from './map-icons.mjs';
 const [,,input,output,mode='ascii']=process.argv;
 if(!input||!output||!['ascii','baseline','--ascii-only'].includes(mode)||resolve(input)===resolve(output))throw Error('Usage: node build-isle.mjs SOURCE.html OUTPUT.html [ascii|baseline|--ascii-only]');
 const html=await readFile(input,'utf8'),expected='955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96';
@@ -17,6 +18,7 @@ for(const [subset,suffix] of Object.entries({cyrillic:'JnkEi1lR','latin-ext':'Jn
 if(fontCSS.includes('https://'))throw Error('External font');
 head+=`<!-- Pixelify Sans license\n${await readFile(new URL('Pixelify-OFL.txt',fontDirectory),'utf8')}-->\n<style>${fontCSS}</style>`;
 function replaceExact(s,a,b){if(!s.includes(a))throw Error('Missing integration anchor: '+a);return s.replace(a,()=>b);}
+game=patchMapIcons(game);
 if(mode!=='baseline'){
  for(const style of [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)]){const {code}=await transform(style[1],{loader:'css',minifyWhitespace:true});head=head.replace(style[0],()=>`<style>${code}</style>`);}
  if(mode==='--ascii-only'){
