@@ -48,6 +48,14 @@ def main():
     if args.bbmodel:
         make_glb(chosen,output/'models'/'pastel-bunny.glb')
         shutil.copy2(chosen,output/'models'/'pastel-bunny.bbmodel')
+    # Git source snapshots may omit binary output. Rebuild only from the original model.
+    model_dir=output/'models'
+    bunny=model_dir/'pastel-bunny.glb'
+    if not bunny.is_file():
+        source_model=model_dir/'pastel-bunny.bbmodel'
+        if not source_model.is_file():
+            raise SystemExit('Original pastel-bunny.bbmodel missing; restore it before building.')
+        make_glb(source_model,bunny)
     if args.vrm:
         shutil.copy2(custom,output/'models'/'pastel-scout.vrm')
         print(f'Included selected VRM avatar: {custom.name} (loaded only on HERO command)')
