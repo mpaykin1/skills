@@ -2,7 +2,7 @@
 name: real-ascii-converter
 description: Convert a finished game into genuine 3D ASCII using its existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js, other engines via explicit adapters.
 ---
-# Real ASCII Converter v0.6.3
+# Real ASCII Converter v0.6.4
 Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, gameplay, physics, collision shapes, camera, levels, dialogue, audio, saves and controls. Work on a copy; never overwrite the original. Apply META CHECKPOINT GUARD, Animated World Guard, Black Screen Guard and META LIVE HTML STANDARD before production.
 
 ## Workflow
@@ -36,5 +36,5 @@ Before project work, before risky or long operations, after every meaningful sta
 
 Перед выдачей проверь обе ссылки и соответствие опубликованных байтов проверенной сборке. Записывай версию, SHA-256, адреса и фактические проверки в checkpoint и META Finish. При сбое отметь конкретный блокер и сохрани последний рабочий выпуск. Ссылки на raw.githubusercontent.com, исходный код, репозиторий и страницы скачивания запрещены в качестве игровой ссылки. Сборку, копирование кода и запуск команд выполняет автор выпуска.
 
-### Candidate material changes
-`lightDrivenGlyphs` opts into selecting the surface glyph from existing material lighting. The island candidate also anchors water glyphs to world space and applies glyph opacity to mist and particle sprites. `demo.html` is the verified published game. `candidate.html` is the next material revision. Read PROGRESS.json for its acceptance status.
+### Island material revision 0.6.3
+`lightDrivenGlyphs` opts into selecting the surface glyph from existing material lighting. The island anchors water glyphs to world space and applies glyph opacity to mist and particle sprites. `demo.html` is the published build. See PROGRESS.json for device and browser coverage.

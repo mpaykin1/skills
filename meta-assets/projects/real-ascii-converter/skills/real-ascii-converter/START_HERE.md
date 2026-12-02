@@ -1,4 +1,4 @@
-# Real ASCII Converter 0.6.3
+# Real ASCII Converter 0.6.4
 
 This Three.js candidate merges the supplied v0.6 checkpoint with the published [0.1.1 game conversion](https://github.com/mpaykin1/skills/commit/742b95d05cf7c1ce3885015dff4a230e2ce69573). The original «Остров сумерек» source remains at `meta-assets/projects/experiment07/stage18/source-original.html`. Open `demo.html` over local HTTP. Use ASCII or X to switch to the original graphics. Use Ч/Б or G to switch between monochrome and color ASCII. The supplied checkpoint is preserved in `checkpoints/real-ascii-v06.zip`. The earlier CPU reference remains in `cpu-reference.html`.
 
@@ -12,6 +12,6 @@ The build pins the source SHA-256, bundles the original Three.js r160 and embeds
 
 ## Публикация и продолжение
 
-[Играть в сборку 0.6.2](https://mpaykin1.github.io/skills/real-ascii-converter/) · [Скачать Остров.zip](https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip)
+[Играть в сборку 0.6.3](https://mpaykin1.github.io/skills/real-ascii-converter/) · [Скачать Остров.zip](https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip)
 
-В архиве автономный `Остров.html`. Обе ссылки проверены по SHA-256 сборки из `924efc6bbc1187c3dca5ccbf9b838dacfd39e4c4`. `candidate.html` сохраняет следующий этап материалов. Перед продвижением кандидата сверьте браузерные проверки и проверьте игру на физическом iPhone.
+В архиве автономный `Остров.html`. Игровая сборка 0.6.3 прошла Chromium/SwiftShader в обеих ориентациях. Проверка Safari на физическом iPhone остаётся открытой. См. [чекпоинт выпуска](checkpoints/20261202-pages-v063/checkpoint.json).
