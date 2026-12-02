@@ -1,0 +1,46 @@
+name: Z24 independent browser audit
+on:
+  pull_request:
+    paths:
+      - 'packages/game-story-improver/**'
+      - '.github/workflows/z24-browser-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    defaults:
+      run:
+        working-directory: packages/game-story-improver/skills/game-story-improver/scripts
+    env:
+      Z24_MUTATION_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node sync-rules.mjs --check
+      - run: node guard-mutations.mjs
+      - run: node mutations.mjs
+      - run: node baseline-mutation.mjs
+  package:
+    runs-on: ubuntu-latest
+    needs: browser
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd packages/game-story-improver
+          node skills/game-story-improver/scripts/sync-rules.mjs --check
+          zip -r "$RUNNER_TEMP/game-story-improver-full.zip" . -x '*/node_modules/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-story-improver-full
+          path: ${{ runner.temp }}/game-story-improver-full.zip
