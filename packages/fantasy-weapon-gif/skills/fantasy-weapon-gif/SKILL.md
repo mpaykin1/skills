@@ -2,6 +2,10 @@
 name: fantasy-weapon-gif
 description: "Создание GIF фантастических игровых предметов и оружия от первого лица: четыре полных ракурса вверх, вниз, вправо, влево, непрерывность и одинаковые руки внутри сессии. Использовать при запросах GIF оружия, прицеливания, поворота, спрайтов, 3D pixel art."
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # FANTASY WEAPON GIF — 4 ракурса
 
 ## Результат

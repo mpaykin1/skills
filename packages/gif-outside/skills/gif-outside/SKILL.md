@@ -2,6 +2,10 @@
 name: gif-outside
 description: Создаёт ZIP-пак отдельных анимированных GIF-кирпичиков любого экстерьера для сборки игровой 3D-локации. Используй при запросе ГИФ СНАРУЖИ, gif exterior, набор фасадов, наружные ассеты зданий, садов, улиц и окружения.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
 # ГИФ СНАРУЖИ
 ## Вход и результат
 Пользователь сообщает тип экстерьера, например усадьба, замок, больница, вокзал, деревня, фабрика, храм, и необязательный референс/стиль. Самостоятельно определи комплект деталей. Не задавай лишних вопросов. Референс и явно заданный стиль выше дефолта. По умолчанию: мягкая объёмная масляная живопись, ночной хоррор, туман, приглушённый серо-золотой лунный свет, фактура материала, патина, живые края; архитектурный стиль зависит от здания. Никаких линий-чертежей, повторяющихся декоративных паттернов, надписей или людей, кроме явно запрошенного силуэта. Не подменяй изображение процедурной примитивной геометрией. Результат — отдельные GIF и один действительный ZIP, не картинка каталога или текст промпта.
