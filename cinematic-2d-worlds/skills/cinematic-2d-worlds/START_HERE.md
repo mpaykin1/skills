@@ -1,0 +1,2 @@
+# CINEMATIC 2.5D WORLDS
+Read SKILL.md, then opensource.json. Open demo.html offline for technical render preview. Current version 0.1.0: workflow and technical preview only; no approved game assets, no integrated third-party libraries, no production runtime verification. Next: install N8AO and LDtk on an authorized working branch, build SceneSpec importer and integrate with existing META Game Fusion runtime. Preserve all approved assets and continue from PROGRESS.json.
