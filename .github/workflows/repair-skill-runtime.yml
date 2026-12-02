@@ -15,6 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned Playwright Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/repair-browser" --no-save --ignore-scripts playwright@1.51.1
+          "$RUNNER_TEMP/repair-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Exercise actual repair CLI and browser demo
         working-directory: packages/meta-github-skill-repair/skills/meta-github-skill-repair
         shell: bash
@@ -51,13 +55,15 @@ jobs:
           await new Promise(r=>server.listen(0,'127.0.0.1',r));
           const url='http://127.0.0.1:'+server.address().port+'/demo.html';
           const profile=path.join(tmp,'chrome');
-          const chrome=spawn('google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+          const {chromium}=await import('file://'+process.env.RUNNER_TEMP+'/repair-browser/node_modules/playwright/index.mjs');
+          const chrome=spawn(chromium.executablePath(),['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+          let chromeErrors='';chrome.stderr.on('data',b=>{chromeErrors+=b.toString();});chrome.on('error',e=>{chromeErrors+=e.message;});
           let ws;
           const pause=ms=>new Promise(r=>setTimeout(r,ms));
           try{
             let port;
             for(let i=0;i<100&&!port;i++){try{port=(await fs.readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];}catch{await pause(100);}}
-            assert.ok(port,'Chrome debug port missing');
+            assert.ok(port,'Chrome debug port missing: '+chromeErrors);
             const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
             ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
             await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
