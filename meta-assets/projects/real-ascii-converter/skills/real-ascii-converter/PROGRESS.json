@@ -1,7 +1,7 @@
 {
   "version": "0.1.1",
   "stage": "Three.js playable conversion candidate",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "baseline_commit": "4e8077a728435f95a7aa6e4980e54022592ed35e",
   "last_known_good": "0.1.0 CPU reference; archived with the original commit",
   "source": {
@@ -43,7 +43,23 @@
     "quarks": "0.12.0 emitted 10 particles in standalone CPU update loop with r160; source game effects stay in use",
     "glslang": "0.0.15 compiled independent fragment probe to SPIR-V; actual game shaders compiled by Chromium",
     "basis": "Basis Universal v2_50 CPU build; 64×16 island water PNG (602 bytes) transcoded to validated KTX2 (587 bytes); runtime keeps PNG",
-    "material_maker": "Linux release 1.8 executable version check passed; headless Blender material export segfaulted even with writable XDG directories"
+    "material_maker": "Linux release 1.8 executable version check passed; headless Blender material export segfaulted even with writable XDG directories",
+    "jump_and_quest_save": {
+      "tested_commit": "742b95d05cf7c1ce3885015dff4a230e2ce69573",
+      "renderer": "Chromium / SwiftShader CPU",
+      "modes": [
+        "original",
+        "ASCII"
+      ],
+      "checks": [
+        "Space jump and landing",
+        "Game-created save persists across reload",
+        "Quest reads a seeded marker from the saved data",
+        "No page or shader errors"
+      ],
+      "script": "diagnostics/check-isle-parity.cjs"
+    },
+    "reproducible_html": "Built from pinned sources and compared byte-for-byte against the GitHub demo"
   },
   "remaining": "META_FINISH.json",
   "persistence": {
@@ -78,8 +94,8 @@
       "sha256": "8eafd5a894f11fd1e6b8b792216c47207bc6fcb17945c9087ef0b65f406ee242"
     },
     "diagnostics/README.md": {
-      "bytes": 3147,
-      "sha256": "d230c0a4adee387c0e59e39bc82122e12863c66a8e3f68c88dc8232c99465fd3"
+      "bytes": 3763,
+      "sha256": "557e15db4c97398a83c924d23acd7638c769c2dd630fc82de7aba3e55d9e470c"
     },
     "diagnostics/acl-smoke.cc": {
       "bytes": 1525,
@@ -136,6 +152,10 @@
     "cpu-reference.html": {
       "bytes": 14269,
       "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
+    },
+    "diagnostics/check-isle-parity.cjs": {
+      "bytes": 2616,
+      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
     }
   }
 }
