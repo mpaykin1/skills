@@ -23,10 +23,27 @@ class AtomicPublish(unittest.TestCase):
         return meta_pack.build(self.root, self.recipe, self.out)
 
     def test_interruption(self):
-        def partial_copy(src, dst):
-            dst.write(src.read(8))
+        # Only inject faults at final publication, never zipfile's own
+        # compression/copy operations. Exercise both legacy and atomic paths.
+        real_copy = meta_pack.shutil.copyfileobj
+        real_verify = meta_pack.verify
+        publication = False
+        def verified(path):
+            nonlocal publication
+            result = real_verify(path)
+            publication = path != self.out
+            return result
+        def partial_copy(src, dst, *args, **kwargs):
+            if publication and getattr(dst, 'name', None) == str(self.out):
+                dst.write(src.read(8))
+                raise OSError(errno.EIO, 'interrupted')
+            return real_copy(src, dst, *args, **kwargs)
+        def interrupted_link(src, dst, *args, **kwargs):
+            self.assertTrue(publication)
+            self.assertEqual(Path(dst), self.out)
+            self.assertFalse(self.out.exists())
             raise OSError(errno.EIO, 'interrupted')
-        with patch.object(meta_pack.shutil, 'copyfileobj', side_effect=partial_copy), patch.object(meta_pack.os, 'link', side_effect=OSError(errno.EIO, 'interrupted')):
+        with patch.object(meta_pack, 'verify', side_effect=verified), patch.object(meta_pack.shutil, 'copyfileobj', side_effect=partial_copy), patch.object(meta_pack.os, 'link', side_effect=interrupted_link):
             with self.assertRaises(OSError):
                 self.build()
         self.assertFalse(self.out.exists())
