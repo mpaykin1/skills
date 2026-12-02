@@ -19,7 +19,7 @@ def dispatch(project, registry, adapters, library, run_id, max_jobs=8):
     """
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", run_id):
         raise ValueError("invalid run_id")
-    if not isinstance(max_jobs, int) or not 1 <= max_jobs <= 48:
+    if not isinstance(max_jobs, int) or not 1 <= max_jobs <= 256:
         raise ValueError("invalid job budget")
     root = Path(library).resolve()
     state_path = root / "cross-skill" / run_id / "state.json"
@@ -43,7 +43,7 @@ def dispatch(project, registry, adapters, library, run_id, max_jobs=8):
         else:
             state = {"project": project, "registry": registry, "skills": {}, "jobs": {}}
         for name, revision in sorted(registry.items()):
-            if name in state["skills"]:
+            if name in state["skills"] and state["skills"][name]["status"] != "blocked":
                 continue
             if name not in adapters:
                 state["skills"][name] = {"status": "blocked", "reason": "adapter unavailable"}
@@ -53,7 +53,7 @@ def dispatch(project, registry, adapters, library, run_id, max_jobs=8):
                 p = adapters[name](project, "assess", None)
                 if p is None:
                     state["skills"][name] = {"status": "not_applicable"}
-                elif not isinstance(p, dict) or not all(isinstance(p.get(k), str) and p[k].strip() for k in ("task", "target")):
+                elif not isinstance(p, dict) or not all(isinstance(p.get(k), str) and p[k].strip() for k in ("task", "target")) or type(p.get("priority", 0)) is not int:
                     raise ValueError("invalid proposal")
                 else:
                     state["skills"][name] = {"status": "proposed", "proposal": p}
@@ -68,13 +68,16 @@ def dispatch(project, registry, adapters, library, run_id, max_jobs=8):
             key = p["target"].strip().casefold()
             if key in used:
                 continue
-            used.add(key)
-            if key in state["jobs"]:
+            previous = state["jobs"].get(key, {})
+            if previous.get("status") in ("saved_local", "running"):
+                continue
+            if name not in adapters:
                 continue
             if count >= max_jobs:
                 break
+            used.add(key)
             count += 1
-            state["jobs"][key] = {"skill": name, "status": "running"}
+            state["jobs"][key] = {"skill": name, "status": "running", "attempts": previous.get("attempts", 0) + 1}
             save(state)
             try:
                 result = adapters[name](project, "execute", p)
@@ -101,9 +104,9 @@ def dispatch(project, registry, adapters, library, run_id, max_jobs=8):
                     if digest(dest) != sha:
                         raise ValueError("library hash mismatch")
                     entries.append({"sha256": sha, "name": src.name, "path": str(dest.relative_to(root))})
-                state["jobs"][key] = {"skill": name, "status": "saved_local", "artifacts": entries}
+                state["jobs"][key] = {"skill": name, "status": "saved_local", "attempts": previous.get("attempts", 0) + 1, "artifacts": entries}
             except Exception as e:
-                state["jobs"][key] = {"skill": name, "status": "blocked", "reason": str(e)}
+                state["jobs"][key] = {"skill": name, "status": "blocked", "attempts": previous.get("attempts", 0) + 1, "reason": str(e)}
             save(state)
         return state
     finally:

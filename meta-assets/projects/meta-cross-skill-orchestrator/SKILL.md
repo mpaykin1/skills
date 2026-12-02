@@ -3,7 +3,7 @@ name: meta-cross-skill-orchestrator
 description: "Обязательный перекрёстный запуск авторских META-скилов при работе над игровым проектом: живой реестр, вклад каждого скила, исполнение, общая библиотека."
 ---
 
-# META CROSS-SKILL ORCHESTRATOR v0.1.0
+# META CROSS-SKILL ORCHESTRATOR v0.1.2
 
 1. На входе любого авторского игрового скила создай один run_id для проекта и текущего этапа. Восстанови START_HERE.md и PROGRESS.json через META CHECKPOINT GUARD. Зафиксируй цель завершения этапа, утверждённые модели, стиль, управление, физику, разрешённые ветки и бюджет. Не создавай второй run_id из дочернего вызова.
 2. Получи полный живой реестр авторских плагинов (все страницы list_owned_personal_plugins) и установленный список skills__list. Не включай сторонние приложения. Сопоставь реальные entrypoints, версии и зависимости. Не считай описание запуском. Если скилл недоступен, отметь blocked; не имитируй его.
@@ -18,3 +18,6 @@ description: "Обязательный перекрёстный запуск а�
 Local dispatcher.py supports real host-supplied adapters, lock, checkpoints and hash-deduplicated local storage. It does not provide an AI executor, automatically start ChatGPT plugins, deploy MCP, or publish to GitHub. The ChatGPT host executes available skills explicitly in the current turn. If no executor exists, preserve blocked states.
 
 Source: https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-orchestrator-v010/meta-assets/projects/meta-cross-skill-orchestrator
+
+## Recovery v0.1.2
+Re-run the same project/stage and registry snapshot after a blocked adapter becomes available. Blocked assessments and failed executions may retry once per invocation; successful target jobs are never repeated. Running jobs left by interruption require explicit reconciliation before retry. Invalid priorities are rejected at assessment. Each run has a bounded execution budget (1–256); new skills discovered after the snapshot join the next stage. Do not mistake local validated artifacts for publication.
