@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "goal": "meta-finish:demo:stale-ledger-file-read",
+  "repo": "mpaykin1/skills",
+  "base": "83f03d0921113f5911a7de9a8ac905b5be955650",
+  "pr_base": "lab/meta-finish-20261201",
+  "branch": "nexus/work-meta-finish-ledger-read-race-20261201",
+  "base_blob": "3bd095efe08c8a0b77e65ccec4bc9dc30a7a6f11",
+  "candidate_blob": "9ab45eaddef03f089b29c23248c8794dfb0826ad",
+  "local_verification": {
+    "baseline": "0/4 passed",
+    "candidate": "4/4 passed",
+    "runtime": "Node v22.16.0",
+    "scope": "manual preparation, not automation outcome"
+  },
+  "files": [
+    {
+      "path": "meta-finish/skills/meta-finish/demo.html",
+      "operation": "update",
+      "expected_blob": "3bd095efe08c8a0b77e65ccec4bc9dc30a7a6f11",
+      "content": "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>META FINISH</title><style>body{background:#10151b;color:#e3e9f2;font:16px system-ui;margin:0;padding:24px;max-width:760px;margin:auto}h1{letter-spacing:.15em}small,p{color:#9aabba}article{background:#1b2530;border:1px solid #30404d;padding:16px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere}input,select{font:inherit;color:inherit;background:#19232d;border:1px solid #42556a;padding:10px;border-radius:8px;max-width:100%}label{display:block;margin:12px 0}.stats{display:flex;flex-wrap:wrap;gap:8px}.stats span{padding:12px;border:1px solid #415162;border-radius:8px}h2{font-size:18px}#err{color:#ffaf87}</style><h1>META FINISH</h1><p>Локальный просмотр реестра. Данные не отправляются в сеть.</p><label>Открыть TASKS.json <input id=\"file\" type=\"file\" accept=\".json,application/json\"></label><div class=\"stats\" id=\"stats\"></div><h2>Следующая доступная задача</h2><article id=\"next\">Реестр не загружен</article><label>Статус <select id=\"filter\"><option value=\"all\">Все</option></select></label><div id=\"err\" role=\"alert\"></div><section id=\"rows\"></section><script>const $=id=>document.getElementById(id),states=['discovered','ready','running','blocked','verify','done'],names=['Найдены','Готовы','В работе','Блокер','Проверка','Завершены'];let data={schema:1,revision:0,tasks:[]};for(let i=0;i<states.length;i++){let o=document.createElement('option');o.value=states[i];o.textContent=names[i];$('filter').append(o)}function render(){let a=data.tasks;$('stats').replaceChildren();states.forEach((s,i)=>{let e=document.createElement('span');e.textContent=names[i]+': '+a.filter(t=>t.status===s).length;$('stats').append(e)});let done=new Set(a.filter(t=>t.status==='done').map(t=>t.id)),next=a.filter(t=>t.status==='ready'&&(t.dependencies||[]).every(x=>done.has(x))).sort((a,b)=>(a.priority??3)-(b.priority??3)||String(a.updatedAt||'').localeCompare(String(b.updatedAt||'')))[0];$('next').textContent=next?next.title+' — '+(next.nextAction||''):'Нет доступных задач';$('rows').replaceChildren();for(let t of a.filter(t=>$('filter').value==='all'||t.status===$('filter').value)){let e=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=t.title;p.textContent=[t.project,names[states.indexOf(t.status)],t.blocker,t.nextAction,t.result].filter(Boolean).join(' · ');e.append(h,p);$('rows').append(e)}}$('filter').onchange=render;let selectionGeneration=0;$('file').onchange=async()=>{const generation=++selectionGeneration,file=$('file').files[0];if(!file){$('err').textContent='';return}try{const raw=await file.text();if(generation!==selectionGeneration)return;let v=JSON.parse(raw);if(v.schema!==1||!Array.isArray(v.tasks)||v.tasks.some(t=>!t||typeof t.id!=='string'||typeof t.title!=='string'||!states.includes(t.status)||!Array.isArray(t.dependencies)||!t.dependencies.every(x=>typeof x==='string'))||new Set(v.tasks.map(t=>t.id)).size!==v.tasks.length)throw Error('Некорректный формат реестра');data=v;$('err').textContent='';render()}catch(e){if(generation===selectionGeneration)$('err').textContent=e.message}};render()</script></html>\n"
+    },
+    {
+      "path": "meta-finish/skills/meta-finish/test_ledger_read_race.cjs",
+      "operation": "create",
+      "content": "const assert=require('node:assert/strict');\nconst fs=require('node:fs');\nconst vm=require('node:vm');\nconst test=require('node:test');\nconst html=fs.readFileSync(process.argv[2]||__dirname+'/demo.html','utf8');\nconst script=html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];\nfunction mount(){\n  const element=()=>({textContent:'',value:'all',files:[],children:[],append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x}});\n  const nodes=Object.fromEntries(['file','filter','stats','next','err','rows'].map(k=>[k,element()]));\n  vm.runInNewContext(script,{document:{getElementById:k=>nodes[k],createElement:element}});\n  return {nodes,select(file){nodes.file.files=file?[file]:[];return nodes.file.onchange()}};\n}\nfunction deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {file:{text:()=>promise},resolve,reject}}\nconst ledger=title=>JSON.stringify({schema:1,tasks:[{id:title,title,status:'ready',dependencies:[]}]});\nconst immediate=value=>({text:async()=>value});\ntest('slow previous success cannot replace newest file',async()=>{const m=mount(),a=deferred(),p=m.select(a.file);await m.select(immediate(ledger('new')));a.resolve(ledger('old'));await p;assert.match(m.nodes.next.textContent,/^new/);assert.equal(m.nodes.err.textContent,'')});\ntest('slow previous failure cannot show stale error',async()=>{const m=mount(),a=deferred(),p=m.select(a.file);await m.select(immediate(ledger('new')));a.reject(Error('stale'));await p;assert.match(m.nodes.next.textContent,/^new/);assert.equal(m.nodes.err.textContent,'')});\ntest('newest failure remains visible after old success',async()=>{const m=mount(),a=deferred(),p=m.select(a.file);await m.select(immediate('invalid'));const err=m.nodes.err.textContent;assert.ok(err);a.resolve(ledger('old'));await p;assert.equal(m.nodes.err.textContent,err);assert.doesNotMatch(m.nodes.next.textContent,/^old/)});\ntest('empty selection invalidates old pending read',async()=>{const m=mount();await m.select(immediate(ledger('kept')));const a=deferred(),p=m.select(a.file);await m.select(null);a.resolve(ledger('old'));await p;assert.match(m.nodes.next.textContent,/^kept/);assert.equal(m.nodes.err.textContent,'')});\n"
+    },
+    {
+      "path": ".github/workflows/nexus-ledger-read-race.yml",
+      "operation": "create",
+      "content": "name: META FINISH latest-file regression\non:\n  pull_request:\n    branches: [lab/meta-finish-20261201]\npermissions:\n  contents: read\njobs:\n  regression:\n    if: github.head_ref == 'nexus/work-meta-finish-ledger-read-race-20261201'\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          persist-credentials: false\n      - run: |\n          test \"$(git rev-parse HEAD)\" = \"${{ github.event.pull_request.head.sha }}\"\n          node meta-finish/skills/meta-finish/test_ledger_read_race.cjs\n"
+    }
+  ],
+  "replacements": [
+    [
+      "$('file').onchange=async()=>{try{let v=JSON.parse(await $('file').files[0].text());",
+      "let selectionGeneration=0;$('file').onchange=async()=>{const generation=++selectionGeneration,file=$('file').files[0];if(!file){$('err').textContent='';return}try{const raw=await file.text();if(generation!==selectionGeneration)return;let v=JSON.parse(raw);"
+    ],
+    [
+      "catch(e){$('err').textContent=e.message}};render()",
+      "catch(e){if(generation===selectionGeneration)$('err').textContent=e.message}};render()"
+    ]
+  ],
+  "guard": "Only authorized P3 may publish in assigned new branch; no merge, no overwrite of existing branch, no private data."
+}
