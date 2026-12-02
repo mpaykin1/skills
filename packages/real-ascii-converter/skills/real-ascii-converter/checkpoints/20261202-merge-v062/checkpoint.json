@@ -1,0 +1,175 @@
+{
+  "project_id": "real-ascii-converter",
+  "checkpoint_id": "20261202-merge-v062",
+  "parent_checkpoint_ids": [
+    "provided-v0.6",
+    "20261202-merge-v061",
+    "upstream-v0.6.1"
+  ],
+  "utc_time": "2026-12-02T10:35:31.154351+00:00",
+  "producer": "Real ASCII Converter",
+  "version": "0.6.2",
+  "source_revision": "6e1f896904fb41942502bd117143177f85e8957c",
+  "checkpoint_input_sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29",
+  "stage": "Browser-verified Three.js merge candidate",
+  "files": {
+    "META_FINISH.json": {
+      "bytes": 2099,
+      "sha256": "f05e7b5c3a960ddd7188104eec656c8bc450716322a47d2f685cb45f1bb024ad"
+    },
+    "SKILL.md": {
+      "bytes": 7292,
+      "sha256": "ceb538ba9cbc3eb998eb3bb80bce4548a0ae3f02ed085f99957823b0085b1702"
+    },
+    "START_HERE.md": {
+      "bytes": 1311,
+      "sha256": "b2a2a327756e123ec4d739308a97ad2b52a8debbba92c1d251434f1ec9dea790"
+    },
+    "build-isle.mjs": {
+      "bytes": 3035,
+      "sha256": "96ac043e723c7f6b6753ee1be4a9a13632249599deba5570c856e3e8a5a676f9"
+    },
+    "checkpoints/real-ascii-v06.zip": {
+      "bytes": 11697,
+      "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
+    },
+    "converter.mjs": {
+      "bytes": 829,
+      "sha256": "1767ba1d829cf5fcc268b6c3eaebc17939205f437ae00b2d0349c113924036de"
+    },
+    "cpu-reference.html": {
+      "bytes": 14269,
+      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
+    },
+    "demo.html": {
+      "bytes": 1299487,
+      "sha256": "db3c1f2169a672e8e2bb6723d2dd6bd798129a9ff362cb7edc83bb36cd725db4"
+    },
+    "diagnostics/README.md": {
+      "bytes": 4240,
+      "sha256": "d2ba3dec05f188f7b6395a96fa45378d629acfc9bf4bb8424dc1d4377294baca"
+    },
+    "diagnostics/check-isle-parity.cjs": {
+      "bytes": 2616,
+      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 6670,
+      "sha256": "c16a520b924b40747d06e506ef403edb8d642ef4069f43ccf279848816fc0037"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 4910,
+      "sha256": "6df57732bd8391440bf91edd2b08eb771d90453b4eb093b9e4262b243529fd27"
+    },
+    "package-lock.json": {
+      "bytes": 43682,
+      "sha256": "0e95d9a7b2f3480bcf4d3f36d8a52391ddfb2e35392d80b82d0f30a4bf10e798"
+    },
+    "package.json": {
+      "bytes": 412,
+      "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
+    },
+    "pipeline.mjs": {
+      "bytes": 1169,
+      "sha256": "0c223a8df4e811dbb2b123d689dcfb76f369c0056220028116244d730f60fc2a"
+    },
+    "postprocess.mjs": {
+      "bytes": 971,
+      "sha256": "1c67a21a30d9b73ecf50bc66dbd2d26a65352ef27ed632ee6fce1790eaad9574"
+    },
+    "static-bvh.mjs": {
+      "bytes": 743,
+      "sha256": "931010c514bb7efbbc801de90469ae11635fd72fcba5a19082841c888a5998bc"
+    },
+    "surface.mjs": {
+      "bytes": 2082,
+      "sha256": "b908551f831ecc3c12cac6ab041792e91d621c5591e488068f62e9508fd316ba"
+    },
+    "three-ascii.mjs": {
+      "bytes": 7544,
+      "sha256": "3a2ea1a4a7920c6558f116231a8fff1943eeeeb8a679fd5d18ac08650bb1ff9c"
+    }
+  },
+  "decisions": [
+    "Keep the game’s single r160 runtime and original simulation. Apply glyphs in material/particle space.",
+    "Use the v0.6 color pass for final desaturation. Preserve special effects with explicit anchors and share their live uniforms.",
+    "Retain both GLB optimization routes. Meshopt compression is opt-in and candidate-only.",
+    "Preserve concurrent color ASCII mode and public material controls. Start the game in monochrome ASCII."
+  ],
+  "dependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/extensions": "4.2.1",
+    "@gltf-transform/functions": "4.2.1",
+    "@webgpu/glslang": "0.0.15",
+    "esbuild": "0.25.12",
+    "meshoptimizer": "0.22.0",
+    "playwright-core": "1.58.2",
+    "spectorjs": "0.9.33",
+    "three": "0.160.0",
+    "three-mesh-bvh": "0.8.0",
+    "three.quarks": "0.12.0",
+    "webgl-lint": "1.11.4"
+  },
+  "build_entry": "build-isle.mjs",
+  "verification": {
+    "webgl": "Chromium 156 / Playwright 1.58.2 / ANGLE SwiftShader CPU over loopback HTTP",
+    "viewports": [
+      {
+        "width": 844,
+        "height": 390,
+        "linked_programs": 72,
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.984003,
+        "original_chroma_fraction": 0.991451
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "linked_programs": 70,
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.989929,
+        "original_chroma_fraction": 0.995442
+      }
+    ],
+    "controls": "Start, skip intro, touch joystick movement, jump input, keyboard/touch toggles for both graphics switches",
+    "errors": {
+      "page": 0,
+      "shader_link": 0,
+      "webgl": 0,
+      "external_http_requests": 0
+    },
+    "tools": "Lockfile npm ci and dependency tree checked. Inventory, static BVH and reversible raycast checked. meshopt candidate written then decoded with glTF Transform using an offline smoke fixture.",
+    "file_scheme": "ERR_BLOCKED_BY_ADMINISTRATOR; local HTTP passed",
+    "preview": "Port 3000 returned the verified standalone HTML. Owner authentication required.",
+    "parity": {
+      "tested_commit": "41711edfef4d1272c27229cc1b6394f880d3ee98",
+      "baseline": "original standalone",
+      "checks": [
+        "Jump and landing",
+        "Game save persisted on reload",
+        "Quest field restored from save",
+        "Zero page errors"
+      ]
+    },
+    "size": "1,299,487 bytes. Saves 452 bytes versus 0.1.1 without changing embedded assets."
+  },
+  "blockers": [
+    "Full Three.js gameplay and effect parity across biomes, cameras and all supported input paths. Physical-phone profiling and glyph stability.",
+    "Validate particle effects through their full event lifetimes and audit custom unadapted shaders and transmissive glass.",
+    "Run ACL and Ozz as alternate compression paths on the same production skeletal asset. Runtime KTX2, Material Maker export, Spector.js and WebGL Lint capture also remain.",
+    "Sprite Stacking, Babylon.js, Godot and Unity adapters after full Three.js acceptance.",
+    "Verify access to private META ASSETS, canonical META ARTIFACTS and META Finish ledger for guarded sync."
+  ],
+  "next_action": "Complete Three.js parity and production effect verification before porting other engines.",
+  "sync": {
+    "github": "Merge candidate for authorized working branch",
+    "plugin": "Release candidate for guarded update",
+    "meta_assets": "pending Library access",
+    "meta_artifacts": "pending canonical catalog access",
+    "meta_finish": "pending canonical ledger access"
+  },
+  "merged_source_revisions": [
+    "41711edfef4d1272c27229cc1b6394f880d3ee98",
+    "6e1f896904fb41942502bd117143177f85e8957c"
+  ]
+}

@@ -1,9 +1,9 @@
 {
-  "version": "0.6.1",
-  "stage": "Playable v0.6 checkpoint continuation",
+  "version": "0.6.4",
+  "stage": "Published standalone island 0.6.3 with lighting and effects improvements",
   "updated": "2026-12-02",
-  "baseline_commit": "4e8077a728435f95a7aa6e4980e54022592ed35e",
-  "last_known_good": "0.1.1 ASCII and original modes, commit 742b95d05cf7c1ce3885015dff4a230e2ce69573",
+  "baseline_commit": "6e1f896904fb41942502bd117143177f85e8957c",
+  "last_known_good": "0.6.2 at 924efc6bbc1187c3dca5ccbf9b838dacfd39e4c4",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -11,13 +11,205 @@
   "build": {
     "entry": "build-isle.mjs",
     "candidate_demo": {
-      "bytes": 1301972,
-      "sha256": "13b67d4bb5354a49c1b88dab7dae0dea219c29263ec696e7c60777a245fe54c1"
+      "bytes": 1299487,
+      "sha256": "db3c1f2169a672e8e2bb6723d2dd6bd798129a9ff362cb7edc83bb36cd725db4"
     },
-    "game_render": "Three.js r160 with material-space glyphs",
+    "game_render": "Three.js r160, material-space glyphs, final desaturation",
     "external_runtime_requests": 0
   },
   "verification": {
+    "webgl": "Chromium 156 / Playwright 1.58.2 / ANGLE SwiftShader CPU over loopback HTTP",
+    "viewports": [
+      {
+        "width": 844,
+        "height": 390,
+        "linked_programs": 72,
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.984003,
+        "original_chroma_fraction": 0.991451
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "linked_programs": 70,
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.989929,
+        "original_chroma_fraction": 0.995442
+      }
+    ],
+    "controls": "Start, skip intro, touch joystick movement, jump input, keyboard/touch toggles for both graphics switches",
+    "errors": {
+      "page": 0,
+      "shader_link": 0,
+      "webgl": 0,
+      "external_http_requests": 0
+    },
+    "tools": "Lockfile npm ci and dependency tree checked. Inventory, static BVH and reversible raycast checked. meshopt candidate written then decoded with glTF Transform using an offline smoke fixture.",
+    "file_scheme": "ERR_BLOCKED_BY_ADMINISTRATOR; local HTTP passed",
+    "preview": "Port 3000 returned the verified standalone HTML. Owner authentication required.",
+    "parity": {
+      "tested_commit": "41711edfef4d1272c27229cc1b6394f880d3ee98",
+      "baseline": "original standalone",
+      "checks": [
+        "Jump and landing",
+        "Game save persisted on reload",
+        "Quest field restored from save",
+        "Zero page errors"
+      ]
+    },
+    "size": "1,299,487 bytes. Saves 452 bytes versus 0.1.1 without changing embedded assets.",
+    "additional_diagnostics": {
+      "glslang": "0.0.15 compiled the monochrome fragment translated to GLSL 450 into 359 SPIR-V words. Actual WebGL program link verified separately in Chromium.",
+      "spector_js": {
+        "version": "0.9.33",
+        "scope": "one title-scene WebGL frame per mode",
+        "ASCII": {
+          "commands": 1487,
+          "draws": 252
+        },
+        "original": {
+          "commands": 1468,
+          "draws": 251
+        },
+        "note": "Capture emitted a diagnostic context-type probe warning; both frames contained draw commands."
+      },
+      "webgl_lint": {
+        "version": "1.11.4",
+        "scope": "initial scene startup",
+        "debug_extension_available": true,
+        "errors": []
+      }
+    }
+  },
+  "remaining": "META_FINISH.json",
+  "persistence": {
+    "github": "Publication and candidate read back at 1fca37f46ccb41ba1bce6c386ef3397270172711",
+    "plugin": "0.6.3 release, preserving public 0.6.2 demo",
+    "meta_assets": "Library connector unavailable. Original v0.6 ZIP preserved on GitHub.",
+    "meta_artifacts": "plugin descriptor updated and read back; canonical catalog access pending",
+    "meta_finish": "META Finish 1.7.3 handoff published; canonical private ledger access pending",
+    "receipt": "checkpoints/20261202-merge-v062/sync-receipt.json"
+  },
+  "files": {
+    ".gitignore": {
+      "bytes": 14,
+      "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
+    },
+    "META_FINISH.json": {
+      "bytes": 2552,
+      "sha256": "55d1a02e9a0295c83bc50e19857c6b9960a884102dbc98988fe32fe00de59de7"
+    },
+    "SKILL.md": {
+      "bytes": 9536,
+      "sha256": "8b6b878faf6d299970a8154227fe1b6cd4485eb1e28ef9ceb5e083b4c929b982"
+    },
+    "START_HERE.md": {
+      "bytes": 1938,
+      "sha256": "4cc44bb41aa4d026d1d210b9e031ce5bd72d3074f106345e9918d8e65a30559b"
+    },
+    "build-isle.mjs": {
+      "bytes": 3035,
+      "sha256": "96ac043e723c7f6b6753ee1be4a9a13632249599deba5570c856e3e8a5a676f9"
+    },
+    "demo.html": {
+      "bytes": 1300452,
+      "sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb"
+    },
+    "diagnostics/README.md": {
+      "bytes": 4240,
+      "sha256": "d2ba3dec05f188f7b6395a96fa45378d629acfc9bf4bb8424dc1d4377294baca"
+    },
+    "diagnostics/acl-smoke.cc": {
+      "bytes": 1525,
+      "sha256": "82a60c5de9b4594bd20cd23a9c8967cc4f01215584f80b5ee2a26134231dc5a8"
+    },
+    "diagnostics/native-sources.sha256": {
+      "bytes": 412,
+      "sha256": "e2509c3770e265239a13cb83542290710ffe74049059d3f4df2429cedfb1d682"
+    },
+    "fonts/Pixelify-OFL.txt": {
+      "bytes": 4394,
+      "sha256": "62247d172c6173c3deaa58dc9e5e77d7942977048281a40e68fd766c4168e582"
+    },
+    "fonts/cyrillic.woff2": {
+      "bytes": 5064,
+      "sha256": "a9101c1c351ac29a794b88679caced6062f453fcab9c031ffd84074896f886e9"
+    },
+    "fonts/font.css": {
+      "bytes": 1196,
+      "sha256": "226553685e5a2d3623f6ca2c7bb2d3379570710729d504acae5b86c20865d332"
+    },
+    "fonts/latin-ext.woff2": {
+      "bytes": 8208,
+      "sha256": "0afa0101fd8c5892b1661f7561564c98f0aa13ef2d6609809d477820c4bc6c89"
+    },
+    "fonts/latin.woff2": {
+      "bytes": 12016,
+      "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 5358,
+      "sha256": "6aa6c93eaaffa45530a2646cd1136572d8552063537f0594ae260f5b1534ce86"
+    },
+    "optimize-glb.mjs": {
+      "bytes": 1096,
+      "sha256": "06ea40ea6191d8c9f3966c58271bb670e490e3ccfa37ea1a07dc9fa555834732"
+    },
+    "package-lock.json": {
+      "bytes": 43682,
+      "sha256": "0e95d9a7b2f3480bcf4d3f36d8a52391ddfb2e35392d80b82d0f30a4bf10e798"
+    },
+    "package.json": {
+      "bytes": 412,
+      "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
+    },
+    "static-bvh.mjs": {
+      "bytes": 743,
+      "sha256": "931010c514bb7efbbc801de90469ae11635fd72fcba5a19082841c888a5998bc"
+    },
+    "three-ascii.mjs": {
+      "bytes": 8424,
+      "sha256": "0778cf893305afc38f8a2e42150ab3a9760f126daf6215a0f930bff8746782cc"
+    },
+    "cpu-reference.html": {
+      "bytes": 14269,
+      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
+    },
+    "diagnostics/check-isle-parity.cjs": {
+      "bytes": 2616,
+      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
+    },
+    "surface.mjs": {
+      "bytes": 2082,
+      "sha256": "b908551f831ecc3c12cac6ab041792e91d621c5591e488068f62e9508fd316ba"
+    },
+    "converter.mjs": {
+      "bytes": 829,
+      "sha256": "1767ba1d829cf5fcc268b6c3eaebc17939205f437ae00b2d0349c113924036de"
+    },
+    "pipeline.mjs": {
+      "bytes": 1169,
+      "sha256": "0c223a8df4e811dbb2b123d689dcfb76f369c0056220028116244d730f60fc2a"
+    },
+    "postprocess.mjs": {
+      "bytes": 971,
+      "sha256": "1c67a21a30d9b73ecf50bc66dbd2d26a65352ef27ed632ee6fce1790eaad9574"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 6670,
+      "sha256": "c16a520b924b40747d06e506ef403edb8d642ef4069f43ccf279848816fc0037"
+    },
+    "checkpoints/real-ascii-v06.zip": {
+      "bytes": 11697,
+      "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
+    },
+    "META_ARTIFACT.json": {
+      "bytes": 741,
+      "sha256": "cda805cbf4e4cd53df867f17f3ee46e3f9460de9b8ec558092edeb1cb8ef08df"
+    }
+  },
+  "checkpoint": "checkpoints/20261202-pages-v063/checkpoint.json",
+  "previous_verification": {
     "browser": "Chromium/SwiftShader CPU via local loopback; file scheme blocked by browser policy",
     "candidate_viewports": [
       [
@@ -104,124 +296,48 @@
       }
     }
   },
-  "remaining": "META_FINISH.json",
-  "persistence": {
-    "git_scope": "Owner-approved standalone game HTML, converter source, lockfile, fonts and the supplied v0.6 archive",
-    "meta_assets": "pending library connector",
-    "meta_artifacts": "pending canonical catalog access",
-    "meta_finish": "pending canonical ledger access"
+  "publication": {
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/",
+    "download_url": "https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip",
+    "download_filename": "Остров.html",
+    "html": {
+      "bytes": 1300452,
+      "sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb"
+    },
+    "deployed_branch": "gh-pages",
+    "deployed_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "source_commit": "1fca37f46ccb41ba1bce6c386ef3397270172711",
+    "verification": "Both Pages URLs return HTTP 200 with matching HTML SHA-256 including ZIP payload. Chromium / SwiftShader tested both touch orientations. Physical iPhone and file:// checks pending.",
+    "version": "0.6.3"
   },
-  "files": {
-    ".gitignore": {
-      "bytes": 14,
-      "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
-    },
-    "META_FINISH.json": {
-      "bytes": 1975,
-      "sha256": "df48d14eea6eecf40b8e15e6bd9f8b6dc7bedfa2d6467e75c2161e11e7ea036f"
-    },
-    "SKILL.md": {
-      "bytes": 6975,
-      "sha256": "93d7e25da79ddd303a47bda992cc30f525b342f522be4b27dcc900fe59404dd6"
-    },
-    "START_HERE.md": {
-      "bytes": 1209,
-      "sha256": "c6592e83f4897e8fb6fc0133fb93c7dd4be08d73fe351e016a2074a708dc12f2"
-    },
-    "build-isle.mjs": {
-      "bytes": 2709,
-      "sha256": "d3ca7601549be280c6205c544f02736129ae76a2f996e0030ddbc47abb617439"
-    },
-    "checkpoints/real-ascii-v06.zip": {
-      "bytes": 11697,
-      "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
-    },
-    "cpu-reference.html": {
-      "bytes": 14269,
-      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
-    },
-    "demo.html": {
-      "bytes": 1301972,
-      "sha256": "13b67d4bb5354a49c1b88dab7dae0dea219c29263ec696e7c60777a245fe54c1"
-    },
-    "diagnostics/README.md": {
-      "bytes": 3763,
-      "sha256": "557e15db4c97398a83c924d23acd7638c769c2dd630fc82de7aba3e55d9e470c"
-    },
-    "diagnostics/acl-smoke.cc": {
-      "bytes": 1525,
-      "sha256": "82a60c5de9b4594bd20cd23a9c8967cc4f01215584f80b5ee2a26134231dc5a8"
-    },
-    "diagnostics/check-isle-parity.cjs": {
-      "bytes": 2616,
-      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
-    },
-    "diagnostics/native-sources.sha256": {
-      "bytes": 412,
-      "sha256": "e2509c3770e265239a13cb83542290710ffe74049059d3f4df2429cedfb1d682"
-    },
-    "fonts/Pixelify-OFL.txt": {
-      "bytes": 4394,
-      "sha256": "62247d172c6173c3deaa58dc9e5e77d7942977048281a40e68fd766c4168e582"
-    },
-    "fonts/cyrillic.woff2": {
-      "bytes": 5064,
-      "sha256": "a9101c1c351ac29a794b88679caced6062f453fcab9c031ffd84074896f886e9"
-    },
-    "fonts/font.css": {
-      "bytes": 1196,
-      "sha256": "226553685e5a2d3623f6ca2c7bb2d3379570710729d504acae5b86c20865d332"
-    },
-    "fonts/latin-ext.woff2": {
-      "bytes": 8208,
-      "sha256": "0afa0101fd8c5892b1661f7561564c98f0aa13ef2d6609809d477820c4bc6c89"
-    },
-    "fonts/latin.woff2": {
-      "bytes": 12016,
-      "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
-    },
-    "isle-ascii.mjs": {
-      "bytes": 3477,
-      "sha256": "577362f6f13654dc79210803793483a448d58829f63bc18eb03f2fa88eaab7c0"
-    },
-    "optimize-glb.mjs": {
-      "bytes": 1096,
-      "sha256": "06ea40ea6191d8c9f3966c58271bb670e490e3ccfa37ea1a07dc9fa555834732"
-    },
-    "package-lock.json": {
-      "bytes": 43682,
-      "sha256": "0e95d9a7b2f3480bcf4d3f36d8a52391ddfb2e35392d80b82d0f30a4bf10e798"
-    },
-    "package.json": {
-      "bytes": 412,
-      "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
-    },
-    "postprocess.mjs": {
-      "bytes": 986,
-      "sha256": "8ec2dd7afffef68a5f7401cd14bc204028e068cc41ef78659980cb3cf0021473"
-    },
-    "static-bvh.mjs": {
-      "bytes": 789,
-      "sha256": "9466fc31da439271c3bde5b3cda82c1d9dc3d5896f599767d537acde03b6d181"
-    },
-    "surface.mjs": {
-      "bytes": 1572,
-      "sha256": "b1da3eb268ee1790bcf7233b2bcf2342e635ebcc6994fe486a3fc1418ac58755"
-    },
-    "three-ascii.mjs": {
-      "bytes": 6959,
-      "sha256": "59d6d13b760c80f9b0cb4640523e7185edc923f69c318d09fad99cea82902b48"
-    }
-  },
-  "v06_checkpoint": {
-    "path": "checkpoints/real-ascii-v06.zip",
-    "bytes": 11697,
-    "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
-  },
-  "remaining_v06": [
-    "Production skeletal clip comparison for ACL/Ozz",
-    "KTX2 runtime and Material Maker ASCII material",
-    "Campaign and actual mobile device performance",
-    "Babylon.js, Godot and Unity production adapters"
-  ]
+  "render_candidate": {
+    "path": "demo.html",
+    "bytes": 1300452,
+    "sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb",
+    "changes": [
+      "Opt-in lighting-driven glyph selection",
+      "Water glyphs anchored to world coordinates",
+      "Mist glyph opacity with existing drift",
+      "Particle glyph opacity with original point simulation"
+    ],
+    "verification": "Published after Chromium/SwiftShader viewport checks, 72 and 70 linked programs, respectively; no JS or WebGL errors, no external requests, touch movement, jump and all three graphics modes.",
+    "viewports": [
+      {
+        "size": [
+          844,
+          390
+        ],
+        "linked_programs": 72,
+        "mono_chroma_fraction": 0
+      },
+      {
+        "size": [
+          390,
+          844
+        ],
+        "linked_programs": 70,
+        "mono_chroma_fraction": 0
+      }
+    ]
+  }
 }

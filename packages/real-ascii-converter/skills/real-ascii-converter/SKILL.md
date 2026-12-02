@@ -2,7 +2,7 @@
 name: real-ascii-converter
 description: Convert a finished game into genuine 3D ASCII using its existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js, other engines via explicit adapters.
 ---
-# Real ASCII Converter v0.6.1
+# Real ASCII Converter v0.6.4
 Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, gameplay, physics, collision shapes, camera, levels, dialogue, audio, saves and controls. Work on a copy; never overwrite the original. Apply META CHECKPOINT GUARD, Animated World Guard, Black Screen Guard and META LIVE HTML STANDARD before production.
 
 ## Workflow
@@ -15,13 +15,26 @@ Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, g
 7. Save actual source, original/converted assets, reusable adapter, autonomous HTML and recovery checkpoint to META ASSETS, META ARTIFACTS and authorized GitHub branch (never main/meta6). See META CHECKPOINT GUARD. Update demo.html with each verified improvement.
 
 ## Included now
-- `checkpoints/real-ascii-v06.zip` is the unmodified v0.6 input checkpoint. The resumed implementation keeps the existing game shader anchors and renderer.
-- `three-ascii.mjs` provides reversible WebGL2 surface materials with rest-space sampling, distance filtering and clock-driven surface flow for water, fire and smoke. `update(seconds)` uses the game clock and `setMonochrome(enabled)` optionally converts material RGB while retaining alpha. Use `onUnsupported` to inventory materials without an applicable rule.
+- `checkpoints/real-ascii-v06.zip` preserves the owner-supplied baseline.
+- `three-ascii.mjs` provides reversible WebGL2 surface materials with stable rest-space sampling and distance filtering. Use `onUnsupported` to inventory materials without an applicable rule.
 - `build-isle.mjs` bundles the exact preserved «Остров сумерек» source into one offline HTML with embedded fonts and engine. `isle-ascii.mjs` adapts the original voxel meshes, terrain, water and selected particles. The source game's animated billboards and special effects without a reviewed anchor keep their approved rendering.
-- `postprocess.mjs` adds an optional final grayscale pass to the game’s existing composer. It preserves alpha and follows the scene’s surface glyph renderer. The island uses this pass when the player selects monochrome ASCII.
+- The v0.6 compatibility entry is `converter.mjs`. Reuse semantic material profiles and animated flow from `surface.mjs`; use `update(seconds)` with the source game's clock, `setDensity(value)` with its performance governor and `setMonochrome(enabled)` for reversible color. The optional `postprocess.mjs` pass desaturates the final color after source effects. Glyph coverage remains attached to mesh coordinates or original world particles. Toggle the material adapter and final pass together.
+- The island includes anchored glyph adapters for precipitation, water, waterfall, flame and selected smoke sprites without rewriting particle motion or alpha. The approved animated character art and unadapted effects keep their geometry and animation. See browser and effect coverage in PROGRESS.json.
 - `optimize-glb.mjs`, `static-bvh.mjs` and `diagnostics/` offer optional offline tools. ACL and Ozz are independent alternatives.
 - Load the original Real ASCII and apply the compatible material and legibility rules. Use META Game Fusion for geometry reuse, Animation Quality for evidence on animated assets, Solid Motion Guard and Animated World Guard for runtime checks, Blender Model Animation Enhancer for source-model preparation, Game Style Forge for shader diagnostics, and META Game Precision Guard for game parity. Checkpoint Guard, META Artifacts and META Finish maintain actual outputs and unresolved acceptance criteria.
 - `START_HERE.md` identifies the build entry and `PROGRESS.json` records current coverage.
 
 ## Mandatory META CHECKPOINT GUARD v1.2
 Before project work, before risky or long operations, after every meaningful stage, and before ending a turn with changed artifacts, execute the sibling ../meta-checkpoint-guard/SKILL.md contract. Restore stable START_HERE.md and PROGRESS.json; save actual code, assets and development decisions in META ASSETS and the authorized GitHub working branch; verify both stores before declaring the stage saved. Preserve earlier checkpoints and mark pending sync if either store fails. Shared helpers apply this at the project boundary, not recursively. Existing quality gates remain mandatory.
+
+## Обязательная публикация HTML
+
+После каждого обновления любой игры или HTML-демонстрации выдавай оба результата:
+
+1. Прямой HTTPS-адрес GitHub Pages, который сразу открывает игру. До выдачи проверь фактически опубликованный билд в браузере, запуск и управление на компьютере и iPhone. Если тест на реальном iPhone недоступен, укажи фактическую среду проверки и оставшийся пробел.
+2. Скачиваемый автономный файл с однословным именем по названию игры и расширением `.html`. Встрой движок, модели, текстуры, анимации, библиотеки, шрифты и звуки. Проверь запуск без CDN и внешних запросов. Если HTML нельзя прикрепить, выдай скачиваемый ZIP или GitHub Release с автономным HTML внутри.
+
+Перед выдачей проверь обе ссылки и соответствие опубликованных байтов проверенной сборке. Записывай версию, SHA-256, адреса и фактические проверки в checkpoint и META Finish. При сбое отметь конкретный блокер и сохрани последний рабочий выпуск. Ссылки на raw.githubusercontent.com, исходный код, репозиторий и страницы скачивания запрещены в качестве игровой ссылки. Сборку, копирование кода и запуск команд выполняет автор выпуска.
+
+### Island material revision 0.6.3
+`lightDrivenGlyphs` opts into selecting the surface glyph from existing material lighting. The island anchors water glyphs to world space and applies glyph opacity to mist and particle sprites. `demo.html` is the published build. See PROGRESS.json for device and browser coverage.
