@@ -2,6 +2,11 @@
 name: gif-outside
 description: Создаёт ZIP-пак отдельных анимированных GIF-кирпичиков любого экстерьера для сборки игровой 3D-локации. Используй при запросе ГИФ СНАРУЖИ, gif exterior, набор фасадов, наружные ассеты зданий, садов, улиц и окружения.
 ---
+
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
 # ГИФ СНАРУЖИ
 ## Вход и результат
 Пользователь сообщает тип экстерьера, например усадьба, замок, больница, вокзал, деревня, фабрика, храм, и необязательный референс/стиль. Самостоятельно определи комплект деталей. Не задавай лишних вопросов. Референс и явно заданный стиль выше дефолта. По умолчанию: мягкая объёмная масляная живопись, ночной хоррор, туман, приглушённый серо-золотой лунный свет, фактура материала, патина, живые края; архитектурный стиль зависит от здания. Никаких линий-чертежей, повторяющихся декоративных паттернов, надписей или людей, кроме явно запрошенного силуэта. Не подменяй изображение процедурной примитивной геометрией. Результат — отдельные GIF и один действительный ZIP, не картинка каталога или текст промпта.
