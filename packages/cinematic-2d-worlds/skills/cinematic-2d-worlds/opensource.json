@@ -1,0 +1,125 @@
+{
+  "version": "0.3.0",
+  "status": "partial_candidate",
+  "new_priority": [
+    {
+      "name": "N8AO",
+      "url": "https://github.com/N8python/n8ao",
+      "role": "contact AO; use half resolution or baked fallback"
+    },
+    {
+      "name": "LDtk",
+      "url": "https://github.com/deepnight/ldtk",
+      "role": "author depth layers, rails, entities and portals; offline import to SceneSpec"
+    },
+    {
+      "name": "xatlas",
+      "url": "https://github.com/jpcy/xatlas",
+      "role": "offline UV2 charts for baked lightmaps"
+    },
+    {
+      "name": "KTX-Software",
+      "url": "https://github.com/KhronosGroup/KTX-Software",
+      "role": "reuse existing KTX2/Basis pipeline; GPU texture compression"
+    },
+    {
+      "name": "Three.js SSRPass",
+      "url": "https://github.com/mrdoob/three.js",
+      "role": "optional WebGL2 screen-space reflections; prefer planar reflection on mobile"
+    },
+    {
+      "name": "pmndrs/reflections",
+      "url": "https://pmndrs.github.io/reflections/",
+      "role": "optional WebGPU hybrid reflections; requires compatible three and WebGPU"
+    },
+    {
+      "name": "pmndrs/gi",
+      "url": "https://github.com/pmndrs/gi",
+      "role": "optional WebGPU global illumination, not baseline"
+    }
+  ],
+  "reuse_not_duplicate": [
+    "Three.js",
+    "pmndrs/postprocessing",
+    "Material Maker",
+    "three.quarks",
+    "Effekseer",
+    "Rapier",
+    "three-mesh-bvh",
+    "Recast",
+    "glTF Transform",
+    "meshoptimizer",
+    "Pixelorama",
+    "Blender",
+    "Howler",
+    "YUKA",
+    "XState"
+  ],
+  "policy": "Verify actual versions, licenses and compatibility before installation. Reuse existing modules; fallback to baked light and planar reflections on WebGL2.",
+  "verified": [
+    {
+      "name": "Three.js",
+      "version": "0.186.1",
+      "license": "MIT",
+      "use": "WebGL2, dual camera projection, instanced facades, planar Reflector"
+    },
+    {
+      "name": "postprocessing",
+      "version": "6.39.6",
+      "license": "Zlib",
+      "use": "single high quality composer with RenderPass and N8AOPostPass"
+    },
+    {
+      "name": "N8AO",
+      "version": "2.1.0",
+      "license": "ISC",
+      "use": "half-resolution contact AO on high quality"
+    },
+    {
+      "name": "LDtk",
+      "version": "1.5.3",
+      "license": "MIT",
+      "use": "LDtk 1.5 entity JSON subset to SceneSpec at build time; project fixture hand-authored, editor not installed"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.27.0",
+      "license": "MIT",
+      "use": "standalone browser bundle"
+    },
+    {
+      "name": "Blender",
+      "version": "4.3.2",
+      "use": "CPU CLI startup verified; asset bake pending"
+    }
+  ],
+  "deferred": [
+    {
+      "names": [
+        "Three.js SSRPass",
+        "pmndrs/reflections"
+      ],
+      "reason": "single WebGL2 planar Reflector active on high quality; SSR and WebGPU paths deferred"
+    },
+    {
+      "names": [
+        "pmndrs/gi",
+        "xatlas"
+      ],
+      "reason": "approved environment meshes and tested CPU lightmap pipeline pending"
+    },
+    {
+      "names": [
+        "KTX-Software",
+        "meshoptimizer",
+        "glTF-Transform",
+        "Pixelorama",
+        "Material Maker",
+        "three.quarks",
+        "Effekseer",
+        "Rapier"
+      ],
+      "reason": "production pipeline and gameplay integration pending"
+    }
+  ]
+}
