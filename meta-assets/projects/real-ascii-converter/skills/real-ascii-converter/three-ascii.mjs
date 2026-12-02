@@ -1,17 +1,19 @@
 // Real ASCII Converter — original geometry/material lighting, reversible surface glyphs.
 // Pass the game's existing THREE namespace. No new renderer, loop or physics.
 import { materials } from './surface.mjs';
+export { inventory } from './surface.mjs';
 const DICT = { ...materials, foliage: { ...materials.foliage, glyphs: " .,v^'" },
   weather: { glyphs: ' .:*|', density: 12 },
   default: { glyphs: ' .:;+=#', density: 12 } };
-const monochromeGLSL = `vec3 raGray(vec3 color) {
-   return vec3(dot(color, vec3(0.2126, 0.7152, 0.0722)));
+const monochromeGLSL = `uniform float raMono;
+ vec3 raGray(vec3 color) {
+   return mix(color, vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), raMono);
  }`;
 
 export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monochrome=false,semanticDensity=false,resolve=(m,o)=>o.userData?.asciiMaterial||m.userData?.asciiMaterial||'default',resolveShader=()=>null,onUnsupported=()=>{}}={}){
  if(!Number.isFinite(density)||density<=0||density>1000)throw Error('Invalid density');
  const originals=new Map(), cache=new Map(), atlas=new Map();let enabled=true;
- const time = { value: 0 }, densityScale = { value: 1 };
+ const time = { value: 0 }, spacing = { value: density }, mono = { value: monochrome ? 1 : 0 };
  function glyphAtlas(kind){if(atlas.has(kind))return atlas.get(kind);const chars=DICT[kind].glyphs, c=document.createElement('canvas');c.width=8*64;c.height=64;const g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,64);g.font='bold 52px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';Array.from(chars).forEach((ch,i)=>g.fillText(ch,i*64+32,32));const texture=new THREE.CanvasTexture(c);texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping;const out={texture,count:chars.length};atlas.set(kind,out);return out;}
  function supported(m,o){
   return (m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.isMeshPhongMaterial||
@@ -21,7 +23,7 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
  function surfaceGLSL(){
   return vertexVaryings+`
  uniform sampler2D raAtlas;
- uniform float raCount, raDensity, raInk, raPaper, raTime, raDensityScale;
+ uniform float raCount, raDensity, raInk, raPaper, raTime, raProfileDensity;
  uniform vec2 raFlow;
  float raGlyph(vec2 p) {
    p += raFlow * raTime;
@@ -39,7 +41,7 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
    vec3 n=abs(raNormal);
    vec3 w=pow(n/max(max(n.x,n.y),max(n.z,0.0001)),vec3(12.0));
    w/=max(dot(w,vec3(1.0)),0.0001);
-   vec3 p=raPosition * (raDensity * raDensityScale);
+   vec3 p=raPosition * (raDensity * raProfileDensity);
    float glyph=raGlyph(p.yz)*w.x+raGlyph(p.xz)*w.y+raGlyph(p.xy)*w.z;
    return mix(raPaper,raInk,glyph);
  }
@@ -58,8 +60,8 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
   if(group.has(key))return group.get(key);
   const a=glyphAtlas(kind);
   const uniforms={
-   raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:{value:semanticDensity ? density * profile.density / 12 : density},
-   raTime: time, raDensityScale: densityScale, raFlow: { value: new THREE.Vector2(...(profile.flow ?? [0, 0])) },
+   raAtlas:{value:a.texture},raCount:{value:a.count},raDensity: spacing, raMono: mono,
+   raTime: time, raProfileDensity: { value: semanticDensity ? profile.density / 12 : 1 }, raFlow: { value: new THREE.Vector2(...(profile.flow ?? [0, 0])) },
    raInk:{value:ink},raPaper:{value:paper}
   };
   const copy = rule?.copyAsShaderMaterial ? new THREE.ShaderMaterial().copy(m) : m.clone();
@@ -79,8 +81,8 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
        vec2 uv=vec2((index+gl_PointCoord.x)/8.0,1.0-gl_PointCoord.y);
        return mix(1.0,mix(0.7,1.2,texture2D(raAtlas,uv).r),smoothstep(4.0,10.0,size));
      }\n`;
-   copy.fragmentShader=(monochrome ? monochromeGLSL : '')+(point?pointGLSL:surfaceGLSL())+m.fragmentShader.replace(fragmentAnchor,
-     `${fragmentAnchor}\n${color} *= ${point ? `raPoint(${glyphIndex})` : 'raTone()'};\n${monochrome ? `${color} = raGray(${color});\n` : ''}`);
+   copy.fragmentShader=monochromeGLSL+(point?pointGLSL:surfaceGLSL())+m.fragmentShader.replace(fragmentAnchor,
+     `${fragmentAnchor}\n${color} *= ${point ? `raPoint(${glyphIndex})` : 'raTone()'};\n${color} = raGray(${color});\n`);
   }
   const priorKey=m.customProgramCacheKey.call(m);
   copy.onBeforeCompile=function(shader,renderer){
@@ -95,12 +97,10 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
      '#include <begin_vertex>\nraPosition = position; raNormal = normal;');
    shader.fragmentShader=surfaceGLSL()+shader.fragmentShader.replace('#include <map_fragment>',
      '#include <map_fragment>\ndiffuseColor.rgb *= raTone();');
-   if (monochrome) {
-    shader.fragmentShader = monochromeGLSL + shader.fragmentShader.replace(
-      '#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = raGray(gl_FragColor.rgb);');
-   }
+   shader.fragmentShader = monochromeGLSL + shader.fragmentShader.replace(
+     '#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = raGray(gl_FragColor.rgb);');
   };
-  copy.customProgramCacheKey=()=>`${priorKey}|real-ascii-v3|${monochrome}|${key}`;
+  copy.customProgramCacheKey=()=>`${priorKey}|real-ascii-v3|${key}`;
   group.set(key,copy);
   return copy;
  }
@@ -128,7 +128,8 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,monoch
  const api = {
   scan, setEnabled, dispose,
   update(seconds) { if (Number.isFinite(seconds)) time.value = seconds; },
-  setDensity(scale) { if (Number.isFinite(scale) && scale > 0) densityScale.value = scale; },
+  setDensity(value) { if (Number.isFinite(value) && value > 0 && value <= 1000) spacing.value = value; },
+  setMonochrome(value) { mono.value = value ? 1 : 0; },
   get enabled() { return enabled; },
  };return api;
 }

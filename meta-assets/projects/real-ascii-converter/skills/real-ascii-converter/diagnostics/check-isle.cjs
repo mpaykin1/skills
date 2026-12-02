@@ -90,6 +90,13 @@ async function testViewport(browser, address, width, height) {
     await testTouch(page, width, height);
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
     const ascii = await colorFraction(page);
+    const mono = page.getByRole('button', { name: 'Чёрно-белая графика' });
+    await page.keyboard.press('g');
+    assert.equal(await mono.getAttribute('aria-pressed'), 'false');
+    const colorAscii = await colorFraction(page);
+    assert.ok(colorAscii > 0.02, 'Color ASCII did not restore color: ' + colorAscii);
+    await mono.tap({ timeout: 90000 });
+    assert.equal(await mono.getAttribute('aria-pressed'), 'true');
     await toggle.tap({ timeout: 90000 });
     assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
     const original = await colorFraction(page);
@@ -109,7 +116,7 @@ async function testViewport(browser, address, width, height) {
     assert.deepEqual(external, []);
     assert.ok(ascii < 0.001, 'ASCII canvas contains colored pixels: ' + ascii);
     assert.ok(original > 0.02, 'Original canvas did not restore color: ' + original);
-    console.log(JSON.stringify({ width, height, renderer, links, ascii, original, touch: 'joystick and jump' }));
+    console.log(JSON.stringify({ width, height, renderer, links, ascii, colorAscii, original, touch: 'joystick and jump' }));
   } finally {
     await page.close();
   }

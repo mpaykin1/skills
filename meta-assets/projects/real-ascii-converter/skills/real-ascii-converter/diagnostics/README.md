@@ -39,3 +39,7 @@ The [Material Maker 1.8 Linux release](https://github.com/RodZill4/material-make
 ## Island jump and save parity
 
 Build `original.html` with the `baseline` mode of `build-isle.mjs` and place the published ASCII demo beside it as `converted.html`. Serve the pair locally with `python -m http.server 4193 --bind 127.0.0.1 --directory /path/to/pair` and run `node diagnostics/check-isle-parity.cjs` from the skill directory. The script uses installed Chromium with software WebGL, exercises jump and landing, verifies a game-created save survives a reload, then seeds a marker into the save to check that the running quest reads it. Browser requests to external origins are blocked during the check.
+
+## Three.js mobile and shader regression
+
+Run `node diagnostics/check-isle.cjs demo.html` with installed Chromium and Playwright Core. This serves only the chosen HTML over loopback, runs the bundled game on SwiftShader, checks linked WebGL programs, verifies joystick movement and jump input, and samples framebuffer chroma in all three graphics modes. Both viewports use touch emulation. A complete pass leaves physical-device performance and full gameplay acceptance open.

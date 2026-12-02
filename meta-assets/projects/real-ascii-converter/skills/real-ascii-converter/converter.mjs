@@ -12,6 +12,8 @@ export function createConverter(THREE, { onUnsupported = () => {}, densityScale 
     resolve: (material, object) => object.userData?.asciiMaterial ?? material.userData?.asciiMaterial ?? 'stone',
     onUnsupported: (material, object, reason) => onUnsupported(object, material, reason),
   });
+  const setAbsoluteDensity = converter.setDensity;
+  converter.setDensity = scale => setAbsoluteDensity(12 * scale);
   converter.setDensity(densityScale);
   return converter;
 }

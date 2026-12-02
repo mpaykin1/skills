@@ -1,9 +1,9 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "stage": "Browser-verified Three.js merge candidate",
   "updated": "2026-12-02",
-  "baseline_commit": "8089b9b4ea9b13f8c735387172d9ab149bf37533",
-  "last_known_good": "0.1.1 at 8089b9b4ea9b13f8c735387172d9ab149bf37533",
+  "baseline_commit": "6e1f896904fb41942502bd117143177f85e8957c",
+  "last_known_good": "0.6.1 at 6e1f896904fb41942502bd117143177f85e8957c",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -11,8 +11,8 @@
   "build": {
     "entry": "build-isle.mjs",
     "candidate_demo": {
-      "bytes": 1299013,
-      "sha256": "4526e7de87a868611d98faadc6f99ce2d22efb3eda640339b362b3967b790d88"
+      "bytes": 1299487,
+      "sha256": "db3c1f2169a672e8e2bb6723d2dd6bd798129a9ff362cb7edc83bb36cd725db4"
     },
     "game_render": "Three.js r160, material-space glyphs, final desaturation",
     "external_runtime_requests": 0
@@ -24,18 +24,20 @@
         "width": 844,
         "height": 390,
         "linked_programs": 72,
-        "ascii_chroma_fraction": 0,
-        "original_chroma_fraction": 0.987545
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.984003,
+        "original_chroma_fraction": 0.991451
       },
       {
         "width": 390,
         "height": 844,
         "linked_programs": 70,
-        "ascii_chroma_fraction": 0,
-        "original_chroma_fraction": 0.993229
+        "monochrome_chroma_fraction": 0,
+        "color_ascii_chroma_fraction": 0.989929,
+        "original_chroma_fraction": 0.995442
       }
     ],
-    "controls": "Start, skip intro, touch joystick movement, jump input, touch graphics toggle, X",
+    "controls": "Start, skip intro, touch joystick movement, jump input, keyboard/touch toggles for both graphics switches",
     "errors": {
       "page": 0,
       "shader_link": 0,
@@ -44,12 +46,23 @@
     },
     "tools": "Lockfile npm ci and dependency tree checked. Inventory, static BVH and reversible raycast checked. meshopt candidate written then decoded with glTF Transform using an offline smoke fixture.",
     "file_scheme": "ERR_BLOCKED_BY_ADMINISTRATOR; local HTTP passed",
-    "preview": "Port 3000 returned the verified standalone HTML. Owner authentication required."
+    "preview": "Port 3000 returned the verified standalone HTML. Owner authentication required.",
+    "parity": {
+      "tested_commit": "41711edfef4d1272c27229cc1b6394f880d3ee98",
+      "baseline": "original standalone",
+      "checks": [
+        "Jump and landing",
+        "Game save persisted on reload",
+        "Quest field restored from save",
+        "Zero page errors"
+      ]
+    },
+    "size": "1,299,487 bytes. Saves 452 bytes versus 0.1.1 without changing embedded assets."
   },
   "remaining": "META_FINISH.json",
   "persistence": {
-    "github": "Candidate staged on authorized working branch",
-    "plugin": "Release update staged",
+    "github": "Merge candidate for authorized working branch",
+    "plugin": "Release candidate for guarded update",
     "meta_assets": "pending Library access",
     "meta_artifacts": "pending canonical catalog access",
     "meta_finish": "pending canonical ledger access"
@@ -60,28 +73,28 @@
       "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
     },
     "META_FINISH.json": {
-      "bytes": 1975,
-      "sha256": "df48d14eea6eecf40b8e15e6bd9f8b6dc7bedfa2d6467e75c2161e11e7ea036f"
+      "bytes": 2099,
+      "sha256": "f05e7b5c3a960ddd7188104eec656c8bc450716322a47d2f685cb45f1bb024ad"
     },
     "SKILL.md": {
-      "bytes": 7166,
-      "sha256": "b63df8ec746b6d58c23afbd08ac19a152031238ed76ec0856790de594601a9dd"
+      "bytes": 7292,
+      "sha256": "ceb538ba9cbc3eb998eb3bb80bce4548a0ae3f02ed085f99957823b0085b1702"
     },
     "START_HERE.md": {
-      "bytes": 1174,
-      "sha256": "3281a748565cfa7d5bf8e8edc5263b69b48733b407b40af09d593e6f2a0ae4ca"
+      "bytes": 1311,
+      "sha256": "b2a2a327756e123ec4d739308a97ad2b52a8debbba92c1d251434f1ec9dea790"
     },
     "build-isle.mjs": {
       "bytes": 3035,
       "sha256": "96ac043e723c7f6b6753ee1be4a9a13632249599deba5570c856e3e8a5a676f9"
     },
     "demo.html": {
-      "bytes": 1299013,
-      "sha256": "4526e7de87a868611d98faadc6f99ce2d22efb3eda640339b362b3967b790d88"
+      "bytes": 1299487,
+      "sha256": "db3c1f2169a672e8e2bb6723d2dd6bd798129a9ff362cb7edc83bb36cd725db4"
     },
     "diagnostics/README.md": {
-      "bytes": 3763,
-      "sha256": "557e15db4c97398a83c924d23acd7638c769c2dd630fc82de7aba3e55d9e470c"
+      "bytes": 4240,
+      "sha256": "d2ba3dec05f188f7b6395a96fa45378d629acfc9bf4bb8424dc1d4377294baca"
     },
     "diagnostics/acl-smoke.cc": {
       "bytes": 1525,
@@ -112,8 +125,8 @@
       "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
     },
     "isle-ascii.mjs": {
-      "bytes": 4105,
-      "sha256": "fda0d53fba0e5a19b532a16789c45901fdb98bab8ddc307d3c4c73d72191f551"
+      "bytes": 4910,
+      "sha256": "6df57732bd8391440bf91edd2b08eb771d90453b4eb093b9e4262b243529fd27"
     },
     "optimize-glb.mjs": {
       "bytes": 1096,
@@ -132,8 +145,8 @@
       "sha256": "931010c514bb7efbbc801de90469ae11635fd72fcba5a19082841c888a5998bc"
     },
     "three-ascii.mjs": {
-      "bytes": 7433,
-      "sha256": "e634efd54d21729c264e83252e55a2717272d5cd72a48d9809598f9e7c556f8a"
+      "bytes": 7544,
+      "sha256": "3a2ea1a4a7920c6558f116231a8fff1943eeeeb8a679fd5d18ac08650bb1ff9c"
     },
     "cpu-reference.html": {
       "bytes": 14269,
@@ -148,8 +161,8 @@
       "sha256": "b908551f831ecc3c12cac6ab041792e91d621c5591e488068f62e9508fd316ba"
     },
     "converter.mjs": {
-      "bytes": 712,
-      "sha256": "fabd527130359d2413993c9c8840145e024db2a31868a6128b0fdb1e31dcc1d5"
+      "bytes": 829,
+      "sha256": "1767ba1d829cf5fcc268b6c3eaebc17939205f437ae00b2d0349c113924036de"
     },
     "pipeline.mjs": {
       "bytes": 1169,
@@ -160,11 +173,15 @@
       "sha256": "1c67a21a30d9b73ecf50bc66dbd2d26a65352ef27ed632ee6fce1790eaad9574"
     },
     "diagnostics/check-isle.cjs": {
-      "bytes": 6218,
-      "sha256": "c32a9d79897d940a901b66777b2eede1ed496cc2027de0fc3ba7a822c0461d70"
+      "bytes": 6670,
+      "sha256": "c16a520b924b40747d06e506ef403edb8d642ef4069f43ccf279848816fc0037"
+    },
+    "checkpoints/real-ascii-v06.zip": {
+      "bytes": 11697,
+      "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
     }
   },
-  "checkpoint": "checkpoints/20261202-merge-v061/checkpoint.json",
+  "checkpoint": "checkpoints/20261202-merge-v062/checkpoint.json",
   "previous_verification": {
     "browser": "Chromium/SwiftShader CPU via local loopback; file scheme blocked by browser policy",
     "candidate_viewports": [
@@ -207,6 +224,49 @@
       ],
       "script": "diagnostics/check-isle-parity.cjs"
     },
-    "reproducible_html": "Built from pinned sources and compared byte-for-byte against the GitHub demo"
+    "reproducible_html": "0.6.1 rebuilt from the pinned offline source and compared byte-for-byte",
+    "v06_materials": {
+      "engine_revisions": [
+        "160",
+        "180"
+      ],
+      "checks": [
+        "Original color pixel [192,38,22,255] became gray [32,32,32,255]",
+        "Physical transmission, opacity, depth-write preserved",
+        "Original material references and sample pixel restored after disposal"
+      ]
+    },
+    "v06_game": {
+      "CPU": "Chromium / SwiftShader",
+      "renderer": "Three.js r160",
+      "viewports": [
+        [
+          844,
+          390
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "checks": [
+        "Color ASCII, monochrome ASCII and original render",
+        "Keyboard and touch toggles",
+        "Jump and landing after toggles",
+        "No page or shader errors with external routes blocked"
+      ],
+      "central_crop_fraction_pixels_with_RGB_spread_over_3": {
+        "844x390": {
+          "color_ASCII": 0.5566,
+          "monochrome_ASCII": 0.003,
+          "original": 0.9967
+        },
+        "390x844": {
+          "color_ASCII": 0.8596,
+          "monochrome_ASCII": 0,
+          "original": 0.9976
+        }
+      }
+    }
   }
 }
