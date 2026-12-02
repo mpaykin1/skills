@@ -1,0 +1,11 @@
+---
+name: architecture-interactive-hud
+description: Управляемое строительство, повреждение и восстановление архитектуры через стеклянные пиктограммы, использует существующие геометрию, физический контроллер и строительные события META Living Architecture.
+---
+# META Living Architecture — Interactive HUD v0.5.0
+Перед производством применяй META CROSS-SKILL ORCHESTRATOR с одним run_id, META FINISH, META CHECKPOINT GUARD, META ASSETS, META GAME REPAIR, Animated World Guard, Solid Motion Guard и META Live HTML Standard. Не запускай дочернюю диспетчеризацию повторно. Прочитай `../meta-living-architecture/SKILL.md`, START_HERE.md, PROGRESS.json. Сначала проверяй готовый игровой потребитель, не создавай новый движок.
+- `../meta-living-architecture/play.html` — интерактивный прототип. Пиктограммы: дом — построить; треснувшая крыша — повреждение после выхода жителя; инструмент — восстановление. Повторные команды запрещены состоянием; повреждение ждёт освобождения опасной зоны, восстановление требует явного действия. Не выдавай сценарное повреждение за произвольную физическую фрактуру.
+- `runtime/interactive-hud.js`: MetaArchitectureHUD.mount({panel,read,command}), read возвращает снимок authoritative host: state, started, queued, repairQueued, repair.phase, visible, total. UI не изменяет физику напрямую. `runtime/roof-repair.js` принимает autoRepair=false и requestRepair(); default autoRepair=true сохраняет предыдущую автоматику. Единственный фиксированный clock, один renderer.
+- `runtime/interactive-hud.css` — стеклянная панель, реальные SVG-пиктограммы вместо квадратиков, кнопки 48px, aria-label, клавиатурный фокус, визуально без текста. Используй MetaGlass.updateGlassAnchor и реальные лучи к видимой геометрии. Учитывай viewport и safe-area.
+- Сохраняй `demo.html` как автономный показ без UI, `play.html` как отдельный интерактивный режим. Не автоматизируй героя; демонстрационные жители автономны. Не заменяй утверждённые модели. Применяй только совместимые проверенные зависимости, бесплатные инструменты.
+- Сохраняй код и реальные HTML в META ASSETS и публично разрешённый код в рабочую ветку; обновляй META ARTIFACTS. Main/meta6 не менять. Проверять реальные кадры и управление portrait/landscape, file:// отдельно; если недоступно, обозначать блокер. Скилл не считается интегрированным в чужую игру без реального запуска потребителя.
