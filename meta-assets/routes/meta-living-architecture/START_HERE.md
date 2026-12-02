@@ -1,0 +1,2 @@
+# META Living Architecture v0.1.0
+Public-safe source: packages/meta-living-architecture. Construction timeline and glass UI modules are original. The private demo and complete private package are stored in owner META ASSETS and the ChatGPT skill release, not copied to a public repository. The three upstream ZIP downloads are blocked; direct import and license verification pending. The 28 reciprocal Nexus routes on this branch are candidate contracts, not verified live peer integrations. Next: upstream import, CSG/Rapier adapter and live peer adoption.
