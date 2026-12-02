@@ -4,12 +4,14 @@ const ascii = createAsciiConverter(THREE, {
   density: 1.1,
   monochrome: true,
   semanticDensity: true,
+  lightDrivenGlyphs: true,
   paper: 0.68,
   ink: 1.8,
   resolve(material) {
     if (material === water.material || material.vertexShader === WATER_VERT) return 'water';
     if (material.vertexShader === PRECIP_VERT) return 'weather';
     if (material.vertexShader === FLAME_VERT) return 'fire';
+    if (material.vertexShader === MIST_VERT) return 'smoke';
     if (material.fragmentShader?.includes('streak * edge * uA')) return 'water';
     if (material.fragmentShader?.includes('gl_FragColor=vec4(s.rgb*uBright,vA*uAlpha);')) return 'smoke';
     return material === terrainMat || material.vertexShader === AG_GROUND_V ? 'stone' : 'default';
@@ -24,7 +26,7 @@ const ascii = createAsciiConverter(THREE, {
       };
     }
     if (material.vertexShader === PART_VERT || material.vertexShader === FLY_VERT) {
-      return { point: true, fragmentAnchor: 'gl_FragColor = vec4(vColor, a);' };
+      return { point: true, glyphOpacity: true, fragmentAnchor: 'gl_FragColor = vec4(vColor, a);' };
     }
     if (material.vertexShader === PRECIP_VERT) {
       return { point: true, fragmentAnchor: 'gl_FragColor = vec4(uColor, a);',
@@ -41,10 +43,21 @@ const ascii = createAsciiConverter(THREE, {
     if (material.fragmentShader?.includes('gl_FragColor=vec4(s.rgb*uBright,vA*uAlpha);')) {
       return { point: true, copyAsShaderMaterial: true, fragmentAnchor: 'gl_FragColor=vec4(s.rgb*uBright,vA*uAlpha);' };
     }
+    if (material.vertexShader === MIST_VERT) {
+      return {
+        vertexAnchor: 'vWorld = wp.xyz;',
+        fragmentAnchor: 'gl_FragColor = vec4(uColor, a);',
+        position: 'vWorld',
+        normal: 'vec3(0.0, 1.0, 0.0)',
+        glyphOpacity: true,
+      };
+    }
     if (material.vertexShader === WATER_VERT) {
       return {
         vertexAnchor: 'vWorld = wp.xyz;',
         fragmentAnchor: 'gl_FragColor = vec4(col, alpha);',
+        position: 'vWorld',
+        normal: 'vec3(0.0, 1.0, 0.0)',
       };
     }
     if (material.vertexShader.includes('attribute vec3 aCol; attribute float aEm; attribute float aAo;')) {

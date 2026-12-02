@@ -1,6 +1,6 @@
 {
-  "version": "0.6.2",
-  "stage": "Browser-verified Three.js merge candidate",
+  "version": "0.6.3",
+  "stage": "Published browser-verified 0.6.2 game and staged material candidate",
   "updated": "2026-12-02",
   "baseline_commit": "6e1f896904fb41942502bd117143177f85e8957c",
   "last_known_good": "0.6.1 at 6e1f896904fb41942502bd117143177f85e8957c",
@@ -63,7 +63,7 @@
   "persistence": {
     "github": "Merge candidate for authorized working branch",
     "plugin": "Release candidate for guarded update",
-    "meta_assets": "pending Library access",
+    "meta_assets": "Library connector unavailable. Original v0.6 ZIP preserved in the working branch.",
     "meta_artifacts": "pending canonical catalog access",
     "meta_finish": "pending canonical ledger access"
   },
@@ -73,16 +73,16 @@
       "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
     },
     "META_FINISH.json": {
-      "bytes": 2099,
-      "sha256": "f05e7b5c3a960ddd7188104eec656c8bc450716322a47d2f685cb45f1bb024ad"
+      "bytes": 2639,
+      "sha256": "d50bf6fdb122b98ae12354b5233cad679b0893d0cf83ec3e7d5d201d0b71cccd"
     },
     "SKILL.md": {
-      "bytes": 7292,
-      "sha256": "ceb538ba9cbc3eb998eb3bb80bce4548a0ae3f02ed085f99957823b0085b1702"
+      "bytes": 9598,
+      "sha256": "7be42aed6108179d8221452d2fedc56c1045a6945006ec8a96c73f267250f7c6"
     },
     "START_HERE.md": {
-      "bytes": 1311,
-      "sha256": "b2a2a327756e123ec4d739308a97ad2b52a8debbba92c1d251434f1ec9dea790"
+      "bytes": 2023,
+      "sha256": "563c9b63718c47bf151b65065cfb897fe3e95910586dd64f14cab6e51ad05e20"
     },
     "build-isle.mjs": {
       "bytes": 3035,
@@ -125,8 +125,8 @@
       "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
     },
     "isle-ascii.mjs": {
-      "bytes": 4910,
-      "sha256": "6df57732bd8391440bf91edd2b08eb771d90453b4eb093b9e4262b243529fd27"
+      "bytes": 5358,
+      "sha256": "6aa6c93eaaffa45530a2646cd1136572d8552063537f0594ae260f5b1534ce86"
     },
     "optimize-glb.mjs": {
       "bytes": 1096,
@@ -145,8 +145,8 @@
       "sha256": "931010c514bb7efbbc801de90469ae11635fd72fcba5a19082841c888a5998bc"
     },
     "three-ascii.mjs": {
-      "bytes": 7544,
-      "sha256": "3a2ea1a4a7920c6558f116231a8fff1943eeeeb8a679fd5d18ac08650bb1ff9c"
+      "bytes": 8424,
+      "sha256": "0778cf893305afc38f8a2e42150ab3a9760f126daf6215a0f930bff8746782cc"
     },
     "cpu-reference.html": {
       "bytes": 14269,
@@ -179,6 +179,10 @@
     "checkpoints/real-ascii-v06.zip": {
       "bytes": 11697,
       "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
+    },
+    "candidate.html": {
+      "bytes": 1300452,
+      "sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb"
     }
   },
   "checkpoint": "checkpoints/20261202-merge-v062/checkpoint.json",
@@ -268,5 +272,30 @@
         }
       }
     }
+  },
+  "publication": {
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/",
+    "download_url": "https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip",
+    "download_filename": "Остров.html",
+    "html": {
+      "bytes": 1299487,
+      "sha256": "db3c1f2169a672e8e2bb6723d2dd6bd798129a9ff362cb7edc83bb36cd725db4"
+    },
+    "deployed_branch": "gh-pages",
+    "deployed_commit": "4711510",
+    "source_commit": "924efc6bbc1187c3dca5ccbf9b838dacfd39e4c4",
+    "verification": "Public HTML and downloaded ZIP payload match 0.6.2 SHA-256. Browser evidence above applies to these exact bytes. Physical iPhone pending."
+  },
+  "render_candidate": {
+    "path": "candidate.html",
+    "bytes": 1300452,
+    "sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb",
+    "changes": [
+      "Opt-in lighting-driven glyph selection",
+      "Water glyphs anchored to world coordinates",
+      "Mist glyph opacity with existing drift",
+      "Particle glyph opacity with original point simulation"
+    ],
+    "verification": "Standalone build succeeded. Public release remains at 0.6.2 pending acceptance."
   }
 }

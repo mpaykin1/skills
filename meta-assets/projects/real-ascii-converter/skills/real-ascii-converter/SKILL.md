@@ -2,7 +2,7 @@
 name: real-ascii-converter
 description: Convert a finished game into genuine 3D ASCII using its existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js, other engines via explicit adapters.
 ---
-# Real ASCII Converter v0.6.2
+# Real ASCII Converter v0.6.3
 Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, gameplay, physics, collision shapes, camera, levels, dialogue, audio, saves and controls. Work on a copy; never overwrite the original. Apply META CHECKPOINT GUARD, Animated World Guard, Black Screen Guard and META LIVE HTML STANDARD before production.
 
 ## Workflow
@@ -26,3 +26,15 @@ Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, g
 
 ## Mandatory META CHECKPOINT GUARD v1.2
 Before project work, before risky or long operations, after every meaningful stage, and before ending a turn with changed artifacts, execute the sibling ../meta-checkpoint-guard/SKILL.md contract. Restore stable START_HERE.md and PROGRESS.json; save actual code, assets and development decisions in META ASSETS and the authorized GitHub working branch; verify both stores before declaring the stage saved. Preserve earlier checkpoints and mark pending sync if either store fails. Shared helpers apply this at the project boundary, not recursively. Existing quality gates remain mandatory.
+
+## Обязательная публикация HTML
+
+После каждого обновления любой игры или HTML-демонстрации выдавай оба результата:
+
+1. Прямой HTTPS-адрес GitHub Pages, который сразу открывает игру. До выдачи проверь фактически опубликованный билд в браузере, запуск и управление на компьютере и iPhone. Если тест на реальном iPhone недоступен, укажи фактическую среду проверки и оставшийся пробел.
+2. Скачиваемый автономный файл с однословным именем по названию игры и расширением `.html`. Встрой движок, модели, текстуры, анимации, библиотеки, шрифты и звуки. Проверь запуск без CDN и внешних запросов. Если HTML нельзя прикрепить, выдай скачиваемый ZIP или GitHub Release с автономным HTML внутри.
+
+Перед выдачей проверь обе ссылки и соответствие опубликованных байтов проверенной сборке. Записывай версию, SHA-256, адреса и фактические проверки в checkpoint и META Finish. При сбое отметь конкретный блокер и сохрани последний рабочий выпуск. Ссылки на raw.githubusercontent.com, исходный код, репозиторий и страницы скачивания запрещены в качестве игровой ссылки. Сборку, копирование кода и запуск команд выполняет автор выпуска.
+
+### Candidate material changes
+`lightDrivenGlyphs` opts into selecting the surface glyph from existing material lighting. The island candidate also anchors water glyphs to world space and applies glyph opacity to mist and particle sprites. `demo.html` is the verified published game. `candidate.html` is the next material revision. Read PROGRESS.json for its acceptance status.
