@@ -16,3 +16,5 @@ description: "Обязательный перекрёстный запуск а�
 9. Для будущих скилов обязательный входной hook: "При работе над игровым проектом первым применяй META CROSS-SKILL ORCHESTRATOR с текущим run_id; дочерний вызов не повторяет диспетчеризацию". Применять также к существующим entrypoints с guarded release update; сохранять все прежние файлы и возможности.
 
 Local dispatcher.py supports real host-supplied adapters, lock, checkpoints and hash-deduplicated local storage. It does not provide an AI executor, automatically start ChatGPT plugins, deploy MCP, or publish to GitHub. The ChatGPT host executes available skills explicitly in the current turn. If no executor exists, preserve blocked states.
+
+Source: https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-orchestrator-v010/meta-assets/projects/meta-cross-skill-orchestrator
