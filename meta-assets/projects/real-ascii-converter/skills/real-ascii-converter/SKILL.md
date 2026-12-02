@@ -2,7 +2,7 @@
 name: real-ascii-converter
 description: Convert a finished game into genuine 3D ASCII using its existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js, other engines via explicit adapters.
 ---
-# Real ASCII Converter v0.1.1
+# Real ASCII Converter v0.6.1
 Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, gameplay, physics, collision shapes, camera, levels, dialogue, audio, saves and controls. Work on a copy; never overwrite the original. Apply META CHECKPOINT GUARD, Animated World Guard, Black Screen Guard and META LIVE HTML STANDARD before production.
 
 ## Workflow
@@ -17,6 +17,8 @@ Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, g
 ## Included now
 - `three-ascii.mjs` provides reversible WebGL2 surface materials with stable rest-space sampling and distance filtering. Use `onUnsupported` to inventory materials without an applicable rule.
 - `build-isle.mjs` bundles the exact preserved «Остров сумерек» source into one offline HTML with embedded fonts and engine. `isle-ascii.mjs` adapts the original voxel meshes, terrain, water and selected particles. The source game's animated billboards and special effects without a reviewed anchor keep their approved rendering.
+- The v0.6 compatibility entry is `converter.mjs`. Reuse semantic material profiles and animated flow from `surface.mjs`; use `update(seconds)` and `setDensity(scale)` with the source game's clock and performance governor. The optional `postprocess.mjs` pass desaturates the final color after source effects. Glyph coverage remains attached to mesh coordinates or original world particles. Toggle the material adapter and final pass together.
+- The island includes anchored glyph adapters for precipitation, water, waterfall, flame and selected smoke sprites without rewriting particle motion or alpha. The approved animated character art and unadapted effects keep their geometry and animation. See browser and effect coverage in PROGRESS.json.
 - `optimize-glb.mjs`, `static-bvh.mjs` and `diagnostics/` offer optional offline tools. ACL and Ozz are independent alternatives.
 - Load the original Real ASCII and apply the compatible material and legibility rules. Use META Game Fusion for geometry reuse, Animation Quality for evidence on animated assets, Solid Motion Guard and Animated World Guard for runtime checks, Blender Model Animation Enhancer for source-model preparation, Game Style Forge for shader diagnostics, and META Game Precision Guard for game parity. Checkpoint Guard, META Artifacts and META Finish maintain actual outputs and unresolved acceptance criteria.
 - `START_HERE.md` identifies the build entry and `PROGRESS.json` records current coverage.

@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 
 const [, , input, output, mode = 'ascii'] = process.argv;
 if (!input || !output || !['ascii', 'baseline'].includes(mode) || resolve(input) === resolve(output)) {
@@ -28,7 +28,12 @@ if (fontCSS.includes('https://')) throw new Error('Font stylesheet contains an e
 const fontLicense = await readFile(new URL('Pixelify-OFL.txt', fontDirectory), 'utf8');
 head += `<!-- Pixelify Sans license\n${fontLicense}-->\n<style>${fontCSS}</style>`;
 if (mode === 'ascii') {
-  game = `import { createAsciiConverter } from './three-ascii.mjs';\n` + game;
+  // Recover the space used by the adapter without changing styles or assets.
+  for (const style of [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)]) {
+    const { code } = await transform(style[1], { loader: 'css', minifyWhitespace: true });
+    head = head.replace(style[0], () => `<style>${code}</style>`);
+  }
+  game = `import { createAsciiConverter } from './three-ascii.mjs';\nimport { attachMonochromePass } from './postprocess.mjs';\n` + game;
   const bridge = await readFile(new URL('./isle-ascii.mjs', import.meta.url), 'utf8');
   game = game.replace('function frame(now) {', bridge + '\nfunction frame(now) {');
   game = game.replace('  composer.render(raw);', '  refreshAscii();\n  composer.render(raw);');

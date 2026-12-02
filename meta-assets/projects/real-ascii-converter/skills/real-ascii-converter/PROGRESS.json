@@ -1,9 +1,9 @@
 {
-  "version": "0.1.1",
-  "stage": "Three.js playable conversion candidate",
+  "version": "0.6.1",
+  "stage": "Browser-verified Three.js merge candidate",
   "updated": "2026-12-02",
-  "baseline_commit": "4e8077a728435f95a7aa6e4980e54022592ed35e",
-  "last_known_good": "0.1.0 CPU reference; archived with the original commit",
+  "baseline_commit": "8089b9b4ea9b13f8c735387172d9ab149bf37533",
+  "last_known_good": "0.1.1 at 8089b9b4ea9b13f8c735387172d9ab149bf37533",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -11,13 +11,161 @@
   "build": {
     "entry": "build-isle.mjs",
     "candidate_demo": {
-      "bytes": 1299939,
-      "sha256": "8eafd5a894f11fd1e6b8b792216c47207bc6fcb17945c9087ef0b65f406ee242"
+      "bytes": 1299013,
+      "sha256": "4526e7de87a868611d98faadc6f99ce2d22efb3eda640339b362b3967b790d88"
     },
-    "game_render": "Three.js r160 with material-space glyphs",
+    "game_render": "Three.js r160, material-space glyphs, final desaturation",
     "external_runtime_requests": 0
   },
   "verification": {
+    "webgl": "Chromium 156 / Playwright 1.58.2 / ANGLE SwiftShader CPU over loopback HTTP",
+    "viewports": [
+      {
+        "width": 844,
+        "height": 390,
+        "linked_programs": 72,
+        "ascii_chroma_fraction": 0,
+        "original_chroma_fraction": 0.987545
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "linked_programs": 70,
+        "ascii_chroma_fraction": 0,
+        "original_chroma_fraction": 0.993229
+      }
+    ],
+    "controls": "Start, skip intro, touch joystick movement, jump input, touch graphics toggle, X",
+    "errors": {
+      "page": 0,
+      "shader_link": 0,
+      "webgl": 0,
+      "external_http_requests": 0
+    },
+    "tools": "Lockfile npm ci and dependency tree checked. Inventory, static BVH and reversible raycast checked. meshopt candidate written then decoded with glTF Transform using an offline smoke fixture.",
+    "file_scheme": "ERR_BLOCKED_BY_ADMINISTRATOR; local HTTP passed",
+    "preview": "Port 3000 returned the verified standalone HTML. Owner authentication required."
+  },
+  "remaining": "META_FINISH.json",
+  "persistence": {
+    "github": "Candidate staged on authorized working branch",
+    "plugin": "Release update staged",
+    "meta_assets": "pending Library access",
+    "meta_artifacts": "pending canonical catalog access",
+    "meta_finish": "pending canonical ledger access"
+  },
+  "files": {
+    ".gitignore": {
+      "bytes": 14,
+      "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
+    },
+    "META_FINISH.json": {
+      "bytes": 1975,
+      "sha256": "df48d14eea6eecf40b8e15e6bd9f8b6dc7bedfa2d6467e75c2161e11e7ea036f"
+    },
+    "SKILL.md": {
+      "bytes": 7166,
+      "sha256": "b63df8ec746b6d58c23afbd08ac19a152031238ed76ec0856790de594601a9dd"
+    },
+    "START_HERE.md": {
+      "bytes": 1174,
+      "sha256": "3281a748565cfa7d5bf8e8edc5263b69b48733b407b40af09d593e6f2a0ae4ca"
+    },
+    "build-isle.mjs": {
+      "bytes": 3035,
+      "sha256": "96ac043e723c7f6b6753ee1be4a9a13632249599deba5570c856e3e8a5a676f9"
+    },
+    "demo.html": {
+      "bytes": 1299013,
+      "sha256": "4526e7de87a868611d98faadc6f99ce2d22efb3eda640339b362b3967b790d88"
+    },
+    "diagnostics/README.md": {
+      "bytes": 3763,
+      "sha256": "557e15db4c97398a83c924d23acd7638c769c2dd630fc82de7aba3e55d9e470c"
+    },
+    "diagnostics/acl-smoke.cc": {
+      "bytes": 1525,
+      "sha256": "82a60c5de9b4594bd20cd23a9c8967cc4f01215584f80b5ee2a26134231dc5a8"
+    },
+    "diagnostics/native-sources.sha256": {
+      "bytes": 412,
+      "sha256": "e2509c3770e265239a13cb83542290710ffe74049059d3f4df2429cedfb1d682"
+    },
+    "fonts/Pixelify-OFL.txt": {
+      "bytes": 4394,
+      "sha256": "62247d172c6173c3deaa58dc9e5e77d7942977048281a40e68fd766c4168e582"
+    },
+    "fonts/cyrillic.woff2": {
+      "bytes": 5064,
+      "sha256": "a9101c1c351ac29a794b88679caced6062f453fcab9c031ffd84074896f886e9"
+    },
+    "fonts/font.css": {
+      "bytes": 1196,
+      "sha256": "226553685e5a2d3623f6ca2c7bb2d3379570710729d504acae5b86c20865d332"
+    },
+    "fonts/latin-ext.woff2": {
+      "bytes": 8208,
+      "sha256": "0afa0101fd8c5892b1661f7561564c98f0aa13ef2d6609809d477820c4bc6c89"
+    },
+    "fonts/latin.woff2": {
+      "bytes": 12016,
+      "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 4105,
+      "sha256": "fda0d53fba0e5a19b532a16789c45901fdb98bab8ddc307d3c4c73d72191f551"
+    },
+    "optimize-glb.mjs": {
+      "bytes": 1096,
+      "sha256": "06ea40ea6191d8c9f3966c58271bb670e490e3ccfa37ea1a07dc9fa555834732"
+    },
+    "package-lock.json": {
+      "bytes": 43682,
+      "sha256": "0e95d9a7b2f3480bcf4d3f36d8a52391ddfb2e35392d80b82d0f30a4bf10e798"
+    },
+    "package.json": {
+      "bytes": 412,
+      "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
+    },
+    "static-bvh.mjs": {
+      "bytes": 743,
+      "sha256": "931010c514bb7efbbc801de90469ae11635fd72fcba5a19082841c888a5998bc"
+    },
+    "three-ascii.mjs": {
+      "bytes": 7433,
+      "sha256": "e634efd54d21729c264e83252e55a2717272d5cd72a48d9809598f9e7c556f8a"
+    },
+    "cpu-reference.html": {
+      "bytes": 14269,
+      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
+    },
+    "diagnostics/check-isle-parity.cjs": {
+      "bytes": 2616,
+      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
+    },
+    "surface.mjs": {
+      "bytes": 2082,
+      "sha256": "b908551f831ecc3c12cac6ab041792e91d621c5591e488068f62e9508fd316ba"
+    },
+    "converter.mjs": {
+      "bytes": 712,
+      "sha256": "fabd527130359d2413993c9c8840145e024db2a31868a6128b0fdb1e31dcc1d5"
+    },
+    "pipeline.mjs": {
+      "bytes": 1169,
+      "sha256": "0c223a8df4e811dbb2b123d689dcfb76f369c0056220028116244d730f60fc2a"
+    },
+    "postprocess.mjs": {
+      "bytes": 971,
+      "sha256": "1c67a21a30d9b73ecf50bc66dbd2d26a65352ef27ed632ee6fce1790eaad9574"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 6218,
+      "sha256": "c32a9d79897d940a901b66777b2eede1ed496cc2027de0fc3ba7a822c0461d70"
+    }
+  },
+  "checkpoint": "checkpoints/20261202-merge-v061/checkpoint.json",
+  "previous_verification": {
     "browser": "Chromium/SwiftShader CPU via local loopback; file scheme blocked by browser policy",
     "candidate_viewports": [
       [
@@ -60,102 +208,5 @@
       "script": "diagnostics/check-isle-parity.cjs"
     },
     "reproducible_html": "Built from pinned sources and compared byte-for-byte against the GitHub demo"
-  },
-  "remaining": "META_FINISH.json",
-  "persistence": {
-    "git_scope": "Code, lockfile, redistributable fonts and the owner-approved standalone game HTML",
-    "meta_assets": "pending library connector",
-    "meta_artifacts": "pending canonical catalog access",
-    "meta_finish": "pending canonical ledger access"
-  },
-  "files": {
-    ".gitignore": {
-      "bytes": 14,
-      "sha256": "bfb16fc2dc3b7f24e20981aa586e31d66293c81eb7c2e5d0a9bbb252b13c6271"
-    },
-    "META_FINISH.json": {
-      "bytes": 1975,
-      "sha256": "df48d14eea6eecf40b8e15e6bd9f8b6dc7bedfa2d6467e75c2161e11e7ea036f"
-    },
-    "SKILL.md": {
-      "bytes": 6420,
-      "sha256": "bdf935f606e18a53f5d36047ab7038afb9e9d50f62dd72bba422b23aac22ab05"
-    },
-    "START_HERE.md": {
-      "bytes": 1025,
-      "sha256": "eaa008383fb6e9185b2ce743774713b3f6c52b5243683efb6d1ecf98118850b0"
-    },
-    "build-isle.mjs": {
-      "bytes": 2650,
-      "sha256": "2f96b34e90369682c6eb7cbc0cc5ce6cc3c20e8845eca937d85db6c9d0e248f6"
-    },
-    "demo.html": {
-      "bytes": 1299939,
-      "sha256": "8eafd5a894f11fd1e6b8b792216c47207bc6fcb17945c9087ef0b65f406ee242"
-    },
-    "diagnostics/README.md": {
-      "bytes": 3763,
-      "sha256": "557e15db4c97398a83c924d23acd7638c769c2dd630fc82de7aba3e55d9e470c"
-    },
-    "diagnostics/acl-smoke.cc": {
-      "bytes": 1525,
-      "sha256": "82a60c5de9b4594bd20cd23a9c8967cc4f01215584f80b5ee2a26134231dc5a8"
-    },
-    "diagnostics/native-sources.sha256": {
-      "bytes": 412,
-      "sha256": "e2509c3770e265239a13cb83542290710ffe74049059d3f4df2429cedfb1d682"
-    },
-    "fonts/Pixelify-OFL.txt": {
-      "bytes": 4394,
-      "sha256": "62247d172c6173c3deaa58dc9e5e77d7942977048281a40e68fd766c4168e582"
-    },
-    "fonts/cyrillic.woff2": {
-      "bytes": 5064,
-      "sha256": "a9101c1c351ac29a794b88679caced6062f453fcab9c031ffd84074896f886e9"
-    },
-    "fonts/font.css": {
-      "bytes": 1196,
-      "sha256": "226553685e5a2d3623f6ca2c7bb2d3379570710729d504acae5b86c20865d332"
-    },
-    "fonts/latin-ext.woff2": {
-      "bytes": 8208,
-      "sha256": "0afa0101fd8c5892b1661f7561564c98f0aa13ef2d6609809d477820c4bc6c89"
-    },
-    "fonts/latin.woff2": {
-      "bytes": 12016,
-      "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
-    },
-    "isle-ascii.mjs": {
-      "bytes": 2564,
-      "sha256": "6b6d88ce0730e679799be973de7c79eaedcb794d363eb9205f1b10b656af1788"
-    },
-    "optimize-glb.mjs": {
-      "bytes": 1096,
-      "sha256": "06ea40ea6191d8c9f3966c58271bb670e490e3ccfa37ea1a07dc9fa555834732"
-    },
-    "package-lock.json": {
-      "bytes": 43682,
-      "sha256": "0e95d9a7b2f3480bcf4d3f36d8a52391ddfb2e35392d80b82d0f30a4bf10e798"
-    },
-    "package.json": {
-      "bytes": 412,
-      "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
-    },
-    "static-bvh.mjs": {
-      "bytes": 789,
-      "sha256": "9466fc31da439271c3bde5b3cda82c1d9dc3d5896f599767d537acde03b6d181"
-    },
-    "three-ascii.mjs": {
-      "bytes": 6151,
-      "sha256": "aba3ce7ab89c7950a3630dd2432618e46fcfd14a05159a84aa9d212a1ccded61"
-    },
-    "cpu-reference.html": {
-      "bytes": 14269,
-      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
-    },
-    "diagnostics/check-isle-parity.cjs": {
-      "bytes": 2616,
-      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
-    }
   }
 }
