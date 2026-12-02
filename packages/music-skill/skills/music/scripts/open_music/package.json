@@ -1,0 +1,61 @@
+{
+  "name": "open-music",
+  "version": "0.3.0",
+  "description": "Deterministic procedural music engine: turns a seed into an original track with no samples, no APIs and no third-party rights.",
+  "type": "module",
+  "bin": {
+    "open-music": "./src/cli.js"
+  },
+  "exports": {
+    ".": "./src/synth.js",
+    "./synth": "./src/synth.js",
+    "./dsp": "./src/dsp.js",
+    "./theory": "./src/theory.js",
+    "./midi": "./src/midi.js",
+    "./arrangement": "./src/arrangement.js",
+    "./presets/*": "./src/presets/*.js"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "presets": "node src/cli.js presets",
+    "form": "node src/cli.js form --preset dark-fantasy",
+    "generate": "node src/cli.js generate --preset galactic --out galactic.mp3",
+    "generate:dark-fantasy": "node src/cli.js generate --preset dark-fantasy --out dark-fantasy-suite.mp3",
+    "generate:bound-soul": "node src/cli.js generate --preset bound-soul --out bound-soul.mp3",
+    "generate:symphony": "node src/cli.js generate --preset symphony --out symphony-c-minor.mp3",
+    "generate:soviet-march": "node src/cli.js generate --preset soviet-march --out soviet-march.mp3",
+    "smoke": "node src/cli.js generate --preset dark-fantasy --duration 20 --out smoke.mp3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "music",
+    "procedural",
+    "generative",
+    "synth",
+    "synthesis",
+    "orchestral",
+    "symphony",
+    "classical",
+    "cinematic",
+    "score",
+    "soul",
+    "dsp",
+    "wav",
+    "midi",
+    "space-disco"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jdsalasca/open-music.git"
+  },
+  "homepage": "https://github.com/jdsalasca/open-music#readme",
+  "bugs": {
+    "url": "https://github.com/jdsalasca/open-music/issues"
+  },
+  "license": "MIT"
+}
