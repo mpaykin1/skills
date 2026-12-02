@@ -1,0 +1,39 @@
+name: Music dependency smoke
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/music-skill/**'
+      - '.github/workflows/music-dependency-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  offline-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Generate original MIDI, score, riffs and WAV without network
+        working-directory: packages/music-skill/skills/music/scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          out="$(mktemp -d)"
+          node compose.mjs --style nocturne --root C --mode minor --seed 7 --out "$out/piece"
+          node modular_cli.mjs live "$out/riffs.json" cinematic 4 repair
+          node render_open_music.mjs "$out/piece.json" "$out/piece.wav"
+          python3 - "$out" <<'PY'
+          import json, pathlib, sys, wave, xml.etree.ElementTree as ET
+          p = pathlib.Path(sys.argv[1])
+          assert (p/'piece.mid').read_bytes().startswith(b'MThd')
+          assert ET.parse(p/'piece.musicxml').getroot().tag.endswith('score-partwise')
+          piece = json.loads((p/'piece.json').read_text())
+          assert len(piece['performance']['notes']) > 0
+          riffs = json.loads((p/'riffs.json').read_text())
+          assert len(riffs['bars']) == 4 and len(riffs['performance']['notes']) > 0
+          with wave.open(str(p/'piece.wav'), 'rb') as wav:
+              assert wav.getnframes() > wav.getframerate()
+              assert any(wav.readframes(min(wav.getnframes(), wav.getframerate()*3)))
+          print('MIDI, MusicXML, note events, Modular Riffs and WAV verified')
+          PY
