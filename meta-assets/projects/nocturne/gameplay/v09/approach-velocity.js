@@ -1,0 +1,1 @@
+function approachVelocity(v,input,limit,error,dt,brake,accel){let target=input*limit;if(Number.isFinite(error)&&target*error>0)target=Math.sign(target)*Math.min(Math.abs(target),Math.max(.22,Math.abs(error)*1.1));if(v*target<0)target=0;v+=(target-v)*(1-Math.exp(-dt*(Math.abs(target)<Math.abs(v)?brake:accel)));return Math.abs(v)<.015?0:v;}
