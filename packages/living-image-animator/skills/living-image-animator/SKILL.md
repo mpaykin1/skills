@@ -3,6 +3,11 @@ name: living-image-animator
 description: Genuine original separate full-body 2D/2.5D PNG cel animation, with Krita, OpenToonz, Pixelorama, SAM 2/MMPose/DeepLabCut, ControlNet Aux/ComfyUI, Godot/Blender, Tiled/LDtk, PixiJS8 with A*/Matter/viewport/culling/tiles/FX/particles, nipplejs mobile control, YUKA 0.7.8 NPC AI steering, Howler spatial speech and NEW Rhubarb 1.14.0 lip sync from exact original painted whole-body mouth variants. APNG/WebP and FFmpeg video export. No warps, no substituted characters.
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # Living Image Animator v0.35 — original 2D/2.5D cels × Rhubarb speech × Howler audio
 
 **Deliverable:** Authentic verified **40–60 second seamless 24fps+ full-scene GIF** and ZIP of all source-authored transparent RGBA PNG full-body poses. When requested and genuine tool/author sources exist, export optional original PNG/APNG/lossless WebP, Godot/Blender 2.5D projects, PixiJS standalone HTML game, FFmpeg MP4/WebM and Rhubarb lip-sync audio HTML. Do not invent source artworks, installed libraries, generated files, checkpoints, video export, real browser playability, game links, or successful tests. No unrequested reports, handoffs or evidence in user-visible output.

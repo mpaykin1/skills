@@ -2,6 +2,11 @@
 name: music
 description: "Создаёт оригинальные фортепианные произведения и адаптивную музыку для игр через Piano Music Generator, NotaGen-X, Open Music, HarmoniaTextor, MMA, Magenta.js, Modular Riffs, Tonal.js, Tone.js, Music21, Salamander Grand Piano, FluidSynth, FFmpeg, Librosa, Rubber Band, SoundFile и Mido. Используй для MUSIC, ноктюрна, блюза, музыкальных глав, MIDI, MusicXML и SYMPHONIA."
 ---
+
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
 # MUSIC — Piano Engine
 
 Используй настоящий MIT-движок https://github.com/stmn/piano-music-generator, не подменяй его случайными нотами или готовой записью. Сначала запусти `python3 scripts/fetch_upstream.py` из каталога этого скилла (или получи указанные файлы через GitHub connector и сохрани без изменений в `scripts/vendor/`). Проверяй blob SHA по списку скрипта. Не исполняй непроверенный код. Для автономной сборки включай скачанные модули и LICENSE. Если недоступны исходники или Node.js, явно сообщи об этом; не заявляй, что музыка создана.
