@@ -1,7 +1,2 @@
-# CINEMATIC 2.5D WORLDS — 0.3.2
-
-Основной сохранённый runtime и готовый `../../cinematic.html` — v0.3.0 Codex. Не подменять готовую WebGL-сборку неподтверждённой. Дополнение 0.3.2: [Terrace Architecture](../terrace-architecture/START_HERE.md), [автономный Canvas-кандидат](../terrace-architecture/demo.html), `../../runtime/terrace-wiring.mjs`, `../../runtime/terrace-placement.mjs`.
-
-`npm ci --ignore-scripts`, затем `npm run build` под Node 22+. Build теперь встраивает GLB и 64 среза в существующий Three.js pipeline, обновляет листву в его render loop, использует новый Canvas fallback. npm и WebGL2 в текущем сеансе недоступны: интегрированную сборку пока не получали. `python3 skills/terrace-architecture/build_preview.py` воспроизводит проверенный Canvas.
-
-Предыдущий checkpoint: `../../checkpoints/20261202-runtime-03/checkpoint.json`. Текущий: `../../checkpoints/20261202-terrace-wiring-032/checkpoint.json`. Статус: `PROGRESS.json`; `opensource.json` сохраняет реестр Codex.
+# CINEMATIC 2.5D WORLDS 0.4.0
+Сначала [новая обязательная философия](art-direction/PHILOSOPHY.md), затем [NOIR — автономный художественный кандидат](art-direction/demo.html). Исходники: art-direction/render.py, build.py, scene.js и scene.npz. Сборка из папки art-direction: `python render.py`, затем `python build.py` (Pillow, numpy, scipy, numba). Предыдущие ассеты и Three.js runtime не изменены. Основная сохранённая сборка `../../cinematic.html` и demo.html остаётся предыдущей версией. Terrace Architecture и исходники в ../../runtime сохранены. Для существующего runtime: `npm ci --ignore-scripts`, `npm run build` (Node 22+); интеграция terrace wiring требует проверки. Новый кандидат — отдельная художественная сцена, а не замена игры. Следующий шаг: утверждение визуального направления и интеграция в 3D. См. PROGRESS.json и ../../checkpoints/20261202-noir-040/checkpoint.json.
