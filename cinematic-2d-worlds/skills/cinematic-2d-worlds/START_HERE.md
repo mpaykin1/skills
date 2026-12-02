@@ -1,2 +1,10 @@
-# CINEMATIC 2.5D WORLDS 0.2.0
-Parallel environment art checkpoint. Read SKILL.md and PROGRESS.json. `demo.html` is the latest original Canvas 2.5D preview; `webgl-preview.html` preserves 0.1.0. `environment/` holds original texture candidates, generator, camera and weather/reflection code. No approved volumetric models, no full gameplay. Reuse art only after approval. Continue from the GitHub working branch `lab/cinematic-environment-20261202`; previous 0.1.0 branch remains unchanged.
+# CINEMATIC 2.5D WORLDS
+
+Текущий кандидат v0.3.0 объединяет исходный проект с четырьмя PNG-кандидатами из ветки окружения. Готовые файлы — [cinematic.html](../../cinematic.html) и [demo.html](demo.html). Стрелки, A/D, перетаскивание или экранные пиктограммы двигают боковую камеру. Верхние пиктограммы переключают проекцию и качество. При отсутствии WebGL2 открывается встроенный Canvas-просмотр окружения.
+
+Из корня пакета выполните `npm ci --ignore-scripts`, `npm test`, `npm run build` под Node.js 22+. Если стандартный кэш npm недоступен, задайте `npm_config_cache=/tmp/cinematic-npm`. HTML содержит движок, текстуры, сцены и лицензионные уведомления. Для повторной сборки отдельного Canvas-просмотра используйте `python3 skills/cinematic-2d-worlds/environment/build.py`.
+
+- [Контрольная точка v0.3.0](../../checkpoints/20261202-runtime-03/checkpoint.json).
+- [Предыдущая контрольная точка окружения](checkpoint.json).
+- [Текущий статус и продолжение](PROGRESS.json).
+- [Исходные версии и статус опенсорсов](opensource.json).

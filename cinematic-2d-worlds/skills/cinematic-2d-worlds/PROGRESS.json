@@ -1,21 +1,41 @@
 {
-  "version": "0.2.0",
-  "phase": "environment_art_preview_parallel",
-  "parent": "0.1.0",
+  "version": "0.3.0",
+  "release_status": "candidate",
+  "branch": "lab/cinematic-worlds-runtime-v0-2",
+  "source_revisions": {
+    "original_skill": "ce42da29aeaa19766d1c37c5cf6bc4fa9bfc396e",
+    "environment": "be528c1c6e2e55ff9f68ea192081b50de566678b",
+    "meta_assets_public_contract": "f7cb9a22d3c61de659d7c0a2bcd8c0ca47022284"
+  },
+  "checkpoint": "../../checkpoints/20261202-runtime-03/checkpoint.json",
+  "previous_checkpoint": "checkpoint.json",
+  "last_known_good": "20261202-environment-02",
+  "accepted": [],
   "completed": [
-    "four original PNG texture candidates and generator",
-    "environment renderer and offline embedded preview",
-    "camera, parallax, rain, steam, local glow, sampled distorted reflections",
-    "browser rendering via set_content at 844x390 and 390x844; keyboard pan; no JavaScript errors"
+    "Stage 1 environment: Node 24.22.3, npm 11.19.1, clean offline npm ci with writable cache, Blender 4.3.2 CPU CLI startup, Three.js",
+    "Standalone browser build with embedded WebGL2 and Canvas fallback, and no external runtime requests"
+  ],
+  "candidate": [
+    "Stage 2: Three.js, N8AO, postprocessing and build-time LDtk entity import",
+    "Stage 3: SceneSpec subset and reuse of PNG Living 3D City animated mist",
+    "Stages 4, 6 and 7: perspective and orthographic camera, depth layers, original PNG materials, planar reflection, lights, rain, steam, instancing, adaptive quality",
+    "Stage 9: standalone environment preview, portrait and landscape"
+  ],
+  "verification": {
+    "browser": "Chromium 156 via SwiftShader; offline HTML injection 960x540, 390x844 and 844x390, portrait/landscape resize, keyboard/touch camera, no JS/GL errors or network requests; HTTP loopback plus Canvas fallback",
+    "file_url": "Local file navigation blocked by managed browser policy",
+    "fps": "No physical-device sample. Targets 60 and 30 FPS remain unverified."
+  },
+  "pending": [
+    "Third-party production integrations other than those listed as verified in opensource.json",
+    "Full runtime import for versioned GLB and Sprite Stacking assets, animation, materials and collision data; validate genuine LDtk project export",
+    "Complete shared skill execution, production asset sets, independent NPC and transport animation, motion guards",
+    "Rapier movement, contacts, jump, crouch, elevators, stairs, dialogue and interior transitions",
+    "Runtime optimization, device FPS measurements and published full game"
   ],
   "blocked": [
-    "WebGL unavailable in current Chromium",
-    "file:// navigation blocked by administrator",
-    "no approved hero/character animations or volumetric assets",
-    "N8AO and other third-party installation/integration pending Codex",
-    "no real physics/gameplay/public deployment"
+    "Original reference recording and approved animated/volumetric assets were not available in the accessible task inputs",
+    "Private META ASSETS read/upload and canonical META ARTIFACTS/META FINISH guarded writes unavailable in current tools"
   ],
-  "next": "Merge compatible environment sources after Codex review; build approved GLB and Sprite Stacking assets, integrate renderer and physics.",
-  "branch": "lab/cinematic-environment-20261202",
-  "release_status": "candidate"
+  "next_action": "Recover reference and approved assets; integrate verified GLB/Sprite Stacking and Rapier into a fixed-step playable district, then verify motion, traversal, offline parity and real mobile performance."
 }
