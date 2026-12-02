@@ -1,3 +1,3 @@
-# Infinite Vertical Worlds v0.3.0
-Восстановить неизменяемый архив текущего релиза или checkpoint `/META ASSETS/infinite-vertical-worlds/checkpoints/v0.3.0/`. Прочитать `SKILL.md`, `MECHANICS.md`, `PROGRESS.json`. `world.js` — стриминг; `traversal.js` — старый серпантин и лифт; `voyage.js` — причал и лодка; `ascii-assets.js` — исходные модели и стоящий кандидат; `scene.js` — семантическая сцена. `python build.py` собирает demo.html и play.html. Предыдущие исходники в `legacy/v020/`, не менять.
-Следующий этап: свободное передвижение по рельефу, реальные объёмные коллайдеры, прыжок, утверждённые клипы и контакт стоп. Три интерактивные механики из 29 — прототипы. Полноценный релиз заблокирован. Сохранять исходные модели, no main/meta6 changes.
+# Infinite Vertical Worlds v0.4.0
+Восстановить checkpoint `/META ASSETS/infinite-vertical-worlds/checkpoints/v0.4.0/`. Прочитать SKILL.md, MECHANICS.md, PROGRESS.json. `world.js` — стриминг, `traversal.js` — лестница/лифт, `voyage.js` — маршруты/лодка, `terrain.js` — общая поверхность/локальный контроллер, `ascii-assets.js` — модели и позы, `scene.js` — рендер. `python build.py` создаёт demo.html и play.html. Предыдущие версии в legacy, не менять.
+Следующий этап: подвесной мост с физикой нагрузки и скалолазание, точные коллайдеры всего мира, утверждённые клипы. Графика остаётся кандидатом. No main/meta6 changes.

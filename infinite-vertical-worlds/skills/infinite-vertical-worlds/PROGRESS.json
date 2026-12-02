@@ -1,6 +1,6 @@
 {
   "project": "infinite-vertical-worlds",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "mechanics_design": 29,
   "interactive_prototypes": [
     "stairs",
@@ -8,10 +8,29 @@
     "boat"
   ],
   "full_mechanics_verified": 0,
-  "boat_depart_return_moor_exit_reboard": "fixed-step numeric scenario verified",
-  "browser_content_render": "portrait and landscape presentation; portrait play keyboard boarding and exit verified; file URL blocked by administrator",
+  "added": [
+    "local shore controller",
+    "static shore connector",
+    "automatic sprint",
+    "ballistic jump",
+    "fall recovery",
+    "approximate prop collision",
+    "airborne pose candidates"
+  ],
+  "numeric_validation": {
+    "shore_roundtrip_tiers": 129,
+    "range": [
+      -64,
+      64
+    ],
+    "jump_apex_m": 1.4314666666666687,
+    "fall_recovery": true,
+    "board_exit_reboard": true
+  },
+  "browser_content_render": "390x844 and 844x390, keyboard jump/landing, changing presentation frames; no JS errors",
+  "file_url": "blocked by administrator",
   "full_3d_collision": false,
-  "hero_walk_animation": "candidate 24 phases, not approved; no full IK verification",
-  "next": "terrain collision, free movement and jumping, approved hero clips; then bridge/climb",
+  "hero_animation": "candidate; not approved or independently IK-verified",
+  "next": "dynamic suspension bridge, climbing, exact colliders and approved clips",
   "sync": "pending"
 }
