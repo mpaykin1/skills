@@ -1,31 +1,37 @@
 {
   "project": "infinite-vertical-worlds",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "mechanics_design": 29,
   "interactive_prototypes": [
     "stairs",
     "lift",
     "boat",
     "bridge",
-    "climb-ladder-only"
+    "climb-ladder-only",
+    "grapple-fixed-anchor"
   ],
   "full_mechanics_verified": 0,
   "added": [
-    "damped bridge modal response",
-    "shared dynamic deck and rail geometry",
-    "reversible guided ladder",
-    "24 candidate climbing poses"
+    "guided approach and reversible rope crossing",
+    "fixed-step pendulum with input energy and ballistic release",
+    "overhead grip candidate and shared rope endpoint",
+    "grapple camera contrast"
   ],
   "numeric_validation": {
     "bridge_tiers_each_direction": 129,
     "ladder_roundtrip_tiers": 129,
     "bridge_max_loaded_equilibrium_sample_m": 0.082713,
-    "previous_shore_validation_v040": 129
+    "previous_shore_validation_v040": 129,
+    "grapple_roundtrip_tiers": 129,
+    "grapple_landings": 258,
+    "grapple_max_rope_length_error_m": 2.256e-13,
+    "grapple_min_tension_per_mass_m_s2": 5.020259679954993,
+    "grapple_rise_m": 0.44719214321388545
   },
-  "browser_content_render": "390x844 and 844x390; keyboard ladder movement; no JS errors; presentation ready",
-  "file_url": "blocked by administrator",
+  "browser_content_render": "390x844 keyboard full grapple roundtrip (2 landings, 0 falls); 844x390 resize; demo changing frames; no JS errors in checked sessions",
+  "file_url": "blocked by administrator; content loaded without network",
   "full_3d_collision": false,
-  "hero_animation": "candidate; no independent hand/foot IK verification",
-  "next": "ladder contacts, free rock climbing, grappling hook, exact collision and approved clips",
+  "hero_animation": "candidate grip; no independent IK verification",
+  "next": "free rock climbing and contact IK, exact collisions, then geyser and cave",
   "sync": "pending"
 }
