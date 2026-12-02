@@ -1,0 +1,5 @@
+# Confluence — NOCTURNE A4 candidate
+
+Launch `../demo.html` (identical to `../Confluence.html`). Offline CPU Canvas composition from original NOCTURNE v0.7 authored renders and 16-frame NPC-01 walk atlas. 119 spatial objects; independent bird and saucer, rain, reflections, fixed-step roof-lane movement from the original CITY-06 limits. No native Rapier, Recast, live 3D sprite-stack rendering, source-rig contact acceptance or WebKit claim. This preview does not replace the original game, templates, full engine or quality/rights gates. No release-ready gameplay claim.
+
+Build: `python scripts/build_confluence.py ORIGINAL_V07.html ORIGINAL_V07_SOURCE_ASSETS.zip OUT.html`. Original inputs must be authorized and preserved. The builder uses the adjacent `scripts/confluence.template.html`. Prior verified offline Chromium portrait/landscape smoke is recorded in the original checkpoint. Current private library checkpoint: `/META ASSETS/nocturne/checkpoints/20261202-a4-confluence/`. Public-safe builder/template: https://github.com/mpaykin1/skills/tree/lab/nocturne-a4-confluence/packages/meta-game-fusion/skills/meta-game-fusion/scripts .
