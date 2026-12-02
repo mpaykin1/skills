@@ -30,7 +30,7 @@ async function viewport(browser,url,width,height){
    window.requestAnimationFrame=cb=>{if(frozen){const n=id--;queue.set(n,cb);return n;}return raf(t=>{last=t;if(frozen){queue.set(id--,cb);return;}cb(t);});};
    window.cancelAnimationFrame=n=>n<0?queue.delete(n):cancel(n);
    const ctx=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){const c=ctx.call(this,type,...args);if(/^webgl/.test(type)&&c&&this.id==='c'&&c!==gl){gl=c;const link=c.linkProgram.bind(c);c.linkProgram=p=>{link(p);if(!c.getProgramParameter(p,c.LINK_STATUS))links.push(c.getProgramInfoLog(p));};}return c;};
-   window.raLook={freeze(){frozen=true;},capture(){
+   window.raLook={freeze(){frozen=true;},ready(){return queue.size>0;},capture(){
       if(!gl)throw Error('Game WebGL context missing');
       const q=[...queue.values()];queue.clear();if(!q.length)throw Error('No frozen game frame');q.forEach(cb=>cb(last));
       const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);
@@ -41,9 +41,9 @@ async function viewport(browser,url,width,height){
   });
   await page.goto(url,{timeout:90000});await page.locator('#btnStart').tap({timeout:90000});await page.getByRole('button',{name:'Пропустить заставку'}).tap({timeout:90000});await page.waitForFunction(()=>window.__isle?.G.state==='play'&&window.__isle.G.fade>.99,null,{timeout:90000});
   const fps=await page.evaluate(()=>new Promise(resolve=>{const times=[];const tick=t=>{times.push(t);if(times.length>=25||times[times.length-1]-times[0]>=2500){const dif=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b);resolve({fps:1000*(times.length-1)/(times.at(-1)-times[0]),p95Ms:dif[Math.floor((dif.length-1)*.95)],frames:times.length});}else requestAnimationFrame(tick);};requestAnimationFrame(tick);}));
-  await page.evaluate(()=>window.raLook.freeze());await page.waitForTimeout(200);
+  await page.evaluate(()=>window.raLook.freeze());await page.waitForFunction(()=>window.raLook.ready(),null,{polling:100,timeout:90000});
   const take=async mode=>page.evaluate(mode=>{const b=document.querySelector('[aria-label="Графика ASCII"]');if(!b)throw Error('Missing dual-mode toggle');if((b.getAttribute('aria-pressed')==='true')!==mode)b.click();return window.raLook.capture();},mode);
-  const a=await take(true),b=await take(false);assert.equal(a.w,b.w);assert.equal(a.h,b.h);assert.deepEqual(a.state,b.state,'Scene changed between the two captures');assert.deepEqual(a.links,[]);assert.deepEqual(b.links,[]);assert.equal(a.glError,0);assert.equal(b.glError,0);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  const a=await take(true),b=await take(false);for(const [name,image] of [['ascii',a],['original',b]])writeFileSync(join(out,`${width}x${height}-${name}.png`),Buffer.from(image.png.split(',')[1],'base64'));console.log(JSON.stringify({width,height,a:{state:a.state,links:a.links,glError:a.glError},b:{state:b.state,links:b.links,glError:b.glError},errors}));assert.equal(a.w,b.w);assert.equal(a.h,b.h);assert.deepEqual(a.state,b.state,'Scene changed between the two captures');assert.deepEqual(a.links,[]);assert.deepEqual(b.links,[]);assert.equal(a.glError,0);assert.equal(b.glError,0);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   for(const [name,image] of [['ascii',a],['original',b]])writeFileSync(join(out,`${width}x${height}-${name}.png`),Buffer.from(image.png.split(',')[1],'base64'));
   const metrics=measure(Buffer.from(a.pixels,'base64'),Buffer.from(b.pixels,'base64'),a.w,a.h);
   const unsupported=await page.evaluate(()=>window.__realAscii?.unsupported?.()??null);

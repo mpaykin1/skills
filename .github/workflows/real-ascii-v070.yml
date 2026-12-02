@@ -37,10 +37,11 @@ jobs:
             npx playwright-core install --with-deps chromium
             echo "CHROMIUM_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
           fi
-      - name: Reject previous version and validate replace
-        run: |
-          node diagnostics/check-ascii-look.cjs demo.html /tmp/ra070/before --expect-fail
-          node diagnostics/check-ascii-look.cjs /tmp/ra070/isle-dual.html /tmp/ra070/after
+      - name: Validate replace
+        run: node diagnostics/check-ascii-look.cjs /tmp/ra070/isle-dual.html /tmp/ra070/after
+      - name: Reject previous version
+        if: always()
+        run: node diagnostics/check-ascii-look.cjs demo.html /tmp/ra070/before --expect-fail
       - name: Gameplay parity
         run: node diagnostics/check-isle.cjs /tmp/ra070/isle-dual.html
       - uses: actions/upload-artifact@v4
