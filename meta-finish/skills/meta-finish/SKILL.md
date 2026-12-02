@@ -39,7 +39,7 @@ On `продолжи NOCTURNE игру` or reconciliation read `projects/nocturn
 
 ### Real ASCII Converter
 
-На запрос «продолжи real-ascii-converter» прочитай [текущую контрольную точку](https://github.com/mpaykin1/skills/blob/e512accecf7c0f2e7f7f729deaff1a2a444a5bc8/meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/PROGRESS.json) и `references/REAL_ASCII_CONVERTER_TASKS.import.json`. Объедини записи по стабильному ID с актуальным каноническим `/META ASSETS/meta-finish/TASKS.json`, сохраняя другие проекты. Сверь рабочую ветку, статус приватного пакета и доказательства проверок. Начни с проверки Three.js. Переносы движков зависят от этой проверки. Маршрут и исходники Real ASCII хранятся отдельно.
+На запрос «продолжи real-ascii-converter» прочитай [текущую контрольную точку](https://github.com/mpaykin1/skills/blob/lab/real-ascii-converter-v010/meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/PROGRESS.json) и `references/REAL_ASCII_CONVERTER_TASKS.import.json`. Объедини записи по стабильному ID с актуальным каноническим `/META ASSETS/meta-finish/TASKS.json`, сохраняя другие проекты. Сверь рабочую ветку, статус приватного пакета и доказательства проверок. Начни с проверки Three.js. Переносы движков зависят от этой проверки. Маршрут и исходники Real ASCII хранятся отдельно.
 
 ## Обязательная публикация HTML
 
