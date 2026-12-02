@@ -1,0 +1,19 @@
+name: Atomic pack publication
+on:
+  pull_request:
+    branches: [meta-assets-code-library-v1]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.head_ref == 'nexus/repair-atomic-pack-publication-20261202'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          python3 -m py_compile meta-assets/scripts/meta_pack.py
+          python3 meta-assets/scripts/test_atomic_pack_publish.py -v
