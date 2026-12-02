@@ -10,3 +10,5 @@ Pending (not installed or executed here): Ruff, actionlint, Gitleaks. No network
 Reconciliation proposals use Python hashlib SHA-256, exclusive file creation, NetworkX and JSON Schema. Ruff offline cache lookup failed; actionlint and Gitleaks are unavailable in this runtime. Do not substitute or pretend installation.
 
 New: `gate.py` uses hashlib SHA-256 and exact recomputation to reject stale or altered proposals. `metrics.py` uses Python statistics and time intervals; does not fabricate missing measurements. Remaining binaries must be obtained from an authorized runtime, not assumed installed.
+
+New: independent.py uses existing NetworkX dependency traversal to isolate affected projects and read-only preparation candidates. No new external tool installed.
