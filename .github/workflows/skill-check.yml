@@ -1,0 +1,49 @@
+name: Skill package check (S1–S9)
+# Каждый PR со скилами проверяется tools/check_skills.py. Валят только НОВЫЕ ошибки:
+# старые ошибки основной ветки показываются отдельно и не мешают, пока их не исправят.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: skill-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Self-test of the checker
+        run: python3 tools/test_check_skills.py
+      - name: Baseline from main (same checker)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add /tmp/base "$BASE"
+          mkdir -p /tmp/base/tools && cp tools/check_skills.py /tmp/base/tools/
+          python3 /tmp/base/tools/check_skills.py --json /tmp/base.json > /tmp/base.txt || true
+          head -1 /tmp/base.txt
+      - name: Check packages
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=0
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 tools/check_skills.py --baseline /tmp/base.json > /tmp/out.txt || code=$?
+          else
+            python3 tools/check_skills.py > /tmp/out.txt || echo "Старые ошибки в main — в отчёте; исправлять отдельными PR."
+          fi
+          cat /tmp/out.txt
+          { echo '## Проверка скилов'; echo '```'; head -c 60000 /tmp/out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
