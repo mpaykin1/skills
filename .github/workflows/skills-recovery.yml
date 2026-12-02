@@ -1,0 +1,77 @@
+name: Skills recovery checks
+on:
+  push:
+    branches:
+      - lab/skills-runtime-recovery-20261202
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_skill_completeness.py
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: packages/music-skill/skills/music/scripts
+        run: |
+          node compose.mjs --styles
+          node compose.mjs --seed 214 --out /tmp/meta-music
+          test -s /tmp/meta-music.mid
+          test -s /tmp/meta-music.musicxml
+          test -s /tmp/meta-music.json
+          node --input-type=module -e "await import('./modular_riffs/js/generator.js'); await import('./modular_riffs/js/arranger.js'); await import('./open_music/src/synth.js')"
+  casual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: packages/casual-game-studio/skills/casual-game-studio/scripts
+        run: |
+          python3 test_bbmodel_visibility.py
+          python3 test_input_preflight.py
+          python3 create_game.py --out /tmp/meta-casual
+          test -s /tmp/meta-casual/models/pastel-bunny.glb
+          test -s /tmp/meta-casual/vendor/tween.esm.js
+  voxel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 trimesh==4.6.13 Pillow==11.2.1
+      - run: python scripts/rebuild_voxel_demo.py --out /tmp/meta-voxel --vendor-quarks
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: packages/game-story-improver/skills/game-story-improver/scripts
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node mutations.mjs
+          node guard-mutations.mjs
+          node baseline-mutation.mjs
