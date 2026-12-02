@@ -3,6 +3,9 @@ name: nexus-bridge-atmosphere
 description: "Интеграционный вход/выход Skill Nexus для voxel-atmosphere-engine; экспорт реальных собственных ассетов и импорт ассетов других игровых скилов с SHA256 и защитой идентичности героя."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # Skill Nexus — voxel-atmosphere-engine
 
 Использовать для межскиловой передачи **существующих** артефактов игры. Этот мост не заменяет родной игровой движок и не утверждает, что модель или анимация была улучшена. Проверка целостности, типобезопасная передача GLB/PNG/JSON и адаптация в сцену выполняются реальным локальным Python-скриптом этого модуля.
