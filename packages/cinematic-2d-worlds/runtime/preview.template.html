@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Street · CINEMATIC 2.5D WORLDS</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b24;color:#f4ece0;font:14px system-ui,sans-serif}
+#view,#rain{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{touch-action:none}
+#rain{pointer-events:none}
+header,nav{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;gap:9px}
+header{top:max(16px,env(safe-area-inset-top))}
+nav{bottom:max(16px,env(safe-area-inset-bottom))}
+h1{margin:0 auto 0 0;font-size:clamp(17px,4vw,24px);letter-spacing:.06em}
+small{display:block;font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:#e2ba91}
+button{min-width:48px;min-height:48px;border:1px solid #a2d2d979;border-radius:4px;background:#101b24de;color:#f4ece0;font:22px system-ui;touch-action:none}
+button:focus-visible{outline:2px solid #f9bd7f;outline-offset:2px}
+button[aria-pressed="true"]{background:#24515e}
+#failure{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;background:#101b24}
+#failure[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Неоновая улица Orbit Street"></canvas>
+<canvas id="rain" aria-hidden="true"></canvas>
+<header><h1>Orbit Street<small>Техническая сцена</small></h1>
+<button id="projection" title="Ортографическая камера" aria-label="Ортографическая камера" aria-pressed="false">▱</button>
+<button id="quality" title="Качество: высокое" aria-label="Качество: высокое">◈</button></header>
+<nav aria-label="Камера"><button data-direction="-1" aria-label="Влево">←</button><button data-direction="1" aria-label="Вправо">→</button></nav>
+<div id="failure" role="status" hidden></div>
+<!-- LICENSES -->
+<!-- BUNDLE -->
+</body></html>
