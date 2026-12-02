@@ -40,6 +40,9 @@ jobs:
       - name: Verify new candidate and capture matched screenshots
         if: ${{ !cancelled() && hashFiles('meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/candidate/Island.html') != '' }}
         run: node diagnostics/check-ascii-look.cjs candidate/Island.html candidate/new
+      - name: Validate map icons in both modes
+        if: ${{ !cancelled() && hashFiles('meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/candidate/Island.html') != '' }}
+        run: node diagnostics/check-map-icons.cjs candidate/Island.html candidate/map
       - name: Preserve candidate and visual diagnostics
         if: always()
         uses: actions/upload-artifact@v4
