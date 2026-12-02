@@ -3,6 +3,9 @@ name: nexus-project-operator
 description: "Используй внутри Skill Nexus при каждом плановом запуске: обнови каталог всех авторских скилов, найди скилы с активными игровыми проектами, продолжи одну реальную задачу, исправь дефект и усили совместимые open-source связи."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # Nexus Project Operator — живые скилы и действующие игры
 
 Обязательный дочерний скилл существующего Skill Nexus (`skill-synergy-manager`). При **каждом** запуске управляющего скилла сначала выполняй полную актуализацию инвентаря, затем один ограниченный цикл работы с действующим проектом или общей зависимостью. Не создавай игру/ветку/проект только потому, что скилл способен разрабатывать игры. Все результаты — реальные изменения в коде и ассетах, а не отчёты.

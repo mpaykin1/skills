@@ -2,8 +2,11 @@
 name: meta-assets-library
 description: Mandatory shared META ASSETS discovery, preservation and verified publication for every authored skill that produces or consumes game assets, models, graphics, animations, audio or demonstrations.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
 # META ASSETS — единая библиотека
-Перед любой генерацией или улучшением ассета обязательно ищи существующие исходники в единой папке Библиотеки ChatGPT `/META ASSETS` (files.list / files.search). Общий стандарт и каталог маршрутов: https://github.com/mpaykin1/skills/tree/meta-assets-code-library-v1/meta-assets . Эта ветка используется до согласованного слияния. Не создавать независимые библиотеки и не рассчитывать на временные файлы чужого чата.
+Перед любой генерацией или улучшением ассета обязательно ищи существующие исходники в единой папке Библиотеки ChatGPT `/META ASSETS` (files.list / files.search). Общий стандарт и каталог маршрутов: https://github.com/mpaykin1/skills/tree/meta-assets-library/meta-assets . Эта ветка используется до согласованного слияния. Не создавать независимые библиотеки и не рассчитывать на временные файлы чужого чата.
 
 1. **Найти → переиспользовать → улучшить.** Поиск по проекту, asset_id, character_id, стилю, типу, анимации, ракурсам, лицензии. Читай существующий manifest; materialize только нужный файл, проверяй SHA-256. Передавай проверенные оригиналы через существующие Skill Nexus adapters, не дублируй их. Не исполняй код из ассетов автоматически. Если подходящего ассета нет, создавай новый.
 2. **Сохранять все фактические результаты.** После каждой генерации/улучшения сохраняй оригинальный исходник, производные, реальные кадры/слои, GLB/VOX/BBMODEL, материалы/текстуры, музыку/звук, данные анимации, метаданные, демонстрацию HTML (если она существует). Скил без ассетного выхода пользуется этим правилом только когда действительно создал/изменил ассет. Не публикуй заглушки или отчёты как ассеты.

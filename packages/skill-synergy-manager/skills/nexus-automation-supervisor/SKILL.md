@@ -3,6 +3,9 @@ name: nexus-automation-supervisor
 description: "Используй при КАЖДОМ ежечасном запуске Skill Nexus для аудита автозадач, фактического применения авторских скилов, поиска холостых прогонов, улучшения инструкций и установки проверенных OSS-инструментов в изолированную среду."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # Skill Nexus — Automation Supervisor (обязательный дочерний скилл)
 
 ## Главная задача
@@ -38,3 +41,7 @@ description: "Используй при КАЖДОМ ежечасном запу
 - Не выдавай инструментальное чтение результата задачи за чтение полного chat history. В отсутствии инструмента чтения фактических tool calls помечай применение скила `unverified`.
 - Максимум одно существенное улучшение в одном запуске **после** обязательного обновления реестра и анализа задач.
 - Ответ владельцу только краткий: что реально изменено и ссылка на изменённый плагин, PR или игру, либо конкретный блокер.
+
+
+## Обязательный цикл Automation Blocker Recovery
+Для рабочих и координирующих АЗ применяй [Nexus Automation Blocker Recovery](../nexus-automation-blocker-recovery/SKILL.md) до итогового ответа. Загрузи подтверждённое назначение, выполни разрешённую запись либо сохрани фактический отказ. При восстановлении сверяй сохранённую ветку, PR и точный SHA. Координатор сохраняет STATE и журналы, управляет только существующими разрешёнными слотами и подтверждает изменения через peek.

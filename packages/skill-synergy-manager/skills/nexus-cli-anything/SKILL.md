@@ -3,6 +3,9 @@ name: nexus-cli-anything
 description: "Исполнительный слой Skill Nexus: обнаружение и запуск проверенных CLI-Anything интерфейсов для графики, музыки, Sprite Stacking, 3D и игровых сцен."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # CLI-Anything execution layer
 
 Upstream: https://github.com/HKUDS/CLI-Anything/tree/34f519533bc175d2fe287ab8316b0dd99bb9cc43 (Apache-2.0).

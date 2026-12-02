@@ -2,6 +2,9 @@
 name: nexus-renderdoc-bridge
 description: Diagnose actual native GPU frame captures and route fixes to source-authentic graphics skills, preserving animation and visual quality.
 ---
+
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
 # Nexus RenderDoc route
 Use this module together with Game Style Forge renderdoc-gpu-bridge and nexus-cli-anything; fetch the registry and dispatcher from the linked branch until merged.
 Upstream https://github.com/baldurk/renderdoc (MIT); harness https://github.com/HKUDS/CLI-Anything/tree/34f519533bc175d2fe287ab8316b0dd99bb9cc43/renderdoc/agent-harness . Install via Skill Nexus on disposable Ubuntu 22.04 with matching system Python/RenderDoc bindings. Installer and registry: https://github.com/mpaykin1/skills/tree/nexus/renderdoc-cli-20261126/packages/skill-synergy-manager . The registry is not proof of replay availability. Old captures/driver versions may be incompatible; use a matching current RenderDoc version on an authorized GPU workstation when needed. Native .rdc only, no direct WebGL or browser FPS claims. A headless software worker cannot establish phone GPU performance.

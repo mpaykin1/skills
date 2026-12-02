@@ -1,0 +1,18 @@
+---
+name: meta-assets-release-sync
+description: Synchronize every owner-authored plugin with META ASSETS using exact current release, immutable source overlays, per-skill TODOs and readback; resume stage 3 without overwriting work.
+---
+# Stage 3: live release synchronization
+Apply `../meta-assets-library/SKILL.md` and `../meta-checkpoint-guard/SKILL.md`. Read the working branch routes.json and source-index.json. Enumerate all owned personal plugins with pagination; do not modify third-party apps. Confirm current release and exact primary entrypoint and shared contract using get_plugin_files. Distinguish branch source from published plugin and local module from native runtime. Use a trusted current export or byte-verified source for overlay; preserve all omitted files. Do not replace a newer release with a stale branch. Use guarded update_plugin with expected_release_id, read back new primary hook and library contract, then save immutable checkpoint of the overlay and actual versions. Record each verified live connection in routes.json without changing main/meta6. If archive download or update is unavailable, append exact task to CODEX-TODO.md in the actual skill when accessible; otherwise use the branch route TODO and mark it pending. Never claim completion from an inventory entry or an upload without readback.
+
+Continue until all owned skill primary entrypoints require the common contract. Then stage 4 real library population; stage 5 actual downstream reuse; only then Dawn Geometry autonomous cat-and-box-world demo. Preserve native feline motion blockers and original art. No new schedules.
+
+
+## Обязательный мост META ARTIFACTS
+При каждом сохранении или изменении HTML и перед финальной выдачей выполняй `../meta-artifacts-ingest/SKILL.md`. Это часть текущего рабочего цикла, а не обещание фоновой работы. При выпуске авторского скилла, создающего HTML, подключи этот вызов в его реальный SKILL.md. Без подтверждённого сохранения в META ASSETS не отмечай этап завершённым. Не меняй main, meta6 и существующие расписания.
+
+## Mandatory META CHECKPOINT GUARD v1.2
+For every project-changing operation, including when invoked directly, execute the sibling `../meta-checkpoint-guard/SKILL.md` before work, before risky or lengthy operations, after every meaningful completed stage and before ending the turn with changed artifacts. Restore the latest verified START_HERE.md and PROGRESS.json; preserve source, reusable code, original assets, actual development decisions, dependencies, blockers and next_action. Save to META ASSETS and the authorized GitHub working branch; verify both stores before calling the stage saved. Keep the previous verified checkpoint. If either store fails, retain available bytes and record the exact pending sync blocker. Do not recursively invoke the same workflow; apply the guard at the project boundary. Never expose private inputs, secrets or asset identifiers to public GitHub. No changes to protected main/meta6 or existing schedules.
+
+## Release inheritance — mandatory gate
+Inventory every current owner-authored plugin, with pagination of both plugins and files, including newly created packages. Inspect every directly invokable production SKILL.md, not only the primary entrypoint; distinguish helpers and the checkpoint module itself. Before releasing any new or updated package, apply the local guard to every project-changing entrypoint, preserve the exact current manifest and all files, and verify the actual release readback. Never promote a primary-only record to full module coverage. Record exact remaining alternate entrypoints, pending synchronization and next_action. Do not count policy text as proof of actual durable saving or recovery.

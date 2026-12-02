@@ -3,6 +3,9 @@ name: png-architecture-multiview-guard
 description: Mandatory preservation of drawn PNG architectural identity when converting painted buildings, bridges, towers or cities into actual 3D geometry with navigable camera. Reconstruct distinct PNG textures for every visible side and rear.
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # PNG ARCHITECTURE MULTIVIEW — NON-NEGOTIABLE RULE
 
 Activate on every workflow converting a user-supplied PNG/JPEG painting or spritesheet of a building, tower, castle, bridge, street or city into three-dimensional architecture, including Three.js, GLSL, Blender, GLB and voxel/cutout-game pipelines. The original source may only depict a front facade. **Do not require the input to contain hidden sides.** Instead reconstruct them as NEW PNG assets derived from source style and geometry.

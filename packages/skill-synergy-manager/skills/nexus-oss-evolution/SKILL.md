@@ -3,6 +3,9 @@ name: nexus-oss-evolution
 description: "Обязательный модуль Skill Nexus для запросов: проверь каждый наш скилл, найди и интегрируй новые open-source библиотеки, улучшай взаимную совместимость, обновляй авторские плагины ChatGPT и синхронизируй GitHub."
 ---
 
+## Mandatory META CHECKPOINT GUARD v1.2
+For project-changing work invoked through this entrypoint, apply the sibling `../meta-checkpoint-guard/SKILL.md` at the outer project boundary: restore before work, save before risk and after each meaningful stage, verify META ASSETS and authorized GitHub persistence, and preserve START_HERE.md and PROGRESS.json. Reuse the caller's already active guard; do not invoke it recursively. Read-only diagnostics do not authorize changes. Retain all existing constraints, quality gates, lease/CAS requirements and automation permissions.
+
 # Skill Nexus — непрерывная эволюция open source
 
 Этот модуль работает **внутри существующего Skill Nexus** (`skill-synergy-manager`), а не создаёт новый конкурирующий управляющий плагин. Он дополняет основной скилл и его настоящие адаптеры, не изменяет их без доказанной необходимости. Взаимосвязи и старые результаты см. в `../skill-synergy-manager/SKILL.md`, `assets/synergy-map.json`, `assets/verified-links.json` и `references/interop-protocol.md`. Метрики старых семи игровых скилов нельзя переносить на весь современный каталог.

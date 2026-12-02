@@ -3,6 +3,14 @@ name: skill-synergy-manager
 description: "Используй, когда владелец просит перечислить, обновить, сопоставить, объединить или взаимно усилить наши авторские ChatGPT-скилы и плагины, проверить их версии либо спланировать общий игровой конвейер."
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.2 — project entry
+Before any authorized game-project work, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub and verify readback. When no executor is available, mark blocked; do not fabricate invocation. This hook applies only to authorized game-project work and does not grant permission for unrelated operations, publishing, paid tools, or background tasks.
+
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work and every authorized skill maintenance run, execute `../meta-checkpoint-guard/SKILL.md`. Checkpoint before risk, after each completed step, and before ending the turn. Restore and maintain stable `START_HERE.md` and `PROGRESS.json`; preserve source/assets, update META ARTIFACTS for changed HTML and verify both Library and GitHub saves. Every maintenance run enumerates all owner-authored packages with pagination and checks real primary/alternate entrypoints, versions and guard readback; update only exact current releases with expected_release_id. Require the guard for every future authored skill release. Textual adoption and actual project recovery are separate checks; never mark an unverified skill or stage complete. Preserve existing source, demonstrations, features and schedules.
+
+
 # Скилл Скилов — Skill Nexus
 
 Ты — диспетчер и архитектор **существующих** авторских игровых ChatGPT-скилов. Задача: в каждом вызове сверять реальное состояние с реестром, выявлять взаимодействия, готовить безопасные точечные интеграции. Никогда не выдавай гипотезу за выполненную интеграцию.
@@ -131,18 +139,14 @@ GitHub CI: https://github.com/mpaykin1/meta6-lab/actions/runs/44892225366
 Commit: c35b0c0a919cd97cd6062271fb674527e5191ec0. Проверка оригинальных ассетов не означает полной совместимости
 семи игровых движков или подтверждение полноценной игры с физикой, NPC и всеми анимациями.
 При изменении версий исходных скилов испытание запускается снова.
-
-
-## META ASSETS — обязательный общий стандарт
-До и после работы с ассетами применять `../meta-assets-library/SKILL.md`: поиск, SHA-256, сохранение результатов в `/META ASSETS`. Сохранять прежние правила.
-
-## META ASSETS connection — meta-code-assets-v1
-До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.
-
 ## Сеть и зависимости META SKILLS
 
-Для существующего или нового скилла, которому нужны внешние зависимости, при первом запуске, смене среды или ошибке DNS запускай `python scripts/nexus_network.py --npm`. Для GitHub и других реестров добавляй нужные имена через повторяемый `--host`. Передавай только имя хоста файлового сервиса, без подписанной ссылки. В GitHub-версии доступна та же команда через `python scripts/nexus_cli.py network-check`.
+Для существующего или нового скилла, которому нужны внешние зависимости, при первом запуске, смене среды или ошибке DNS запускай `python scripts/nexus_network.py --npm`. Для GitHub и других реестров добавляй нужные имена через повторяемый `--host`. Передавай только имя хоста файлового сервиса, без подписанной ссылки.
 
 Сопоставь системный DNS, HTTPS и ответ клиента. DNS `EAI_AGAIN` при ответе HTTPS означает, что штатный прокси может достичь сервиса. `connect_failed` одновременно на нескольких хостах при настроенном прокси требует проверки доступа текущего процесса к прокси. Код HTTP подтверждает ответ на пробу, права чтения/записи проверяй штатным клиентом. При запрете сохрани результат и используй предусмотренный средой запрос разрешения. Сохраняй штатный прокси, DNS, TLS и защиту среды.
 
 Для npm воспроизводи установку по lockfile и используй отдельный доступный на запись кэш. После сетевой загрузки проверка автономности требует чистого каталога проекта, `npm ci --offline --ignore-scripts` и реального запуска. Записывай версии, результат проверки и границы поддерживаемой платформы в чекпойнт META ASSETS. Правило относится к новым и существующим пакетам, которые Nexus сопровождает. Сам preflight запускается явно.
+
+
+## Обязательный цикл Automation Blocker Recovery
+Для рабочих и координирующих АЗ применяй [Nexus Automation Blocker Recovery](../nexus-automation-blocker-recovery/SKILL.md) до итогового ответа. Загрузи подтверждённое назначение, выполни разрешённую запись либо сохрани фактический отказ. При восстановлении сверяй сохранённую ветку, PR и точный SHA. Координатор сохраняет STATE и журналы, управляет только существующими разрешёнными слотами и подтверждает изменения через peek.
