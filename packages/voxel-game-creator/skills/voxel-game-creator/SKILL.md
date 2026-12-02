@@ -3,6 +3,11 @@ name: voxel-game-creator
 description: "Создаёт воксельные 3D-игры на девяти open-source проектах: Lumenwild, Voxelize, Ragnagrok Engine, Blockbench, Luanti, glTF-Transform, Meshoptimizer, Blockwild, three-mesh-bvh и Yuka. Сохраняет авторские модели, риги, анимации и оптимизирует GLB для Three.js без упрощения формы."
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # Voxel Game Creator v0.9 — девять открытых проектов, единый конвейер ассетов
 
 Главное — передавай пользователя к **реальной запускаемой игре**, а не к картинке или псевдо-движку из Canvas-кубиков. Подключённые MIT-исходники сохраняют собственный код, лицензию, физику и управление. Все исходники скачиваются по пинованному SHA в момент генерации, либо принимаются локальными checkout через `--source-*`. Не выдавай за скачанный и собранный проект только манифест Skill. Если в среде нет сети, сборки или публикации, прямо обозначь это; не выдумывай ссылку на публичную игру.

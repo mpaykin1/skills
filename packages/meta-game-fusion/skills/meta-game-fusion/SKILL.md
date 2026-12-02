@@ -3,6 +3,11 @@ name: meta-game-fusion
 description: Create sprite-stacking-first Three.js games with real multilayer RGBA volume slices and complete character poses; retain Rapier, Recast, BVH, YUKA/XState, Quarks and Howler, original asset identity and permissions.
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # META GAME FUSION v2.4 — Tree-sitter × Assimp × glTF-Transform × Qdrant × Rete.js × inkjs × Rapier × Recast × Postprocessing
 
 

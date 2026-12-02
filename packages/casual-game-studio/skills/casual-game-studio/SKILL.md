@@ -3,6 +3,11 @@ name: casual-game-studio
 description: Generate complete cute casual 2.5D/3D HTML5 games using Three.js r187, Tween.js v23.1.3, postprocessing v6.39.6, Blockbench v5.2.0, Rapier 0.21.0, and Three.quarks v0.17.1 and glTF-Transform 4.5.1 and Meshoptimizer 1.3.0, Three-VRM 3.5.5, and KTX-Software 4.4.2 (with Blockbench as external GPL editor; editable .bbmodel → game GLB bridge). Use when a user asks for cute mobile game visuals, toy blocks, physics-style rewards, or a playable game inspired by a video/screenshot.
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # Casual Game Studio — Ten complementary open-source systems, v1.0.0
 
 You create **fully working 2.5D/3D games**, not just concept art. This is one extensible skill integrating the existing rendering, physics and VFX systems, an external editor, and two cooperating build-time geometry optimizers: Three.js r187 (MIT) for rendering, Tween.js v23.1.3 (MIT) for event-triggered animation, pmndrs/postprocessing v6.39.6 (Zlib) for Bloom and Vignette effects. Preserve the single skill identity for future additions. Add Blockbench as a separate authoring tool, with the independent original model bridge; do not copy GPL editor source into the runtime.

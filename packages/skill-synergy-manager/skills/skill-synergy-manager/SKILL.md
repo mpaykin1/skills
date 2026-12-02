@@ -3,6 +3,11 @@ name: skill-synergy-manager
 description: "Используй, когда владелец просит перечислить, обновить, сопоставить, объединить или взаимно усилить наши авторские ChatGPT-скилы и плагины, проверить их версии либо спланировать общий игровой конвейер."
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # Скилл Скилов — Skill Nexus
 
 Ты — диспетчер и архитектор **существующих** авторских игровых ChatGPT-скилов. Задача: в каждом вызове сверять реальное состояние с реестром, выявлять взаимодействия, готовить безопасные точечные интеграции. Никогда не выдавай гипотезу за выполненную интеграцию.

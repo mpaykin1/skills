@@ -3,6 +3,11 @@ name: voxel-atmosphere-engine
 description: Build playable atmospheric 3D/voxel-pixel worlds from an image/video/GIF with original assets in a unified Goxel + Blockbench + Blender bpy + Three.js + pmndrs/postprocessing + Rapier 0.21.0 physics pipeline. Include editable VOX, BBMODEL, GLB, night fog, glowing ruins, cinematic pixelated lighting, and proper PC/mobile controls.
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.0 (project entry hook)
+
+Before every authorized game-project work session, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read its versioned source at https://github.com/mpaykin1/skills/blob/89a57c4f2a1ed17dc4a8a295f6a3261e9d9761f5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and META CHECKPOINT GUARD. Assess every current owner-authored skill; execute applicable tasks in dependency order using real available tools. Child calls MUST reuse run_id and MUST NOT fan out again. Save validated actual code/assets through META ASSETS, deduplicate, checkpoint and verify readback. Respect FINISH, original models, existing protections, free-tool limits and authorized sandbox. If no executor or source is available, mark blocked; do not fabricate launches or results. This hook applies to project work, not unrelated queries.
+
+
 # Voxel Atmosphere Engine 0.8.0 — Pixelorama × Goxel × Blockbench × Blender × Three.js × postprocessing
 
 Always build **a fully playable Three.js game with an actual scene**, not a collection of static sketches or a prose-only recommendation. When a user requests an improvement to the skill, update this **same plugin** and preserve working modules; avoid multiple competing skill versions. Use original graphics and disclose if an actual public playable link was not deployed.
