@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {progressClock, inventoryIds, compareInventory, validateBaseline} from './guards.mjs';
 const args=process.argv.slice(2), input=args.shift();
 if(!input){console.error('node audit.mjs GAME [PRAVILA.md] [--route route.json] [--out dir] [--engine chromium|webkit]');process.exit(2)}
 const rulesPath=args[0]&&!args[0].startsWith('--')?args.shift():new URL('../references/PRAVILA.md',import.meta.url);
@@ -10,6 +12,13 @@ try{rules=await fs.readFile(rulesPath,'utf8');pw=await import(process.env.Z24_PL
 const ids=[...new Set([...rules.matchAll(/^\|\s*([A-Z]+\d+)\s*\|/gm)].map(x=>x[1]))];
 if(!ids.length){console.error('BLOCKED_RULES: no rule IDs');process.exit(2)}
 const url=/^https?:\/\//.test(input)?input:pathToFileURL(path.resolve(input)).href;
+const fixtureMode=flags['--fixture']==='yes';
+let sourceHash=null,baseline=null;
+try{if(url.startsWith('file:'))sourceHash=createHash('sha256').update(await fs.readFile(input)).digest('hex');
+ if(flags['--baseline'])baseline=validateBaseline(JSON.parse(await fs.readFile(flags['--baseline'],'utf8')),sourceHash,fixtureMode);
+ if(flags['--capture-baseline']==='yes'&&(!sourceHash||baseline))throw Error('Capture requires a local original HTML and no --baseline');
+}catch(e){console.error(String(e));process.exit(2)}
+const baselineProfiles={};
 const out=flags['--out']||'audit-output';await fs.mkdir(out,{recursive:true});
 const cases=[['chromium','desktop',{viewport:{width:1280,height:720}}],['chromium','square',{viewport:{width:667,height:667}}],['webkit','iphone',{viewport:{width:375,height:667},hasTouch:true,isMobile:true,deviceScaleFactor:2}]];
 if(flags['--mobile-chromium']==='yes')cases.push(['chromium','touch-chromium',{viewport:{width:375,height:667},hasTouch:true,isMobile:true,deviceScaleFactor:2}]);
@@ -27,7 +36,6 @@ const snapshot=()=>{
 };
 const overlap=(a,b)=>Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])>1&&Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])>1;
 const semantic=s=>s&&JSON.stringify([s.progress,s.goal,s.level,s.done,s.feedback]);
-const progress=s=>s&&JSON.stringify([s.progress,s.goal,s.level,s.done]);
 const results=[];
 for(const [engine,label,opts] of cases){
  if(flags['--engine']&&flags['--engine']!==engine||flags['--case']&&flags['--case']!==label)continue;
@@ -49,9 +57,10 @@ for(const [engine,label,opts] of cases){
   const fixture=flags['--fixture']==='yes';let response;if(fixture){if(!url.startsWith('file:'))throw Error('Fixture mode accepts only local synthetic HTML');await page.evaluate(instrument);await page.setContent(await fs.readFile(input,'utf8'),{waitUntil:'load',timeout:20000})}else response=await page.goto(url,{waitUntil:'load',timeout:20000});httpStatus=response?.status()??null;if(httpStatus!==null&&httpStatus>=400)throw Error('HTTP '+httpStatus);
   await page.waitForTimeout(100);const collect=async()=>{const s=await page.evaluate(snapshot);samples.push(s);return s};
   const initial=await collect();await page.screenshot({path:path.join(out,label+'-start.png')});
-  let last=initial,lastChange=Date.now(),maxStuck=0,complete=false,dragChecked=false,dragBad=false,escapeChecked=false,escapeBad=false,unknownControl=false;
+  const clock=progressClock(performance.now());clock.observe(initial.state,performance.now());
+  let maxStuck=0,complete=false,dragChecked=false,dragBad=false,escapeChecked=false,escapeBad=false,unknownControl=false;
   const covered=new Set(),steps=route?.[label]||route?.steps||[];
-  const checkProgress=s=>{if(progress(s.state)!==progress(last.state))lastChange=Date.now();maxStuck=Math.max(maxStuck,Date.now()-lastChange);last=s;return s};
+  const checkProgress=s=>{clock.observe(s.state,performance.now());maxStuck=clock.result().max;return s};
   const sample=async()=>checkProgress(await collect());
   const wait=async ms=>{const end=Date.now()+ms;while(Date.now()<end){await page.waitForTimeout(Math.min(250,end-Date.now()));await sample()}};
   for(const [i,step] of steps.entries()){
@@ -70,7 +79,7 @@ for(const [engine,label,opts] of cases){
    if(step.action==='key'&&step.key==='Escape'&&typeof before.state?.paused==='boolean'&&typeof after.state?.paused==='boolean'){escapeChecked=true;escapeBad ||= !before.state.paused&&after.state.paused}
    if(step.screenshot)await page.screenshot({path:path.join(out,label+'-'+i+'.png')});
   }
-  const final=await collect();complete=final.state?.done===true&&final.state?.goal!=null&&Array.isArray(final.state?.levelsCompleted)&&new Set(final.state.levelsCompleted).size===final.state.totalLevels&&final.state.levelsCompleted.length===final.state.totalLevels&&final.state.totalLevels>0;
+  const final=await sample();complete=final.state?.done===true&&final.state?.goal!=null&&Array.isArray(final.state?.levelsCompleted)&&new Set(final.state.levelsCompleted).size===final.state.totalLevels&&final.state.levelsCompleted.length===final.state.totalLevels&&final.state.totalLevels>0;
   const playing=samples.filter(s=>s.root&&s.state?.phase==='playing');
   const leaked=playing.flatMap(s=>s.text);if(leaked.length)set('UI1','FAIL',JSON.stringify([...new Set(leaked)]));else if(playing.length)set('UI1','PASS','No visible non-exempt DOM text in sampled marked gameplay; canvas text remains visual review');
   const allButtons=playing.flatMap(s=>s.buttons);const bad=allButtons.filter(x=>/[\p{L}\p{N}]/u.test(x.text)||!x.aria);if(bad.length)set('UI3','FAIL',JSON.stringify(bad));else if(allButtons.length)set('UI3','PASS','Sampled DOM controls use glyphs and aria-label');
@@ -79,18 +88,25 @@ for(const [engine,label,opts] of cases){
   if(escapeChecked)set('UI8',escapeBad?'FAIL':'PASS','Escape input compared against paused state');
   const ready=samples.find(s=>s.readyAt!=null)?.readyAt;if(ready!=null)set('S1',ready>3000?'FAIL':'PASS','Control-ready timestamp '+Math.round(ready)+' ms');
   if(final.load.length)set('S2','FAIL','Visible loading text: '+final.load.join('; '));else set('S2','РУЧНАЯ','No marked loading text observed; visual verification of loader and Bridge timeout required');
-  if(maxStuck>60000)set('NT6','FAIL','No semantic progress for '+maxStuck+' ms');else if(steps.length&&final.state&&!complete&&!unknownControl)set('NT6','FAIL','Input route ended without completing all levels and non-null goal');else if(complete&&!unknownControl)set('NT6','PASS','Actual inputs completed '+final.state.totalLevels+' levels; longest observed unchanged progress '+maxStuck+' ms');
+  if(maxStuck>60000)set('NT6','FAIL','No semantic progress for '+maxStuck+' ms');else if(steps.length&&final.state&&!complete&&!unknownControl)set('NT6','FAIL','Input route ended without completing all levels and non-null goal');else if(complete&&steps.some(s=>['tap','key','drag'].includes(s.action))&&!initial.state?.done&&!unknownControl&&clock.result().observed&&!clock.result().missing)set('NT6','PASS','Actual inputs completed '+final.state.totalLevels+' levels; longest observed unchanged progress '+maxStuck+' ms');
   if(complete&&allButtons.length&&allButtons.every(x=>x.id&&covered.has(x.id))&&actions.filter(a=>a.control).every(a=>a.changed)&&!unknownControl)set('CT1','PASS','All observed marked controls exercised with semantic response');
   if(opts.hasTouch&&steps.some(s=>s.action==='tap')&&final.audio.length)set('SN9',final.audio.includes('running')?(engine==='webkit'?'PASS':'РУЧНАЯ'):'FAIL','AudioContext states after actual touchscreen tap: '+final.audio.join(',')+(engine==='webkit'?'':'; Chromium is not iPhone WebKit'));
   const render=samples.map(s=>s.state?.render).filter(Boolean);const over=render.filter(r=>r.lights>4||r.disabledLights>0||r.calls>150||r.triangles>150000||r.sceneRenders>1||r.geometryBytes>65536);if(over.length)set('PF2','FAIL',JSON.stringify(over));else if(render.length)set('PF2','РУЧНАЯ','Observed renderer metrics within limits; verify full mobile frame budget');
   set('PF5',errors.length?'FAIL':complete&&!unknownControl?'PASS':'РУЧНАЯ',errors.length?errors.join('\n'):'Occupied globals; '+(complete?'completed route without errors':'full route required'));
   set('PF6',external.length?'FAIL':'РУЧНАЯ',external.length?external.join('\n'):'No external HTTP requests observed; offline reload and full path required');
   if(final.version==null&&flags['--fixture']==='yes'&&!/\bGAME_VERSION\s*=/.test(await fs.readFile(input,'utf8')))set('WK2','FAIL','GAME_VERSION missing in fixture source and runtime');else if(final.version==null)set('WK2','РУЧНАЯ','GAME_VERSION not exposed; inspect source');else set('WK2','РУЧНАЯ','GAME_VERSION='+final.version+'; verify prior version retained');
-  if(final.inventory===null)set('WK3','FAIL','window.__INV missing');else if(Array.isArray(final.inventory.lost)&&final.inventory.lost.length)set('WK3','FAIL','Lost inventory: '+JSON.stringify(final.inventory.lost));else set('WK3','РУЧНАЯ','Inventory present; compare against independently captured baseline');
+  if(final.inventory===null)set('WK3','FAIL','window.__INV missing');else if(Array.isArray(final.inventory.lost)&&final.inventory.lost.length)set('WK3','FAIL','Lost inventory: '+JSON.stringify(final.inventory.lost));else {
+   const initialIds=inventoryIds(initial.inventory),finalIds=inventoryIds(final.inventory);
+   if(flags['--capture-baseline']==='yes'&&initialIds&&finalIds&&!errors.length&&complete&&!unknownControl&&!initial.state?.done&&steps.some(s=>['tap','key','drag'].includes(s.action)))baselineProfiles[label]={initial:initialIds,final:finalIds};
+   if(baseline?.profiles[label]){const p=baseline.profiles[label];for(const [phase,inv] of [['initial',initial.inventory],['final',final.inventory]]){const r=compareInventory(inv,p[phase]);set('WK3',r.status,phase+': '+r.evidence);}}
+   else set('WK3','РУЧНАЯ','Inventory present; independent baseline required (--baseline)');
+  }
   await page.screenshot({path:path.join(out,label+'-end.png')});await ctx.close();
  }catch(e){blocked=String(e)}finally{await b?.close()}
  if(errors.length)set('PF5','FAIL',errors.join('\n'));if(external.length)set('PF6','FAIL',external.join('\n'));
  results.push({engine,label,url,fixture:flags['--fixture']==='yes',httpStatus,blocked,rows:[...rows.values()],errors,external,actions});
 }
+if(!results.length){console.error('BLOCKED: no matching browser profile');process.exit(2)}
+if(flags['--capture-baseline']==='yes'){await fs.rm(path.join(out,'baseline.json'),{force:true});if(Object.keys(baselineProfiles).length)await fs.writeFile(path.join(out,'baseline.json'),JSON.stringify({schema:1,source:url,sha256:sourceHash,fixture:fixtureMode,profiles:baselineProfiles},null,2));else console.error('BLOCKED_BASELINE: no qualified original profiles');}
 await fs.writeFile(path.join(out,'audit.json'),JSON.stringify(results,null,2));
 console.log(JSON.stringify(results,null,2));process.exitCode=results.some(r=>r.rows.some(x=>x.status==='FAIL'))?1:results.some(r=>r.blocked||r.rows.some(x=>x.status==='РУЧНАЯ'))?2:0;

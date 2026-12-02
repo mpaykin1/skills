@@ -1,0 +1,78 @@
+{
+  "project_id": "cinematic-2d-worlds",
+  "checkpoint_id": "20261202-terrace-wiring-032",
+  "parent_checkpoint_id": "20261202-terrace-merge-031",
+  "producer": "ChatGPT",
+  "version": "0.3.2",
+  "utc": "2026-12-02T05:46:56.443950+00:00",
+  "stage": "source wiring and verified Canvas candidate",
+  "source_revisions": {
+    "runtime_environment": "be528c1c6e2e55ff9f68ea192081b50de566678b",
+    "terrace": "76ec8bdf1082259ae25550ec382c85c6a92a2301"
+  },
+  "files": {
+    "plugin.json": {
+      "sha256": "e96a87f84a889b3f2df84693ed65a45863121116542575f3fcadabe1a1b99604",
+      "bytes": 1338
+    },
+    "runtime/build.mjs": {
+      "sha256": "7333e976a22fb9185612dbed40d21ccceda7765344317c015cecd89b1109fb84",
+      "bytes": 2223
+    },
+    "runtime/terrace-placement.mjs": {
+      "sha256": "5aff6b831e81a1a0424de3cb36a1d008c45238a35a67bbace8bcfdcf2f2c6049",
+      "bytes": 834
+    },
+    "runtime/terrace-wiring.mjs": {
+      "sha256": "c235e7a6881b3575cdffa47463818a39767a3bcab442aad53d9b327bcf8e5f80",
+      "bytes": 2139
+    },
+    "skills/cinematic-2d-worlds/PROGRESS.json": {
+      "sha256": "b414a774a521ebf49b53a37ec43bd994afb84a6fd3e272e6f694f4b86165834c",
+      "bytes": 1824
+    },
+    "skills/cinematic-2d-worlds/START_HERE.md": {
+      "sha256": "36b85cab3a65c8b047a6dc6b3c2c65e4050f646cbe776d4d107de55b54334c60",
+      "bytes": 1283
+    },
+    "skills/terrace-architecture/PROGRESS.json": {
+      "sha256": "b181179c4c83953d1a75f219b52eb534d93016d1a1637f50d073a22e0b882bf3",
+      "bytes": 629
+    },
+    "skills/terrace-architecture/SKILL.md": {
+      "sha256": "836ad7b8949ba775687ed71d39900516650f4a006916c2ff7fa9b325177429fb",
+      "bytes": 4819
+    },
+    "skills/terrace-architecture/START_HERE.md": {
+      "sha256": "42b6d5db15ca44af713befab499244fbc8be4aea50469d15beeb164a60033c1f",
+      "bytes": 320
+    },
+    "skills/terrace-architecture/balcony.js": {
+      "sha256": "4a8fa6c65bfd50b45cbec998d4a8ef40c769137addd68c75206c530ea877c372",
+      "bytes": 3317
+    },
+    "skills/terrace-architecture/build_preview.py": {
+      "sha256": "083b2c4ea221969a8550ec63f17195df153bc44097873dea1605a55f43232eed",
+      "bytes": 1055
+    },
+    "skills/terrace-architecture/demo.html": {
+      "sha256": "2dd1bfb505b3b8cec9d23b09979e196d0a87b265cc4714e033d63d0360273a1d",
+      "bytes": 373592
+    },
+    "skills/terrace-architecture/scene.js": {
+      "sha256": "97cdbdf4e59276cbb4ac65f8c2c69633c0b9569029e1d59497cd10191de0ec89",
+      "bytes": 8240
+    }
+  },
+  "decisions": [
+    "preserve main prebuilt Codex runtime",
+    "reuse original GLB and RGBA atlas",
+    "no fake full-game claims"
+  ],
+  "blockers": [
+    "npm registry DNS unavailable in current container",
+    "Chromium WebGL2 context unavailable"
+  ],
+  "next_action": "Build new bundle with pinned existing npm cache, validate scene anchors and actual shader, then integrate character and physics. Preserve candidate Canvas and all older HTML.",
+  "sync_status": "pending readback"
+}

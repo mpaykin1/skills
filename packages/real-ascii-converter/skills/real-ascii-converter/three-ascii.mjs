@@ -1,20 +1,32 @@
 // Real ASCII Converter — original geometry/material lighting, reversible surface glyphs.
 // Pass the game's existing THREE namespace. No new renderer, loop or physics.
-const DICT={stone:' .:#/%',wood:' -=|/',water:' .:-~',foliage:" .,v^'",metal:' .:+#',fabric:' .:/',skin:' .:o',glass:' .:+',default:' .:;+=#'};
-export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolve=(m,o)=>o.userData?.asciiMaterial||m.userData?.asciiMaterial||'default',resolveShader=()=>null,onUnsupported=()=>{}}={}){
+import { materials } from './surface.mjs';
+export { inventory } from './surface.mjs';
+
+const DEFAULT_GLYPHS = ' .:;+=#';
+export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolve=(m,o)=>o.userData?.asciiMaterial||m.userData?.asciiMaterial||'default',resolveShader=()=>null,onUnsupported=()=>{},monochrome=false}={}){
  if(!Number.isFinite(density)||density<=0||density>1000)throw Error('Invalid density');
- const originals=new Map(), cache=new Map(), atlas=new Map();let enabled=true;
- function glyphAtlas(kind){if(atlas.has(kind))return atlas.get(kind);const chars=DICT[kind]||DICT.default, c=document.createElement('canvas');c.width=8*64;c.height=64;const g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,64);g.font='bold 52px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';Array.from(chars).forEach((ch,i)=>g.fillText(ch,i*64+32,32));const texture=new THREE.CanvasTexture(c);texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping;const out={texture,count:chars.length};atlas.set(kind,out);return out;}
+ const originals=new Map(), cache=new Map(), atlas=new Map();
+ const clock={value:0}, spacing={value:density}, mono={value:monochrome?1:0};
+ let enabled=true;
+ function glyphAtlas(kind){if(atlas.has(kind))return atlas.get(kind);const chars=materials[kind]?.glyphs||DEFAULT_GLYPHS, c=document.createElement('canvas');c.width=8*64;c.height=64;const g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,64);g.font='bold 52px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';Array.from(chars).forEach((ch,i)=>g.fillText(ch,i*64+32,32));const texture=new THREE.CanvasTexture(c);texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping;const out={texture,count:chars.length};atlas.set(kind,out);return out;}
  function supported(m,o){
   return (m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.isMeshPhongMaterial||
    m.isMeshLambertMaterial||m.isMeshBasicMaterial||m.isMeshToonMaterial)&&!m.wireframe&&o.geometry?.attributes?.normal;
  }
+ const monochromeGLSL=`uniform float raMono;
+ vec3 raGray(vec3 rgb) {
+   return mix(rgb, vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), raMono);
+ }
+ `;
  const vertexVaryings='varying vec3 raPosition; varying vec3 raNormal;\n';
  function surfaceGLSL(){
   return vertexVaryings+`
  uniform sampler2D raAtlas;
- uniform float raCount, raDensity, raInk, raPaper;
+ uniform float raCount, raDensity, raInk, raPaper, raTime;
+ uniform vec2 raFlow;
  float raGlyph(vec2 p) {
+   p += raFlow * raTime;
    vec2 dx=dFdx(p), dy=dFdy(p);
    float footprint=max(length(dx),length(dy));
    float visible=1.0-smoothstep(0.12,0.5,footprint);
@@ -46,7 +58,8 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolv
   if(group.has(key))return group.get(key);
   const a=glyphAtlas(kind);
   const uniforms={
-   raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:{value:density},
+   raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:spacing,
+   raMono:mono,raTime:clock,raFlow:{value:new THREE.Vector2(...(materials[kind]?.flow??[0,0]))},
    raInk:{value:ink},raPaper:{value:paper}
   };
   const copy=m.clone();
@@ -65,8 +78,8 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolv
        vec2 uv=vec2((4.0+gl_PointCoord.x)/8.0,1.0-gl_PointCoord.y);
        return mix(1.0,mix(0.7,1.2,texture2D(raAtlas,uv).r),smoothstep(4.0,10.0,size));
      }\n`;
-   copy.fragmentShader=(point?pointGLSL:surfaceGLSL())+m.fragmentShader.replace(fragmentAnchor,
-     `${fragmentAnchor}\n${color} *= ${point?'raPoint()':'raTone()'};\n`);
+   copy.fragmentShader=monochromeGLSL+(point?pointGLSL:surfaceGLSL())+m.fragmentShader.replace(fragmentAnchor,
+     `${fragmentAnchor}\n${color} = raGray(${color} * ${point?'raPoint()':'raTone()'});\n`);
   }
   const priorKey=m.customProgramCacheKey.call(m);
   copy.onBeforeCompile=function(shader,renderer){
@@ -79,8 +92,10 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolv
    Object.assign(shader.uniforms,uniforms);
    shader.vertexShader=vertexVaryings+shader.vertexShader.replace('#include <begin_vertex>',
      '#include <begin_vertex>\nraPosition = position; raNormal = normal;');
-   shader.fragmentShader=surfaceGLSL()+shader.fragmentShader.replace('#include <map_fragment>',
+   shader.fragmentShader=monochromeGLSL+surfaceGLSL()+shader.fragmentShader.replace('#include <map_fragment>',
      '#include <map_fragment>\ndiffuseColor.rgb *= raTone();');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',
+     '#include <fog_fragment>\ngl_FragColor.rgb = raGray(gl_FragColor.rgb);');
   };
   copy.customProgramCacheKey=()=>`${priorKey}|real-ascii-v2|${key}`;
   group.set(key,copy);
@@ -107,5 +122,11 @@ export function createAsciiConverter(THREE,{density=12,ink=1.15,paper=.16,resolv
  }
  function setEnabled(value){enabled=!!value;for(const [o,r] of originals){if(o.material===r.original||o.material===r.converted)o.material=enabled?r.converted:r.original;}return api;}
  function dispose(){setEnabled(false);for(const group of cache.values())for(const m of group.values())m.dispose();for(const a of atlas.values())a.texture.dispose();cache.clear();atlas.clear();originals.clear();}
- const api={scan,setEnabled,dispose,get enabled(){return enabled;}};return api;
+ const api={
+  scan,setEnabled,dispose,
+  update(seconds){if(Number.isFinite(seconds))clock.value=seconds;},
+  setDensity(value){if(Number.isFinite(value)&&value>0&&value<=1000)spacing.value=value;},
+  setMonochrome(value){mono.value=value?1:0;},
+  get enabled(){return enabled;}
+ };return api;
 }
