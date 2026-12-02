@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
       - working-directory: packages/casual-game-studio/skills/casual-game-studio/scripts
         run: |
-          python3 test_bbmodel_visibility.py
+          python3 test_bbmodel_visibility.py bbmodel_to_glb.py
           python3 test_input_preflight.py
           python3 create_game.py --out /tmp/meta-casual
           test -s /tmp/meta-casual/models/pastel-bunny.glb
