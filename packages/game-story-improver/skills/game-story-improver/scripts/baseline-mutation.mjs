@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {fileURLToPath} from 'node:url';
+const run=promisify(execFile),dir=await fs.mkdtemp(path.join(os.tmpdir(),'z24-base-')),audit=fileURLToPath(new URL('./audit.mjs',import.meta.url));
+const engine=process.env.Z24_MUTATION_ENGINE||'chromium',profile=engine==='webkit'?'iphone':'desktop';
+const html=`<!doctype html><meta charset=utf-8><button id=go data-z24-control=go aria-label="go">→</button><script>window.GAME_VERSION='1';window.__INV={items:['door','hidden'],lost:[]};let p=0;window.__Z24_AUDIT={state:()=>({ready:true,phase:'playing',progress:p,goal:'exit',level:1,totalLevels:1,levelsCompleted:p?[1]:[],done:!!p,feedback:p})};go.onclick=()=>p=1;</script>`;
+try{
+ await fs.writeFile(path.join(dir,'original.html'),html);await fs.writeFile(path.join(dir,'candidate.html'),html.replace("'hidden'","'fake'").replace("VERSION='1'","VERSION='2'"));
+ await fs.writeFile(path.join(dir,'rules.md'),'| WK3 | fixture |\n| NT6 | fixture |\n');await fs.writeFile(path.join(dir,'route.json'),JSON.stringify({steps:[{action:'tap',selector:'#go'}]}));
+ async function auditRun(name,output,extra){try{await run(process.execPath,[audit,path.join(dir,name+'.html'),path.join(dir,'rules.md'),'--route',path.join(dir,'route.json'),'--fixture','yes','--engine',engine,'--case',profile,'--out',path.join(dir,output),...extra],{timeout:30000})}catch(e){if(![1,2].includes(e.code))throw e}return JSON.parse(await fs.readFile(path.join(dir,output,'audit.json'),'utf8'))[0]}
+ const old=await auditRun('original','old',['--capture-baseline','yes']);assert.equal(old.blocked,null);assert.equal(old.rows.find(x=>x.id==='NT6').status,'PASS');
+ const next=await auditRun('candidate','new',['--baseline',path.join(dir,'old','baseline.json')]);assert.equal(next.blocked,null);assert.equal(next.rows.find(x=>x.id==='WK3').status,'FAIL');assert.match(next.rows.find(x=>x.id==='WK3').evidence,/"lost":\["hidden"\]/);console.log(engine+': independent baseline detects equal-count replacement (2 → 2)');
+}finally{await fs.rm(dir,{recursive:true,force:true})}
