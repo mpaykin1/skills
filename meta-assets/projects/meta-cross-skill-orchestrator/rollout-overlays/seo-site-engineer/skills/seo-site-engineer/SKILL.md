@@ -1,0 +1,76 @@
+---
+name: seo-site-engineer
+description: Полный SEO-аудит, улучшение, проверка и безопасная публикация сайтов и игровых каталогов. Запускается по запросам «сделай SEO сайта», «улучши поисковую видимость», «SEO каталога», «проверь индексацию», «добавь sitemap/Schema.org/IndexNow».
+---
+
+## META CROSS-SKILL ORCHESTRATOR v0.1.5 — project entry
+Before any authorized game-project work, use the current installed `meta-cross-skill-orchestrator` skill; if unavailable, read the baseline at https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the same project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub; verify readback. If no executor is available, mark blocked; never fabricate invocation. This hook applies only to authorized game-project work and grants no unrelated permissions, paid tools, deployment or background tasks.
+
+
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
+
+
+# SEO Site Engineer — рабочий скилл
+
+## Цель
+Доводить SEO существующего сайта до проверяемого результата: от аудита исходников и опубликованных URL до исправлений, CI, безопасного слияния и повторной проверки публичной страницы. Не подменять выполнение отчётом. При отсутствии доступа к сайту/репозиторию выдавать только проверяемые рекомендации и готовые изменения, не заявлять об их публикации.
+
+## Порядок выполнения
+1. Определить домен, репозиторий, основную ветку, CMS/статический генератор, локализации, тип страниц, приоритеты и доступные инструменты. Проверить действующие AGENTS.md, ограничения, владельческие правила, защищённые пути, открытые PR и существующие SEO-проверки. Не менять чужие защищённые файлы.
+2. Снять базовую картину: публичный HTTP-статус, robots.txt, sitemap, canonical, meta robots, title/description, H1/H2, контент, внутренние ссылки, изображения, JSON-LD, Open Graph, мобильную версию, Core Web Vitals (если измеримы), индексируемость и дубли. Разделять «не проверено», «проверено», «исправлено», «опубликовано».
+3. Составить матрицу URL → интент → title → description → canonical → индексируемость → schema → контент → изображения → внутренние ссылки. Не выдумывать факты, статистику, поисковый трафик или игровой процесс.
+4. Исправить критические ошибки: HTTP 404/5xx, ошибочные canonical, noindex на продакшене, индексируемые дубли/preview, битые ссылки, отсутствующие обязательные метаданные, некорректную структурированную разметку.
+5. Для каждой индексируемой страницы сделать уникальные и полезные title (ориентир до 60 символов) и description (ориентир 120–160 символов, не жёсткие ограничения поисковиков), один понятный H1, содержательный текст под реальный интент, точные alt, релевантные внутренние ссылки. Не делать keyword stuffing и шаблонный контент.
+6. Для каталогов игр: самостоятельная страница каждой реально отличающейся игры, описание 150–300 слов как редакционный ориентир, реальные механики и проверенное управление, 2–3 собственных оптимизированных WebP/AVIF-кадра, локальная OG-обложка. Три видимых FAQ только если вопросы реально полезны; FAQPage JSON-LD должна точно повторять видимые ответы. FAQ rich results не обещать.
+7. Создать/обновить Schema.org (WebSite/Organization, BreadcrumbList, CollectionPage, VideoGame, Article — только где уместно), валидировать JSON и обязательные поля; не маркировать несуществующие отзывы, рейтинги и свойства.
+8. Поддерживать sitemap только из канонических индексируемых опубликованных URL; lastmod — реальная дата содержательного изменения. Preview — noindex и исключён из sitemap; robots.txt не должен скрывать noindex от робота. Не выдавать успешный CI за HTTP 200.
+9. Для многоязычного сайта: отдельные реальные переводы, корректные hreflang/x-default, взаимные ссылки, язык страницы, региональность только по факту. Не генерировать фиктивные переводы.
+10. Улучшить загрузку: локальные сжатые изображения, width/height, lazy-loading ниже первого экрана, приоритет LCP, отсутствие ненужных CDN, проверка mobile usability. Не ломать игру и дизайн ради SEO.
+11. Проверить IndexNow только если поисковая система и сайт его поддерживают: доступность ключа на хосте, host/keyLocation, отправка только реально изменённых опубликованных URL после деплоя, HTTP 200/202 от API. Не утверждать, что IndexNow гарантирует индексацию или охват Google.
+12. Перед PR прогнать существующие проверки и новые негативные сценарии. Если репозиторий требует контур К1–К12, минимум три мутации на новую проверку, включая обходной сценарий; не ослаблять охранников. Не менять исходники игр/эталонов для косметического SEO.
+13. Создать небольшой PR, проверить обязательные CI на актуальном SHA, соблюдать правила ревью/слияния. После публикации отдельно проверить живой HTTP 200, canonical, robots, JSON-LD, изображения, ссылки и sitemap. Не объявлять задачу завершённой при красных проверках.
+14. Сохранить контрольную точку прогресса в существующем трекере проекта, если он есть. Повторный запуск продолжает с незавершённого шага, не дублируя сделанное.
+
+## Специфика META GAMES
+- Репозитории: `mpaykin1/meta6` (защищённые эталоны) и `mpaykin1/meta6-lab` (рабочая песочница).
+- Начать с AGENTS.md и GPT.md, правил FINISH и КОНТУР; читать текущие правила SEO: `rules/09-platforma/SEO_KATALOG.md` в МГЛ (если присутствует в текущей ветке).
+- Целевой постоянный URL каталога: `https://mpaykin1.github.io/meta6-lab/claude-games/`; не утверждать, что он опубликован, без HTTP 200.
+- Preview `.../preview/claude-adfree-catalog-1110/claude-games/` не индексировать.
+- Каталог 17 игр, 23 целевых URL (каталог, жанры, игры): проверять фактическое число страниц из репозитория, не хардкодить ожидания для других проектов.
+- Продолжать по `progress/seo-claude-games.json`, если файл существует. Проверять PR #234 и #242, но не считать их действующими без свежего запроса GitHub.
+- Использовать существующие SEO-скрипты, sitemap и workflow, не дублировать систему и не обходить META BOT/охрану.
+- SEO не даёт права изменять утверждённые игры, удалять защиту или публиковать без правил проекта.
+
+## Контроль качества
+Верифицировать каждую правку по трём уровням: локальная структура → CI на текущем SHA → опубликованный HTML. Любое утверждение о публикации подтверждать живым ответом, а не ссылкой на исходник. При недостатке данных указывать конкретно, что не удалось проверить.
+
+## SiteOne Crawler — обязательная интеграция v1.1
+Перед новым техническим SEO-циклом и после публикации использовать [SITEONE.md](references/SITEONE.md) и исполняемый адаптер `scripts/siteone-audit.py`. SiteOne выявляет узкие места на уровне всего сайта; SEO Site Engineer исправляет их; Web Performance измеряет браузерные ограничения; повторный обход контролирует регрессии. Сохранять существующие проверки и правила. Не подменять реальные данные предположениями. При отсутствии установленного бинарника или сети явно назвать блокер и использовать доступные независимые источники. Не создавать новый PR, если достаточно довести уже готовый пакет до публикации. Не включать платные API без разрешения.
+
+## Lighthouse CI — обязательное усиление v1.2
+SiteOne определяет проблемные URL и полноту обхода; Lighthouse CI измеряет мобильный браузер на этих URL; Web Performance исправляет LCP, CLS, TBT и доступность; повторный SiteOne и Lighthouse контролируют регрессии. Использовать [LIGHTHOUSE.md](references/LIGHTHOUSE.md) и `scripts/lighthouse-audit.py` на главной, страницах основных типов и изменённых URL. Не называть лабораторный TBT реальным INP. Не отправлять отчёты в публичное хранилище, не устанавливать зависимости непроверенными скриптами, не отключать существующие CI. При недоступной публикации не накапливать новые PR вместо завершения переноса.
+
+## Web Vitals — полевые метрики v1.3
+Следовать [WEB-VITALS.md](references/WEB-VITALS.md). SiteOne определяет проблемные канонические URL, Lighthouse CI изолирует лабораторные причины, Google web-vitals измеряет LCP/INP/CLS в реальных сессиях, Web Performance выбирает исправления; после исправления повторить оба аудита и сопоставить независимые полевые окна p75. Использовать `scripts/vitals-client.mjs` и `scripts/vitals-aggregate.py`. Не внедрять телеметрию без явного разрешения на сбор, проверенного first-party приёмника, согласия там, где оно требуется, и политики хранения. GitHub Pages не является POST-приёмником; при его отсутствии использовать CrUX/Search Console при наличии данных, либо локальное измерение без отправки. Не считать лабораторный TBT реальным INP, отсутствие данных — улучшением, синтетические записи — полевыми измерениями. В KILLKLAN никогда не отправлять пользовательский поисковый запрос, полный URL с query/hash, текст, идентификатор пользователя или данные аудио.
+
+## Lychee — проверка ссылок v1.4
+Следовать [LYCHEE.md](references/LYCHEE.md). Адаптер `scripts/lychee-audit.py` строит список ссылок из локального HTML, проверяет локальные цели и якоря, затем передаёт разрешённые публичные URL в Lychee с ограничением нагрузки. SiteOne выявляет канонические страницы и ошибки обхода; Lychee проверяет исходящие ссылки и локальные якоря; Lighthouse CI и Web Vitals оценивают производительность; Web Performance исправляет первопричины. Не считать 403/429/timeout доказательством отсутствия страницы, не заменять ссылки догадками. Перед деплоем проверять локальные файлы, после — публичные URL; не путать PASS локальной структуры с сетевой доступностью. Не обходить правила репозитория.
+
+## Chrome DevTools MCP — диагностика первопричин v1.5
+Следовать [DEVTOOLS.md](references/DEVTOOLS.md) и запускать `scripts/devtools-audit.py` для URL, отобранных SiteOne и Lighthouse. Lychee проверяет ссылки, Lighthouse сравнивает лабораторные метрики, Web Vitals — полевые показатели, Chrome DevTools раскрывает конкретные сетевые запросы и задачи главного потока, Web Performance исправляет код. Для аудита использовать только отдельный headless-профиль, не подключаться к личным браузерным сессиям, отключить телеметрию и запросы CrUX из MCP. Сравнивать холодные загрузки в одинаковых условиях. Без установленного сервера, доступной сети или валидного trace — BLOCKED, не PASS. Не путать результаты диагностического trace с полевыми метриками; не менять защищённые пути. Приоритет KILLKLAN — перенос готового PR #451, затем диагностика на production.
+
+## SchemaOrg-RS — семантическая проверка v1.6
+Следовать [SCHEMAORG.md](references/SCHEMAORG.md). Адаптер `scripts/schema-audit.py` проверяет корректность JSON-LD, затем вызывает установленный `schemaorg-validate` для каждого HTML-файла без сети. SiteOne определяет ожидаемые страницы, Lychee проверяет ссылки и якоря, SchemaOrg-RS — словарь и свойства сущностей, Lighthouse/DevTools/Web Vitals — производительность. Сопоставлять факты с видимым текстом и реальным каталогом; MusicGroup/MusicAlbum/MusicRecording/VideoGame не обещают расширенных результатов Google. После публикации проверять тот же набор реально полученных HTML. Режим `--syntax-only` не заменяет проверку словаря, отсутствующий бинарник означает BLOCKED. Не менять охрану, не подменять полевые результаты, не создавать новый PR вместо переноса готового #451.
+
+## HTML-Validate — структура HTML v1.7
+Использовать [HTML-VALIDATE.md](references/HTML-VALIDATE.md) и `scripts/html-audit.py` перед SchemaOrg-RS и Lychee: валидная структура HTML → корректные сущности → рабочие ссылки → полнота обхода SiteOne → Lighthouse/DevTools → полевые Web Vitals. Не считать BASIC_ONLY полной валидацией. Невозможность установки бинарника — BLOCKED, не PASS. Не менять защищённые пути и не ломать игровые интерфейсы ради правил форматирования. Для KILLKLAN сначала проверить перенос #451, затем применить найденные исправления только в разрешённом репозитории.
+
+## axe-core — доступность и семантика v1.8
+Использовать [AXE.md](references/AXE.md) и `scripts/axe-audit.mjs`. HTML-Validate и SchemaOrg-RS проверяют исходный документ, Lychee — ссылки, SiteOne — полноту обхода; axe-core через отдельный браузер Playwright проверяет отрисованный DOM и WCAG; Lighthouse и DevTools помогают установить причины, Web Vitals контролирует полевые показатели. Проверять мобильный и настольный интерфейс, не объявлять соответствие WCAG по автоматическому сканированию. Исправлять доступные критические нарушения в разрешённых исходниках, не ломать игровой интерфейс. Отсутствие зависимостей, HTTP 403/429, сетевые ошибки, неполная загрузка и незавершённый анализ — BLOCKED, не PASS. На KILLKLAN не вводить реальные пользовательские запросы и не подключаться к личной браузерной сессии. Приоритет — публикация готового пакета #451; не создавать новые PR вместо разрешённого переноса.
+
+## Google Search Console — реальные поисковые данные v1.9
+Использовать [SEARCH-CONSOLE.md](references/SEARCH-CONSOLE.md) и `scripts/search-console.py` с разрешённым read-only доступом. Реальный спрос определяет приоритеты SiteOne, HTML-Validate, SchemaOrg-RS, Lychee, Lighthouse, DevTools, axe-core и Web Vitals. Сравнивать завершённые окна, различать индекс Google и живой HTTP, не считать ограниченные API-выборки полной статистикой. Не публиковать приватные поисковые данные или credentials; отсутствие доступа, сети или зависимости — BLOCKED. Никаких запросов индексации через Google Indexing API для обычных страниц. KILLKLAN: первоочередной этап — перенос готового PR #451 и проверка публичного сайта.
+
+## IndexNow Submitter — уведомление о публикациях v1.10
+Использовать [INDEXNOW.md](references/INDEXNOW.md) и `scripts/indexnow-submit.py`: адаптация пакетной отправки MIT-проекта gonzague/indexnow-submitter для статического сайта в подкаталоге GitHub Pages. После разрешённого деплоя SiteOne и существующий sitemap подтверждают опубликованные canonical URL, Lychee и HTML/Schema проверяют структуру; IndexNow получает только явно изменённые URL, прошедшие проверку HTTP, robots, canonical и ключа. Search Console измеряет Google отдельно. По умолчанию dry-run; отправка только с `--submit`, одним общим endpoint, без повторов неизменившихся страниц. HTTP 202 — ожидается подтверждение ключа, не индексация. Не создавать ключ или менять защищённый meta6/killklan без разрешения. Если пакет #451 не перенесён, не отправлять его URL. Отсутствие сети/ключа/sitemap — BLOCKED, не PASS.
