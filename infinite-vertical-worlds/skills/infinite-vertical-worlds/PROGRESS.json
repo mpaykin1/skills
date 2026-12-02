@@ -1,36 +1,31 @@
 {
   "project": "infinite-vertical-worlds",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "mechanics_design": 29,
   "interactive_prototypes": [
     "stairs",
     "lift",
-    "boat"
+    "boat",
+    "bridge",
+    "climb-ladder-only"
   ],
   "full_mechanics_verified": 0,
   "added": [
-    "local shore controller",
-    "static shore connector",
-    "automatic sprint",
-    "ballistic jump",
-    "fall recovery",
-    "approximate prop collision",
-    "airborne pose candidates"
+    "damped bridge modal response",
+    "shared dynamic deck and rail geometry",
+    "reversible guided ladder",
+    "24 candidate climbing poses"
   ],
   "numeric_validation": {
-    "shore_roundtrip_tiers": 129,
-    "range": [
-      -64,
-      64
-    ],
-    "jump_apex_m": 1.4314666666666687,
-    "fall_recovery": true,
-    "board_exit_reboard": true
+    "bridge_tiers_each_direction": 129,
+    "ladder_roundtrip_tiers": 129,
+    "bridge_max_loaded_equilibrium_sample_m": 0.082713,
+    "previous_shore_validation_v040": 129
   },
-  "browser_content_render": "390x844 and 844x390, keyboard jump/landing, changing presentation frames; no JS errors",
+  "browser_content_render": "390x844 and 844x390; keyboard ladder movement; no JS errors; presentation ready",
   "file_url": "blocked by administrator",
   "full_3d_collision": false,
-  "hero_animation": "candidate; not approved or independently IK-verified",
-  "next": "dynamic suspension bridge, climbing, exact colliders and approved clips",
+  "hero_animation": "candidate; no independent hand/foot IK verification",
+  "next": "ladder contacts, free rock climbing, grappling hook, exact collision and approved clips",
   "sync": "pending"
 }
