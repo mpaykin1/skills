@@ -1,0 +1,19 @@
+name: META FINISH latest-file regression
+on:
+  pull_request:
+    branches: [lab/meta-finish-20261201]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.head_ref == 'nexus/work-meta-finish-ledger-read-race-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          node meta-finish/skills/meta-finish/test_ledger_read_race.cjs
