@@ -1,10 +1,10 @@
 {
-  "version": "0.4.2",
-  "parent_release": "0.4.1",
-  "release_status": "art_direction_candidate",
-  "branch": "lab/cinematic-lantern-v042",
-  "checkpoint": "../../checkpoints/20261202-lantern-042/checkpoint.json",
-  "previous_checkpoint": "../../checkpoints/20261202-nightshift-041/checkpoint.json",
+  "version": "0.4.4",
+  "parent_release": "0.4.3",
+  "release_status": "playable_movement_candidate",
+  "branch": "lab/cinematic-crossing-v044",
+  "checkpoint": "../../checkpoints/20261202-crossing-044/checkpoint.json",
+  "previous_checkpoint": "../../checkpoints/20261202-lantern-042/checkpoint.json",
   "completed": [
     "new mandatory art direction philosophy",
     "original CPU raytraced architectural scene with 738 parts and 6 lights",
@@ -13,7 +13,10 @@
     "three independently moving android pedestrian instances reusing 16 original poses, stride-based phase, perspective projection, depth masking, local color tint, contact shadow and approximate reflection",
     "new standalone private Night Shift candidate, Chromium both orientations with changing frames, no JS errors or HTTP requests",
     "32 directional pose projections from unchanged GLB source; 8 albedo/normal-depth atlas pages, per-surface six-light shading, per-pixel approximate world occlusion and original stance-foot contact shadows",
-    "Lantern browser animation at 390x844 and 844x390, no JS errors or external HTTP requests"
+    "Lantern browser animation at 390x844 and 844x390, no JS errors or external HTTP requests",
+    "Player controlled in four world directions, original 16-frame idle and GLB-derived four-direction walk atlas, stride phase from actual movement",
+    "Fixed 120 Hz swept conservative XZ collision against 14 original scene obstacle boxes, sidewalk support, camera follow",
+    "Browser keyboard stop and touch drag; actual blocked contact at z=-0.90014; no errors or external requests in both orientations"
   ],
   "retained": [
     "existing Three.js/N8AO/postprocessing build and LDtk importer",
@@ -22,19 +25,20 @@
     "META FEATURE FIRST and PROJECT FINISH GUARD"
   ],
   "pending": [
-    "art approval and diversified production characters, full motion validation",
-    "real Three.js/Rapier scene with actual colliders, full 3D lighting, navigation and gameplay",
-    "remaining animation states, transport, interiors, mobile device FPS and deployment"
+    "Art approval, diverse production characters and complete directional idle/run/jump animation",
+    "Shared Three.js/Rapier integration with real 3D dynamics, NPC contacts, complete world and physics",
+    "Gameplay goals, interiors, transport, mobile device FPS, deployment"
   ],
   "blocked": [
     "WebGL2 context unavailable, including SwiftShader attempt",
     "file URL unverified",
     "private original reused clip not published to public GitHub"
   ],
-  "next_action": "Move approved art into the shared real-time runtime; use original GLB poses, world contacts and material lighting. No further cosmetic-only cycles without concrete need.",
+  "next_action": "Integrate the verified world-space movement slice and original assets in shared Three.js/Rapier runtime; replace conservative solver when Rapier is available, avoid dual physics.",
   "verification": {
     "browser": "Chromium set_content portrait and landscape; actual changing rendered frames, no JS errors or external HTTP requests",
     "file_url": "unverified",
-    "motion": "original gait preserved, full physical contact not verified"
+    "motion": "original gait preserved, full physical contact not verified",
+    "crossing": "Chromium set_content 844x390 and 390x844, keyboard and pointer drag, no JS errors; actual contact against crate, stop; file:// blocked by managed browser policy"
   }
 }

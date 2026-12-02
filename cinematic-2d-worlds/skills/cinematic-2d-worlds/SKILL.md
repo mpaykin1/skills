@@ -2,6 +2,10 @@
 name: cinematic-2d-worlds
 description: "Создавай кинематографические 2.5D-игры по видео и арту: объёмные локации, боковая камера, параллакс, неон, атмосферная перспектива, живые города, Sprite Stacking + 3D. Координируй META-скиллы без повторного создания движков."
 ---
+
+## META CROSS-SKILL ORCHESTRATOR v0.1.2 — project entry
+Before any authorized game-project work, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub and verify readback. When no executor is available, mark blocked; do not fabricate invocation. This hook applies only to authorized game-project work and does not grant permission for unrelated operations, publishing, paid tools, or background tasks.
+
 # CINEMATIC 2.5D WORLDS 0.4.2
 
 ## ART DIRECTION FIRST — обязательная философия владельца
