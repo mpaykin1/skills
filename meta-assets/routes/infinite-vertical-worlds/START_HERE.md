@@ -1,5 +1,5 @@
-# Infinite Vertical Worlds v0.2.0
+# Infinite Vertical Worlds v0.3.0
 
-Source: `/infinite-vertical-worlds/`. Restore the private checkpoint at `/META ASSETS/infinite-vertical-worlds/checkpoints/v0.2.0/`. Plugin: https://chatgpt.com/plugins/plugins_6b0eb4de2590819191e0925bbbbd5285
+Source: `/infinite-vertical-worlds/`. Restore checkpoint `/META ASSETS/infinite-vertical-worlds/checkpoints/v0.3.0/`. Plugin: https://chatgpt.com/plugins/plugins_6b0eb4de2590819191e0925bbbbd5285
 
-Guided stairs and lift, live landscape with shared Real ASCII geometry. Full 3D collision, walking hero and boat gameplay pending. No protected branch changes.
+Guided stairs/lift and harbor/boat gameplay candidates. Original models and v0.2 retained. Full collision and approved animation pending. Next: terrain physics, free land movement, jump and clips. No protected branch changes.
