@@ -1,0 +1,85 @@
+name: Repair skill runtime
+on:
+  pull_request:
+    paths:
+      - 'packages/meta-github-skill-repair/**'
+      - '.github/workflows/repair-skill-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise actual repair CLI and browser demo
+        working-directory: packages/meta-github-skill-repair/skills/meta-github-skill-repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import os from 'node:os';
+          import path from 'node:path';
+          import http from 'node:http';
+          import { createHash } from 'node:crypto';
+          import { spawn, spawnSync } from 'node:child_process';
+          const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'meta-repair-'));
+          const orig=path.join(tmp,'original'), dst=path.join(tmp,'target');
+          await fs.mkdir(orig); await fs.mkdir(dst);
+          const manifest=path.join(tmp,'manifest.json');
+          const rows=[];
+          for(const [name,data] of [['ok.txt','original'],['missing.txt','recovered'],['modified.txt','original']]){
+            await fs.writeFile(path.join(orig,name),data);
+            rows.push({path:name,sha256:createHash('sha256').update(data).digest('hex')});
+          }
+          await fs.writeFile(path.join(dst,'ok.txt'),'original');
+          await fs.writeFile(path.join(dst,'modified.txt'),'changed');
+          await fs.writeFile(manifest,JSON.stringify({files:rows}));
+          const cli=spawnSync('python3',['repair.py','restore','--manifest',manifest,'--source',orig,'--target',dst],{encoding:'utf8'});
+          assert.equal(cli.status,1,cli.stderr);
+          assert.equal(await fs.readFile(path.join(dst,'missing.txt'),'utf8'),'recovered');
+          assert.equal(await fs.readFile(path.join(dst,'modified.txt'),'utf8'),'changed');
+          assert.equal(JSON.parse(cli.stdout).files.find(r=>r.path==='missing.txt').status,'restored');
+          await fs.unlink(path.join(dst,'missing.txt'));
+          const html=await fs.readFile('demo.html');
+          const server=http.createServer((req,res)=>{if(req.url==='/demo.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(html);}else{res.writeHead(204);res.end();}});
+          await new Promise(r=>server.listen(0,'127.0.0.1',r));
+          const url='http://127.0.0.1:'+server.address().port+'/demo.html';
+          const profile=path.join(tmp,'chrome');
+          const chrome=spawn('google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+          let ws;
+          const pause=ms=>new Promise(r=>setTimeout(r,ms));
+          try{
+            let port;
+            for(let i=0;i<100&&!port;i++){try{port=(await fs.readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];}catch{await pause(100);}}
+            assert.ok(port,'Chrome debug port missing');
+            const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+            ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+            await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+            let id=0;const pending=new Map(),errors=[];
+            ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(p){if(m.error)p[1](new Error(m.error.message));else p[0](m.result);}}else if(m.method==='Runtime.exceptionThrown'||m.method==='Network.loadingFailed'||(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error'))errors.push(m);};
+            const send=(method,params={})=>new Promise((r,j)=>{const n=++id;pending.set(n,[r,j]);ws.send(JSON.stringify({id:n,method,params}));});
+            await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await send('Network.enable');
+            await send('Page.navigate',{url});
+            async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error('Evaluation failed');return r.result.value;}
+            let ready=false;
+            for(let i=0;i<100&&!ready;i++){ready=await evaluate("!!document.querySelector('#manifest') && !!document.querySelector('#folder') && !!crypto.subtle");if(!ready)await pause(100);}
+            assert.ok(ready,'demo not ready');
+            const doc=await send('DOM.getDocument');
+            for(const [selector,file] of [['#manifest',manifest],['#folder',dst]]){
+              const {nodeId}=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector});
+              await send('DOM.setFileInputFiles',{nodeId,files:[file]});
+            }
+            let out='';
+            for(let i=0;i<100;i++){out=await evaluate("document.querySelector('#out').textContent");if(out.includes('hash_mismatch'))break;await pause(100);}
+            console.log(out);
+            for(const expected of ['1 / 3','missing_files  missing.txt','hash_mismatch  modified.txt','match  ok.txt'])assert.ok(out.includes(expected),expected+' missing');
+            assert.deepEqual(errors,[]);
+            console.log('REPAIR CLI AND BROWSER PASS: actual recovery, non-overwrite, SHA-256 classifications, zero browser errors');
+          }finally{if(ws)ws.close();chrome.kill();server.close();await fs.rm(tmp,{recursive:true,force:true}).catch(()=>{});}
+          JS
