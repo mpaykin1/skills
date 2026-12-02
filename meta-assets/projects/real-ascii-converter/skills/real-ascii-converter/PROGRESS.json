@@ -57,15 +57,38 @@
         "Zero page errors"
       ]
     },
-    "size": "1,299,487 bytes. Saves 452 bytes versus 0.1.1 without changing embedded assets."
+    "size": "1,299,487 bytes. Saves 452 bytes versus 0.1.1 without changing embedded assets.",
+    "additional_diagnostics": {
+      "glslang": "0.0.15 compiled the monochrome fragment translated to GLSL 450 into 359 SPIR-V words. Actual WebGL program link verified separately in Chromium.",
+      "spector_js": {
+        "version": "0.9.33",
+        "scope": "one title-scene WebGL frame per mode",
+        "ASCII": {
+          "commands": 1487,
+          "draws": 252
+        },
+        "original": {
+          "commands": 1468,
+          "draws": 251
+        },
+        "note": "Capture emitted a diagnostic context-type probe warning; both frames contained draw commands."
+      },
+      "webgl_lint": {
+        "version": "1.11.4",
+        "scope": "initial scene startup",
+        "debug_extension_available": true,
+        "errors": []
+      }
+    }
   },
   "remaining": "META_FINISH.json",
   "persistence": {
-    "github": "Merge candidate for authorized working branch",
-    "plugin": "Release candidate for guarded update",
-    "meta_assets": "Library connector unavailable. Original v0.6 ZIP preserved in the working branch.",
-    "meta_artifacts": "pending canonical catalog access",
-    "meta_finish": "pending canonical ledger access"
+    "github": "verified: 924efc6bbc1187c3dca5ccbf9b838dacfd39e4c4",
+    "plugin": "0.6.3 release, preserving public 0.6.2 demo",
+    "meta_assets": "Library connector unavailable. Original v0.6 ZIP preserved on GitHub.",
+    "meta_artifacts": "plugin descriptor updated and read back; canonical catalog access pending",
+    "meta_finish": "META Finish 1.7.3 handoff published; canonical private ledger access pending",
+    "receipt": "checkpoints/20261202-merge-v062/sync-receipt.json"
   },
   "files": {
     ".gitignore": {
@@ -296,6 +319,6 @@
       "Mist glyph opacity with existing drift",
       "Particle glyph opacity with original point simulation"
     ],
-    "verification": "Standalone build succeeded. Public release remains at 0.6.2 pending acceptance."
+    "verification": "Chromium/SwiftShader 844×390 passed: 72 linked programs, no errors or external requests, monochrome/color/original output, touch joystick and jump. Portrait and physical iPhone pending."
   }
 }
