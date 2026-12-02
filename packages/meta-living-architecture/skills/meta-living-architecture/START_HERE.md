@@ -1,3 +1,2 @@
-# META Living Architecture v0.2.0
-Начать с SKILL.md, references/upstream/ (оригинальные MIT-инструкции), runtime/construction.js, runtime/site.js и runtime/glass-anchor.js. demo.html — сохранённая приватная производная 3D Pixel Worlds.
-Следующий шаг: реальная транзакция Rapier/CSG с проходом и навигацией; подключение живых версий смежных скиллов, проверка HUD. ZIP-архивы недоступны, SKILL.md получены отдельно.
+# META Living Architecture v0.3.0
+Продолжать с SKILL.md, PROGRESS.json и runtime/entrance.js. demo.html — производная оригинального приватного 3D Pixel Worlds. Вход и выход жителя подтверждены в Chromium, маршрут использует существующую host-проверку опор и стен. Оригинал v0.2.0 сохранён. Следующий шаг — нативная транзакция Rapier/CSG/nav либо реконструкция на действующей сцене, затем интеграции. Не выдавать текущий прямоугольный host-адаптер за Rapier.
