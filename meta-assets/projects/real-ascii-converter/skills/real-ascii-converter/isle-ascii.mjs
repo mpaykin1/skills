@@ -2,7 +2,7 @@
 hero.userData.asciiMaterial = 'skin';
 const raUnsupported = new Map();
 const ascii = createAsciiConverter(THREE, {
-  mode: 'replace', density: 4.2, monochrome: true, semanticDensity: true,
+  mode: 'replace', density: 3.6, monochrome: true, semanticDensity: true,
   lightDrivenGlyphs: true, paper: 0.015, ink: 1.5,
   resolve(material, object) {
     const v=material.vertexShader||'', f=material.fragmentShader||'';
@@ -31,7 +31,7 @@ const ascii = createAsciiConverter(THREE, {
     if(f.includes('gl_FragColor=vec4(s.rgb*uBright,vA*uAlpha);'))return {...point('gl_FragColor=vec4(s.rgb*uBright,vA*uAlpha);'),copyAsShaderMaterial:true};
     if(v===MIST_VERT)return surface('vWorld = wp.xyz;','gl_FragColor = vec4(uColor, a);','vWorld','vec3(0.0,1.0,0.0)',{glyphOpacity:true});
     if(v===WATER_VERT)return surface('vWorld = wp.xyz;','gl_FragColor = vec4(col, alpha);','vWorld','vec3(0.0,1.0,0.0)',{average:['uTex']});
-    if(v===SHADE_VERT)return surface('vUv = uv;','gl_FragColor = vec4(col, a);','vec3(position.xy*s,0.0)','vec3(0.0,0.0,1.0)',{glyphOpacity:true,densityScale:2.1});
+    if(v===SHADE_VERT)return surface('vUv = uv;',f.includes('gl_FragColor = vec4(col, a);')?'gl_FragColor = vec4(col, a);':'gl_FragColor = vec4(c, a);','vec3(position.xy*s,0.0)','vec3(0.0,0.0,1.0)',{glyphOpacity:true,densityScale:2.1});
     if(v===PICK_VERT)return surface('vAlive = aAlive;','gl_FragColor = vec4(c.rgb * (1.0 + uGlow * l * l * 3.0), 1.0);','vec3(position.xy*s,0.0)','vec3(0.0,0.0,1.0)',{average:['uMap'],densityScale:2.0});
     if(v===SPRITE_VERT)return surface('vCol = aCol;','gl_FragColor = vec4(t.rgb * vCol.rgb + t.rgb * vCol.a * (0.4 + l * l * 3.0), 1.0);','vec3(position.xy*aSize,0.0)','vec3(0.0,0.0,1.0)',{average:['uMap'],densityScale:1.5});
     if(v.includes('attribute vec3 aCol; attribute float aEm; attribute float aAo;'))return surface('vW=wp.xyz;','gl_FragColor=vec4(oc+em*(1.-fg*.62),1.);','position','normal');
@@ -73,4 +73,4 @@ function refreshAscii(){
   if(G.time<nextAsciiScan)return;nextAsciiScan=G.time+.1;ascii.scan(scene);
 }
 // Diagnostic hook: no new game update or rendering pass.
-window.__realAscii={version:'0.7.0',mode:()=>ascii.enabled?'replace':'original',unsupported:()=>[...raUnsupported.values()],density:4.2};
+window.__realAscii={version:'0.7.2',mode:()=>ascii.enabled?'replace':'original',unsupported:()=>[...raUnsupported.values()],density:3.6};
