@@ -79,7 +79,9 @@ def build(root,recipe,out):
             z.writestr('manifest.json',json.dumps(m,ensure_ascii=False,sort_keys=True,separators=(',',':')))
             for k,p in sorted(files.items()):z.write(p,k)
         verify(temp)
-        with out.open('xb') as f,temp.open('rb') as src:shutil.copyfileobj(src,f)
+        # Publish the verified ZIP atomically, without replacing a competing output.
+        # Unsupported hard links fail closed; never stream into the immutable path.
+        os.link(temp,out)
     return verify(out)
 
 def unpack(pack,out,manifest_sha,review_candidate=False):
