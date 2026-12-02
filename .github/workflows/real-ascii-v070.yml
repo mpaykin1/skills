@@ -1,0 +1,51 @@
+name: Real ASCII 0.7 visual gate
+on:
+  push:
+    branches: [lab/real-ascii-converter-v010]
+    paths:
+      - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
+      - '.github/workflows/real-ascii-v070.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: |
+          mkdir -p /tmp/ra070
+          node build-isle.mjs ../../../experiment07/stage18/source-original.html /tmp/ra070/isle-dual.html | tee /tmp/ra070/dual-build.jsonl
+          node build-isle.mjs ../../../experiment07/stage18/source-original.html /tmp/ra070/isle-ascii.html --ascii-only | tee /tmp/ra070/ascii-build.jsonl
+          node -e 'const fs=require("node:fs"); const a=fs.statSync("/tmp/ra070/isle-dual.html").size,b=fs.statSync("/tmp/ra070/isle-ascii.html").size; console.log(JSON.stringify({dual:a,asciiOnly:b,savedKB:(a-b)/1024}));' | tee /tmp/ra070/size.json
+        shell: bash
+      - name: Browser
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright-core install --with-deps chromium
+            echo "CHROMIUM_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+          fi
+      - name: Reject previous version and validate replace
+        run: |
+          node diagnostics/check-ascii-look.cjs demo.html /tmp/ra070/before --expect-fail
+          node diagnostics/check-ascii-look.cjs /tmp/ra070/isle-dual.html /tmp/ra070/after
+      - name: Gameplay parity
+        run: node diagnostics/check-isle.cjs /tmp/ra070/isle-dual.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-ascii-v070
+          path: /tmp/ra070/
+          if-no-files-found: warn
