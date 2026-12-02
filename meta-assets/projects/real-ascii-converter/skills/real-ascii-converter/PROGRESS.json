@@ -1,9 +1,9 @@
 {
-  "version": "0.1.1",
-  "stage": "Three.js playable conversion candidate",
+  "version": "0.6.1",
+  "stage": "Playable v0.6 checkpoint continuation",
   "updated": "2026-12-02",
   "baseline_commit": "4e8077a728435f95a7aa6e4980e54022592ed35e",
-  "last_known_good": "0.1.0 CPU reference; archived with the original commit",
+  "last_known_good": "0.1.1 ASCII and original modes, commit 742b95d05cf7c1ce3885015dff4a230e2ce69573",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -11,8 +11,8 @@
   "build": {
     "entry": "build-isle.mjs",
     "candidate_demo": {
-      "bytes": 1299939,
-      "sha256": "8eafd5a894f11fd1e6b8b792216c47207bc6fcb17945c9087ef0b65f406ee242"
+      "bytes": 1301972,
+      "sha256": "13b67d4bb5354a49c1b88dab7dae0dea219c29263ec696e7c60777a245fe54c1"
     },
     "game_render": "Three.js r160 with material-space glyphs",
     "external_runtime_requests": 0
@@ -59,11 +59,54 @@
       ],
       "script": "diagnostics/check-isle-parity.cjs"
     },
-    "reproducible_html": "Built from pinned sources and compared byte-for-byte against the GitHub demo"
+    "reproducible_html": "0.6.1 rebuilt from the pinned offline source and compared byte-for-byte",
+    "v06_materials": {
+      "engine_revisions": [
+        "160",
+        "180"
+      ],
+      "checks": [
+        "Original color pixel [192,38,22,255] became gray [32,32,32,255]",
+        "Physical transmission, opacity, depth-write preserved",
+        "Original material references and sample pixel restored after disposal"
+      ]
+    },
+    "v06_game": {
+      "CPU": "Chromium / SwiftShader",
+      "renderer": "Three.js r160",
+      "viewports": [
+        [
+          844,
+          390
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "checks": [
+        "Color ASCII, monochrome ASCII and original render",
+        "Keyboard and touch toggles",
+        "Jump and landing after toggles",
+        "No page or shader errors with external routes blocked"
+      ],
+      "central_crop_fraction_pixels_with_RGB_spread_over_3": {
+        "844x390": {
+          "color_ASCII": 0.5566,
+          "monochrome_ASCII": 0.003,
+          "original": 0.9967
+        },
+        "390x844": {
+          "color_ASCII": 0.8596,
+          "monochrome_ASCII": 0,
+          "original": 0.9976
+        }
+      }
+    }
   },
   "remaining": "META_FINISH.json",
   "persistence": {
-    "git_scope": "Code, lockfile, redistributable fonts and the owner-approved standalone game HTML",
+    "git_scope": "Owner-approved standalone game HTML, converter source, lockfile, fonts and the supplied v0.6 archive",
     "meta_assets": "pending library connector",
     "meta_artifacts": "pending canonical catalog access",
     "meta_finish": "pending canonical ledger access"
@@ -78,20 +121,28 @@
       "sha256": "df48d14eea6eecf40b8e15e6bd9f8b6dc7bedfa2d6467e75c2161e11e7ea036f"
     },
     "SKILL.md": {
-      "bytes": 6420,
-      "sha256": "bdf935f606e18a53f5d36047ab7038afb9e9d50f62dd72bba422b23aac22ab05"
+      "bytes": 6975,
+      "sha256": "93d7e25da79ddd303a47bda992cc30f525b342f522be4b27dcc900fe59404dd6"
     },
     "START_HERE.md": {
-      "bytes": 1025,
-      "sha256": "eaa008383fb6e9185b2ce743774713b3f6c52b5243683efb6d1ecf98118850b0"
+      "bytes": 1209,
+      "sha256": "c6592e83f4897e8fb6fc0133fb93c7dd4be08d73fe351e016a2074a708dc12f2"
     },
     "build-isle.mjs": {
-      "bytes": 2650,
-      "sha256": "2f96b34e90369682c6eb7cbc0cc5ce6cc3c20e8845eca937d85db6c9d0e248f6"
+      "bytes": 2709,
+      "sha256": "d3ca7601549be280c6205c544f02736129ae76a2f996e0030ddbc47abb617439"
+    },
+    "checkpoints/real-ascii-v06.zip": {
+      "bytes": 11697,
+      "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
+    },
+    "cpu-reference.html": {
+      "bytes": 14269,
+      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
     },
     "demo.html": {
-      "bytes": 1299939,
-      "sha256": "8eafd5a894f11fd1e6b8b792216c47207bc6fcb17945c9087ef0b65f406ee242"
+      "bytes": 1301972,
+      "sha256": "13b67d4bb5354a49c1b88dab7dae0dea219c29263ec696e7c60777a245fe54c1"
     },
     "diagnostics/README.md": {
       "bytes": 3763,
@@ -100,6 +151,10 @@
     "diagnostics/acl-smoke.cc": {
       "bytes": 1525,
       "sha256": "82a60c5de9b4594bd20cd23a9c8967cc4f01215584f80b5ee2a26134231dc5a8"
+    },
+    "diagnostics/check-isle-parity.cjs": {
+      "bytes": 2616,
+      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
     },
     "diagnostics/native-sources.sha256": {
       "bytes": 412,
@@ -126,8 +181,8 @@
       "sha256": "4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382"
     },
     "isle-ascii.mjs": {
-      "bytes": 2564,
-      "sha256": "6b6d88ce0730e679799be973de7c79eaedcb794d363eb9205f1b10b656af1788"
+      "bytes": 3477,
+      "sha256": "577362f6f13654dc79210803793483a448d58829f63bc18eb03f2fa88eaab7c0"
     },
     "optimize-glb.mjs": {
       "bytes": 1096,
@@ -141,21 +196,32 @@
       "bytes": 412,
       "sha256": "67cb2c73e062bf85ef58825f9f7f41518618668998903a18a5cc23b32901ada4"
     },
+    "postprocess.mjs": {
+      "bytes": 986,
+      "sha256": "8ec2dd7afffef68a5f7401cd14bc204028e068cc41ef78659980cb3cf0021473"
+    },
     "static-bvh.mjs": {
       "bytes": 789,
       "sha256": "9466fc31da439271c3bde5b3cda82c1d9dc3d5896f599767d537acde03b6d181"
     },
+    "surface.mjs": {
+      "bytes": 1572,
+      "sha256": "b1da3eb268ee1790bcf7233b2bcf2342e635ebcc6994fe486a3fc1418ac58755"
+    },
     "three-ascii.mjs": {
-      "bytes": 6151,
-      "sha256": "aba3ce7ab89c7950a3630dd2432618e46fcfd14a05159a84aa9d212a1ccded61"
-    },
-    "cpu-reference.html": {
-      "bytes": 14269,
-      "sha256": "f383320721b36619d7ff46a2d66e9dced85a62a069a18133ae3664425d1e48f1"
-    },
-    "diagnostics/check-isle-parity.cjs": {
-      "bytes": 2616,
-      "sha256": "3590faafc51ed2b824f94910187d6066f68c0debd9801962ef7ffe16c3f5aafb"
+      "bytes": 6959,
+      "sha256": "59d6d13b760c80f9b0cb4640523e7185edc923f69c318d09fad99cea82902b48"
     }
-  }
+  },
+  "v06_checkpoint": {
+    "path": "checkpoints/real-ascii-v06.zip",
+    "bytes": 11697,
+    "sha256": "9001445ea89de9507ae86d58812a7c2feaf1d0f9fd80164cd303e79cda570c29"
+  },
+  "remaining_v06": [
+    "Production skeletal clip comparison for ACL/Ozz",
+    "KTX2 runtime and Material Maker ASCII material",
+    "Campaign and actual mobile device performance",
+    "Babylon.js, Godot and Unity production adapters"
+  ]
 }
