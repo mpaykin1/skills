@@ -2,6 +2,7 @@
 import {readdir, mkdir, stat, lstat, cp, readFile, writeFile, appendFile, mkdtemp, rename, rm} from 'node:fs/promises';
 import {resolve, join, dirname, basename} from 'node:path';
 import {pathToFileURL, fileURLToPath} from 'node:url';
+import {fork} from 'node:child_process';
 
 async function inspectTree(root) {
   if (!(await lstat(root)).isDirectory()) throw Error('Candidate is not a directory');
@@ -20,7 +21,49 @@ async function inspectHtml(candidate) {
 const safeId = id => /^[a-z0-9][a-z0-9-]*$/.test(id) && id !== 'island';
 const message = error => String(error?.message ?? error).replace(/[\r\n\x00-\x1f]/g,' ').slice(0,1000);
 
-export async function runDailyAdapters({directory, checks, green, summaryPath=process.env.GITHUB_STEP_SUMMARY}) {
+async function adapterWorker(runner, context) {
+  let phase='import';
+  const step = next => { phase=next; process.send?.({phase}); };
+  try {
+    step('import');
+    const {build,verify}=await import(pathToFileURL(runner).href);
+    if(typeof build!=='function'||typeof verify!=='function') throw Error('Missing build/verify');
+    step('build'); await build(context); await inspectHtml(context.candidate);
+    step('verify'); if(await verify(context)!==true) throw Error('Gate did not explicitly pass');
+    await inspectHtml(context.candidate);
+    await new Promise((ok,fail)=>process.send({ok:true},err=>err?fail(err):ok()));
+  } catch(error) {
+    await new Promise((ok,fail)=>process.send({ok:false,phase,reason:message(error)},err=>err?fail(err):ok()));
+    process.exitCode=1;
+  } finally { if(process.connected) process.disconnect(); }
+}
+function runWorker(runner,context,timeoutMs) {
+  return new Promise(resolveResult=>{
+    const group=process.platform!=='win32';
+    const child=fork(fileURLToPath(import.meta.url),['--worker',runner,JSON.stringify(context)],{detached:group,stdio:['ignore','inherit','inherit','ipc']});
+    let phase='import', receipt, timedOut=false, settled=false;
+    const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);resolveResult(result);};
+    const timer=setTimeout(()=>{
+      timedOut=true;
+      try { if(group && child.pid) process.kill(-child.pid,'SIGKILL'); else child.kill('SIGKILL'); }
+      catch { child.kill('SIGKILL'); }
+    },timeoutMs);
+    child.on('message',event=>{
+      if(!event || typeof event!=='object')return;
+      if(['import','build','verify'].includes(event.phase))phase=event.phase;
+      if(typeof event.ok==='boolean')receipt=event;
+    });
+    child.on('error',error=>finish({ok:false,phase,reason:message(error)}));
+    child.on('close',(code,signal)=>{
+      if(timedOut)finish({ok:false,phase,reason:'Adapter exceeded '+timeoutMs+' ms'});
+      else if(code===0 && receipt?.ok===true)finish({ok:true});
+      else finish({ok:false,phase,reason:receipt?.ok===false?message(receipt.reason):'Worker exited without successful gate: '+(signal??code)});
+    });
+  });
+}
+
+export async function runDailyAdapters({directory, checks, green, summaryPath=process.env.GITHUB_STEP_SUMMARY, timeoutMs=Number(process.env.REAL_ASCII_ADAPTER_TIMEOUT_MS??300000)}) {
+  if (!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>600000) throw Error('Invalid adapter timeout');
   directory=resolve(directory); checks=resolve(checks); green=resolve(green);
   if (checks===green || checks.startsWith(green+'/') || green.startsWith(checks+'/')) throw Error('Checks and green roots must be disjoint');
   await mkdir(checks,{recursive:true}); await mkdir(green,{recursive:true});
@@ -45,12 +88,10 @@ export async function runDailyAdapters({directory, checks, green, summaryPath=pr
       const work=await mkdtemp(join(checks,id+'-'));
       const candidate=join(work,'candidate'), diagnostics=join(work,'diagnostics');
       await mkdir(candidate); await mkdir(diagnostics);
-      phase='import';
-      const {build,verify}=await import(pathToFileURL(join(directory,pair.runner.name)).href);
-      if(typeof build!=='function'||typeof verify!=='function') throw Error('Missing build/verify');
+      phase='worker';
       const context={adapter:join(directory,pair.adapter.name),candidate,diagnostics};
-      phase='build'; await build(context); await inspectHtml(candidate);
-      phase='verify'; if(await verify(context)!==true) throw Error('Gate did not explicitly pass');
+      const result=await runWorker(join(directory,pair.runner.name),context,timeoutMs);
+      if(result.ok!==true){phase=result.phase;throw Error(result.reason);}
       phase='stage'; await inspectHtml(candidate);
       // Stage outside green; only the final atomic rename makes a game publishable.
       stage=await mkdtemp(join(dirname(green),'.'+basename(green)+'-stage-'));
@@ -72,7 +113,12 @@ export async function runDailyAdapters({directory, checks, green, summaryPath=pr
 }
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  const [checks,green]=process.argv.slice(2);
-  if(!checks||!green) throw Error('Usage: node daily-adapter-isolation.mjs CHECKS GREEN');
-  await runDailyAdapters({directory:fileURLToPath(new URL('./adapters/',import.meta.url)),checks,green});
+  if(process.argv[2]==='--worker') {
+    if(!process.send) throw Error('Worker must have IPC');
+    await adapterWorker(process.argv[3],JSON.parse(process.argv[4]));
+  } else {
+    const [checks,green]=process.argv.slice(2);
+    if(!checks||!green) throw Error('Usage: node daily-adapter-isolation.mjs CHECKS GREEN');
+    await runDailyAdapters({directory:fileURLToPath(new URL('./adapters/',import.meta.url)),checks,green});
+  }
 }
