@@ -4,6 +4,7 @@ import { N8AOPostPass } from "n8ao";
 import { installFoundationFX } from "./foundation-effects.mjs";
 import { makePuddles } from "./wet-street.mjs";
 import { makeStreetArt } from "./street-art.mjs";
+import lookModules from "virtual:look";
 
 const canvas = document.querySelector("#view");
 const failure = document.querySelector("#failure");
@@ -91,6 +92,20 @@ async function start() {
   ao.configuration.transparencyAware = false;
   composer.addPass(renderPass);
   composer.addPass(ao);
+  // LOOK layer: modules from runtime/look/ (see look/README.md). Old scene stays untouched; modules add layers on top.
+  const look = { shared: {}, passes: [], cameraOverride: null, hideRain: false };
+  const lookCtx = {
+    THREE, scene, renderer, composer, chunk, canvas, look,
+    get camera() { return camera; },
+    get tier() { return tier; },
+    addPass(pass) { composer.addPass(pass); look.passes.push(pass); return pass; }
+  };
+  const looks = [];
+  for (const mod of [...lookModules].sort((a, b) => (a.order ?? 50) - (b.order ?? 50))) {
+    try { looks.push({ id: mod.id, api: (await mod.install(lookCtx)) || {} }); }
+    catch (error) { console.error(`LOOK ${mod.id} failed`, error); }
+  }
+  canvas.dataset.look = looks.map(l => l.id).join(",");
   const rain = document.querySelector("#rain");
   const context = rain.getContext("2d");
   const drops = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), speed: 0.4 + Math.random() }));
@@ -133,6 +148,7 @@ async function start() {
     composer.setSize(width, screenHeight);
     rain.width = Math.max(1, Math.round(width * ratio));
     rain.height = Math.max(1, Math.round(screenHeight * ratio));
+    for (const { api } of looks) api.resize?.(width, screenHeight);
   }
 
   function chooseTier(next) {
@@ -219,9 +235,14 @@ async function start() {
       light.intensity = intensity * (0.96 + 0.04 * Math.sin(now * 0.0017 + index * 1.9));
     }
     if (tier > 0) for (const effect of mist) effect.update(now / 1000);
-    if (profiles[tier].ao) composer.render(dt);
+    const t = now / 1000;
+    for (const { api } of looks) api.update?.(dt, t);
+    if (look.cameraOverride) look.cameraOverride(camera, dt, t, position);
+    ao.enabled = profiles[tier].ao;
+    if (profiles[tier].ao || look.passes.length) composer.render(dt);
     else renderer.render(scene, camera);
-    drawRain(dt);
+    if (look.hideRain) context.clearRect(0, 0, rain.width, rain.height);
+    else drawRain(dt);
     canvas.dataset.frame = "ready";
     canvas.dataset.ao = String(profiles[tier].ao);
     canvas.dataset.cameraX = position.toFixed(3);

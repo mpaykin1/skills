@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import { importLdtk } from "./scene-spec.mjs";
 import { loadTerracePayload, wireTerracePreview } from "./terrace-wiring.mjs";
 
@@ -14,6 +14,16 @@ const textures = Object.fromEntries(await Promise.all(
 ));
 const fallback = await read("../skills/terrace-architecture/demo.html");
 const terrace = await loadTerracePayload(scene);
+// LOOK: every runtime/look/*.mjs is bundled automatically (sorted by name). Tasks add their own file, never edit a shared list.
+const lookFiles = (await readdir(new URL("./look/", import.meta.url))).filter(f => /^[\w-]+\.mjs$/.test(f) && !f.endsWith(".test.mjs")).sort();
+const lookModules = { name: "cinematic-look", setup(api) {
+  api.onResolve({ filter: /^virtual:look$/ }, () => ({ path: "virtual:look", namespace: "look" }));
+  api.onLoad({ filter: /.*/, namespace: "look" }, () => ({
+    resolveDir: new URL("./look/", import.meta.url).pathname,
+    loader: "js",
+    contents: lookFiles.map((f, i) => `import m${i} from "./${f}";`).join("\n") + `\nexport default [${lookFiles.map((_, i) => "m" + i).join(",")}];`
+  }));
+} };
 const result = await build({
   absWorkingDir: new URL(".", import.meta.url).pathname,
   entryPoints: ["preview.mjs"],
@@ -23,7 +33,7 @@ const result = await build({
   platform: "browser",
   target: "es2022",
   format: "iife",
-  plugins:[{name:'meta-terrace-wiring',setup(api){api.onLoad({filter:/[\\/]runtime[\\/]preview\.mjs$/},async args=>({contents:wireTerracePreview(await readFile(args.path,'utf8')),loader:'js'}));}}],
+  plugins:[lookModules,{name:'meta-terrace-wiring',setup(api){api.onLoad({filter:/[\\/]runtime[\\/]preview\.mjs$/},async args=>({contents:wireTerracePreview(await readFile(args.path,'utf8')),loader:'js'}));}}],
   define: {
     CINEMATIC_SCENE: JSON.stringify(scene),
     CINEMATIC_TEXTURES: JSON.stringify(textures),
