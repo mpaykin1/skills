@@ -39,7 +39,7 @@ jobs:
         run: node diagnostics/check-ascii-look.cjs demo.html candidate/old --expect-fail
       - name: Verify new candidate and capture matched screenshots
         if: ${{ !cancelled() && hashFiles('meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/candidate/Island.html') != '' }}
-        run: node diagnostics/check-ascii-look.cjs candidate/Island.html candidate/new
+        run: node diagnostics/check-ascii-look.cjs candidate/Island.html candidate/new --combat
       - name: Validate map icons in both modes
         if: ${{ !cancelled() && hashFiles('meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/candidate/Island.html') != '' }}
         run: node diagnostics/check-map-icons.cjs candidate/Island.html candidate/map

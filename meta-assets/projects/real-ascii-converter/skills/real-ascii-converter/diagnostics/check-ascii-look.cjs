@@ -55,7 +55,8 @@ async function viewport(browser,url,width,height){
   await page.goto(url,{timeout:90000});await page.locator('#btnStart').tap({timeout:90000});await page.getByRole('button',{name:'Пропустить заставку'}).tap({timeout:90000});await page.waitForFunction(()=>window.__isle?.G.state==='play'&&window.__isle.G.fade>.99,null,{timeout:90000});
   if(process.argv.includes('--combat')){
    await page.evaluate(()=>{
-    if(!window.__isle.foeNear('shade',-2,2,true))throw Error('Could not stage a shade for comparison');
+    window.raTestFoe=window.__isle.foeNear('shade',-2,2,true);
+    if(!window.raTestFoe)throw Error('Could not stage a shade for comparison');
    });
   }
   const fps=await page.evaluate(()=>new Promise(resolve=>{const times=[];const tick=t=>{times.push(t);if(times.length>=25||times[times.length-1]-times[0]>=2500){const dif=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b);resolve({fps:1000*(times.length-1)/(times.at(-1)-times[0]),p95Ms:dif[Math.floor((dif.length-1)*.95)],frames:times.length});}else requestAnimationFrame(tick);};requestAnimationFrame(tick);}));
@@ -64,6 +65,23 @@ async function viewport(browser,url,width,height){
   const a=await take(true),b=await take(false);for(const [name,image] of [['ascii',a],['original',b]])writeFileSync(join(out,`${width}x${height}-${name}.png`),Buffer.from(image.png.split(',')[1],'base64'));console.log(JSON.stringify({width,height,a:{state:a.state,links:a.links,glError:a.glError},b:{state:b.state,links:b.links,glError:b.glError},errors}));assert.equal(a.w,b.w);assert.equal(a.h,b.h);assert.deepEqual(a.state,b.state,'Scene changed between the two captures');assert.deepEqual(a.links,[]);assert.deepEqual(b.links,[]);assert.equal(a.glError,0);assert.equal(b.glError,0);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   const regions=await page.evaluate(([w,h])=>window.__realAscii?.regions?.(w,h)??null,[a.w,a.h]);
   const metrics=measure(Buffer.from(a.pixels,'base64'),Buffer.from(b.pixels,'base64'),a.w,a.h,regions);
+  if(process.argv.includes('--combat')){
+    const [cx,cy]=await page.evaluate(([width,height])=>{
+      const projected=window.raTestFoe.segs[0].clone().project(window.__isle.camera);
+      return [Math.round((projected.x+1)*width/2),Math.round((1-projected.y)*height/2)];
+    },[a.w,a.h]);
+    const ascii=Buffer.from(a.pixels,'base64'),original=Buffer.from(b.pixels,'base64');
+    let violet=0,preserved=0;
+    for(let y=Math.max(0,cy-12);y<Math.min(a.h,cy+13);y++)for(let x=Math.max(0,cx-12);x<Math.min(a.w,cx+13);x++){
+      const i=(y*a.w+x)*4;
+      if(original[i+2]-original[i+1]>28&&original[i]-original[i+1]>10){
+        violet++;
+        if(ascii[i+2]-ascii[i+1]>14&&ascii[i]-ascii[i+1]>5)preserved++;
+      }
+    }
+    metrics.enemy={position:[cx,cy],violet,preserved,pass:violet>=10&&preserved>=violet*.45};
+    metrics.pass&&=metrics.enemy.pass;
+  }
   if(!expectFail){
     const asciiSky=await take(true,true),originalSky=await take(false,true);
     const skyPoints=[];
