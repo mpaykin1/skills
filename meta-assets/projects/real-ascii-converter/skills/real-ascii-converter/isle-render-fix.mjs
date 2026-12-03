@@ -24,7 +24,7 @@ function raRender(raw){
   finally{uniforms.forEach((u,i)=>u.value=saved[i]);bloom.strength=strength;}
 }
 // Diagnostic hook: no new game update or rendering pass.`);
-  replace("version:'0.7.2'","version:'0.7.5'");
+  replace("version:'0.7.2'","version:'0.7.6'");
   // Diagnostic-only semantic samples. No raycast, CPU pixel loop or new pass during gameplay.
   replace("density:3.6};",`density:3.6,regions(w,h){
     const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), p=new THREE.Vector3();
