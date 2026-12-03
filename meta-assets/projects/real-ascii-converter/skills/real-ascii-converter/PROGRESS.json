@@ -1,9 +1,9 @@
 {
-  "version": "0.7.5",
-  "stage": "P7/P8/P9 source candidate; browser acceptance pending",
+  "version": "0.7.6",
+  "stage": "Claude character patch integrated; browser acceptance in progress",
   "updated": "2026-12-03",
   "previous_plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
-  "previous_checkpoint": "checkpoints/20261203-color-v074/checkpoint.json",
+  "previous_checkpoint": "checkpoints/20261203-color-character-v075/checkpoint.json",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -15,35 +15,35 @@
   },
   "steps": {
     "P7": "candidate: scalar hue-preserving radiance, scoped source desaturation suppression, diagnostic-only water/stone semantic samples",
-    "P8": "candidate: larger character glyphs, original animated texture and alpha",
+    "P8": "Character patch cherry-picked from 7f32d5726684789284499adbabc2a1d8dabfd5e3; Claude hero screenshot inspected; independent hero and enemy checks pending",
     "P9": "candidate: test default color, monochrome and round trips",
     "A-F": "previous candidates; actual runtime/coverage pending",
     "G": "FPS pending",
-    "H": "previous build candidate; dual and ASCII-only rebuild pending",
+    "H": "Built dual and ASCII-only locally; ASCII-only saves 6600 bytes",
     "I": "map runtime pending",
     "J": "whole-game primitive remediation pending",
     "K": "visual/color and parity diagnostic changes; runtime pending; primitive diagnostic pending",
-    "global_rule": "full text added in this converter, remaining skills pending after acceptance",
+    "global_rule": "Title found in all 194 main SKILL.md files; exact wording and installed packages still being audited",
     "syntax": "four changed JavaScript files syntax checked locally",
     "publication": "unchanged; no unvalidated replacement",
     "physical_iphone": "pending",
     "meta_assets": "pending verified sync"
   },
   "primitive_replacements": [],
-  "next": "Build and run actual visual/color, parity, map, unsupported shader, primitive and FPS checks; inspect characters and both orientations, then publish only when accepted; remaining skills rule pending.",
-  "checkpoint": "checkpoints/20261203-color-character-v075/checkpoint.json",
+  "next": "Finish independent browser acceptance, including map, shader coverage, gameplay, visual color, characters, and FPS; audit primitive visuals and rule rollout before Pages publication.",
+  "checkpoint": "checkpoints/20261203-character-v076/checkpoint.json",
   "files": {
     "isle-render-fix.mjs": {
-      "bytes": 4245,
-      "sha256": "59aad98da650a01792e7178517b4dd82090f3f38ba0772fff109b20cc5d09d93"
+      "bytes": 4243,
+      "sha256": "2bb1c1692d2b7897bd4c7ed99c563277f804b4498517309d2f6889efddc0fd5d"
     },
     "three-ascii.mjs": {
-      "bytes": 12680,
-      "sha256": "a1fcd27d92ec24a71a470215859458e57184b758bbe45adcf2bd1c97c45421e2"
+      "bytes": 12737,
+      "sha256": "3846dd6491f76a43d79beaf2492bf4813a2c57ff6bf21135508895a1ed6bc12a"
     },
     "SKILL.md": {
-      "bytes": 13330,
-      "sha256": "ef55fd449e3ebb1caa377c471bdf6c6948802b80b44e1db7d749a5ff8ddc750d"
+      "bytes": 13441,
+      "sha256": "5088349d225c96f51209d14a8e8720d8ffdfe69da9a8b8f8eb1008b2e9c8f5f2"
     },
     "diagnostics/check-isle.cjs": {
       "bytes": 7026,
@@ -52,6 +52,20 @@
     "diagnostics/check-ascii-look.cjs": {
       "bytes": 7922,
       "sha256": "fd5ecfb058be5de9700f901c4ff70721ed9c8a6d18c8da9d52ebc854e50ede1a"
+    },
+    "examples/hero-before-after.png": {
+      "bytes": 1183612,
+      "sha256": "5242e06f82efbf73fbca1ec9044a150818cd099ac8e641af7db352689d1afe6d"
+    }
+  },
+  "builds": {
+    "Island.html": {
+      "bytes": 1311780,
+      "sha256": "677f50f7f247c071ecdfec12d812464f982e19f3a2802e580d3e9a77206b5af4"
+    },
+    "ASCII.html": {
+      "bytes": 1305180,
+      "sha256": "cbc36c1fe05b5ed585fcef0000f72bc7d58f70e7a3eb5c7e25e1ebe3bf51811c"
     }
   }
 }
