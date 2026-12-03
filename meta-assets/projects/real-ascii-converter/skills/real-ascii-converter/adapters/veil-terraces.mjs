@@ -31,20 +31,28 @@ float raCell(vec2 p,float lum){
 }
 float raSurface(vec2 pos,float cell,float lum){
   vec2 p=pos/cell;
-  float foot=max(length(dFdx(p)),length(dFdy(p)));
-  float lod=clamp(log2(max(1.,foot*4.)),0.,2.);
-  float a=exp2(floor(lod)),b=min(4.,a*2.);
-  float ink=mix(raCell(p/a,lum),raCell(p/b,lum),fract(lod));
+  vec2 dx=dFdx(p),dy=dFdy(p);
+  float foot2=max(dot(dx,dx),dot(dy,dy));
+  // Same 1x/2x/4x spatial LOD, with a single glyph evaluation outside transitions.
+  float ink;
+  if(foot2<=.0625)ink=raCell(p,lum);
+  else if(foot2>=1.)ink=raCell(p*.25,lum);
+  else if(foot2<.25)ink=mix(raCell(p,lum),raCell(p*.5,lum),smoothstep(.0625,.25,foot2));
+  else ink=mix(raCell(p*.5,lum),raCell(p*.25,lum),smoothstep(.25,1.,foot2));
   return mix(.74,1.28,ink);
 }
 `;
 export function convert(source){
   let s=source;
   s=once(s,'out vec3 vN,vC,vP;void main(){vec4 w=m*vec4(p,1.);','out vec3 vN,vC,vP,raLocal,raNormal;void main(){raLocal=p;raNormal=n;vec4 w=m*vec4(p,1.);');
-  s=once(s,'in vec3 vN,vC,vP;out vec4 o;uniform float time,light;uniform vec3 eye;void main(){','in vec3 vN,vC,vP,raLocal,raNormal;out vec4 o;uniform float time,light;uniform vec3 eye;'+glsl+'void main(){');
-  s=once(s,'float dist=length(eye-vP);float fog=', 'vec3 an=abs(raNormal);vec2 raUV=an.y>=max(an.x,an.z)?raLocal.xz:(an.x>an.z?raLocal.zy:raLocal.xy);float raLum=dot(color,vec3(.2126,.7152,.0722));color*=raSurface(raUV,.15,raLum);float dist=length(eye-vP);float fog=');
+  s=once(s,'in vec3 vN,vC,vP;out vec4 o;uniform float time,light;uniform vec3 eye;void main(){','in vec3 vN,vC,vP,raLocal,raNormal;out vec4 o;uniform float time,light;uniform vec3 eye;uniform float raCellSize;'+glsl+'void main(){');
+  s=once(s,'float dist=length(eye-vP);float fog=', 'vec3 an=abs(raNormal);vec2 raUV=an.y>=max(an.x,an.z)?raLocal.xz:(an.x>an.z?raLocal.zy:raLocal.xy);float raLum=dot(vC,vec3(.2126,.7152,.0722));color*=raSurface(raUV,raCellSize,raLum);float dist=length(eye-vP);float fog=');
   s=once(s,'in float bright;out vec4 o;void main(){float d=length(gl_PointCoord-.5);','in float bright;out vec4 o;'+glsl+'void main(){float d=length(gl_PointCoord-.5);');
   s=once(s,'o=vec4(vec3(.17,.95,.83)*bright,a*.72);','o=vec4(vec3(.17,.95,.83)*bright*mix(.74,1.28,raLetter(gl_PointCoord,3)),a*.72);');
+  // Terrain and small animated objects use distinct spatial cell sizes.
+  s=once(s,"light:gl.getUniformLocation(meshP,'light')","light:gl.getUniformLocation(meshP,'light'),asciiCell:gl.getUniformLocation(meshP,'raCellSize')");
+  s=once(s,'for(const chunk of chunks.values())draw(chunk,identity);','gl.uniform1f(u.asciiCell,.075);for(const chunk of chunks.values())draw(chunk,identity);gl.uniform1f(u.asciiCell,.12);');
+  s=once(s,'draw(playerMesh,model(p.x','gl.uniform1f(u.asciiCell,.16);draw(playerMesh,model(p.x');
   // Original sky gradient is protected. Anchor joystick housing, not its moving nub.
   s=once(s,'#stick{display:none;position:fixed;', '#stick{display:none;left:24px;bottom:max(40px,env(safe-area-inset-bottom));position:fixed;');
   s=once(s,'@media(pointer:coarse){#jump{display:grid;place-items:center}}','@media(pointer:coarse){#jump{display:grid;place-items:center}#stick{display:block}}');
