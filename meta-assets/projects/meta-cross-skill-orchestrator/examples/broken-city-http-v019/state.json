@@ -1,0 +1,80 @@
+{
+  "project": {
+    "kind": "offline-html-asset-capture",
+    "project_id": "broken-city",
+    "staging": "work/broken-city-http-v019",
+    "source_sha256": "272c8c394d094651a24b5cd1c20015d4c2392ddfc25dc383704a6bcedaad20a3",
+    "validation_scope": "static-only",
+    "pipeline_version": "0.1.6",
+    "source_pins_sha256": "3cf737a9ccbbd5286354ea5fd7f74324d9454cf949a3a1943ba7946df1944f7b"
+  },
+  "registry": {
+    "meta-artifacts": "1.2.8",
+    "meta-game-repair": "1.14.18",
+    "skill-synergy-manager": "1.11.15"
+  },
+  "skills": {
+    "meta-artifacts": {
+      "status": "proposed",
+      "proposal": {
+        "task": "Lossless capture of source HTML and embedded assets",
+        "target": "html/asset-capture",
+        "priority": 100
+      }
+    },
+    "meta-game-repair": {
+      "status": "proposed",
+      "proposal": {
+        "task": "Independent byte and duplicate inventory",
+        "target": "html/byte-inventory",
+        "priority": 90
+      }
+    },
+    "skill-synergy-manager": {
+      "status": "proposed",
+      "proposal": {
+        "task": "Build and independently verify canonical private META ASSETS candidate",
+        "target": "html/canonical-asset-pack",
+        "priority": 80
+      }
+    }
+  },
+  "jobs": {
+    "html/asset-capture": {
+      "skill": "meta-artifacts",
+      "status": "saved_local",
+      "attempts": 1,
+      "artifacts": [
+        {
+          "sha256": "a9fdc9cb4ed936945e552c45b7da93824ccd8bda6e7356c36438ad40cff48b8a",
+          "name": "assets.zip",
+          "path": "objects/a9/a9fdc9cb4ed936945e552c45b7da93824ccd8bda6e7356c36438ad40cff48b8a"
+        }
+      ]
+    },
+    "html/byte-inventory": {
+      "skill": "meta-game-repair",
+      "status": "saved_local",
+      "attempts": 1,
+      "artifacts": [
+        {
+          "sha256": "7dcd320668cc83ff96569750332bc5b9873cc85128733e2db40a59649bffce74",
+          "name": "inventory.json",
+          "path": "objects/7d/7dcd320668cc83ff96569750332bc5b9873cc85128733e2db40a59649bffce74"
+        }
+      ]
+    },
+    "html/canonical-asset-pack": {
+      "skill": "skill-synergy-manager",
+      "status": "saved_local",
+      "attempts": 1,
+      "artifacts": [
+        {
+          "sha256": "8638c64919b7d4ee77c23f4d87202c224ae8dd90c3ac2eda2758fb31a4b459e6",
+          "name": "canonical-assets.zip",
+          "path": "objects/86/8638c64919b7d4ee77c23f4d87202c224ae8dd90c3ac2eda2758fb31a4b459e6"
+        }
+      ]
+    }
+  }
+}
