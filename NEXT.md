@@ -1,0 +1,5 @@
+# V-179 — review complete; PR requires fix
+
+Reviewed PR #179 head d1bbb0673ae009ad96ad3824534e23ff023e9ba2; original executed blob 7a80b723cccc788226fba0135d047cc17ba46919. Node 22.16.0. Three independent baseline cases passed, two defects reproduced: hidden file accepted by snapshot but excluded by default upload-artifact@v4.4+ (https://github.com/actions/upload-artifact/issues/602); lexical outside-path check bypassed by symlink parent. Patched blob b05c589ce91adfa762088141d23a031605c740d9, six patched cases passed. Default policy rejects all hidden paths (do not broadly include hidden files); allow explicit safe paths only if later justified. Resolve root and manifest parent before checking relative path; verify also resolves existing manifest. No actual workflow, game, Pages or other work branch altered.
+
+NEXT: PR owner applies or reconciles the patch to original diagnostics/check-artifact-integrity.mjs, incorporates regression cases and runs own CI. Reviewer must recheck new head before approving. Actual publication and visual gate remain pending.
