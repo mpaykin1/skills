@@ -1,0 +1,10 @@
+{
+  "name": "game-style-forge-template",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate": "python3 ../scripts/styleforge.py build --workspace .forge-build/workspace --out .forge-build/game",
+    "build": "npm run generate && npm --prefix .forge-build/game install --ignore-scripts --no-audit --no-fund && npm --prefix .forge-build/game run build -- --base=./",
+    "preview": "npm --prefix .forge-build/game run preview"
+  }
+}
