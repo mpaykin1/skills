@@ -40,6 +40,8 @@ REF_PATTERNS = [
     r'''\b(?:src|href)\s*=\s*['"]((?:\.{1,2}/|[\w-]+/)[^'"#?:]+)['"]''',
     r'''url\(\s*['"]?((?:\.{1,2}/)[^'")#?]+)['"]?\s*\)''',
     r'''\b(?:fetch|load|loadAsync|Image|Audio)\(\s*['"]((?:\.{1,2}/|[\w-]+/)[^'"#?:]+\.(?:glb|gltf|png|jpe?g|webp|gif|json|mp3|ogg|wav|bin|ktx2|hdr|js|mjs|css|svg))['"]''',
+    # любой путь к ассету в строке кода, даже в переменной или списке: url: './models/x.glb'
+    r'''['"`](\.{1,2}/[^'"`\s$]+\.(?:glb|gltf|vrm|fbx|obj|bbmodel|png|jpe?g|webp|gif|mp3|ogg|wav|bin|ktx2|hdr|wasm))['"`]''',
 ]
 ABS_SRC = re.compile(r'''(?:src|href)\s*=\s*['"](/src/[^'"]+)['"]''')
 SKILL_MD_PATHS = re.compile(r'`((?:scripts|templates|references|assets|examples|vendor|bin|tools)/[^`\s*<>{}]+\.\w{1,5})`')
