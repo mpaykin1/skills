@@ -81,13 +81,21 @@ async function compare(browser,viewport,files,diagnostics){
     same(a.state,b.state,'Initial gameplay');same(a.draws,b.draws,'Draw calls');same(a.triangles,b.triangles,'Triangles');same(a.programs,b.programs,'Shader programs');
     if(!a.visible||!b.visible||a.png===b.png)throw Error('Black screen or unchanged material');
     for(let i=0;i<3;i++){const ratio=b.color[i]/Math.max(1,a.color[i]);if(ratio<.65||ratio>1.35)throw Error('Palette mean outside tolerance: '+ratio);}
+    // Exercise a real grounded jump before moving into terrain or a falling state.
+    for(const x of [original,ascii])await x.page.keyboard.down('Space');
+    const jumpA=await step(original.page,12),jumpB=await step(ascii.page,12);
+    same(jumpA.state,jumpB.state,'Jump');
+    if(jumpA.state.y-a.state.y<.5||jumpB.state.y-b.state.y<.5)throw Error('Jump never left the ground');
+    for(const x of [original,ascii])await x.page.keyboard.up('Space');
+    const landA=await step(original.page,70),landB=await step(ascii.page,70);
+    same(landA.state,landB.state,'Landing');
+    if(Math.abs(landA.state.y-a.state.y)>.02||Math.abs(landB.state.y-b.state.y)>.02)throw Error('Jump did not land');
     for(const x of [original,ascii])await x.page.keyboard.down('w');
     const movedA=await step(original.page,90),movedB=await step(ascii.page,90);
     same(movedA.state,movedB.state,'Movement and camera');
     if(Math.hypot(movedA.state.x-a.state.x,movedA.state.z-a.state.z)<.2)throw Error('Movement did not occur');
-    for(const x of [original,ascii]){await x.page.keyboard.up('w');await x.page.keyboard.down('Space');}
-    const jumpA=await step(original.page,12),jumpB=await step(ascii.page,12);same(jumpA.state,jumpB.state,'Jump');
-    for(const x of [original,ascii])await x.page.keyboard.up('Space');
+    for(const x of [original,ascii])await x.page.keyboard.up('w');
+    await step(original.page,90);await step(ascii.page,90);
     const times=[[],[]];
     for(let i=0;i<5;i++)for(const j of i%2?[1,0]:[0,1])times[j].push((await step([original,ascii][j].page,35)).elapsed);
     const ratio=median(times[1])/Math.max(1,median(times[0]));
@@ -100,8 +108,9 @@ async function chromiumTouch(browser,viewport,file,diagnostics){
   const {context,page,errors}=await prepare(browser,viewport,file,true);
   try{
     await step(page,45);
-    const bounds=()=>page.evaluate(()=>({scroll:[scrollX,scrollY],rects:['screen','jump','stick','menuButton'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.y,r.width,r.height]})}));
+    const bounds=()=>page.evaluate(()=>({scroll:[scrollX,scrollY],visual:[visualViewport?.scale,visualViewport?.offsetLeft,visualViewport?.offsetTop],document:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],backing:[document.getElementById('screen').width,document.getElementById('screen').height],rects:['screen','jump','stick','menuButton'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.y,r.width,r.height]})}));
     const before=await bounds(),initial=await step(page,1);
+    if(before.scroll.some(Boolean)||before.visual[0]!==1||before.visual.slice(1).some(Boolean))throw Error('Initial page is scrolled or zoomed');
     const cdp=await context.newCDPSession(page);
     const r=before.rects[2],x=r[0]+r[2]/2,y=r[1]+r[3]/2;
     if(r[2]===0||r[3]===0)throw Error('Joystick not visible');
@@ -115,14 +124,41 @@ async function chromiumTouch(browser,viewport,file,diagnostics){
       same(before,await bounds(),'Mobile page/HUD lock');
       await page.waitForTimeout(100);i++;
     }
+    // Keep the left joystick pressed and add an independent right-hand camera gesture.
+    const rightX=viewport.width*.78,rightY=viewport.height*.43;
+    const first={x:x+15,y:y-28,id:1},second={x:rightX,y:rightY,id:2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[first,second]});
+    for(let j=0;j<12;j++){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:first.x-j,y:first.y-j*.5,id:1},{x:rightX+j*2,y:rightY-j,id:2}]});
+      await step(page,4);
+      same(before,await bounds(),'Two-finger page/HUD lock');
+    }
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     const moved=await step(page,1);
     if(Math.hypot(moved.state.x-initial.state.x,moved.state.z-initial.state.z)<.2)throw Error('Touch movement failed');
     await step(page,90);const stopped=await step(page,1);await step(page,60);const later=await step(page,1);
     if(Math.hypot(later.state.x-stopped.state.x,later.state.z-stopped.state.z)>.1)throw Error('Stuck touch after release');
     same(before,await bounds(),'Mobile release lock');
+    const portrait=await step(page,1,true);
+    await png(join(diagnostics,'chromium-touch-'+viewport.width+'.png'),portrait.png);
+    // Rotation is allowed to change dimensions once; the new layout must then be stable.
+    await page.setViewportSize({width:viewport.height,height:viewport.width});
+    await step(page,15);
+    const rotated=await bounds();
+    if(rotated.scroll.some(Boolean)||rotated.visual[0]!==1||rotated.visual.slice(1).some(Boolean)||rotated.rects[0][2]!==viewport.height||rotated.rects[0][3]!==viewport.width)throw Error('Landscape layout not locked');
+    const rr=rotated.rects[2],rx=rr[0]+rr[2]/2,ry=rr[1]+rr[3]/2;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rx,y:ry,id:3}]});
+    for(let j=0;j<8;j++){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:rx+20*Math.sin(j),y:ry-25,id:3}]});
+      await step(page,6);same(rotated,await bounds(),'Landscape page/HUD lock');
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await step(page,90);const rest=await step(page,1);await step(page,60);const rest2=await step(page,1);
+    if(Math.hypot(rest.state.x-rest2.state.x,rest.state.z-rest2.state.z)>.1)throw Error('Stuck touch after cancel/rotation');
+    same(rotated,await bounds(),'Landscape release lock');
+    const landscape=await step(page,1,true);
+    await png(join(diagnostics,'chromium-rotated-'+viewport.width+'.png'),landscape.png);
     if(errors.length)throw Error(errors.join('\n'));
-    await page.screenshot({path:join(diagnostics,'chromium-touch-'+viewport.width+'.png')});
   }finally{await context.close();}
 }
 export async function verify({candidate,diagnostics}){
@@ -142,7 +178,12 @@ export async function verify({candidate,diagnostics}){
       const p=await prepare(wk,viewport,files.ascii,true);
       try{const f=await step(p.page,45,true);if(!f.visible||p.errors.length)throw Error('WebKit failed: '+p.errors.join('\n'));
       await png(join(diagnostics,'webkit-'+viewport.width+'x'+viewport.height+'.png'),f.png);
-      await p.page.touchscreen.tap(viewport.width-55,viewport.height-75);await step(p.page,20);
+      const jump=await p.page.locator('#jump').boundingBox();
+      if(!jump)throw Error('WebKit jump control missing');
+      await p.page.touchscreen.tap(jump.x+jump.width/2,jump.y+jump.height/2);
+      const jumped=await step(p.page,12);
+      if(jumped.state.y-f.state.y<.5)throw Error('WebKit tap did not trigger a grounded jump');
+      if(p.errors.length)throw Error('WebKit runtime errors: '+p.errors.join('\n'));
       }finally{await p.context.close();}
     }
   }finally{await wk.close();}
