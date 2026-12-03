@@ -24,11 +24,26 @@ function raRender(raw){
   finally{uniforms.forEach((u,i)=>u.value=saved[i]);bloom.strength=strength;}
 }
 // Diagnostic hook: no new game update or rendering pass.`);
-  replace("version:'0.7.2'","version:'0.7.6'");
+  replace("version:'0.7.2'","version:'0.7.7'");
   // Diagnostic-only semantic samples. No raycast, CPU pixel loop or new pass during gameplay.
-  replace("density:3.6};",`density:3.6,regions(w,h){
+  replace("density:3.6};",`density:3.6,captureSky(){
+    const rotation=camera.quaternion.clone();
+    try{
+      camera.lookAt(camera.position.x,camera.position.y+4,camera.position.z-1);
+      raRender(false);
+    }finally{
+      camera.quaternion.copy(rotation);
+      camera.updateMatrixWorld(true);
+    }
+  },regions(w,h){
     const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), p=new THREE.Vector3();
-    const terrain=chunks.filter(o=>o&&o.visible), result={water:[],stone:[]};
+    const terrain=chunks.filter(o=>o&&o.visible), result={water:[],stone:[],hero:[]};
+    const heroBounds=new THREE.Box3().setFromObject(hero);
+    const heroCenter=heroBounds.getCenter(new THREE.Vector3()).project(camera);
+    const heroX=Math.round((heroCenter.x+1)*w*.5),heroY=Math.round((1-heroCenter.y)*h*.5);
+    for(let dy=-4;dy<=4;dy+=2)for(let dx=-4;dx<=4;dx+=2){
+      const x=heroX+dx,y=heroY+dy;if(x>=0&&y>=0&&x<w&&y<h)result.hero.push([x,y]);
+    }
     for(let y=0.16;y<0.86;y+=0.04)for(let x=0.10;x<0.90;x+=0.04){
       ndc.set(x*2-1,1-y*2);ray.setFromCamera(ndc,camera);
       const hit=ray.intersectObjects(terrain,false)[0];

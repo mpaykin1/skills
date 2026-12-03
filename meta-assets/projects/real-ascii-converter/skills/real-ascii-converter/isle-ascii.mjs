@@ -7,6 +7,8 @@ const ascii = createAsciiConverter(THREE, {
   resolve(material, object) {
     const v=material.vertexShader||'', f=material.fragmentShader||'';
     if (object===hero) return 'skin';
+    if (v===NPC_VERT) return 'skin';
+    if (v.includes('uniform float uGrow, uTime, uYoung, uSway')||v.includes('attribute float aBirth; attribute vec3 aAxis;')||v.includes('attribute vec3 iA, iB, iN, iCol;')||v.includes('attribute float iSize, iFrame,')) return 'foliage';
     if (v===SKY_VERT||v.includes('varying vec3 vD; void main(){ vD=position;')) return 'sky';
     if (v===WATER_VERT||f.includes('streak * edge * uA')) return 'water';
     if (v===PRECIP_VERT) return 'weather';
@@ -45,6 +47,27 @@ const ascii = createAsciiConverter(THREE, {
     if(f.includes('gl_FragColor=vec4(uCol,a);')&&v.includes('gl_PointSize'))return point('gl_FragColor=vec4(uCol,a);');
     if(f.includes('gl_FragColor=vec4(.55,.68,.85,vA);')&&v.includes('gl_PointSize'))return point('gl_FragColor=vec4(.55,.68,.85,vA);');
     if(f.includes('gl_FragColor=vec4(vC*2.,vA);')&&v.includes('gl_PointSize'))return point('gl_FragColor=vec4(vC*2.,vA);');
+    // Original custom shaders keep their animation, alpha, blending and lighting.
+    if(v===NPC_VERT)return surface('vY = uv.y;','gl_FragColor = vec4(col, 1.0);');
+    if(v===RING_VERT)return surface('vLocal = position.xy;','gl_FragColor = vec4(vec3(1.0, 0.75, 0.3) * 2.2, a);','position','vec3(0.0,0.0,1.0)',{glyphOpacity:true});
+    if(v===LBEAM_VERT)return surface('vT = uv.y;','gl_FragColor = vec4(uColor, a);','position','normal',{glyphOpacity:true});
+    if(v===RIB_VERT)return surface('vSide = aSide;','gl_FragColor = vec4(vColor.rgb * (1.0 + (1.0 - s) * 1.2), a);','position','vec3(0.0,1.0,0.0)',{glyphOpacity:true});
+    if(v.includes('uniform vec3 uA,uB; uniform float uW;'))return surface('vP=vec2(t,position.y*2.);','gl_FragColor=vec4(col*uK*e,(c+core)*uK*e);','vec3(t*length(uB-uA),position.y*2.0*uW,0.0)','vec3(0.0,0.0,1.0)',{glyphOpacity:true});
+    if(v.includes('uniform float uGrow, uTime, uYoung, uSway'))return surface('vW = wp.xyz;','gl_FragColor = vec4(c, 1.0);','iOff+position*iSize','normal');
+    if(v.includes('attribute float aBirth; attribute vec3 aAxis;'))return surface('vLocal = position;','gl_FragColor = vec4(c, 1.0);','position','normal');
+    if(v.includes('attribute vec3 iA, iB, iN, iCol;'))return surface('vCol = iCol; vW = p;','gl_FragColor = vec4(c, 1.0);','iA+dir*position.x*L+side*position.z*iW+nrm*position.y*iH','vN');
+    if(v.includes('attribute float iSize, iFrame, iFlip, iBirth, iChan;'))return surface('vec4 mv = viewMatrix * vec4(w, 1.0);','gl_FragColor = vec4(c, 1.0);','position*iSize');
+    if(v.includes('attribute float iSize, iFrame, iRot, iBirth;'))return surface('vec4 mv = viewMatrix * vec4(iPos + p, 1.0);','gl_FragColor = vec4(c, 1.0);','vec3(uv*iSize,0.0)');
+    if(v.includes('vUv=uv;')&&f.includes('gl_FragColor=vec4(vec3(1.,.74,.45)*a*fl*st*.012,a*.02);'))return surface('vUv=uv;','gl_FragColor=vec4(vec3(1.,.74,.45)*a*fl*st*.012,a*.02);','position','vec3(0.0,0.0,1.0)',{glyphOpacity:true});
+    if(v.includes('vUv = uv;')){
+      const blend=(anchor,normal='vec3(0.0,0.0,1.0)')=>surface('vUv = uv;',anchor,'position',normal,{glyphOpacity:true});
+      if(f.includes('arm = sin(a * 3.0 - log'))return blend('gl_FragColor = vec4(c, al);');
+      if(f.includes('float x = floor(vUv.x * 48.0)'))return blend('gl_FragColor = vec4(vec3(1.0, 0.78, 0.4) * s * e * uA * 0.16, 1.0);');
+      if(f.includes('gl_FragColor = vec4(vec3(1.0, 0.78, 0.4) * core * fall * fl * uA * 1.6, 1.0);'))return blend('gl_FragColor = vec4(vec3(1.0, 0.78, 0.4) * core * fall * fl * uA * 1.6, 1.0);');
+      if(f.includes('0.92 * uA'))return blend('gl_FragColor = vec4(mix(t.rgb, uFogCol, 0.35), 0.92 * uA);');
+      if(f.includes('gl_FragColor = vec4(uC * a * uA, 1.0);'))return blend('gl_FragColor = vec4(uC * a * uA, 1.0);');
+      if(f.includes('gl_FragColor = vec4(uC * (band * pulse + inner) * uA, 1.0);'))return blend('gl_FragColor = vec4(uC * (band * pulse + inner) * uA, 1.0);','vec3(0.0,1.0,0.0)');
+    }
     return null;
   },
 });

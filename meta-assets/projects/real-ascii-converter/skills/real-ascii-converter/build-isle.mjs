@@ -19,6 +19,36 @@ for(const [subset,suffix] of Object.entries({cyrillic:'JnkEi1lR','latin-ext':'Jn
 if(fontCSS.includes('https://'))throw Error('External font');
 head+=`<!-- Pixelify Sans license\n${await readFile(new URL('Pixelify-OFL.txt',fontDirectory),'utf8')}-->\n<style>${fontCSS}</style>`;
 function replaceExact(s,a,b){if(!s.includes(a))throw Error('Missing integration anchor: '+a);return s.replace(a,()=>b);}
+// Preserve the weapon's existing atlas art and the meter's fractional state.
+const meterStyle=/<style>[\s\S]*?(\.wmeter \{[^}]+\}[\s\S]*?)(?=@keyframes hot)/.exec(head)?.[1];
+if(!meterStyle)throw Error('Combat HUD style anchor missing');
+head=replaceExact(head,meterStyle,`.wmeter { display: flex; align-items: center; gap: 4px; min-height: 15px; margin-top: 3px; flex-wrap: wrap; }
+.wmeter-art { position: relative; flex: none; }
+.wmeter-icons { display: flex; gap: 1px; }
+.wmeter-dim { opacity: .35; filter: grayscale(1); }
+.wmeter-fill { position: absolute; inset: 0; clip-path: inset(0 var(--meter-remaining, 100%) 0 0); }
+.wmeter .wico { --s: .4375; filter: none; }
+.wmeter span { color: var(--paper); font-size: 11px; white-space: nowrap; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink); }
+.wmeter[data-state="reload"] .wmeter-fill { filter: drop-shadow(0 0 2px #62b6ff); }
+.wmeter[data-state="hot"] .wmeter-fill { animation: hot .18s steps(2) infinite; }
+@media (pointer: coarse) { .wmeter { height: auto; } .wmeter .wico { --s: .375; } }
+@media (prefers-reduced-motion: reduce) { .wmeter[data-state="hot"] .wmeter-fill { animation: none; } }
+`);
+head=head.replace('.wmeter { height: 12px; }','');
+head=replaceExact(head,'<i id="wFill"></i>','<div class="wmeter-art" aria-hidden="true"><div id="wDim" class="wmeter-icons wmeter-dim"></div><div id="wFill" class="wmeter-icons wmeter-fill"></div></div>');
+game=replaceExact(game,"fill: $('wFill'), ammo:","fill: $('wFill'), dim: $('wDim'), ammo:");
+game=replaceExact(game,"  whud.lastText = ''; whud.lastFill = -1;",`  whud.lastText = ''; whud.lastFill = -1;
+  const count = w.combo && !w.meter && !w.heat && !w.charge && !w.mag && !w.A?.meter ? w.combo : 6;
+  const icons = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const icon = document.createElement('i');
+    icon.className = 'wico';
+    iconStyle(icon, w);
+    icons.append(icon);
+  }
+  whud.dim.replaceChildren(icons.cloneNode(true));
+  whud.fill.replaceChildren(icons);`);
+game=replaceExact(game,'whud.fill.style.transform = \`scaleX(\${f})\`;', "whud.fill.style.setProperty('--meter-remaining', (100 - Math.round(Math.max(0, Math.min(1, f)) * 100)) + '%');");
 game=patchMapIcons(game);
 if(mode!=='baseline'){
  for(const style of [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)]){const {code}=await transform(style[1],{loader:'css',minifyWhitespace:true});head=head.replace(style[0],()=>`<style>${code}</style>`);}
