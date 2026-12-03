@@ -34,7 +34,7 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
  float raGlyph(float light){${replace?`return raMask(raGrid(),light);`:`vec3 n=abs(raNormal);vec3 w=pow(n/max(max(n.x,n.y),max(n.z,.0001)),vec3(12.0));w/=max(dot(w,vec3(1.0)),.0001);vec3 p=raPosition*(raDensity*raProfileDensity);return raMask(p.yz,light)*w.x+raMask(p.xz,light)*w.y+raMask(p.xy,light)*w.z;`}}
  float raLevel(vec3 c){float y=max(0.0,raLum(c));return ${replace?`clamp(max(.22+.78*pow(y/(y+.02),.55),raCharacter*.58),0.0,.999)`:`clamp(pow(y,.45)*.9,0.0,.999)`};}
  // Compress only scalar intensity, never the individual RGB channels. No neutral white bias.
- vec3 raPaint(vec3 c,float light){float g=raGlyph(light);${replace?`vec3 rgb=max(c,vec3(0.0));float peak=max(max(rgb.r,rgb.g),rgb.b);vec3 hue=rgb/max(peak,.0001);float value=clamp(.12+.75*sqrt(peak/(peak+.18)),.12,.87);value=max(value,.40*raCharacter);vec3 bg=mix(vec3(.003)+clamp(rgb,0.0,1.0)*.012,clamp(rgb,0.0,1.0)*.45,raCharacter);vec3 fg=hue*min(value*raInk,1.0);return mix(bg,fg,g);`:`return c*mix(raPaper,raInk,g);`}}
+ vec3 raPaint(vec3 c,float light){float g=raGlyph(light);${replace?`vec3 rgb=max(c,vec3(0.0));vec3 bg=rgb*mix(.74,.62,raCharacter);vec3 fg=rgb*1.28+vec3(.012);return mix(bg,fg,g);`:`return c*mix(raPaper,raInk,g);`}}
  // Estimate UV change over a rest-space glyph cell, not over an arbitrary screen tile.
  // Four fixed samples approximate the cell's mean color; exact alpha is retained for cutouts.
  vec2 raUvOffset(vec2 uv,vec2 delta,vec2 p){vec2 x=dFdx(p),y=dFdy(p);float det=x.x*y.y-x.y*y.x;if(abs(det)<1e-8)return vec2(0.0);vec2 t=vec2(delta.x*y.y-delta.y*y.x,x.x*delta.y-x.y*delta.x)/det;return dFdx(uv)*t.x+dFdy(uv)*t.y;}
@@ -71,7 +71,7 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
      else if(glyphOpacity)apply=`gl_FragColor.a*=${replace?`raGlyph(${level})`:`mix(raPaper,raInk,raGlyph(${level}))`};`;
      else apply=`${color}=raPaint(${color},${level});`;
      f=f.replace(fragmentAnchor,`${fragmentAnchor}\n${apply}\n${color}=raGray(${color});\n`);
-     if(replace)f=f.replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','vec3(.008)+fogColor*.025, fogFactor'));
+     if(replace)f=f.replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','fogColor, fogFactor'));
      copy.fragmentShader=monoGLSL+(point?pointGLSL:surfaceGLSL())+f;
    }
    const prior=m.customProgramCacheKey.call(m);
@@ -85,7 +85,7 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
      // Keep the exact current animated character frame: transparent neighbouring atlas cells must not contaminate glyph color.
      if(replace&&kind!=='skin'){for(const [chunk,sampler,uv] of [['map_fragment','map','vMapUv'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv']]){const original=THREE.ShaderChunk[chunk];if(original&&f.includes('#include <'+chunk+'>'))f=f.replace('#include <'+chunk+'>',original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),`raAverage(${sampler},${uv})`));}}
      if(replace||lightDrivenGlyphs)f=f.replace('#include <opaque_fragment>','outgoingLight=raPaint(outgoingLight,raLevel(outgoingLight));\n#include <opaque_fragment>');else f=f.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=raPaint(diffuseColor.rgb,-1.0);');
-     f=f.replace('#include <fog_fragment>', (replace?THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','vec3(.008)+fogColor*.025, fogFactor'):'#include <fog_fragment>')+'\n'+'gl_FragColor.rgb=raGray(gl_FragColor.rgb);');
+     f=f.replace('#include <fog_fragment>', (replace?THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','fogColor, fogFactor'):'#include <fog_fragment>')+'\n'+'gl_FragColor.rgb=raGray(gl_FragColor.rgb);');
      shader.fragmentShader=monoGLSL+surfaceGLSL()+f;
    };
    copy.customProgramCacheKey=()=>`${prior}|real-ascii-075|${mode}|${lightDrivenGlyphs}|${key}`;group.set(key,copy);return copy;
