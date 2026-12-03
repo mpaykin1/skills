@@ -1,0 +1,50 @@
+name: Real ASCII T11 candidate (no publish)
+on:
+  push:
+    branches: [work/real-ascii/T11]
+    paths:
+      - '.github/workflows/real-ascii-t11-candidate.yml'
+      - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/adapters/three-worlds-game*.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: real-ascii-t11-candidate
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Build original and candidate from pinned source
+        run: |
+          mkdir -p "$RUNNER_TEMP/t11/candidate" "$RUNNER_TEMP/t11/diagnostics"
+          node --input-type=module -e 'import {build} from "./adapters/three-worlds-game.ci.mjs"; import {resolve,join} from "node:path";const d=join(process.env.RUNNER_TEMP,"t11");await build({adapter:resolve("adapters/three-worlds-game.mjs"),candidate:join(d,"candidate"),diagnostics:join(d,"diagnostics")})'
+          sha256sum "$RUNNER_TEMP/t11/candidate/index.html" "$RUNNER_TEMP/t11/diagnostics/original.html"
+      - name: Browser installation
+        run: |
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright-core install --with-deps chromium
+            echo "CHROMIUM_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+          fi
+      - name: Actual game candidate gates
+        run: |
+          node --input-type=module -e 'import {verify} from "./adapters/three-worlds-game.ci.mjs";import {join} from "node:path";const d=join(process.env.RUNNER_TEMP,"t11");if(await verify({candidate:join(d,"candidate"),diagnostics:join(d,"diagnostics")})!==true)throw Error("T11 gates did not pass")'
+      - name: Preserve candidate and diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-t11-candidate
+          path: ${{ runner.temp }}/t11/
+          if-no-files-found: warn
