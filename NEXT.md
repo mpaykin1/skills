@@ -1,0 +1,4 @@
+# V-129 — review checkpoint
+
+- Проверен PR #129, head bea71748bdeca1010098bac1e04e5599fca89dbf. Блок A совпадает дословно (2417 символов), B присутствует в текущем промпте. Read-back: model-compression 0.1.3 — 1/1 SKILL.md содержит оба блока; meta-multiplayer-nexus 1.7.8 — 1/3. Комментарий с точным исправлением: https://github.com/mpaykin1/skills/pull/129#issuecomment-7370407132
+- NEXT: отдельным согласованным участком исправить skills/meta-checkpoint-guard/SKILL.md и skills/meta-live-html-standard/SKILL.md в meta-multiplayer-nexus, добавив дословные A и B из meta-assets/projects/real-ascii-converter/parallel/T1c-owner.md (ветка work/real-ascii/T1c); проверить чтением 3/3 файлов после публикации. Затем проверить остальные пакеты T1c по их индивидуальным R-участкам. Чужие ветки и существующие done-маркеры не менять. PR #129 draft, не считать PASS; визуальная проверка неприменима, изменения только текстовые.
