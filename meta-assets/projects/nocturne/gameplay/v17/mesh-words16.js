@@ -1,0 +1,2 @@
+// Raw words, never convert to float: preserve exact legacy normal bytes.
+function decodeMeshWords16(dict64,index64){const dict=atob(dict64),indices=atob(index64),chunks=[];for(let i=0;i<indices.length;i+=16384){let chunk='';for(let j=i;j<Math.min(indices.length,i+16384);j+=2){const k=(indices.charCodeAt(j)+256*indices.charCodeAt(j+1))*4;chunk+=dict.slice(k,k+4);}chunks.push(chunk);}return btoa(chunks.join(''));}
