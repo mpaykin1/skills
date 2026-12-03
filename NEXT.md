@@ -1,0 +1,4 @@
+# R-sprite-stacking-grunge
+
+- 03.12: claim/work acquired; current ChatGPT version 0.1.9; read all three SKILL.md, both exact rules absent in 3/3. Prepared idempotent overlay script and canonical rules in parallel/R-sprite-stacking-grunge/. No game assets modified. Download of private release archive to current runtime failed (URL not available to local downloader). Not published, no done marker.
+- NEXT: obtain current owned release through Plugin Creator (exact package name sprite-stacking-grunge); read current release ID, unpack locally, run `python parallel/R-sprite-stacking-grunge/apply.py <plugin-root> <overlay.zip>`, submit overlay to update_plugin with current release ID. Read back three SKILL.md; require both exact blocks once per file and bumped version. Only then create done branch; preserve all omitted assets and manifests. Do not change main or accepted island.
