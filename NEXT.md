@@ -1,0 +1,5 @@
+# R-hand-drawn-cartoon-engine
+
+- Claim: claim/real-ascii/R-hand-drawn-cartoon-engine.
+- Read ChatGPT plugin 1.11.11, plugins_6b0c62a12584819198c38bae1a947589, release pluginrel_6b10dc12604c8191b0ddaf138e1215eb; primary SKILL.md lacked both exact blocks. Prepared replacement preserving existing text, commit https://github.com/mpaykin1/skills/commit/0451e8ea74322410dae0b102d8eb9db43b063e3c. Read-back exact: true.
+- NEXT: retrieve live release and verify unchanged; build overlay ZIP with existing plugin.json, .codex-plugin/plugin.json and staged parallel/R-hand-drawn-cartoon-engine/skills/hand-drawn-cartoon-engine/SKILL.md mapped to skills/hand-drawn-cartoon-engine/SKILL.md. Keep all omitted files untouched. Host-upload archive and call update_plugin with current release ID. Read back both exact rules, record version and plugin URL, create done branch only then. Host-upload facility unavailable in this chat; release has NOT been updated. Do not merge work branch into lab; this is only a staged overlay.
