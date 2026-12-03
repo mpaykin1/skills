@@ -19,14 +19,16 @@ This is an **ADDITIVE skill inside the existing Living Image Animator plugin**, 
 
 ## Use the existing real art + source gate, then create the extra 3D file
 
-`scripts/sprite_stack_delivery.py` calls existing `blender_delivery.py` first (original Krita/OpenToonz/Pixelorama + reference models + original independent whole-body PNG animation + GIF + source ZIP + Tiled/LDtk + Godot/Blender validation). Then `sprite_stack_bridge.py` validates every explicit authored stack, original actor source SHA, real metadata/coverage and pinned official Three.js and adds one MORE autonomous `living_scene_sprite_stacking_3d.html`, ZIP, and manifest. No CDN. Previous PixiJS/Howler/YUKA/physics/FFmpeg variants are **separate**, not automatically present in the new Three viewer. A playable source-accurate 3D scene requires authentic slice inputs and full browser verification.
+Run the commands below from the `sprite-stacking-3d` skill directory, using the original implementation in the sibling `living-image-animator` skill. Use absolute paths for input and output files if they are outside this directory.
+
+`../living-image-animator/scripts/sprite_stack_delivery.py` calls existing `blender_delivery.py` first (original Krita/OpenToonz/Pixelorama + reference models + original independent whole-body PNG animation + GIF + source ZIP + Tiled/LDtk + Godot/Blender validation). Then `../living-image-animator/scripts/sprite_stack_bridge.py` validates every explicit authored stack, original actor source SHA, real metadata/coverage and pinned official Three.js and adds one MORE autonomous `living_scene_sprite_stacking_3d.html`, ZIP, and manifest. No CDN. Previous PixiJS/Howler/YUKA/physics/FFmpeg variants are **separate**, not automatically present in the new Three viewer. A playable source-accurate 3D scene requires authentic slice inputs and full browser verification.
 
 ```bash
-python scripts/sprite_stack_delivery.py SOURCE.png --scene scene.json --out OUT \
+python ../living-image-animator/scripts/sprite_stack_delivery.py SOURCE.png --scene scene.json --out OUT \
   --fps 24 --seconds 48 --fetch-three
 ```
 
-Or use `--three-js /path/to/official/three.module.js`. `sprite_stack_vendor.py` gets exact `three@0.187.0` from the official npm tarball and verifies MIT and version; it cannot fetch without network. Never claim binary available or source files created if not actually downloaded/generated.
+Or use `--three-js /path/to/official/three.module.js`. `../living-image-animator/scripts/sprite_stack_vendor.py` gets exact `three@0.187.0` from the official npm tarball and verifies MIT and version; it cannot fetch without network. Never claim binary available or source files created if not actually downloaded/generated.
 
 ## Expected deliverables
 
@@ -37,7 +39,7 @@ Actual new browser HTML from original RGBA 3D slice textures, complete original 
 For any genuine independent `stack.json` with original painted PNG slices, inspect the same volume **without building a whole animated game first**:
 
 ```bash
-python scripts/sprite_stack_asset_preview.py --stack ORIGINAL/stack.json \
+python ../living-image-animator/scripts/sprite_stack_asset_preview.py --stack ORIGINAL/stack.json \
   --out original_asset_360.html --fetch-three
 ```
 
