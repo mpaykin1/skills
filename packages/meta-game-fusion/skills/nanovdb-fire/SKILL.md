@@ -1,8 +1,15 @@
 ---
 name: nanovdb-fire
-description: NanoVDB native volume extraction and lossless per-frame browser fire transport. Role: consumer.
+description: NanoVDB native volume extraction and lossless per-frame browser fire transport. Role depends on the host package (producer, consumer, or quality).
 ---
-# NanoVDB fire — consumer
+# NanoVDB fire
+
+Host-specific role (do not change the original assignment):
+- animation-quality: quality.
+- blender-model-animation-enhancer: producer.
+- game-style-forge and meta-game-fusion: consumer.
+
+Apply the matching role in the shared integration guide.
 Read `references/integration.md`. Preserve existing OpenVDB/Mantaflow and Black Screen Guard. Never claim native execution or improved FPS until measured.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
