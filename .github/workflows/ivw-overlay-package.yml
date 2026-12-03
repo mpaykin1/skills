@@ -1,0 +1,25 @@
+name: Infinite Vertical Worlds overlay package
+on:
+  push:
+    branches: [work/real-ascii/R-infinite-vertical-worlds]
+    paths:
+      - '.github/workflows/ivw-overlay-package.yml'
+      - 'parallel/R-infinite-vertical-worlds/**'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build exact four-file plugin overlay
+        run: python3 parallel/R-infinite-vertical-worlds/package-overlay.py "${RUNNER_TEMP}/ivw-overlay-0.7.4.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: infinite-vertical-worlds-overlay-0.7.4
+          path: ${{ runner.temp }}/ivw-overlay-0.7.4.zip
+          if-no-files-found: error
+          retention-days: 7
