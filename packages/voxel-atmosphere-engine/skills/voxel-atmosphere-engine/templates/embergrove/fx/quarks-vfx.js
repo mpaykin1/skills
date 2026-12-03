@@ -29,7 +29,7 @@ async function resolveQuarks() {
 export async function createQuarksVFX(THREE, scene) {
   const Q = await resolveQuarks();
   // Quarks reads the *same actual Pixelorama palette* that recolors the Goxel VOX art.
-  const palette=await fetch('./assets/pixelorama/palette.json')
+  const palette=await fetch(new URL('../assets/pixelorama/palette.json', import.meta.url))
     .then(response=>response.ok?response.json():Promise.reject(new Error('palette missing')))
     .catch(()=>({fire:'#ffba49',warm:'#ff8f3d',cyan:'#69f5e7',teal:'#2dd1ce',moss:'#6aa481',ice:'#b7ffe7',gold:'#ffdd84'}));
   const tint=(hex,a)=>{const c=new THREE.Color(hex);return [c.r,c.g,c.b,a]};
@@ -63,7 +63,7 @@ export async function createQuarksVFX(THREE, scene) {
   // The original image is not repainted: repeat/offset select its authored cells.
   function atlasTexture(row,fallback) {
     let tex;
-    tex=new THREE.TextureLoader().load('./assets/pixelorama/sprite_sheet.webp',
+    tex=new THREE.TextureLoader().load(new URL('../assets/pixelorama/sprite_sheet.webp', import.meta.url).href,
       undefined,undefined,()=>{
         console.warn('Pixelorama source texture not loaded; procedural VFX texture retained');
         for(const mat of materials)if(mat.map===tex){mat.map=textures[fallback];mat.needsUpdate=true;}

@@ -3,7 +3,7 @@
  */
 export function configureAssetLoader(loader) {
   const originalLoad=loader.load.bind(loader);
-  const manifestReady=fetch('./assets/optimized/manifest.json')
+  const manifestReady=fetch(new URL('../assets/optimized/manifest.json', import.meta.url))
     .then(async r=>r.ok?await r.json():{assets:{}})
     .catch(()=>({assets:{}}));
   let decoderReady;
