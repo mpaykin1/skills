@@ -1,8 +1,10 @@
 ---
 name: materialx-cpu
-description: CPU MaterialX opaque PBR interchange from verified OSL and Material Maker maps; consistent GLB and Sprite Stacking materials. Role: producer.
+description: CPU MaterialX opaque PBR interchange from verified OSL and Material Maker maps; consistent GLB and Sprite Stacking materials. Roles: producer, consumer, quality.
 ---
-# MaterialX CPU — producer
+# MaterialX CPU
+Select the role by host package: blender-model-animation-enhancer = producer; game-style-forge and meta-game-fusion = consumer; animation-quality = quality. Apply the corresponding producer or consumer/quality instructions without changing host responsibilities.
+
 Read `references/integration.md` for material preparation or consumption. Preserve existing identity, motion, OSL, OIDN, fire and black-screen guards. No native validation or rendering claim without actual execution.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
