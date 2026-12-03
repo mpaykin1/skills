@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "project": "real-ascii-converter",
-  "checkpoint": "20261203-hud-v077",
+  "checkpoint": "20261203-pages-v077",
   "sync": "pending canonical private ledger access",
   "tasks": [
     {
       "id": "real-ascii-replace-v070",
       "priority": 0,
-      "status": "verify",
+      "status": "done",
       "acceptance": [
         "Rebuild both variants from pinned source",
         "Require the previous visual gate to fail and the candidate to retain the original palette for water, stone, sky and the hero in both orientations.",
@@ -15,7 +15,9 @@
         "Inspect actual paired screenshots, unsupported shaders, FPS and gameplay parity",
         "Measure ASCII-only byte delta",
         "Publish only verified build; retain previous file"
-      ]
+      ],
+      "verified_run": 47033173747,
+      "evidence": "checkpoints/20261203-pages-v077/checkpoint.json"
     },
     {
       "id": "real-ascii-isle-publication",
@@ -76,19 +78,20 @@
     {
       "id": "real-ascii-map-primitives",
       "priority": 0,
-      "status": "verify",
+      "status": "done",
       "acceptance": [
         "Replace both original and ASCII map markers with recognizable existing-asset icons",
         "Audit and replace primitive placeholders on all screens",
         "Implement and pass map and primitive diagnostics",
         "Record before/after and screenshots"
       ],
-      "evidence": "checkpoints/20261203-browser-v076"
+      "evidence": "checkpoints/20261203-pages-v077/checkpoint.json",
+      "verified_run": 47033173747
     },
     {
       "id": "meta-global-no-primitives",
       "priority": 0,
-      "status": "blocked",
+      "status": "ready",
       "dependencies": [
         "real-ascii-isle-publication"
       ],

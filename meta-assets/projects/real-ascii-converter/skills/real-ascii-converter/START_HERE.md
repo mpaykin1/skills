@@ -1,6 +1,6 @@
-# Real ASCII Converter 0.7.7 — source candidate
+# Real ASCII Converter 0.7.7 — Pages release
 
-Read `PROGRESS.json` and `checkpoints/20261203-acceptance-v077/checkpoint.json`. The live game and `demo.html` retain the last verified version until the visual/color, character, map and gameplay gates pass. Original source: `meta-assets/projects/experiment07/stage18/source-original.html` (SHA-256 pinned in build-isle.mjs). Work only on `lab/real-ascii-converter-v010`; never main or meta6.
+Read `PROGRESS.json` and `checkpoints/20261203-pages-v077/checkpoint.json`. The live game serves the verified 0.7.7 build. `demo.html` is the legacy regression fixture. Original source: `meta-assets/projects/experiment07/stage18/source-original.html` (SHA-256 pinned in build-isle.mjs). Work only on `lab/real-ascii-converter-v010`; never main or meta6.
 
 ```sh
 npm ci --ignore-scripts
