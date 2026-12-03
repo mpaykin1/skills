@@ -1,7 +1,8 @@
-# R-location-photo-to-3d
+# R-location-photo-to-3d — DONE
 
-- Current ChatGPT release: 0.4.6, pluginrel_6b10dcf56b6481918f7dde46b22f05b9.
-- Prepared overlay: parallel/R-location-photo-to-3d/overlay/ (primary SKILL.md with both exact rules appended; original prefix preserved; both manifests 0.4.7).
-- Plugin update attempted with ZIP data URI; API rejected invalid arguments. No release published or verified. No done branch.
+- [07d763a](https://github.com/mpaykin1/skills/commit/07d763a690864d68066659609419e836aa36a119): staged both rules and manifests.
+- ChatGPT release 0.4.7: https://chatgpt.com/plugins/plugins_6b03e32bf2008191825b7ccb380794ab ; release ID pluginrel_6b1119037a7c819199115f35a4b7f646.
+- Published via validated local ZIP / absolute archive path; previous data URI error resolved.
+- Readback: primary SKILL.md byte-identical to staged blob c03984bee25815a8a6b6724597c9d3d1f048cdae (both canonical rules and original prefix), root manifest byte-identical b8e9e1e39e217ea3f12f3145723c61893cd42130. Legacy manifest formatting differs, parsed values identical, both versions 0.4.7. Both sibling skills remain listed. No runtime/game changes.
 
-NEXT: Re-read current release before editing; if unchanged, package only the three overlay files using plugin-root paths into a host-uploaded ZIP, invoke update_plugin with current release ID, then re-read and verify exact canonical blocks and original prefix. If current release changed, rebase overlay on it without duplicating rules. Only after verified publication create done branch. Never touch game or main.
+NEXT: none for this R task. Mark done; claim branch deletion unavailable in current connector, done branch takes precedence.
