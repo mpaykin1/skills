@@ -1,9 +1,9 @@
 {
   "version": "0.7.7",
-  "stage": "Low-contrast palette, compact illustrated controls, and restored shade silhouette",
+  "stage": "Subtle ASCII accepted locally in two Chromium viewports; GitHub gates running",
   "updated": "2026-12-03",
   "previous_plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
-  "previous_checkpoint": "checkpoints/20261203-hud-v077/checkpoint.json",
+  "previous_checkpoint": "checkpoints/20261203-combat-v077/checkpoint.json",
   "source": {
     "path": "meta-assets/projects/experiment07/stage18/source-original.html",
     "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
@@ -14,53 +14,53 @@
     "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
   },
   "steps": {
-    "P7": "Both orientations passed water, stone, hero and dedicated matched-camera sky palette measurements before the final HUD changes; repeat on final build pending.",
-    "P8": "Shade body retains source alpha with a low-contrast skin fill. It is visually identifiable in the captured landscape pair; full enemy color regression run in progress.",
+    "P7": "Both viewports passed all four regional palette checks, with screenshots taken without advancing the game camera.",
+    "P8": "Hero and shade verified in both orientations. In the matched shade sample, 350/595 and 348/571 original violet pixels retained the color signal.",
     "P9": "candidate: test default color, monochrome and round trips",
     "A-F": "previous candidates; actual runtime/coverage pending",
     "G": "Local CPU regression sample: 0.624 FPS ASCII versus 0.687 original in the desktop viewport; 1.622 FPS ASCII-only in mobile emulation. Physical-device performance remains unmeasured.",
-    "H": "Both variants were rebuilt; the ASCII-only build remains 6600 bytes smaller. Standalone booted with external HTTP(S) blocked. Browser policy denies file:// navigation.",
+    "H": "Dual and ASCII-only boot with external network requests blocked. file:// navigation denied by the Chromium runtime policy.",
     "I": "Chromium map test passed in both orientations in original and ASCII, 8 marks per scene and no rectangular markers. Main quest fixture unlocks the map through the first kill.",
-    "J": "Before/after portraits inspected. Five-screen compact HUD audit passed: start, play, combat, map, menu. Boss heart row added but not separately captured.",
+    "J": "Compact illustrated HUD verified on start, play, combat, map and menu. Boss HP art is implemented and still needs a dedicated visual pair.",
     "K": "Regional color and 3× screenshots, original-texture control plus 64-cell GPU probe, map and a five-screen primitive audit added.",
     "global_rule": "Inventory complete: 334 files across 52 personal packages; one contains the full rule, one had a short form. Rollout follows accepted game publication.",
     "syntax": "four changed JavaScript files syntax checked locally",
-    "publication": "unchanged; no unvalidated replacement",
+    "publication": "Pages remains 0.6.3 until current GitHub gates are green. Latest release candidate built and staged locally.",
     "physical_iphone": "pending",
-    "meta_assets": "Private Library upload/readback unavailable in this session.",
+    "meta_assets": "GitHub checkpoint and local build hashes recorded. Canonical private Library/ledger connector unavailable.",
     "P2/P9": "Chromium passed on 844x390 and 390x844: default color, monochrome, original round trip, touch joystick and jump.",
-    "P4": "31 previously unsupported ShaderMaterial instances received adapters; local landscape and portrait returned zero in the shoreline scene."
+    "P4": "No unsupported materials detected in either of the captured combat and shore scenarios."
   },
   "primitive_replacements": [
     {
       "before": "Flat combo and ammo meter",
       "after": "Existing weapon silhouettes with fractional fill",
-      "evidence": "combat-before-after.png"
+      "evidence": "../20261203-combat-v077/combat-before-after.png"
     },
     {
       "before": "Flat enemy and boss health strips",
       "after": "Existing heart sprites; boss trail still lags health",
-      "evidence": "combat-before-after.png",
+      "evidence": "../20261203-combat-v077/combat-before-after.png",
       "boss_capture_pending": true
     },
     {
       "before": "Plain biome and start controls",
       "after": "Existing pixel icons with press feedback",
-      "evidence": "start-before-after.png"
+      "evidence": "../20261203-combat-v077/start-before-after.png"
     },
     {
       "before": "Plain pause actions and journal tabs",
       "after": "Existing pixel icons",
-      "evidence": "menu-before-after.png"
+      "evidence": "../20261203-combat-v077/menu-before-after.png"
     },
     {
       "before": "Plain graphics mode buttons",
       "after": "Existing eye and signal sprites",
-      "evidence": "combat-before-after.png"
+      "evidence": "../20261203-combat-v077/combat-before-after.png"
     }
   ],
-  "next": "Complete combat metrics and final CI; validate playable release on Pages after acceptance. Then apply the audited global rule to private packages and authorized working branches.",
-  "checkpoint": "checkpoints/20261203-combat-v077/checkpoint.json",
+  "next": "Verify GitHub Actions for 74c347a, publish exactly the staged hashes on GitHub Pages after acceptance, verify both URLs and perform the rule rollout.",
+  "checkpoint": "checkpoints/20261203-acceptance-v077/checkpoint.json",
   "files": {
     "isle-render-fix.mjs": {
       "bytes": 4902,
@@ -112,13 +112,13 @@
     }
   },
   "builds": {
-    "Остров.html": {
-      "bytes": 1317907,
-      "sha256": "3490618b6fcd6b2a7a5d21b72820e6e4c0242c56e202aa87354621dfa1eb02e9"
+    "Остров-077.html": {
+      "bytes": 1317998,
+      "sha256": "c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081"
     },
-    "Остров-ASCII.html": {
-      "bytes": 1311307,
-      "sha256": "f0f3a62b6b3d3ab3296ae5221093c58c534556fca4a17133695ea76a2820b5db"
+    "Остров-077-ASCII.html": {
+      "bytes": 1311398,
+      "sha256": "0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e"
     }
   },
   "browser_evidence": {
@@ -186,48 +186,58 @@
     "illustrated_hud": 1568,
     "compact_meter": 28,
     "shade_alpha": 39,
-    "ascii_only_saving": 6600
+    "ascii_only_saving": 6600,
+    "diagnostic_capture_hook": 24
   },
   "evidence_files": {
-    "audit.json": {
-      "bytes": 583,
-      "sha256": "911a5a98a29c8f33815ecbecb270b6521411a33bdb5722b6a1dc8f96adefd92a"
+    "390x844-ascii-3x.png": {
+      "bytes": 53018,
+      "sha256": "1f2027fbe528df824af1186935f1a434034d6cb8ed1d478e0c967eeefa859e5b"
+    },
+    "390x844-ascii-sky.png": {
+      "bytes": 70160,
+      "sha256": "5a33d9109e90f38589abc30464c8ce7800e5dfd7775eceb6b91c902d2aa9d8ba"
+    },
+    "390x844-ascii.png": {
+      "bytes": 295174,
+      "sha256": "92aba7f2c3cc8067a62f928e90197e88db4393fdd6f8d4d0feb16be6cf727875"
+    },
+    "390x844-original-sky.png": {
+      "bytes": 305234,
+      "sha256": "a629c1873bc5b3686da5326a85bafe3a2277ae620946565280030d91e9dfa45a"
+    },
+    "390x844-original.png": {
+      "bytes": 405683,
+      "sha256": "49b13cc5118e8f318259ba250350b9f877aa5fe2edf2d64edd25259d1e1d9174"
+    },
+    "844x390-ascii-3x.png": {
+      "bytes": 46589,
+      "sha256": "724742df228604a829d40f331dff8a2e7390e14a71a98b1ce1d719f93e6d780c"
+    },
+    "844x390-ascii-sky.png": {
+      "bytes": 68490,
+      "sha256": "a70e69e127c8fd9e06652f17c8cae657ea1f43604f4853b8764dde1d01417fcf"
+    },
+    "844x390-ascii.png": {
+      "bytes": 297733,
+      "sha256": "2054740d40883cef878f1f6a1d4078d8af9bf33cd9265ecac3ccd9568f5e741f"
+    },
+    "844x390-original-sky.png": {
+      "bytes": 303791,
+      "sha256": "014d458571cf117f7c49b6dfcfef38e6c9a47c848e8105bedd0efde187ad0730"
+    },
+    "844x390-original.png": {
+      "bytes": 401990,
+      "sha256": "62fb0181d6b4c2c78d57f3e4a530b5d54ce7d8566ae4a246e6d71bb617f45b05"
     },
     "cells-3x.png": {
       "bytes": 1953,
       "sha256": "5618cccefa32bb6c6767d4fab6792cb7704eb8734e6928e2521ae59764f72dda"
     },
-    "combat-before-after.png": {
-      "bytes": 867595,
-      "sha256": "e2793f78f3b378f0728a2c9745dc4227601ede144a29fb49c9c1fa64ae0c9c82"
-    },
-    "fps.jsonl": {
-      "bytes": 389,
-      "sha256": "34e014d7fe72e9e54224f07023a4a04eccd071e599777c0350277ea398e210b5"
-    },
-    "map.png": {
-      "bytes": 344495,
-      "sha256": "c1aad5c85685cdfe77f0fde5a902dd429513c67da5d64671a4778d18e17481c6"
-    },
-    "menu-before-after.png": {
-      "bytes": 826195,
-      "sha256": "c84ebe4620e961897f2b9051dfa31e1b17c44a852d051e535beeec6a566b3392"
-    },
-    "palette.json": {
-      "bytes": 4230,
-      "sha256": "4bd3b9a11654f6878185648928c863e1cf08f0523bdf216696764558d581464f"
-    },
-    "scene.png": {
-      "bytes": 566391,
-      "sha256": "79b70c58114771ab6fcd2992747839f48e9ed77d74be7c2aa097ea0e6fd6c4f0"
-    },
-    "shade-3x.png": {
-      "bytes": 39524,
-      "sha256": "25fbd01eeda8b52385dd5a47e67637f47eec057d7ce01586a1b55341a619ccbd"
-    },
-    "start-before-after.png": {
-      "bytes": 186099,
-      "sha256": "8d7799584075f82e5bbaebac017e78c58c3b15fa08c067234a4cd769a270b383"
+    "metrics.json": {
+      "bytes": 4568,
+      "sha256": "f2e5b574280e673a64c7a6b1a48c7c4c015c955c793a643e477539073abc6706"
     }
-  }
+  },
+  "source_revision": "74c347a0105e763e68601b083242ab8de886d8c8"
 }
