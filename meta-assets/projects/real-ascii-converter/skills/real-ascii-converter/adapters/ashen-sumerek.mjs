@@ -76,10 +76,7 @@ game=replaceExact(game,`    // swatch: the island's dusk sky, top to horizon to 
     return menuChip(b.name, b.short || '', b.id === G.biome, () => pickBiome(b.id), sw, b.desc);`,
  `    const chip = menuChip(b.name, b.short || '', b.id === G.biome, () => pickBiome(b.id), null, b.desc);
     return raButtonArt(chip, {dusk:'compass',frost:'bolt',ashen:'radiation'}[b.id] || 'compass');`);
-game=replaceExact(game,
- "      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(k === jTab));",
- `      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(k === jTab));
-      raButtonArt(b, {e:'skull',w:'crosshair',o:'compass',n:'eye',t:'key',a:'signal'}[k]);`);
+// Ashen has no island journal tab constructor; preserve its existing menu.
 game=replaceExact(game,"const BARS = [];",`const raButtonArtUrls = new Map();
 function raButtonArt(button, key) {
   if (!raButtonArtUrls.has(key)) raButtonArtUrls.set(key, raMapAtlasIcon(key).toDataURL());
