@@ -1,2 +1,4 @@
-# Recovery v1.5.0
+# Recovery v1.5.4
 Read SKILL.md, TOOLS.md, RUN_LOG.md and current META FINISH release. Use next_step.py first with fresh ledger and full authorized imports; do not regenerate a stale proposal while CAS metadata is unavailable. Only META FINISH may apply a reviewed proposal with storage CAS and readback. Keep private inputs private. Run metrics.py only with verified real receipts; absent data is N/A. Checkpoint: `/META ASSETS/meta-finish-optimizer/checkpoints/optimizer-v1.5.0/`. When CAS is blocked, use independent_preparation to select source/checkpoint preparation only, not canonical execution. Next: resolve CAS metadata; review pending patches/metadata, register records and read back. No schedules changed.
+
+Metadata-only drift is now explicitly detected; equal supplied fields are not pending. Invalid or divergent metadata must be reviewed by META FINISH. Previous recovery checkpoint remains valid for v1.5.2; current release archive/checkpoint is saved separately.

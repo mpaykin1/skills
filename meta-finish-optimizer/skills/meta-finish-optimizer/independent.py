@@ -35,11 +35,12 @@ def prepare_candidates(ledger, imports, scan=None):
     patch_targets = {p['id'] for p in scan.get('pending_patches', [])}
     affected.update(by[i]['project'].casefold() for i in patch_targets if i in by)
     # Project metadata changes can also affect task eligibility. Conservative exclusion.
-    for _, doc in imports:
-        for project in (doc.get('projects') or {}):
-            affected.add(project.casefold())
-        if doc.get('projectMetadata') and isinstance(doc.get('project'), str):
-            affected.add(doc['project'].casefold())
+    # A legacy/malformed scan must not hide pending metadata. Recompute in that case.
+    if 'pending_metadata' not in scan:
+        scan = preview(ledger, imports)
+        if scan.get('conflicts') or not scan.get('projected_valid'):
+            return blocked('unresolved_import_conflict_or_invalid_projection')
+    affected.update(m['project'].casefold() for m in scan['pending_metadata'])
     graph = nx.DiGraph()
     graph.add_nodes_from(by)
     graph.add_edges_from((d, i) for i, t in by.items() for d in t['dependencies'])
