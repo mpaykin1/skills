@@ -50,6 +50,59 @@ game=replaceExact(game,"  whud.lastText = ''; whud.lastFill = -1;",`  whud.lastT
   whud.fill.replaceChildren(icons);`);
 game=replaceExact(game,'whud.fill.style.transform = \`scaleX(\${f})\`;', "whud.fill.style.setProperty('--meter-remaining', (100 - Math.round(Math.max(0, Math.min(1, f)) * 100)) + '%');");
 game=patchMapIcons(game);
+
+// Reuse the game's icon atlas on controls and its heart sheet for enemy health.
+head+=`<style>
+button[data-pixel-art]::before { content: ""; display: inline-block; width: 1em; height: 1em;
+  margin-right: .35em; vertical-align: -.12em; background: var(--button-art) center / contain no-repeat;
+  image-rendering: pixelated; }
+button[data-pixel-art]:active { transform: translateY(1px); }
+.hpbar, .bossbar { background: none; box-shadow: none; width: max-content; height: auto; }
+.health-pips { display: flex; gap: 1px; }
+.health-pips i { position: static; inset: auto; width: 9px; height: 9px; background: var(--img-hearts) 0 0 / 27px 9px no-repeat; image-rendering: pixelated; }
+.health-lost { opacity: .38; filter: grayscale(1); }
+.health-live, .bossbar .lag, .bossbar .fill { position: absolute; inset: 0; background: none; clip-path: inset(0 var(--health-remaining, 100%) 0 0); }
+.bossbar .health-pips i { width: 13px; height: 13px; background-size: 39px 13px; }
+.bossbar .lag { opacity: .65; filter: grayscale(1) brightness(1.5); }
+.bossbar .fill { filter: hue-rotate(260deg) drop-shadow(0 0 2px #b36aff); }
+</style>`;
+head=replaceExact(head,'<i class="lag" id="bossLag"></i><i class="fill" id="bossFill"></i>',
+ '<div class="health-pips health-lost" id="bossLost" aria-hidden="true"></div><div class="health-pips lag" id="bossLag" aria-hidden="true"></div><div class="health-pips fill" id="bossFill" aria-hidden="true"></div>');
+game=replaceExact(game,`    // swatch: the island's dusk sky, top to horizon to fog
+    const p = Object.assign({}, PALETTES.dusk, (b.palette && b.palette.dusk) || {});
+    const sw = document.createElement('i'); sw.className = 'sw';
+    sw.style.setProperty('--a', p.skyTop); sw.style.setProperty('--b', p.skyHor); sw.style.setProperty('--c', p.fog);
+    return menuChip(b.name, b.short || '', b.id === G.biome, () => pickBiome(b.id), sw, b.desc);`,
+ `    const chip = menuChip(b.name, b.short || '', b.id === G.biome, () => pickBiome(b.id), null, b.desc);
+    return raButtonArt(chip, {dusk:'compass',frost:'bolt',ashen:'radiation'}[b.id] || 'compass');`);
+game=replaceExact(game,
+ "      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(k === jTab));",
+ `      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(k === jTab));
+      raButtonArt(b, {e:'skull',w:'crosshair',o:'compass',n:'eye',t:'key',a:'signal'}[k]);`);
+game=replaceExact(game,"const BARS = [];",`const raButtonArtUrls = new Map();
+function raButtonArt(button, key) {
+  if (!raButtonArtUrls.has(key)) raButtonArtUrls.set(key, raMapAtlasIcon(key).toDataURL());
+  button.style.setProperty('--button-art', 'url("' + raButtonArtUrls.get(key) + '")');
+  button.dataset.pixelArt = key;
+  return button;
+}
+for (const [id, icon] of Object.entries({btnStart:'bolt',btnResume:'bolt',btnRestart:'gear',btnAgain:'bolt',btnNew:'compass'})) raButtonArt($(id), icon);
+function healthPips(element, count) {
+  for (let i=0; i<count; i++) element.append(document.createElement('i'));
+  return element;
+}
+function healthFill(element, fraction) {
+  element.style.setProperty('--health-remaining', ((1 - clamp(fraction,0,1)) * 100).toFixed(1) + '%');
+}
+for (const id of ['bossLost','bossLag','bossFill']) healthPips($(id), 8);
+const BARS = [];`);
+game=replaceExact(game,"const fill = document.createElement('i'); el.append(fill); whud.layer.append(el);",
+ `const base = document.createElement('span'), fill = document.createElement('span');
+  base.className = 'health-pips health-lost'; fill.className = 'health-pips health-live';
+  el.append(healthPips(base, 5), healthPips(fill, 5)); whud.layer.append(el);`);
+game=replaceExact(game,'b.fill.style.transform = \`scaleX(\${Math.max(0, f.hp / f.maxHp).toFixed(3)})\`;', 'healthFill(b.fill, f.hp / f.maxHp);');
+game=replaceExact(game,'whud.bossFill.style.transform = \`scaleX(\${k.toFixed(3)})\`;', 'healthFill(whud.bossFill, k);');
+game=replaceExact(game,'whud.bossLag.style.transform = \`scaleX(\${whud.lag.toFixed(3)})\`;', 'healthFill(whud.bossLag, whud.lag);');
 if(mode!=='baseline'){
  for(const style of [...head.matchAll(/<style>([\s\S]*?)<\/style>/g)]){const {code}=await transform(style[1],{loader:'css',minifyWhitespace:true});head=head.replace(style[0],()=>`<style>${code}</style>`);}
  if(mode==='--ascii-only'){

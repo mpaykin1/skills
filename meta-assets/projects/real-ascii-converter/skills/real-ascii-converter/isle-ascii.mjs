@@ -79,7 +79,7 @@ finalPass.material.needsUpdate=true;
 const raAsciiOnly = __RA_ASCII_ONLY__;
 const asciiControls=document.createElement('div');
 Object.assign(asciiControls.style,{position:'fixed',zIndex:101,bottom:'max(8px, env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',display:'flex',gap:'6px'});
-function graphicsButton(label,shortcut,text,active){const b=document.createElement('button');b.type='button';b.title=`${label} (${shortcut})`;b.textContent=text;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(active));Object.assign(b.style,{minHeight:'44px',padding:'0 10px',background:'#15161ff2',color:'#f7e4bd',border:'1px solid #aa9871',borderRadius:'4px',touchAction:'manipulation'});asciiControls.append(b);return b;}
+function graphicsButton(label,shortcut,text,active){const b=document.createElement('button');b.type='button';b.title=`${label} (${shortcut})`;b.textContent=text;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(active));Object.assign(b.style,{minHeight:'44px',padding:'0 10px',background:'#15161ff2',color:'#f7e4bd',border:'1px solid #aa9871',borderRadius:'4px',touchAction:'manipulation'});raButtonArt(b,shortcut==='X'?'eye':'signal');asciiControls.append(b);return b;}
 const asciiButton=raAsciiOnly?null:graphicsButton('Графика ASCII','X','ASCII',true);
 const monoButton=graphicsButton('Чёрно-белая графика','G','Ч/Б',true);
 let monochromeSelected=true;

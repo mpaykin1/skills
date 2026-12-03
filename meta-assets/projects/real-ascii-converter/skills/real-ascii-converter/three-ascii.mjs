@@ -45,6 +45,19 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
    return vec4(c,texture2D(tex,uv).a);
  }
  vec4 raAverage(sampler2D tex,vec2 uv){return raAverageAt(tex,uv,raGrid());}
+ // Sample the current atlas frame alone. Keep exact alpha for the original silhouette.
+ vec4 raAverageSkin(sampler2D tex,vec2 uv,mat3 transform){
+   vec2 p=raGrid();
+   vec2 center=uv+raUvOffset(uv,.5-fract(p),p);
+   vec2 a=raUvOffset(uv,vec2(.23,0.),p),b=raUvOffset(uv,vec2(0.,.23),p);
+   vec2 start=transform[2].xy,span=transform[0].xy+transform[1].xy;
+   vec2 low=min(start,start+span)+.0001,high=max(start,start+span)-.0001;
+   vec4 q0=texture2D(tex,clamp(center+a+b,low,high)),q1=texture2D(tex,clamp(center-a+b,low,high));
+   vec4 q2=texture2D(tex,clamp(center+a-b,low,high)),q3=texture2D(tex,clamp(center-a-b,low,high));
+   vec4 original=texture2D(tex,uv);float total=q0.a+q1.a+q2.a+q3.a;
+   vec3 mean=(q0.rgb*q0.a+q1.rgb*q1.a+q2.rgb*q2.a+q3.rgb*q3.a)/max(total,.0001);
+   return vec4(total>.0001?mean:original.rgb,original.a);
+ }
  vec3 raSky(vec3 c){vec3 d=normalize(raPosition);vec2 p=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.0,1.0)))*24.0;float r=raHash(floor(p));float idx=r>.985?2.0:1.0;vec2 f=fract(p);float g=texture2D(raAtlas,vec2((idx+f.x)/8.0,f.y)).r*step(.92,r);return mix(c,c*1.28+vec3(.012),g);}
  `;
  const pointGLSL=`uniform sampler2D raAtlas;uniform float raCount;
@@ -82,7 +95,16 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
      shader.vertexShader=vary+shader.vertexShader.replace(anchor,anchor+`\nraPosition=position; raNormal=${o.isSprite?'vec3(0.0,0.0,1.0)':'normal'};`);
      let f=shader.fragmentShader;
      // Keep the exact current animated character frame: transparent neighbouring atlas cells must not contaminate glyph color.
-     if(replace&&kind!=='skin'){for(const [chunk,sampler,uv] of [['map_fragment','map','vMapUv'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv']]){const original=THREE.ShaderChunk[chunk];if(original&&f.includes('#include <'+chunk+'>'))f=f.replace('#include <'+chunk+'>',original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),`raAverage(${sampler},${uv})`));}}
+     if(replace){
+       for(const [chunk,sampler,uv,define] of [['map_fragment','map','vMapUv','USE_MAP'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv','USE_EMISSIVEMAP']]){
+         if(!f.includes('#include <'+chunk+'>'))continue;
+         const original=THREE.ShaderChunk[chunk],transform=sampler+'Transform';
+         const sample=kind==='skin'?`raAverageSkin(${sampler},${uv},${transform})`:`raAverage(${sampler},${uv})`;
+         const source=original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),sample);
+         f=f.replace('#include <'+chunk+'>',source);
+         if(kind==='skin')f=`#ifdef ${define}\nuniform mat3 ${transform};\n#endif\n`+f;
+       }
+     }
      if(replace||lightDrivenGlyphs)f=f.replace('#include <opaque_fragment>','outgoingLight=raPaint(outgoingLight,raLevel(outgoingLight));\n#include <opaque_fragment>');else f=f.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=raPaint(diffuseColor.rgb,-1.0);');
      f=f.replace('#include <fog_fragment>', '#include <fog_fragment>'+'\n'+'gl_FragColor.rgb=raGray(gl_FragColor.rgb);');
      shader.fragmentShader=monoGLSL+surfaceGLSL()+f;

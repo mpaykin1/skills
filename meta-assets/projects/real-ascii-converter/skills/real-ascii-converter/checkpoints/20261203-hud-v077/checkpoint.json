@@ -1,0 +1,153 @@
+{
+  "version": "0.7.7",
+  "stage": "Subtle renderer passes regional palette and cell probe; illustrated HUD candidate in browser validation",
+  "updated": "2026-12-03",
+  "previous_plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
+  "previous_checkpoint": "checkpoints/20261203-subtle-v077/checkpoint.json",
+  "source": {
+    "path": "meta-assets/projects/experiment07/stage18/source-original.html",
+    "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
+  },
+  "last_known_good": {
+    "version": "0.6.3",
+    "pages_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
+  },
+  "steps": {
+    "P7": "Both orientations passed water, stone, hero and dedicated matched-camera sky palette measurements before the final HUD changes; repeat on final build pending.",
+    "P8": "Hero visually confirmed in both orientations. Combat and enemy close-ups pending.",
+    "P9": "candidate: test default color, monochrome and round trips",
+    "A-F": "previous candidates; actual runtime/coverage pending",
+    "G": "SwiftShader timing recorded with only two frames per viewport under concurrent load; hardware/device FPS still pending.",
+    "H": "Built dual and ASCII-only locally; ASCII-only saves 6600 bytes",
+    "I": "Chromium map test passed in both orientations in original and ASCII, 8 marks per scene and no rectangular markers. Main quest fixture unlocks the map through the first kill.",
+    "J": "The five-screen browser audit identified chart and control primitives. Code replaces the weapon meter with weapon sprites, enemy and boss meters with heart art, and theme, journal, action and graphics buttons with existing icons. Final visual validation pending.",
+    "K": "Regional color and 3× screenshots, original-texture control plus 64-cell GPU probe, map and a five-screen primitive audit added.",
+    "global_rule": "Five clauses verified in all 194 SKILL.md files on main. Of 253 personal skill files only the converter entry had the full text. The rule rollout follows game acceptance.",
+    "syntax": "four changed JavaScript files syntax checked locally",
+    "publication": "unchanged; no unvalidated replacement",
+    "physical_iphone": "pending",
+    "meta_assets": "Private Library upload/readback unavailable in this session.",
+    "P2/P9": "Chromium passed on 844x390 and 390x844: default color, monochrome, original round trip, touch joystick and jump.",
+    "P4": "31 previously unsupported ShaderMaterial instances received adapters; local landscape and portrait returned zero in the shoreline scene."
+  },
+  "primitive_replacements": [],
+  "next": "Run the final complete visual, map, parity and primitive diagnostics, inspect the before/after pairs and enemy visibility, and verify acceptable FPS before Pages and rule rollout.",
+  "checkpoint": "checkpoints/20261203-hud-v077/checkpoint.json",
+  "files": {
+    "isle-render-fix.mjs": {
+      "bytes": 4902,
+      "sha256": "bf53ea2cab3759299e7bd2c4f3279cb82d3a042640aa6dd53e0cc0232f57e55c"
+    },
+    "three-ascii.mjs": {
+      "bytes": 13338,
+      "sha256": "0df14eee9a9403b8d00a4dc4d62ea0fa55ffbd8cb11448598488c4795b11b8a9"
+    },
+    "SKILL.md": {
+      "bytes": 13591,
+      "sha256": "9a7a009280f5c80cd14190cdc831d0d7b1ed9002270fc681d1d58bbe1ce3f02c"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 7026,
+      "sha256": "d8dd1c8baca276c719354d22468f3468274d68d955985b843603658119e697df"
+    },
+    "diagnostics/check-ascii-look.cjs": {
+      "bytes": 10251,
+      "sha256": "c07dbda1023fe17a6571056758f08797fe8b5fb416d64ba6fd0158b6a9e5c16f"
+    },
+    "examples/hero-before-after.png": {
+      "bytes": 1183612,
+      "sha256": "5242e06f82efbf73fbca1ec9044a150818cd099ac8e641af7db352689d1afe6d"
+    },
+    "map-icons.mjs": {
+      "bytes": 7253,
+      "sha256": "928967f3dacd60f6acd035d010bb60901f4a3dcff0a226ee1ca2b654ff00cd4f"
+    },
+    "diagnostics/check-map-icons.cjs": {
+      "bytes": 2920,
+      "sha256": "7d8e4f960b4be36aeae881ec61296581b6671c6bf652631d68491639851fd893"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 11954,
+      "sha256": "589ee420a8e78c11567d1e440114404e32f502cfc25147f7394bad882e60bef1"
+    },
+    "build-isle.mjs": {
+      "bytes": 10099,
+      "sha256": "77e43ffb1e57c99cad758c7aeadbb2971f137d1694fd57675de6bfe687396358"
+    },
+    "diagnostics/check-ascii-cells.mjs": {
+      "bytes": 2918,
+      "sha256": "76886c30a39506ab838cf3f11845429528041d1128352f2383dcb88b30777e49"
+    },
+    "diagnostics/check-primitives.cjs": {
+      "bytes": 5541,
+      "sha256": "b52cb6ec3c434b2306aeb34447f4a857addb5ca13e5c21fbcdb4d27413c434fc"
+    }
+  },
+  "builds": {
+    "Остров.html": {
+      "bytes": 1317907,
+      "sha256": "3490618b6fcd6b2a7a5d21b72820e6e4c0242c56e202aa87354621dfa1eb02e9"
+    },
+    "Остров-ASCII.html": {
+      "bytes": 1311307,
+      "sha256": "f0f3a62b6b3d3ab3296ae5221093c58c534556fca4a17133695ea76a2820b5db"
+    }
+  },
+  "browser_evidence": {
+    "visual_source": "0f82645 map code before embedded version string update; no rendering difference",
+    "parity_source": "8e2a54f hero render",
+    "map_source": "0f82645",
+    "files": {
+      "390x844-ascii-map.png": {
+        "bytes": 420272,
+        "sha256": "9c6e7ec79b029f54d2300a7051842139cf957b72c41d4878776c4c04129b2995"
+      },
+      "390x844-ascii.png": {
+        "bytes": 259477,
+        "sha256": "1e50e8842eeb5b9df145de63c0fef332efaff7cfb18458bdc916c09f369ea8f4"
+      },
+      "390x844-original-map.png": {
+        "bytes": 391629,
+        "sha256": "af88d725c0511035da55deaa7502556f1d03ffcbc4a7fff655ab75531ec7af88"
+      },
+      "390x844-original.png": {
+        "bytes": 399852,
+        "sha256": "bfd8a33f3ee0a0540098f86ce5a0e93190f5d0db3577e7d4130a397fa34b3189"
+      },
+      "844x390-ascii-map.png": {
+        "bytes": 437144,
+        "sha256": "101353bcf743dce7efbdd2916387c3d3cbf227ae3c46c73d308bcd63c1cdf42e"
+      },
+      "844x390-ascii.png": {
+        "bytes": 275733,
+        "sha256": "33af911c5b14fac606a0fb42395ed0eec2e2e7908c2f6da94b98def10458f148"
+      },
+      "844x390-original-map.png": {
+        "bytes": 390115,
+        "sha256": "754da302461cb62155f9cda138b9da5e48a925d946e036c007d6d753cec077d7"
+      },
+      "844x390-original.png": {
+        "bytes": 404099,
+        "sha256": "6d38f248835e5dd3a94d754ee7e8732c5f39c40c0cf3705f6039e88424e676dd"
+      },
+      "hero-detail.png": {
+        "bytes": 20858,
+        "sha256": "01fc85f61941ec2be2e7c5085c8075901e94018815d39e59e06efca8eb3ef084"
+      },
+      "map-final.jsonl": {
+        "bytes": 202,
+        "sha256": "c6e774c48a7438a542be9298b1b7aceb6fbd9f6b97d4c212d6c9a750982975d1"
+      },
+      "metrics.json": {
+        "bytes": 21261,
+        "sha256": "749d5fb33c9ac2bf60feaad1d09cfcddbd46a74073038a9b87bebf2a3b9a384c"
+      },
+      "parity.jsonl": {
+        "bytes": 526,
+        "sha256": "63ff1ac58fc391832525cb4b0ee84922e7b4a35f51ae7589430f82663e2ca471"
+      }
+    }
+  },
+  "prompt": "https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-0.7.0.md"
+}
