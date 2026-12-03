@@ -1,0 +1,56 @@
+{
+  "project": {
+    "kind": "offline-html-asset-capture",
+    "staging": "work/broken-city-static-01",
+    "source_sha256": "272c8c394d094651a24b5cd1c20015d4c2392ddfc25dc383704a6bcedaad20a3",
+    "validation_scope": "static-only"
+  },
+  "registry": {
+    "meta-artifacts": "1.2.6",
+    "meta-game-repair": "1.14.17"
+  },
+  "skills": {
+    "meta-artifacts": {
+      "status": "proposed",
+      "proposal": {
+        "task": "Lossless capture of source HTML and embedded assets",
+        "target": "html/asset-capture",
+        "priority": 100
+      }
+    },
+    "meta-game-repair": {
+      "status": "proposed",
+      "proposal": {
+        "task": "Independent byte and duplicate inventory",
+        "target": "html/byte-inventory",
+        "priority": 90
+      }
+    }
+  },
+  "jobs": {
+    "html/asset-capture": {
+      "skill": "meta-artifacts",
+      "status": "saved_local",
+      "attempts": 1,
+      "artifacts": [
+        {
+          "sha256": "994bd696436d8c0d5e06aeadc55aa113b413002c6aba49fd383691e340f498c5",
+          "name": "assets.zip",
+          "path": "objects/99/994bd696436d8c0d5e06aeadc55aa113b413002c6aba49fd383691e340f498c5"
+        }
+      ]
+    },
+    "html/byte-inventory": {
+      "skill": "meta-game-repair",
+      "status": "saved_local",
+      "attempts": 1,
+      "artifacts": [
+        {
+          "sha256": "7dcd320668cc83ff96569750332bc5b9873cc85128733e2db40a59649bffce74",
+          "name": "inventory.json",
+          "path": "objects/7d/7dcd320668cc83ff96569750332bc5b9873cc85128733e2db40a59649bffce74"
+        }
+      ]
+    }
+  }
+}
