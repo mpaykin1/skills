@@ -1,0 +1,30 @@
+// Run with Node 22: node reproduce.mjs /absolute/path/daily-adapter-isolation.mjs
+import {pathToFileURL} from 'node:url';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,access} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import assert from 'node:assert/strict';
+const {runDailyAdapters}=await import(pathToFileURL(resolve(process.argv[2])).href);
+const root=await mkdtemp(join(tmpdir(),'v176-'));
+const directory=join(root,'adapters'),checks=join(root,'checks'),green=join(root,'green');
+await mkdir(directory);await mkdir(join(green,'island'),{recursive:true});
+const accepted='<html>accepted island unchanged</html>';await writeFile(join(green,'island','index.html'),accepted);
+const common="import {writeFile,symlink} from 'node:fs/promises';import {join} from 'node:path';import {spawn} from 'node:child_process';\n";
+const good="export async function build({candidate}){await writeFile(join(candidate,'index.html'),'<html>ok</html>')}\nexport async function verify(){return true}";
+async function pair(id,body){await writeFile(join(directory,id+'.mjs'),'export {}');await writeFile(join(directory,id+'.ci.mjs'),common+body)}
+await pair('a-green',good);
+await pair('b-fail',good.replace('return true','return false'));
+await pair('c-hang',good.replace('return true','await new Promise(()=>{setInterval(()=>{},1000)})'));
+await pair('d-exit',good.replace('return true','process.exit(0)'));
+await pair('e-link',good.replace("'<html>ok</html>')","'<html>ok</html>');await symlink('/etc/hosts',join(candidate,'bad'))"));
+await writeFile(join(directory,'f-orphan.mjs'),'export {}');
+const marker=join(root,'late-child-write');
+await pair('g-leak',good.replace('return true',"const p=spawn(process.execPath,['-e',"+JSON.stringify("setTimeout(()=>require('fs').writeFileSync("+JSON.stringify(marker)+",'late'), 1200)")+"],{stdio:'ignore'});p.unref();return false"));
+await pair('z-green',good);
+const report=await runDailyAdapters({directory,checks,green,timeoutMs:450});
+assert.equal(report.green,2);assert.equal(report.red,6);
+assert.deepEqual((await readdir(green)).sort(),['a-green','island','z-green']);assert.equal(await readFile(join(green,'island','index.html'),'utf8'),accepted);
+await new Promise(r=>setTimeout(r,1500));
+const leaked=await access(marker).then(()=>true,()=>false);
+console.log(JSON.stringify({node:process.version,green:report.green,red:report.red,islandUnchanged:true,followingGameGreen:true,failedWorkerChildSurvived:leaked}));
+if(leaked)process.exitCode=2;
