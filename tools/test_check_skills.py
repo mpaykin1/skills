@@ -28,7 +28,7 @@ def build(root):
         # пакет со всеми ошибками
         'bad/plugin.json': json.dumps({'version': '2.0.0'}),                         # S2 версия
         'bad/skills/bad/SKILL.md': skill('Bad_Name', 'x' * 1100, 'См. `scripts/missing.py`.'),  # S3 + S5
-        'bad/skills/bad/app.js': "import {b} from './vendor/gone.js'\nfetch('./assets/model.glb')\n",  # S4 ×2
+        'bad/skills/bad/app.js': "import {b} from './vendor/gone.js'\nfetch('./assets/model.glb')\nconst M = {url: './models/hero.vrm'}\n",  # S4 ×2
         'bad/skills/bad/index.html': '<script type="module" src="/src/main.js"></script>',  # S7
         'bad/skills/bad/broken.py': 'def f(:\n',                                      # S6
         'bad/skills/bad/conf.json': '{oops}',                                         # S6
@@ -75,7 +75,7 @@ def main():
             if miss:
                 fails.append(f'{k}: не пойманы {sorted(miss)}')
         bad_msgs = [e['msg'] for e in rep.get('bad', [])]
-        for need in ('vendor/gone.js', 'assets/model.glb', 'broken.py', 'conf.json', 'Git LFS', 'секрет'):
+        for need in ('vendor/gone.js', 'assets/model.glb', 'models/hero.vrm', 'broken.py', 'conf.json', 'Git LFS', 'секрет'):
             if not any(need in m for m in bad_msgs):
                 fails.append(f'bad: нет сообщения про «{need}»')
         # режим PR: старые ошибки не валят, новая — валит

@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'SHA основной ветки для режима PR (только новые ошибки); пусто — полная проверка'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -24,11 +29,15 @@ jobs:
         with:
           node-version: '22'
       - name: Self-test of the checker
-        run: python3 tools/test_check_skills.py
+        run: |
+          python3 tools/test_check_skills.py
+          python3 tools/test_unpack_b64.py
+      - name: Assemble binaries from base64 (*.b64 + *.sha256)
+        run: python3 tools/unpack_b64.py
       - name: Baseline from main (same checker)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.base != ''
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || inputs.base }}
         run: |
           git worktree add /tmp/base "$BASE"
           mkdir -p /tmp/base/tools && cp tools/check_skills.py /tmp/base/tools/
@@ -37,9 +46,10 @@ jobs:
       - name: Check packages
         env:
           EVENT: ${{ github.event_name }}
+          BASE_INPUT: ${{ inputs.base }}
         run: |
           code=0
-          if [ "$EVENT" = "pull_request" ]; then
+          if [ "$EVENT" = "pull_request" ] || [ -n "$BASE_INPUT" ]; then
             python3 tools/check_skills.py --baseline /tmp/base.json > /tmp/out.txt || code=$?
           else
             python3 tools/check_skills.py > /tmp/out.txt || echo "Старые ошибки в main — в отчёте; исправлять отдельными PR."
