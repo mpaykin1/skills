@@ -1,0 +1,4 @@
+# R-meta-finish-optimizer
+
+- Подготовлен полный SKILL.md из текущего релиза ChatGPT 1.5.6 с обоими дословными правилами: https://github.com/mpaykin1/skills/commit/5ed97665b9f7efcbdba3c1b7153a96e74690321e.
+- Следующий шаг: упаковать parallel/R-meta-finish-optimizer/skills/meta-finish-optimizer/SKILL.md как skills/meta-finish-optimizer/SKILL.md в ZIP-overlay вместе с исходными .codex-plugin/plugin.json и plugin.json (версия 1.5.7); загрузить через host upload и update_plugin с plugin_id plugins_6b0eab5862148191a3f1be8b99411223, expected_release_id pluginrel_6b10dfaa21f48191b87a22845f1f15da (сначала перечитать актуальный релиз). Проверить get_plugin_files на оба дословных блока; только после этого создать done-ветку. В текущем интерфейсе нет инструмента host upload для ZIP, релиз не опубликован. Не заменять существующие ассеты.
