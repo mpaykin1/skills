@@ -54,3 +54,8 @@ with zipfile.ZipFile(target) as z:
             assert rule_a in content and rule_b in content
 print(target)
 ```
+
+## Продолжение 03.12, 07:19 UTC
+- Без скачивания полного архива восстановлены точные исходные префиксы двух SKILL.md из get_plugin_files, FNV-1a UTF-16 совпал: real-ascii ea978b3b, real-ascii-living-architecture f55da83. Правила aa4cfd0e, оба манифеста до bump проверены (350480d1, 31d922b1). Собран частичный ZIP 11783 байт с двумя обновлёнными SKILL.md и манифестами 0.4.7; оставшийся guard пока не включён. ZIP не опубликован. 
+- Следующий точный шаг: получить `skills/meta-checkpoint-guard/SKILL.md` текущего релиза через get_plugin_files; удалить только сокращённый финальный блок, trimEnd; ожидаемый префикс 14589 UTF-16 units, FNV-1a f02ba698. Добавить канонические A+B (hash aa4cfd0e с финальным LF), вложить в частичный ZIP или собрать весь overlay повторно. После проверки release ID вызвать update_plugin и проверить все три файла. Не считать done до readback.
+- T13: новый push-run 47052994684 completed/success на 6d86acad; PR #131 открыт, draft, фактическая публикация не подтверждена. Чужие ветки не менялись.
