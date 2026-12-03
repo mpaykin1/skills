@@ -1,9 +1,9 @@
 {
   "schema": "meta-finish-optimizer-progress-v1",
-  "version": "1.5.4",
-  "source_commit": "ea5f95f7281efe5d76c5503a7afb499298777983",
+  "version": "1.5.5",
+  "source_commit": "b0880da542333f90abeb92809b1a33e307530148",
   "entrypoint": "skills/meta-finish-optimizer/START_HERE.md",
-  "checkpoint": "optimizer-v1.5.4-metadata",
+  "checkpoint": "optimizer-v1.5.5-parallel-plan",
   "completed": [
     "metadata-only drift detection",
     "matched metadata no longer requires repeat review",
@@ -31,7 +31,7 @@
     "canonical reconciliation and task completion",
     "actual throughput measurement"
   ],
-  "next_action": "Follow CODEX_START.md, B01 first. Obtain authorized Library access to the canonical ledger, current_version_number and conditional update. Verify conflict rejection on a temporary file before reviewing fresh imports. Save the released private catalog to META ASSETS when Library access is available.",
+  "next_action": "GPT: P01 under mandatory SKILL.md plan; preserve Codex ownership. Codex: retain previous next action and actual progress; B01 first. No canonical write without observed CAS and coordination.",
   "notes": "No canonical ledger, game, automation, main or meta6 changes. This is a diagnostic improvement, not accepted game output.",
   "codex_entry": "CODEX_START.md",
   "codex_blockers": "CODEX_BLOCKERS.json",
@@ -39,5 +39,74 @@
   "executor_source_commit": "385d69d8e51af82b2ef833da44f4b5c8918ac373",
   "executor_version": "1.8.3",
   "catalog_library_sync": "pending: no authorized META ASSETS Library file interface in this run",
-  "executor_live_version": "1.8.4"
+  "executor_live_version": "1.8.4",
+  "runtime_source_commit": "ea5f95f7281efe5d76c5503a7afb499298777983",
+  "runtime_version": "1.5.4",
+  "runtime_checkpoint": "optimizer-v1.5.4-metadata",
+  "parallel_preparation": {
+    "version": "1.0",
+    "plan": "skills/meta-finish-optimizer/SKILL.md",
+    "mode": "explicit_manual_invocations_only",
+    "next_stage": "P01",
+    "codex_ownership": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05"
+    ],
+    "scope": "Do not assume active work or handover from prompt; confirm current results. Preserve prior Codex progress and independently prepare only verified disjoint candidates.",
+    "stages": [
+      {
+        "id": "P00",
+        "status": "done",
+        "acceptance": "Live plan installed, full archive recovered byte-for-byte, source synchronized; runtime unchanged",
+        "checkpoint": "optimizer-v1.5.5-parallel-plan",
+        "source_commit": "b0880da542333f90abeb92809b1a33e307530148"
+      },
+      {
+        "id": "P01",
+        "status": "pending",
+        "title": "Select verified independent readiness criterion"
+      },
+      {
+        "id": "P02",
+        "status": "pending",
+        "title": "Recover exact sources and executable baseline"
+      },
+      {
+        "id": "P03",
+        "status": "pending",
+        "title": "Prepare one isolated concrete candidate"
+      },
+      {
+        "id": "P04",
+        "status": "pending",
+        "title": "Validate candidate and fix regressions"
+      },
+      {
+        "id": "P05",
+        "status": "pending",
+        "title": "Persist actual reusable output with readback"
+      },
+      {
+        "id": "P06",
+        "status": "pending",
+        "title": "Accept Codex results after confirmed handover"
+      },
+      {
+        "id": "P07",
+        "status": "blocked",
+        "title": "Apply and finish through META FINISH",
+        "depends_on": [
+          "B01",
+          "B02",
+          "P06"
+        ]
+      }
+    ],
+    "completed_candidates": [],
+    "note": "P00 is organizational, not an accepted production task. Previous Codex verification fields retained unchanged; they require current verification before relying on them."
+  },
+  "codex_next_action": "Follow CODEX_START.md, B01 first. Obtain authorized Library access to the canonical ledger, current_version_number and conditional update. Verify conflict rejection on a temporary file before reviewing fresh imports. Save the released private catalog to META ASSETS when Library access is available."
 }
