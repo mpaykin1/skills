@@ -105,12 +105,12 @@ def check_package(pkg, cat_entry, node):
         if isinstance(cat_entry.get('files'), int) and cat_entry['files'] != len(all_files):
             add('S2', f'catalog.json files={cat_entry["files"]}, в пакете {len(all_files)}')
         versions = {}
-        pj = pkg / 'plugin.json'
-        if pj.exists():
-            try:
-                versions['plugin.json'] = json.loads(pj.read_text(encoding='utf-8')).get('version')
-            except Exception:
-                pass
+        for pj in (pkg / 'plugin.json', pkg / '.codex-plugin' / 'plugin.json'):
+            if pj.exists():
+                try:
+                    versions[str(pj.relative_to(pkg))] = json.loads(pj.read_text(encoding='utf-8')).get('version')
+                except Exception:
+                    pass
         main = ROOT / cat_entry['skill'] if cat_entry.get('skill') else None
         if main and main.exists():
             fm = frontmatter(main.read_text(encoding='utf-8', errors='ignore')) or {}
@@ -242,8 +242,15 @@ def main(argv):
     if baseline is not None:
         # режим PR: валят только НОВЫЕ ошибки, которых не было в основной ветке
         old = {(k, e['code'], re.sub(r'\d+', '#', e['msg'])) for k, v in baseline.items() for e in v}
+        now = {(k, c, re.sub(r'\d+', '#', m)) for k, v in report.items() for c, m in v}
+        checked = set(report)
+        fixed = sorted((k, e['code'], e['msg']) for k, v in baseline.items() if k in checked for e in v
+                       if (k, e['code'], re.sub(r'\d+', '#', e['msg'])) not in now)
         report = {k: [(c, m) for c, m in v if (k, c, re.sub(r'\d+', '#', m)) not in old] for k, v in report.items()}
         print('Режим PR: показаны только новые ошибки (старые из основной ветки не считаются).')
+        print(f'ИСПРАВЛЕНО по сравнению с основной веткой: {len(fixed)}')
+        for k, c, m in fixed[:200]:
+            print(f'   + {k} {c} {m}')
     bad = {k: v for k, v in report.items() if v}
     print(f'Пакетов: {len(report)}, с ошибками: {len(bad)}, ошибок: {sum(len(v) for v in bad.values())}' + ('' if node else ' (node нет — синтаксис JS не проверен)'))
     for k in sorted(report):
@@ -257,4 +264,8 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    raise SystemExit(main(sys.argv[1:]))
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except BrokenPipeError:  # вывод обрезан через head — не ошибка проверки
+        sys.stderr.close()
+        raise SystemExit(0)
