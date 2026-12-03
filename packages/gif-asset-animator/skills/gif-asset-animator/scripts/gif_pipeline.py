@@ -78,6 +78,9 @@ def encode(folder,out,duration,once,empty_last,dither):
 
 def extract(src,dst):
     dest=Path(dst);dest.mkdir(parents=True,exist_ok=True)
+    # Never overwrite source frames or mix a new sequence with a previous extraction.
+    if any(dest.glob('*.png')):
+        raise FileExistsError(f'extraction destination contains PNG frames; choose an empty directory: {dest}')
     with Image.open(src) as im:
         for i,fr in enumerate(ImageSequence.Iterator(im)):
             fr.convert('RGBA').save(dest/f'{i:04d}.png')
