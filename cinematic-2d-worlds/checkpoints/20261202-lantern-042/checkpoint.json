@@ -1,0 +1,66 @@
+{
+  "project_id": "cinematic-2d-worlds",
+  "checkpoint_id": "20261202-lantern-042",
+  "parent_checkpoint_id": "20261202-nightshift-041",
+  "parent_release": "pluginrel_6b10073eafc881918121bdcdfafd0fda",
+  "utc": "2026-12-02T12:09:34.372786+00:00",
+  "status": "candidate",
+  "source_revisions": {
+    "nightshift": "3b9d1669554d99d3459d9625150886f19323ab9b"
+  },
+  "files": {
+    "plugin.json": {
+      "sha256": "27756c1eef486963e5e6bed0c4b214c4ccdbe011fe29bbf9d6641d715d90f194",
+      "bytes": 1338
+    },
+    ".codex-plugin/plugin.json": {
+      "sha256": "ab0c61868626c74045185ba848ef53bda68da749f985fb9f0476c271f6e02c88",
+      "bytes": 1213
+    },
+    "skills/cinematic-2d-worlds/SKILL.md": {
+      "sha256": "b2a3df0e2470b29c888383961ffa49f689b88d631b2e43368fe8ac4956d8392a",
+      "bytes": 26530
+    },
+    "skills/cinematic-2d-worlds/START_HERE.md": {
+      "sha256": "d6be20118b8b53e378659df3baf0da62d856e7d10ce823bac0f951138803f2c7",
+      "bytes": 604
+    },
+    "skills/cinematic-2d-worlds/PROGRESS.json": {
+      "sha256": "68d76b45cc4aac20b8bf59179fb00ffe808559c314a2c664512af5062568ccf2",
+      "bytes": 2410
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/surfaces.json": {
+      "sha256": "d9e42763bcab2fcff2a7375ad64af94983f484aef53fb4ee0c26f6296ac2b9fe",
+      "bytes": 551534
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/bake_surfaces.py": {
+      "sha256": "ee8b47f15b7ec6c1bb8a250a655d465febbea1dd5cd19c7d84d922a8698657e6",
+      "bytes": 2431
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/build.py": {
+      "sha256": "b1f15a8a01dd66883c1400362e87c4d2bec0d50d056e9111e161f8dc43f91437",
+      "bytes": 1495
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/pedestrians.js": {
+      "sha256": "f5d8a54756670fc2b9b45b404eafbeeada07854ad39a8add8d779be33a36bcfa",
+      "bytes": 3865
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/SOURCE.md": {
+      "sha256": "4c9252766fe9cc90d9cb68a2d1a4d47be40d3ef61a8805525addd44159fcdcd1",
+      "bytes": 866
+    },
+    "skills/cinematic-2d-worlds/art-direction/lantern/demo.html": {
+      "sha256": "d26b6a5969d06554e27ec1ed84abbae9ee15603d221a97edef3c39706f1d2fd3",
+      "bytes": 767253
+    }
+  },
+  "build": "python3 skills/cinematic-2d-worlds/art-direction/lantern/build.py",
+  "dependencies": "existing private NOCTURNE GLBs; baked maps; parent NOIR art and nightshift contact data",
+  "verification": {
+    "browser": "Chromium set_content portrait and landscape; actual changing rendered frames, no JS errors or external HTTP requests",
+    "file_url": "unverified",
+    "motion": "original gait preserved, full physical contact not verified"
+  },
+  "next_action": "Move approved art into the shared real-time runtime; use original GLB poses, world contacts and material lighting. No further cosmetic-only cycles without concrete need.",
+  "sync_status": "pending receipts"
+}

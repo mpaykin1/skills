@@ -1,8 +1,8 @@
 {
-  "version": "0.4.4",
-  "parent_release": "0.4.3",
-  "release_status": "playable_movement_candidate",
-  "branch": "lab/cinematic-crossing-v044",
+  "version": "0.4.10",
+  "parent_release": "0.4.7",
+  "release_status": "art_reference_visual_candidate_pending_owner_approval",
+  "branch": "lab/cinematic-character-v0410",
   "checkpoint": "../../checkpoints/20261202-crossing-044/checkpoint.json",
   "previous_checkpoint": "../../checkpoints/20261202-lantern-042/checkpoint.json",
   "completed": [
@@ -27,19 +27,24 @@
   "pending": [
     "Art approval, diverse production characters and complete directional idle/run/jump animation",
     "Shared Three.js/Rapier integration with real 3D dynamics, NPC contacts, complete world and physics",
-    "Gameplay goals, interiors, transport, mobile device FPS, deployment"
+    "Gameplay goals, interiors, transport, mobile device FPS, deployment",
+    "Full private release export requires authorized private GitHub destination; AFTERGLOW demo not public; character conversion not performed"
   ],
   "blocked": [
     "WebGL2 context unavailable, including SwiftShader attempt",
     "file URL unverified",
-    "private original reused clip not published to public GitHub"
+    "private original reused clip not published to public GitHub",
+    "GitHub synchronization pending; no private references may be published.",
+    "Stage 01: owner must approve visual candidate AFTERGLOW after viewing autonomous HTML."
   ],
-  "next_action": "01: explicit approval of privately stored art reference required before stage 02",
+  "next_action": "01 — показать AFTERGLOW и получить явное утверждение визуального эталона; до этого 02 не начинать",
+  "previous_next_action": "Integrate the verified world-space movement slice and original assets in shared Three.js/Rapier runtime; replace conservative solver when Rapier is available, avoid dual physics.",
   "verification": {
     "browser": "Chromium set_content portrait and landscape; actual changing rendered frames, no JS errors or external HTTP requests",
     "file_url": "unverified",
     "motion": "original gait preserved, full physical contact not verified",
-    "crossing": "Chromium set_content 844x390 and 390x844, keyboard and pointer drag, no JS errors; actual contact against crate, stop; file:// blocked by managed browser policy"
+    "crossing": "Chromium set_content 844x390 and 390x844, keyboard and pointer drag, no JS errors; actual contact against crate, stop; file:// blocked by managed browser policy",
+    "afterglow": "Chromium set_content 844x390 and 390x844, ArrowRight actual x 0 -> 0.8944, no JS exceptions; file:// blocked by browser policy; physical iPhone FPS not checked."
   },
   "mandatory_plan": {
     "path": "IMPLEMENTATION_PLAN.md",
@@ -68,9 +73,16 @@
       "08": "PENDING",
       "09": "PENDING"
     },
-    "private_release_version": "0.4.6",
-    "owner_approval": "pending",
-    "public_sync_scope": "plan/status only"
+    "prior_technical_completed_are_not_plan_acceptance": true,
+    "last_known_game_checkpoint": "../../checkpoints/20261202-crossing-044/checkpoint.json",
+    "stage_01": {
+      "profile": "art-direction/ART_REFERENCE.md",
+      "technical_profile": "ready",
+      "owner_approval": "pending",
+      "checkpoint": "../../checkpoints/20261203-afterglow-047/checkpoint.json",
+      "visual_candidate": "art-direction/afterglow/demo.html",
+      "visual_candidate_version": "0.4.8"
+    }
   },
-  "previous_next_action": "Integrate the verified world-space movement slice and original assets in shared Three.js/Rapier runtime; replace conservative solver when Rapier is available, avoid dual physics."
+  "github_export_status": "public_safe_source_checkpoint_incomplete"
 }
