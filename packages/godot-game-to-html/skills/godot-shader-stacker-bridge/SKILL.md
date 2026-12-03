@@ -3,7 +3,7 @@ name: godot-shader-stacker-bridge
 description: >
   Official MPL-2.0 x3cca/Shader-Stacker integration for authorized Godot 4 games:
   real existing RGBA stack.json, slice strips, original static GLB and four-view source
-  art -> exact Godot single-column bottom-on-bottom atlas, original SpriteStack +
+  art → exact Godot single-column bottom-on-bottom atlas, original SpriteStack +
   StackCamera/Reset2D addon and independent editable Godot scene. Preserve original
   source, existing Three.js WebGL2 raymarch, Grunge Horror, Open3D and Unity toolchain.
 ---
