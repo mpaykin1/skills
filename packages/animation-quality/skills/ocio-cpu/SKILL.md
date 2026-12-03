@@ -1,8 +1,10 @@
 ---
 name: ocio-cpu
-description: OpenColorIO fixed CPU display transform, consistent color across render candidates and protected PBR/volume data. Role: quality.
+description: OpenColorIO fixed CPU display transform, consistent color across render candidates and protected PBR/volume data. Roles: producer, consumer and quality.
 ---
-# OCIO CPU — quality
+# OCIO CPU — shared pipeline
+
+Select the role from the host package: `blender-model-animation-enhancer` = producer (Production); `game-style-forge` and `meta-game-fusion` = consumer (Consumers); `animation-quality` = quality (Quality). Follow the corresponding section of the shared integration guide, preserving its role-specific requirements.
 Read `references/integration.md` for color management of new rendered assets. Do not grade existing approved sprites, material data or real volume slices. Use a single display transform; preserve all previous guards. No runtime or visual improvement claim without real execution.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
