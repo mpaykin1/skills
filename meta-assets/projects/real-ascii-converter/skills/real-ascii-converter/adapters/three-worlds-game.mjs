@@ -263,7 +263,7 @@ export function attachThreeWorldsAscii({THREE,scene,hero,terrainMat,composer,FX,
     for(const [m,r] of bubbleOwners){m.onBeforeCompile=r.compile;m.customProgramCacheKey=r.key;if(r.skip===undefined)delete m.userData.asciiSkip;else m.userData.asciiSkip=r.skip;m.needsUpdate=true;}bubbleOwners.clear();bubbleGlyph?.dispose();bubbleGlyph=null;
   }
   const ascii=createAsciiConverter(THREE,{mode:'replace',density:3.6,monochrome:false,semanticDensity:true,lightDrivenGlyphs:true,
-    resolve(m,o){return o===hero||(heroMap&&m.map===heroMap)?'skin':m===terrainMat?'stone':o.userData?.asciiMaterial||exact(m)?.kind||extraRule(m)?.kind||'default';},
+    resolve(m,o){return o===hero||(heroMap&&m.map&&(m.map===heroMap||m.map.source===heroMap.source))?'skin':m===terrainMat?'stone':o.userData?.asciiMaterial||exact(m)?.kind||extraRule(m)?.kind||'default';},
     resolveShader(m){const rule=exact(m)?.rule;if(rule)return rule;const x=extraRule(m);return x?{...x.rule,fragmentAnchor:x.f}:null;},
     onUnsupported(m,o,reason){
       const key=o.uuid+'|'+m.uuid+'|'+reason;
@@ -288,8 +288,10 @@ export function attachThreeWorldsAscii({THREE,scene,hero,terrainMat,composer,FX,
   button.onclick=()=>setEnabled(!ascii.enabled);window.addEventListener('keydown',key);refresh();
   const fx=[FX.uAberr,FX.uGrain,FX.uGlitch,dofH.uniforms.uAmount,dofV.uniforms.uAmount].filter(Boolean);
   function render(raw,seconds){
-    ascii.update(seconds);if(seconds>=nextScan){nextScan=seconds+.1;prepareGeometry(ascii.enabled);ascii.scan(scene);prune();}
+    // Never cache unsupported no-normal meshes spawned while original mode is active.
+    // Re-enable prepares every new geometry before the converter's next scan.
     if(!ascii.enabled){composer.render(raw);return;}
+    ascii.update(seconds);if(seconds>=nextScan){nextScan=seconds+.1;prepareGeometry(true);ascii.scan(scene);prune();}
     const saved=fx.map(x=>x.value),strength=bloom.strength;
     try{fx.forEach(x=>x.value=0);bloom.strength=strength*.3;composer.render(raw);}
     finally{fx.forEach((x,i)=>x.value=saved[i]);bloom.strength=strength;}
