@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "real-ascii-converter",
-  "checkpoint": "20261202-replace-v070",
+  "checkpoint": "20261203-hud-v077",
   "sync": "pending canonical private ledger access",
   "tasks": [
     {
@@ -10,7 +10,8 @@
       "status": "verify",
       "acceptance": [
         "Rebuild both variants from pinned source",
-        "Run old visual gate expected failure and new gate pass in both orientations",
+        "Require the previous visual gate to fail and the candidate to retain the original palette for water, stone, sky and the hero in both orientations.",
+        "Check glyph contours at 3× and flat fields in the GPU cell probe.",
         "Inspect actual paired screenshots, unsupported shaders, FPS and gameplay parity",
         "Measure ASCII-only byte delta",
         "Publish only verified build; retain previous file"
@@ -75,13 +76,14 @@
     {
       "id": "real-ascii-map-primitives",
       "priority": 0,
-      "status": "ready",
+      "status": "verify",
       "acceptance": [
         "Replace both original and ASCII map markers with recognizable existing-asset icons",
         "Audit and replace primitive placeholders on all screens",
         "Implement and pass map and primitive diagnostics",
         "Record before/after and screenshots"
-      ]
+      ],
+      "evidence": "checkpoints/20261203-browser-v076"
     },
     {
       "id": "meta-global-no-primitives",

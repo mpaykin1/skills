@@ -27,11 +27,11 @@ head=replaceExact(head,meterStyle,`.wmeter { display: flex; align-items: center;
 .wmeter-icons { display: flex; gap: 1px; }
 .wmeter-dim { opacity: .35; filter: grayscale(1); }
 .wmeter-fill { position: absolute; inset: 0; clip-path: inset(0 var(--meter-remaining, 100%) 0 0); }
-.wmeter .wico { --s: .4375; filter: none; }
+.wmeter .wmeter-icons .wico { --s: .4375; filter: none; }
 .wmeter span { color: var(--paper); font-size: 11px; white-space: nowrap; text-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink); }
 .wmeter[data-state="reload"] .wmeter-fill { filter: drop-shadow(0 0 2px #62b6ff); }
 .wmeter[data-state="hot"] .wmeter-fill { animation: hot .18s steps(2) infinite; }
-@media (pointer: coarse) { .wmeter { height: auto; } .wmeter .wico { --s: .375; } }
+@media (pointer: coarse) { .wmeter { height: auto; } .wmeter .wmeter-icons .wico { --s: .375; } }
 @media (prefers-reduced-motion: reduce) { .wmeter[data-state="hot"] .wmeter-fill { animation: none; } }
 `);
 head=head.replace('.wmeter { height: 12px; }','');

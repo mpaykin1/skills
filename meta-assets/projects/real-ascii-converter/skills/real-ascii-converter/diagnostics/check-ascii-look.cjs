@@ -53,6 +53,11 @@ async function viewport(browser,url,width,height){
    }};
   });
   await page.goto(url,{timeout:90000});await page.locator('#btnStart').tap({timeout:90000});await page.getByRole('button',{name:'Пропустить заставку'}).tap({timeout:90000});await page.waitForFunction(()=>window.__isle?.G.state==='play'&&window.__isle.G.fade>.99,null,{timeout:90000});
+  if(process.argv.includes('--combat')){
+   await page.evaluate(()=>{
+    if(!window.__isle.foeNear('shade',-2,2,true))throw Error('Could not stage a shade for comparison');
+   });
+  }
   const fps=await page.evaluate(()=>new Promise(resolve=>{const times=[];const tick=t=>{times.push(t);if(times.length>=25||times[times.length-1]-times[0]>=2500){const dif=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b);resolve({fps:1000*(times.length-1)/(times.at(-1)-times[0]),p95Ms:dif[Math.floor((dif.length-1)*.95)],frames:times.length});}else requestAnimationFrame(tick);};requestAnimationFrame(tick);}));
   await page.evaluate(()=>window.raLook.freeze());await page.waitForFunction(()=>window.raLook.ready(),null,{polling:100,timeout:90000});
   const take=async (mode,sky=false)=>page.evaluate(([mode,sky])=>{const b=document.querySelector('[aria-label="Графика ASCII"]');if(!b)throw Error('Missing dual-mode toggle');if((b.getAttribute('aria-pressed')==='true')!==mode)b.click();if(mode){const mono=document.querySelector('[aria-label="Чёрно-белая графика"]');if(mono?.getAttribute('aria-pressed')==='true')mono.click();}return window.raLook.capture(sky);},[mode,sky]);
