@@ -1,0 +1,3 @@
+# R-meta-game-fusion
+- Claim secured; ChatGPT plugin meta-game-fusion 2.4.34 (release pluginrel_6b10dd63e8308191bbcc1bbacddfa7f0) inspected: both exact required rules absent in skills/meta-game-fusion/SKILL.md. Source: https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md .
+- NEXT: append exact BEZ_PRIMITIVOV.md and T2 screen-lock paragraph to main SKILL.md; publish overlay with original manifests preserved and guarded release ID; reread both rules; create done branch only after success. Signed archive download failed in current container; use text-file overlay or authorized archive transfer. No game or main changes.
