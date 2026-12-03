@@ -6,6 +6,7 @@ import {build,transform} from 'esbuild';
 import {flattenTiles} from './flatten-png.mjs';
 import {patchMapIcons} from './map-icons.mjs';
 import {patchIsleRenderBridge} from './isle-render-fix.mjs';
+import {injectFrameBridge} from './three-bridge-source.mjs';
 const [,,input,output,mode='ascii']=process.argv;
 if(!input||!output||!['ascii','baseline','--ascii-only'].includes(mode)||resolve(input)===resolve(output))throw Error('Usage: node build-isle.mjs SOURCE.html OUTPUT.html [ascii|baseline|--ascii-only]');
 const html=await readFile(input,'utf8'),expected='955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96';
@@ -114,8 +115,7 @@ if(mode!=='baseline'){
  }
  game="import {createAsciiConverter} from './three-ascii.mjs';\n"+game;
  let bridge=patchIsleRenderBridge(await readFile(new URL('./isle-ascii.mjs',import.meta.url),'utf8'));bridge=replaceExact(bridge,'__RA_ASCII_ONLY__',String(mode==='--ascii-only'));
- game=replaceExact(game,'  composer.render(raw);','  refreshAscii();\n  raRender(raw);');
- game=replaceExact(game,'function frame(now) {',bridge+'\nfunction frame(now) {');
+ game=injectFrameBridge(game,{frameAnchor:'function frame(now) {',renderAnchor:'  composer.render(raw);',bridge,renderReplacement:'  refreshAscii();\n  raRender(raw);'});
 }
 const bundle=await build({stdin:{contents:game,resolveDir:directory,sourcefile:'isle.mjs'},minify:true,bundle:true,write:false,format:'esm',target:'es2022',legalComments:'inline'});
 const script=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
