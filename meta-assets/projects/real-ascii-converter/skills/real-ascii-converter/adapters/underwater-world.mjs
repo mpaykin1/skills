@@ -173,6 +173,30 @@ const RULES = [
       "normal": "vec3(0.,1.,0.)",
       "glyphOpacity": true
     }
+  },
+  {
+    "v": "PICK_VERT",
+    "f": "HALO_FRAG",
+    "kind": "default",
+    "rule": {
+      "vertexAnchor": "vAlive = aAlive;",
+      "fragmentAnchor": "gl_FragColor = vec4(uColor, a);",
+      "position": "vec3(position.xy*s,0.)",
+      "normal": "vec3(0.,0.,1.)",
+      "glyphOpacity": true
+    }
+  },
+  {
+    "v": "PICK_VERT",
+    "f": "BEAM_FRAG",
+    "kind": "default",
+    "rule": {
+      "vertexAnchor": "vAlive = aAlive;",
+      "fragmentAnchor": "gl_FragColor = vec4(uColor, a);",
+      "position": "vec3(position.xy*s,0.)",
+      "normal": "vec3(0.,0.,1.)",
+      "glyphOpacity": true
+    }
   }
 ];
 
@@ -201,14 +225,14 @@ export function attachUnderwaterAscii({THREE, scene, hero, terrainMat, composer,
   grade.material.needsUpdate = true;
   const button = document.createElement('button');
   button.type='button'; button.className='icon-btn'; button.id='btnUnderwaterAscii';
-  button.title='ASCII / оригинал (X)'; button.setAttribute('aria-label',button.title);
+  button.title='ASCII / оригинал (X); Ч/Б (V)'; button.setAttribute('aria-label',button.title);
   button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17L7 5l5 12M4 12h6M15 7h7M15 12h5M15 17h7"/></svg>';
   document.getElementById('btnFull')?.before(button);
   const updateButton=()=>{button.setAttribute('aria-pressed',String(converter.enabled));monoUniform.value=converter.enabled&&monochrome?1:0;};
   function toggle(){converter.setEnabled(!converter.enabled);nextScan=-Infinity;updateButton();}
   function toggleMono(){monochrome=!monochrome;converter.setMonochrome(monochrome);updateButton();}
   button.addEventListener('click',toggle);
-  const keyboard=(event)=>{if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;if(event.code==='KeyX')toggle();else if(event.code==='KeyG'&&converter.enabled)toggleMono();};
+  const keyboard=(event)=>{if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;if(event.code==='KeyX')toggle();else if(event.code==='KeyV'&&converter.enabled)toggleMono();};
   window.addEventListener('keydown',keyboard);
   updateButton();
   const uniforms=[FX.uAberr,FX.uGrain,FX.uGlitch,dofH.uniforms.uAmount,dofV.uniforms.uAmount].filter(Boolean);
