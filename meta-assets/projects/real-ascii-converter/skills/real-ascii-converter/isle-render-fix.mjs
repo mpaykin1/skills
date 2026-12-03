@@ -9,17 +9,40 @@ export function patchIsleRenderBridge(source) {
   replace('if(v===WATER_VERT)return surface(\'vWorld = wp.xyz;\',\'gl_FragColor = vec4(col, alpha);\',\'vWorld\',\'vec3(0.0,1.0,0.0)\',{average:[\'uTex\']});', "if(v===WATER_VERT)return surface('vWorld = wp.xyz;','gl_FragColor = vec4(col, alpha);','vWorld','vec3(0.0,1.0,0.0)',{average:['uTex'],densityScale:0.75});");
   // Distinguish the actual halo and shadow shaders instead of misclassifying all PICK_VERT shaders.
   replace('if(v===PICK_VERT)return surface(', "if(v===UV_VERT&&f===SHADOW_FRAG)return surface('vUv = uv;','gl_FragColor = vec4(0.06, 0.03, 0.1, a);','position','vec3(0.0,1.0,0.0)',{glyphOpacity:true});\n    if(v===PICK_VERT&&(f===HALO_FRAG||f===BEAM_FRAG))return surface('vAlive = aAlive;','gl_FragColor = vec4(uColor, a);','vec3(position.xy*s,0.0)','vec3(0.0,0.0,1.0)',{glyphOpacity:true});\n    if(v===PICK_VERT&&f===PICK_FRAG)return surface(");
+  // Characters use the original animated texture and alpha, with larger rest-space glyphs.
+  replace("if (object===hero) return 'skin';","if (object===hero||v===SPRITE_VERT||f.includes('uniform sampler2D tSheet')) return 'skin';");
+  replace("{average:['uMap'],densityScale:1.5}","{densityScale:0.48}");
+  replace("'vec3(position.xy*uSize,0.0)');\n    if(v.includes('attribute float aLayer", "'vec3(position.xy*uSize,0.0)','vec3(0.0,0.0,1.0)',{densityScale:0.48});\n    if(v.includes('attribute float aLayer");
   // Effects suppression must be scoped to rendering, never persist in the original game state.
   replace('  if(ascii.enabled){FX.uAberr.value=0;FX.uGrain.value=0;FX.uGlitch.value=0;dofH.uniforms.uAmount.value=0;dofV.uniforms.uAmount.value=0;bloom.strength*=.3;}','');
   replace('// Diagnostic hook: no new game update or rendering pass.',`// Existing composer only; always restore all shared original FX values.
 function raRender(raw){
   if(!ascii.enabled){composer.render(raw);return;}
-  const uniforms=[FX.uAberr,FX.uGrain,FX.uGlitch,dofH.uniforms.uAmount,dofV.uniforms.uAmount];
+  const uniforms=[FX.uAberr,FX.uGrain,FX.uGlitch,dofH.uniforms.uAmount,dofV.uniforms.uAmount,FX.uDesat];
   const saved=uniforms.map(u=>u.value),strength=bloom.strength;
   try{uniforms.forEach(u=>u.value=0);bloom.strength=strength*.3;composer.render(raw);}
   finally{uniforms.forEach((u,i)=>u.value=saved[i]);bloom.strength=strength;}
 }
 // Diagnostic hook: no new game update or rendering pass.`);
-  replace("version:'0.7.2'","version:'0.7.4'");
+  replace("version:'0.7.2'","version:'0.7.5'");
+  // Diagnostic-only semantic samples. No raycast, CPU pixel loop or new pass during gameplay.
+  replace("density:3.6};",`density:3.6,regions(w,h){
+    const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), p=new THREE.Vector3();
+    const terrain=chunks.filter(o=>o&&o.visible), result={water:[],stone:[]};
+    for(let y=0.16;y<0.86;y+=0.04)for(let x=0.10;x<0.90;x+=0.04){
+      ndc.set(x*2-1,1-y*2);ray.setFromCamera(ndc,camera);
+      const hit=ray.intersectObjects(terrain,false)[0];
+      const t=(SEA-ray.ray.origin.y)/ray.ray.direction.y;
+      if(water.visible&&t>0&&(!hit||t<hit.distance-.2)){
+        ray.ray.at(t,p);if(SEA-terrainTop(p.x,p.z)>.35)result.water.push([Math.round(x*w),Math.round(y*h)]);
+      }else if(hit&&hit.face){
+        p.copy(hit.point).addScaledVector(hit.face.normal,-.015);
+        const id=BLK[blockAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))]?.id||'';
+        if(/stone|rock|slate|basalt|cobble|brick/i.test(id))result.stone.push([Math.round(x*w),Math.round(y*h)]);
+      }
+    }
+    return result;
+  }};`);
+
   return source;
 }

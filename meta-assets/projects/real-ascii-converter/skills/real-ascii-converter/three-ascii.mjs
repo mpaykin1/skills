@@ -13,7 +13,7 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
  function glyphAtlas(kind){if(atlas.has(kind))return atlas.get(kind);const chars=(replace?DICT[kind].glyphs:({default:' .:;+=#',stone:materials.stone.glyphs,skin:materials.skin.glyphs}[kind]??DICT[kind].glyphs)),c=document.createElement('canvas');c.width=8*64;c.height=64;const g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,64);g.font=replace?'bold 60px monospace':'bold 52px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';Array.from(chars).forEach((ch,i)=>g.fillText(ch,i*64+32,32));const texture=new THREE.CanvasTexture(c);texture.minFilter=replace?THREE.LinearFilter:THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=!replace;texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping;const out={texture,count:chars.length};atlas.set(kind,out);return out;}
  const surfaceGLSL=()=>vary+`
  uniform sampler2D raAtlas;
- uniform float raCount,raDensity,raInk,raPaper,raTime,raProfileDensity;
+ uniform float raCount,raDensity,raInk,raPaper,raTime,raProfileDensity,raCharacter;
  uniform vec2 raFlow;
  float raHash(vec2 p){return fract(sin(dot(mod(p,251.0),vec2(12.9898,78.233)))*43758.5453);}
  vec2 raPlane(vec3 p){vec3 n=abs(raNormal);return n.x>=n.y&&n.x>=n.z?p.yz:n.y>=n.z?p.xz:p.xy;}
@@ -32,8 +32,9 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
    ${replace?`float lod=raLod(p),k=floor(lod),s=exp2(k);float a=raCell(p/s,light);float b=raCell(p/min(4.0,s*2.0),light);return mix(a,b,smoothstep(0.25,0.85,fract(lod)));`:`float vis=1.0-smoothstep(.12,.5,raFoot(p));vec2 tile=mod(floor(p),251.0);float key=mod(dot(tile,vec2(13.,29.)),raCount-1.0);float idx=key+1.0;if(light>=0.0)idx=floor(clamp(light+(key/max(1.,raCount-1.)-.5)*.36,0.,.999)*raCount);vec2 f=clamp(fract(p),vec2(.02),vec2(.98));float cov=texture2DGradEXT(raAtlas,vec2((idx+f.x)/8.,f.y),dFdx(p)/vec2(8.,1.),dFdy(p)/vec2(8.,1.)).r;return mix((1.0-raPaper)/max(raInk-raPaper,.001),cov,vis);`}
  }
  float raGlyph(float light){${replace?`return raMask(raGrid(),light);`:`vec3 n=abs(raNormal);vec3 w=pow(n/max(max(n.x,n.y),max(n.z,.0001)),vec3(12.0));w/=max(dot(w,vec3(1.0)),.0001);vec3 p=raPosition*(raDensity*raProfileDensity);return raMask(p.yz,light)*w.x+raMask(p.xz,light)*w.y+raMask(p.xy,light)*w.z;`}}
- float raLevel(vec3 c){float y=max(0.0,raLum(c));return ${replace?`clamp(.22+.78*pow(y/(y+.02),.55),0.0,.999)`:`clamp(pow(y,.45)*.9,0.0,.999)`};}
- vec3 raPaint(vec3 c,float light){float g=raGlyph(light);${replace?`vec3 bg=vec3(.004)+clamp(c,0.0,1.0)*.018;vec3 fg=(vec3(.08)+sqrt(max(c,vec3(0.0)))*.9)*raInk;return mix(bg,fg,g);`:`return c*mix(raPaper,raInk,g);`}}
+ float raLevel(vec3 c){float y=max(0.0,raLum(c));return ${replace?`clamp(max(.22+.78*pow(y/(y+.02),.55),raCharacter*.58),0.0,.999)`:`clamp(pow(y,.45)*.9,0.0,.999)`};}
+ // Compress only scalar intensity, never the individual RGB channels. No neutral white bias.
+ vec3 raPaint(vec3 c,float light){float g=raGlyph(light);${replace?`vec3 rgb=max(c,vec3(0.0));float peak=max(max(rgb.r,rgb.g),rgb.b);vec3 hue=rgb/max(peak,.0001);float value=clamp(.12+.75*sqrt(peak/(peak+.18)),.12,.87);value=max(value,.40*raCharacter);vec3 bg=vec3(.003)+clamp(rgb,0.0,1.0)*.012;vec3 fg=hue*min(value*raInk,1.0);return mix(bg,fg,g);`:`return c*mix(raPaper,raInk,g);`}}
  // Estimate UV change over a rest-space glyph cell, not over an arbitrary screen tile.
  // Four fixed samples approximate the cell's mean color; exact alpha is retained for cutouts.
  vec2 raUvOffset(vec2 uv,vec2 delta,vec2 p){vec2 x=dFdx(p),y=dFdy(p);float det=x.x*y.y-x.y*y.x;if(abs(det)<1e-8)return vec2(0.0);vec2 t=vec2(delta.x*y.y-delta.y*y.x,x.x*delta.y-x.y*delta.x)/det;return dFdx(uv)*t.x+dFdy(uv)*t.y;}
@@ -54,7 +55,7 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
    const rule=m.isShaderMaterial?resolveShader(m,o):null;if(!rule&&!supported(m,o)){onUnsupported(m,o,'unsupported material');return m;}
    const selected=resolve(m,o),kind=Object.hasOwn(DICT,selected)?selected:'default',profile=DICT[kind];
    let group=cache.get(m);if(!group)cache.set(m,group=new Map());const key=JSON.stringify([kind,rule,!!o.isSprite]);if(group.has(key))return group.get(key);
-   const a=glyphAtlas(kind),uniforms={raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:spacing,raMono:mono,raTime:time,raProfileDensity:{value:(semanticDensity?profile.density/12:1)*(rule?.densityScale??1)},raFlow:{value:new THREE.Vector2(...(profile.flow??[0,0]))},raInk:{value:ink},raPaper:{value:paper}};
+   const a=glyphAtlas(kind),uniforms={raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:spacing,raMono:mono,raTime:time,raCharacter:{value:kind==='skin'?1:0},raProfileDensity:{value:(semanticDensity?profile.density/12:1)*(rule?.densityScale??(replace&&kind==='skin' ? .48 : 1))},raFlow:{value:new THREE.Vector2(...(profile.flow??[0,0]))},raInk:{value:ink},raPaper:{value:paper}};
    const copy=rule?new THREE.ShaderMaterial().copy(m):m.clone();
    if(rule){
      const {vertexAnchor,fragmentAnchor,position='position',normal='normal',color='gl_FragColor.rgb',glyphOpacity=false,point=false,glyphIndex='min(4.0,raCount-1.0)',sky=false,average=[]}=rule;
@@ -81,12 +82,13 @@ export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,p
      Object.assign(shader.uniforms,uniforms);
      shader.vertexShader=vary+shader.vertexShader.replace(anchor,anchor+`\nraPosition=position; raNormal=${o.isSprite?'vec3(0.0,0.0,1.0)':'normal'};`);
      let f=shader.fragmentShader;
-     if(replace){for(const [chunk,sampler,uv] of [['map_fragment','map','vMapUv'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv']]){const original=THREE.ShaderChunk[chunk];if(original&&f.includes('#include <'+chunk+'>'))f=f.replace('#include <'+chunk+'>',original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),`raAverage(${sampler},${uv})`));}}
+     // Keep the exact current animated character frame: transparent neighbouring atlas cells must not contaminate glyph color.
+     if(replace&&kind!=='skin'){for(const [chunk,sampler,uv] of [['map_fragment','map','vMapUv'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv']]){const original=THREE.ShaderChunk[chunk];if(original&&f.includes('#include <'+chunk+'>'))f=f.replace('#include <'+chunk+'>',original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),`raAverage(${sampler},${uv})`));}}
      if(replace||lightDrivenGlyphs)f=f.replace('#include <opaque_fragment>','outgoingLight=raPaint(outgoingLight,raLevel(outgoingLight));\n#include <opaque_fragment>');else f=f.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=raPaint(diffuseColor.rgb,-1.0);');
      f=f.replace('#include <fog_fragment>', (replace?THREE.ShaderChunk.fog_fragment.replace('fogColor, fogFactor','vec3(.008)+fogColor*.025, fogFactor'):'#include <fog_fragment>')+'\n'+'gl_FragColor.rgb=raGray(gl_FragColor.rgb);');
      shader.fragmentShader=monoGLSL+surfaceGLSL()+f;
    };
-   copy.customProgramCacheKey=()=>`${prior}|real-ascii-070|${mode}|${lightDrivenGlyphs}|${key}`;group.set(key,copy);return copy;
+   copy.customProgramCacheKey=()=>`${prior}|real-ascii-075|${mode}|${lightDrivenGlyphs}|${key}`;group.set(key,copy);return copy;
  }
  function sync(original,converted){if(original===converted||original.isShaderMaterial)return;if(Array.isArray(original)){original.forEach((m,i)=>sync(m,converted[i]));return;}for(const k of ['map','emissiveMap','alphaMap','normalMap','roughnessMap','metalnessMap','envMap'])if(k in original&&original[k]!==converted[k]){converted[k]=original[k];converted.needsUpdate=true;}for(const k of ['color','emissive'])if(original[k]?.isColor)converted[k].copy(original[k]);for(const k of ['emissiveIntensity','opacity','roughness','metalness','alphaTest'])if(k in original)converted[k]=original[k];}
  function scan(root){const seen=new Set();root.traverse(o=>{if((!o.isMesh&&!o.isPoints&&!o.isSprite)||!o.material)return;seen.add(o);const p=originals.get(o);if(p&&(o.material===p.original||o.material===p.converted)){sync(p.original,p.converted);return;}const original=o.material,converted=Array.isArray(original)?original.map(m=>makeMaterial(m,o)):makeMaterial(original,o);originals.set(o,{original,converted});if(enabled)o.material=converted;});for(const [o,r] of originals)if(!seen.has(o)){if(o.material===r.converted)o.material=r.original;originals.delete(o);}return api;}
