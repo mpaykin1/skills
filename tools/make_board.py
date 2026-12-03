@@ -6,8 +6,9 @@
   2) tools/tasks_extra.json — задачи, которых проверка не видит (выложить новый пакет, проверить демо…).
 Статус задачи:
   ГОТОВО    — ошибки исчезли из проверки, или слит PR с [ID] в заголовке (для задач из tasks_extra.json);
-  В РАБОТЕ  — есть ветка work/<ID>… или открытый PR с [ID], последний коммит моложе 6 часов;
-  БРОШЕНА   — ветка/PR есть, но 6 часов без коммитов: можно брать, ветка work/<ID>.r2 (.r3 …);
+  В РАБОТЕ  — есть ветка work/<ID>… или черновой PR с [ID], последний коммит моложе 15 минут;
+  БРОШЕНА   — ветка/черновой PR есть, но 15 минут без коммитов: следующий чат продолжает её по NEXT.md;
+  СДАНА     — PR с [ID] переведён из черновика (ready for review): ждёт проверки и слияния Claude;
   СВОБОДНА  — никто не взял.
 Состояние веток и PR читается через GitHub API (переменная GH_TOKEN); без неё все незакрытые задачи — СВОБОДНА.
 Запуск: python3 tools/make_board.py
@@ -25,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / 'tools'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'mpaykin1/skills')
-STALE_H = 6
+STALE_MIN = 15  # чат ChatGPT живёт ~7 минут: 15 минут без коммита = брошена
 WHAT = {
     'S1': 'записать пакет в каталог / выложить пропавший пакет',
     'S3': 'исправить шапку SKILL.md (name, description до 1024 знаков, без < >)',
@@ -107,7 +108,7 @@ def gh(path):
 
 def activity():
     """{id: {'branches': [...], 'open_pr': n|None, 'merged': bool, 'last': datetime|None}}"""
-    act = defaultdict(lambda: {'branches': [], 'open_pr': None, 'merged': False, 'last': None})
+    act = defaultdict(lambda: {'branches': [], 'open_pr': None, 'ready': False, 'merged': False, 'last': None})
     try:
         refs = gh('git/matching-refs/heads/work/')
     except Exception as e:
@@ -134,6 +135,7 @@ def activity():
                 a['merged'] = True
             elif pr['state'] == 'open':
                 a['open_pr'] = pr['number']
+                a['ready'] = a['ready'] or not pr.get('draft')
                 when = dt.datetime.fromisoformat(pr['updated_at'].replace('Z', '+00:00'))
                 a['last'] = max(a['last'] or when, when)
     return act, True
@@ -154,9 +156,11 @@ def main():
         a = act.get(tid) if online else None
         if t['source'] == 'extra' and a and a['merged']:
             status = 'ГОТОВО'
+        elif a and a['open_pr'] and a['ready']:
+            status = 'СДАНА'
         elif a and (a['branches'] or a['open_pr']):
-            fresh = a['last'] and (now - a['last']).total_seconds() < STALE_H * 3600
-            status = 'В РАБОТЕ' if fresh or a['open_pr'] else 'БРОШЕНА'
+            fresh = a['last'] and (now - a['last']).total_seconds() < STALE_MIN * 60
+            status = 'В РАБОТЕ' if fresh else 'БРОШЕНА'
         else:
             status = 'СВОБОДНА'
         t = dict(t, status=status, branches=(a or {}).get('branches', []), pr=(a or {}).get('open_pr'))
@@ -165,7 +169,7 @@ def main():
     done_check = [p for k, p in prev.items() if p.get('source') == 'check' and k not in tasks]
     for p in done_check:
         rows.append(dict(p, status='ГОТОВО', details=[], more=0))
-    order = {'СВОБОДНА': 0, 'БРОШЕНА': 1, 'В РАБОТЕ': 2, 'ГОТОВО': 3}
+    order = {'БРОШЕНА': 0, 'СВОБОДНА': 1, 'В РАБОТЕ': 2, 'СДАНА': 3, 'ГОТОВО': 4}
     rows.sort(key=lambda r: (order[r['status']], r['code'], r['id']))
     count = defaultdict(int)
     for r in rows:
@@ -173,7 +177,7 @@ def main():
     stamp = now.strftime('%Y-%m-%d %H:%M UTC')
     pj.write_text(json.dumps({'updated': stamp, 'counts': count, 'tasks': rows}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     md = [f'# Доска задач ремонта скилов — {stamp}', '',
-          'Обновляется сама (сторож board.yml: каждые 30 минут и после каждого слияния). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).', '',
+          'Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).', '',
           ' · '.join(f'{k}: {count.get(k, 0)}' for k in order), '',
           '| ID | статус | пакет | что сделать | ветка / PR |', '|---|---|---|---|---|']
     for r in rows:
