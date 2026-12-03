@@ -1,6 +1,6 @@
-# R-meta-finish — NEXT
+# R-meta-finish — DONE
 
-- Claim acquired atomically; source read: META FINISH 1.8.5, release `pluginrel_6b10ee60d99481919a6ffbb84ab70f02`. Existing abbreviated primitives block at end, fixed-screen block absent.
-- Prepared exact guarded update to 1.8.6 in `apply-meta-finish.mjs` (only canonical public rules; no private plugin source copied into GitHub). Both base64 ZIP and data URL archive submission rejected `INVALID_ARGUMENT`; readback confirms 1.8.5 unchanged. Not done.
-- NEXT: fetch current plugin source/release; if still 1.8.5, run `node apply-meta-finish.mjs <unpacked-current-release>`; zip only `skills/meta-finish/SKILL.md`, `plugin.json`, `.codex-plugin/plugin.json`, use a supported host-uploaded archive reference with expected_release_id. Reread release and verify exact blocks once and unchanged remaining files. Only after success create done branch. If version changed, inspect rather than overwrite.
-- T13 and other earlier claim branches were occupied; connector has no ref deletion operation, so did not touch their work branches.
+- Prior patch: https://github.com/mpaykin1/skills/commit/46a4cfe8ed1259452ba82912b5fca71928f0036e.
+- Published ChatGPT META FINISH 1.8.6, release pluginrel_6b1119d372388191a0d568af0e899bcd: https://chatgpt.com/plugins/plugins_6b0ea7e70da08191906cd8d58739a267.
+- Exact readback: both canonical rules occur once, unchanged prefix verified by fingerprint, both manifests 1.8.6, 20 files retained. ZIP SHA256 44c81af0f38f9c073be395b8f78b2c7f5b34149b58452067e5f477e27fc78fae. Archive transport resolved via actual host-uploaded file reference, not Base64.
+- NEXT: none for R-meta-finish. No game files, main or Pages changed.
