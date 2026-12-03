@@ -25,3 +25,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node diagnostics/check-static-bvh.mjs
       - run: node diagnostics/check-accepted-isle.mjs ../../../experiment07/stage18/source-original.html
+      - name: Install Chromium
+        run: |
+          npx playwright-core install --with-deps chromium
+          browser="$(node -p "require('playwright-core').chromium.executablePath()")"
+          echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+      - name: Render the exact accepted Island and compare visual/gameplay states
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ra-bvh-look"
+          node build-isle.mjs ../../../experiment07/stage18/source-original.html "$RUNNER_TEMP/ra-bvh-look/converted.html"
+          node diagnostics/check-ascii-look.cjs "$RUNNER_TEMP/ra-bvh-look/converted.html" "$RUNNER_TEMP/ra-bvh-look/screens" --combat
+      - name: Save rendered screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-bvh-visual
+          path: ${{ runner.temp }}/ra-bvh-look/screens/
+          if-no-files-found: warn
