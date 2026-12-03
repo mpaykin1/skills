@@ -1,0 +1,73 @@
+name: Real ASCII V-180 independent review
+on:
+  push:
+    branches: [work/real-ascii/V-180]
+    paths: ['.github/workflows/real-ascii-v180-independent.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Independent actual BVH lifecycle and geometry parity
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import * as T from 'three';
+          import { acceleratedRaycast } from 'three-mesh-bvh';
+          import { attachStaticRaycast } from './static-bvh.mjs';
+          const material = new T.MeshBasicMaterial();
+          let probes = 0;
+          for (let i=0;i<100;i++){
+            const g = new T.BoxGeometry(2,2,2);
+            const h = new T.BoxGeometry(1,1,1);
+            const m = new T.Mesh(g,material);
+            const peer = new T.Mesh(g,material);
+            const original=m.raycast;
+            m.updateMatrixWorld(true);
+            const rays = Array.from({length:9},(_,j)=>new T.Raycaster(new T.Vector3((j%3-1)*.4,(Math.floor(j/3)-1)*.4,4),new T.Vector3(0,0,-1)));
+            const distances=()=>rays.map(r=>r.intersectObject(m).map(x=>x.distance));
+            const baseline=distances(); assert(baseline.every(x=>x.length));
+            const first=attachStaticRaycast(m); first(); first();
+            const second=attachStaticRaycast(m); const tree=g.boundsTree; first();
+            assert.equal(m.raycast,acceleratedRaycast); assert.equal(g.boundsTree,tree);
+            assert.deepEqual(distances(),baseline); probes+=rays.length;
+            assert.throws(()=>attachStaticRaycast(peer));
+            m.geometry=h; assert.throws(()=>attachStaticRaycast(m)); second();
+            assert.equal(m.raycast,original); assert.equal(g.boundsTree,undefined);
+            const third=attachStaticRaycast(m); second();
+            assert.equal(m.raycast,acceleratedRaycast);
+            const external=()=>{};m.raycast=external;third();
+            assert.equal(m.raycast,external);assert.equal(h.boundsTree,undefined);
+            const other=attachStaticRaycast(peer);first();second();assert.equal(peer.raycast,acceleratedRaycast);other();
+            g.dispose();h.dispose();
+          }
+          material.dispose();console.log(JSON.stringify({cycles:100,actualRayParityProbes:probes,pass:true}));
+          JS
+      - run: node diagnostics/check-accepted-isle.mjs ../../../experiment07/stage18/source-original.html
+      - name: Install Chromium
+        run: |
+          npx playwright-core install --with-deps chromium
+          browser="$(node -p "require('playwright-core').chromium.executablePath()")"
+          echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+      - name: Independent visual rebuild
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ra-v180"
+          node build-isle.mjs ../../../experiment07/stage18/source-original.html "$RUNNER_TEMP/ra-v180/converted.html"
+          node diagnostics/check-ascii-look.cjs "$RUNNER_TEMP/ra-v180/converted.html" "$RUNNER_TEMP/ra-v180/screens" --combat
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v180-independent-screens
+          path: ${{ runner.temp }}/ra-v180/screens/
+          if-no-files-found: warn
