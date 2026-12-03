@@ -1,0 +1,15 @@
+--- a/meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/daily-adapter-isolation.mjs
++++ b/meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/daily-adapter-isolation.mjs
+@@ -55,6 +55,12 @@ function runWorker(runner,context,timeoutMs) {
+     });
+     child.on('error',error=>finish({ok:false,phase,reason:message(error)}));
+     child.on('close',(code,signal)=>{
++      // The worker can exit while renderer subprocesses still run.
++      // On the Linux CI runner stop the whole worker group before promotion.
++      if(group && child.pid) {
++        try { process.kill(-child.pid,'SIGKILL'); }
++        catch(error) { if(error.code!=='ESRCH') return finish({ok:false,phase,reason:message(error)}); }
++      }
+       if(timedOut)finish({ok:false,phase,reason:'Adapter exceeded '+timeoutMs+' ms'});
+       else if(code===0 && receipt?.ok===true)finish({ok:true});
+       else finish({ok:false,phase,reason:receipt?.ok===false?message(receipt.reason):'Worker exited without successful gate: '+(signal??code)});
