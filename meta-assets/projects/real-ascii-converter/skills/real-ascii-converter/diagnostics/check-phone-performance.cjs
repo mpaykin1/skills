@@ -20,8 +20,16 @@ async function measure(browser, url, width, height) {
    // Deliberately occupy legacy collision names before the game module executes.
    if(engine==='webkit') for(const name of ['t','P','g','W','H']) Object.defineProperty(window,name,{value:'T7:'+name,writable:true,configurable:true});
    const raf=window.requestAnimationFrame.bind(window);
-   let frozen=false, pending=false, gl, active, current, links=[];
-   window.requestAnimationFrame=cb=>raf(t=>{if(frozen){pending=true;return;}cb(t);});
+   let frozen=false, pending=false, gl, active, current, links=[], drawTotal=0, live=null;
+   window.requestAnimationFrame=cb=>raf(t=>{
+    if(frozen){pending=true;return;}
+    const before=drawTotal;cb(t);
+    if(live&&drawTotal>before){
+     if(live.last!==null&&t>live.last)live.intervals.push(t-live.last);
+     live.last=t;
+     if(live.intervals.length>=10){const done=live;live=null;done.resolve(done.intervals.slice(2));}
+    }
+   });
    const getContext=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(type,...args){
     const c=getContext.call(this,type,...args);
@@ -32,6 +40,7 @@ async function measure(browser, url, width, height) {
     const link=c.linkProgram.bind(c);
     c.linkProgram=p=>{link(p);if(!c.getProgramParameter(p,c.LINK_STATUS))links.push(c.getProgramInfoLog(p));};
     function draw(mode,count,instances=1){
+     drawTotal++;
      if(!active)return;
      active.calls++;
      if(current)active.programSet.add(current);
@@ -59,6 +68,14 @@ async function measure(browser, url, width, height) {
    };
    window.__t7={
     freeze(){frozen=true;},ready(){return pending;},
+    live(ascii){
+     if(live||frozen)throw Error('Invalid live sampling state');
+     const toggle=document.querySelector('[aria-label="Графика ASCII"]');
+     if(!toggle)throw Error('Missing toggle');
+     if((toggle.getAttribute('aria-pressed')==='true')!==ascii)toggle.click();
+     if(window.__realAscii.mode()!==(ascii?'replace':'original'))throw Error('Live mode mismatch');
+     return new Promise(resolve=>{live={last:null,intervals:[],resolve};});
+    },
     sample(ascii){
      const toggle=document.querySelector('[aria-label="Графика ASCII"]');
      if(!gl||!toggle||!window.__realAscii?.captureView)throw Error('Missing accepted island diagnostics');
@@ -80,6 +97,13 @@ async function measure(browser, url, width, height) {
   await page.locator('#btnStart').tap({timeout:120000});
   await page.getByRole('button',{name:'Пропустить заставку'}).tap({timeout:120000});
   await page.waitForFunction(()=>window.__isle?.G.state==='play'&&window.__isle.G.fade>.99,null,{timeout:120000});
+  // Measure real frame cadence separately (same page, stationary inputs; world animation continues).
+  const live={original:[],ascii:[]};
+  for(const mode of [false,true,true,false]){
+   const batch=await page.evaluate(mode=>window.__t7.live(mode),mode);
+   assert.equal(batch.length,8);
+   live[mode?'ascii':'original'].push(...batch);
+  }
   await page.evaluate(()=>window.__t7.freeze());
   await page.waitForFunction(()=>window.__t7.ready(),null,{polling:100,timeout:120000});
   const sample=mode=>page.evaluate(mode=>window.__t7.sample(mode),mode);
@@ -99,11 +123,14 @@ async function measure(browser, url, width, height) {
    assert.equal(a.before,b.before,'Different scene state');assert.deepEqual(a.canvas,b.canvas);
   }
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  const result={engine,width,height,pairs,kind:'matched synchronous render wall time including GPU finish, not live gameplay FPS',metrics:{}};
+  const result={engine,width,height,pairs,kind:'matched synchronous render wall time including GPU finish plus separate live frame cadence',metrics:{}};
   for(const k of metrics){
    const o=median(original.map(x=>x[k])),a=median(ascii.map(x=>x[k]));
    result.metrics[k]={original:o,ascii:a,overhead:a/o-1,pass:a<=o*1.15};
   }
+  const liveOriginal=median(live.original),liveAscii=median(live.ascii);
+  assert.ok(liveOriginal>0&&liveAscii>0);
+  result.metrics.liveFrameMs={original:liveOriginal,ascii:liveAscii,overhead:liveAscii/liveOriginal-1,pass:liveAscii<=liveOriginal*1.15,samplesPerMode:live.original.length};
   result.pass=Object.values(result.metrics).every(m=>m.pass);
   console.log(JSON.stringify(result));
   return result;
