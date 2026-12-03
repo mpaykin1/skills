@@ -1,7 +1,7 @@
 ---
 name: open3d-source-volume
 description: >
-  CPU Open3D RaycastingScene volume extraction for existing Godot/Unity original GLBs into genuine horizontal transparent RGBA sprite stacks. Compatible with the Godot + Unity -> Autonomous HTML skill, Sprite Stacking Grunge Horror, Meta Game Fusion and Hero Animator. Original models, textures, game scripts and animated rigs remain untouched.
+  CPU Open3D RaycastingScene volume extraction for existing Godot/Unity original GLBs into genuine horizontal transparent RGBA sprite stacks. Compatible with the Godot + Unity → Autonomous HTML skill, Sprite Stacking Grunge Horror, Meta Game Fusion and Hero Animator. Original models, textures, game scripts and animated rigs remain untouched.
 ---
 
 # Open3D original-mesh volumetric stacking — META GAMES

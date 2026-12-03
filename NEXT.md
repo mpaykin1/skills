@@ -1,6 +1,6 @@
 # s3-godot-game-to-html
 
-- [ ] Step 1: Normalize only YAML description front matter in `packages/godot-game-to-html/skills/godot-shader-stacker-bridge/SKILL.md` and `packages/godot-game-to-html/skills/open3d-source-volume/SKILL.md` (no ASCII angle brackets; names unchanged, descriptions <=1024 characters). Preserve full body and meaning. Verify the exact S3 predicate in `tools/check_skills.py`.
-- [ ] Step 2: Read Skill package check (S1–S9) for the repair commit; verify both S3 fixes and zero new errors; remove NEXT.md and send PR for review.
+- [x] Step 1: Replaced ASCII arrow `->` with Unicode `→` in the two YAML descriptions; original names, folded YAML and complete instruction bodies preserved. Both descriptions pass the exact S3 length/angle-bracket predicate. See [repair commit in PR #166](https://github.com/mpaykin1/skills/pull/166/commits); reservation commit `a08083686e81d699b4c9023f442b8104b2d23464`.
+- [ ] Step 2: Read Skill package check (S1–S9) for the latest repair commit in PR #166; verify both S3 fixes and zero new errors. If green, record the actual SHA and run link in PR, remove NEXT.md, and mark ready for review. Do not merge.
 
-NEXT: Step 1.
+NEXT: Step 2. No engine/runtime changes.
