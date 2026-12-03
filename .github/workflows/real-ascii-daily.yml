@@ -86,36 +86,32 @@ jobs:
           echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
   publish:
     needs: build
-    # The repository must explicitly enable Actions-based Pages before switching
-    # from its existing branch publication. Never deploy from a work branch.
-    if: github.ref_name == 'main' && github.event_name != 'push' && vars.REAL_ASCII_PAGES_ACTIONS == 'true'
+    # Publishes by committing to the existing gh-pages branch (the site source).
+    # No Pages setting change, no deploy-pages: nothing already published is removed.
+    if: github.ref_name == 'main' && github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
+    concurrency:
+      group: real-ascii-gh-pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: site
-          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: real-ascii-daily-green
           path: green
-      - name: Preserve existing site and accepted Island
+      - name: Keep accepted Island, add gated games
         run: |
           set -euo pipefail
           test -f site/real-ascii-converter/index.html
           test -f site/real-ascii-converter/ascii.html
           cmp site/real-ascii-converter/index.html green/island/index.html
           cmp site/real-ascii-converter/ascii.html green/island/ascii.html
-          rm -rf site/.git
           mkdir -p site/real-ascii-auto
           for game in green/*; do
             test -d "$game"
@@ -123,9 +119,14 @@ jobs:
             mkdir -p "site/real-ascii-auto/$id"
             cp -a "$game/." "site/real-ascii-auto/$id/"
           done
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - uses: actions/deploy-pages@v4
-        id: deploy
+      - name: Commit to gh-pages
+        working-directory: site
+        run: |
+          set -euo pipefail
+          git config user.name "real-ascii-bot"
+          git config user.email "real-ascii-bot@users.noreply.github.com"
+          git add real-ascii-auto
+          if git diff --cached --quiet; then echo "No changes" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -m "Real ASCII bot: gated build ${GITHUB_SHA::7} run ${GITHUB_RUN_ID}"
+          git push origin HEAD:gh-pages
+          echo "Published: https://mpaykin1.github.io/skills/real-ascii-auto/" >> "$GITHUB_STEP_SUMMARY"
