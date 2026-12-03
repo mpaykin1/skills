@@ -1,8 +1,8 @@
-# Доска задач ремонта скилов — 2026-12-03 06:34 UTC
+# Доска задач ремонта скилов — 2026-12-03 06:37 UTC
 
 Обновляется сама (сторож board.yml: каждые 30 минут и после каждого слияния). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-СВОБОДНА: 82 · БРОШЕНА: 0 · В РАБОТЕ: 24 · ГОТОВО: 0
+СВОБОДНА: 82 · БРОШЕНА: 0 · В РАБОТЕ: 7 · ГОТОВО: 17
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
@@ -89,29 +89,29 @@
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | В РАБОТЕ | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
-| `s5-living-image-animator-skills-sprite-stacking-3d` | В РАБОТЕ | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
-| `s5-living-image-animator-skills-sprite-stacking-priority` | В РАБОТЕ | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
-| `s5-living-image-animator-skills-spritestack2d-godot` | В РАБОТЕ | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-spritestack2d-godot PR #139 |
-| `s5-meta-game-fusion-skills-meta-game-fusion` | В РАБОТЕ | meta-game-fusion | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-meta-game-fusion-skills-meta-game-fusion PR #142 |
-| `s5-meta-game-fusion-skills-sprite-stacking-primary` | В РАБОТЕ | meta-game-fusion | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-meta-game-fusion-skills-sprite-stacking-primary PR #141 |
-| `s5-monster-anatomy-3d-skills-monster-anatomy-3d` | В РАБОТЕ | monster-anatomy-3d | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-monster-anatomy-3d-skills-monster-anatomy-3d PR #146 |
-| `s5-voxel-atmosphere-engine-skills-voxel-atmosphere-engine` | В РАБОТЕ | voxel-atmosphere-engine | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-atmosphere-engine-skills-voxel-atmosphere-engine PR #145 |
 | `s5-voxel-game-creator-skills-voxel-game-creator` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
-| `s5-voxel-game-creator-skills-voxel-game-creator-minecraft` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-minecraft PR #143 |
-| `s5-voxel-game-creator-skills-voxel-game-creator-postfx` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-postfx PR #148 |
-| `s5-voxel-game-creator-skills-voxel-game-creator-recast` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-recast PR #144 |
-| `s5-voxel-game-creator-skills-voxel-game-creator-veloren` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-veloren PR #149 |
-| `s7-game-style-forge` | В РАБОТЕ | game-style-forge | сделать страницу без сборки (пути ./…) или добавить package.json со scripts.build | work/s7-game-style-forge PR #154 |
 | `s9-animated-world-guard` | В РАБОТЕ | (общий подскил) | свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animated-world-guard PR #150 |
-| `s9-animation-layers-hybrid` | В РАБОТЕ | (общий подскил) | свести общий подскил «animation-layers-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animation-layers-hybrid PR #152 |
-| `s9-cpu-execution-first` | В РАБОТЕ | (общий подскил) | свести общий подскил «cpu-execution-first» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-cpu-execution-first PR #157 |
-| `s9-effekseer-combat` | В РАБОТЕ | (общий подскил) | свести общий подскил «effekseer-combat» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-effekseer-combat PR #153 |
-| `s9-embree-cpu` | В РАБОТЕ | (общий подскил) | свести общий подскил «embree-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-embree-cpu PR #151 |
 | `s9-freemocap-hybrid` | В РАБОТЕ | (общий подскил) | свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-freemocap-hybrid PR #155 |
 | `s9-mantaflow-fire` | В РАБОТЕ | (общий подскил) | свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-mantaflow-fire PR #156 |
 | `s9-materialx-cpu` | В РАБОТЕ | (общий подскил) | свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-materialx-cpu PR #158 |
 | `s9-nanovdb-fire` | В РАБОТЕ | (общий подскил) | свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-nanovdb-fire PR #159 |
-| `s9-ocio-cpu` | В РАБОТЕ | (общий подскил) | свести общий подскил «ocio-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-ocio-cpu PR #160 |
+| `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
+| `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
+| `s5-living-image-animator-skills-spritestack2d-godot` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-spritestack2d-godot PR #139 |
+| `s5-meta-game-fusion-skills-meta-game-fusion` | ГОТОВО | meta-game-fusion | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-meta-game-fusion-skills-meta-game-fusion PR #142 |
+| `s5-meta-game-fusion-skills-sprite-stacking-primary` | ГОТОВО | meta-game-fusion | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-meta-game-fusion-skills-sprite-stacking-primary PR #141 |
+| `s5-monster-anatomy-3d-skills-monster-anatomy-3d` | ГОТОВО | monster-anatomy-3d | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-monster-anatomy-3d-skills-monster-anatomy-3d PR #146 |
+| `s5-voxel-atmosphere-engine-skills-voxel-atmosphere-engine` | ГОТОВО | voxel-atmosphere-engine | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-atmosphere-engine-skills-voxel-atmosphere-engine PR #145 |
+| `s5-voxel-game-creator-skills-voxel-game-creator-minecraft` | ГОТОВО | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-minecraft PR #143 |
+| `s5-voxel-game-creator-skills-voxel-game-creator-postfx` | ГОТОВО | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-postfx PR #148 |
+| `s5-voxel-game-creator-skills-voxel-game-creator-recast` | ГОТОВО | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-recast PR #144 |
+| `s5-voxel-game-creator-skills-voxel-game-creator-veloren` | ГОТОВО | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator-veloren PR #149 |
+| `s7-game-style-forge` | ГОТОВО | game-style-forge | сделать страницу без сборки (пути ./…) или добавить package.json со scripts.build | work/s7-game-style-forge PR #154 |
+| `s9-animation-layers-hybrid` | ГОТОВО | (общий подскил) | свести общий подскил «animation-layers-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animation-layers-hybrid PR #152 |
+| `s9-cpu-execution-first` | ГОТОВО | (общий подскил) | свести общий подскил «cpu-execution-first» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-cpu-execution-first PR #157 |
+| `s9-effekseer-combat` | ГОТОВО | (общий подскил) | свести общий подскил «effekseer-combat» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-effekseer-combat PR #153 |
+| `s9-embree-cpu` | ГОТОВО | (общий подскил) | свести общий подскил «embree-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-embree-cpu PR #151 |
+| `s9-ocio-cpu` | ГОТОВО | (общий подскил) | свести общий подскил «ocio-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-ocio-cpu PR #160 |
 
 ## Подробности открытых задач
 
@@ -447,71 +447,9 @@ voxel-atmosphere-engine: выложить файлы, на которые ссы
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/moon_gate_pixelorama_animated.glb
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/night_forest.glb
 
-### `s5-living-image-animator-skills-sprite-stacking-3d` — В РАБОТЕ
-living-image-animator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/sprite-stacking-3d/SKILL.md называет файл scripts/sprite_stack_delivery.py, его нет
-
-### `s5-living-image-animator-skills-sprite-stacking-priority` — В РАБОТЕ
-living-image-animator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/sprite-stacking-priority/SKILL.md называет файл scripts/sprite_stacking_bridge.py, его нет
-- skills/sprite-stacking-priority/SKILL.md называет файл scripts/sprite_stacking_delivery.py, его нет
-- skills/sprite-stacking-priority/SKILL.md называет файл scripts/sprite_stacking_slicer.py, его нет
-
-### `s5-living-image-animator-skills-spritestack2d-godot` — В РАБОТЕ
-living-image-animator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/spritestack2d-godot/SKILL.md называет файл scripts/spritestack2d_delivery.py, его нет
-
-### `s5-meta-game-fusion-skills-meta-game-fusion` — В РАБОТЕ
-meta-game-fusion: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/meta-game-fusion/SKILL.md называет файл scripts/stage-ktx2.mjs, его нет
-- skills/meta-game-fusion/SKILL.md называет файл scripts/validate-assets.mjs, его нет
-- skills/meta-game-fusion/SKILL.md называет файл scripts/verify-audio.mjs, его нет
-
-### `s5-meta-game-fusion-skills-sprite-stacking-primary` — В РАБОТЕ
-meta-game-fusion: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/sprite-stacking-primary/SKILL.md называет файл scripts/glb_to_sprite_stack.py, его нет
-- skills/sprite-stacking-primary/SKILL.md называет файл scripts/sprite_stack_bridge.py, его нет
-
-### `s5-monster-anatomy-3d-skills-monster-anatomy-3d` — В РАБОТЕ
-monster-anatomy-3d: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/monster-anatomy-3d/SKILL.md называет файл scripts/skintokens_infer.py, его нет
-- skills/monster-anatomy-3d/SKILL.md называет файл vendor/InstantMeshes-UPSTREAM-LICENSE.txt, его нет
-- skills/monster-anatomy-3d/SKILL.md называет файл vendor/OpenMocap-SOURCE.md, его нет
-- skills/monster-anatomy-3d/SKILL.md называет файл vendor/glTF-Validator-SOURCE.md, его нет
-
-### `s5-voxel-atmosphere-engine-skills-voxel-atmosphere-engine` — В РАБОТЕ
-voxel-atmosphere-engine: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-atmosphere-engine/SKILL.md называет файл assets/moon_crystals.glb, его нет
-- skills/voxel-atmosphere-engine/SKILL.md называет файл assets/moon_gate.glb, его нет
-- skills/voxel-atmosphere-engine/SKILL.md называет файл assets/night_forest.glb, его нет
-- skills/voxel-atmosphere-engine/SKILL.md называет файл assets/optimized/manifest.json, его нет
-
 ### `s5-voxel-game-creator-skills-voxel-game-creator` — В РАБОТЕ
 voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
 - skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
-
-### `s5-voxel-game-creator-skills-voxel-game-creator-minecraft` — В РАБОТЕ
-voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-game-creator-minecraft/SKILL.md называет файл references/MINECRAFT-W-LICENSE.txt, его нет
-
-### `s5-voxel-game-creator-skills-voxel-game-creator-postfx` — В РАБОТЕ
-voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-game-creator-postfx/SKILL.md называет файл references/POSTPROCESSING-LICENSE.txt, его нет
-- skills/voxel-game-creator-postfx/SKILL.md называет файл scripts/download_postprocessing.py, его нет
-
-### `s5-voxel-game-creator-skills-voxel-game-creator-recast` — В РАБОТЕ
-voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-game-creator-recast/SKILL.md называет файл references/RECAST-NAVIGATION-LICENSE.txt, его нет
-
-### `s5-voxel-game-creator-skills-voxel-game-creator-veloren` — В РАБОТЕ
-voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-game-creator-veloren/SKILL.md называет файл assets/credits.ron, его нет
-- skills/voxel-game-creator-veloren/SKILL.md называет файл references/living-world-enforcement.md, его нет
-- skills/voxel-game-creator-veloren/SKILL.md называет файл scripts/veloren_bridge.py, его нет
-
-### `s7-game-style-forge` — В РАБОТЕ
-game-style-forge: сделать страницу без сборки (пути ./…) или добавить package.json со scripts.build
-- skills/game-style-forge/templates/index.html → /src/main.js от корня сайта, а package.json со сборкой рядом нет
 
 ### `s9-animated-world-guard` — В РАБОТЕ
 (общий подскил): свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
@@ -522,34 +460,6 @@ game-style-forge: сделать страницу без сборки (пути 
 - meta-game-fusion/skills/animated-world-guard/SKILL.md
 - voxel-atmosphere-engine/skills/animated-world-guard/SKILL.md
 - voxel-game-creator/skills/animated-world-guard/SKILL.md
-
-### `s9-animation-layers-hybrid` — В РАБОТЕ
-(общий подскил): свести общий подскил «animation-layers-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/animation-layers-hybrid/SKILL.md
-- blender-model-animation-enhancer/skills/animation-layers-hybrid/SKILL.md
-- hero-animator/skills/animation-layers-hybrid/SKILL.md
-- meta-game-fusion/skills/animation-layers-hybrid/SKILL.md
-
-### `s9-cpu-execution-first` — В РАБОТЕ
-(общий подскил): свести общий подскил «cpu-execution-first» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/cpu-execution-first/SKILL.md
-- blender-model-animation-enhancer/skills/cpu-execution-first/SKILL.md
-- game-style-forge/skills/cpu-execution-first/SKILL.md
-- meta-game-fusion/skills/cpu-execution-first/SKILL.md
-
-### `s9-effekseer-combat` — В РАБОТЕ
-(общий подскил): свести общий подскил «effekseer-combat» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/effekseer-combat/SKILL.md
-- blender-model-animation-enhancer/skills/effekseer-combat/SKILL.md
-- game-style-forge/skills/effekseer-combat/SKILL.md
-- meta-game-fusion/skills/effekseer-combat/SKILL.md
-
-### `s9-embree-cpu` — В РАБОТЕ
-(общий подскил): свести общий подскил «embree-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/embree-cpu/SKILL.md
-- blender-model-animation-enhancer/skills/embree-cpu/SKILL.md
-- game-style-forge/skills/embree-cpu/SKILL.md
-- meta-game-fusion/skills/embree-cpu/SKILL.md
 
 ### `s9-freemocap-hybrid` — В РАБОТЕ
 (общий подскил): свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
@@ -577,11 +487,4 @@ game-style-forge: сделать страницу без сборки (пути 
 - blender-model-animation-enhancer/skills/nanovdb-fire/SKILL.md
 - game-style-forge/skills/nanovdb-fire/SKILL.md
 - meta-game-fusion/skills/nanovdb-fire/SKILL.md
-
-### `s9-ocio-cpu` — В РАБОТЕ
-(общий подскил): свести общий подскил «ocio-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/ocio-cpu/SKILL.md
-- blender-model-animation-enhancer/skills/ocio-cpu/SKILL.md
-- game-style-forge/skills/ocio-cpu/SKILL.md
-- meta-game-fusion/skills/ocio-cpu/SKILL.md
 
