@@ -1,17 +1,22 @@
-# Доска задач ремонта скилов — 2026-12-03 06:45 UTC
+# Доска задач ремонта скилов — 2026-12-03 07:14 UTC
 
 Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-БРОШЕНА: 6 · СВОБОДНА: 82 · В РАБОТЕ: 0 · СДАНА: 1 · ГОТОВО: 17
+БРОШЕНА: 11 · СВОБОДНА: 72 · В РАБОТЕ: 0 · СДАНА: 6 · ГОТОВО: 17
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
+| `run-blockwild-evolution` | БРОШЕНА | blockwild-evolution | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-evolution PR #173 |
+| `run-blockwild-visual-benchmark` | БРОШЕНА | blockwild-visual-benchmark | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-visual-benchmark PR #170 |
+| `run-casual-game-studio` | БРОШЕНА | casual-game-studio | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-casual-game-studio PR #175 |
+| `run-gif-asset-animator` | БРОШЕНА | gif-asset-animator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-asset-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-gif-asset-animator PR #167 |
+| `run-gif-outside` | БРОШЕНА | gif-outside | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-outside/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-gif-outside PR #168 |
+| `run-gif-space` | БРОШЕНА | gif-space | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-space/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-gif-space PR #174 |
+| `run-godot-game-to-html` | БРОШЕНА | godot-game-to-html | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/godot-game-to-html/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-godot-game-to-html PR #171 |
+| `run-grange` | БРОШЕНА | grange | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-grange PR #169 |
+| `run-hand-drawn-cartoon-engine` | БРОШЕНА | hand-drawn-cartoon-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-hand-drawn-cartoon-engine PR #172 |
+| `s3-godot-game-to-html` | БРОШЕНА | godot-game-to-html | исправить шапку SKILL.md (name, description до 1024 знаков, без < >) | work/s3-godot-game-to-html PR #166 |
 | `s5-voxel-game-creator-skills-voxel-game-creator` | БРОШЕНА | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
-| `s9-animated-world-guard` | БРОШЕНА | (общий подскил) | свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animated-world-guard PR #150 |
-| `s9-freemocap-hybrid` | БРОШЕНА | (общий подскил) | свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-freemocap-hybrid PR #155 |
-| `s9-mantaflow-fire` | БРОШЕНА | (общий подскил) | свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-mantaflow-fire PR #156 |
-| `s9-materialx-cpu` | БРОШЕНА | (общий подскил) | свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-materialx-cpu PR #158 |
-| `s9-nanovdb-fire` | БРОШЕНА | (общий подскил) | свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-nanovdb-fire PR #159 |
 | `cin-balcony-people` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной. | — |
 | `cin-bloom` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/bloom.mjs (+ свои ассеты в runtime/look/bloom/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'bloom' в LOOK=[…], коллаж в PR. Ореолы только у источников: selective bloom по emissive (высокий порог), не общее свечение кадра. Через ctx.addPass, разрешение 0.5 на телефоне. | — |
 | `cin-camera` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/camera.mjs (+ свои ассеты в runtime/look/camera/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'camera' в LOOK=[…], коллаж в PR. Кинокамера через ctx.look.cameraOverride: медленный боковой dolly вдоль балконов, иногда плавный наезд из комнаты (shared.interior) через окно на улицу, лёгкое «дыхание» камеры. Управление игрока (стрелки, свайп) остаётся главным: автопроезд только когда игрок ничего не трогает 6 с. Без рывков, сквозь стены не проходит. | — |
@@ -41,19 +46,10 @@
 | `r08-repair-sync` | СВОБОДНА | meta-github-skill-repair | Выложить актуальный релиз Repair из ChatGPT (1.1.2+) и проверить его скрипты. | — |
 | `run-animation-quality` | СВОБОДНА | animation-quality | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/animation-quality/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-blender-model-animation-enhancer` | СВОБОДНА | blender-model-animation-enhancer | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blender-model-animation-enhancer/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-blockwild-evolution` | СВОБОДНА | blockwild-evolution | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-blockwild-visual-benchmark` | СВОБОДНА | blockwild-visual-benchmark | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-casual-game-studio` | СВОБОДНА | casual-game-studio | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-cinematic-scene-director` | СВОБОДНА | cinematic-scene-director | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/cinematic-scene-director/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-fantasy-weapon-gif` | СВОБОДНА | fantasy-weapon-gif | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/fantasy-weapon-gif/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-game-style-forge` | СВОБОДНА | game-style-forge | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/game-style-forge/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-ghost-gif-interior` | СВОБОДНА | ghost-gif-interior | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/ghost-gif-interior/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-gif-asset-animator` | СВОБОДНА | gif-asset-animator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-asset-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-gif-outside` | СВОБОДНА | gif-outside | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-outside/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-gif-space` | СВОБОДНА | gif-space | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-space/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-godot-game-to-html` | СВОБОДНА | godot-game-to-html | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/godot-game-to-html/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-grange` | СВОБОДНА | grange | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `run-hand-drawn-cartoon-engine` | СВОБОДНА | hand-drawn-cartoon-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-hero-animator` | СВОБОДНА | hero-animator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hero-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-living-image-animator` | СВОБОДНА | living-image-animator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/living-image-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-location-photo-to-3d` | СВОБОДНА | location-photo-to-3d | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/location-photo-to-3d/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
@@ -71,7 +67,6 @@
 | `run-sprite-stacking-grunge` | СВОБОДНА | sprite-stacking-grunge | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/sprite-stacking-grunge/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-atmosphere-engine` | СВОБОДНА | voxel-atmosphere-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-atmosphere-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-game-creator` | СВОБОДНА | voxel-game-creator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `s3-godot-game-to-html` | СВОБОДНА | godot-game-to-html | исправить шапку SKILL.md (name, description до 1024 знаков, без < >) | — |
 | `s4-casual-game-studio-skills-casual-game-studio-templates` | СВОБОДНА | casual-game-studio | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-game-style-forge-skills-game-style-forge-templates` | СВОБОДНА | game-style-forge | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-hero-animator-skills-hero-animator-runtime` | СВОБОДНА | hero-animator | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
@@ -95,6 +90,11 @@
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | СДАНА | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
+| `s9-animated-world-guard` | СДАНА | (общий подскил) | свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animated-world-guard PR #150 |
+| `s9-freemocap-hybrid` | СДАНА | (общий подскил) | свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-freemocap-hybrid PR #155 |
+| `s9-mantaflow-fire` | СДАНА | (общий подскил) | свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-mantaflow-fire PR #156 |
+| `s9-materialx-cpu` | СДАНА | (общий подскил) | свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-materialx-cpu PR #158 |
+| `s9-nanovdb-fire` | СДАНА | (общий подскил) | свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-nanovdb-fire PR #159 |
 | `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
 | `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
 | `s5-living-image-animator-skills-spritestack2d-godot` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-spritestack2d-godot PR #139 |
@@ -115,46 +115,41 @@
 
 ## Подробности открытых задач
 
+### `run-blockwild-evolution` — БРОШЕНА
+blockwild-evolution: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-blockwild-visual-benchmark` — БРОШЕНА
+blockwild-visual-benchmark: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-casual-game-studio` — БРОШЕНА
+casual-game-studio: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-gif-asset-animator` — БРОШЕНА
+gif-asset-animator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-asset-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-gif-outside` — БРОШЕНА
+gif-outside: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-outside/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-gif-space` — БРОШЕНА
+gif-space: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-space/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-godot-game-to-html` — БРОШЕНА
+godot-game-to-html: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/godot-game-to-html/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-grange` — БРОШЕНА
+grange: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `run-hand-drawn-cartoon-engine` — БРОШЕНА
+hand-drawn-cartoon-engine: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон.
+
+### `s3-godot-game-to-html` — БРОШЕНА
+godot-game-to-html: исправить шапку SKILL.md (name, description до 1024 знаков, без < >)
+- в description угловые скобки: skills/godot-shader-stacker-bridge/SKILL.md
+- в description угловые скобки: skills/open3d-source-volume/SKILL.md
+
 ### `s5-voxel-game-creator-skills-voxel-game-creator` — БРОШЕНА
 voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
 - skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
-
-### `s9-animated-world-guard` — БРОШЕНА
-(общий подскил): свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- blender-model-animation-enhancer/skills/animated-world-guard/SKILL.md
-- casual-game-studio/skills/animated-world-guard/SKILL.md
-- game-style-forge/skills/animated-world-guard/SKILL.md
-- hero-animator/skills/animated-world-guard/SKILL.md
-- meta-game-fusion/skills/animated-world-guard/SKILL.md
-- voxel-atmosphere-engine/skills/animated-world-guard/SKILL.md
-- voxel-game-creator/skills/animated-world-guard/SKILL.md
-
-### `s9-freemocap-hybrid` — БРОШЕНА
-(общий подскил): свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/freemocap-hybrid/SKILL.md
-- blender-model-animation-enhancer/skills/freemocap-hybrid/SKILL.md
-- hero-animator/skills/freemocap-hybrid/SKILL.md
-- meta-game-fusion/skills/freemocap-hybrid/SKILL.md
-
-### `s9-mantaflow-fire` — БРОШЕНА
-(общий подскил): свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- blender-model-animation-enhancer/skills/mantaflow-fire/SKILL.md
-- game-style-forge/skills/mantaflow-fire/SKILL.md
-- meta-game-fusion/skills/mantaflow-fire/SKILL.md
-
-### `s9-materialx-cpu` — БРОШЕНА
-(общий подскил): свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/materialx-cpu/SKILL.md
-- blender-model-animation-enhancer/skills/materialx-cpu/SKILL.md
-- game-style-forge/skills/materialx-cpu/SKILL.md
-- meta-game-fusion/skills/materialx-cpu/SKILL.md
-
-### `s9-nanovdb-fire` — БРОШЕНА
-(общий подскил): свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/nanovdb-fire/SKILL.md
-- blender-model-animation-enhancer/skills/nanovdb-fire/SKILL.md
-- game-style-forge/skills/nanovdb-fire/SKILL.md
-- meta-game-fusion/skills/nanovdb-fire/SKILL.md
 
 ### `cin-balcony-people` — СВОБОДНА
 cinematic-2d-worlds: БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной.
@@ -243,15 +238,6 @@ animation-quality: Проверить реальный запуск: каждо�
 ### `run-blender-model-animation-enhancer` — СВОБОДНА
 blender-model-animation-enhancer: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blender-model-animation-enhancer/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
-### `run-blockwild-evolution` — СВОБОДНА
-blockwild-evolution: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-blockwild-visual-benchmark` — СВОБОДНА
-blockwild-visual-benchmark: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-casual-game-studio` — СВОБОДНА
-casual-game-studio: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
 ### `run-cinematic-scene-director` — СВОБОДНА
 cinematic-scene-director: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/cinematic-scene-director/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
@@ -263,24 +249,6 @@ game-style-forge: Проверить реальный запуск: каждое
 
 ### `run-ghost-gif-interior` — СВОБОДНА
 ghost-gif-interior: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/ghost-gif-interior/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-gif-asset-animator` — СВОБОДНА
-gif-asset-animator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-asset-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-gif-outside` — СВОБОДНА
-gif-outside: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-outside/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-gif-space` — СВОБОДНА
-gif-space: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/gif-space/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-godot-game-to-html` — СВОБОДНА
-godot-game-to-html: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/godot-game-to-html/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-grange` — СВОБОДНА
-grange: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `run-hand-drawn-cartoon-engine` — СВОБОДНА
-hand-drawn-cartoon-engine: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
 ### `run-hero-animator` — СВОБОДНА
 hero-animator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hero-animator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
@@ -332,11 +300,6 @@ voxel-atmosphere-engine: Проверить реальный запуск: ка�
 
 ### `run-voxel-game-creator` — СВОБОДНА
 voxel-game-creator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `s3-godot-game-to-html` — СВОБОДНА
-godot-game-to-html: исправить шапку SKILL.md (name, description до 1024 знаков, без < >)
-- в description угловые скобки: skills/godot-shader-stacker-bridge/SKILL.md
-- в description угловые скобки: skills/open3d-source-volume/SKILL.md
 
 ### `s4-casual-game-studio-skills-casual-game-studio-templates` — СВОБОДНА
 casual-game-studio: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
@@ -487,4 +450,41 @@ voxel-atmosphere-engine: выложить файлы, на которые ссы
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/moon_gate.glb
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/moon_gate_pixelorama_animated.glb
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/night_forest.glb
+
+### `s9-animated-world-guard` — СДАНА
+(общий подскил): свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- blender-model-animation-enhancer/skills/animated-world-guard/SKILL.md
+- casual-game-studio/skills/animated-world-guard/SKILL.md
+- game-style-forge/skills/animated-world-guard/SKILL.md
+- hero-animator/skills/animated-world-guard/SKILL.md
+- meta-game-fusion/skills/animated-world-guard/SKILL.md
+- voxel-atmosphere-engine/skills/animated-world-guard/SKILL.md
+- voxel-game-creator/skills/animated-world-guard/SKILL.md
+
+### `s9-freemocap-hybrid` — СДАНА
+(общий подскил): свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/freemocap-hybrid/SKILL.md
+- blender-model-animation-enhancer/skills/freemocap-hybrid/SKILL.md
+- hero-animator/skills/freemocap-hybrid/SKILL.md
+- meta-game-fusion/skills/freemocap-hybrid/SKILL.md
+
+### `s9-mantaflow-fire` — СДАНА
+(общий подскил): свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- blender-model-animation-enhancer/skills/mantaflow-fire/SKILL.md
+- game-style-forge/skills/mantaflow-fire/SKILL.md
+- meta-game-fusion/skills/mantaflow-fire/SKILL.md
+
+### `s9-materialx-cpu` — СДАНА
+(общий подскил): свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/materialx-cpu/SKILL.md
+- blender-model-animation-enhancer/skills/materialx-cpu/SKILL.md
+- game-style-forge/skills/materialx-cpu/SKILL.md
+- meta-game-fusion/skills/materialx-cpu/SKILL.md
+
+### `s9-nanovdb-fire` — СДАНА
+(общий подскил): свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/nanovdb-fire/SKILL.md
+- blender-model-animation-enhancer/skills/nanovdb-fire/SKILL.md
+- game-style-forge/skills/nanovdb-fire/SKILL.md
+- meta-game-fusion/skills/nanovdb-fire/SKILL.md
 
