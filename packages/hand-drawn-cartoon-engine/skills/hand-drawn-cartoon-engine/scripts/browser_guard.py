@@ -21,6 +21,8 @@ def audit(html, chromium=None, candidate_hook=False, inline=False):
                     else:r.continue_()
                 ctx.route('**/*',route)
                 page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+                page.on('requestfailed',lambda r:errors.append(f'Request failed: {r.url} ({r.failure})'))
+                page.on('response',lambda r:errors.append(f'HTTP {r.status}: {r.url}') if r.status>=400 else None)
                 try:
                     if inline: page.set_content(html.read_text(encoding='utf8'),wait_until='load',timeout=15000)
                     else: page.goto(html.as_uri(),wait_until='load',timeout=15000)
