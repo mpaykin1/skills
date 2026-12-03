@@ -6,7 +6,7 @@ function createTimeline(stages,{buildId="local-build"}={}){
  if(!Array.isArray(stages)||!stages.length)throw Error('stages required');
  const seen=new Set();let total=0;
  const entries=stages.map(s=>{if(typeof s.id!=='string'||!s.id||seen.has(s.id)||!Number.isFinite(s.seconds)||s.seconds<=0||!Number.isSafeInteger(s.parts)||s.parts<1)throw Error('invalid stage');seen.add(s.id);const e={...s,start:total,end:total+s.seconds};total=e.end;return Object.freeze(e)});
- function sample(seconds){if(!Number.isFinite(seconds))throw Error('invalid time');return entries.map(s=>{const progress=clamp((seconds-s.start)/s.seconds);return {id:s.id,progress,visibleParts:Math.floor(progress*s.parts+1e-8),complete:progress===1}})}
+ function sample(seconds){if(!Number.isFinite(seconds))throw Error('invalid time');return entries.map(s=>{const progress=seconds>=s.end?1:seconds<=s.start?0:clamp((seconds-s.start)/s.seconds);return {id:s.id,progress,visibleParts:Math.floor(progress*s.parts+1e-8),complete:progress===1}})}
  function advance(prev,next,emit){if(!Number.isFinite(prev)||!Number.isFinite(next)||next<prev)throw Error('monotonic time required');for(const s of entries){if(prev<s.end&&next>=s.end)emit({type:'architecture.stage.complete',eventId:buildId+':'+s.id,buildId,stage:s.id,time:s.end})}return sample(next)}
  return Object.freeze({buildId,duration:total,stages:Object.freeze(entries),sample,advance});
 }

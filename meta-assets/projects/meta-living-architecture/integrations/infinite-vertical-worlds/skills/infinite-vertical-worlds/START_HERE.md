@@ -1,0 +1,4 @@
+# Infinite Vertical Worlds v0.7.0
+Восстановить checkpoint `/META ASSETS/infinite-vertical-worlds/checkpoints/v0.6.0/`. Прочитать SKILL.md, MECHANICS.md, PROGRESS.json. `grapple.js` — крюк-кошка, `vertical-mechanics.js` — мост и лестница, `world.js` — стриминг, `traversal.js` — ступени/лифт, `voyage.js` — состояния, `terrain.js` — опоры, `ascii-assets.js` — модели, `scene.js` — рендер. `python build.py` собирает demo.html и play.html. Предыдущие версии в legacy. Следующий этап: свободное скалолазание, контактная IK, точные коллайдеры, затем гейзеры/пещеры. Не менять main/meta6.
+
+Новое: `architecture-bridge.js` и соседний скилл `../vertical-architecture-bridge/SKILL.md`. B или пиктограмма моста на неподвижной площадке — безопасная перестройка. Доступ к причалу данного яруса закрывается на 6.2 секунды симуляции. Демо и игра пересобраны. Полный Rapier и сохранение незавершённой стройки между загрузками пока отсутствуют.
