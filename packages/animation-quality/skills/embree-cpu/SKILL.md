@@ -1,8 +1,10 @@
 ---
 name: embree-cpu
-description: Intel Embree CPU static ray visibility, AO candidate baking, Cycles/MaterialX/OIDN synergy. Role: quality.
+description: Intel Embree CPU static ray visibility, AO candidate baking, Cycles/MaterialX/OIDN synergy. Roles: producer, consumer and quality.
 ---
-# Embree CPU — quality
+# Embree CPU — producer, consumer and quality
+
+Select the original package role: `blender-model-animation-enhancer` = producer; `game-style-forge` and `meta-game-fusion` = consumer; `animation-quality` = quality. Apply the corresponding section of the shared integration reference; do not substitute one role for another.
 Read `references/integration.md` for static lighting and CPU ray tracing. Preserve original approved art, all earlier motion, volume, and black-screen guards. No native execution, speedup or visual improvement claim before actual processing and playback.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
