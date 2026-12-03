@@ -263,7 +263,7 @@ source references, image/ktx2 signatures and SHA-256, producing a separate
 `ktx2-manifest.json` in the generated project. It is an auditor, not a
 texture encoder. When `KTX2Loader` is required in a browser, stage its
 `basis_transcoder.js/.wasm` from the installed, pinned Three.js 0.186.1 npm
-package using `scripts/stage-ktx2.mjs` (called by `prebuild` / `predev`).
+package using `templates/rapier-world/scripts/stage-ktx2.mjs` (called by `prebuild` / `predev`).
 The loader checks the exact approved GLB SHA-256 before any texture decode.
 `src/meshopt-loader.js` composes the Basis transcoder and MeshoptDecoder;
 visual compression cannot modify Rapier collision, Recast navmesh, MeshBVH
@@ -283,7 +283,7 @@ python skills/meta-game-fusion/scripts/fusion_builder.py build --library /scratc
 
 ## Khronos glTF-Validator full GLB quality gate (v1.8.0)
 
-`references/gltf-validator-integration.md` describes the official `gltf-validator@2.0.0-dev.3.10` npm source. `fusion_builder.py` generates a project with `scripts/validate-assets.mjs`; `npm run dev`/`npm run build` run that validator **after** staging locally installed Basis/KTX2 WASM and compiling Ink, before Vite. Only previously ScanCode-approved, SHA-256-pinned GLBs are eligible. Any glTF spec error, stale hash, external URI, invalid validator report, version mismatch or absent package **blocks model loading/build**. Warnings are retained in internal validation metadata, not hidden; successful validation cannot substitute for visual/motion or mobile browser confirmation. The runtime loader refuses a model missing its SHA-pinned Khronos validation approval and still checks the actual bytes. No validation is claimed in this environment while npm packages are unavailable. Source games remain immutable; Rapier physics / Recast navigation are authoritative and are not changed by this read-only gate. For a generated project, `npm run validate:assets` runs the same gate without launching the game. No reports are delivered unless explicitly requested.
+`references/gltf-validator-integration.md` describes the official `gltf-validator@2.0.0-dev.3.10` npm source. `fusion_builder.py` generates a project with `templates/rapier-world/scripts/validate-assets.mjs`; `npm run dev`/`npm run build` run that validator **after** staging locally installed Basis/KTX2 WASM and compiling Ink, before Vite. Only previously ScanCode-approved, SHA-256-pinned GLBs are eligible. Any glTF spec error, stale hash, external URI, invalid validator report, version mismatch or absent package **blocks model loading/build**. Warnings are retained in internal validation metadata, not hidden; successful validation cannot substitute for visual/motion or mobile browser confirmation. The runtime loader refuses a model missing its SHA-pinned Khronos validation approval and still checks the actual bytes. No validation is claimed in this environment while npm packages are unavailable. Source games remain immutable; Rapier physics / Recast navigation are authoritative and are not changed by this read-only gate. For a generated project, `npm run validate:assets` runs the same gate without launching the game. No reports are delivered unless explicitly requested.
 
 
 ## three.quarks@0.18.0 — living atmosphere, bounded particles
@@ -312,7 +312,7 @@ Read `references/howler-integration.md`. Add the pinned `howler@2.2.4` package t
 
 **Ownership contract:** Recast routes NPCs, YUKA decides their steering intent, Rapier determines actual NPC/player positions, Howler alone plays sound with spatial coordinates, Postprocessing/Quarks remain visual, and Ink/Rete remain the only story source. 3D footsteps depend on actual resolved Rapier displacement and grounded state, never guessed from keys or autonomously applied to the player. Scenes crossfade ambient wind/machinery, dialogues duck, interactions ring the original rune cue. On desktop and mobile the explicit Sound button or M key is needed before any audio playback; mute stops all channels.
 
-`src/spatial-audio.js` does not fetch remote sources. `scripts/verify-audio.mjs` is a mandatory predev/prebuild **fail-closed SHA-256 gate** for the packed OGG/MP3 sources. The 8 files are small, locally synthesized, and retain `public/audio/SOURCE.txt`. `scripts/audio_synthesis.py` can reproduce them on CPU + ffmpeg. `Qdrant` indexes the adapter source hash. All previous playable-world requirements, animated NPC requirements, mobile orientation/viewport and GLB rights hashes remain mandatory.
+`src/spatial-audio.js` does not fetch remote sources. `templates/rapier-world/scripts/verify-audio.mjs` is a mandatory predev/prebuild **fail-closed SHA-256 gate** for the packed OGG/MP3 sources. The 8 files are small, locally synthesized, and retain `public/audio/SOURCE.txt`. `scripts/audio_synthesis.py` can reproduce them on CPU + ffmpeg. `Qdrant` indexes the adapter source hash. All previous playable-world requirements, animated NPC requirements, mobile orientation/viewport and GLB rights hashes remain mandatory.
 
 `npm install` is necessary to run the generated Vite game; the Howler runtime is not bundled. No actual browser audio success or deployed URL may be claimed without execution. Don't create reports/tests/handoffs as delivered artifacts unless explicitly requested.
 
