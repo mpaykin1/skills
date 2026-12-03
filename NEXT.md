@@ -1,0 +1,4 @@
+# Real ASCII — isolated daily adapter gates
+
+- [x] [5a0d3e8](https://github.com/mpaykin1/skills/commit/5a0d3e8f83a01e89c7b525363030cac8addc58b4): added standalone daily-adapter-isolation.mjs. Node 22.16.0 local fixture: 2 successful adapters promoted, 8 rejected (build/verify/invalid output/orphan/missing/symlink), accepted Island unchanged; stale green root rejected. Remote blob SHA 9158cdd7b55aee63360dc4d9ab5c34df7531939f matches local tested bytes.
+- [ ] NEXT: run each adapter in a separate bounded child process so a hang or premature process.exit cannot stop the following games; preserve strict true gate, atomic promotion, diagnostics. Recheck with timeout and early-exit fixtures. Open PR to lab; T13 owner can switch the workflow step from daily-adapters.mjs to daily-adapter-isolation.mjs after review. Do not touch T13 branch, main, gh-pages or the accepted Island.
