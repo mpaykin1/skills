@@ -1,10 +1,13 @@
 # R-meta-artifacts — NEXT
 
-- Claim acquired: https://github.com/mpaykin1/skills/tree/claim/real-ascii/R-meta-artifacts
-- ChatGPT source read: meta-artifacts 1.2.11. Both `skills/meta-artifacts/SKILL.md` and `skills/meta-checkpoint-guard/SKILL.md` have the shortened no-primitives paragraph only; exact fixed-screen text is absent. Prepared overlay but Plugin Creator rejected inline data-URI archive (INVALID_ARGUMENT). No release published; no done branch.
+- [e7588cf](https://github.com/mpaykin1/skills/commit/e7588cf866ef159d02b44644a18ff63432e526a3): exact rule blocks and current release checkpoint; source 1.2.11, inline archive rejected.
+- Added `parallel/R-meta-artifacts/prepare-overlay.py`, a four-file release overlay builder for an exported ZIP or tar.gz. Local six synthetic checks passed (both input formats, wrong version rejection, existing output rejection). Tested Git blob c91efa8204a7f84a1a356b15d8c1146ca915f64f. No private plugin source copied to GitHub.
+- Re-read current release: 1.2.11, both rule blocks still incomplete. The host returned a signed archive URL, but container download could not resolve it. No real release ZIP generated or uploaded.
 
 ## Next step
-Obtain a host-uploaded ZIP overlay of the four files: `.codex-plugin/plugin.json`, `plugin.json` (version 1.2.12, or next patch if changed), `skills/meta-artifacts/SKILL.md`, `skills/meta-checkpoint-guard/SKILL.md`. Re-read current release before editing; replace the shortened trailing `## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ` section with the two exact blocks below; preserve all preceding text and all other assets. Submit through Plugin Creator using the current release ID; re-read both SKILL.md files and verify exact blocks, then create done branch. Do not publish private plugin contents in GitHub.
+Read the current plugin source and release ID again; obtain the current export using an authorized host with archive download/upload support. With this branch checked out, run:
+`python parallel/R-meta-artifacts/prepare-overlay.py current.tar.gz NEXT.md meta-artifacts-overlay.zip --expected-version 1.2.11`
+If version changed, use actual version only after re-reading source and confirming the old rule layout. Submit the resulting ZIP as a host-uploaded archive through Plugin Creator with the current release ID. Read both SKILL.md files again, verify exact blocks, then create done branch. Do not publish private plugin contents in GitHub.
 
 ## Canonical replacement
 
