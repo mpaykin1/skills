@@ -10,4 +10,8 @@
 - Added exact four-blob SHA-1 verification, manifest version check and byte-preserving deterministic ZIP packager: https://github.com/mpaykin1/skills/commit/156de45c31066f0d3ac5eb019bcbcf8d9b34b32e
 - Added isolated push-only packaging workflow (no main, no schedule, contents read): https://github.com/mpaykin1/skills/commit/c79119cce52238a3cdbf35de73de12c53e157341
 
-NEXT: read push workflow run for commit c79119cce52238a3cdbf35de73de12c53e157341. If green, obtain nested ivw-overlay-0.7.4.zip from artifact infinite-vertical-worlds-overlay-0.7.4, or run `python3 parallel/R-infinite-vertical-worlds/package-overlay.py /mnt/data/ivw-overlay-0.7.4.zip` from checkout. Publish via Plugin Creator update_plugin with expected_release_id above (recheck current release first; rebase overlay if changed). Read back both SKILL.md and verify exact full rules, verify version, then create done branch. No game assets or legacy snapshots modified. Publication not yet confirmed.
+- Packaging CI PASS: https://github.com/mpaykin1/skills/actions/runs/47057747245 — archive downloaded, four Git blob hashes and ZIP byte integrity independently checked.
+- Published ChatGPT plugin infinite-vertical-worlds 0.7.4: https://chatgpt.com/plugins/plugins_6b0eb4de2590819191e0925bbbbd5285 — release pluginrel_6b1119845cc88191b50c46b414f8ecaf.
+- Post-publication readback: both active SKILL.md files and plugin.json byte-identical to staged files. .codex-plugin/plugin.json is reformatted by the host; parsed JSON identical, version 0.7.4. All 60 file paths preserved. No original models or gameplay modified.
+
+NEXT: R task complete. Create done/real-ascii/R-infinite-vertical-worlds from this checkpoint. Claim branch removal unavailable through current connector; done marker is authoritative. No merge to main or other branches.
