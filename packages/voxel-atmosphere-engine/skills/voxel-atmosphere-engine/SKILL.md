@@ -42,7 +42,7 @@ Always build **a fully playable Three.js game with an actual scene**, not a coll
 
    `python scripts/create_game.py --out /mnt/data/embergrove_game --seed 214`
 
-   This copies the template and builds a unique night forest plus two voxel-sculpted relics. Confirm `index.html`, `game.js`, `assets/night_forest.glb`, `assets/moon_gate.glb`, and `assets/moon_crystals.glb` exist before describing it as a game.
+   This copies the template and builds a unique night forest plus two voxel-sculpted relics. These are generated outputs, not files relative to this skill. Confirm `index.html` and `game.js` in the chosen output directory and verify `/mnt/data/embergrove_game/assets/night_forest.glb`, `/mnt/data/embergrove_game/assets/moon_gate.glb`, and `/mnt/data/embergrove_game/assets/moon_crystals.glb` (adjust the prefix to match `--out`) before describing it as a game. The existing `scripts/generate_forest.py` and `scripts/generate_relics.py` are called by the generator; do not replace missing prebuilt demo assets with placeholders.
 4. If reference visuals require more geometry: first create/edit voxel volume in Goxel. Export `model.vox`, then:
 
    `python scripts/goxel_bridge.py --input model.vox --out /mnt/data/voxel_art`
@@ -127,7 +127,7 @@ python scripts/pixelorama_bridge.py --input my_custom.pxo --out /mnt/data/atlas 
 3. Default profile `safe`: use glTF Transform `dedup` + `prune`. If a model is larger or changes clip names, clip counts, named nodes, scene count or mesh count, discard optimized copy. Never silently substitute lower-quality geometry. Original file is fallback.
 4. Optional profile `meshopt`: enable only with explicit need, verify `EXT_meshopt_compression`, and use Three.js `MeshoptDecoder` from the same pinned Three.js CDN before loading. Any decoder/network failure loads original GLB.
 5. Pixelorama spritesheet is optionally encoded as **lossless WebP** when it reduces bytes. Original PNG kept for artist edits. Maintain nearest-neighbor filtering and unchanged clip manifest.
-6. The optimization manifest (`assets/optimized/manifest.json`) is empty until the official upstream CLI actually generates and verifies compressed models. NEVER say GLBs are optimized based only on the existence of integration scripts.
+6. The checked-in template manifest (`templates/embergrove/assets/optimized/manifest.json`) has an empty asset map until the official upstream CLI actually generates and verifies compressed models. The generator writes the corresponding manifest to `/mnt/data/embergrove_game/assets/optimized/manifest.json` (adjust the prefix to match `--out`). NEVER say GLBs are optimized based only on the existence of integration scripts.
 
 Integration sources and CLI instructions: `references/GLTF-TRANSFORM-UPSTREAM.md`. Full upstream source is NOT bundled: GitHub/git/npm network blocked during this build. Future integrations must modify this single existing plugin, not create overlapping versions.
 
