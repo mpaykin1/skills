@@ -37,7 +37,7 @@ const raMapShapes=new WeakMap();
 function raMapShape(c){if(raMapShapes.has(c))return raMapShapes.get(c);const d=c.getContext('2d').getImageData(0,0,32,32).data;let x0=32,y0=32,x1=-1,y1=-1,n=0;const colors=new Set();for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=(y*32+x)*4;if(d[i+3]<128)continue;n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);colors.add(d[i]+','+d[i+1]+','+d[i+2]);}const coverage=n/Math.max(1,(x1-x0+1)*(y1-y0+1));const result={pixels:n,coverage,colors:colors.size,rectangle:coverage>.97&&colors.size===1};raMapShapes.set(c,result);return result;}
 function raMapMark(type,x,z,icon,size=4,color=null){
  const shape=icon?raMapShape(icon):null;raMapMarks.push({type,x,z,shape});if(!shape||!shape.pixels||shape.rectangle)return;
- const asciiMode=document.querySelector('[aria-label="Графика ASCII"]')?.getAttribute('aria-pressed')!=='false';
+ const asciiMode=document.querySelector('[aria-label="Графика ASCII"]')?.getAttribute('aria-pressed')==='true'&&document.querySelector('[aria-label="Чёрно-белая графика"]')?.getAttribute('aria-pressed')==='true';
  mmCtx.save();mmCtx.imageSmoothingEnabled=false;mmCtx.shadowColor='#080a12';mmCtx.shadowBlur=2;
  const tint=asciiMode?'#f2f4ee':color;if(tint){const key='tint:'+type+':'+tint;let c=raMapCache.get(key);if(!c||c._source!==icon){c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(icon,0,0);g.globalCompositeOperation='source-in';g.fillStyle=tint;g.fillRect(0,0,32,32);c._source=icon;raMapCache.set(key,c);}icon=c;}
  mmCtx.drawImage(icon,x-size/2,z-size/2,size,size);mmCtx.restore();
@@ -170,6 +170,11 @@ if(mode!=='baseline'){
  }
  game="import {createAsciiConverter} from './three-ascii.mjs';\n"+game;
  let bridge=patchIsleRenderBridge(await readFile(new URL('../isle-ascii.mjs',import.meta.url),'utf8'));bridge=replaceExact(bridge,'__RA_ASCII_ONLY__',String(mode==='--ascii-only'));
+ // Preserve the game's pictogram-only mobile UI and avoid text overlays on the playfield.
+ bridge=replaceExact(bridge,"b.textContent=text;","b.textContent='';b.style.minWidth='44px';");
+ bridge=replaceExact(bridge,"asciiButton.textContent=ascii.enabled?'ASCII':'Оригинал';","asciiButton.textContent='';");
+ bridge=replaceExact(bridge,"const asciiControls=document.createElement('div');","const asciiControls=document.createElement('div');asciiControls.className='ra-mode-controls';");
+ head+='<style>.ra-mode-controls button[data-pixel-art]::before{width:22px;height:22px;margin:0;vertical-align:middle}</style>';
  game=replaceExact(game,'  composer.render(raw);','  refreshAscii();\n  raRender(raw);');
  game=replaceExact(game,'function frame(now) {',bridge+'\nfunction frame(now) {');
 }
