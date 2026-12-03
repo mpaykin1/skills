@@ -32,7 +32,13 @@ jobs:
       - name: Install Chromium
         run: |
           npx playwright-core install --with-deps chromium
-          echo "CHROMIUM_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+          browser="$(node -p "require('playwright-core').chromium.executablePath()")"
+          echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          # The legacy parity diagnostic expects this exact executable path.
+          if [ ! -x /usr/bin/chromium ]; then
+            printf '#!/bin/sh\nexec "%s" "$@"\n' "$browser" | sudo tee /usr/bin/chromium >/dev/null
+            sudo chmod +x /usr/bin/chromium
+          fi
       - name: Rebuild both accepted distributions and enforce byte parity
         run: |
           set -euo pipefail
