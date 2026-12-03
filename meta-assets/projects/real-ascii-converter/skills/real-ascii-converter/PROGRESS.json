@@ -1,7 +1,7 @@
 {
-  "version": "0.7.2",
-  "stage": "map candidate; prior build preserved, map build pending",
-  "updated": "2026-12-02",
+  "version": "0.7.4",
+  "stage": "P1/P2 color and scoped render candidate; runtime unverified",
+  "updated": "2026-12-03",
   "previous_plugin_release": "pluginrel_6b101320a8e8819191dec060ea6540d2",
   "previous_branch_progress_blob": "841bf8ea5255736d026670b7e82f4c1bf579ff9f",
   "source": {
@@ -100,7 +100,7 @@
     "updated_branches": [],
     "text": "ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ. 1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта."
   },
-  "next": "build and run old/new visual checks, map checks, parity, size, FPS, then Pages; no main/meta6 writes",
+  "next": "Rebuild from pinned source; verify P1/P2 in both orientations, P3 map, remaining P4 shader coverage, J/K primitives, FPS, then Pages and global rule.",
   "previous_version_progress": {
     "source_candidate": "written; JS syntax checked only",
     "chatgpt": "0.7.0 release read back: pluginrel_6b10192bd5cc8191884eb395fa07627b",
@@ -161,5 +161,19 @@
     },
     "old_demo_gate": "failed both orientations as expected",
     "pages": "unchanged"
+  },
+  "color_v074": {
+    "plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
+    "checkpoint": "checkpoints/20261203-color-v074/checkpoint.json",
+    "previous_run": "https://github.com/mpaykin1/skills/actions/runs/46891113513",
+    "status": "source candidate only; syntax checked; browser pending",
+    "changes": [
+      "color ASCII default",
+      "explicit final grade uniform binding",
+      "try/finally original FX restoration",
+      "shadow halo and beam shader anchors",
+      "water density adjustment"
+    ],
+    "pages": "unchanged; no publication before gates"
   }
 }
