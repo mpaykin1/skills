@@ -18,18 +18,23 @@ def verify(path):
         require(m.get('approval') in ('candidate','approved','rejected'),'approval')
         require(m.get('visibility') in ('private','public'),'visibility')
         entries=m.get('entries'); require(isinstance(entries,list) and 0<len(entries)<=10000,'entries')
-        seen=set(); verified=set()
+        seen=set(); folded=set(); verified=set()
         for e in entries:
             h=e.get('sha256'); p=e.get('path'); n=e.get('name')
             require(isinstance(h,str) and HEX.fullmatch(h) and p==f'objects/{h[:2]}/{h}','object path/hash')
-            require(isinstance(n,str) and n and '\\' not in n and not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts and n not in seen,'logical path')
-            seen.add(n); info=z.getinfo(p)
+            require(isinstance(n,str) and n and len(n)<=1024 and '\\' not in n and ':' not in n and not any(ord(c)<32 for c in n),'logical path')
+            logical=PurePosixPath(n)
+            require(not logical.is_absolute() and '..' not in logical.parts and n==logical.as_posix() and n!='.' and n not in seen,'logical path')
+            require(n.casefold() not in folded,'duplicate logical path')
+            seen.add(n); folded.add(n.casefold()); info=z.getinfo(p)
             require(type(e.get('bytes')) is int and e['bytes']==info.file_size,'size mismatch')
             if p not in verified:
                 d=hashlib.sha256()
                 with z.open(info) as f:
                     for b in iter(lambda:f.read(1024*1024),b''):d.update(b)
                 require(d.hexdigest()==h,'hash mismatch'); verified.add(p)
+        for n in seen:
+            require(not any(p.as_posix() in seen for p in PurePosixPath(n).parents if p.as_posix()!='.'),'file/directory conflict')
         require(set(names)==verified|{'manifest.json'},'unregistered payload')
         return {'asset_id':m['asset_id'],'revision':m['revision'],'records':len(entries),'objects':len(verified),'integrity':'verified','approval':m['approval']}
 if __name__=='__main__':

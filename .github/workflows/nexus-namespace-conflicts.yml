@@ -1,0 +1,24 @@
+name: META ASSETS namespace conflict parity
+on:
+  pull_request:
+    branches: [meta-assets-code-library-v1]
+permissions:
+  contents: read
+jobs:
+  parity:
+    if: github.head_ref == 'nexus/work-meta-assets-namespace-conflicts-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          python3 -m py_compile meta-assets/scripts/verify_pack.py
+          python3 meta-assets/scripts/test_single_logical_path.py -v
+          python3 meta-assets/scripts/test_verify_pack_logical_paths.py -v
+          python3 meta-assets/scripts/test_atomic_pack_publish.py -v
+          python3 meta-assets/scripts/test_pack_interoperability.py -v
+          python3 meta-assets/scripts/test_namespace_conflicts.py -v
