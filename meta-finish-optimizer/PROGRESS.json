@@ -1,0 +1,32 @@
+{
+  "schema": "meta-finish-optimizer-progress-v1",
+  "version": "1.5.4",
+  "source_commit": "ea5f95f7281efe5d76c5503a7afb499298777983",
+  "entrypoint": "skills/meta-finish-optimizer/START_HERE.md",
+  "checkpoint": "optimizer-v1.5.4-metadata",
+  "completed": [
+    "metadata-only drift detection",
+    "matched metadata no longer requires repeat review",
+    "invalid metadata fails closed",
+    "read-only HTML preview updated",
+    "release and source synchronization"
+  ],
+  "verification": {
+    "regression_scenarios": "7/7",
+    "baseline": "1/7",
+    "actual_import_metadata_replay": "2 pending metadata records detected instead of zero",
+    "chromium_viewports": [
+      "390x844",
+      "1280x900"
+    ],
+    "library_archive_and_html": "hash matched",
+    "catalog_entry": "updated; main UI pending"
+  },
+  "blocked": [
+    "canonical storage CAS metadata not returned",
+    "canonical reconciliation and task completion",
+    "actual throughput measurement"
+  ],
+  "next_action": "Obtain observed canonical current_version_number through an authorized storage metadata interface; otherwise do not write the ledger. META FINISH reviews pending records and metadata.",
+  "notes": "No canonical ledger, game, automation, main or meta6 changes. This is a diagnostic improvement, not accepted game output."
+}
