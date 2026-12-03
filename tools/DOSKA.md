@@ -1,11 +1,17 @@
-# Доска задач ремонта скилов — 2026-12-03 06:37 UTC
+# Доска задач ремонта скилов — 2026-12-03 06:45 UTC
 
-Обновляется сама (сторож board.yml: каждые 30 минут и после каждого слияния). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
+Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-СВОБОДНА: 82 · БРОШЕНА: 0 · В РАБОТЕ: 7 · ГОТОВО: 17
+БРОШЕНА: 6 · СВОБОДНА: 82 · В РАБОТЕ: 0 · СДАНА: 1 · ГОТОВО: 17
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
+| `s5-voxel-game-creator-skills-voxel-game-creator` | БРОШЕНА | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
+| `s9-animated-world-guard` | БРОШЕНА | (общий подскил) | свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animated-world-guard PR #150 |
+| `s9-freemocap-hybrid` | БРОШЕНА | (общий подскил) | свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-freemocap-hybrid PR #155 |
+| `s9-mantaflow-fire` | БРОШЕНА | (общий подскил) | свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-mantaflow-fire PR #156 |
+| `s9-materialx-cpu` | БРОШЕНА | (общий подскил) | свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-materialx-cpu PR #158 |
+| `s9-nanovdb-fire` | БРОШЕНА | (общий подскил) | свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-nanovdb-fire PR #159 |
 | `cin-balcony-people` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной. | — |
 | `cin-bloom` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/bloom.mjs (+ свои ассеты в runtime/look/bloom/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'bloom' в LOOK=[…], коллаж в PR. Ореолы только у источников: selective bloom по emissive (высокий порог), не общее свечение кадра. Через ctx.addPass, разрешение 0.5 на телефоне. | — |
 | `cin-camera` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/camera.mjs (+ свои ассеты в runtime/look/camera/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'camera' в LOOK=[…], коллаж в PR. Кинокамера через ctx.look.cameraOverride: медленный боковой dolly вдоль балконов, иногда плавный наезд из комнаты (shared.interior) через окно на улицу, лёгкое «дыхание» камеры. Управление игрока (стрелки, свайп) остаётся главным: автопроезд только когда игрок ничего не трогает 6 с. Без рывков, сквозь стены не проходит. | — |
@@ -88,13 +94,7 @@
 | `s9-rigify-hybrid` | СВОБОДНА | (общий подскил) | свести общий подскил «rigify-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
-| `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | В РАБОТЕ | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
-| `s5-voxel-game-creator-skills-voxel-game-creator` | В РАБОТЕ | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
-| `s9-animated-world-guard` | В РАБОТЕ | (общий подскил) | свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-animated-world-guard PR #150 |
-| `s9-freemocap-hybrid` | В РАБОТЕ | (общий подскил) | свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-freemocap-hybrid PR #155 |
-| `s9-mantaflow-fire` | В РАБОТЕ | (общий подскил) | свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-mantaflow-fire PR #156 |
-| `s9-materialx-cpu` | В РАБОТЕ | (общий подскил) | свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-materialx-cpu PR #158 |
-| `s9-nanovdb-fire` | В РАБОТЕ | (общий подскил) | свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-nanovdb-fire PR #159 |
+| `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | СДАНА | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
 | `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
 | `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
 | `s5-living-image-animator-skills-spritestack2d-godot` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-spritestack2d-godot PR #139 |
@@ -114,6 +114,47 @@
 | `s9-ocio-cpu` | ГОТОВО | (общий подскил) | свести общий подскил «ocio-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-ocio-cpu PR #160 |
 
 ## Подробности открытых задач
+
+### `s5-voxel-game-creator-skills-voxel-game-creator` — БРОШЕНА
+voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
+- skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
+
+### `s9-animated-world-guard` — БРОШЕНА
+(общий подскил): свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- blender-model-animation-enhancer/skills/animated-world-guard/SKILL.md
+- casual-game-studio/skills/animated-world-guard/SKILL.md
+- game-style-forge/skills/animated-world-guard/SKILL.md
+- hero-animator/skills/animated-world-guard/SKILL.md
+- meta-game-fusion/skills/animated-world-guard/SKILL.md
+- voxel-atmosphere-engine/skills/animated-world-guard/SKILL.md
+- voxel-game-creator/skills/animated-world-guard/SKILL.md
+
+### `s9-freemocap-hybrid` — БРОШЕНА
+(общий подскил): свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/freemocap-hybrid/SKILL.md
+- blender-model-animation-enhancer/skills/freemocap-hybrid/SKILL.md
+- hero-animator/skills/freemocap-hybrid/SKILL.md
+- meta-game-fusion/skills/freemocap-hybrid/SKILL.md
+
+### `s9-mantaflow-fire` — БРОШЕНА
+(общий подскил): свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- blender-model-animation-enhancer/skills/mantaflow-fire/SKILL.md
+- game-style-forge/skills/mantaflow-fire/SKILL.md
+- meta-game-fusion/skills/mantaflow-fire/SKILL.md
+
+### `s9-materialx-cpu` — БРОШЕНА
+(общий подскил): свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/materialx-cpu/SKILL.md
+- blender-model-animation-enhancer/skills/materialx-cpu/SKILL.md
+- game-style-forge/skills/materialx-cpu/SKILL.md
+- meta-game-fusion/skills/materialx-cpu/SKILL.md
+
+### `s9-nanovdb-fire` — БРОШЕНА
+(общий подскил): свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
+- animation-quality/skills/nanovdb-fire/SKILL.md
+- blender-model-animation-enhancer/skills/nanovdb-fire/SKILL.md
+- game-style-forge/skills/nanovdb-fire/SKILL.md
+- meta-game-fusion/skills/nanovdb-fire/SKILL.md
 
 ### `cin-balcony-people` — СВОБОДНА
 cinematic-2d-worlds: БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной.
@@ -436,7 +477,7 @@ living-image-animator: выложить файлы, которые называ�
 - godot-game-to-html/skills/sprite-stacking-priority/SKILL.md
 - living-image-animator/skills/sprite-stacking-priority/SKILL.md
 
-### `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` — В РАБОТЕ
+### `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` — СДАНА
 voxel-atmosphere-engine: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
 - skills/voxel-atmosphere-engine/templates/embergrove/fx/asset-loader.js → нет файла ./assets/optimized/manifest.json
 - skills/voxel-atmosphere-engine/templates/embergrove/fx/quarks-vfx.js → нет файла ./assets/pixelorama/palette.json
@@ -446,45 +487,4 @@ voxel-atmosphere-engine: выложить файлы, на которые ссы
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/moon_gate.glb
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/moon_gate_pixelorama_animated.glb
 - skills/voxel-atmosphere-engine/templates/embergrove/game.js → нет файла ./assets/night_forest.glb
-
-### `s5-voxel-game-creator-skills-voxel-game-creator` — В РАБОТЕ
-voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
-- skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
-
-### `s9-animated-world-guard` — В РАБОТЕ
-(общий подскил): свести общий подскил «animated-world-guard» к одной версии во всех 7 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- blender-model-animation-enhancer/skills/animated-world-guard/SKILL.md
-- casual-game-studio/skills/animated-world-guard/SKILL.md
-- game-style-forge/skills/animated-world-guard/SKILL.md
-- hero-animator/skills/animated-world-guard/SKILL.md
-- meta-game-fusion/skills/animated-world-guard/SKILL.md
-- voxel-atmosphere-engine/skills/animated-world-guard/SKILL.md
-- voxel-game-creator/skills/animated-world-guard/SKILL.md
-
-### `s9-freemocap-hybrid` — В РАБОТЕ
-(общий подскил): свести общий подскил «freemocap-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/freemocap-hybrid/SKILL.md
-- blender-model-animation-enhancer/skills/freemocap-hybrid/SKILL.md
-- hero-animator/skills/freemocap-hybrid/SKILL.md
-- meta-game-fusion/skills/freemocap-hybrid/SKILL.md
-
-### `s9-mantaflow-fire` — В РАБОТЕ
-(общий подскил): свести общий подскил «mantaflow-fire» к одной версии во всех 3 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- blender-model-animation-enhancer/skills/mantaflow-fire/SKILL.md
-- game-style-forge/skills/mantaflow-fire/SKILL.md
-- meta-game-fusion/skills/mantaflow-fire/SKILL.md
-
-### `s9-materialx-cpu` — В РАБОТЕ
-(общий подскил): свести общий подскил «materialx-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/materialx-cpu/SKILL.md
-- blender-model-animation-enhancer/skills/materialx-cpu/SKILL.md
-- game-style-forge/skills/materialx-cpu/SKILL.md
-- meta-game-fusion/skills/materialx-cpu/SKILL.md
-
-### `s9-nanovdb-fire` — В РАБОТЕ
-(общий подскил): свести общий подскил «nanovdb-fire» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
-- animation-quality/skills/nanovdb-fire/SKILL.md
-- blender-model-animation-enhancer/skills/nanovdb-fire/SKILL.md
-- game-style-forge/skills/nanovdb-fire/SKILL.md
-- meta-game-fusion/skills/nanovdb-fire/SKILL.md
 
