@@ -199,13 +199,26 @@ const RULES = [
   }
 ];
 export function attachThreeWorldsAscii({THREE,scene,hero,terrainMat,composer,FX,dofH,dofV,bloom,finalPass,shaders}){
-  const unknown=new Map(), reported=new Map();
+  const unknown=new Map();
+  const heroMap=hero.material.map;
+  // Unsupported records must be keyed by object AND material, not shared material alone.
+  // Capture the assigned material at compile time too: incompatible chunks may
+  // be discovered only by onBeforeCompile after the converter installed its copy.
+  const assigned=o=>Array.isArray(o.material)?o.material:[o.material];
+  const visible=o=>{for(let node=o;node;node=node.parent){if(!node.visible)return false;if(node===scene)return true;}return false;};
+  const active=record=>{const materials=assigned(record.object);return materials.includes(record.original)||record.installed.some(m=>materials.includes(m));};
+  const prune=()=>{for(const [id,r] of unknown)if(!active(r)||!belongs(r.object))unknown.delete(id);};
+  function belongs(o){for(let node=o;node;node=node.parent)if(node===scene)return true;return false;}
   const exact=m=>RULES.find(r=>m.vertexShader===shaders[r.v]&&m.fragmentShader===shaders[r.f]);
   const weather=m=>m.vertexShader?.includes('gl_PointSize=clamp(uSize*uPixels/max(1.0,-view.z),1.3,65.0);')&&m.fragmentShader?.includes('gl_FragColor=vec4(uColor*(1.0+.6*uGlow),a*uAlpha);');
   const ascii=createAsciiConverter(THREE,{mode:'replace',density:3.6,monochrome:false,semanticDensity:true,lightDrivenGlyphs:true,
-    resolve(m,o){return o===hero||m.map===hero.material?.map?'skin':m===terrainMat?'stone':o.userData?.asciiMaterial||exact(m)?.kind||(weather(m)?'weather':'default');},
+    resolve(m,o){return o===hero||(heroMap&&m.map===heroMap)?'skin':m===terrainMat?'stone':o.userData?.asciiMaterial||exact(m)?.kind||(weather(m)?'weather':'default');},
     resolveShader(m){return exact(m)?.rule||(weather(m)?{point:true,glyphOpacity:true,fragmentAnchor:'gl_FragColor=vec4(uColor*(1.0+.6*uGlow),a*uAlpha);'}:null);},
-    onUnsupported(m,o,reason){const key=m.uuid+'|'+reason;unknown.set(key,{object:o.name||o.type,material:m.type,reason,vertex:m.vertexShader?.slice(0,240),fragment:m.fragmentShader?.slice(0,240)});reported.set(key,o);}
+    onUnsupported(m,o,reason){
+      const key=o.uuid+'|'+m.uuid+'|'+reason;
+      const installed=reason==='incompatible shader chunks'?assigned(o).filter(x=>x&&x!==m&&x.type===m.type):[];
+      unknown.set(key,{object:o,original:m,installed,diagnostic:{object:o.name||o.type,objectId:o.uuid,material:m.type,materialId:m.uuid,reason,vertex:m.vertexShader?.slice(0,240),fragment:m.fragmentShader?.slice(0,240)}});
+    }
   });
   const anchor='gl_FragColor = vec4(col, 1.0);';
   if(finalPass.material.fragmentShader.split(anchor).length!==2)throw Error('Three Worlds final grade changed');
@@ -224,13 +237,13 @@ export function attachThreeWorldsAscii({THREE,scene,hero,terrainMat,composer,FX,
   button.onclick=()=>setEnabled(!ascii.enabled);window.addEventListener('keydown',key);refresh();
   const fx=[FX.uAberr,FX.uGrain,FX.uGlitch,dofH.uniforms.uAmount,dofV.uniforms.uAmount].filter(Boolean);
   function render(raw,seconds){
-    ascii.update(seconds);if(seconds>=nextScan){nextScan=seconds+.1;ascii.scan(scene);}
+    ascii.update(seconds);if(seconds>=nextScan){nextScan=seconds+.1;ascii.scan(scene);prune();}
     if(!ascii.enabled){composer.render(raw);return;}
     const saved=fx.map(x=>x.value),strength=bloom.strength;
     try{fx.forEach(x=>x.value=0);bloom.strength=strength*.3;composer.render(raw);}
     finally{fx.forEach((x,i)=>x.value=saved[i]);bloom.strength=strength;}
   }
-  const api={render,setEnabled,toggleMono,mode:()=>ascii.enabled?'replace':'original',unsupported:()=>[...unknown.values()],visibleUnsupported:()=>[...unknown].filter(([id])=>{let o=reported.get(id);while(o&&o.visible){if(o===scene)return true;o=o.parent;}return false;}).map(([,v])=>v),dispose(){window.removeEventListener('keydown',key);button.remove();ascii.dispose();mono.value=0;}};
+  const api={render,setEnabled,toggleMono,mode:()=>ascii.enabled?'replace':'original',unsupported:()=>{prune();return [...unknown.values()].map(r=>r.diagnostic);},visibleUnsupported:()=>{prune();return [...unknown.values()].filter(r=>visible(r.object)).map(r=>r.diagnostic);},dispose(){window.removeEventListener('keydown',key);button.remove();ascii.dispose();unknown.clear();mono.value=0;}};
   window.__realAscii=api;return api;
 }
 function once(text,anchor,replacement){if(text.split(anchor).length!==2)throw Error('Missing/ambiguous Three Worlds anchor: '+anchor);return text.replace(anchor,()=>replacement);}
