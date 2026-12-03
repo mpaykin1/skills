@@ -60,7 +60,7 @@
       "evidence": "../20261203-combat-v077/combat-before-after.png"
     }
   ],
-  "next": "Resume SH1 exact rule rollout via guarded host archive upload; independently verify SH2 island rebuild and visual gate before any further change. Do not change published 0.7.7.",
+  "next": "Check accepted-island hash workflow, finish SH1 guarded plugin overlays when host upload becomes available, complete SH2 visual inspection, then SH3.",
   "checkpoint": "checkpoints/20261203-pages-v077/checkpoint.json",
   "files": {
     "isle-render-fix.mjs": {
@@ -272,10 +272,11 @@
         "living-image-animator",
         "png-living-3d-city"
       ],
-      "remaining": "Read actual current releases, compare canonical text, overlay exact rule through host-uploaded archives. No plugin updates performed in this run; archive upload capability not available in current tool surface."
+      "remaining": "Read actual current releases, compare canonical text, overlay exact rule through host-uploaded archives. No plugin updates performed in this run; archive upload capability not available in current tool surface.",
+      "last_blocker": "Current tool inventory exposes plugin archive retrieval and update with host-uploaded archive, but no host archive upload route. No release changed in this run."
     },
     "SH2": {
-      "status": "partial_candidate",
+      "status": "partial_candidate_hash_gate_added",
       "common_module": "three-bridge-source.mjs",
       "commits": [
         "10d62b4f3edfe26fe57a48f4a6b3cc253257cd4f",
@@ -288,7 +289,50 @@
         47044022948,
         47044022933
       ],
-      "remaining": "Full island rebuild/hash and visual check; extract remaining generic pieces only where needed by new games; no production publication until validated."
+      "remaining": "Confirm exact hash parity workflow and inspect candidate screenshots; then extract other generic integration only as required. No production publication.",
+      "accepted_hash_gate": {
+        "script": "diagnostics/check-accepted-isle.mjs",
+        "script_commit": "b82758acca1d8bd21883e1a0b7574fd0b33c6ea1",
+        "workflow": ".github/workflows/real-ascii-accepted-parity.yml",
+        "workflow_commit": "f301d81b2abf1d05331b7218b0f3078b118297a7",
+        "execution": "not yet verified; no push run returned at initial query",
+        "baseline": "0449021",
+        "mode_hashes": {
+          "Остров-077.html": {
+            "bytes": 1317998,
+            "sha256": "c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081"
+          },
+          "Остров-077-ASCII.html": {
+            "bytes": 1311398,
+            "sha256": "0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e"
+          }
+        }
+      },
+      "ci_observed": [
+        {
+          "id": 47044022948,
+          "conclusion": "success",
+          "scope": "visual gate / gameplay parity job"
+        },
+        {
+          "id": 47044022933,
+          "conclusion": "cancelled",
+          "scope": "candidate build passed; screenshots/map audit skipped"
+        },
+        {
+          "id": 47044108623,
+          "conclusion": "success",
+          "scope": "visual gate / gameplay parity job"
+        }
+      ],
+      "unchanged_source_blobs": [
+        "build-isle.mjs",
+        "isle-ascii.mjs",
+        "three-ascii.mjs",
+        "map-icons.mjs",
+        "flatten-png.mjs",
+        "package-lock.json"
+      ]
     },
     "SH3": {
       "status": "pending",
