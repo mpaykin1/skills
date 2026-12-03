@@ -6,8 +6,10 @@ import numpy as np
 from PIL import Image, ImageSequence
 
 
-def load(path):
+def load(path, require_gif=False):
     with Image.open(path) as im:
+        if require_gif and im.format != "GIF":
+            raise ValueError(f"expected GIF, got {im.format}: {path}")
         loop = im.info.get('loop')
         frames, times = [], []
         for f in ImageSequence.Iterator(im):
@@ -50,7 +52,11 @@ def main():
     p.add_argument('--rigid',action='store_true');p.add_argument('--once',action='store_true')
     p.add_argument('--preserve-prefix',type=Path,help='original GIF when only adding seam frames')
     a=p.parse_args()
-    fs,ts,loop=load(a.candidate); rs,_,_=load(a.reference)
+    try:
+        fs,ts,loop=load(a.candidate, require_gif=True)
+        rs,_,_=load(a.reference)
+    except ValueError as exc:
+        p.error(str(exc))
     if len(fs)<2: p.error('candidate not animated')
     ids=list(map(int,a.ref_indices.split(',')))
     if len(ids)==1: ids*=len(fs)
@@ -81,7 +87,10 @@ def main():
     if min(ts)<=0: errors.append('invalid duration')
     preservation=None
     if a.preserve_prefix:
-        old,ot,_=load(a.preserve_prefix)
+        try:
+            old,ot,_=load(a.preserve_prefix, require_gif=True)
+        except ValueError as exc:
+            p.error(str(exc))
         if len(old)<2 or len(fs)<=len(old) or old[0].shape!=fs[0].shape:
             errors.append('invalid preserved prefix or no new seam frames')
         else:
