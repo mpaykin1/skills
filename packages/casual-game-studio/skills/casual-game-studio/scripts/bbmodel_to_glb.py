@@ -115,6 +115,7 @@ def make_glb(src:pathlib.Path, dst:pathlib.Path,scale:float=.065):
         else:
             gltf['scenes'][0]['nodes'].append(len(gltf['nodes']))
             gltf['nodes'].append(node)
+    if not gltf['meshes']:raise ValueError('no non-degenerate visible cubes found')
     blob=b''.join(chunks)
     gltf['buffers']=[{'byteLength':len(blob)}]
     payload=json.dumps(gltf,ensure_ascii=False,separators=(',',':')).encode('utf-8')
