@@ -44,7 +44,7 @@ async function viewport(browser,url,width,height){
    const ctx=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){const c=ctx.call(this,type,...args);if(/^webgl/.test(type)&&c&&this.id==='c'&&c!==gl){gl=c;const link=c.linkProgram.bind(c);c.linkProgram=p=>{link(p);if(!c.getProgramParameter(p,c.LINK_STATUS))links.push(c.getProgramInfoLog(p));};}return c;};
    window.raLook={freeze(){frozen=true;},ready(){return queue.size>0;},capture(sky=false){
       if(!gl)throw Error('Game WebGL context missing');
-      if(sky)window.__realAscii.captureSky();
+      if(window.__realAscii?.captureView)window.__realAscii.captureView(sky);
       else {const q=[...queue.values()];queue.clear();if(!q.length)throw Error('No frozen game frame');q.forEach(cb=>cb(last));}
       const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);
       const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),rgba=new Uint8ClampedArray(p.length);for(let y=0;y<h;y++)rgba.set(p.subarray((h-y-1)*w*4,(h-y)*w*4),y*w*4);g.putImageData(new ImageData(rgba,w,h),0,0);
@@ -105,7 +105,9 @@ async function viewport(browser,url,width,height){
     return canvas.toDataURL('image/png');
   },{png:a.png,points:regions?.hero??[],width:a.w,height:a.h});
   writeFileSync(join(out,`${width}x${height}-ascii-3x.png`),Buffer.from(zoom.split(',')[1],'base64'));
-  return {width,height,canvas:[a.w,a.h],fps,metrics,unsupported,state:a.state};
+  const result={width,height,canvas:[a.w,a.h],fps,metrics,unsupported,state:a.state};
+  console.log(JSON.stringify({width,height,metrics,unsupported:unsupported?.length}));
+  return result;
  }finally{await page.close();}
 }
 async function measureCells(browser) {

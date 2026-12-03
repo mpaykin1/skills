@@ -26,11 +26,12 @@ function raRender(raw){
 // Diagnostic hook: no new game update or rendering pass.`);
   replace("version:'0.7.2'","version:'0.7.7'");
   // Diagnostic-only semantic samples. No raycast, CPU pixel loop or new pass during gameplay.
-  replace("density:3.6};",`density:3.6,captureSky(){
+  replace("density:3.6};",`density:3.6,captureView(sky=false){
+    if(!sky){raRender(0);return;}
     const rotation=camera.quaternion.clone();
     try{
       camera.lookAt(camera.position.x,camera.position.y+4,camera.position.z-1);
-      raRender(false);
+      raRender(0);
     }finally{
       camera.quaternion.copy(rotation);
       camera.updateMatrixWorld(true);
