@@ -1,0 +1,41 @@
+name: Real ASCII T5 candidate (no publication)
+on:
+  push:
+    branches: [work/real-ascii/T5]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: real-ascii-t5-candidate
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Install browsers
+        run: npx playwright-core install --with-deps chromium webkit
+      - name: Build pinned Ashen candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/t5/candidate" "$RUNNER_TEMP/t5/diagnostics"
+          node --input-type=module -e 'import {build} from "./adapters/ashen-sumerek.ci.mjs";import {resolve,join} from "node:path";const p=join(process.env.RUNNER_TEMP,"t5");await build({adapter:resolve("adapters/ashen-sumerek.mjs"),candidate:join(p,"candidate"),diagnostics:join(p,"diagnostics")});'
+      - name: Run candidate gates
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
+          node --input-type=module -e 'import {verify} from "./adapters/ashen-sumerek.ci.mjs";import {join} from "node:path";const p=join(process.env.RUNNER_TEMP,"t5");await verify({candidate:join(p,"candidate"),diagnostics:join(p,"diagnostics")});'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t5-private-candidate-diagnostics
+          path: ${{ runner.temp }}/t5/
+          if-no-files-found: warn
