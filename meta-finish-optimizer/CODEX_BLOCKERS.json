@@ -1,0 +1,47 @@
+{
+  "schema": "meta-finish-codex-blockers-v1",
+  "ordered": [
+    {
+      "id": "B01",
+      "priority": 0,
+      "state": "blocked",
+      "condition": "Authorized Library metadata must return observed current_version_number for canonical file",
+      "acceptance": "Actual conditional write and stale-version rejection verified safely, canonical readback supported",
+      "write_allowed": false
+    },
+    {
+      "id": "B02",
+      "priority": 0,
+      "state": "blocked_by_B01",
+      "depends_on": [
+        "B01"
+      ],
+      "acceptance": "Fresh complete import inventory, explicit review, protected registration, actual readback preserving history and originals"
+    },
+    {
+      "id": "B03",
+      "priority": 1,
+      "state": "entry_updated_ui_pending",
+      "acceptance": "Current complete private catalog contains one actual optimizer card; launch/download tested and release readback"
+    },
+    {
+      "id": "B04",
+      "priority": 2,
+      "state": "runtime_unavailable",
+      "acceptance": "Official pinned relevant OSS executed on applicable real inputs, measurable benefit"
+    },
+    {
+      "id": "B05",
+      "priority": 1,
+      "state": "no_complete_run_window",
+      "acceptance": "Measured unique accepted outputs, full eligible run denominator, receipts and regressions; no invented metrics"
+    }
+  ],
+  "constraints": [
+    "No private ledger, private assets or raw receipts on public GitHub",
+    "No changes to main, meta6, games, schedules, old PRs or permissions",
+    "Do not infer CAS from revision or version_id",
+    "Only META FINISH may write the canonical registry",
+    "No new version solely for documentation"
+  ]
+}

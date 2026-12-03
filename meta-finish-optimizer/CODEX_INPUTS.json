@@ -1,0 +1,83 @@
+{
+  "schema": "meta-finish-codex-inputs-v1",
+  "classification": "Public-safe retrieval instructions only. Private ledger and missing private project source bytes are NOT stored here.",
+  "versions": {
+    "optimizer": "1.5.4",
+    "finish": "1.8.3",
+    "artifacts": "1.2.8"
+  },
+  "sources": {
+    "optimizer": {
+      "branch": "lab/meta-finish-optimizer-v1",
+      "commit": "ea5f95f7281efe5d76c5503a7afb499298777983",
+      "path": "meta-finish-optimizer/skills/meta-finish-optimizer"
+    },
+    "finish": {
+      "branch": "lab/meta-finish-20261201",
+      "commit": "385d69d8e51af82b2ef833da44f4b5c8918ac373",
+      "path": "meta-finish/skills/meta-finish"
+    },
+    "accepted_demo_fix": {
+      "pull_request": "https://github.com/mpaykin1/skills/pull/121",
+      "commit": "b422109e13f80f7fd2910fe8db55984f85016f2c",
+      "ci": "https://github.com/mpaykin1/skills/actions/runs/46882345308"
+    }
+  },
+  "private": {
+    "ledger": "/META ASSETS/meta-finish/TASKS.json",
+    "optimizer_archive": "/META ASSETS/meta-finish-optimizer/meta-finish-optimizer-v1.5.4.zip",
+    "optimizer_checkpoint": "/META ASSETS/meta-finish-optimizer/checkpoints/optimizer-v1.5.4-metadata/checkpoint.json",
+    "catalog_entry_overlay": "/META ASSETS/meta-artifacts/meta-artifacts-optimizer-entry-v1.2.8.zip",
+    "canonical_storage_metadata_required": [
+      "library_file_id",
+      "current_version_number"
+    ],
+    "import_policy": "Read the current installed META FINISH release and current private Library. Compare duplicate routes by stable IDs and semantics, resolve drift; use one exact current verified input per source, never use a template or stale snapshot as canonical."
+  },
+  "imports": [
+    {
+      "release_path": "skills/meta-finish/projects/meta-artifacts/TASKS.import.json",
+      "library": "/META ASSETS/meta-finish/META_ARTIFACTS_TASKS.import.json",
+      "plan": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md",
+      "public_source_at_finish_commit": false
+    },
+    {
+      "release_path": "skills/meta-finish/projects/nocturne-game/TASKS.import.json",
+      "library": "/META ASSETS/meta-finish/NOCTURNE_GAME_TASKS.import.json",
+      "plan": "/META ASSETS/meta-finish/NOCTURNE_GAME_FINISH.md",
+      "public_source_at_finish_commit": false
+    },
+    {
+      "release_path": "skills/meta-finish/projects/telegram-meta-games/TASKS.import.json",
+      "library": "/META ASSETS/meta-finish/TELEGRAM_TASKS.import.json",
+      "public_source_at_finish_commit": true
+    },
+    {
+      "release_path": "skills/meta-finish/references/3D_PIXEL_WORLDS_TASKS.import.json",
+      "library": "/META ASSETS/meta-finish/3D_PIXEL_WORLDS_TASKS.import.json",
+      "public_source_at_finish_commit": false
+    },
+    {
+      "release_path": "skills/meta-finish/references/REAL_ASCII_TASKS.import.json",
+      "library": "/META ASSETS/meta-finish/REAL_ASCII_TASKS.import.json",
+      "plan": "/META ASSETS/meta-finish/REAL_ASCII_FINISH.md",
+      "public_source_at_finish_commit": false
+    },
+    {
+      "release_path": "skills/meta-finish/references/REAL_ASCII_CONVERTER_TASKS.import.json",
+      "library": null,
+      "public_source_at_finish_commit": true
+    }
+  ],
+  "additional_private_release_paths": [
+    "skills/meta-finish/projects/meta-artifacts/PLAN.md",
+    "skills/meta-finish/projects/nocturne-game/PLAN.md",
+    "skills/meta-finish/projects/schrodinger-cat/PLAN.md",
+    "skills/meta-finish/references/REAL_ASCII_FINISH.md"
+  ],
+  "notes": [
+    "The installed package is authoritative; listed versions are last checked, not a reason to overwrite a newer release.",
+    "Private task data must not be committed to this public repository, including snapshots, hashes of restricted assets, raw run logs, or signed download URLs.",
+    "If the authorized private sources are not accessible in Codex, stop that operation with PRIVATE_INPUT_UNAVAILABLE. GitHub access alone does not grant Library access."
+  ]
+}
