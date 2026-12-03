@@ -1,0 +1,42 @@
+name: Prepare META GAME FUSION update transfer
+on:
+  push:
+    branches: [work/real-ascii/R-meta-game-fusion]
+    paths:
+      - '.github/workflows/meta-game-fusion-overlay-transfer.yml'
+      - 'parallel/meta-game-fusion-2.4.35-overlay.zip'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and unpack exact overlay
+        run: |
+          set -euo pipefail
+          archive=parallel/meta-game-fusion-2.4.35-overlay.zip
+          test "$(git hash-object "$archive")" = 55bb4ba758913700031673cc97631f86d2f5b0f3
+          unzip -t "$archive"
+          mkdir -p "$RUNNER_TEMP/overlay"
+          unzip -q "$archive" -d "$RUNNER_TEMP/overlay"
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'overlay'
+          assert {str(x.relative_to(p)) for x in p.rglob('*') if x.is_file()} == {'.codex-plugin/plugin.json','plugin.json','skills/meta-game-fusion/SKILL.md'}
+          for f in ('plugin.json','.codex-plugin/plugin.json'):
+              j=json.loads((p/f).read_text())
+              assert j['name']=='meta-game-fusion' and j['version']=='2.4.35'
+          rules=pathlib.Path('parallel/R-meta-game-fusion-rules.md').read_text()
+          assert (p/'skills/meta-game-fusion/SKILL.md').read_text().endswith(rules)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meta-game-fusion-2.4.35-overlay
+          path: ${{ runner.temp }}/overlay/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
