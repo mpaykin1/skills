@@ -1,0 +1,39 @@
+name: Repair board (DOSKA)
+# Доска задач для параллельных чатов ChatGPT: пересчитывает catalog.json из файлов и tools/DOSKA.md.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+concurrency:
+  group: repair-board
+  cancel-in-progress: false
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Catalog from files + board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/fix_catalog.py
+          python3 tools/make_board.py
+      - name: Commit if changed
+        run: |
+          git add catalog.json tools/DOSKA.md tools/doska.json
+          if git diff --cached --quiet -I '^# Доска задач' -I '"updated":'; then echo "Без изменений (только время)."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Доска задач и каталог обновлены"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1
