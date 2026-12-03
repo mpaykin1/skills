@@ -11,8 +11,8 @@ export function patchIsleRenderBridge(source) {
   replace('if(v===PICK_VERT)return surface(', "if(v===UV_VERT&&f===SHADOW_FRAG)return surface('vUv = uv;','gl_FragColor = vec4(0.06, 0.03, 0.1, a);','position','vec3(0.0,1.0,0.0)',{glyphOpacity:true});\n    if(v===PICK_VERT&&(f===HALO_FRAG||f===BEAM_FRAG))return surface('vAlive = aAlive;','gl_FragColor = vec4(uColor, a);','vec3(position.xy*s,0.0)','vec3(0.0,0.0,1.0)',{glyphOpacity:true});\n    if(v===PICK_VERT&&f===PICK_FRAG)return surface(");
   // Characters use the original animated texture and alpha, with larger rest-space glyphs.
   replace("if (object===hero) return 'skin';","if (object===hero||v===SPRITE_VERT||f.includes('uniform sampler2D tSheet')) return 'skin';");
-  replace("{average:['uMap'],densityScale:1.5}","{densityScale:0.48}");
-  replace("'vec3(position.xy*uSize,0.0)');\n    if(v.includes('attribute float aLayer", "'vec3(position.xy*uSize,0.0)','vec3(0.0,0.0,1.0)',{densityScale:0.48});\n    if(v.includes('attribute float aLayer");
+  replace("{average:['uMap'],densityScale:1.5}","{densityScale:0.9}");
+  replace("'vec3(position.xy*uSize,0.0)');\n    if(v.includes('attribute float aLayer", "'vec3(position.xy*uSize,0.0)','vec3(0.0,0.0,1.0)',{densityScale:0.9});\n    if(v.includes('attribute float aLayer");
   // Effects suppression must be scoped to rendering, never persist in the original game state.
   replace('  if(ascii.enabled){FX.uAberr.value=0;FX.uGrain.value=0;FX.uGlitch.value=0;dofH.uniforms.uAmount.value=0;dofV.uniforms.uAmount.value=0;bloom.strength*=.3;}','');
   replace('// Diagnostic hook: no new game update or rendering pass.',`// Existing composer only; always restore all shared original FX values.
