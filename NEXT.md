@@ -1,0 +1,4 @@
+# R-real-ascii-converter
+- Prepared exact replacement of abbreviated primitives rule and added fixed-screen rule in `parallel/R-real-ascii-converter/SKILL.md` at d1f335ffe2f4048dad3a41de3a43659ecb53978d; verified readback.
+- NEXT: publish only the changed main SKILL.md to plugin `plugins_6b0e880c73588191948588f8fd4da289` using current release ID and original manifests; preserve all other files. Current release observed: pluginrel_6b10ec80644881918547de62547d92a4 (0.7.8). Download the original plugin archive or copy the staged exact file, make guarded overlay, then read back both full rule blocks. Create done branch only after publication and readback. No game changes or deployment.
+- Blocker: direct signed archive download failed in this runtime; DNS unavailable, container download requires previously opened URL.
