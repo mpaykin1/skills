@@ -56,23 +56,57 @@ export async function verify({candidate,diagnostics}){
         await page.locator('#btnStart').tap({timeout:90000});
         await page.waitForFunction(()=>window.__isle?.G.state==='play'&&window.__realAscii?.mode()==='replace',null,{timeout:90000});
         const toggle=page.getByRole('button',{name:'Графика ASCII'});
-        await page.evaluate(()=>window.__isle.foeNear('shade',-2,2,true));
-        for(const ascii of [true,false]){
-          if((await toggle.getAttribute('aria-pressed')==='true')!==ascii)await toggle.click();
-          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-          const state=await page.evaluate(()=>{
-            const gl=window.raGateGL;
-            window.__realAscii.captureView();
-            const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(4);
-            const samples=new Set();
-            for(let y=1;y<9;y++)for(let x=1;x<9;x++){gl.readPixels(Math.floor(x*w/10),Math.floor(y*h/10),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);samples.add([...p].join(','));}
-            return {mode:window.__realAscii.mode(),colors:samples.size,links:window.raGateLinks,glError:gl.getError(),unsupported:window.__realAscii.unsupported()};
-          });
-          if(state.mode!==(ascii?'replace':'original')||state.colors<8||state.links.length||state.glError)throw Error('Invalid rendered frame '+JSON.stringify(state));
-          await page.screenshot({path:join(diagnostics,width+'x'+height+'-'+(ascii?'ascii':'original')+'.png')});
+        // Source fade starts at zero and camera blend at zero. Comparing early
+        // ASCII vs later original confounds brightness and framing.
+        await page.waitForFunction(()=>window.__isle.G.fade>=.999&&window.__isle.rig.blend>=.999,null,{timeout:150000});
+        await page.evaluate(()=>{const g=window.__isle;g.perf.lock=true;g.noEvents(true);g.foeNear('shade',-2,2,true);});
+        await page.waitForFunction(()=>window.__raMapIcons?.().marks.some(m=>m.type==='hero'),null,{timeout:90000});
+        const pair=await page.evaluate(()=>{
+          const g=window.__isle,a=window.__realAscii,gl=window.raGateGL;
+          const button=document.querySelector('[aria-label="Графика ASCII"]');
+          function capture(ascii){
+            if((a.mode()==='replace')!==ascii)button.click();
+            a.captureView();
+            const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);
+            gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);
+            const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+            const ctx=canvas.getContext('2d'),pixels=new Uint8ClampedArray(p.length);
+            for(let y=0;y<h;y++)pixels.set(p.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
+            ctx.putImageData(new ImageData(pixels,w,h),0,0);
+            const colors=new Set();let luminance=0;
+            for(let y=1;y<9;y++)for(let x=1;x<9;x++){const i=(Math.floor(y*h/10)*w+Math.floor(x*w/10))*4;colors.add(pixels.slice(i,i+3).join(','));luminance+=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];}
+            const regions=a.regions(w,h),hero=regions.hero;
+            const center=hero.length?[hero.reduce((s,p)=>s+p[0],0)/hero.length,hero.reduce((s,p)=>s+p[1],0)/hero.length]:[w/2,h/2];
+            const crop=document.createElement('canvas'),size=Math.min(64,w,h);crop.width=crop.height=size*3;
+            const c=crop.getContext('2d');c.imageSmoothingEnabled=false;
+            c.drawImage(canvas,Math.max(0,Math.min(w-size,Math.round(center[0]-size/2))),Math.max(0,Math.min(h-size,Math.round(center[1]-size/2))),size,size,0,0,size*3,size*3);
+            const means={};
+            for(const [k,points] of Object.entries(regions)){
+              const rgb=[0,0,0];for(const [x,y] of points){const i=(y*w+x)*4;for(let c=0;c<3;c++)rgb[c]+=pixels[i+c];}
+              means[k]={samples:points.length,rgb:rgb.map(v=>v/Math.max(1,points.length))};
+            }
+            return {mode:a.mode(),w,h,colors:colors.size,luminance:luminance/64,png:canvas.toDataURL(),crop:crop.toDataURL(),means,links:[...window.raGateLinks],glError:gl.getError(),unsupported:a.unsupported(),state:{time:g.G.time,fade:g.G.fade,player:g.player.pos.toArray(),camera:g.camera.position.toArray(),quaternion:g.camera.quaternion.toArray(),seed:g.G.seed,biome:g.G.biome}};
+          }
+          // Same JS task, no requestAnimationFrame between the paired renders.
+          const ascii=capture(true),original=capture(false);button.click();return {ascii,original};
+        });
+        const save=async(name,data)=>writeFile(join(diagnostics,width+'x'+height+'-'+name+'.png'),Buffer.from(data.split(',')[1],'base64'));
+        for(const [name,state] of Object.entries(pair)){
+          if(state.mode!==(name==='ascii'?'replace':'original')||state.colors<8||state.links.length||state.glError)throw Error('Invalid rendered frame '+JSON.stringify({...state,png:undefined,crop:undefined}));
+          await save(name+'-matched',state.png);await save(name+'-hero-3x',state.crop);
         }
-        await toggle.click();
-        await page.waitForFunction(()=>window.__realAscii.mode()==='replace');
+        if(JSON.stringify(pair.ascii.state)!==JSON.stringify(pair.original.state))throw Error('Unmatched scene');
+        const metrics={width,height,state:pair.ascii.state,luminance:{ascii:pair.ascii.luminance,original:pair.original.luminance},semantic:{},unsupported:pair.ascii.unsupported};
+        for(const k of Object.keys(pair.ascii.means)){
+          const a=pair.ascii.means[k],b=pair.original.means[k];
+          metrics.semantic[k]={samples:a.samples,distance:Math.hypot(...a.rgb.map((v,i)=>v-b.rgb[i]))/(255*Math.sqrt(3))};
+        }
+        console.log('T5 matched frame '+JSON.stringify(metrics));
+        await writeFile(join(diagnostics,width+'x'+height+'-metrics.json'),JSON.stringify(metrics,null,2));
+        // Preserve artifacts even if a later visual or performance gate fails.
+        const map=await page.evaluate(()=>window.__raMapIcons());
+        if(!map.marks.length||!map.marks.some(m=>m.type==='hero')||map.marks.some(m=>!m.shape?.pixels||m.shape.rectangle))throw Error('Invalid minimap icon: '+JSON.stringify(map.marks.filter(m=>!m.shape?.pixels||m.shape.rectangle)));
+        if(await toggle.getAttribute('aria-pressed')!=='true')throw Error('ASCII mode not restored');
         const cdp=await page.context().newCDPSession(page);
         const x=Math.round(width*.23),y=Math.round(height*.58);
         const rect=()=>page.evaluate(()=>({scroll:[scrollX,scrollY],canvas:document.querySelector('#c').getBoundingClientRect().toJSON(),hud:document.querySelector('#hud').getBoundingClientRect().toJSON()}));
