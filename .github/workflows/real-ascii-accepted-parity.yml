@@ -1,0 +1,24 @@
+name: Real ASCII accepted 0.7.7 parity
+on:
+  push:
+    branches: [lab/real-ascii-converter-v010]
+    paths:
+      - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
+      - 'meta-assets/projects/experiment07/stage18/source-original.html'
+      - '.github/workflows/real-ascii-accepted-parity.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+        run: npm ci --ignore-scripts
+      - name: Compare both accepted HTML distributions
+        run: node meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/diagnostics/check-accepted-isle.mjs meta-assets/projects/experiment07/stage18/source-original.html
