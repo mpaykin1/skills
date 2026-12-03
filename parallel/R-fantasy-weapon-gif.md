@@ -1,0 +1,1 @@
+R-fantasy-weapon-gif — ChatGPT 0.1.7; release pluginrel_6b110be8a7b881919c1449129f36445c; verified by readback: full BEZ_PRIMITIVOV.md and T2 ЗАКРЕПЛЁННЫЙ ЭКРАН both exact matches; all 7 file paths retained. https://chatgpt.com/plugins/plugins_6b05036ecef48191bf4e704df15bf6f4
