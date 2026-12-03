@@ -21,6 +21,9 @@ export async function checkChromiumTouchLock({page,canvas,joystick,fixed=[],dura
       const snapshot=()=>({scroll:[scrollX,scrollY],doc:[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.documentElement.scrollHeight,document.documentElement.clientHeight],vv:visualViewport?[visualViewport.offsetLeft,visualViewport.offsetTop,visualViewport.width,visualViewport.height,visualViewport.scale]:null,rects:nodes.map(rect),selected:!!getSelection()?.toString()});
       const baseline=snapshot();
       if(!baseline.vv||baseline.vv[4]!==1||baseline.vv.slice(0,2).some(Boolean)||baseline.scroll.some(Boolean)||baseline.doc[0]>baseline.doc[1]||baseline.doc[2]>baseline.doc[3]||baseline.selected||baseline.rects.some(r=>r[2]<=0||r[3]<=0))throw Error('Invalid baseline: '+JSON.stringify(baseline));
+      // The first selector is the canvas; a stable but clipped canvas is not a locked fullscreen viewport.
+      const [vx,vy,vw,vh]=baseline.vv;
+      if(baseline.rects[0].some((value,i)=>Math.abs(value-[vx,vy,vw,vh][i])>0.1))throw Error('Canvas does not match visual viewport: '+JSON.stringify(baseline));
       const result={samples:0,frames:0,firstFailure:null,trusted:{touchstart:0,touchmove:0,touchend:0,touchcancel:0},maxTouches:0,activeTouches:0};
       let raf=0;
       const sample=()=>{const cur=snapshot();result.samples++;const same=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=0.1);const reason=cur.scroll.some(Boolean)?'scroll':cur.doc[0]>cur.doc[1]||cur.doc[2]>cur.doc[3]?'document overflow':!cur.vv||Math.abs(cur.vv[4]-baseline.vv[4])>1e-6||!same(cur.vv,baseline.vv)?'visualViewport moved/scaled':cur.rects.some((r,i)=>!nodes[i].isConnected||!same(r,baseline.rects[i]))?'canvas/HUD geometry changed':cur.selected?'native text selection':null;if(reason&&!result.firstFailure)result.firstFailure={reason,baseline,current:cur};};
