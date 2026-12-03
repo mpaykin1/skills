@@ -1,8 +1,16 @@
 ---
 name: freemocap-hybrid
-description: FreeMoCap calibrated markerless motion capture, Rigify IK retarget, natural walking and jumps, complete sprite poses. Role: consumer.
+description: FreeMoCap calibrated markerless motion capture, Rigify IK retarget, natural walking and jumps, complete sprite poses.
 ---
-# FreeMoCap hybrid — consumer
+# FreeMoCap hybrid
+## Package roles
+- `animation-quality`: quality.
+- `blender-model-animation-enhancer`: producer.
+- `hero-animator`: approved-frame consumer.
+- `meta-game-fusion`: consumer.
+
+Use the role matching the enclosing package; do not change the original responsibilities.
+
 Read `references/integration.md`. Preserve existing Rigify, Animation Layers, identity and black-screen guards. Source bridge only until native capture and Blender execution succeed. Do not treat a game video as real mocap or modify approved sprites.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
