@@ -214,5 +214,143 @@
   "code": "R",
   "pkg": "voxel-game-creator",
   "what": "Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон."
+ },
+ {
+  "id": "cin-darkness",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/darkness.mjs (+ свои ассеты в runtime/look/darkness/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'darkness' в LOOK=[…], коллаж в PR. Темнота как в видео: 60–75% кадра почти чёрные (метрика dark_share в look-check), свет только островами. Приглушить общую заливку (HemisphereLight, emissive фасадов) через ctx.scene, старые файлы не править."
+ },
+ {
+  "id": "cin-skyline",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/skyline.mjs (+ свои ассеты в runtime/look/skyline/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'skyline' в LOOK=[…], коллаж в PR. Дальний город за улицей: сотни маленьких светящихся окон и своих неоновых вывесок в синей дымке, в несколько слоёв глубины, параллакс от реального Z. InstancedMesh, тёплые и холодные окна, часть окон медленно гаснет/зажигается."
+ },
+ {
+  "id": "cin-foreground",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/foreground.mjs (+ свои ассеты в runtime/look/foreground/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'foreground' в LOOK=[…], коллаж в PR. Тёмный передний план у камеры: силуэты рамки окна, колонн, перил и листьев почти чёрные, частично перекрывают кадр по краям, медленно покачиваются (листья). Должен размываться модулем dof."
+ },
+ {
+  "id": "cin-fog-layers",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/fog-layers.mjs (+ свои ассеты в runtime/look/fog-layers/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'fog-layers' в LOOK=[…], коллаж в PR. Объёмная дымка между планами: полупрозрачные шейдерные слои с процедурным шумом по глубине и высоте, медленно плывут, синяя вдали, тёплая у ламп."
+ },
+ {
+  "id": "cin-light-cones",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/light-cones.mjs (+ свои ассеты в runtime/look/light-cones/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'light-cones' в LOOK=[…], коллаж в PR. Конусы света от фонарей и ламп (additive, мягкие края, пыль внутри). Позиции ламп опубликовать в ctx.look.shared.lights = [{position:[x,y,z],color,radius}] для дождя."
+ },
+ {
+  "id": "cin-lanterns",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/lanterns.mjs (+ свои ассеты в runtime/look/lanterns/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'lanterns' в LOOK=[…], коллаж в PR. Красные бумажные фонарики и полоски тёплых ламп под навесами и на балконах: emissive, лёгкое покачивание, максимум 2 новых PointLight. Добавить их в ctx.look.shared.lights."
+ },
+ {
+  "id": "cin-neon",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/neon.mjs (+ свои ассеты в runtime/look/neon/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'neon' в LOOK=[…], коллаж в PR. Свои неоновые вывески (свои слова и иероглифы, не с видео) на фасадах и в глубине: canvas-текстуры, emissive, мерцают по одной в разное время, иногда «дрожит» буква."
+ },
+ {
+  "id": "cin-rain-lit",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/rain-lit.mjs (+ свои ассеты в runtime/look/rain-lit/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'rain-lit' в LOOK=[…], коллаж в PR. 3D-дождь Points вместо старого 2D (ctx.look.hideRain = true): в темноте почти не виден, ярко вспыхивает рядом с источниками из ctx.look.shared.lights и перед неоном. Бюджет: 800 / 1500 / 2500 капель по tier."
+ },
+ {
+  "id": "cin-splashes",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/splashes.mjs (+ свои ассеты в runtime/look/splashes/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'splashes' в LOOK=[…], коллаж в PR. Брызги дождя на земле и перилах: короткие кольца/искры на поверхности, видны только в свете, разная фаза."
+ },
+ {
+  "id": "cin-wet-street",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/wet-street.mjs (+ свои ассеты в runtime/look/wet-street/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'wet-street' в LOOK=[…], коллаж в PR. Мокрая улица: вытянутые по вертикали размытые отражения вывесок и ламп в лужах, рябь от капель. Переиспользовать идею runtime/wet-street.mjs, файл не менять."
+ },
+ {
+  "id": "cin-plants",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/plants.mjs (+ свои ассеты в runtime/look/plants/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'plants' в LOOK=[…], коллаж в PR. Жилая зелень: висящие и ползущие растения, горшки на перилах, асимметрично. Переиспользовать атлас листвы terrace-architecture (balcony-foliage.png). Листья мягко качает ветер с задержкой по слоям."
+ },
+ {
+  "id": "cin-props",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/props.mjs (+ свои ассеты в runtime/look/props/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'props' в LOOK=[…], коллаж в PR. Захламлённость: кондиционеры, трубы, провода между домами, бельё на верёвках, коробки, навесы — instanced, асимметрично, ни одного голого фасада. Провода и бельё слегка качаются."
+ },
+ {
+  "id": "cin-pedestrians",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/pedestrians.mjs (+ свои ассеты в runtime/look/pedestrians/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'pedestrians' в LOOK=[…], коллаж в PR. Силуэты прохожих на улице, часть с зонтами, разная скорость и направление, шаг по пройденному расстоянию без скольжения; на них падает цветной свет вывесок. Свои модели/спрайты, не примитивные кубы."
+ },
+ {
+  "id": "cin-balcony-people",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной."
+ },
+ {
+  "id": "cin-interior",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/interior.mjs (+ свои ассеты в runtime/look/interior/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'interior' в LOOK=[…], коллаж в PR. Тёмная комната с одной тёплой лампой у окна, через окно виден город. Для модуля camera опубликовать в ctx.look.shared.interior точку внутри и точку окна."
+ },
+ {
+  "id": "cin-camera",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/camera.mjs (+ свои ассеты в runtime/look/camera/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'camera' в LOOK=[…], коллаж в PR. Кинокамера через ctx.look.cameraOverride: медленный боковой dolly вдоль балконов, иногда плавный наезд из комнаты (shared.interior) через окно на улицу, лёгкое «дыхание» камеры. Управление игрока (стрелки, свайп) остаётся главным: автопроезд только когда игрок ничего не трогает 6 с. Без рывков, сквозь стены не проходит."
+ },
+ {
+  "id": "cin-dof",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/dof.mjs (+ свои ассеты в runtime/look/dof/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'dof' в LOOK=[…], коллаж в PR. Глубина резкости постэффектом (postprocessing DepthOfFieldEffect через ctx.addPass): резкая только игровая полоса, передний план и дальний город мягкие, яркие точки вдали — кружки боке. На tier 0 выключено. Метрика: sharp_top меньше sharp_mid."
+ },
+ {
+  "id": "cin-bloom",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/bloom.mjs (+ свои ассеты в runtime/look/bloom/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'bloom' в LOOK=[…], коллаж в PR. Ореолы только у источников: selective bloom по emissive (высокий порог), не общее свечение кадра. Через ctx.addPass, разрешение 0.5 на телефоне."
+ },
+ {
+  "id": "cin-grade",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/grade.mjs (+ свои ассеты в runtime/look/grade/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'grade' в LOOK=[…], коллаж в PR. Цветокор кино одним эффектом (order 80): приглушённые чёрные, плёночное зерно, виньетка, слабая хроматическая аберрация по краям, тёплые света / холодные тени; интенсивность медленно «дышит» uniform-ами."
+ },
+ {
+  "id": "cin-clean-screen",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/clean-screen.mjs (+ свои ассеты в runtime/look/clean-screen/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'clean-screen' в LOOK=[…], коллаж в PR. ЧИСТЫЙ ЭКРАН (правило meta6): убрать с экрана заголовок «Orbit Street / Техническая сцена», кнопки — только пиктограммы, всё прочее в меню ☰ справа сверху. Эта задача — единственная, кому разрешено править runtime/preview.template.html. Кнопки поверх полос letterbox."
+ },
+ {
+  "id": "cin-phone-perf",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/phone-perf.mjs (+ свои ассеты в runtime/look/phone-perf/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'phone-perf' в LOOK=[…], коллаж в PR. Телефон без тормозов: замерить FPS в 390×844 со всеми слитыми модулями, на слабом tier постэффекты 70–80% разрешения, лишние PointLight убрать, невидимое не считать. Модуль perf.mjs читает ctx.look.passes и опускает качество при просадке. Брать последней волной."
+ },
+ {
+  "id": "cin-skill-md",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. SKILL.md скилла (cinematic-2d-worlds/skills/cinematic-2d-worlds/SKILL.md): первым разделом «LOOK TARGET — 12 приёмов» (список из runtime/look/README.md и модулей), все охранные правила (ORCHESTRATOR, FINISH GUARD, FEATURE FIRST, FINAL RELEASE…) перенести без потерь в GUARDS.md рядом, в SKILL.md одна ссылка. Файл модуля не нужен — доказательство: diff, что ни одна строка правил не потеряна."
+ },
+ {
+  "id": "cin-release",
+  "code": "R",
+  "pkg": "cinematic-2d-worlds",
+  "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. ПОСЛЕДНЯЯ задача, брать только когда все остальные cin-* ГОТОВО: собрать cinematic.html и demo.html (npm run build), прогнать look-check, коллаж 12 кадров, таблица «приём | есть да/нет | кадр», размер сборки в КБ. PR из lab/cinematic-look в main."
  }
 ]
