@@ -7,7 +7,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {chromium} from 'playwright-core';
-import {patchThreeWorldsEntry} from './three-worlds-game.mjs';
+import {patchThreeWorldsEntry,patchThreeWorldsUnderwater} from './three-worlds-game.mjs';
 const require=createRequire(import.meta.url);
 const root=fileURLToPath(new URL('../',import.meta.url));
 const pin='648d2cb57361051a4cc9023dbb099340a894d690';
@@ -30,6 +30,7 @@ export async function build({adapter,candidate,diagnostics}){
     function bundle(output){execFileSync(process.execPath,[join(src,'tools','build-offline.cjs')],{cwd:src,env:{...env,THREE_WORLDS_OUTPUT:output},stdio:'inherit',timeout:180000});}
     bundle(join(diagnostics,'original.html'));
     await writeFile(entry,patchThreeWorldsEntry(original));
+    const water=join(src,'underwater-runtime.js');await writeFile(water,patchThreeWorldsUnderwater(await readFile(water,'utf8')));
     bundle(join(candidate,'index.html'));
     await writeFile(join(diagnostics,'source-revision.txt'),pin+'\n');
   }finally{await rm(tmp,{recursive:true,force:true});}
@@ -57,7 +58,7 @@ export async function verify({candidate,diagnostics}){
         await page.evaluate(()=>window.__realAscii.setEnabled(true));await page.waitForTimeout(1000);
         const after=await read();
         results.push({viewport,initial,original,after,errors,external});
-        if(errors.length||external.length||after.mode!=='replace'||original.mode!=='original'||after.unsupported.length||after.scroll.some(Boolean)||after.rect!==initial.rect)throw Error('Three Worlds initial render gate failed: '+suffix);
+        if(errors.length||external.length||after.mode!=='replace'||original.mode!=='original'||after.unsupported.length||after.scroll.some(Boolean)||after.rect!==initial.rect)throw Error('Three Worlds initial render gate failed: '+suffix+' '+JSON.stringify({errors,external,unsupported:after.unsupported.length,types:[...new Set(after.unsupported.map(x=>x.material+'|'+x.reason+'|normal='+x.normal+'|flat='+x.flatShading))],scroll:after.scroll,initialRect:initial.rect,afterRect:after.rect}));
       }finally{await page.close();}
     }
   }finally{await browser.close();await writeFile(join(diagnostics,'initial-gates.json'),JSON.stringify(results,null,2));}
