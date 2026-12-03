@@ -9,7 +9,8 @@
     "matched metadata no longer requires repeat review",
     "invalid metadata fails closed",
     "read-only HTML preview updated",
-    "release and source synchronization"
+    "release and source synchronization",
+    "Optimizer card integrated in the current private META ARTIFACTS catalog"
   ],
   "verification": {
     "regression_scenarios": "7/7",
@@ -20,18 +21,21 @@
       "1280x900"
     ],
     "library_archive_and_html": "hash matched",
-    "catalog_entry": "updated; main UI pending"
+    "catalog_entry": "META ARTIFACTS 1.2.10 readback verified in full Chromium catalog at 390x844 and 1280x900: search, launch, close, download and exact HTML SHA-256",
+    "finish_release": "Live META FINISH 1.8.4 recovered; existing ledger-read race regression 4/4",
+    "catalog_tool": "Ruff 0.15.4 passed for the new Python tool; duplicate entry and altered payload rejected; output reproduced the released catalog byte for byte"
   },
   "blocked": [
     "canonical storage CAS metadata not returned",
     "canonical reconciliation and task completion",
     "actual throughput measurement"
   ],
-  "next_action": "Follow CODEX_START.md, B01 first. Obtain observed canonical current_version_number via authorized storage; otherwise no write. Use fresh full import inventory and review before actual registration.",
+  "next_action": "Follow CODEX_START.md, B01 first. Obtain authorized Library access to the canonical ledger, current_version_number and conditional update. Verify conflict rejection on a temporary file before reviewing fresh imports. Save the released private catalog to META ASSETS when Library access is available.",
   "notes": "No canonical ledger, game, automation, main or meta6 changes. This is a diagnostic improvement, not accepted game output.",
   "codex_entry": "CODEX_START.md",
   "codex_blockers": "CODEX_BLOCKERS.json",
   "codex_inputs": "CODEX_INPUTS.json",
   "executor_source_commit": "385d69d8e51af82b2ef833da44f4b5c8918ac373",
-  "executor_version": "1.8.3"
+  "executor_version": "1.8.4",
+  "catalog_library_sync": "pending: no authorized META ASSETS Library file interface in this run"
 }
