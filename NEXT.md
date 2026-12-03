@@ -1,0 +1,5 @@
+# T-improve-pages-build-trigger
+- [x] Explicit branch Pages rebuild helper; Node v22.16.0 syntax and 6/6 mocked API cases passed. Source exact Git blob e891393f12ff009cbafacb164cc310651275b030; commit https://github.com/mpaykin1/skills/commit/0c8fe6040533e8a8dd068ea6127c1336ecb3ffd4
+- [x] Reproduction: `node parallel/T-improve-pages-build-trigger/check.mjs`.
+- [ ] NEXT: review and integrate only with T13 owner. In publish job use `pages: write` plus `contents: write`; after push (also on no-diff rerun), execute helper with `${{ github.token }}` in GITHUB_TOKEN and exact gh-pages HEAD as argument, from separately checked-out lab code (not site). Then verify actual public HTML bytes with live gate and browser screenshot; 201/built SHA alone is not publication. If API refuses the built-in token or source differs, stop and report the actual response; never change Pages settings. No main/gh-pages writes or live API calls in this section.
+- GitHub docs: https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build ; https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
