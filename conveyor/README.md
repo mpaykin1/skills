@@ -19,7 +19,7 @@ https://mpaykin1.github.io/skills/real-ascii-converter/ascii.html (исходн�
 ## Что сейчас мешает схеме работать (проверено Claude 2026-12-04)
 
 1. **Нет выгрузки артефактов.** GitHub не видит артефакты Claude. Выгружает только Claude (по просьбе владельца или запланированной задачей). Папка `conveyor/inbox/` пока пустая.
-2. **ASCII-бот умеет одну игру.** `real-ascii-daily.yml` собирает только «Сумерки и пепел II». Папки `adapters/` в `real-ascii-converter` нет, `daily-adapters.mjs` находит 0 адаптеров. Бот не смотрит в `conveyor/inbox/`. Код бота живёт в ветке `lab/real-ascii-converter-v010`, а не в `main`.
+2. **ASCII-бот умеет одну игру.** Workflow `real-ascii-daily.yml` уже в `main` и запускается каждые 15 минут, публикует в gh-pages `real-ascii-auto/<игра>/` (сейчас только «Остров»: https://mpaykin1.github.io/skills/real-ascii-auto/island/). Код скилла ещё в ветке `lab/real-ascii-converter-v010` (задача C01). Адаптеров других игр нет, бот не смотрит в `conveyor/inbox/` (задача C02).
 3. **Нет бота графики «не хуже эталона».** `check-ascii-look.cjs` сравнивает ASCII с оригиналом той же игры, а не с качеством эталона. Нет отправки на переработку.
 4. **Скила «Многоуровневый» нет** ни в `catalog.json`, ни в ветках.
 5. **«Улучшатель» не в main.** Есть только ветка `lab/uluchshatel` (`game-story-improver` — сюжет), не слита, нет запуска на GitHub.
@@ -27,6 +27,11 @@ https://mpaykin1.github.io/skills/real-ascii-converter/ascii.html (исходн�
 7. **Нет связки этапов.** Нет `queue.json`-робота, который двигает игру по этапам и публикует готовую.
 
 Задачи на всё это — `conveyor/TASKS.json`. Промпты: `conveyor/prompts/CODEX.md` (длинная работа), `conveyor/prompts/GPT.md` (шаг на 6 минут).
+
+## Зоны (чтобы задачи не мешали друг другу)
+
+- Конвейер (ветки `claim/conveyor/*`): всё по ASCII-переводу, ботам и скилам — C01–C07 и дальше.
+- Промпт https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md (ветки `claim/real-ascii/*`): только правила в скиллах ChatGPT (R), проверки PR (V), проверка опубликованных игр (G), T2, закрепление экрана подводной игры (T6), T9.
 
 ## Важно
 
