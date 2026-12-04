@@ -74,3 +74,4 @@
 
 - 2026-12-04 · Claude · решение владельца: Кузница на первом месте в обеих полосах; W0 влит (PR #201).
 - 2026-12-04 · Claude · решение владельца: на втором месте — развитие IVW (новые способы подъёма и спуска, M-…).
+- 2026-12-04 · Codex · F-merge · [PR #484](https://github.com/mpaykin1/meta6-lab/pull/484), [9132341](https://github.com/mpaykin1/meta6-lab/commit/9132341d43b611b2507bac46fdad419793a121b7), [Chromium и WebKit](https://github.com/mpaykin1/meta6-lab/actions/runs/47335675914), [Кузница HTTP 200](https://mpaykin1.github.io/meta6-lab/ascii-forge/).
