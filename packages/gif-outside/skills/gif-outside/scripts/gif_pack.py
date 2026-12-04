@@ -1,5 +1,5 @@
 import argparse, hashlib, html, io, json, pathlib, zipfile
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, GifImagePlugin
 
 def read(p):
     with Image.open(p) as im:
@@ -15,7 +15,17 @@ def save(frames,p,ms):
     for f in frames:
         f=f.convert('RGBA'); q=f.convert('RGB').quantize(colors=255,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
         alpha=f.getchannel('A'); q.paste(255,mask=alpha.point(lambda a:255 if a<128 else 0)); pal=q.getpalette(); q.putpalette((pal+[0]*768)[:768]); out.append(q)
-    out[0].save(p,save_all=True,append_images=out[1:],duration=ms,loop=0,disposal=2,transparency=255,optimize=False)
+    # Pillow's save_all merges identical adjacent frames even with optimize=False.
+    # Write full frames individually so fixed-count animation retains its cadence.
+    durations=[ms]*len(out) if isinstance(ms,int) else list(ms)
+    if len(durations)!=len(out) or any(not isinstance(t,int) or t<10 or t%10 or t>655350 for t in durations):
+        raise ValueError('GIF durations must be 10–655350 ms in 10 ms increments')
+    header,_=GifImagePlugin.getheader(out[0],info={'background':255,'transparency':255,'loop':0,'optimize':False})
+    with open(p,'wb') as dst:
+        dst.writelines(header)
+        for frame,t in zip(out,durations):
+            dst.writelines(GifImagePlugin.getdata(frame,duration=t,transparency=255,disposal=2,include_color_table=True,optimize=False))
+        dst.write(b';')
 
 def difference(a,b):
     # Premultiplication excludes hidden RGB under transparent pixels.
