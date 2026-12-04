@@ -1,0 +1,5 @@
+# T-improve-source-provenance
+
+- 2026-12-04: [dcaff635](https://github.com/mpaykin1/skills/commit/dcaff635052785db6019802e42979f81db4a1fe1) records the actual checked-out HEAD as a build job output and requires that full 40-character SHA for publication commit messages. Previously the workflow used GITHUB_SHA, which on main schedule/dispatch identifies the main trigger, not the lab checkout. No change to accepted Island or game data.
+
+NEXT: independently review the workflow diff, validate YAML and job output propagation with a run; confirm the recorded HEAD equals checkout's revision on schedule/dispatch (main trigger SHA can differ). After green checks and accepted Island byte parity, merge into lab via PR. Active main workflow still requires the same narrow patch via the publication skill, preserving its 15-minute cron and all other main-only settings. Do not replace main workflow wholesale with lab's daily-cron copy. Confirm next changed gh-pages publication commit contains the full lab source SHA. No visual or runtime acceptance claimed in this step.
