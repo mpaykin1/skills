@@ -1,5 +1,7 @@
-# C01-ascii-in-main
+# C04-skill-levels
 
-- [x] Шаг 1/3: перенести дерево real-ascii-converter и исходный эталон без изменения байт. Источник: dad04bfa2f2af252ec5ee675fea1abd6ea30f0ac. Git tree d1e9894257a02abb88273e2b4aef4cf67b49057c; blob эталона 24ede20477a1b8fce9b3120449ad7c458f72dd3f. Коммит: текущий коммит этого файла (git log -1 -- NEXT.md).
-- [x] Шаг 2/3: workflow переключён на main для schedule/dispatch, push проверяет точный SHA; добавлены ветка C01 и путь исходника. Расписание, SHA256, gates и публикация только из main сохранены. Blob эталона совпадает с закреплённым источником 24ede20477a1b8fce9b3120449ad7c458f72dd3f. Дерево конвертера закреплено исходным Git tree d1e9894257a02abb88273e2b4aef4cf67b49057c в этом же коммите. Коммит: текущий коммит NEXT.md (git log -1 -- NEXT.md).
-- [ ] Шаг 3/3 (следующий): проверить прогон workflow на рабочей ветке; при ошибке исправить отдельно. Подготовить PR, не сливать самостоятельно; подтверждение прогона на main возможно только после принятия PR владельцем.
+- Исходный пакет из [`cb99b7a`](https://github.com/mpaykin1/skills/commit/cb99b7a02c566c5fccda9d85473ae6e9fe0f6660) перенесён в `packages/infinite-vertical-worlds/`.
+- Оба SELFTEST инструментов публикации прошли, check_skills.py показал 0 ошибок. HTML rebuilt byte-identically; Chromium demo and play boot verified; conveyor integration pending.
+- Следующий шаг. Применить скил к первой игре на этапе levels. Проверить каждый переход между ярусами в обе стороны на её реальном управлении.
+- Синхронизация приватной META ASSETS ожидает доступного канала записи.
+- Архив v0.5.0 сохранён. Его SKILL.md переименован в SKILL-v050.md, чтобы проверка S9 и загрузчик видели только действующий скил v0.6.0.
