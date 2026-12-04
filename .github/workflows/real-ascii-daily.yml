@@ -17,6 +17,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     defaults:
       run:
         working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
@@ -25,6 +27,15 @@ jobs:
         with:
           ref: ${{ github.event_name == 'push' && github.sha || 'lab/real-ascii-converter-v010' }}
           persist-credentials: false
+      - name: Record actual checked-out source revision
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --verify HEAD)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Build source: $sha" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -122,13 +133,16 @@ jobs:
           done
       - name: Commit to gh-pages
         working-directory: site
+        env:
+          BUILD_SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
         run: |
           set -euo pipefail
+          [[ "$BUILD_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           git config user.name "real-ascii-bot"
           git config user.email "real-ascii-bot@users.noreply.github.com"
           git add real-ascii-auto
           if git diff --cached --quiet; then echo "No changes" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          git commit -m "Real ASCII bot: gated build ${GITHUB_SHA::7} run ${GITHUB_RUN_ID}"
+          git commit -m "Real ASCII bot: gated build ${BUILD_SOURCE_SHA} run ${GITHUB_RUN_ID}"
           git push origin HEAD:gh-pages
           echo "Gated files pushed to gh-pages." >> "$GITHUB_STEP_SUMMARY"
       - name: Request branch-based Pages build
