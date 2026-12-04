@@ -1,0 +1,55 @@
+{
+  "schema": "conveyor-tasks/1",
+  "how_to_claim": "Создай ветку claim/conveyor/<ID> от main. Ветка уже есть — задача занята, бери следующую. Работа идёт в ветке work/conveyor/<ID> с файлом NEXT.md. Сдача: PR в main с доказательствами (SHA, ссылка на прогон Actions).",
+  "tasks": [
+    {
+      "id": "C01-ascii-in-main",
+      "order": 1,
+      "title": "Перенести код ASCII-бота в main",
+      "do": "Перенести meta-assets/projects/real-ascii-converter/ (и нужный эталон experiment07/stage18) из lab/real-ascii-converter-v010 в main без изменений байт; real-ascii-daily.yml переключить на checkout main. Эталон «Сумерки и пепел II» должен собираться байт в байт (те же sha256 в workflow).",
+      "proof": "зелёный прогон real-ascii-daily.yml на main, ссылка"
+    },
+    {
+      "id": "C02-ascii-from-inbox",
+      "order": 2,
+      "title": "ASCII-бот берёт игры из conveyor/inbox",
+      "do": "Универсальный адаптер: для каждой папки conveyor/inbox/<id>/index.html со stage=inbox в queue.json бот строит ASCII-версию тем же движком, что эталон (Three.js-игры — через three-bridge/three-ascii; Canvas2D — пост-проход по кадру на GPU). Если универсальный не подходит — отдельный adapters/<id>.mjs + <id>.ci.mjs. Результат в conveyor/games/<id>/ascii/index.html, stage → look. Игра должна оставаться в своей области видимости (обёртка в функцию, правило про iPhone).",
+      "proof": "прогон Actions, где тестовая игра из inbox дошла до stage=look"
+    },
+    {
+      "id": "C03-look-bot",
+      "order": 3,
+      "title": "Бот графики: не хуже эталона",
+      "do": "conveyor/bots/look.mjs (Playwright, без ИИ): снимает кадры эталона и новой ASCII-игры в 390×844 и 1280×720, считает те же метрики, что check-ascii-look.cjs, плюс: доля видимых «голых» букв на тёмном фоне, контраст глифов, сходство цветов с оригиналом игры, FPS, ошибки консоли, примитивы (check-primitives). Пороги = значения эталона (не хуже). Пишет conveyor/games/<id>/look.json и коллаж кадров. Провал → stage=rework + issue с меткой rework и причинами простыми словами.",
+      "proof": "эталон проходит, специально испорченная копия получает rework; ссылки на оба прогона"
+    },
+    {
+      "id": "C04-skill-levels",
+      "order": 4,
+      "title": "Скил «Многоуровневый»",
+      "do": "Новый пакет packages/multi-level/skills/multi-level/SKILL.md + scripts: превращает игру в цепочку уровней поверх старого кода (слоем, НЕ ЛОМАТЬ РАБОЧЕЕ). Каждый уровень — другая конфигурация (БЕЗ ПОВТОРОВ), новое открывается постепенно (ПОСТЕПЕННО), объяснение цели простыми словами (ПРОСТЫМИ СЛОВАМИ), переход между уровнями плавный, сохранение прогресса. Только из ассетов игры. scripts/check-levels.mjs: бот проходит все уровни до конца (0 тупиков). Добавить в catalog.json.",
+      "proof": "демо на одной игре из конвейера + зелёный check-levels в Actions"
+    },
+    {
+      "id": "C05-skill-improver",
+      "order": 5,
+      "title": "Скил «Улучшатель» в main",
+      "do": "Слить полезное из lab/uluchshatel (game-story-improver) в новый пакет packages/game-improver: добавляет в игру разные фичи вперемешку (новый враг, предмет, тайл, оружие, помощник) только из ассетов игры, с понятной пользой (ПОНЯТНАЯ ПОЛЬЗА), показ сколько КБ добавила каждая фича. Ветку lab/uluchshatel не ломать: в ней удалены файлы main — переносить только пакет.",
+      "proof": "демо до/после + размер в КБ + зелёный прогон"
+    },
+    {
+      "id": "C06-skill-qa-bot",
+      "order": 6,
+      "title": "Скил и бот «Проверка ошибок и нестыковок»",
+      "do": "packages/game-qa-bot: SKILL.md (правила из meta-game-precision-guard + ИГРОК НЕ ЗАСТРЕВАЕТ + ЗАКРЕПЛЁННЫЙ ЭКРАН) и conveyor/bots/qa.mjs (Playwright, без ИИ): открывает игру на 390×844, 360×640 и 1280×720 и в WebKit (iPhone) с занятыми глобалами t,P,g,W,H; жмёт каждую кнопку и пункт меню, ходит/стреляет, ищет: ошибки консоли, зависание кадра, экран прыгает от джойстика, тап без ответа, тупик, текст меню не совпадает с поведением, перекрытия на маленьком экране. Пишет qa.json. Провал → stage=improve с причинами.",
+      "proof": "прогон на эталоне (0 ошибок) + на игре с внесённой ошибкой (найдена)"
+    },
+    {
+      "id": "C07-conveyor-robot",
+      "order": 7,
+      "title": "Робот конвейера",
+      "do": ".github/workflows/conveyor.yml: каждый час (минута 23) и после пуша в conveyor/**: для каждой игры запускает бот своего этапа (ascii, look, qa), двигает stage в queue.json, публикует stage=done в gh-pages /conveyor/<id>/ (не удаляя опубликованное). Для этапов levels/improve/rework — только создаёт задачу в TASKS.json (их делают Codex/GPT). concurrency без отмены, только бесплатные раннеры.",
+      "proof": "прогон, где тестовая игра прошла inbox→done; ссылка на опубликованную игру"
+    }
+  ]
+}
