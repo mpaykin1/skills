@@ -1,0 +1,41 @@
+name: Real ASCII T7 phone performance
+on:
+  push:
+    branches: [work/real-ascii/T7]
+  pull_request:
+    branches: [lab/real-ascii-converter-v010]
+    paths:
+      - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
+      - '.github/workflows/real-ascii-phone-performance.yml'
+permissions:
+  contents: read
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps ${{ matrix.engine }}
+      - run: node build-isle.mjs ../../../experiment07/stage18/source-original.html /tmp/isle-t7.html
+      - name: Paired WebGL performance and collision check
+        run: |
+          set -o pipefail
+          node diagnostics/check-phone-performance.cjs /tmp/isle-t7.html ${{ matrix.engine }} | tee /tmp/t7-metrics.jsonl
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t7-${{ matrix.engine }}
+          path: /tmp/t7-metrics.jsonl
