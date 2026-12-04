@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { createTransport } from './transport.mjs';
+
+const lift = createTransport({ path: t => [2 * t, 18 * t, -6], duration: 10, capacity: 140 });
+assert.equal(lift.board('rider', 'hero', 85, 'upper'), false);
+assert.equal(lift.board('rider', 'hero', 85, 'lower'), true);
+assert.equal(lift.board('cargo', 'crate', 60, 'lower'), false);
+assert.equal(lift.board('cargo', 'crate', 20, 'lower'), true);
+assert.equal(lift.depart('upper'), true);
+assert.equal(lift.unload('lower'), null);
+assert.equal(lift.depart('lower'), false);
+
+for (const [target, direction] of [['upper', 1], ['lower', -1]]) {
+  let previous = lift.snapshot().position[1];
+  for (let frame = 0; frame < 600; frame++) {
+    const { position, station, destination, rider, cargo } = lift.tick(1 / 60);
+    assert.ok(direction * (position[1] - previous) >= -1e-10);
+    assert.ok(Math.abs(position[1] - previous) < 0.06);
+    assert.equal(destination, target);
+    assert.equal(rider, 'hero');
+    assert.equal(cargo, 'crate');
+    if (frame < 599) assert.equal(station, null);
+    previous = position[1];
+  }
+  // Allow the remainder from adding fractional seconds in floating point.
+  assert.equal(lift.tick(1e-10).station, target);
+  if (target === 'upper') assert.equal(lift.depart('lower'), true);
+}
+assert.deepEqual(lift.snapshot().position, [0, 0, -6]);
+assert.deepEqual(lift.unload('lower'), { rider: 'hero', cargo: 'crate' });
+assert.equal(lift.snapshot().totalMass, 0);
+console.log('IVW transport: passenger and cargo round trip, load limits and station locks pass');

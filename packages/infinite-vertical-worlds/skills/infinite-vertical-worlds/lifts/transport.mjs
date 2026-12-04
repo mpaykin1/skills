@@ -1,0 +1,68 @@
+// A carrier on a reversible, world-space path. The world supplies the safe
+// stations and handles collision, boarding input and visual attachments.
+export function createTransport({ path, duration, capacity, station = 'lower' }) {
+  if (typeof path !== 'function' || !Number.isFinite(duration) || duration <= 0
+      || !Number.isFinite(capacity) || capacity <= 0
+      || !['lower', 'upper'].includes(station)) {
+    throw new TypeError('Invalid transport configuration');
+  }
+
+  let time = station === 'lower' ? 0 : duration;
+  let direction = 0;
+  let rider = null;
+  let cargo = null;
+  let totalMass = 0;
+
+  function snapshot() {
+    const u = Math.min(1, Math.max(0, time / duration));
+    // Quintic easing keeps acceleration continuous at both landings.
+    const position = path(u ** 3 * (10 + u * (-15 + 6 * u)));
+    return {
+      position,
+      station,
+      destination: direction > 0 ? 'upper' : direction < 0 ? 'lower' : station,
+      rider,
+      cargo,
+      totalMass
+    };
+  }
+
+  function board(kind, id, mass, from) {
+    if (!station || station !== from || id == null || id === rider || id === cargo
+        || !Number.isFinite(mass) || mass <= 0 || totalMass + mass > capacity) return false;
+    if (kind === 'rider' && rider === null) rider = id;
+    else if (kind === 'cargo' && cargo === null) cargo = id;
+    else return false;
+    totalMass += mass;
+    return true;
+  }
+
+  function depart(destination) {
+    if (!station || destination === station || !['lower', 'upper'].includes(destination)) return false;
+    direction = destination === 'upper' ? 1 : -1;
+    station = null;
+    return true;
+  }
+
+  function tick(dt) {
+    if (!Number.isFinite(dt) || dt < 0) throw new TypeError('Invalid transport time step');
+    if (direction) {
+      time = Math.min(duration, Math.max(0, time + dt * direction));
+      if (time === (direction > 0 ? duration : 0)) {
+        station = direction > 0 ? 'upper' : 'lower';
+        direction = 0;
+      }
+    }
+    return snapshot();
+  }
+
+  function unload(at) {
+    if (!station || station !== at) return null;
+    const load = { rider, cargo };
+    rider = cargo = null;
+    totalMass = 0;
+    return load;
+  }
+
+  return { board, depart, tick, unload, snapshot };
+}

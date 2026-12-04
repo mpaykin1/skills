@@ -3,23 +3,105 @@
 // Walks the whole route and proves the machines agree with the boat: caisson carries it up,
 // lock water lowers with it, gates are closed while levels differ, the people lift moves.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium, webkit} from 'playwright-core';
 
-const html = resolve(process.argv[2] || resolve(dirname(fileURLToPath(import.meta.url)), 'cascades-lifts.html'));
+const args = process.argv.slice(2);
+const html = resolve(args.find(arg => arg !== '--inline') || resolve(dirname(fileURLToPath(import.meta.url)), 'cascades-lifts.html'));
+const inline = args.includes('--inline');
+const entry = inline ? 'https://ivw.test/cascades-lifts.html' : pathToFileURL(html).href;
+const body = inline ? await readFile(html, 'utf8') : null;
+
+async function checkMechanismTravel(page) {
+  const travel = await page.evaluate(() => {
+    const { ST, ROUTE, mech } = window.__ivwLift;
+    const saved = { pos: ST.pos, seg: ST.seg, time: ST.time };
+    const segments = Object.fromEntries(ROUTE.start.map((pos, i) => [ROUTE.at(pos + 1e-7).n, i]));
+    const range = name => {
+      const i = segments[name];
+      return [ROUTE.start[i], ROUTE.start[i + 1] ?? ROUTE.total];
+    };
+    const sample = (from, to, f) => Array.from({ length: 65 }, (_, i) => f(from + (to - from) * i / 64));
+    const boat = pos => {
+      ST.pos = pos;
+      ST.seg = ROUTE.at(pos);
+      return { position: ST.seg.p, ...mech() };
+    };
+    try {
+      const caisson = range('liftUp');
+      const lock = range('lockLower');
+      // The final point of lockLower shares a boundary with lockOpen.
+      lock[1] -= 1e-7;
+      const channel = [range('bridge')[0], range('canal')[1]];
+      const cage = t => {
+        ST.time = t;
+        return mech().cageY;
+      };
+      return {
+        caisson: [sample(...caisson, boat), sample(...caisson.toReversed(), boat)],
+        lock: [sample(...lock, boat), sample(...lock.toReversed(), boat)],
+        channel: [sample(...channel, boat), sample(...channel.toReversed(), boat)],
+        cage: [sample(3, 8.5, cage), sample(11.5, 17, cage)]
+      };
+    } finally {
+      Object.assign(ST, saved);
+    }
+  });
+
+  function expectTravel(name, values, direction) {
+    assert.ok(direction * (values.at(-1) - values[0]) > 0.1, name + ' travels between terminals');
+    for (let i = 1; i < values.length; i++) {
+      assert.ok(direction * (values[i] - values[i - 1]) >= -1e-6, name + ' stays monotonic');
+    }
+  }
+
+  for (const [i, samples] of travel.caisson.entries()) {
+    const y = samples.map(({ position }) => position[1]);
+    expectTravel('caisson', y, i === 0 ? 1 : -1);
+    const balance = samples[0].cy + samples[0].cw;
+    for (const [j, { cy, cw }] of samples.entries()) {
+      assert.ok(Math.abs(cy - y[j]) < 1e-6, 'caisson stays with the ship');
+      assert.ok(Math.abs(cy + cw - balance) < 1e-6, 'counterweight stays opposed to caisson');
+    }
+  }
+  for (const [i, samples] of travel.lock.entries()) {
+    const y = samples.map(({ position }) => position[1]);
+    expectTravel('lock', y, i === 0 ? -1 : 1);
+    for (const [j, { lockY, gUp, gDown }] of samples.entries()) {
+      assert.ok(Math.abs(lockY - y[j]) < 1e-6, 'lock water stays with the ship');
+      assert.equal(gUp + gDown, 0, 'both gates remain closed while the water level changes');
+    }
+  }
+  for (const [i, samples] of travel.channel.entries()) {
+    expectTravel('aqueduct', samples.map(({ position }) => position[2]), i === 0 ? 1 : -1);
+    const y = samples[0].position[1];
+    assert.ok(samples.every(({ position }) => Math.abs(position[1] - y) < 1e-6), 'aqueduct stays level');
+  }
+  expectTravel('passenger cage ascent', travel.cage[0], 1);
+  expectTravel('passenger cage descent', travel.cage[1], -1);
+  assert.equal(travel.cage[0][0], travel.cage[1].at(-1), 'cage returns to the same landing');
+}
 
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
   try {
     const page = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
-    await page.route('**/*', (r) => r.request().url().startsWith('file:') ? r.continue() : (problems.push('net ' + r.request().url()), r.abort()));
+    await page.route('**/*', route => {
+      const url = route.request().url();
+      if (inline && url === entry) return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
+      if (!inline && url.startsWith('file:')) return route.continue();
+      problems.push('net ' + url);
+      return route.abort();
+    });
     page.on('pageerror', (e) => problems.push(e.message));
     await page.addInitScript(() => { window.t = window.P = window.g = window.W = window.H = 1; });
-    await page.goto('file://' + html);
+    await page.goto(entry);
     await page.waitForFunction(() => window.__ivwLift && Number(document.querySelector('canvas').dataset.frames || 0) >= 4
       || document.querySelector('canvas').dataset.renderer === 'canvas-compatibility', null, {timeout: 45000});
+    await checkMechanismTravel(page);
     const total = await page.evaluate(() => window.__ivwLift.ROUTE.total);
     const starts = await page.evaluate(() => window.__ivwLift.ROUTE.start);
     const seen = new Set();
@@ -37,14 +119,10 @@ async function run(type, opts = {}) {
       }
     }
     assert.equal(seen.size, starts.length, 'every route segment visited: ' + [...seen].join(','));
-    const c1 = await page.evaluate(() => window.__ivwLift.mech().cageY);
-    await page.waitForTimeout(2500);
-    const c2 = await page.evaluate(() => window.__ivwLift.mech().cageY);
     const f1 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     await page.waitForTimeout(600);
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
-    assert.ok(typeof c1 === 'number' && typeof c2 === 'number');
     assert.deepEqual(problems, []);
     console.log(type.name() + ': OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }
