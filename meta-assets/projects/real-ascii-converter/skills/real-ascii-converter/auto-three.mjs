@@ -53,21 +53,31 @@ async function inlinePageResources(html, scripts, entryScript, sourceURL, loadBy
     const attrs = script[1].replace(/(\ssrc\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/i, `$1"${data}"`);
     patches.push({start: script.index, end: script.index + script[0].length, text: `<script${attrs}>${script[2]}</script>`});
   }
-  const styles = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+  const styles = /<style\b[^>]*>([\s\S]*?)<\/style\s*>|<link\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
   for (const style of html.matchAll(styles)) {
     const inScript = scripts.some((script) => style.index >= script.index && style.index < script.index + script[0].length);
     if (inScript) continue;
+    const attributes = style[2];
+    const href = attributes === undefined ? undefined : attribute(attributes, 'href');
+    if (attributes !== undefined && (!href || attribute(attributes, 'rel')?.toLowerCase() !== 'stylesheet' ||
+        href.startsWith('data:') || attribute(attributes, 'integrity'))) continue;
+    const stylesheetURL = href ? new URL(href, sourceURL) : sourceURL;
+    let css = href ? (await loadBytes(stylesheetURL)).toString('utf8') : style[1];
     const urls = /url\(\s*(?:"([^"]+)"|'([^']+)'|([^\s)]+))\s*\)/gi;
-    for (const match of style[0].matchAll(urls)) {
+    for (const match of [...css.matchAll(urls)].reverse()) {
       const src = match[1] ?? match[2] ?? match[3];
       if (src.startsWith('data:') || src.startsWith('#')) continue;
-      const url = new URL(src, sourceURL);
+      const url = new URL(src, stylesheetURL);
       const type = cssTypes.get(extname(url.pathname).toLowerCase());
       if (!type) continue;
       const data = await fetchData(url, type);
-      const start = style.index + match.index;
-      patches.push({start, end: start + match[0].length, text: `url("${data}${url.hash}")`});
+      css = css.slice(0, match.index) + `url("${data}${url.hash}")` + css.slice(match.index + match[0].length);
     }
+    const text = href
+      ? `<link${attributes.replace(/(\shref\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/i, () =>
+          ` href="data:text/css;base64,${Buffer.from(css).toString('base64')}"`)}>`
+      : style[0].slice(0, style[0].indexOf('>') + 1) + css + '</style>';
+    patches.push({start: style.index, end: style.index + style[0].length, text});
   }
   return patches;
 }
