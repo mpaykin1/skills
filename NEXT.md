@@ -1,0 +1,5 @@
+# Real ASCII — isolated daily adapter gates
+
+- [x] [5a0d3e8](https://github.com/mpaykin1/skills/commit/5a0d3e8f83a01e89c7b525363030cac8addc58b4): standalone per-game gating, atomic promotion, independent red/green diagnostics.
+- [x] [b87af3e](https://github.com/mpaykin1/skills/commit/b87af3e8eb231eb56ce05ec7fd8fb5dd02c72839): subprocess per game, strict IPC receipt + exit status, default 300000 ms timeout; premature zero exit and timeout reject only that game. Local Node 22.16.0 fixture: 2 green, 10 red, following game still promoted, accepted Island unchanged, stale green output refused. Remote blob 2fa24b4b1de9ab5a891b34fb0ab26ec9de284810 equals locally executed bytes. These are synthetic adapters, not real game runtime evidence.
+- [ ] NEXT: review PR to lab, verify CI and real adapters with the T13 owner, replace workflow invocation `node daily-adapters.mjs` with `node daily-adapter-isolation.mjs` after the module lands; check accepted Island parity and verify actual Pages publication. Do not mark done until merged and gates verified. No changes to T13, main, gh-pages or Island.
