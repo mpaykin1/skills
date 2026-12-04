@@ -64,9 +64,28 @@ export async function build({adapter,candidate,diagnostics}){
     if(blobHash(data)!==sha)throw Error('Source blob mismatch: '+name);
     await put(join(original,name),data);await put(join(candidate,name),data);
   }
-  await vendorThree(candidate);await vendorThree(original);
+  const fontFiles = ['cyrillic', 'latin-ext', 'latin'];
+  const fontCss = await readFile(join(root, 'fonts/font.css'), 'utf8');
+  let fontIndex = 0;
+  const localFontCss = fontCss.replace(
+    /url\(https:\/\/fonts\.gstatic\.com\/s\/pixelifysans\/[^)]+\)/g,
+    () => `url(./${fontFiles[fontIndex++]}.woff2)`,
+  );
+  if (fontIndex !== fontFiles.length) throw Error('Pixelify Sans font sources changed');
+  for (const target of [original, candidate]) {
+    await vendorThree(target);
+    await put(join(target, 'fonts/font.css'), localFontCss);
+    for (const name of [...fontFiles.map(subset => `${subset}.woff2`), 'Pixelify-OFL.txt']) {
+      await copyFile(join(root, 'fonts', name), join(target, 'fonts', name));
+    }
+  }
   const localize=s=>replaceOnce(replaceOnce(s,'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','./vendor/three/build/three.module.js'),'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','./vendor/three/examples/jsm/');
-  const source=localize(await readFile(join(original,'index.html'),'utf8'));
+  let source = localize(await readFile(join(original, 'index.html'), 'utf8'));
+  source = replaceOnce(source, '<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
+  source = replaceOnce(source, '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n', '');
+  source = replaceOnce(source,
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">',
+    '<link rel="stylesheet" href="./fonts/font.css">');
   await writeFile(join(original,'index.html'),source);
   const {patchUnderwaterEntry,patchUnderwaterRuntime}=await import(pathToFileURL(adapter).href);
   for(const name of ['three-ascii.mjs','surface.mjs'])await put(join(candidate,'ra',name),await readFile(join(root,name)));

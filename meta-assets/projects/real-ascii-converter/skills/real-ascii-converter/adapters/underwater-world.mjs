@@ -227,7 +227,9 @@ export function attachUnderwaterAscii({THREE, scene, hero, terrainMat, composer,
   button.type='button'; button.className='icon-btn'; button.id='btnUnderwaterAscii';
   button.title='ASCII / оригинал (X); Ч/Б (V)'; button.setAttribute('aria-label',button.title);
   button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17L7 5l5 12M4 12h6M15 7h7M15 12h5M15 17h7"/></svg>';
-  document.getElementById('btnFull')?.before(button);
+  const fullscreen = document.getElementById('v5Full');
+  if (!fullscreen) throw new Error('Underwater game controls are missing');
+  fullscreen.after(button);
   const updateButton=()=>{button.setAttribute('aria-pressed',String(converter.enabled));monoUniform.value=converter.enabled&&monochrome?1:0;};
   function toggle(){converter.setEnabled(!converter.enabled);nextScan=-Infinity;updateButton();}
   function toggleMono(){monochrome=!monochrome;converter.setMonochrome(monochrome);updateButton();}
@@ -266,5 +268,14 @@ export function patchUnderwaterRuntime(source){
   const modelAnchor="obj.rotation.y=rotation;parent.add(obj);";
   const tagged="obj.traverse(part=>{if(part.isMesh){part.userData.asciiMaterial=/fish|manta|angler|seahorse|helmet/.test(name)?'skin':/kelp|coral|grass/.test(name)?'foliage':'stone';}});"+modelAnchor;
   const bedAnchor="group.add(new THREE.Mesh(geo,mat));";
-  return replaceOnce(replaceOnce(source,modelAnchor,tagged),bedAnchor,"const seabedMesh=new THREE.Mesh(geo,mat);seabedMesh.userData.asciiMaterial='stone';group.add(seabedMesh);");
+  // glTF without normals uses Three.js flat shading. Keep that material flag and
+  // prepare geometry once per loaded prototype for the glyph projection.
+  const loadAnchor = 'bb.getSize(dims);object.scale.multiplyScalar(2/Math.max(.1,dims.x,dims.y,dims.z));';
+  const withNormals = replaceOnce(source, loadAnchor, loadAnchor + `
+    object.traverse(part => {
+      if (part.isMesh && !part.geometry.getAttribute('normal')) {
+        part.geometry.computeVertexNormals();
+      }
+    });`);
+  return replaceOnce(replaceOnce(withNormals,modelAnchor,tagged),bedAnchor,"const seabedMesh=new THREE.Mesh(geo,mat);seabedMesh.userData.asciiMaterial='stone';group.add(seabedMesh);");
 }
