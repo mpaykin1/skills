@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: real-ascii-daily
+  group: real-ascii-daily-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
