@@ -34,6 +34,8 @@ if '--transport' in sys.argv[3:]:
             'f:u=>transportPosition(v=>[CX,mix(CANAL_Y,0,v),LOCK_MID],u)',
         'function mechParts(){':
             'const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);\nfunction mechParts(){',
+        'function mechView(){let a=ST.seg,k=a.k,':
+            'function mechView(){const steam=steamCageView();if(steam[0]>0)return steam;let a=ST.seg,k=a.k,',
         '[ropeM,[CAGE_X,CAGE_TOP,CAGE_Z],0,Math.max(.05,CAGE_TOP-(m.cageY+2.5))],[cageWheelM,[CAGE_X,CAGE_TOP,CAGE_Z-.6],m.cageSpin,1]':
             '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]',
     }
@@ -61,6 +63,8 @@ rep("if(e.code==='KeyR'){journey=0;done=false;paused=false;}","if(e.code==='KeyR
 rep("near=lev<5?","near=lev<5&&ST.seg.k===0?",2)
 rep("1-clamp(journey/7,0,1)","(ST.lap?0:1-clamp(journey/7,0,1))",2)
 LW="{let [lw,lo]=mechView();if(lw>0){let le=[p[0]+lo[0]*zoom,p[1]+lo[1]*zoom,p[2]+lo[2]*zoom],lt=[p[0],p[1]+1.6,p[2]];eye=eye.map((v,i)=>mix(v,le[i],lw));target=target.map((v,i)=>mix(v,lt[i],lw));}}"
+if '--transport' in sys.argv[3:]:
+    LW="{let [lw,lo,focus]=mechView();if(lw>0){let lt=focus||[p[0],p[1]+1.6,p[2]],base=focus||p,le=base.map((v,i)=>v+lo[i]*zoom);eye=eye.map((v,i)=>mix(v,le[i],lw));target=target.map((v,i)=>mix(v,lt[i],lw));}}"
 rep("let target=[p[0]*.55,p[1]+1.4-wide*5,p[2]+4.2];forward=","let target=[p[0]*.55,p[1]+1.4-wide*5,p[2]+4.2];"+LW+"forward=")
 rep("p[2]+4.2];if(!camS)","p[2]+4.2];"+LW+"if(!camS)")
 rep("drawMesh(heroMesh,p=>boatTransform([p[0]+.013*Math.sin(time*1.6)*Math.max(0,p[1]-.45),p[1],p[2]]),refl);",

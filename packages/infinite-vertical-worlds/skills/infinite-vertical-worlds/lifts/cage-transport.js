@@ -59,3 +59,9 @@ function steamCageMeshes() {
   mesh = saved;
   return { housing, slider };
 }
+
+function steamCageView() {
+  if (ST.seg.n !== 'descent') return [0];
+  const weight = smooth((ST.seg.s - 6) / 4) * (1 - smooth((ST.seg.s - 16) / 5));
+  return [weight, [-13, 11, -14], [CAGE_X, (CAGE_LO + CAGE_HI) / 2 + .5, CAGE_Z]];
+}
