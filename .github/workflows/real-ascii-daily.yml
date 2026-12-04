@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/real-ascii-daily.yml'
       - 'conveyor/bots/ascii-inbox.mjs'
+      - 'conveyor/bots/ascii-inbox.test.mjs'
       - 'conveyor/queue.json'
       - 'conveyor/inbox/**'
       - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
@@ -100,6 +101,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test manifest selection
+        run: node --test conveyor/bots/ascii-inbox.test.mjs
       - name: Install converter and browser dependencies
         working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
         run: |
