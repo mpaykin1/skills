@@ -26,12 +26,11 @@ https://mpaykin1.github.io/skills/real-ascii-converter/ascii.html (исходн�
 6. **Проверка — готовый скил `meta-game-precision-guard` v2.16** (все действия игрока и последствия, первопричины ошибок, оптимизация без роста размера, Anti-Freeze, микродетали физики/анимации/звука/NPC/интерфейса). Не хватает только бота, который выполняет его автоматизируемую часть на GitHub (C06).
 7. **Нет связки этапов.** Нет `queue.json`-робота, который двигает игру по этапам и публикует готовую.
 
-Задачи на всё это — `conveyor/TASKS.json`. Промпты: `conveyor/prompts/CODEX.md` (длинная работа), `conveyor/prompts/GPT.md` (шаг на 6 минут).
+Задачи на всё это — `conveyor/TASKS.json`. Промпты: см. «Зоны» ниже.
 
 ## Зоны (чтобы задачи не мешали друг другу)
 
-- Конвейер (ветки `claim/conveyor/*`): всё по ASCII-переводу, ботам и скилам — C01–C07 и дальше.
-- Промпт https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md (ветки `claim/real-ascii/*`): только правила в скиллах ChatGPT (R), проверки PR (V), проверка опубликованных игр (G), T2, закрепление экрана подводной игры (T6), T9.
+Все задачи по ASCII (конвейер, бот, IVW, кораблик и вода, Кузница, правила в скилах) — на одной доске [conveyor/DOSKA.md](DOSKA.md), разделены на полосу GPT (шаг до 6 минут) и полосу CODEX (долгая работа). Промпты: ChatGPT — https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/ASCII_GPT.md , Codex — https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/ASCII_CODEX.md .
 
 ## Важно
 
