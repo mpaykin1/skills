@@ -29,4 +29,19 @@ for (const [target, direction] of [['upper', 1], ['lower', -1]]) {
 assert.deepEqual(lift.snapshot().position, [0, 0, -6]);
 assert.deepEqual(lift.unload('lower'), { rider: 'hero', cargo: 'crate' });
 assert.equal(lift.snapshot().totalMass, 0);
+
+assert.equal(lift.board('rider', 'hero', 85, 'lower'), true);
+assert.equal(lift.board('cargo', 'crate', 20, 'lower'), true);
+assert.equal(lift.depart('upper'), true);
+assert.equal(lift.unload('lower', 'cargo'), null);
+assert.equal(lift.tick(10).station, 'upper');
+assert.equal(lift.unload('lower', 'cargo'), null);
+assert.equal(lift.unload('upper', 'cargo'), 'crate');
+assert.equal(lift.unload('upper', 'cargo'), null);
+assert.equal(lift.snapshot().totalMass, 85);
+assert.equal(lift.board('cargo', 'stone', 55, 'upper'), true);
+assert.equal(lift.unload('upper', 'rider'), 'hero');
+assert.equal(lift.depart('lower'), true);
+assert.equal(lift.tick(10).station, 'lower');
+assert.deepEqual(lift.unload('lower'), { rider: null, cargo: 'stone' });
 console.log('IVW transport: passenger and cargo round trip, load limits and station locks pass');

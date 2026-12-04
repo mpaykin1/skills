@@ -15,28 +15,25 @@ export function createTransport({ path, duration, capacity, station = 'lower' })
 
   let time = station === 'lower' ? 0 : duration;
   let direction = 0;
-  let rider = null;
-  let cargo = null;
-  let totalMass = 0;
+  const load = { rider: null, cargo: null };
+  const totalMass = () => (load.rider?.mass ?? 0) + (load.cargo?.mass ?? 0);
 
   function snapshot() {
     return {
       position: transportPosition(path, time / duration),
       station,
       destination: direction > 0 ? 'upper' : direction < 0 ? 'lower' : station,
-      rider,
-      cargo,
-      totalMass
+      rider: load.rider?.id ?? null,
+      cargo: load.cargo?.id ?? null,
+      totalMass: totalMass()
     };
   }
 
   function board(kind, id, mass, from) {
-    if (!station || station !== from || id == null || id === rider || id === cargo
-        || !Number.isFinite(mass) || mass <= 0 || totalMass + mass > capacity) return false;
-    if (kind === 'rider' && rider === null) rider = id;
-    else if (kind === 'cargo' && cargo === null) cargo = id;
-    else return false;
-    totalMass += mass;
+    if (!station || station !== from || id == null || id === load.rider?.id || id === load.cargo?.id
+        || (kind !== 'rider' && kind !== 'cargo') || load[kind] !== null
+        || !Number.isFinite(mass) || mass <= 0 || totalMass() + mass > capacity) return false;
+    load[kind] = { id, mass };
     return true;
   }
 
@@ -59,12 +56,17 @@ export function createTransport({ path, duration, capacity, station = 'lower' })
     return snapshot();
   }
 
-  function unload(at) {
+  function unload(at, kind) {
     if (!station || station !== at) return null;
-    const load = { rider, cargo };
-    rider = cargo = null;
-    totalMass = 0;
-    return load;
+    if (kind !== undefined) {
+      if ((kind !== 'rider' && kind !== 'cargo') || load[kind] === null) return null;
+      const { id } = load[kind];
+      load[kind] = null;
+      return id;
+    }
+    const unloaded = { rider: load.rider?.id ?? null, cargo: load.cargo?.id ?? null };
+    load.rider = load.cargo = null;
+    return unloaded;
   }
 
   return { board, depart, tick, unload, snapshot };
