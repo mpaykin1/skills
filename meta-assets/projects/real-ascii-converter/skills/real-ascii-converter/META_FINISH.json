@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "project": "real-ascii-converter",
+  "checkpoint": "20261203-pages-v077",
+  "sync": "pending canonical private ledger access",
+  "tasks": [
+    {
+      "id": "real-ascii-replace-v070",
+      "priority": 0,
+      "status": "done",
+      "acceptance": [
+        "Rebuild both variants from pinned source",
+        "Require the previous visual gate to fail and the candidate to retain the original palette for water, stone, sky and the hero in both orientations.",
+        "Check glyph contours at 3× and flat fields in the GPU cell probe.",
+        "Inspect actual paired screenshots, unsupported shaders, FPS and gameplay parity",
+        "Measure ASCII-only byte delta",
+        "Publish only verified build; retain previous file"
+      ],
+      "verified_run": 47033173747,
+      "evidence": "checkpoints/20261203-pages-v077/checkpoint.json"
+    },
+    {
+      "id": "real-ascii-isle-publication",
+      "status": "verify",
+      "priority": 0,
+      "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/",
+      "download_url": "https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip",
+      "acceptance": [
+        "Verify live game and touch controls on physical iPhone",
+        "Check both public URLs after each game update"
+      ]
+    },
+    {
+      "id": "real-ascii-three-parity",
+      "status": "verify",
+      "priority": 0,
+      "acceptance": [
+        "Run opening, locomotion, jump, camera, collision, combat and save/load in each biome on matched seeds",
+        "Measure frame time and aliasing on an actual mobile device",
+        "Audit custom shaders still using original rendering and validate physical glass/transmission on a source scene with glass",
+        "Test direct file:// with a browser whose local file navigation is enabled",
+        "Verify precipitation, smoke, fire and waterfalls through their full source event lifetimes and across biomes."
+      ]
+    },
+    {
+      "id": "real-ascii-asset-tools",
+      "status": "ready",
+      "priority": 1,
+      "acceptance": [
+        "Validate ACL and Ozz on the same production skeletal source using independent compression paths",
+        "Verify Material Maker glyph-driven materials and a KTX2 loader on an applicable game asset",
+        "Capture original and ASCII WebGL frames with Spector.js and WebGL Lint"
+      ]
+    },
+    {
+      "id": "real-ascii-engine-port",
+      "status": "blocked",
+      "priority": 2,
+      "dependencies": [
+        "real-ascii-three-parity"
+      ],
+      "acceptance": [
+        "Implement and verify Sprite Stacking, Babylon.js, Godot and Unity adapters on authorized source projects.",
+        "Only introduce Rapier or Recast for an engine migration with a verified requirement"
+      ]
+    },
+    {
+      "id": "real-ascii-meta-sync",
+      "status": "blocked",
+      "priority": 0,
+      "acceptance": [
+        "Store the versioned checkpoint in the existing META ASSETS and read back the exact bytes",
+        "Update the canonical META ARTIFACTS entry",
+        "Merge these tasks into the current canonical META Finish ledger with a guarded write",
+        "Confirm a distribution destination authorized for the embedded game assets"
+      ]
+    },
+    {
+      "id": "real-ascii-map-primitives",
+      "priority": 0,
+      "status": "done",
+      "acceptance": [
+        "Replace both original and ASCII map markers with recognizable existing-asset icons",
+        "Audit and replace primitive placeholders on all screens",
+        "Implement and pass map and primitive diagnostics",
+        "Record before/after and screenshots"
+      ],
+      "evidence": "checkpoints/20261203-pages-v077/checkpoint.json",
+      "verified_run": 47033173747
+    },
+    {
+      "id": "meta-global-no-primitives",
+      "priority": 0,
+      "status": "ready",
+      "dependencies": [
+        "real-ascii-isle-publication"
+      ],
+      "acceptance": [
+        "Apply exact PROGRESS.json global rule to each owned skill and all authorized working branches from catalog.json",
+        "Record plugin release and per-skill GitHub commit; never write main/meta6"
+      ]
+    }
+  ]
+}
