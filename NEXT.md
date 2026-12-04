@@ -1,0 +1,7 @@
+# T-improve-chromium-touch-lock
+- Independent diagnostics only; no game, accepted Island, shared workflow, main or gh-pages edits.
+- Exact tested source blob dd6b903b26ac19690ba2a53d2084a11462b68134 (commit 34483e0198acd9be64a6b723adda4228ad5b79ee).
+- Local real Chromium CDP, Node 22.16.0, synthetic fixed viewport fixture: 412×915: 21077 ms, 1380 samples, 1320 frames; 915×412: 21102 ms, 1382 samples, 1322 frames. Both: two simultaneous trusted touches, one touchcancel, zero active touches, no geometry or viewport change. Deliberate 4 CSS px canvas shift rejected in both orientations. This is NOT a real game test.
+- Reproduce after installing dependencies in the converter directory: `node parallel/T-improve-chromium-touch-lock/check.mjs` from repository root. Optional CHROMIUM_PATH and PW_MODULE support a local browser and Playwright distribution.
+- NEXT: independent review; then T4/T5/T11/T12 owners may import checkChromiumTouchLock from diagnostics/chromium-touch-lock.mjs, pass a real ready-to-play mobile Chromium page, explicit canvas selector, static joystick housing (not nub), and every fixed HUD selector. Execute on both orientations and preserve result. Separately require actual hero movement, correct camera, no stuck controls, menu/rotation tests, WebKit native touch coverage and live Pages/owner verification. Do not promote merely because this component passes.
+- Public Pages unreachable from local sandbox (DNS resolution fails), so no real published game, screenshot or visual acceptance claimed.
