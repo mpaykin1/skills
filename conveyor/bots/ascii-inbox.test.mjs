@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {runInbox} from './ascii-inbox.mjs';
+import {stagePublication} from './ascii-publication.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -56,4 +57,38 @@ test('manifest selection retries games only when a fingerprint changes', async (
   assert.equal((await run('changed-converter', {manifest, converterSha256: hash('new converter')}))[0].id, 'published');
   assert.deepEqual((await run('full-audit', undefined)).map(row => row.id), ids);
   assert.equal(await readFile(queuePath, 'utf8'), queue);
+});
+
+test('publication stages verified HTML and keeps it when a replacement fails', async (context) => {
+  const root = await mkdtemp(join(tmpdir(), 'ascii-publication-'));
+  context.after(() => rm(root, {recursive: true, force: true}));
+  const site = join(root, 'site');
+  const output = join(root, 'output');
+  const html = 'verified HTML';
+  const game = {id: 'game', sourceSha256: hash('source'), converterSha256: hash('converter'),
+    status: 'look', bytes: Buffer.byteLength(html), sha256: hash(html)};
+  const source = join(output, 'games/game/ascii');
+  const published = join(site, 'real-ascii-auto');
+  const report = (rows) => writeFile(join(output, 'ascii-report.json'), JSON.stringify(rows));
+  const manifest = async () => JSON.parse(await readFile(join(published, 'manifest.json'), 'utf8'));
+  const date = '2026-12-04T00:00:00.000Z';
+  await mkdir(source, {recursive: true});
+  await writeFile(join(source, 'index.html'), 'changed HTML');
+  await report([game]);
+
+  await assert.rejects(stagePublication(site, output, {passed: true, date}), /differs/);
+  await writeFile(join(source, 'index.html'), html);
+  assert.equal(await stagePublication(site, output, {passed: true, date}), true);
+  assert.deepEqual((await manifest()).games, [{id: 'game', sourceSha256: game.sourceSha256,
+    converterSha256: game.converterSha256, date, status: 'published', sha256: game.sha256}]);
+
+  const newSource = hash('new source');
+  await report([{...game, sourceSha256: newSource, status: 'inbox'}]);
+  await stagePublication(site, output, {passed: false, date});
+  assert.deepEqual((await manifest()).games, [{id: 'game', sourceSha256: newSource,
+    converterSha256: game.converterSha256, date, status: 'failed'}]);
+  assert.equal(await readFile(join(published, 'game/index.html'), 'utf8'), html);
+
+  await report([]);
+  assert.equal(await stagePublication(site, output, {passed: false, date}), false);
 });
