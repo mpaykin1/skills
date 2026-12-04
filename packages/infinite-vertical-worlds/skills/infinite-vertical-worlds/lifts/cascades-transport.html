@@ -65,6 +65,12 @@ for(let i=0;i<levels;i++){activeDistrict=i;mesh=districts[i];let y=Y(i),a=front(
 for(let j=0;j<13;j++){let z=a+1+(b-a-2)*(j+.5)/13,x=side*(sideX(z,i)+.28+hash(j,i)*.85),yy=shoreY(z,i,0);for(let k=0;k<3;k++){let aa=hash(j,k,i)*6.28,hh=.25+hash(k,j,i)*.45;limb([x,yy,z],[x+Math.sin(aa)*.19,yy+hh,z+Math.cos(aa)*.16],.018,.008,k===1?'grassLit':'vine');}}}
 if(i>0){let z=b-7;for(let side of [-1,1]){let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;for(let j=0;j<6;j++){let r=1.1+.38,aa=j*Math.PI/5;let xx=x+Math.cos(aa)*r,cy=yy+2+Math.sin(aa)*r;ell(xx,cy,z-.47,.11,.11,.08,'gold',6);}for(let side2 of [-1,1]){let xx=x+side2*1.58;limb([xx,yy+.25,z-.52],[xx,yy+1.85,z-.52],.045,.045,'gold');}}}}
 mesh=staticMesh;
+// Quintic easing keeps acceleration continuous at both landings.
+function transportPosition(path, fraction) {
+  const u = Math.min(1, Math.max(0, fraction));
+  return path(u ** 3 * (10 + u * (-15 + 6 * u)));
+}
+
 // A carrier on a reversible, world-space path. The world supplies the safe
 // stations and handles collision, boarding input and visual attachments.
 function createTransport({ path, duration, capacity, station = 'lower' }) {
@@ -81,11 +87,8 @@ function createTransport({ path, duration, capacity, station = 'lower' }) {
   let totalMass = 0;
 
   function snapshot() {
-    const u = Math.min(1, Math.max(0, time / duration));
-    // Quintic easing keeps acceleration continuous at both landings.
-    const position = path(u ** 3 * (10 + u * (-15 + 6 * u)));
     return {
-      position,
+      position: transportPosition(path, time / duration),
       station,
       destination: direction > 0 ? 'upper' : direction < 0 ? 'lower' : station,
       rider,
@@ -140,6 +143,11 @@ const cageRide = (() => {
   const duration = 5.5;
   const dwell = 3;
   const leg = duration + dwell;
+  const departures = [[dwell, 'upper'], [leg + dwell, 'lower']];
+  // Gauge pressure in Pa. Reserve force for friction and the empty cage.
+  const pressure = 180000;
+  const pistonRadius = 0.095;
+  const capacity = Math.floor((pressure * Math.PI * pistonRadius ** 2 - 2800) / 9.81);
   let carrier;
   let phase = 0;
 
@@ -147,7 +155,7 @@ const cageRide = (() => {
     carrier = createTransport({
       path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z],
       duration,
-      capacity: 140
+      capacity
     });
     carrier.board('rider', 'lantern-passenger', 80, 'lower');
     phase = 0;
@@ -156,8 +164,8 @@ const cageRide = (() => {
   return function ride(time) {
     const next = time % (2 * leg);
     if (!carrier || next < phase) reset();
-    for (const [start, target] of [[dwell, 'upper'], [leg + dwell, 'lower']]) {
-      if (next >= start && (phase < start || phase === 0)) {
+    for (const [start, target] of departures) {
+      if (next >= start && phase < start) {
         carrier.tick(start - phase);
         carrier.depart(target);
         phase = start;
@@ -168,6 +176,28 @@ const cageRide = (() => {
     return state;
   };
 })();
+
+function steamCageMeshes() {
+  const housing = [];
+  const slider = [];
+  const x = CAGE_X + 1.42;
+  const bottom = CAGE_LO - 1.25;
+  const top = CAGE_HI + 1.6;
+  const saved = mesh;
+  mesh = housing;
+  limb([x, bottom, CAGE_Z], [x, top, CAGE_Z], .34, .27, 'rockDark');
+  for (let y = bottom; y < top; y += 2.15) {
+    limb([x, y, CAGE_Z], [x, Math.min(y + .13, top), CAGE_Z], .37, .37, 'gold');
+  }
+  limb([x, bottom + .5, CAGE_Z], [x + .85, bottom + .5, CAGE_Z], .1, .1, 'gold');
+  ell(x + .85, bottom + .93, CAGE_Z, .37, .48, .37, 'rockDark');
+  limb([x + .85, bottom + 1.2, CAGE_Z], [x + .85, bottom + 1.75, CAGE_Z], .12, .09, 'gold');
+  mesh = slider;
+  limb([.77, .13, 0], [1.42, .13, 0], .12, .12, 'gold');
+  limb([1.42, -.13, 0], [1.42, .39, 0], .43, .41, 'gold');
+  mesh = saved;
+  return { housing, slider };
+}
 
 // ===== IVW LIFT KIT (Infinite Vertical Worlds): ship lift with counterweights, high aqueduct canal, water lock, people lift =====
 // Each moving part is real XYZ geometry. One route state drives the boat, caisson, counterweights, cables, sheaves, gates
@@ -181,13 +211,13 @@ const seg=[
  {n:'descent',len:DESC,f:u=>descentPath(u*DESC)},
  {n:'toLift',len:9,sp:1.5,f:u=>bez(E,add(E,[0,0,-3]),add(Lp,[0,0,3.5]),Lp,u)},
  {n:'liftWait',len:1.6,sp:1,f:()=>Lp},
- {n:'liftUp',len:CANAL_Y-YB,sp:4.6,f:u=>[0,mix(YB,CANAL_Y,smooth(u)),LIFT_Z]},
+ {n:'liftUp',len:CANAL_Y-YB,sp:4.6,f:u=>transportPosition(v=>[0,mix(YB,CANAL_Y,v),LIFT_Z],u)},
  {n:'liftTop',len:1.3,sp:1,f:()=>T},
  {n:'bridge',len:22,sp:2.4,f:u=>bez(T,[-8,CANAL_Y,LIFT_Z],[CX,CANAL_Y,LIFT_Z+3],C0,u)},
  {n:'canal',len:C1[2]-C0[2],sp:3.8,f:u=>[CX,CANAL_Y,mix(C0[2],C1[2],u)]},
  {n:'lockIn',len:LOCK_MID-C1[2],sp:1.2,f:u=>[CX,CANAL_Y,mix(C1[2],LOCK_MID,u)]},
  {n:'lockClose',len:1.8,sp:1,f:()=>K},
- {n:'lockLower',len:CANAL_Y,sp:.7,f:u=>[CX,mix(CANAL_Y,0,smooth(u)),LOCK_MID]},
+ {n:'lockLower',len:CANAL_Y,sp:.7,f:u=>transportPosition(v=>[CX,mix(CANAL_Y,0,v),LOCK_MID],u)},
  {n:'lockOpen',len:1.8,sp:1,f:()=>K0},
  {n:'exit',len:30,sp:2.2,f:u=>bez(K0,[CX,0,-1],[0,0,3],S0,u)}];
 let start=[],acc=0;for(let s of seg){start.push(acc);acc+=s.len;}
@@ -272,12 +302,13 @@ function gothicRuin(x,y,z,k,seed){let L=6*k,W=3.2*k;box(x,y-2,z,W+1,2.2,L+1,'roc
  for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8,r=15;tri([0,YB+.42,-176],[Math.cos(a)*r/.8,YB+.42,-176+Math.sin(a)*r/1.1],[Math.cos(b)*r/.8,YB+.42,-176+Math.sin(b)*r/1.1],'waterLight');}
  for(let [x,z,k] of [[-24,-190,1.7],[22,-196,1.4],[-6,-205,2.1],[40,-178,1.2]])gothicRuin(x,backH(x,z),z,k,Math.round(x+z));}
 for(let s of [-1,1])for(let j=0;j<7;j++){let z=-158+j*26+hash(j,s)*8,d=riverD(z)+(hash(s,j,4)>.5?11:-10)+hash(j,s,5)*3;if(z>3&&22+d<56)continue;gothicRuin(s*(22+d),farH(s,d,z),z,1.1+hash(s,j,6)*.7,j*7+(s>0?3:0));}
+const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);
 function mechParts(){let m=mech(),S=SHEAVE_Y;return [
  [caissonM,[0,m.cy,LIFT_Z],0,1],[cwM,[0,m.cw,LIFT_Z],0,1],
  [cableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cy+4.2))],[cwCableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cw+2.4))],
  [wheelM,[1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[-1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[1,S,LIFT_Z-3.1],-m.spin,1],[wheelM,[-1,S,LIFT_Z-3.1],-m.spin,1],
  [lockWaterM,[0,m.lockY,0],0,1],[gateM,[CX,m.gUp*8,LOCK_A],0,1],[gateM,[CX,m.gDown*8,LOCK_B],0,1],
- [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[ropeM,[CAGE_X,CAGE_TOP,CAGE_Z],0,Math.max(.05,CAGE_TOP-(m.cageY+2.5))],[cageWheelM,[CAGE_X,CAGE_TOP,CAGE_Z-.6],m.cageSpin,1]];}
+ [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]];}
 try{window.__ivwLift={ST,ROUTE,mech};}catch(e){}
 
 // GRAPHICS NONREGRESSION: RealASCII3d(3).html is the minimum visual standard. Preserve semantic palette, geometry, glyphs, light, detail; use camera dolly/zoom rather than reducing quality.

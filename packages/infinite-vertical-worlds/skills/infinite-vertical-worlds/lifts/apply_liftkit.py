@@ -22,11 +22,25 @@ rep("quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(
 KIT=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'liftkit.js')).read()
 if '--transport' in sys.argv[3:]:
     transport = Path(__file__).with_name('transport.mjs').read_text()
-    assert transport.count('export function createTransport(') == 1
-    transport = transport.replace('export function createTransport(', 'function createTransport(')
-    old = 'let c=t%17,cs=c<3?0:c<8.5?smooth((c-3)/5.5):c<11.5?1:1-smooth((c-11.5)/5.5),cageY=mix(CAGE_LO,CAGE_HI,cs);'
-    assert KIT.count(old) == 1
-    KIT = transport + '\n' + Path(__file__).with_name('cage-transport.js').read_text() + '\n' + KIT.replace(old, 'let cageY=cageRide(t).position[1];')
+    for name in ['transportPosition', 'createTransport']:
+        assert transport.count(f'export function {name}(') == 1
+        transport = transport.replace(f'export function {name}(', f'function {name}(')
+    substitutions = {
+        'let c=t%17,cs=c<3?0:c<8.5?smooth((c-3)/5.5):c<11.5?1:1-smooth((c-11.5)/5.5),cageY=mix(CAGE_LO,CAGE_HI,cs);':
+            'let cageY=cageRide(t).position[1];',
+        'f:u=>[0,mix(YB,CANAL_Y,smooth(u)),LIFT_Z]':
+            'f:u=>transportPosition(v=>[0,mix(YB,CANAL_Y,v),LIFT_Z],u)',
+        'f:u=>[CX,mix(CANAL_Y,0,smooth(u)),LOCK_MID]':
+            'f:u=>transportPosition(v=>[CX,mix(CANAL_Y,0,v),LOCK_MID],u)',
+        'function mechParts(){':
+            'const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);\nfunction mechParts(){',
+        '[ropeM,[CAGE_X,CAGE_TOP,CAGE_Z],0,Math.max(.05,CAGE_TOP-(m.cageY+2.5))],[cageWheelM,[CAGE_X,CAGE_TOP,CAGE_Z-.6],m.cageSpin,1]':
+            '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]',
+    }
+    for old, new in substitutions.items():
+        assert KIT.count(old) == 1
+        KIT = KIT.replace(old, new)
+    KIT = transport + '\n' + Path(__file__).with_name('cage-transport.js').read_text() + '\n' + KIT
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')

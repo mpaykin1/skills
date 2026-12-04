@@ -1,3 +1,9 @@
+// Quintic easing keeps acceleration continuous at both landings.
+export function transportPosition(path, fraction) {
+  const u = Math.min(1, Math.max(0, fraction));
+  return path(u ** 3 * (10 + u * (-15 + 6 * u)));
+}
+
 // A carrier on a reversible, world-space path. The world supplies the safe
 // stations and handles collision, boarding input and visual attachments.
 export function createTransport({ path, duration, capacity, station = 'lower' }) {
@@ -14,11 +20,8 @@ export function createTransport({ path, duration, capacity, station = 'lower' })
   let totalMass = 0;
 
   function snapshot() {
-    const u = Math.min(1, Math.max(0, time / duration));
-    // Quintic easing keeps acceleration continuous at both landings.
-    const position = path(u ** 3 * (10 + u * (-15 + 6 * u)));
     return {
-      position,
+      position: transportPosition(path, time / duration),
       station,
       destination: direction > 0 ? 'upper' : direction < 0 ? 'lower' : station,
       rider,
