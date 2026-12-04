@@ -13,7 +13,7 @@
       "id": "C02-ascii-from-inbox",
       "order": 2,
       "title": "ASCII-бот берёт игры из conveyor/inbox",
-      "do": "Универсальный адаптер: для каждой папки conveyor/inbox/<id>/index.html со stage=inbox в queue.json бот строит ASCII-версию тем же движком, что эталон (Three.js-игры — через three-bridge/three-ascii; Canvas2D — пост-проход по кадру на GPU). Если универсальный не подходит — отдельный adapters/<id>.mjs + <id>.ci.mjs. Результат в conveyor/games/<id>/ascii/index.html, stage → look. Игра должна оставаться в своей области видимости (обёртка в функцию, правило про iPhone).",
+      "do": "СНАЧАЛА доделать брошенный участок T3 (универсальный конвертер для игр на Three.js) из промпта https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md — продолжать ветку work/real-ascii/T3 по её NEXT.md, не начинать заново; так же продолжать брошенные игровые адаптеры T4, T5, T11, T12 (их ветки work/real-ascii/<T>). Затем: бот сам берёт каждую игру из conveyor/inbox/<id>/index.html со stage=inbox — игры на Three.js через общий модуль T3 без ручного адаптера; игры на Canvas2D/другом рендере — через общий 2D-путь (наработка T12: измеренный атлас глифов). Результат в conveyor/games/<id>/ascii/index.html, stage → look. Игра в своей области видимости (обёртка в функцию, правило про iPhone).",
       "proof": "прогон Actions, где тестовая игра из inbox дошла до stage=look"
     },
     {
