@@ -15,7 +15,35 @@ concurrency:
   group: real-ascii-daily-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  plan:
+    # Owner rule 04.12.2026: the bot must not rebuild a game that is already done.
+    # Scheduled runs skip everything when sources and converter are unchanged since
+    # the last publication (BUILD_KEY in gh-pages). Manual runs and branch pushes always build.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.key.outputs.skip }}
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          persist-credentials: false
+      - id: key
+        run: |
+          set -euo pipefail
+          key=$(git rev-parse HEAD:meta-assets/projects/real-ascii-converter HEAD:meta-assets/projects/experiment07/stage18/source-original.html HEAD:.github/workflows/real-ascii-daily.yml | sha256sum | cut -c1-40)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          published=$(git fetch -q --depth 1 origin gh-pages && git show FETCH_HEAD:real-ascii-auto/BUILD_KEY 2>/dev/null || true)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$published" = "$key" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Nothing new: all games already published for key $key — skipped (no repeats)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
   build:
+    needs: plan
+    if: needs.plan.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -86,7 +114,7 @@ jobs:
           echo "## Real ASCII daily build: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
           echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
   publish:
-    needs: build
+    needs: [plan, build]
     # Publishes by committing to the existing gh-pages branch (the site source).
     # No Pages setting change, no deploy-pages: nothing already published is removed.
     if: github.ref_name == 'main' && github.event_name != 'push'
@@ -121,6 +149,7 @@ jobs:
             mkdir -p "site/real-ascii-auto/$id"
             cp -a "$game/." "site/real-ascii-auto/$id/"
           done
+          echo "${{ needs.plan.outputs.key }}" > site/real-ascii-auto/BUILD_KEY
       - name: Commit to gh-pages
         working-directory: site
         run: |
