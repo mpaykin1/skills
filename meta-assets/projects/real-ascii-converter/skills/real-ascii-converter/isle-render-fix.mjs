@@ -1,4 +1,4 @@
-import {emitScopedRenderSource} from './three-bridge-source.mjs';
+import {emitScopedRenderSource,emitRefreshSource} from './three-bridge-source.mjs';
 // Applied to the pinned island bridge at build time. Fail closed on source drift.
 export function patchIsleRenderBridge(source) {
   const replace=(before,after)=>{if(!source.includes(before))throw Error('Island render bridge drift: '+before);source=source.replace(before,()=>after);};
@@ -16,6 +16,7 @@ export function patchIsleRenderBridge(source) {
   replace("'vec3(position.xy*uSize,0.0)');\n    if(v.includes('attribute float aLayer", "'vec3(position.xy*uSize,0.0)','vec3(0.0,0.0,1.0)',{densityScale:0.9});\n    if(v.includes('attribute float aLayer");
   // Effects suppression must be scoped to rendering, never persist in the original game state.
   replace('  if(ascii.enabled){FX.uAberr.value=0;FX.uGrain.value=0;FX.uGlitch.value=0;dofH.uniforms.uAmount.value=0;dofV.uniforms.uAmount.value=0;bloom.strength*=.3;}','');
+  replace("let nextAsciiScan=0;\nfunction refreshAscii(){\n  ascii.update(G.time);\n  // Preserve existing post-process passes; suppress only the settings that smear/flicker glyphs.\n\n  if(G.time<nextAsciiScan)return;nextAsciiScan=G.time+.1;ascii.scan(scene);\n}",emitRefreshSource({clock:'G.time',rescanOnRewind:false,legacyComment:'Preserve existing post-process passes; suppress only the settings that smear/flicker glyphs.'}));
   replace('// Diagnostic hook: no new game update or rendering pass.',`${emitScopedRenderSource({"name":"raRender","converter":"ascii","composer":"composer","uniforms":["FX.uAberr","FX.uGrain","FX.uGlitch","dofH.uniforms.uAmount","dofV.uniforms.uAmount","FX.uDesat"],"bloom":"bloom","bloomScale":0.3})}
 // Diagnostic hook: no new game update or rendering pass.`);
   replace("version:'0.7.2'","version:'0.7.7'");
