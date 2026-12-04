@@ -8,8 +8,10 @@ import numpy as np
 from PIL import Image, ImageSequence, ImageChops, ImageStat
 
 
-def load(path):
+def load(path, *, require_gif=False):
     with Image.open(path) as im:
+        if require_gif and im.format != 'GIF':
+            raise ValueError(f'GIF format required: {path.name} (decoded {im.format})')
         loop=im.info.get('loop'); fs=[]; ts=[]; rgb=[]
         for f in ImageSequence.Iterator(im):
             rgb.append(f.convert('RGB').copy())
@@ -66,7 +68,7 @@ def main():
                 if urlparse(response.geturl()).hostname!='raw.githubusercontent.com': raise ValueError('P22: unexpected redirect')
                 payload=response.read()
             temp=tempfile.TemporaryDirectory();a.candidate=Path(temp.name)/a.candidate.name;a.candidate.write_bytes(payload);data['publication_source_verified']=True
-        fs,ts,loop,rgb=load(a.candidate);n=len(fs);h,w=fs[0].shape[:2]
+        fs,ts,loop,rgb=load(a.candidate, require_gif=True);n=len(fs);h,w=fs[0].shape[:2]
         data.update(sha256=hashlib.sha256(a.candidate.read_bytes()).hexdigest(),size_px=[w,h],frames=n,bytes=a.candidate.stat().st_size,durations_ms=ts,loop=loop)
         cfg=json.loads(a.action_json.read_text()) if a.action_json else {};root=a.action_json.parent if a.action_json else Path('.')
         name=a.candidate.stem.lower();inferred='jump' if re.search('jump|bump',name) else 'light' if re.search('light|brake|night',name) else 'damage' if 'damage' in name else 'turn' if 'turn' in name else 'drive' if 'drive' in name else 'other'
@@ -143,7 +145,7 @@ def main():
                 counts=[sum(v>=.10 for v in row) for row in changed];result.update(zone_changed_fractions=changed,zones_changed_min=min(counts),zones_changed_per_frame=counts)
                 if min(counts)<3: fail('P10/P13','fewer than 3 substantially changed zones')
         if a.preserve_prefix:
-            old,ot,_,orgb=load(a.preserve_prefix)
+            old,ot,_,orgb=load(a.preserve_prefix, require_gif=True)
             if len(old)<2 or n<=len(old) or old[0].shape!=fs[0].shape: fail('P4','invalid preserved prefix')
             else:
                 same=all(np.array_equal(x,y) for x,y in zip(old,fs));oldmax=max(diff(x,y) for x,y in zip(orgb,orgb[1:]));newmax=max(adj[len(old)-1:]+[seam]);timing=ts[:len(old)]==ot;data['preservation']={'prefix_exact':same,'timing_exact':timing,'old_max':oldmax,'new_seam_max':newmax}

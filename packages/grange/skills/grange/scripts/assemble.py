@@ -15,8 +15,8 @@ p.add_argument('--alpha-threshold',type=int,default=128)
 p.add_argument('--apng',action='store_true')
 p.add_argument('--once',action='store_true')
 a=p.parse_args()
-if min(a.rows,a.cols)<1 or not 10<=a.ms or not 1<=a.alpha_threshold<=255:
-    p.error('Invalid grid, duration or alpha threshold')
+if min(a.rows,a.cols)<1 or not 10<=a.ms<=655350 or a.ms%10 or not 1<=a.alpha_threshold<=255:
+    p.error('Invalid grid, duration or alpha threshold; GIF duration must be 10–655350 ms in multiples of 10')
 if a.source.is_dir():
     frames=[Image.open(f).convert('RGBA') for f in sorted(a.source.glob('*.png'))]
 else:
@@ -63,6 +63,7 @@ with Image.open(a.output) as check:
     if check.n_frames!=len(frames): raise RuntimeError('Encoded GIF frame count differs')
     for i in range(check.n_frames):
         check.seek(i)
+        if check.info.get('duration')!=a.ms: raise RuntimeError(f'Encoded frame {i} duration differs')
         if check.convert('RGBA').getchannel('A').getextrema()!=(0,255):raise RuntimeError(f'Encoded frame {i} alpha invalid')
 if a.apng:
     frames[0].save(a.output.with_suffix('.png'),save_all=True,append_images=frames[1:],duration=a.ms,loop=1 if a.once else 0,disposal=1,blend=0)
