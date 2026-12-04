@@ -1,0 +1,140 @@
+name: Real ASCII daily gated rebuild
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [work/real-ascii/T13, lab/real-ascii-converter-v010]
+    paths:
+      - '.github/workflows/real-ascii-daily.yml'
+      - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
+permissions:
+  contents: read
+concurrency:
+  group: real-ascii-daily
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'lab/real-ascii-converter-v010' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Install Chromium
+        run: |
+          npx playwright-core install --with-deps chromium
+          browser="$(node -p "require('playwright-core').chromium.executablePath()")"
+          echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+          # The legacy parity diagnostic expects this exact executable path.
+          if [ ! -x /usr/bin/chromium ]; then
+            printf '#!/bin/sh\nexec "%s" "$@"\n' "$browser" | sudo tee /usr/bin/chromium >/dev/null
+            sudo chmod +x /usr/bin/chromium
+          fi
+      - name: Rebuild both accepted distributions and enforce byte parity
+        run: |
+          set -euo pipefail
+          SOURCE=../../../experiment07/stage18/source-original.html
+          mkdir -p "$RUNNER_TEMP/ra-checks/pair" "$RUNNER_TEMP/ra-green/island"
+          node diagnostics/check-accepted-isle.mjs "$SOURCE"
+          node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/pair/original.html" baseline
+          node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/pair/converted.html"
+          node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/ascii.html" --ascii-only
+          printf '%s  %s\n' c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081 "$RUNNER_TEMP/ra-checks/pair/converted.html" 0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e "$RUNNER_TEMP/ra-checks/ascii.html" | sha256sum -c -
+      - name: Visual, gameplay, map and primitive gates
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/ra-checks"
+          node diagnostics/check-ascii-look.cjs "$D/pair/converted.html" "$D/look" --combat
+          node diagnostics/check-map-icons.cjs "$D/pair/converted.html" "$D/map"
+          node diagnostics/check-primitives.cjs "$D/pair/converted.html" "$D/primitives"
+          node diagnostics/check-isle.cjs "$D/pair/converted.html"
+          python3 -m http.server 4193 --bind 127.0.0.1 --directory "$D/pair" > "$D/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4193/original.html -o /dev/null && break; sleep 1; done
+          node diagnostics/check-isle-parity.cjs
+          cp "$D/pair/converted.html" "$RUNNER_TEMP/ra-green/island/index.html"
+          cp "$D/ascii.html" "$RUNNER_TEMP/ra-green/island/ascii.html"
+      - name: Discover and gate additional game adapters
+        run: node daily-adapters.mjs "$RUNNER_TEMP/ra-checks" "$RUNNER_TEMP/ra-green"
+      - name: Preserve diagnostic results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-daily-diagnostics
+          path: ${{ runner.temp }}/ra-checks/
+          if-no-files-found: warn
+      - name: Store only fully gated games
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-daily-green
+          path: ${{ runner.temp }}/ra-green/
+          if-no-files-found: error
+      - name: Outcome
+        if: always()
+        run: |
+          echo "## Real ASCII daily build: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    needs: build
+    # Publishes by committing to the existing gh-pages branch (the site source).
+    # No Pages setting change, no deploy-pages: nothing already published is removed.
+    if: github.ref_name == 'main' && github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: real-ascii-gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-ascii-daily-green
+          path: green
+      - name: Keep accepted Island, add gated games
+        run: |
+          set -euo pipefail
+          test -f site/real-ascii-converter/index.html
+          test -f site/real-ascii-converter/ascii.html
+          cmp site/real-ascii-converter/index.html green/island/index.html
+          cmp site/real-ascii-converter/ascii.html green/island/ascii.html
+          mkdir -p site/real-ascii-auto
+          for game in green/*; do
+            test -d "$game"
+            id=$(basename "$game")
+            mkdir -p "site/real-ascii-auto/$id"
+            cp -a "$game/." "site/real-ascii-auto/$id/"
+          done
+      - name: Commit to gh-pages
+        working-directory: site
+        run: |
+          set -euo pipefail
+          git config user.name "real-ascii-bot"
+          git config user.email "real-ascii-bot@users.noreply.github.com"
+          git add real-ascii-auto
+          if git diff --cached --quiet; then echo "No changes" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -m "Real ASCII bot: gated build ${GITHUB_SHA::7} run ${GITHUB_RUN_ID}"
+          git push origin HEAD:gh-pages
+          echo "Gated files pushed to gh-pages." >> "$GITHUB_STEP_SUMMARY"
+      - name: Request branch-based Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.url' >> "$GITHUB_STEP_SUMMARY"
+          echo "Pages build requested; live URL still requires verification: https://mpaykin1.github.io/skills/real-ascii-auto/island/" >> "$GITHUB_STEP_SUMMARY"
