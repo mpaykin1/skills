@@ -99,8 +99,14 @@ async function run(type, opts = {}) {
     page.on('pageerror', (e) => problems.push(e.message));
     await page.addInitScript(() => { window.t = window.P = window.g = window.W = window.H = 1; });
     await page.goto(entry);
-    await page.waitForFunction(() => window.__ivwLift && Number(document.querySelector('canvas').dataset.frames || 0) >= 4
-      || document.querySelector('canvas').dataset.renderer === 'canvas-compatibility', null, {timeout: 45000});
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('canvas');
+      return window.__ivwLift && (Number(canvas.dataset.frames || 0) >= 4
+        || canvas.dataset.renderer === 'canvas-compatibility')
+        || document.querySelector('#err')?.style.display === 'grid';
+    }, null, {timeout: 45000});
+    const renderer = await page.locator('canvas').getAttribute('data-renderer');
+    assert.ok(renderer, await page.locator('#err').textContent());
     await checkMechanismTravel(page);
     const total = await page.evaluate(() => window.__ivwLift.ROUTE.total);
     const starts = await page.evaluate(() => window.__ivwLift.ROUTE.start);
@@ -124,7 +130,7 @@ async function run(type, opts = {}) {
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
     assert.deepEqual(problems, []);
-    console.log(type.name() + ': OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
+    console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }
 }
 await run(chromium, {executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});

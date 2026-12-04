@@ -41,6 +41,8 @@ if '--transport' in sys.argv[3:]:
         assert KIT.count(old) == 1
         KIT = KIT.replace(old, new)
     KIT = transport + '\n' + Path(__file__).with_name('cage-transport.js').read_text() + '\n' + KIT
+    rep('if(!gl){legacyRenderer(c);return;}', 'if(!gl){fail(new Error("WebGL 2 unavailable"));return;}')
+    rep('}catch(e){console.error(e);legacyRenderer(c)}', '}catch(e){fail(e)}')
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')

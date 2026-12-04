@@ -357,7 +357,7 @@ let last=performance.now(),rendered=0;function loop(now){let dt=Math.min(.08,(no
 // GPU microglyph renderer. Each triangle retains original XYZ geometry and semantic material.
 const gl=c.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'}),err=document.querySelector('#err');
 function fail(e){err.textContent='WebGL 2: '+(e.message||e);err.style.display='grid';console.error(e)}
-if(!gl){legacyRenderer(c);return;}
+if(!gl){fail(new Error("WebGL 2 unavailable"));return;}
 const chars=" .:-~=+o*#|/,;v^\\'";
 const VS=`#version 300 es
 precision highp float;
@@ -467,5 +467,5 @@ function frame(now){let dt=last?Math.min(.07,(now-last)/1000):0;last=now;advance
  gl.bindFramebuffer(gl.FRAMEBUFFER,glow.f);gl.disable(gl.DEPTH_TEST);gl.useProgram(glowP);bind(0,scene.t);i(glowP,'uScene',0);v2(glowP,'uGrid',[W,H]);f(glowP,'uTime',time);{let md=unit([-.23,.26,.94]),dz=dot(md,ca.f);v3(glowP,'uMoon',dz>.05?[(dot(md,ca.r)*ca.lens[0]/dz+1)/2,(dot(md,ca.u)*ca.lens[1]/dz+1)/2,1]:[0,0,0]);}gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,sharp.f);gl.useProgram(sharpP);bind(0,scene.t);i(sharpP,'uScene',0);v2(sharpP,'uGrid',[W,H]);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.disable(gl.DEPTH_TEST);gl.useProgram(compose);bind(0,scene.t);bind(1,at);bind(0,sharp.t);bind(2,glow.t);i(compose,'uScene',0);i(compose,'uAtlas',1);i(compose,'uGlow',2);v2(compose,'uRes',[c.width,c.height]);f(compose,'uTime',time);f(compose,'uGlitch',glitch);v2(compose,'uGrid',[W,H]);v2(compose,'uCell',[cellX,cellY]);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);c.dataset.renderer="webgl2";c.dataset.frames=String((Number(c.dataset.frames)||0)+1);requestAnimationFrame(frame);}
 resize();addEventListener('resize',resize,{passive:true});requestAnimationFrame(frame);c.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('контекст потерян');});c.addEventListener('webglcontextrestored',()=>location.reload());
-}catch(e){console.error(e);legacyRenderer(c)}
+}catch(e){fail(e)}
 })();</script></html>
