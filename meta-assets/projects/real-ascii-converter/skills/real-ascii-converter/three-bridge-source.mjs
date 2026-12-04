@@ -12,3 +12,18 @@ function ${name}(raw){
   finally{uniforms.forEach((u,i)=>u.value=saved[i]);${bloom?`${bloom}.strength=strength;`:""}}
 }`;
 }
+
+// Three.js r160 exposes its renderer as an instance method. Wrap the same
+// render call so game code keeps seeing its original material references.
+export function instrumentThreeRenderer(source) {
+  const render = /this\.render\s*=\s*function\s*\(\s*scene\s*,\s*camera\s*\)\s*\{/g;
+  if (!/class\s+WebGLRenderer\b/.test(source) || [...source.matchAll(render)].length !== 1) {
+    throw new Error('Unsupported Three.js renderer entry');
+  }
+  const bindings = 'CanvasTexture, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, ShaderChunk, ShaderMaterial, Vector2';
+  return `import { renderWithAscii } from 'real-ascii:runtime';\n` + source.replace(render, (head) =>
+    `${head}
+      return renderWithAscii({${bindings}}, scene, () => realAsciiOriginalRender.call(this, scene, camera));
+    };
+    function realAsciiOriginalRender(scene, camera) {`);
+}

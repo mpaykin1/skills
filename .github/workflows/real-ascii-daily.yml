@@ -4,9 +4,14 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    branches: [work/real-ascii/T13, lab/real-ascii-converter-v010, work/conveyor/C01-ascii-in-main]
+    branches: [work/real-ascii/T13, lab/real-ascii-converter-v010, work/conveyor/C01-ascii-in-main, work/conveyor/C02-ascii-from-inbox]
     paths:
       - '.github/workflows/real-ascii-daily.yml'
+      - 'conveyor/bots/ascii-inbox.mjs'
+      - 'conveyor/bots/ascii-inbox.test.mjs'
+      - 'conveyor/bots/ascii-publication.mjs'
+      - 'conveyor/queue.json'
+      - 'conveyor/inbox/**'
       - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
       - 'meta-assets/projects/experiment07/stage18/source-original.html'
 permissions:
@@ -113,6 +118,103 @@ jobs:
         run: |
           echo "## Real ASCII daily build: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
           echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
+  inbox:
+    if: github.ref_name == 'main' || github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test manifest selection and publication staging
+        run: node --test conveyor/bots/ascii-inbox.test.mjs
+      - name: Install converter and browser dependencies
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+        run: |
+          npm ci --ignore-scripts
+          npx playwright-core install --with-deps chromium webkit
+      - name: Build conveyor inbox candidates
+        run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
+      - name: Show per-game result in the run summary
+        if: always()
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/conveyor/ascii-report.json" >> "$GITHUB_STEP_SUMMARY" <<'JS'
+          import {readFileSync, existsSync} from 'node:fs';
+          const file = process.argv[2];
+          if (!existsSync(file)) { console.log('ascii-report.json not created'); process.exit(0); }
+          const rows = JSON.parse(readFileSync(file, 'utf8'));
+          const clean = (s) => String(s ?? '').replace(/[|\n\r]+/g, ' ').slice(0, 300);
+          console.log('### ASCII inbox: ' + rows.filter((r) => r.status === 'look').length + ' / ' + rows.length + ' reached look\n');
+          console.log('| game | status | step | error |\n|---|---|---|---|');
+          for (const r of rows) console.log('| ' + [r.id, r.status, r.step, r.error].map(clean).join(' | ') + ' |');
+          JS
+      - name: Require Observer V7 to reach look on the C02 branch
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/conveyor" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const root = process.argv[2];
+          const id = 'observer-world-en-v7';
+          const readJson = (name) => JSON.parse(readFileSync(join(root, name), 'utf8'));
+          const check = readJson('ascii-report.json').find((game) => game.id === id);
+          assert.equal(check?.status, 'look', JSON.stringify(check));
+          assert.equal(readJson('queue.json').games.find((game) => game.id === id)?.stage, 'look');
+          const html = readFileSync(join(root, 'games', id, 'ascii/index.html'));
+          assert.equal(html.length, check.bytes);
+          assert.equal(createHash('sha256').update(html).digest('hex'), check.sha256);
+          console.log(id + ' reached look, SHA-256 ' + check.sha256);
+          JS
+      - name: Stage the verified Observer build and confirm the second run skips it
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        run: |
+          set -euo pipefail
+          converter="$(node conveyor/bots/ascii-publication.mjs fingerprint .)"
+          node --input-type=module - "$RUNNER_TEMP/conveyor" "$converter" <<'JS'
+          import assert from 'node:assert/strict';
+          import {mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {fingerprintSource, runInbox} from './conveyor/bots/ascii-inbox.mjs';
+          import {stagePublication} from './conveyor/bots/ascii-publication.mjs';
+          const [root, converterSha256] = process.argv.slice(2);
+          const id = 'observer-world-en-v7';
+          const queue = JSON.parse(readFileSync('conveyor/queue.json', 'utf8'));
+          const game = queue.games.find((candidate) => candidate.id === id);
+          const {source} = game;
+          const url = new URL('https://raw.githubusercontent.com/' + source.repository + '/' + source.revision + '/' + source.path);
+          const sourceSha256 = await fingerprintSource(url);
+          const row = JSON.parse(readFileSync(join(root, 'ascii-report.json'), 'utf8')).find((game) => game.id === id);
+          const output = join(process.env.RUNNER_TEMP, 'publication-check');
+          mkdirSync(output);
+          symlinkSync(join(root, 'games'), join(output, 'games'), 'dir');
+          writeFileSync(join(output, 'ascii-report.json'), JSON.stringify([{...row, sourceSha256, converterSha256}]));
+          const site = join(output, 'site');
+          assert.equal(await stagePublication(site, output, {passed: true, date: new Date().toISOString()}), true);
+
+          writeFileSync(join(output, 'queue.json'), JSON.stringify({...queue, games: [game]}));
+          const manifest = JSON.parse(readFileSync(join(site, 'real-ascii-auto/manifest.json'), 'utf8'));
+          const repeated = join(output, 'repeated');
+          await runInbox(output, repeated, {
+            selection: {manifest, converterSha256},
+            build() { throw Error('Observer must not be rebuilt with the same fingerprint'); },
+          });
+          assert.deepEqual(JSON.parse(readFileSync(join(repeated, 'ascii-report.json'), 'utf8')), []);
+          JS
+          cmp "$RUNNER_TEMP/conveyor/games/observer-world-en-v7/ascii/index.html" \
+            "$RUNNER_TEMP/publication-check/site/real-ascii-auto/observer-world-en-v7/index.html"
+      - name: Preserve conveyor report and verified builds
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-conveyor-inbox
+          path: ${{ runner.temp }}/conveyor/
+          if-no-files-found: warn
   publish:
     needs: [plan, build]
     # Publishes by committing to the existing gh-pages branch (the site source).
