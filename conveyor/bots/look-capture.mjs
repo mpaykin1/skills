@@ -37,13 +37,21 @@ async function frameSample(page) {
   })), 10000, 'RAF sample');
 }
 // Adapter contract: start(page, mode), freeze(page), state(page), counters(page).
+// Optional prepare(page, mode) installs deterministic scene hooks before navigation.
 // state returns a serializable, deterministic scene signature (camera/position/time), not the render mode.
 export async function capturePair({ browser, root, entry, adapter, viewport }) {
   if (!VIEWPORTS.some(v=>v.width===viewport?.width && v.height===viewport?.height)) throw new Error('Unsupported viewport');
   if (!['start','freeze','state','counters'].every(k=>typeof adapter?.[k]==='function')) return {status:'BLOCKED',reason:'Missing scene adapter'};
   const local=await serveLocal(root);
   const capture=async mode=>{
-    const context=await browser.newContext({viewport,deviceScaleFactor:1,serviceWorkers:'block'});
+    const portrait = viewport.width < viewport.height;
+    const context = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 1,
+      isMobile: portrait,
+      hasTouch: portrait,
+      serviceWorkers: 'block',
+    });
     const errors=[];
     try {
       await context.route('**/*', route=>{
@@ -57,6 +65,7 @@ export async function capturePair({ browser, root, entry, adapter, viewport }) {
       page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
       page.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status()+': '+r.url());});
       await page.addInitScript(()=>{globalThis.__lookContextLost=false; addEventListener('webglcontextlost',()=>{globalThis.__lookContextLost=true;},true);});
+      if (adapter.prepare) await deadline(adapter.prepare(page, mode), 5000, 'adapter prepare');
       const url=new URL(entry,local.origin+'/');
       if(url.origin!==local.origin) throw new Error('Invalid local entry');
       await page.goto(url.href,{waitUntil:'load',timeout:15000});
