@@ -76,6 +76,31 @@ for(let zg of [LOCK_A,LOCK_B]){for(let s of [-1,1]){box(CX+s*2.05,3.7,zg,.55,8.7
 // People-lift frame between the village shore and the first lower reservoir.
 for(let s of [-1,1])box(CAGE_X+s*1.2,Y(1)-2,CAGE_Z,.3,6.6-(Y(1)-2),.3,'wood');box(CAGE_X,6.6,CAGE_Z,2.8,.35,.4,'wood');box(CAGE_X,CAGE_TOP-.15,CAGE_Z-.6,2.6,.3,.3,'gold');
 box(CAGE_X,Y(1)-3,CAGE_Z-1.1,3.4,CAGE_LO-(Y(1)-3),3.8,'rockDark');box(CAGE_X,-1.5,-14.3,3.4,CAGE_HI+1.5,1.8,'rock');torch(CAGE_X+1.7,6.6,CAGE_Z+.3);
+// ===== FAR VALLEYS: no void beyond the cascade. Both sides get valleys that step down with the cascade, a river, lakes, forests, mountains and gothic ruins =====
+mesh=mechStatic;
+const yStep=z=>{let y=0;for(let i=0;i<levels-1;i++)y-=DROP*smooth((lip(i)-z+1)/7);return y;};
+const riverD=z=>34+9*Math.sin(z*.045)+4*Math.sin(z*.11+1.3);
+const lakes=[];for(let i=0;i<levels;i++)for(let s of [-1,1]){let z=(i===0?-6:(lip(i-1)+(i===levels-1?front(i):lip(i)))/2)+hash(i,s)*6-3;lakes.push([s,z,6+hash(s,i)*4]);}
+function farH(s,d,z){let base=yStep(z)+1.2,n=Math.sin(d*.21+z*.07+s)*Math.sin(z*.13-d*.09)*.5+.5,rise=smooth((d-6)/40),h=base+rise*(4+n*16)+(d>55?(d-55)*.9:0);let rv=Math.exp(-Math.pow((d-riverD(z))/5,2));h=mix(h,base-1.6,rv*.9);for(let [ls,lz,lr] of lakes)if(ls===s){let k=Math.hypot(d-riverD(lz),(z-lz)*.7)/lr;if(k<1.4)h=mix(base-1.8,h,smooth((k-.7)/.7));}return h;}
+for(let s of [-1,1]){const D=3,Z=3,nd=25,z0=-168,nz=73,H=[];for(let a=0;a<=nd;a++){H.push([]);for(let b=0;b<=nz;b++)H[a].push(farH(s,a*D,z0+b*Z));}
+ for(let a=0;a<nd;a++)for(let b=0;b<nz;b++){let d=a*D,z=z0+b*Z;if(z>3&&22+d<56)continue;let x0=s*(22+d),x1=s*(22+d+D),base=yStep(z)+1.2,hh=(H[a][b]+H[a+1][b]+H[a][b+1]+H[a+1][b+1])/4,slope=Math.abs(H[a+1][b]-H[a][b])+Math.abs(H[a][b+1]-H[a][b]),m=hh>base+13||slope>5?(hash(a,b,s)>.5?'rock':'rockDark'):hh<base-.6?'riverbed':Math.exp(-Math.pow((d-riverD(z))/7,2))>.5?'grassLit':hash(a,b)>.45?'grass':'forest';quad([x0,H[a][b],z],[x0,H[a][b+1],z+Z],[x1,H[a+1][b+1],z+Z],[x1,H[a+1][b],z],m);}
+ // river: a ribbon of flowing water that steps down with the cascade
+ for(let z=z0;z<50;z+=2){let x=v=>s*(22+riverD(v)),y=v=>yStep(v)+.4;quad([x(z)-3,y(z),z],[x(z+2)-3,y(z+2),z+2],[x(z+2)+3,y(z+2),z+2],[x(z)+3,y(z),z],'waterLight');}
+ for(let [ls,lz,lr] of lakes)if(ls===s){let cx=s*(22+riverD(lz)),cy=yStep(lz)+.42;for(let j=0;j<14;j++){let a=j*Math.PI/7,b=(j+1)*Math.PI/7,r=lr*1.15;tri([cx,cy,lz],[cx+Math.cos(a)*r,cy,lz+Math.sin(a)*r/.7],[cx+Math.cos(b)*r,cy,lz+Math.sin(b)*r/.7],'waterLight');}}
+ // forests of dark firs on the slopes
+ for(let j=0;j<95;j++){let d=4+hash(j,s,3)*50,z=-165+hash(s,j,7)*210;if(z>3&&22+d<56)continue;let h=farH(s,d,z),base=yStep(z)+1.2;if(h<base+.7||Math.exp(-Math.pow((d-riverD(z))/6,2))>.35)continue;let x=s*(22+d),t=1.6+hash(j,s)*2.2;limb([x,h,z],[x,h+t*.35,z],.12,.1,'wood');for(let k=0;k<7;k++){let a=k*Math.PI*2/7,b=(k+1)*Math.PI*2/7,r=t*.38;tri([x+Math.cos(a)*r,h+t*.3,z+Math.sin(a)*r],[x+Math.cos(b)*r,h+t*.3,z+Math.sin(b)*r],[x,h+t*1.25,z],k%2?'forest':'grass');}}
+}
+function spire(x,y,z,w,h){box(x,y,z,w,h,w,'wall');let t=y+h,a=[x-w/2,t,z-w/2],b=[x+w/2,t,z-w/2],c=[x+w/2,t,z+w/2],e=[x-w/2,t,z+w/2],p=[x,t+w*2.6,z];tri(a,b,p,'roof');tri(b,c,p,'rockDark');tri(c,e,p,'roof');tri(e,a,p,'rockDark');}
+function gothicRuin(x,y,z,k,seed){let L=6*k,W=3.2*k;box(x,y-2,z,W+1,2.2,L+1,'rockDark');
+ for(let side of [-1,1])for(let j=0;j<4;j++){let zz=z-L/2+L*(j+.5)/4,hh=(3.2+2.4*hash(seed,j,side))*k;box(x+side*W/2,y,zz,.45*k,hh,L/4*.8,'wall');box(x+side*(W/2+.25*k),y+hh*.35,zz,.12*k,hh*.4,.5*k,'window');}
+ spire(x-W*.3,y,z-L/2-.8*k,1.3*k,(9+4*hash(seed,1))*k);box(x+W*.3,y,z-L/2-.8*k,1.2*k,(4+3*hash(seed,2))*k,1.2*k,'wall');
+ arch(x,y,z+L/2,W,4.5*k,.7*k);for(let q=0;q<3;q++)box(x+(hash(seed,q+5)-.5)*W*2,y-.2,z+L/2+1.5*k+q*.8*k,.6*k,.5*k,.9*k,'rock');}
+// back valley behind the ship lift: lake, slopes rising into mountains, ruins on the shore
+{const backH=(x,z)=>{let t=-152-z,n=Math.sin(x*.13+z*.09)*Math.sin(z*.17-x*.05)*.5+.5,h=YB+1.2+smooth((t-4)/45)*(6+n*24)+Math.max(0,Math.abs(x)-60)*.5;let k=Math.hypot(x*.8,(z+176)*1.1)/13;if(k<1.5)h=mix(YB-1.5,h,smooth((k-.75)/.75));return h;};
+ for(let x=-96;x<96;x+=3)for(let z=-236;z<-152;z+=3){if(z>=-168&&Math.abs(x)>=22)continue;let a=backH(x,z),b=backH(x,z+3),c=backH(x+3,z+3),e=backH(x+3,z),hh=(a+b+c+e)/4,sl=Math.abs(e-a)+Math.abs(b-a),m=hh>YB+15||sl>5?(hash(x,z)>.5?'rock':'rockDark'):hh<YB-.4?'riverbed':hash(x,z,2)>.5?'grass':'forest';quad([x,a,z],[x,b,z+3],[x+3,c,z+3],[x+3,e,z],m);}
+ for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8,r=15;tri([0,YB+.42,-176],[Math.cos(a)*r/.8,YB+.42,-176+Math.sin(a)*r/1.1],[Math.cos(b)*r/.8,YB+.42,-176+Math.sin(b)*r/1.1],'waterLight');}
+ for(let [x,z,k] of [[-24,-190,1.7],[22,-196,1.4],[-6,-205,2.1],[40,-178,1.2]])gothicRuin(x,backH(x,z),z,k,Math.round(x+z));}
+for(let s of [-1,1])for(let j=0;j<7;j++){let z=-158+j*26+hash(j,s)*8,d=riverD(z)+(hash(s,j,4)>.5?11:-10)+hash(j,s,5)*3;if(z>3&&22+d<56)continue;gothicRuin(s*(22+d),farH(s,d,z),z,1.1+hash(s,j,6)*.7,j*7+(s>0?3:0));}
 function mechParts(){let m=mech(),S=SHEAVE_Y;return [
  [caissonM,[0,m.cy,LIFT_Z],0,1],[cwM,[0,m.cw,LIFT_Z],0,1],
  [cableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cy+4.2))],[cwCableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cw+2.4))],
