@@ -20,6 +20,18 @@ class PreflightTests(unittest.TestCase):
             with patch.object(create_game,'TEMPLATE',template),patch.object(sys,'argv',['create_game.py','--out',str(out),'--force','--vrm',str(root/'missing.vrm')]):
                 with self.assertRaisesRegex(SystemExit,'--vrm'):create_game.main()
             self.assertEqual((out/'game.js').read_text(),'keep original')
+    def test_invalid_bbmodel_preserves_destination(self):
+        for existing in (False,True):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);template=root/'template';template.mkdir();(template/'game.js').write_text('replacement fixture')
+                out=root/'game';bad=root/'invalid.bbmodel';bad.write_text('{}')
+                if existing:
+                    out.mkdir();(out/'game.js').write_text('keep original')
+                with patch.object(create_game,'TEMPLATE',template),patch.object(sys,'argv',['create_game.py','--out',str(out),'--force','--bbmodel',str(bad)]):
+                    with self.assertRaises(ValueError):create_game.main()
+                if existing:self.assertEqual((out/'game.js').read_text(),'keep original')
+                else:self.assertFalse(out.exists(),'invalid model must not create output')
+                self.assertEqual(bad.read_text(),'{}')
     def test_actual_bundled_bbmodel_exports_real_glb(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=create_game.ROOT/'examples/blockbench/pastel-bunny.bbmodel';original=source.read_bytes();out=Path(tmp)/'bunny.glb'

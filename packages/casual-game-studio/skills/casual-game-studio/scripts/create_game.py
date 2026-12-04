@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import shutil
+import tempfile
 import re
 import json
 from bbmodel_to_glb import make_glb
@@ -39,6 +40,13 @@ def main():
     output=args.out.expanduser().resolve()
     if output.exists() and any(output.iterdir()) and not args.force:
         raise SystemExit('Output folder not empty. Choose another directory or pass --force.')
+    # Convert the selected model before touching the destination, including --force.
+    prepared_glb=None
+    if chosen is not None:
+        with tempfile.TemporaryDirectory() as staging:
+            staged=pathlib.Path(staging)/'pastel-bunny.glb'
+            make_glb(chosen,staged)
+            prepared_glb=staged.read_bytes()
     output.mkdir(parents=True,exist_ok=True)
     for path in TEMPLATE.iterdir():
         if path.is_file():
@@ -46,7 +54,8 @@ def main():
         elif path.is_dir():
             shutil.copytree(path,output/path.name,dirs_exist_ok=True)
     if args.bbmodel:
-        make_glb(chosen,output/'models'/'pastel-bunny.glb')
+        (output/'models').mkdir(parents=True,exist_ok=True)
+        (output/'models'/'pastel-bunny.glb').write_bytes(prepared_glb)
         shutil.copy2(chosen,output/'models'/'pastel-bunny.bbmodel')
     if args.vrm:
         shutil.copy2(custom,output/'models'/'pastel-scout.vrm')
