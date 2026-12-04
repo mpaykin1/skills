@@ -1,0 +1,360 @@
+{
+  "version": "0.7.7",
+  "stage": "Subtle ASCII 0.7.7 published to GitHub Pages",
+  "updated": "2026-12-03",
+  "previous_plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
+  "previous_checkpoint": "checkpoints/20261203-acceptance-v077/checkpoint.json",
+  "source": {
+    "path": "meta-assets/projects/experiment07/stage18/source-original.html",
+    "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
+  },
+  "last_known_good": {
+    "version": "0.6.3",
+    "pages_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
+  },
+  "steps": {
+    "P7": "Both viewports passed all four regional palette checks, with screenshots taken without advancing the game camera.",
+    "P8": "Hero and shade verified in both orientations. In the matched shade sample, 350/595 and 348/571 original violet pixels retained the color signal.",
+    "P9": "candidate: test default color, monochrome and round trips",
+    "A-F": "previous candidates; actual runtime/coverage pending",
+    "G": "Local CPU regression sample: 0.624 FPS ASCII versus 0.687 original in the desktop viewport; 1.622 FPS ASCII-only in mobile emulation. Physical-device performance remains unmeasured.",
+    "H": "Dual and ASCII-only boot with external network requests blocked. file:// navigation denied by the Chromium runtime policy.",
+    "I": "Chromium map test passed in both orientations in original and ASCII, 8 marks per scene and no rectangular markers. Main quest fixture unlocks the map through the first kill.",
+    "J": "Five-screen audit passed. Before/after visuals checked for title, combat and menu, including boss hearts.",
+    "K": "Regional color and 3× screenshots, original-texture control plus 64-cell GPU probe, map and a five-screen primitive audit added.",
+    "global_rule": "Inventory complete: 334 files across 52 personal packages; one contains the full rule, one had a short form. Rollout follows accepted game publication.",
+    "syntax": "four changed JavaScript files syntax checked locally",
+    "publication": "Published exact green builds; HTTP and ZIP hashes verified.",
+    "physical_iphone": "Physical iPhone unavailable in this Cloud environment.",
+    "meta_assets": "GitHub checkpoint and local build hashes recorded. Canonical private Library/ledger connector unavailable.",
+    "P2/P9": "Chromium passed on 844x390 and 390x844: default color, monochrome, original round trip, touch joystick and jump.",
+    "P4": "No unsupported materials detected in either of the captured combat and shore scenarios.",
+    "chatgpt_converter": "Private package 0.7.8 source and both HTML entries verified through Plugin Creator readback."
+  },
+  "primitive_replacements": [
+    {
+      "before": "Flat combo and ammo meter",
+      "after": "Existing weapon silhouettes with fractional fill",
+      "evidence": "../20261203-combat-v077/combat-before-after.png"
+    },
+    {
+      "before": "Flat enemy and boss health strips",
+      "after": "Existing heart sprites; boss trail still lags health",
+      "evidence": "../20261203-combat-v077/combat-before-after.png",
+      "boss_evidence": "boss-before-after.png"
+    },
+    {
+      "before": "Plain biome and start controls",
+      "after": "Existing pixel icons with press feedback",
+      "evidence": "../20261203-combat-v077/start-before-after.png"
+    },
+    {
+      "before": "Plain pause actions and journal tabs",
+      "after": "Existing pixel icons",
+      "evidence": "../20261203-combat-v077/menu-before-after.png"
+    },
+    {
+      "before": "Plain graphics mode buttons",
+      "after": "Existing eye and signal sprites",
+      "evidence": "../20261203-combat-v077/combat-before-after.png"
+    }
+  ],
+  "next": "Check accepted-island hash workflow, finish SH1 guarded plugin overlays when host upload becomes available, complete SH2 visual inspection, then SH3.",
+  "checkpoint": "checkpoints/20261203-pages-v077/checkpoint.json",
+  "files": {
+    "isle-render-fix.mjs": {
+      "bytes": 4902,
+      "sha256": "bf53ea2cab3759299e7bd2c4f3279cb82d3a042640aa6dd53e0cc0232f57e55c"
+    },
+    "three-ascii.mjs": {
+      "bytes": 13338,
+      "sha256": "0df14eee9a9403b8d00a4dc4d62ea0fa55ffbd8cb11448598488c4795b11b8a9"
+    },
+    "SKILL.md": {
+      "bytes": 13591,
+      "sha256": "9a7a009280f5c80cd14190cdc831d0d7b1ed9002270fc681d1d58bbe1ce3f02c"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 7026,
+      "sha256": "d8dd1c8baca276c719354d22468f3468274d68d955985b843603658119e697df"
+    },
+    "diagnostics/check-ascii-look.cjs": {
+      "bytes": 10251,
+      "sha256": "c07dbda1023fe17a6571056758f08797fe8b5fb416d64ba6fd0158b6a9e5c16f"
+    },
+    "examples/hero-before-after.png": {
+      "bytes": 1183612,
+      "sha256": "5242e06f82efbf73fbca1ec9044a150818cd099ac8e641af7db352689d1afe6d"
+    },
+    "map-icons.mjs": {
+      "bytes": 7253,
+      "sha256": "928967f3dacd60f6acd035d010bb60901f4a3dcff0a226ee1ca2b654ff00cd4f"
+    },
+    "diagnostics/check-map-icons.cjs": {
+      "bytes": 2920,
+      "sha256": "7d8e4f960b4be36aeae881ec61296581b6671c6bf652631d68491639851fd893"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 11954,
+      "sha256": "589ee420a8e78c11567d1e440114404e32f502cfc25147f7394bad882e60bef1"
+    },
+    "build-isle.mjs": {
+      "bytes": 10099,
+      "sha256": "77e43ffb1e57c99cad758c7aeadbb2971f137d1694fd57675de6bfe687396358"
+    },
+    "diagnostics/check-ascii-cells.mjs": {
+      "bytes": 2918,
+      "sha256": "76886c30a39506ab838cf3f11845429528041d1128352f2383dcb88b30777e49"
+    },
+    "diagnostics/check-primitives.cjs": {
+      "bytes": 5541,
+      "sha256": "b52cb6ec3c434b2306aeb34447f4a857addb5ca13e5c21fbcdb4d27413c434fc"
+    }
+  },
+  "builds": {
+    "Остров-077.html": {
+      "bytes": 1317998,
+      "sha256": "c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081"
+    },
+    "Остров-077-ASCII.html": {
+      "bytes": 1311398,
+      "sha256": "0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e"
+    }
+  },
+  "browser_evidence": {
+    "visual_source": "0f82645 map code before embedded version string update; no rendering difference",
+    "parity_source": "8e2a54f hero render",
+    "map_source": "0f82645",
+    "files": {
+      "390x844-ascii-map.png": {
+        "bytes": 420272,
+        "sha256": "9c6e7ec79b029f54d2300a7051842139cf957b72c41d4878776c4c04129b2995"
+      },
+      "390x844-ascii.png": {
+        "bytes": 259477,
+        "sha256": "1e50e8842eeb5b9df145de63c0fef332efaff7cfb18458bdc916c09f369ea8f4"
+      },
+      "390x844-original-map.png": {
+        "bytes": 391629,
+        "sha256": "af88d725c0511035da55deaa7502556f1d03ffcbc4a7fff655ab75531ec7af88"
+      },
+      "390x844-original.png": {
+        "bytes": 399852,
+        "sha256": "bfd8a33f3ee0a0540098f86ce5a0e93190f5d0db3577e7d4130a397fa34b3189"
+      },
+      "844x390-ascii-map.png": {
+        "bytes": 437144,
+        "sha256": "101353bcf743dce7efbdd2916387c3d3cbf227ae3c46c73d308bcd63c1cdf42e"
+      },
+      "844x390-ascii.png": {
+        "bytes": 275733,
+        "sha256": "33af911c5b14fac606a0fb42395ed0eec2e2e7908c2f6da94b98def10458f148"
+      },
+      "844x390-original-map.png": {
+        "bytes": 390115,
+        "sha256": "754da302461cb62155f9cda138b9da5e48a925d946e036c007d6d753cec077d7"
+      },
+      "844x390-original.png": {
+        "bytes": 404099,
+        "sha256": "6d38f248835e5dd3a94d754ee7e8732c5f39c40c0cf3705f6039e88424e676dd"
+      },
+      "hero-detail.png": {
+        "bytes": 20858,
+        "sha256": "01fc85f61941ec2be2e7c5085c8075901e94018815d39e59e06efca8eb3ef084"
+      },
+      "map-final.jsonl": {
+        "bytes": 202,
+        "sha256": "c6e774c48a7438a542be9298b1b7aceb6fbd9f6b97d4c212d6c9a750982975d1"
+      },
+      "metrics.json": {
+        "bytes": 21261,
+        "sha256": "749d5fb33c9ac2bf60feaad1d09cfcddbd46a74073038a9b87bebf2a3b9a384c"
+      },
+      "parity.jsonl": {
+        "bytes": 526,
+        "sha256": "63ff1ac58fc391832525cb4b0ee84922e7b4a35f51ae7589430f82663e2ca471"
+      }
+    }
+  },
+  "prompt": "https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-0.7.0.md",
+  "build_deltas_bytes": {
+    "claude_character": 55,
+    "accessible_map": 33,
+    "shader_adapters": 3083,
+    "subtle_palette_and_diagnostics": 449,
+    "frame_clamped_hero_texels": 994,
+    "illustrated_hud": 1568,
+    "compact_meter": 28,
+    "shade_alpha": 39,
+    "ascii_only_saving": 6600,
+    "diagnostic_capture_hook": 24
+  },
+  "evidence_files": {
+    "boss-before-after.png": {
+      "bytes": 15977,
+      "sha256": "daf83095a2807605c3a498dcb91d8cd80f4352bd910ae28429a13cb66b033ba8"
+    },
+    "pages-browser.jsonl": {
+      "bytes": 192,
+      "sha256": "6b9c53bc4a587fc4355c338ab49c1ed1297a4804a3984fee84675fad193395df"
+    },
+    "pages-1280x720.png": {
+      "bytes": 806620,
+      "sha256": "132d206ee33eef4f47f28baebb509b229a949b04a6be89b38814e758b728c12e"
+    },
+    "pages-390x844.png": {
+      "bytes": 383350,
+      "sha256": "36a2c1fee576f0a9a4d70663b3075e223847c91ec71579272e86a71fd7d6084b"
+    }
+  },
+  "source_revision": "74c347a0105e763e68601b083242ab8de886d8c8",
+  "publication": {
+    "version": "0.7.7",
+    "pages_commit": "ce5374732cae02f3704a0ba5011940c180bf7718",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/",
+    "ascii_only_url": "https://mpaykin1.github.io/skills/real-ascii-converter/ascii.html",
+    "download_url": "https://mpaykin1.github.io/skills/real-ascii-converter/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%B2.zip",
+    "legacy_url": "https://mpaykin1.github.io/skills/real-ascii-converter/archive/0.6.3.html",
+    "verified_hashes": {
+      "Остров-077.html": {
+        "bytes": 1317998,
+        "sha256": "c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081"
+      },
+      "Остров-077-ASCII.html": {
+        "bytes": 1311398,
+        "sha256": "0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e"
+      }
+    },
+    "candidate_run": 47033173747,
+    "parity_run": 47033173706,
+    "verification": "Published dual, ASCII-only and ZIP hashes match CI. Direct desktop and phone-size Chromium smoke passed movement and rendering toggle. Physical iPhone is unavailable."
+  },
+  "finish_plan": {
+    "prompt": "https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-finish.md",
+    "run_id": "real-ascii-finish-sh2-20261203-0934",
+    "accepted_island": {
+      "version": "0.7.7",
+      "owner_accepted": true,
+      "baseline": "0449021",
+      "url": "https://mpaykin1.github.io/skills/real-ascii-converter/",
+      "publication_commit": "ce5374732cae02f3704a0ba5011940c180bf7718",
+      "unchanged_in_this_run": true
+    },
+    "SH1": {
+      "status": "blocked_partial_audit",
+      "owned_packages": 52,
+      "installed_named_packages": 51,
+      "installed_skill_entries": 334,
+      "audited_primary_installed_instructions": 20,
+      "exact_canonical_rule_verified": 0,
+      "short_rule_heading_present": [
+        "model-compression",
+        "meta-cross-skill-orchestrator",
+        "cinematic-2d-worlds",
+        "meta-living-architecture",
+        "infinite-vertical-worlds",
+        "mono-ascii-3d",
+        "game-story-improver",
+        "meta-finish"
+      ],
+      "heading_absent": [
+        "meta-github-skill-repair",
+        "meta-finish-optimizer",
+        "hero-animator",
+        "voxel-game-creator",
+        "casual-game-studio",
+        "voxel-atmosphere-engine",
+        "game-style-forge",
+        "blender-model-animation-enhancer",
+        "meta-game-fusion",
+        "skill-synergy-manager",
+        "living-image-animator",
+        "png-living-3d-city"
+      ],
+      "remaining": "Read actual current releases, compare canonical text, overlay exact rule through host-uploaded archives. No plugin updates performed in this run; archive upload capability not available in current tool surface.",
+      "last_blocker": "Current tool inventory exposes plugin archive retrieval and update with host-uploaded archive, but no host archive upload route. No release changed in this run."
+    },
+    "SH2": {
+      "status": "partial_candidate_hash_gate_added",
+      "common_module": "three-bridge-source.mjs",
+      "commits": [
+        "10d62b4f3edfe26fe57a48f4a6b3cc253257cd4f",
+        "5ed5be251a036c72dcb1ef72f692a7e685c3ec49",
+        "5cd429e25cb6b53d565b12aa79e1a72aaa83f84b"
+      ],
+      "generated_island_render_fragment_exact": true,
+      "adapter_readback_exact": true,
+      "ci_runs": [
+        47044022948,
+        47044022933
+      ],
+      "remaining": "Confirm exact hash parity workflow and inspect candidate screenshots; then extract other generic integration only as required. No production publication.",
+      "accepted_hash_gate": {
+        "script": "diagnostics/check-accepted-isle.mjs",
+        "script_commit": "b82758acca1d8bd21883e1a0b7574fd0b33c6ea1",
+        "workflow": ".github/workflows/real-ascii-accepted-parity.yml",
+        "workflow_commit": "f301d81b2abf1d05331b7218b0f3078b118297a7",
+        "execution": "not yet verified; no push run returned at initial query",
+        "baseline": "0449021",
+        "mode_hashes": {
+          "Остров-077.html": {
+            "bytes": 1317998,
+            "sha256": "c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081"
+          },
+          "Остров-077-ASCII.html": {
+            "bytes": 1311398,
+            "sha256": "0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e"
+          }
+        }
+      },
+      "ci_observed": [
+        {
+          "id": 47044022948,
+          "conclusion": "success",
+          "scope": "visual gate / gameplay parity job"
+        },
+        {
+          "id": 47044022933,
+          "conclusion": "cancelled",
+          "scope": "candidate build passed; screenshots/map audit skipped"
+        },
+        {
+          "id": 47044108623,
+          "conclusion": "success",
+          "scope": "visual gate / gameplay parity job"
+        }
+      ],
+      "unchanged_source_blobs": [
+        "build-isle.mjs",
+        "isle-ascii.mjs",
+        "three-ascii.mjs",
+        "map-icons.mjs",
+        "flatten-png.mjs",
+        "package-lock.json"
+      ]
+    },
+    "SH3": {
+      "status": "pending",
+      "games": [
+        "underwater-world",
+        "ashen-sumerek"
+      ]
+    },
+    "SH4": {
+      "status": "pending"
+    },
+    "SH5": {
+      "status": "pending"
+    },
+    "SH6": {
+      "status": "pending"
+    },
+    "SH7": {
+      "status": "pending"
+    },
+    "SH8": {
+      "status": "pending"
+    }
+  }
+}

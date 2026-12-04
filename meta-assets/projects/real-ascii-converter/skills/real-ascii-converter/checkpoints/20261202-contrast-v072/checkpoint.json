@@ -1,0 +1,83 @@
+{
+  "version": "0.7.2",
+  "stage": "visual tuning after first real render; not accepted",
+  "updated": "2026-12-02",
+  "previous_plugin_release": "pluginrel_6b101ba924408191854384364d210449",
+  "previous_branch_progress_blob": "841bf8ea5255736d026670b7e82f4c1bf579ff9f",
+  "source": {
+    "path": "meta-assets/projects/experiment07/stage18/source-original.html",
+    "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
+  },
+  "last_known_good": {
+    "version": "0.6.3",
+    "pages_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "demo_sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
+  },
+  "steps": {
+    "source_candidate": "written; JS syntax checked only",
+    "chatgpt": "0.7.0 release pluginrel_6b10192bd5cc8191884eb395fa07627b; 0.7.1 patch candidate",
+    "github": "0.7.0 commit fc23cfe373ea33b5562fdbcd270db8eb5f1e9ece",
+    "build": {
+      "dualBytes": 1306682,
+      "asciiOnlyBytes": 1300082,
+      "savedBytes": 6600,
+      "run": "https://github.com/mpaykin1/skills/actions/runs/46889242241"
+    },
+    "visual_gate_old": "old demo rejected in both orientations, run 46890276062; exact 0.6.4 baseline pending",
+    "visual_gate_new": "0.7.0 failed landscape; portrait numeric gate passed but image unreadably dark; patch pending",
+    "fps": "0.7.0 SwiftShader 3.98 / 4.50 FPS; old 5.32 / 5.56 FPS; hardware mobile pending",
+    "ascii_only_size": "6600 bytes saved in 0.7.0 build",
+    "pages": "unchanged; pending successful visual and parity gates",
+    "physical_iphone": "pending",
+    "canonical_meta_assets_finish": "pending"
+  },
+  "checkpoint": "checkpoints/20261202-contrast-v072/checkpoint.json",
+  "files": {
+    "flatten-png.mjs": {
+      "bytes": 2255,
+      "sha256": "f59d751b1685c88be868d269867bdaf9d27f8c4da91196e6ac59867d57785b46"
+    },
+    "START_HERE.md": {
+      "bytes": 1269,
+      "sha256": "2f3861fc2999c56ec31ac043ef6e5c6cbe70dd1cc333d80bf262903b2a243653"
+    },
+    "SKILL.md": {
+      "bytes": 9824,
+      "sha256": "9e5a8c6e22339837d766fc2c80d69da065f5cff1aff26bf6705e6a4f1cc33e34"
+    },
+    "three-ascii.mjs": {
+      "bytes": 12172,
+      "sha256": "1b39a805428159edd7909b9601da6f1010888a7c1dc44262cf2eda22aed790fc"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 8680,
+      "sha256": "4a977f8271c77f457e2d0567980781b23884ad7a7dfcfe3238e68fd69b556c40"
+    },
+    "build-isle.mjs": {
+      "bytes": 3590,
+      "sha256": "1b99cfd9552cecc70d167a5195360647d75c092e39e52b66cda98e94446b22b2"
+    },
+    "diagnostics/check-ascii-look.cjs": {
+      "bytes": 6763,
+      "sha256": "68bfa62d8934cca012ce12980ad9770fc90cb2ae256f941126b34a387c2b7036"
+    }
+  },
+  "visual_tuning": {
+    "run": "https://github.com/mpaykin1/skills/actions/runs/46890276062",
+    "artifact": 15608916387,
+    "darkFraction": [
+      0.9700951825951826,
+      0.9619734676091798
+    ],
+    "unsupported": 36,
+    "changes": [
+      "contrast ramp adjusted",
+      "dominant plane mask instead of three masks",
+      "font 60px",
+      "density 3.6",
+      "SHADE alternate anchor"
+    ]
+  },
+  "previous_checkpoint": "checkpoints/20261202-map-v071/checkpoint.json"
+}
