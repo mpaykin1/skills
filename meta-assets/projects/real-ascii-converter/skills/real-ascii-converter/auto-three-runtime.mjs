@@ -11,7 +11,11 @@ toggle.type = 'button';
 toggle.dataset.realAsciiToggle = '';
 toggle.textContent = 'Оригинал';
 toggle.setAttribute('aria-pressed', 'true');
-toggle.style.cssText = 'position:fixed;z-index:2147483647;right:8px;top:8px;padding:8px 12px;background:#101418;color:white;border:1px solid #aab3bd;border-radius:5px';
+if (REAL_ASCII_OBSERVER_V7) {
+  toggle.style.cssText = 'min-height:44px;padding:6px 12px';
+} else {
+  toggle.style.cssText = 'position:fixed;z-index:2147483647;right:8px;top:8px;padding:8px 12px;background:#101418;color:white;border:1px solid #aab3bd;border-radius:5px';
+}
 toggle.addEventListener('click', () => {
   enabled = !enabled;
   toggle.textContent = enabled ? 'Оригинал' : 'ASCII';
@@ -20,7 +24,11 @@ toggle.addEventListener('click', () => {
 
 export function renderWithAscii(three, scene, render) {
   if (!scene?.isScene) return render();
-  if (!toggle.isConnected) document.body?.append(toggle);
+  if (!toggle.isConnected) {
+    const menu = REAL_ASCII_OBSERVER_V7 && document.querySelector('#v5Menu .v5-controls');
+    if (menu) menu.prepend(toggle);
+    else document.body?.append(toggle);
+  }
   frames++;
   if (!enabled) return render();
 

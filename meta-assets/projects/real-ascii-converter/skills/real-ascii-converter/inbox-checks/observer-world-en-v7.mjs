@@ -20,11 +20,15 @@ export async function verifyInBrowser(browserType, html, launchOptions = {}) {
     });
 
     await page.goto(url);
-    const toggle = page.locator('[data-real-ascii-toggle]');
+    const menu = page.locator('#v5Menu');
+    const summary = menu.locator('summary');
+    const toggle = menu.locator('[data-real-ascii-toggle]');
     await page.waitForFunction(() => window.__isle?.G.state === 'play', null, {timeout: 45_000});
     await page.waitForFunction(() => Number(document.querySelector('[data-real-ascii-toggle]')?.dataset.frames) >= 4,
       null, {timeout: 45_000});
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+    assert.equal(await toggle.isVisible(), false);
+    await summary.tap();
 
     await toggle.tap();
     assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
@@ -33,6 +37,8 @@ export async function verifyInBrowser(browserType, html, launchOptions = {}) {
 
     await toggle.tap();
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+    await summary.tap();
+    assert.equal(await toggle.isVisible(), false);
     const position = await page.evaluate(() => {
       const {x, z} = window.__isle.player.pos;
       return {x, z};
