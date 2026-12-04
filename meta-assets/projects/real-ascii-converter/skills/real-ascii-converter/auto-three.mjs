@@ -2,6 +2,7 @@ import {readFile, realpath, writeFile} from 'node:fs/promises';
 import {dirname, extname, isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
+import {observerV7Source} from './observer-v7-shaders.mjs';
 import {instrumentThreeRenderer} from './three-bridge-source.mjs';
 
 const runtime = fileURLToPath(new URL('./auto-three-runtime.mjs', import.meta.url));
@@ -122,6 +123,7 @@ export async function buildAutoThree(sourceURL, output) {
     bundle: true,
     format: 'esm',
     target: 'es2022',
+    define: {REAL_ASCII_OBSERVER_V7: JSON.stringify(sourceURL.href === observerV7Source)},
     write: false,
     logLevel: 'silent',
     plugins: [{

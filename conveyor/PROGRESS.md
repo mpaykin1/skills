@@ -14,3 +14,4 @@
 - 2026-12-04 · C04 · Перенос «Многоуровневого» проверен локально. Нужна игра этапа levels для проверки переходов вверх и вниз. [Ветка и следующий шаг](https://github.com/mpaykin1/skills/blob/work/conveyor/C04-skill-levels/NEXT.md)
 - 2026-12-04 · C05 · «Улучшатель» поймал 16 из 16 мутаций в Chromium. Нужна игра этапа improve для прогона до и после. [Ветка и следующий шаг](https://github.com/mpaykin1/skills/blob/work/conveyor/C05-skill-improver/NEXT.md)
 - 2026-12-04 · C06 · Предварительная QA-проверка ловит ошибки JS и прокрутку в четырёх профилях. Полный игровой прогон впереди. [Ветка и следующий шаг](https://github.com/mpaykin1/skills/blob/work/conveyor/C06-skill-qa-bot/NEXT.md)
+- 2026-12-04 · C02 · Проверенные точки подключения GLSL Observer World V7, ввод и оба режима в Chromium 390×844 без сетевых запросов. Обе сборки «Острова» совпали по SHA-256. Доказательство C02 ожидает Chromium и WebKit в [PR #189](https://github.com/mpaykin1/skills/pull/189).

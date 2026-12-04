@@ -97,14 +97,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   await runInbox(resolve(root), resolve(output), {
     build: buildAutoThree,
     async verify(context) {
-      const gate = new URL('adapters/' + context.id + '.ci.mjs', converterRoot);
-      if (!(await lstat(gate).catch((error) => {
-        if (error.code !== 'ENOENT') throw error;
-      }))?.isFile()) return false;
-      const {verify} = await import(gate);
-      const diagnostics = join(context.candidate, 'diagnostics');
-      await mkdir(diagnostics);
-      return typeof verify === 'function' && await verify({...context, diagnostics});
+      for (const path of ['inbox-checks/' + context.id + '.mjs', 'adapters/' + context.id + '.ci.mjs']) {
+        const gate = new URL(path, converterRoot);
+        const stat = await lstat(gate).catch((error) => {
+          if (error.code !== 'ENOENT') throw error;
+        });
+        if (!stat?.isFile()) continue;
+        const {verify} = await import(gate);
+        const diagnostics = join(context.candidate, 'diagnostics');
+        await mkdir(diagnostics);
+        return typeof verify === 'function' && await verify({...context, diagnostics});
+      }
+      return false;
     },
   });
 }

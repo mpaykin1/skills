@@ -20,7 +20,7 @@ export function instrumentThreeRenderer(source) {
   if (!/class\s+WebGLRenderer\b/.test(source) || [...source.matchAll(render)].length !== 1) {
     throw new Error('Unsupported Three.js renderer entry');
   }
-  const bindings = 'CanvasTexture, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, ShaderChunk, Vector2';
+  const bindings = 'CanvasTexture, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter, ShaderChunk, ShaderMaterial, Vector2';
   return `import { renderWithAscii } from 'real-ascii:runtime';\n` + source.replace(render, (head) =>
     `${head}
       return renderWithAscii({${bindings}}, scene, () => realAsciiOriginalRender.call(this, scene, camera));

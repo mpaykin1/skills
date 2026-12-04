@@ -1,4 +1,5 @@
 import {createAsciiConverter} from './three-ascii.mjs';
+import {resolveObserverV7Shader} from './observer-v7-shaders.mjs';
 
 const scenes = new WeakMap();
 const unsupported = new Set();
@@ -29,6 +30,7 @@ export function renderWithAscii(three, scene, render) {
       active: false,
       converter: createAsciiConverter(three, {
         mode: 'replace',
+        resolveShader: REAL_ASCII_OBSERVER_V7 ? resolveObserverV7Shader : undefined,
         onUnsupported(material, object, reason) {
           unsupported.add(JSON.stringify({material: material.name || material.type, object: object.name || object.type, reason}));
         },
