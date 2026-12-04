@@ -1,0 +1,94 @@
+{
+  "version": "0.7.0",
+  "stage": "replace source candidate; game build and publication not verified",
+  "updated": "2026-12-02",
+  "previous_plugin_release": "pluginrel_6b101320a8e8819191dec060ea6540d2",
+  "previous_branch_progress_blob": "841bf8ea5255736d026670b7e82f4c1bf579ff9f",
+  "source": {
+    "path": "meta-assets/projects/experiment07/stage18/source-original.html",
+    "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
+  },
+  "last_known_good": {
+    "version": "0.6.3",
+    "pages_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "demo_sha256": "d5ae0d0e299f0cb185b7e22afe0f56875e6769c320550903664720dcf52022eb",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
+  },
+  "steps": {
+    "source_candidate": "written; JS syntax checked only",
+    "chatgpt": "0.7.0 release read back: pluginrel_6b10192bd5cc8191884eb395fa07627b",
+    "github": "six candidate files read back and equal to ChatGPT release pluginrel_6b10192bd5cc8191884eb395fa07627b; source commit fc23cfe373ea33b5562fdbcd270db8eb5f1e9ece",
+    "build": "pending: CI browser installation failed on ubuntu26.04; runner pinned to Ubuntu 24.04; fresh result not verified",
+    "visual_gate_old": "pending",
+    "visual_gate_new": "pending",
+    "fps": "pending",
+    "ascii_only_size": "pending",
+    "pages": "preserve last known good until validated",
+    "physical_iphone": "pending",
+    "canonical_meta_assets_finish": "pending"
+  },
+  "checkpoint": "checkpoints/20261202-replace-v070/checkpoint.json",
+  "files": {
+    "flatten-png.mjs": {
+      "bytes": 2255,
+      "sha256": "f59d751b1685c88be868d269867bdaf9d27f8c4da91196e6ac59867d57785b46"
+    },
+    "START_HERE.md": {
+      "bytes": 1269,
+      "sha256": "2f3861fc2999c56ec31ac043ef6e5c6cbe70dd1cc333d80bf262903b2a243653"
+    },
+    "SKILL.md": {
+      "bytes": 9824,
+      "sha256": "9e5a8c6e22339837d766fc2c80d69da065f5cff1aff26bf6705e6a4f1cc33e34"
+    },
+    "three-ascii.mjs": {
+      "bytes": 11988,
+      "sha256": "c7dd999818d4530bd28f970d8cb144a42b76932f3cb1fe750d13ac0dd7793d23"
+    },
+    "isle-ascii.mjs": {
+      "bytes": 8608,
+      "sha256": "94da8e2662450efc665c9898ed3509fc258e7a43dce6539518b116572dd23590"
+    },
+    "build-isle.mjs": {
+      "bytes": 3590,
+      "sha256": "1b99cfd9552cecc70d167a5195360647d75c092e39e52b66cda98e94446b22b2"
+    },
+    "diagnostics/check-ascii-look.cjs": {
+      "bytes": 6367,
+      "sha256": "4188ec4a80db36339d1646305f312d6b05d6b0583c31cc1b680a1202dc0417ed"
+    }
+  },
+  "previous_progress": "checkpoints/20261202-replace-v070/previous-progress.json",
+  "validation_workflow": {
+    "commit": "e461b6b6dd3e3192515f4d872f3e05945f063062",
+    "url": "https://github.com/mpaykin1/skills/actions/workflows/real-ascii-v070-validate.yml",
+    "publish": false,
+    "run_id": 46889698674,
+    "status": "failed at browser installation; corrected runner in 7009a422ae4678c2037400de7a3c6fb85687e8ad; rerun not verified",
+    "baseline": "existing demo.html last known 0.6.3; exact 0.6.4 still needed",
+    "failed_run": "https://github.com/mpaykin1/skills/actions/runs/46889698674",
+    "fix_commit": "7009a422ae4678c2037400de7a3c6fb85687e8ad",
+    "parallel_workflow_run": "https://github.com/mpaykin1/skills/actions/runs/46889698621"
+  },
+  "acceptance_A_K": {
+    "A": "candidate: verify averaging and dark cells",
+    "B": "candidate: verify semantic glyphs",
+    "C": "candidate: verify stable LOD",
+    "D": "candidate density 4.2: calibrate in both orientations",
+    "E": "candidate: verify full visible coverage",
+    "F": "candidate: verify rest-space motion",
+    "G": "pending FPS and WebGL runtime",
+    "H": "candidate build option; bytes and launch pending",
+    "I": "pending map asset icons",
+    "J": "pending full primitive remediation",
+    "K": "partial: visual diagnostic candidate; map and primitive diagnostics pending"
+  },
+  "primitive_replacements": [],
+  "global_rule": {
+    "status": "pending after game publication",
+    "updated_plugins": [],
+    "updated_branches": [],
+    "text": "ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ. 1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта."
+  },
+  "next": "Inspect CI outputs; fix runtime/visual failures; replace asset icons and primitive placeholders and validate; publish only verified game, then roll out global rule."
+}
