@@ -43,7 +43,10 @@ async function fingerprintSource(source) {
   if (source.protocol === 'file:') return sha256(await readFile(fileURLToPath(source)));
   const response = await fetch(source, {signal: AbortSignal.timeout(20_000)});
   if (!response.ok) throw Error('Source HTTP ' + response.status + ': ' + source);
-  return sha256(Buffer.from(await response.arrayBuffer()));
+  // The pinned revision also identifies relative scripts, models and other
+  // assets that can change while the entry HTML stays byte-for-byte identical.
+  return createHash('sha256').update(source.href + '\n')
+    .update(Buffer.from(await response.arrayBuffer())).digest('hex');
 }
 
 export async function runInbox(root, output, {build, verify, selection}) {
