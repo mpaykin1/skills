@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: real-ascii-daily
+  group: real-ascii-daily-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -70,30 +70,6 @@ jobs:
           cp "$D/ascii.html" "$RUNNER_TEMP/ra-green/island/ascii.html"
       - name: Discover and gate additional game adapters
         run: node daily-adapters.mjs "$RUNNER_TEMP/ra-checks" "$RUNNER_TEMP/ra-green"
-      - name: Install WebKit for inbox verification
-        if: github.ref_name == 'main' || github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
-        run: npx playwright-core install --with-deps webkit
-      - name: Build conveyor inbox candidates
-        if: github.ref_name == 'main' || github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
-        working-directory: .
-        run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/ra-checks/conveyor"
-      - name: Require Observer V7 to reach look on the C02 branch
-        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
-        working-directory: .
-        run: |
-          node --input-type=module - "$RUNNER_TEMP/ra-checks/conveyor" <<'JS'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          import {join} from 'node:path';
-          const root = process.argv[2];
-          const id = 'observer-world-en-v7';
-          const readJson = (name) => JSON.parse(readFileSync(join(root, name), 'utf8'));
-          const check = readJson('ascii-report.json').find((game) => game.id === id);
-          assert.equal(check?.status, 'look', JSON.stringify(check));
-          assert.equal(readJson('queue.json').games.find((game) => game.id === id)?.stage, 'look');
-          assert.equal(readFileSync(join(root, 'games', id, 'ascii/index.html')).length, check.bytes);
-          console.log(id + ' reached look, SHA-256 ' + check.sha256);
-          JS
       - name: Preserve diagnostic results
         if: always()
         uses: actions/upload-artifact@v4
@@ -112,6 +88,51 @@ jobs:
         run: |
           echo "## Real ASCII daily build: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
           echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
+  inbox:
+    if: github.ref_name == 'main' || github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install converter and browser dependencies
+        working-directory: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+        run: |
+          npm ci --ignore-scripts
+          npx playwright-core install --with-deps chromium webkit
+      - name: Build conveyor inbox candidates
+        run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
+      - name: Require Observer V7 to reach look on the C02 branch
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/conveyor" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const root = process.argv[2];
+          const id = 'observer-world-en-v7';
+          const readJson = (name) => JSON.parse(readFileSync(join(root, name), 'utf8'));
+          const check = readJson('ascii-report.json').find((game) => game.id === id);
+          assert.equal(check?.status, 'look', JSON.stringify(check));
+          assert.equal(readJson('queue.json').games.find((game) => game.id === id)?.stage, 'look');
+          const html = readFileSync(join(root, 'games', id, 'ascii/index.html'));
+          assert.equal(html.length, check.bytes);
+          assert.equal(createHash('sha256').update(html).digest('hex'), check.sha256);
+          console.log(id + ' reached look, SHA-256 ' + check.sha256);
+          JS
+      - name: Preserve conveyor report and verified builds
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ascii-conveyor-inbox
+          path: ${{ runner.temp }}/conveyor/
+          if-no-files-found: warn
   publish:
     needs: build
     # Publishes by committing to the existing gh-pages branch (the site source).
