@@ -47,6 +47,10 @@ jobs:
           node diagnostics/check-accepted-isle.mjs "$SOURCE"
           node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/pair/original.html" baseline
           node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/pair/converted.html"
+          curl --fail --silent --show-error --location --retry 3 --max-time 60 \
+            https://mpaykin1.github.io/skills/real-ascii-converter/index.html \
+            --output "$RUNNER_TEMP/ra-checks/island-published.html"
+          cmp "$RUNNER_TEMP/ra-checks/island-published.html" "$RUNNER_TEMP/ra-checks/pair/converted.html"
           node build-isle.mjs "$SOURCE" "$RUNNER_TEMP/ra-checks/ascii.html" --ascii-only
           printf '%s  %s\n' c97f3ac8cb1c9202435704dc07834399cda7e4fac607a5f423f8f44bb4419081 "$RUNNER_TEMP/ra-checks/pair/converted.html" 0fbe7dafab4df74eae51e0317a9e0afdf6826704b3a0a02b94a6d50d04bc8d5e "$RUNNER_TEMP/ra-checks/ascii.html" | sha256sum -c -
       - name: Visual, gameplay, map and primitive gates
@@ -83,7 +87,7 @@ jobs:
         if: always()
         run: |
           echo "## Real ASCII daily build: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "A failed gate blocks every publication from this run. Inspect the failed step and diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
+          echo "An Island gate failure blocks publication. Other games are gated independently. See games-report.json in the diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
   publish:
     needs: build
     # Publishes by committing to the existing gh-pages branch (the site source).

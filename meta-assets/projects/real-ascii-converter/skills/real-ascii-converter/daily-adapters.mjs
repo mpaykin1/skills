@@ -1,4 +1,4 @@
-import {cp, mkdir, readFile, readdir, stat, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, readdir, rename, stat, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {buildAutoThree} from './auto-three.mjs';
@@ -59,7 +59,7 @@ for (const id of [...ids].sort()) {
     if (await gates.verify(context) !== true) throw Error('Gate did not explicitly pass');
 
     stage = 'stage verified files';
-    await cp(candidate, join(green, id), {recursive: true, errorOnExist: true, force: false});
+    await rename(candidate, join(green, id));
     report.push({id, status: 'verified'});
   } catch (error) {
     report.push({id, status: 'failed', stage, error: error.message});
