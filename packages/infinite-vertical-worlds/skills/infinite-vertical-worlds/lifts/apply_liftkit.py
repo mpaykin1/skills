@@ -1,4 +1,5 @@
 import sys,re
+from pathlib import Path
 src=open(sys.argv[1]).read(); out=sys.argv[2]
 def rep(old,new,count=1):
     global src
@@ -19,6 +20,13 @@ rep("let x=s*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=s*(sideX(z,i)+3.8),yy=sh
 rep("let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;")
 rep("quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}","if(!(i===0&&z>LOCK_A-1.6&&z<LOCK_B+.4&&Math.abs((x+x2)/2-CX)<4.6)){quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}}")
 KIT=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'liftkit.js')).read()
+if '--transport' in sys.argv[3:]:
+    transport = Path(__file__).with_name('transport.mjs').read_text()
+    assert transport.count('export function createTransport(') == 1
+    transport = transport.replace('export function createTransport(', 'function createTransport(')
+    old = 'let c=t%17,cs=c<3?0:c<8.5?smooth((c-3)/5.5):c<11.5?1:1-smooth((c-11.5)/5.5),cageY=mix(CAGE_LO,CAGE_HI,cs);'
+    assert KIT.count(old) == 1
+    KIT = transport + '\n' + Path(__file__).with_name('cage-transport.js').read_text() + '\n' + KIT.replace(old, 'let cageY=cageRide(t).position[1];')
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
