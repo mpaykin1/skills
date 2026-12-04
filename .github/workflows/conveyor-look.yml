@@ -1,0 +1,38 @@
+name: Conveyor ASCII reference
+
+on:
+  pull_request:
+    paths:
+      - 'conveyor/bots/look-*.mjs'
+      - '.github/workflows/conveyor-look.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASCII_TOOL: meta-assets/projects/real-ascii-converter/skills/real-ascii-converter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd "$ASCII_TOOL"
+          npm ci --ignore-scripts
+          npx playwright-core install --with-deps chromium
+          browser="$(node -p "require('playwright-core').chromium.executablePath()")"
+          echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+      - run: |
+          curl --fail --silent --show-error --max-time 30 \
+            https://raw.githubusercontent.com/mpaykin1/skills/f2ca9594ce91d6d069d0b09c2a5361d8cdb653ad/real-ascii-converter/ascii.html \
+            --output "$RUNNER_TEMP/sumerki-reference.html"
+          node conveyor/bots/look-reference.mjs "$RUNNER_TEMP/sumerki-reference.html" "$RUNNER_TEMP/look-reference"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ascii-look-reference
+          path: ${{ runner.temp }}/look-reference
