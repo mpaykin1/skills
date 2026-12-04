@@ -1,5 +1,5 @@
 import {readFile, writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {extname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 import {instrumentThreeRenderer} from './three-bridge-source.mjs';
@@ -12,12 +12,60 @@ function attribute(tag, name) {
   return match?.[1] ?? match?.[2] ?? match?.[3];
 }
 
-async function read(url) {
-  if (url.protocol === 'file:') return readFile(url, 'utf8');
+async function readBytes(url) {
+  if (url.protocol === 'file:') return readFile(url);
   if (url.protocol !== 'https:') throw new Error(`Unsupported dependency protocol: ${url.protocol}`);
   const response = await fetch(url, {signal: AbortSignal.timeout(20_000)});
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-  return response.text();
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function read(url) {
+  return (await readBytes(url)).toString('utf8');
+}
+
+const cssTypes = new Map([
+  ['.woff2', 'font/woff2'], ['.woff', 'font/woff'], ['.ttf', 'font/ttf'],
+  ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.jpeg', 'image/jpeg'],
+  ['.webp', 'image/webp'], ['.gif', 'image/gif'], ['.svg', 'image/svg+xml'],
+]);
+
+async function inlinePageResources(html, scripts, entryScript, sourceURL) {
+  const resources = new Map();
+  const patches = [];
+  const fetchData = (url, type) => {
+    if (!resources.has(url.href)) {
+      resources.set(url.href, readBytes(url).then((bytes) => `data:${type};base64,${bytes.toString('base64')}`));
+    }
+    return resources.get(url.href);
+  };
+  for (const script of scripts) {
+    const src = attribute(script[1], 'src');
+    if (!src || script === entryScript || src.startsWith('data:')) continue;
+    const type = attribute(script[1], 'type');
+    if (type && !/^(text|application)\/javascript$/i.test(type)) continue;
+    const url = new URL(src, sourceURL);
+    const data = await fetchData(url, 'text/javascript');
+    const attrs = script[1].replace(/(\ssrc\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/i, `$1"${data}"`);
+    patches.push({start: script.index, end: script.index + script[0].length, text: `<script${attrs}>${script[2]}</script>`});
+  }
+  const styles = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+  for (const style of html.matchAll(styles)) {
+    const inScript = scripts.some((script) => style.index >= script.index && style.index < script.index + script[0].length);
+    if (inScript) continue;
+    const urls = /url\(\s*(?:"([^"]+)"|'([^']+)'|([^\s)]+))\s*\)/gi;
+    for (const match of style[0].matchAll(urls)) {
+      const src = match[1] ?? match[2] ?? match[3];
+      if (src.startsWith('data:') || src.startsWith('#')) continue;
+      const url = new URL(src, sourceURL);
+      const type = cssTypes.get(extname(url.pathname).toLowerCase());
+      if (!type) continue;
+      const data = await fetchData(url, type);
+      const start = style.index + match.index;
+      patches.push({start, end: start + match[0].length, text: `url("${data}${url.hash}")`});
+    }
+  }
+  return patches;
 }
 
 function moduleURL(specifier, parent, imports, entryURL) {
@@ -83,8 +131,12 @@ export async function buildAutoThree(sourceURL, output) {
   }
   const bundle = result.outputFiles[0].text;
   if (/<\/script/i.test(bundle)) throw new Error('Unsafe inline script terminator in generated bundle');
-  const transformed = html.slice(0, entry.index) + '<script type="module">\n' + bundle +
-    '</script>' + html.slice(entry.index + entry[0].length);
+  const patches = await inlinePageResources(html, scripts, entry, sourceURL);
+  patches.push({start: entry.index, end: entry.index + entry[0].length, text: `<script type="module">\n${bundle}</script>`});
+  let transformed = html;
+  for (const {start, end, text} of patches.sort((a, b) => b.start - a.start)) {
+    transformed = transformed.slice(0, start) + text + transformed.slice(end);
+  }
   await writeFile(output, transformed);
 }
 

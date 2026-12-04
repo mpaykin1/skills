@@ -6,14 +6,19 @@
   "reasons": {
     "1": "Catalog, reference model, showcase or utility without a playable game",
     "2": "Alternate version or distribution of the listed canonical game",
-    "3": "Playable candidate without an identified Three.js renderer in the inspected entry; needs engine review"
+    "3": "Playable candidate without an identified Three.js renderer in the inspected entry; needs engine review",
+    "4": "Embedded minified Three.js bundle has no supported renderer hook",
+    "5": "Classic script with global Three.js r128 is outside the current ESM and shader path",
+    "6": "Observed external game dependencies still required at runtime",
+    "7": "Observed unsupported scene materials or incompatible shader chunks"
   },
   "games": [
     {
       "id": "abyss-glow-play",
       "path": "abyss-glow/play/index.html",
       "title": "ABYSS GLOW",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 4
     },
     {
       "id": "abyss-glow-stand",
@@ -38,13 +43,15 @@
       "id": "games-broken-city",
       "path": "games/broken-city/index.html",
       "title": "Сломанный город",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 6
     },
     {
       "id": "games-skin-trainer",
       "path": "games/skin-trainer/index.html",
       "title": "Обучение управлению — восьмёрки",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 5
     },
     {
       "id": "games-sumerki-i-pepel-2",
@@ -56,19 +63,22 @@
       "id": "games-twilight-isle-classic",
       "path": "games/twilight-isle-classic/index.html",
       "title": "Twilight Isle",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 6
     },
     {
       "id": "games-twilight-isles",
       "path": "games/twilight-isles/index.html",
       "title": "Twilight Isles",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 6
     },
     {
       "id": "games-wild-train-prologue",
       "path": "games/wild-train-prologue/index.html",
       "title": "Wild train: Prologue",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 7
     },
     {
       "id": "ink",
@@ -246,7 +256,8 @@
       "id": "three-worlds-game",
       "path": "three-worlds-game/index.html",
       "title": "Observer World V7 — Mobile Island Builder",
-      "adapter": "auto-three"
+      "adapter": "auto-three",
+      "knownBlocker": 4
     },
     {
       "id": "underwater-sumerek",
