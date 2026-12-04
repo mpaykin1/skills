@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const converterRoot = new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/', import.meta.url);
 
@@ -36,7 +36,17 @@ async function writeJson(path, data) {
   await writeFile(path, JSON.stringify(data, null, 2) + '\n');
 }
 
-export async function runInbox(root, output, {build, verify}) {
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const validHash = (hash) => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
+
+async function fingerprintSource(source) {
+  if (source.protocol === 'file:') return sha256(await readFile(fileURLToPath(source)));
+  const response = await fetch(source, {signal: AbortSignal.timeout(20_000)});
+  if (!response.ok) throw Error('Source HTTP ' + response.status + ': ' + source);
+  return sha256(Buffer.from(await response.arrayBuffer()));
+}
+
+export async function runInbox(root, output, {build, verify, selection}) {
   const queue = JSON.parse(await readRegularFile(join(root, 'queue.json')));
   if (queue.schema !== 'conveyor/1' || !Array.isArray(queue.games)) {
     throw Error('Unsupported conveyor queue');
@@ -49,6 +59,24 @@ export async function runInbox(root, output, {build, verify}) {
     ids.add(game.id);
   }
 
+  const previous = new Map();
+  if (selection) {
+    if (!validHash(selection.converterSha256) || selection.manifest?.schema !== 'real-ascii-auto/1' ||
+        !Array.isArray(selection.manifest.games)) {
+      throw Error('Expected a versioned publication manifest and a converter SHA-256');
+    }
+    for (const entry of selection.manifest.games) {
+      if (entry?.id === 'island') continue;
+      if (typeof entry?.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(entry.id) ||
+          previous.has(entry.id) || !['published', 'failed'].includes(entry.status) ||
+          !validHash(entry.sourceSha256) || !validHash(entry.converterSha256) ||
+          (entry.status === 'published' && !validHash(entry.sha256))) {
+        throw Error('Invalid or duplicate publication record: ' + entry?.id);
+      }
+      previous.set(entry.id, entry);
+    }
+  }
+
   // The checked-in queue is read-only. The conveyor robot can consume the
   // proposed queue update and its matching build artifacts after this run.
   await mkdir(output, {recursive: false});
@@ -56,16 +84,25 @@ export async function runInbox(root, output, {build, verify}) {
   try {
     for (const game of queue.games) {
       if (game.stage !== 'inbox') continue;
-      const staging = await mkdtemp(join(output, '.build-'));
+      if (selection && game.id === 'island') continue;
+      let staging;
+      let fingerprint;
       let step = 'source';
       try {
         const source = await resolveSource(root, game);
+        if (selection) {
+          fingerprint = {sourceSha256: await fingerprintSource(source), converterSha256: selection.converterSha256};
+          const record = previous.get(game.id);
+          if (record?.sourceSha256 === fingerprint.sourceSha256 &&
+              record.converterSha256 === fingerprint.converterSha256) continue;
+        }
+        staging = await mkdtemp(join(output, '.build-'));
         const html = join(staging, 'index.html');
         step = 'build';
         await build(source, html);
         const bytes = Buffer.from(await readRegularFile(html));
         if (!bytes.length) throw Error('The converter produced empty HTML');
-        const details = {bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
+        const details = {bytes: bytes.length, sha256: sha256(bytes)};
         step = 'verify';
         if (await verify({id: game.id, source, html, candidate: staging}) !== true) {
           throw Error('The game has no passing verification scenario');
@@ -75,12 +112,17 @@ export async function runInbox(root, output, {build, verify}) {
         await mkdir(destination, {recursive: true});
         await rename(staging, join(destination, 'ascii'));
         game.stage = 'look';
-        report.push({id: game.id, status: 'look', ...details});
+        report.push({id: game.id, status: 'look', ...fingerprint, ...details});
       } catch (error) {
-        report.push({id: game.id, status: 'inbox', step, error: error.message});
+        report.push({id: game.id, status: 'inbox', step, ...fingerprint, error: error.message});
       } finally {
-        await rm(staging, {recursive: true, force: true});
+        if (staging) await rm(staging, {recursive: true, force: true});
       }
+      // A source read error has no fingerprint and can be retried on the next run.
+      if (selection && fingerprint) break;
+    }
+    if (selection && !report.some((entry) => entry.sourceSha256)) {
+      console.log(report.length ? 'No readable new source' : 'новых игр нет');
     }
     await writeJson(join(output, 'queue.json'), queue);
     await writeJson(join(output, 'ascii-report.json'), report);
@@ -91,10 +133,16 @@ export async function runInbox(root, output, {build, verify}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [root, output] = process.argv.slice(2);
-  if (!root || !output) throw Error('Usage: node ascii-inbox.mjs CONVEYOR_ROOT NEW_OUTPUT_DIRECTORY');
+  const [root, output, manifestPath, converterSha256] = process.argv.slice(2);
+  if (!root || !output || Boolean(manifestPath) !== Boolean(converterSha256)) {
+    throw Error('Usage: node ascii-inbox.mjs CONVEYOR_ROOT NEW_OUTPUT_DIRECTORY [MANIFEST CONVERTER_SHA256]');
+  }
+  const selection = manifestPath
+    ? {manifest: JSON.parse(await readRegularFile(manifestPath)), converterSha256}
+    : undefined;
   const {buildAutoThree} = await import(new URL('auto-three.mjs', converterRoot));
   await runInbox(resolve(root), resolve(output), {
+    selection,
     build: buildAutoThree,
     async verify(context) {
       for (const path of ['inbox-checks/' + context.id + '.mjs', 'adapters/' + context.id + '.ci.mjs']) {
