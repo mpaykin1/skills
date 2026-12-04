@@ -149,7 +149,11 @@ def main():
     if at: html=html[:at.end()]+patch+html[at.end():]
     else: html=patch+html
     out=args.out.resolve()
-    if out==source:raise ValueError('Refusing to overwrite source index.html')
+    if out.suffix.lower()!='.html':raise ValueError('Output must be an .html file; refusing to overwrite export assets')
+    if out==source or (out.exists() and out.samefile(source)):
+        raise ValueError('Refusing to overwrite source index.html')
+    if out.exists() and any(p.suffix.lower() not in {'.html','.htm'} and out.samefile(p) for p in siblings):
+        raise ValueError('Refusing to overwrite an export asset through a filesystem alias')
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(html,encoding='utf-8')
     print(f'SINGLE FILE (experimental): {out} ({out.stat().st_size:,} bytes, {len(all_assets)} embedded assets)')
