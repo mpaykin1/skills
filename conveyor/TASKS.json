@@ -6,21 +6,21 @@
       "id": "C01-ascii-in-main",
       "order": 1,
       "title": "Перенести код ASCII-бота в main",
-      "do": "Перенести meta-assets/projects/real-ascii-converter/ (и нужный эталон experiment07/stage18) из lab/real-ascii-converter-v010 в main без изменений байт; real-ascii-daily.yml переключить на checkout main. Эталон «Сумерки и пепел II» должен собираться байт в байт (те же sha256 в workflow).",
+      "do": "Перенести meta-assets/projects/real-ascii-converter/ (и нужный эталон experiment07/stage18) из lab/real-ascii-converter-v010 в main без изменений байт; real-ascii-daily.yml переключить на checkout main. Эталон «Сумерки и пепел II» должен собираться байт в байт (те же sha256 в workflow). ВАЖНО (Claude, 04.12): файл .github/workflows/real-ascii-daily.yml УЖЕ в main (PR #183–#185): расписание каждые 15 минут, публикация коммитом в gh-pages → real-ascii-auto/<игра>/, принятый «Остров» опубликован. Сохрани это поведение: меняй только checkout кода с lab на main, расписание и публикацию не трогай.",
       "proof": "зелёный прогон real-ascii-daily.yml на main, ссылка"
     },
     {
       "id": "C02-ascii-from-inbox",
       "order": 2,
       "title": "ASCII-бот берёт игры из conveyor/inbox",
-      "do": "СНАЧАЛА доделать брошенный участок T3 (универсальный конвертер для игр на Three.js) из промпта https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md — продолжать ветку work/real-ascii/T3 по её NEXT.md, не начинать заново; так же продолжать брошенные игровые адаптеры T4, T5, T11, T12 (их ветки work/real-ascii/<T>). Затем: бот сам берёт каждую игру из conveyor/inbox/<id>/index.html со stage=inbox — игры на Three.js через общий модуль T3 без ручного адаптера; игры на Canvas2D/другом рендере — через общий 2D-путь (наработка T12: измеренный атлас глифов). Результат в conveyor/games/<id>/ascii/index.html, stage → look. Игра в своей области видимости (обёртка в функцию, правило про iPhone).",
+      "do": "СНАЧАЛА доделать брошенный участок T3 (универсальный конвертер для игр на Three.js) из промпта https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md — продолжать ветку work/real-ascii/T3 по её NEXT.md, не начинать заново; так же продолжать брошенные игровые адаптеры T4, T5, T11, T12 (их ветки work/real-ascii/<T>). Затем: бот сам берёт каждую игру из conveyor/inbox/<id>/index.html со stage=inbox — игры на Three.js через общий модуль T3 без ручного адаптера; игры на Canvas2D/другом рендере — через общий 2D-путь (наработка T12: измеренный атлас глифов). Результат в conveyor/games/<id>/ascii/index.html, stage → look. Игра в своей области видимости (обёртка в функцию, правило про iPhone). Источник игр кроме inbox: 42 страницы с Three.js из meta6 — https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-three-games.txt . Отсей не-игры (каталоги, витрины) и старые версии (из observer-world-en* только v7), запиши причину каждого пропуска. Каждая игра собирается отдельно: ошибка одной не валит остальные. Публикация только прошедших все проверки в real-ascii-auto/<игра>/ + страница-оглавление real-ascii-auto/ с рисованными значками игр (ЗНАЧКИ, НЕ КВАДРАТИКИ). Принятый «Остров» 0.7.7 — cmp байт в байт в каждом прогоне. Эта задача ЗАМЕНЯЕТ участки T3, T4, T5, T11, T12 промпта real-ascii-parallel.md (там они закрыты для ChatGPT).",
       "proof": "прогон Actions, где тестовая игра из inbox дошла до stage=look"
     },
     {
       "id": "C03-look-bot",
       "order": 3,
       "title": "Бот графики: не хуже эталона",
-      "do": "conveyor/bots/look.mjs (Playwright, без ИИ): снимает кадры эталона и новой ASCII-игры в 390×844 и 1280×720, считает те же метрики, что check-ascii-look.cjs, плюс: доля видимых «голых» букв на тёмном фоне, контраст глифов, сходство цветов с оригиналом игры, FPS, ошибки консоли, примитивы (check-primitives). Пороги = значения эталона (не хуже). Пишет conveyor/games/<id>/look.json и коллаж кадров. Провал → stage=rework + issue с меткой rework и причинами простыми словами.",
+      "do": "conveyor/bots/look.mjs (Playwright, без ИИ): снимает кадры эталона и новой ASCII-игры в 390×844 и 1280×720, считает те же метрики, что check-ascii-look.cjs, плюс: доля видимых «голых» букв на тёмном фоне, контраст глифов, сходство цветов с оригиналом игры, FPS, ошибки консоли, примитивы (check-primitives). Пороги = значения эталона (не хуже). Пишет conveyor/games/<id>/look.json и коллаж кадров. Провал → stage=rework + issue с меткой rework и причинами простыми словами. Заменяет участок T7 (скорость) промпта real-ascii-parallel.md: замер вызовов отрисовки, шейдерных программ, треугольников и времени кадра — ASCII дороже оригинала не более чем на 15%.",
       "proof": "эталон проходит, специально испорченная копия получает rework; ссылки на оба прогона"
     },
     {
@@ -51,5 +51,6 @@
       "do": ".github/workflows/conveyor.yml: каждый час (минута 23) и после пуша в conveyor/**: для каждой игры запускает бот своего этапа (ascii, look, qa), двигает stage в queue.json, публикует stage=done в gh-pages /conveyor/<id>/ (не удаляя опубликованное). Для этапов levels/improve/rework — только создаёт задачу в TASKS.json (их делают Codex/GPT). concurrency без отмены, только бесплатные раннеры.",
       "proof": "прогон, где тестовая игра прошла inbox→done; ссылка на опубликованную игру"
     }
-  ]
+  ],
+  "zones": "Конвейер (claim/conveyor/*) — всё по ASCII-переводу, ботам и скилам C01–C07+. Промпт https://github.com/mpaykin1/meta6/blob/main/work-notes/ai/prompts/real-ascii-parallel.md (claim/real-ascii/*) — только R (правила в скиллах ChatGPT), V (проверки PR), G (проверка опубликованных игр), T2, T6 (экран подводной игры), T9. Пересечений нет; чужие зоны не брать."
 }
