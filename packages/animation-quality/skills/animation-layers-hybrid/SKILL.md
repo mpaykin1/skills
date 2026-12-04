@@ -1,8 +1,16 @@
 ---
 name: animation-layers-hybrid
-description: Non-destructive Blender NLA layered correction of Rigify locomotion, pelvis, shoulders, sword, jumps and air attacks; preserve complete approved sprite poses. Role: quality.
+description: Non-destructive Blender NLA layered correction of Rigify locomotion, pelvis, shoulders, sword, jumps and air attacks; preserve complete approved sprite poses.
 ---
-# Animation Layers hybrid — quality
+# Animation Layers hybrid
+
+## Package roles
+- `animation-quality`: quality gate and validation.
+- `blender-model-animation-enhancer`: producer of layered motion.
+- `hero-animator` and `meta-game-fusion`: consumers of validated layered motion.
+
+Apply the role-specific instructions in the integration reference for the active package.
+
 Read `references/integration.md` before any hybrid motion correction. This uses native NLA for headless work and a separately pinned optional GPL UI addon. Preserve all prior identity, animation and black-screen guards. Do not claim native execution or improved game animation until observed.
 
 ## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
