@@ -143,19 +143,22 @@ jobs:
           assert.equal(createHash('sha256').update(html).digest('hex'), check.sha256);
           console.log(id + ' reached look, SHA-256 ' + check.sha256);
           JS
-      - name: Exercise publication staging with the verified Observer build
+      - name: Stage the verified Observer build and confirm the second run skips it
         if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         run: |
           set -euo pipefail
           converter="$(node conveyor/bots/ascii-publication.mjs fingerprint .)"
           node --input-type=module - "$RUNNER_TEMP/conveyor" "$converter" <<'JS'
+          import assert from 'node:assert/strict';
           import {mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
           import {join} from 'node:path';
-          import {fingerprintSource} from './conveyor/bots/ascii-inbox.mjs';
+          import {fingerprintSource, runInbox} from './conveyor/bots/ascii-inbox.mjs';
           import {stagePublication} from './conveyor/bots/ascii-publication.mjs';
           const [root, converterSha256] = process.argv.slice(2);
           const id = 'observer-world-en-v7';
-          const source = JSON.parse(readFileSync('conveyor/queue.json', 'utf8')).games.find((game) => game.id === id).source;
+          const queue = JSON.parse(readFileSync('conveyor/queue.json', 'utf8'));
+          const game = queue.games.find((candidate) => candidate.id === id);
+          const {source} = game;
           const url = new URL('https://raw.githubusercontent.com/' + source.repository + '/' + source.revision + '/' + source.path);
           const sourceSha256 = await fingerprintSource(url);
           const row = JSON.parse(readFileSync(join(root, 'ascii-report.json'), 'utf8')).find((game) => game.id === id);
@@ -163,7 +166,17 @@ jobs:
           mkdirSync(output);
           symlinkSync(join(root, 'games'), join(output, 'games'), 'dir');
           writeFileSync(join(output, 'ascii-report.json'), JSON.stringify([{...row, sourceSha256, converterSha256}]));
-          await stagePublication(join(output, 'site'), output, {passed: true, date: new Date().toISOString()});
+          const site = join(output, 'site');
+          assert.equal(await stagePublication(site, output, {passed: true, date: new Date().toISOString()}), true);
+
+          writeFileSync(join(output, 'queue.json'), JSON.stringify({...queue, games: [game]}));
+          const manifest = JSON.parse(readFileSync(join(site, 'real-ascii-auto/manifest.json'), 'utf8'));
+          const repeated = join(output, 'repeated');
+          await runInbox(output, repeated, {
+            selection: {manifest, converterSha256},
+            build() { throw Error('Observer must not be rebuilt with the same fingerprint'); },
+          });
+          assert.deepEqual(JSON.parse(readFileSync(join(repeated, 'ascii-report.json'), 'utf8')), []);
           JS
           cmp "$RUNNER_TEMP/conveyor/games/observer-world-en-v7/ascii/index.html" \
             "$RUNNER_TEMP/publication-check/site/real-ascii-auto/observer-world-en-v7/index.html"
