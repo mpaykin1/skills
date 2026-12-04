@@ -107,6 +107,19 @@ jobs:
           npx playwright-core install --with-deps chromium webkit
       - name: Build conveyor inbox candidates
         run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
+      - name: Show per-game result in the run summary
+        if: always()
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/conveyor/ascii-report.json" >> "$GITHUB_STEP_SUMMARY" <<'JS'
+          import {readFileSync, existsSync} from 'node:fs';
+          const file = process.argv[2];
+          if (!existsSync(file)) { console.log('ascii-report.json not created'); process.exit(0); }
+          const rows = JSON.parse(readFileSync(file, 'utf8'));
+          const clean = (s) => String(s ?? '').replace(/[|\n\r]+/g, ' ').slice(0, 300);
+          console.log('### ASCII inbox: ' + rows.filter((r) => r.status === 'look').length + ' / ' + rows.length + ' reached look\n');
+          console.log('| game | status | step | error |\n|---|---|---|---|');
+          for (const r of rows) console.log('| ' + [r.id, r.status, r.step, r.error].map(clean).join(' | ') + ' |');
+          JS
       - name: Require Observer V7 to reach look on the C02 branch
         if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         run: |
