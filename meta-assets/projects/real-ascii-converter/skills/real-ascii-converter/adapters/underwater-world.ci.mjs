@@ -1,6 +1,9 @@
 // T4: pinned source and models; candidate only until browser gates exist.
 import {mkdir,writeFile,readFile,copyFile} from 'node:fs/promises';
-import {join,dirname,resolve,relative} from 'node:path';
+import {join,dirname,resolve,relative,extname,isAbsolute} from 'node:path';
+import {createServer} from 'node:http';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {build as trace} from 'esbuild';
@@ -94,8 +97,44 @@ export async function build({adapter,candidate,diagnostics}){
   const runtime=await readFile(join(original,'underwater-runtime.js'),'utf8');
   await writeFile(join(candidate,'underwater-runtime.js'),patchUnderwaterRuntime(runtime));
 }
-export async function verify(){
-  // Never enter green until the next step implements actual matched-frame,
-  // input, mobile/WebKit, GLB and performance gates. No simulated pass.
-  throw Error('T4 candidate only: browser/visual/gameplay/performance gates pending');
+export async function verify({ candidate, diagnostics }) {
+  const types = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.glb': 'model/gltf-binary',
+    '.woff2': 'font/woff2',
+  };
+  const server = createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, 'http://127.0.0.1');
+      const pathname = decodeURIComponent(url.pathname);
+      const file = resolve(candidate, '.' + (pathname === '/' ? '/index.html' : pathname));
+      const name = relative(candidate, file);
+      const contentType = types[extname(file)];
+      if (isAbsolute(name) || name.startsWith('..') || !contentType) {
+        response.writeHead(404).end();
+        return;
+      }
+      const body = await readFile(file);
+      response.writeHead(200, { 'Content-Type': contentType }).end(body);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise((done, reject) => server.once('error', reject).listen(0, '127.0.0.1', done));
+
+  const run = promisify(execFile);
+  const address = `http://127.0.0.1:${server.address().port}/`;
+  const smoke = join(root, 'diagnostics/check-underwater-smoke.mjs');
+  try {
+    for (const engine of ['chromium', 'webkit']) {
+      const { stdout } = await run(process.execPath, [smoke, address, engine], { timeout: 90000 });
+      await writeFile(join(diagnostics, `smoke-${engine}.json`), stdout);
+    }
+  } finally {
+    await new Promise(done => server.close(done));
+  }
+  throw Error('T4 candidate only: matched visual, primitives, screen lock and performance gates pending');
 }
