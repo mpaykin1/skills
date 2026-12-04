@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 10,
+  "revision": 11,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -796,16 +796,27 @@
       ],
       "priority": 1,
       "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/checkpoint-adoption/checkpoints/20261201-skill-nexus-1.11.7.json",
+      "checkpoint": "93a6bd5682f895ac5bd0a568f7745758acd22b5c",
       "dependencies": [],
-      "blocker": null,
-      "nextAction": "Перечитать текущий live inventory Nexus, открыть список 23 пропусков и добавить guard в реально изменяющие проект входы, исключив рекурсивный вызов.",
+      "blocker": "None for live instruction readback; previous-release byte preservation and runtime dual-save/no-recursion not yet independently verified.",
+      "nextAction": "Verify preservation of previous Nexus source/functions against prior release and exercise an actual outer-boundary checkpoint workflow with nested release-sync/ingest; verify dual-save readback. Do not re-add existing hooks.",
       "owner": "gpt-4c7e91/2026-12-04T04:46:00Z",
-      "leaseUntil": "2026-12-04T05:16:00Z",
+      "leaseUntil": "2026-12-04T05:17:00Z",
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-04T04:46:00Z",
+      "result": {
+        "package": "skill-synergy-manager",
+        "version": "1.11.17",
+        "live_files": 81,
+        "skill_entrypoints": 28,
+        "explicit_guard_hooks": 27,
+        "guard_modules": 1,
+        "missing_direct_hooks": 0,
+        "previously_missing_hooks": 23,
+        "baseline": "https://github.com/mpaykin1/skills/blob/d7aaa99708d6df5183c0812a8e05411308e7ab64/meta-assets/checkpoint-adoption/FINISH_PLAN.md",
+        "verification_scope": "All 28 current SKILL.md contents read from live release; no missing direct hooks. No source edit necessary for coverage."
+      },
+      "verification": "Live get_plugin_files readback of 28 SKILL.md in version 1.11.17: 27 explicit hooks plus guard itself; recursion avoidance present in alternate hooks. Runtime and preservation of earlier release remain unverified.",
+      "updatedAt": "2026-12-04T04:47:00Z",
       "history": [
         {
           "at": "2026-12-01",
@@ -816,6 +827,11 @@
           "at": "2026-12-04T04:46:00Z",
           "status": "running",
           "note": "Claimed after concurrent write; fresh graph and lease check."
+        },
+        {
+          "at": "2026-12-04T04:47:00Z",
+          "status": "running",
+          "note": "Reconciled stale 23-gap baseline against current Nexus 1.11.17; all 23 historical missing hooks present, plus new blocker-recovery hook. 27/27 direct hooks, guard module separate. No duplicate patch; remaining acceptance requires source preservation and actual execution."
         }
       ]
     },
