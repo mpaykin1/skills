@@ -4,9 +4,12 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    branches: [work/real-ascii/T13, lab/real-ascii-converter-v010, work/conveyor/C01-ascii-in-main]
+    branches: [work/real-ascii/T13, lab/real-ascii-converter-v010, work/conveyor/C01-ascii-in-main, work/conveyor/C02-ascii-from-inbox]
     paths:
       - '.github/workflows/real-ascii-daily.yml'
+      - 'conveyor/bots/ascii-inbox.mjs'
+      - 'conveyor/queue.json'
+      - 'conveyor/inbox/**'
       - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
       - 'meta-assets/projects/experiment07/stage18/source-original.html'
 permissions:
@@ -67,6 +70,10 @@ jobs:
           cp "$D/ascii.html" "$RUNNER_TEMP/ra-green/island/ascii.html"
       - name: Discover and gate additional game adapters
         run: node daily-adapters.mjs "$RUNNER_TEMP/ra-checks" "$RUNNER_TEMP/ra-green"
+      - name: Build conveyor inbox candidates
+        if: github.ref_name == 'main' || github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        working-directory: .
+        run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/ra-checks/conveyor"
       - name: Preserve diagnostic results
         if: always()
         uses: actions/upload-artifact@v4
