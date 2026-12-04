@@ -116,7 +116,7 @@ def weaknesses(src, html):
         items.append({"id": "offline_dependencies", "priority": 97,
                       "reason": "Explicit external dependencies in an HTML advertised as offline",
                       "evidence": "HTML src/href or literal remote fetch", "confidence": "high"})
-    if not html.get("uses_touch_controls", False):
+    if html.get("present") and not html.get("uses_touch_controls", False):
         items.append({"id": "mobile_controls", "priority": 85,
                       "reason": "No touch control markers found (static heuristic only)",
                       "evidence": "HTML source search", "confidence": "low"})
