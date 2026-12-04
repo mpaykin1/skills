@@ -39,7 +39,7 @@ async function writeJson(path, data) {
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const validHash = (hash) => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
 
-async function fingerprintSource(source) {
+export async function fingerprintSource(source) {
   if (source.protocol === 'file:') return sha256(await readFile(fileURLToPath(source)));
   const response = await fetch(source, {signal: AbortSignal.timeout(20_000)});
   if (!response.ok) throw Error('Source HTTP ' + response.status + ': ' + source);

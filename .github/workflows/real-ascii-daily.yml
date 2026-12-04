@@ -149,17 +149,15 @@ jobs:
           set -euo pipefail
           converter="$(node conveyor/bots/ascii-publication.mjs fingerprint .)"
           node --input-type=module - "$RUNNER_TEMP/conveyor" "$converter" <<'JS'
-          import {createHash} from 'node:crypto';
           import {mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
           import {join} from 'node:path';
+          import {fingerprintSource} from './conveyor/bots/ascii-inbox.mjs';
           import {stagePublication} from './conveyor/bots/ascii-publication.mjs';
           const [root, converterSha256] = process.argv.slice(2);
           const id = 'observer-world-en-v7';
           const source = JSON.parse(readFileSync('conveyor/queue.json', 'utf8')).games.find((game) => game.id === id).source;
-          const url = 'https://raw.githubusercontent.com/' + source.repository + '/' + source.revision + '/' + source.path;
-          const response = await fetch(url, {signal: AbortSignal.timeout(20_000)});
-          if (!response.ok) throw Error('Observer source HTTP ' + response.status);
-          const sourceSha256 = createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+          const url = new URL('https://raw.githubusercontent.com/' + source.repository + '/' + source.revision + '/' + source.path);
+          const sourceSha256 = await fingerprintSource(url);
           const row = JSON.parse(readFileSync(join(root, 'ascii-report.json'), 'utf8')).find((game) => game.id === id);
           const output = join(process.env.RUNNER_TEMP, 'publication-check');
           mkdirSync(output);
