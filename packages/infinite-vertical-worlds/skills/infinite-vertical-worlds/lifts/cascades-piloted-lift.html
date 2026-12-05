@@ -153,34 +153,48 @@ function showCageState(state) {
   cageButtons.close.disabled = !station;
 }
 
-function manualCageState(time) {
+function startManualCage(time) {
+  manualCage = createStationTransport({
+    path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z], duration: 5.5, capacity: 230
+  }, {
+    rider: { id: 'passenger', mass: 80, station: 'lower' },
+    cargo: { id: 'crate', mass: 55, station: 'lower' }
+  });
+  manualTime = time;
+}
+
+function pilotedCagePosition(time) {
+  if (!manualCage) {
+    const automatic = cageRide(time);
+    if (cagePanel.hidden || automatic.station !== 'lower') return automatic.position[1];
+    startManualCage(time);
+  }
   const state = manualCage.tick(Math.max(0, time - manualTime));
   manualTime = time;
   showCageState(state);
-  return state;
+  return state.position[1];
 }
 
 cageControls.addEventListener('click', event => {
   const action = event.target.dataset.cage;
   if (action === 'open') {
-    if (!manualCage) {
-      manualCage = createStationTransport({
-        path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z], duration: 5.5, capacity: 230
-      }, {
-        rider: { id: 'passenger', mass: 80, station: 'lower' },
-        cargo: { id: 'crate', mass: 55, station: 'lower' }
-      });
+    if (manualCage) {
+      showCageState(manualCage.snapshot());
+    } else {
+      cageStatus.textContent = 'Лифт вернётся на нижнюю площадку';
+      cageButtons.rider.textContent = 'Войти';
+      cageButtons.cargo.textContent = 'Загрузить';
+      cageButtons.travel.textContent = 'Вверх';
+      cageButtons.rider.disabled = cageButtons.cargo.disabled = cageButtons.travel.disabled = true;
     }
-    manualTime = ST.time;
-    showCageState(manualCage.snapshot());
     cagePanel.hidden = false;
     cageButtons.open.hidden = true;
-    cageButtons.travel.focus();
+    cageButtons.close.focus();
   } else if (action === 'close') {
     cagePanel.hidden = true;
     cageButtons.open.hidden = false;
     cageButtons.open.focus();
-  } else if (action) {
+  } else if (action && manualCage) {
     const state = manualCage.snapshot();
     if (action === 'travel') {
       manualCage.depart(state.station === 'upper' ? 'lower' : 'upper');
@@ -212,7 +226,7 @@ function buildCageLandings() {
 }
 
 function cageOccupantParts(cageY) {
-  const state = cagePanel.hidden ? null : manualCage.snapshot();
+  const state = manualCage?.snapshot();
   const landingY = station => station === 'upper' ? CAGE_HI : CAGE_LO;
   const rider = state?.riderStation ?
     [CAGE_X - .45, landingY(state.riderStation), CAGE_Z + 1.65] :
@@ -396,13 +410,13 @@ const ST={pos:0,vel:0,lap:0,time:0,yaw:0,pitch:0,roll:0,boat:[0,0,-4],seg:ROUTE.
 function routeStep(dt){let tgt=ROUTE.speed(ST.pos);ST.vel+=(tgt-ST.vel)*Math.min(1,dt*1.6);ST.pos+=ST.vel*dt;if(ST.pos>=ROUTE.total){ST.pos-=ROUTE.total;ST.lap++;}}
 function routePose(dt){let a=ROUTE.at(ST.pos),b=ROUTE.at(ST.pos+.12),d=sub(b.p,a.p),hz=Math.hypot(d[0],d[2]);ST.seg=a;ST.boat=[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];if(hz>.004){let ty=Math.atan2(d[2],d[0]),df=Math.atan2(Math.sin(ty-ST.yaw),Math.cos(ty-ST.yaw));ST.yaw+=df*Math.min(1,dt*5);}ST.pitch=mix(ST.pitch,hz>.004?clamp(Math.atan2(d[1],hz),-1.14,.12):0,Math.min(1,dt*6));ST.roll=.055*Math.sin(ST.time*1.8);}
 // Mechanism camera: while the ship is lifted or locked the camera turns to show the whole machine, then eases back.
-function mechView(){if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,manualCage.snapshot().position[1]+1,CAGE_Z]];const steam=steamCageView();if(steam[0]>0)return steam;let a=ST.seg,k=a.k,L=[7,6,22],K=[9,14+Math.max(0,CANAL_Y-a.p[1])*1.3,1.5];return k===1?[smooth(a.u),L]:k>=2&&k<=4?[1,L]:k===5?[1-smooth(a.u*1.4),L]:k===7?[smooth(a.u),K]:k>=8&&k<=10?[1,K]:k===11?[1-smooth(a.u*2),K]:[0,L];}
+function mechView(){if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,(manualCage?.snapshot() ?? cageRide(ST.time)).position[1]+1,CAGE_Z]];const steam=steamCageView();if(steam[0]>0)return steam;let a=ST.seg,k=a.k,L=[7,6,22],K=[9,14+Math.max(0,CANAL_Y-a.p[1])*1.3,1.5];return k===1?[smooth(a.u),L]:k>=2&&k<=4?[1,L]:k===5?[1-smooth(a.u*1.4),L]:k===7?[smooth(a.u),K]:k>=8&&k<=10?[1,K]:k===11?[1-smooth(a.u*2),K]:[0,L];}
 function mech(){let a=ST.seg,k=a.k,u=a.u,s=a.s,t=ST.time;
  let cy=k<=2?YB:k===3?a.p[1]:k===4?CANAL_Y:mix(CANAL_Y,YB,smooth((ST.pos-ROUTE.start[5]-5)/55));
  let lockY=k===0?mix(0,CANAL_Y,smooth((s-6)/18)):k<=8?CANAL_Y:k===9?a.p[1]:0;
  let gUp=k===8?1-smooth(u):k>=9?0:k===0?smooth((s-26)/5):1;
  let gDown=k===10?smooth(u):k===11?1:k===0?1-smooth(s/5):0;
- let cageY=(cagePanel.hidden ? cageRide(t) : manualCageState(t)).position[1];
+ let cageY=pilotedCagePosition(t);
  return {cy,cw:CANAL_Y+YB-cy+2,lockY,gUp,gDown,spin:(cy-YB)/.5,cageY,cageSpin:(cageY-CAGE_LO)/.6};}
 const mechStatic=[],caissonM=[],cwM=[],cableM=[],cwCableM=[],wheelM=[],cageWheelM=[],lockWaterM=[],gateM=[],cageM=[],ropeM=[];
 function wheel(r,m){for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8;limb([0,Math.sin(a)*r,Math.cos(a)*r],[0,Math.sin(b)*r,Math.cos(b)*r],.1*r,.1*r,m);}for(let j=0;j<6;j++){let a=j*Math.PI/3;limb([0,0,0],[0,Math.sin(a)*r*.93,Math.cos(a)*r*.93],.05*r,.04*r,'wood');}ell(0,0,0,.3*r,.22*r,.22*r,m,7);}

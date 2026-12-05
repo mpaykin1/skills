@@ -55,7 +55,7 @@ if manual:
     KIT = module + '\n' + controls + '\n' + KIT
     rep('<script>(()=>{', Path(__file__).with_name('cage-controls.html').read_text() + '<script>(()=>{')
     KIT = KIT.replace('let cageY=cageRide(t).position[1];',
-                      'let cageY=(cagePanel.hidden ? cageRide(t) : manualCageState(t)).position[1];')
+                      'let cageY=pilotedCagePosition(t);')
     KIT = KIT.replace('ell(0,.62,0', 'const cageRiderMesh=[];mesh=cageRiderMesh;ell(0,.62,0')
     KIT = KIT.replace('const steamCage = steamCageMeshes();',
                       'const cageCargoMesh=[];mesh=cageCargoMesh;buildCageCargo();mesh=mechStatic;buildCageLandings();'
@@ -63,7 +63,7 @@ if manual:
     KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
                       '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)]')
     KIT = KIT.replace('const steam=steamCageView();',
-                      "if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,manualCage.snapshot().position[1]+1,CAGE_Z]];const steam=steamCageView();")
+                      "if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,(manualCage?.snapshot() ?? cageRide(ST.time)).position[1]+1,CAGE_Z]];const steam=steamCageView();")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')

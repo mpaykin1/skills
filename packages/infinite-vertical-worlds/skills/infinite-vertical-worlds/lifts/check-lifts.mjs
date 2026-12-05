@@ -88,7 +88,7 @@ async function checkPilotedCage(page) {
   const open = page.getByRole('button', { name: 'Управлять лифтом' });
   if (!await open.count()) return;
   await open.tap();
-  await page.getByRole('button', { name: 'Войти', exact: true }).tap();
+  await page.getByRole('button', { name: 'Войти', exact: true }).tap({ timeout: 60000 });
   await page.getByRole('button', { name: 'Загрузить', exact: true }).tap();
   await page.getByRole('button', { name: 'Вверх', exact: true }).tap();
   assert.equal(await page.getByRole('button', { name: 'Выгрузить' }).isDisabled(), true);

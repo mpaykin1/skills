@@ -25,34 +25,48 @@ function showCageState(state) {
   cageButtons.close.disabled = !station;
 }
 
-function manualCageState(time) {
+function startManualCage(time) {
+  manualCage = createStationTransport({
+    path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z], duration: 5.5, capacity: 230
+  }, {
+    rider: { id: 'passenger', mass: 80, station: 'lower' },
+    cargo: { id: 'crate', mass: 55, station: 'lower' }
+  });
+  manualTime = time;
+}
+
+function pilotedCagePosition(time) {
+  if (!manualCage) {
+    const automatic = cageRide(time);
+    if (cagePanel.hidden || automatic.station !== 'lower') return automatic.position[1];
+    startManualCage(time);
+  }
   const state = manualCage.tick(Math.max(0, time - manualTime));
   manualTime = time;
   showCageState(state);
-  return state;
+  return state.position[1];
 }
 
 cageControls.addEventListener('click', event => {
   const action = event.target.dataset.cage;
   if (action === 'open') {
-    if (!manualCage) {
-      manualCage = createStationTransport({
-        path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z], duration: 5.5, capacity: 230
-      }, {
-        rider: { id: 'passenger', mass: 80, station: 'lower' },
-        cargo: { id: 'crate', mass: 55, station: 'lower' }
-      });
+    if (manualCage) {
+      showCageState(manualCage.snapshot());
+    } else {
+      cageStatus.textContent = 'Лифт вернётся на нижнюю площадку';
+      cageButtons.rider.textContent = 'Войти';
+      cageButtons.cargo.textContent = 'Загрузить';
+      cageButtons.travel.textContent = 'Вверх';
+      cageButtons.rider.disabled = cageButtons.cargo.disabled = cageButtons.travel.disabled = true;
     }
-    manualTime = ST.time;
-    showCageState(manualCage.snapshot());
     cagePanel.hidden = false;
     cageButtons.open.hidden = true;
-    cageButtons.travel.focus();
+    cageButtons.close.focus();
   } else if (action === 'close') {
     cagePanel.hidden = true;
     cageButtons.open.hidden = false;
     cageButtons.open.focus();
-  } else if (action) {
+  } else if (action && manualCage) {
     const state = manualCage.snapshot();
     if (action === 'travel') {
       manualCage.depart(state.station === 'upper' ? 'lower' : 'upper');
@@ -84,7 +98,7 @@ function buildCageLandings() {
 }
 
 function cageOccupantParts(cageY) {
-  const state = cagePanel.hidden ? null : manualCage.snapshot();
+  const state = manualCage?.snapshot();
   const landingY = station => station === 'upper' ? CAGE_HI : CAGE_LO;
   const rider = state?.riderStation ?
     [CAGE_X - .45, landingY(state.riderStation), CAGE_Z + 1.65] :
