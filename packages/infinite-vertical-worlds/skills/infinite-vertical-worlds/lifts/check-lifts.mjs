@@ -84,6 +84,30 @@ async function checkMechanismTravel(page) {
   assert.equal(travel.cage[0][0], travel.cage[1].at(-1), 'cage returns to the same landing');
 }
 
+async function checkPilotedCage(page) {
+  const open = page.getByRole('button', { name: 'Управлять лифтом' });
+  if (!await open.count()) return;
+  await open.tap();
+  await page.getByRole('button', { name: 'Войти', exact: true }).tap();
+  await page.getByRole('button', { name: 'Загрузить', exact: true }).tap();
+  await page.getByRole('button', { name: 'Вверх', exact: true }).tap();
+  assert.equal(await page.getByRole('button', { name: 'Выгрузить' }).isDisabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'К кораблю' }).isDisabled(), true);
+  await page.waitForFunction(() => document.querySelector('#cage-controls output').textContent.startsWith('Наверху'),
+    null, { timeout: 40000 });
+  await page.getByRole('button', { name: 'Выгрузить' }).tap();
+  assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: в лифте · Груз: наверху/);
+  await page.getByRole('button', { name: 'Загрузить', exact: true }).tap();
+  await page.getByRole('button', { name: 'Вниз', exact: true }).tap();
+  await page.waitForFunction(() => document.querySelector('#cage-controls output').textContent.startsWith('Внизу'),
+    null, { timeout: 40000 });
+  await page.getByRole('button', { name: 'Выйти', exact: true }).tap();
+  await page.getByRole('button', { name: 'Выгрузить' }).tap();
+  assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: внизу · Груз: внизу/);
+  await page.getByRole('button', { name: 'К кораблю' }).tap();
+  assert.equal(await open.isVisible(), true);
+}
+
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
@@ -129,6 +153,7 @@ async function run(type, opts = {}) {
     await page.waitForTimeout(600);
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
+    await checkPilotedCage(page);
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }

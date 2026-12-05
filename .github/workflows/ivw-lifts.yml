@@ -37,3 +37,7 @@ jobs:
           python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-transport.html --transport
           cmp /tmp/cascades-transport.html "$LIFTS/cascades-transport.html"
           node "$LIFTS/check-lifts.mjs" /tmp/cascades-transport.html
+      - run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-piloted-lift.html --manual
+          cmp /tmp/cascades-piloted-lift.html "$LIFTS/cascades-piloted-lift.html"
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-piloted-lift.html

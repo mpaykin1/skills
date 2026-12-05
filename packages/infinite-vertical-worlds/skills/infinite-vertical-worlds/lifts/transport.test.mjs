@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createTransport } from './transport.mjs';
+import { createStationTransport } from './station-transport.mjs';
 
 const lift = createTransport({ path: t => [2 * t, 18 * t, -6], duration: 10, capacity: 140 });
 assert.equal(lift.board('rider', 'hero', 85, 'upper'), false);
@@ -45,3 +46,38 @@ assert.equal(lift.depart('lower'), true);
 assert.equal(lift.tick(10).station, 'lower');
 assert.deepEqual(lift.unload('lower'), { rider: null, cargo: 'stone' });
 console.log('IVW transport: passenger and cargo round trip, load limits and station locks pass');
+
+const shuttle = createStationTransport({
+  path: u => [0, u * 8, 0],
+  duration: 4,
+  capacity: 130
+}, {
+  rider: { id: 'hero', mass: 80, station: 'lower' },
+  cargo: { id: 'supply', mass: 40, station: 'lower' }
+});
+assert.equal(shuttle.board('rider'), true);
+assert.equal(shuttle.board('cargo'), true);
+assert.equal(shuttle.depart('upper'), true);
+assert.deepEqual(shuttle.tick(2), {
+  position: [0, 4, 0], station: null, destination: 'upper',
+  rider: 'hero', cargo: 'supply', totalMass: 120, riderStation: null, cargoStation: null
+});
+assert.equal(shuttle.unload('rider'), false);
+assert.equal(shuttle.tick(2).station, 'upper');
+assert.equal(shuttle.unload('cargo'), true);
+assert.equal(shuttle.depart('lower'), true);
+assert.deepEqual(shuttle.tick(4), {
+  position: [0, 0, 0], station: 'lower', destination: 'lower',
+  rider: 'hero', cargo: null, totalMass: 80, riderStation: null, cargoStation: 'upper'
+});
+assert.equal(shuttle.board('cargo'), false);
+assert.equal(shuttle.unload('rider'), true);
+assert.equal(shuttle.depart('upper'), true);
+assert.equal(shuttle.tick(4).station, 'upper');
+assert.equal(shuttle.board('cargo'), true);
+assert.equal(shuttle.depart('lower'), true);
+assert.equal(shuttle.tick(4).station, 'lower');
+assert.equal(shuttle.unload('cargo'), true);
+assert.equal(shuttle.snapshot().cargoStation, 'lower');
+assert.equal(shuttle.snapshot().riderStation, 'lower');
+console.log('IVW stations: loaded ascent, separate unloading, empty return and cargo recovery pass');

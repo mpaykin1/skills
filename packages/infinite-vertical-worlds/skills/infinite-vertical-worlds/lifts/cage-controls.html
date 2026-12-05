@@ -1,0 +1,16 @@
+<style>
+#cage-controls{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);width:min(100%,28rem);box-sizing:border-box;margin:auto;padding:.45rem;text-align:center;font:14px system-ui;color:#fff;pointer-events:none}
+#cage-controls button{pointer-events:auto;min-height:44px;padding:.35rem .6rem;border:1px solid #cbb593;border-radius:.35rem;color:inherit;background:#172333;font:inherit}
+#cage-controls button:disabled{opacity:.65}
+#cage-controls output{display:block;margin:.25rem auto;width:fit-content;padding:.2rem .5rem;background:#172333;border-radius:.35rem}
+</style>
+<section id="cage-controls" aria-label="Управление лифтом">
+<button type="button" data-cage="open">Управлять лифтом</button>
+<div hidden>
+<output aria-live="polite"></output>
+<button type="button" data-cage="rider"></button>
+<button type="button" data-cage="cargo"></button>
+<button type="button" data-cage="travel"></button>
+<button type="button" data-cage="close">К кораблю</button>
+</div>
+</section>

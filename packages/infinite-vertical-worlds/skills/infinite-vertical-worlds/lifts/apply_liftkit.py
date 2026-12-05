@@ -19,8 +19,10 @@ rep("function broadTree(x,y,z,h,seed){","function broadTree(x,y,z,h,seed){if(blo
 rep("let x=s*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=s*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;")
 rep("let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;")
 rep("quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}","if(!(i===0&&z>LOCK_A-1.6&&z<LOCK_B+.4&&Math.abs((x+x2)/2-CX)<4.6)){quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}}")
+manual = '--manual' in sys.argv[3:]
+with_transport = manual or '--transport' in sys.argv[3:]
 KIT=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'liftkit.js')).read()
-if '--transport' in sys.argv[3:]:
+if with_transport:
     transport = Path(__file__).with_name('transport.mjs').read_text()
     for name in ['transportPosition', 'createTransport']:
         assert transport.count(f'export function {name}(') == 1
@@ -45,6 +47,23 @@ if '--transport' in sys.argv[3:]:
     KIT = transport + '\n' + Path(__file__).with_name('cage-transport.js').read_text() + '\n' + KIT
     rep('if(!gl){legacyRenderer(c);return;}', 'if(!gl){fail(new Error("WebGL 2 unavailable"));return;}')
     rep('}catch(e){console.error(e);legacyRenderer(c)}', '}catch(e){fail(e)}')
+if manual:
+    module = Path(__file__).with_name('station-transport.mjs').read_text()
+    module = module.removeprefix("import { createTransport } from './transport.mjs';").replace(
+        'export function createStationTransport(', 'function createStationTransport(')
+    controls = Path(__file__).with_name('cage-controls.js').read_text()
+    KIT = module + '\n' + controls + '\n' + KIT
+    rep('<script>(()=>{', Path(__file__).with_name('cage-controls.html').read_text() + '<script>(()=>{')
+    KIT = KIT.replace('let cageY=cageRide(t).position[1];',
+                      'let cageY=(cagePanel.hidden ? cageRide(t) : manualCageState(t)).position[1];')
+    KIT = KIT.replace('ell(0,.62,0', 'const cageRiderMesh=[];mesh=cageRiderMesh;ell(0,.62,0')
+    KIT = KIT.replace('const steamCage = steamCageMeshes();',
+                      'const cageCargoMesh=[];mesh=cageCargoMesh;buildCageCargo();mesh=mechStatic;buildCageLandings();'
+                      'const steamCage = steamCageMeshes();')
+    KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
+                      '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)]')
+    KIT = KIT.replace('const steam=steamCageView();',
+                      "if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,manualCage.snapshot().position[1]+1,CAGE_Z]];const steam=steamCageView();")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
@@ -63,7 +82,7 @@ rep("if(e.code==='KeyR'){journey=0;done=false;paused=false;}","if(e.code==='KeyR
 rep("near=lev<5?","near=lev<5&&ST.seg.k===0?",2)
 rep("1-clamp(journey/7,0,1)","(ST.lap?0:1-clamp(journey/7,0,1))",2)
 LW="{let [lw,lo]=mechView();if(lw>0){let le=[p[0]+lo[0]*zoom,p[1]+lo[1]*zoom,p[2]+lo[2]*zoom],lt=[p[0],p[1]+1.6,p[2]];eye=eye.map((v,i)=>mix(v,le[i],lw));target=target.map((v,i)=>mix(v,lt[i],lw));}}"
-if '--transport' in sys.argv[3:]:
+if with_transport:
     LW="{let [lw,lo,focus]=mechView();if(lw>0){let lt=focus||[p[0],p[1]+1.6,p[2]],base=focus||p,le=base.map((v,i)=>v+lo[i]*zoom);eye=eye.map((v,i)=>mix(v,le[i],lw));target=target.map((v,i)=>mix(v,lt[i],lw));}}"
 rep("let target=[p[0]*.55,p[1]+1.4-wide*5,p[2]+4.2];forward=","let target=[p[0]*.55,p[1]+1.4-wide*5,p[2]+4.2];"+LW+"forward=")
 rep("p[2]+4.2];if(!camS)","p[2]+4.2];"+LW+"if(!camS)")
