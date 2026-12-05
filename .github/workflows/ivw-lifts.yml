@@ -1,0 +1,43 @@
+name: IVW lifts
+
+on:
+  pull_request:
+    paths:
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - '.github/workflows/ivw-lifts.yml'
+  push:
+    branches: ['work/ivw/M-engine']
+    paths:
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - '.github/workflows/ivw-lifts.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lifts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LIFTS: packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node "$LIFTS/transport.test.mjs"
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium webkit
+      - run: node "$LIFTS/check-lifts.mjs"
+      - run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-transport.html --transport
+          cmp /tmp/cascades-transport.html "$LIFTS/cascades-transport.html"
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-transport.html
+      - run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-piloted-lift.html --manual
+          cmp /tmp/cascades-piloted-lift.html "$LIFTS/cascades-piloted-lift.html"
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-piloted-lift.html
