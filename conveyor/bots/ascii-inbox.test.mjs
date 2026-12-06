@@ -9,6 +9,45 @@ import {stagePublication} from './ascii-publication.mjs';
 
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 
+test('verification cannot promote a changed or removed HTML build', async (context) => {
+  const root = await mkdtemp(join(tmpdir(), 'ascii-verified-bytes-'));
+  context.after(() => rm(root, {recursive: true, force: true}));
+  const inbox = join(root, 'inbox', 'game');
+  await mkdir(inbox, {recursive: true});
+  await writeFile(join(inbox, 'index.html'), 'original');
+  await writeFile(join(inbox, 'source.json'), '{}');
+  const queue = JSON.stringify({schema: 'conveyor/1', games: [{id: 'game', stage: 'inbox'}]});
+  await writeFile(join(root, 'queue.json'), queue);
+
+  for (const change of ['same-size', 'removed', 'unchanged']) {
+    const output = join(root, change);
+    await runInbox(root, output, {
+      build: async (source, target) => writeFile(target, await readFile(source)),
+      async verify({html, candidate}) {
+        // Diagnostics are allowed; changing the candidate is not.
+        await writeFile(join(candidate, 'diagnostics.json'), '{}');
+        if (change === 'same-size') await writeFile(html, 'modified');
+        if (change === 'removed') await rm(html);
+        return true;
+      },
+    });
+    const [report] = JSON.parse(await readFile(join(output, 'ascii-report.json'), 'utf8'));
+    const proposed = JSON.parse(await readFile(join(output, 'queue.json'), 'utf8'));
+    const accepted = change === 'unchanged';
+    assert.equal(report.status, accepted ? 'look' : 'inbox');
+    assert.equal(proposed.games[0].stage, accepted ? 'look' : 'inbox');
+    const staged = join(output, 'games', 'game', 'ascii', 'index.html');
+    if (accepted) {
+      assert.equal(hash(await readFile(staged)), report.sha256);
+    } else {
+      assert.equal(report.step, 'verify');
+      await assert.rejects(readFile(staged), {code: 'ENOENT'});
+      if (change === 'same-size') assert.match(report.error, /changed during verification/);
+    }
+    assert.equal(await readFile(join(root, 'queue.json'), 'utf8'), queue);
+  }
+});
+
 test('manifest selection retries games only when a fingerprint changes', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'ascii-inbox-'));
   context.after(() => rm(root, {recursive: true, force: true}));

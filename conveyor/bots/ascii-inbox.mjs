@@ -110,6 +110,11 @@ export async function runInbox(root, output, {build, verify, selection}) {
         if (await verify({id: game.id, source, html, candidate: staging}) !== true) {
           throw Error('The game has no passing verification scenario');
         }
+        // A verifier may write diagnostics, but must not replace the build it
+        // just tested. Keep the queue and report tied to those exact bytes.
+        if (!(await readFile(html)).equals(bytes)) {
+          throw Error('HTML changed during verification; rebuild and verify again');
+        }
         step = 'stage';
         const destination = join(output, 'games', game.id);
         await mkdir(destination, {recursive: true});
