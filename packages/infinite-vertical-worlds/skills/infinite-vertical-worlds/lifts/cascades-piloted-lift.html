@@ -255,6 +255,7 @@ function createTransport({ path, duration, capacity, station = 'lower' }) {
 
   let time = station === 'lower' ? 0 : duration;
   let direction = 0;
+  let roundingError = 0;
   const load = { rider: null, cargo: null };
   const totalMass = () => (load.rider?.mass ?? 0) + (load.cargo?.mass ?? 0);
 
@@ -280,6 +281,7 @@ function createTransport({ path, duration, capacity, station = 'lower' }) {
   function depart(destination) {
     if (!station || destination === station || !['lower', 'upper'].includes(destination)) return false;
     direction = destination === 'upper' ? 1 : -1;
+    roundingError = 0;
     station = null;
     return true;
   }
@@ -287,8 +289,15 @@ function createTransport({ path, duration, capacity, station = 'lower' }) {
   function tick(dt) {
     if (!Number.isFinite(dt) || dt < 0) throw new TypeError('Invalid transport time step');
     if (direction) {
-      time = Math.min(duration, Math.max(0, time + dt * direction));
-      if (time === (direction > 0 ? duration : 0)) {
+      // Compensate for rounding across small frame steps so a full-length
+      // trip opens its landing on time.
+      const step = dt * direction - roundingError;
+      const next = time + step;
+      roundingError = (next - time) - step;
+      const endpoint = direction > 0 ? duration : 0;
+      time = Math.abs(next - endpoint) <= Number.EPSILON * duration
+        ? endpoint : Math.min(duration, Math.max(0, next));
+      if (time === endpoint) {
         station = direction > 0 ? 'upper' : 'lower';
         direction = 0;
       }

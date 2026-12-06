@@ -20,11 +20,10 @@ for (const [target, direction] of [['upper', 1], ['lower', -1]]) {
     assert.equal(destination, target);
     assert.equal(rider, 'hero');
     assert.equal(cargo, 'crate');
-    if (frame < 599) assert.equal(station, null);
+    assert.equal(station, frame === 599 ? target : null);
     previous = position[1];
   }
-  // Allow the remainder from adding fractional seconds in floating point.
-  assert.equal(lift.tick(1e-10).station, target);
+  assert.equal(lift.tick(0).station, target);
   if (target === 'upper') assert.equal(lift.depart('lower'), true);
 }
 assert.deepEqual(lift.snapshot().position, [0, 0, -6]);
