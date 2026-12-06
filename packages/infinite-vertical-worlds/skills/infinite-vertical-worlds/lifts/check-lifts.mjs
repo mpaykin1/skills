@@ -41,6 +41,7 @@ async function checkMechanismTravel(page) {
       };
       return {
         caisson: [sample(...caisson, boat), sample(...caisson.toReversed(), boat)],
+        caissonReturn: sample(range('bridge')[0] + 5, range('bridge')[0] + 60, boat),
         lock: [sample(...lock, boat), sample(...lock.toReversed(), boat)],
         channel: [sample(...channel, boat), sample(...channel.toReversed(), boat)],
         cage: [sample(3, 8.5, cage), sample(11.5, 17, cage)]
@@ -66,6 +67,14 @@ async function checkMechanismTravel(page) {
       assert.ok(Math.abs(cy + cw - balance) < 1e-6, 'counterweight stays opposed to caisson');
     }
   }
+  const empty = travel.caissonReturn;
+  expectTravel('empty caisson return', empty.map(({ cy }) => cy), -1);
+  assert.ok(Math.abs(empty[0].cy - travel.caisson[0].at(-1).cy) < 1e-6, 'empty caisson starts at upper landing');
+  assert.ok(Math.abs(empty.at(-1).cy - travel.caisson[0][0].cy) < 1e-6, 'empty caisson returns to lower landing');
+  const emptyBalance = empty[0].cy + empty[0].cw;
+  assert.ok(empty.every(({ cy, cw }) => Math.abs(cy + cw - emptyBalance) < 1e-6), 'counterweight stays opposed on the return');
+  assert.ok(empty.at(-1).position[1] > empty.at(-1).cy, 'ship remains in the upper canal');
+
   for (const [i, samples] of travel.lock.entries()) {
     const y = samples.map(({ position }) => position[1]);
     expectTravel('lock', y, i === 0 ? -1 : 1);
