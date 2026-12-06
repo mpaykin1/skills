@@ -3,6 +3,10 @@ name: infinite-vertical-worlds
 description: Создаёт бесконечные и конечные вертикальные 3D-миры, связанные водой, с рассчитанными механиками подъёма и спуска, детерминированным стримингом и ограниченной памятью. Использовать для каскадных озёр, горных островов, пещер, вертикальных приключений и оптимизации таких игр.
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 ## META CROSS-SKILL ORCHESTRATOR v0.1.5 — project entry
 Before any authorized game-project work, use the current installed `meta-cross-skill-orchestrator` skill; if unavailable, read the baseline at https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the same project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub; verify readback. If no executor is available, mark blocked; never fabricate invocation. This hook applies only to authorized game-project work and grants no unrelated permissions, paid tools, deployment or background tasks.
 

@@ -3,6 +3,10 @@ name: real-ascii-converter
 description: Convert a finished game into genuine model-space 3D ASCII using existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js; other engines only via reviewed adapters.
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Real ASCII Converter v0.7.7 — subtle color ASCII candidate
 
 ## META CROSS-SKILL ORCHESTRATOR v0.1.2 — project entry
