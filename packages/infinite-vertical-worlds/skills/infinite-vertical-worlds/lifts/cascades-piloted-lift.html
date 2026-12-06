@@ -28,6 +28,7 @@
 <button type="button" data-caisson="open" hidden>Управлять кессоном</button>
 <div hidden>
 <output aria-live="polite"></output>
+<button type="button" data-caisson="rider"></button>
 <button type="button" data-caisson="travel"></button>
 <button type="button" data-caisson="close">К маршруту</button>
 </div>
@@ -454,6 +455,9 @@ const caissonButtons = Object.fromEntries(Array.from(caissonControls.querySelect
   button => [button.dataset.caisson, button]));
 let manualCaisson = null;
 let caissonState = null;
+let caissonRiderStation = null;
+let caissonRiderTransfer = null;
+const caissonBoardingTime = 1.8;
 
 function caissonLanding() {
   if (ST.seg.n === 'liftWait') return 'lower';
@@ -464,22 +468,37 @@ function caissonLanding() {
 function showCaissonState() {
   caissonButtons.open.hidden = !!manualCaisson || !caissonLanding() || !cagePanel.hidden || !!manualLock;
   if (!caissonState) return;
-  const { station, destination } = caissonState;
+  const { station, destination, rider } = caissonState;
   const status = station ? (station === 'upper' ? 'Верхняя остановка' : 'Нижняя остановка')
     : destination === 'upper' ? 'Кессон поднимается' : 'Кессон опускается';
-  if (caissonStatus.textContent !== status) caissonStatus.textContent = status;
+  const riderLabel = caissonRiderTransfer ? 'переходит' : rider ? 'в лодке' : 'на настиле';
+  const message = status + ' · Пассажир ' + riderLabel;
+  if (caissonStatus.textContent !== message) caissonStatus.textContent = message;
   const direction = (station ?? destination) === 'upper' ? 'Опустить кессон' : 'Поднять кессон';
   if (caissonButtons.travel.textContent !== direction) caissonButtons.travel.textContent = direction;
-  caissonButtons.travel.disabled = caissonButtons.close.disabled = !station;
+  const boarding = rider ? 'На настил' : 'В лодку';
+  if (caissonButtons.rider.textContent !== boarding) caissonButtons.rider.textContent = boarding;
+  caissonButtons.travel.disabled = !station || !!caissonRiderTransfer;
+  caissonButtons.close.disabled = caissonButtons.travel.disabled || !rider;
+  caissonButtons.rider.disabled = caissonButtons.travel.disabled || (!rider && caissonRiderStation !== station);
 }
 
 function tickManualCaisson(dt) {
   if (manualCaisson) caissonState = manualCaisson.tick(dt);
+  if (caissonRiderTransfer) {
+    caissonRiderTransfer.elapsed += dt;
+    if (caissonRiderTransfer.elapsed >= caissonBoardingTime) {
+      const { station, boarding } = caissonRiderTransfer;
+      if (boarding && manualCaisson.board('rider', 'boat-passenger', 80, station)) caissonRiderStation = null;
+      caissonRiderTransfer = null;
+      caissonState = manualCaisson.snapshot();
+    }
+  }
   showCaissonState();
 }
 
 function closeCaissonPanel() {
-  manualCaisson = caissonState = null;
+  manualCaisson = caissonState = caissonRiderStation = caissonRiderTransfer = null;
   caissonPanel.hidden = true;
 }
 
@@ -499,12 +518,23 @@ caissonControls.addEventListener('click', event => {
     caissonButtons.travel.focus();
     return;
   }
-  if (!manualCaisson || !caissonState.station) return;
+  if (!manualCaisson || !caissonState.station || caissonRiderTransfer) return;
   if (action === 'travel') {
     manualCaisson.depart(caissonState.station === 'upper' ? 'lower' : 'upper');
     caissonState = manualCaisson.snapshot();
     showCaissonState();
-  } else if (action === 'close') {
+  } else if (action === 'rider') {
+    const landing = caissonState.station;
+    const boarding = !caissonState.rider;
+    if (boarding && caissonRiderStation !== landing) return;
+    if (!boarding) {
+      if (manualCaisson.unload(landing, 'rider') === null) return;
+      caissonRiderStation = landing;
+    }
+    caissonRiderTransfer = { station: landing, elapsed: 0, boarding };
+    caissonState = manualCaisson.snapshot();
+    showCaissonState();
+  } else if (action === 'close' && caissonState.rider) {
     ST.pos = ROUTE.start[caissonState.station === 'upper' ? 4 : 2] + .01;
     ST.vel = 0;
     closeCaissonPanel();
@@ -537,6 +567,23 @@ function buildCaissonEscapeRoute() {
     const y = mix(lower, upper, rung / intervals);
     limb([ladder.x, y, ladder.z - ladder.halfWidth], [ladder.x, y, ladder.z + ladder.halfWidth], .032, .032, 'gold');
   }
+}
+
+function caissonRiderPosition() {
+  if (!caissonRiderStation) return null;
+  const { deck, lower, upper } = caissonEscapeRoute();
+  const landing = caissonRiderStation === 'upper' ? upper : lower;
+  const movement = caissonRiderTransfer;
+  const fraction = movement ? transportPosition(u => u, movement.elapsed / caissonBoardingTime) : 1;
+  const across = movement?.boarding ? 1 - fraction : fraction;
+  const x = mix(0, deck.x - .5, across);
+  const y = mix(landing - .29, landing, across) + .43 * Math.sin(Math.PI * across);
+  return [x, y, deck.z + .3];
+}
+
+function caissonRiderParts() {
+  const rider = caissonRiderPosition();
+  return rider ? [[cageRiderMesh, rider, 0, 1]] : [];
 }
 
 // Open only at a matched water level and with the opposite gate shut.
@@ -808,8 +855,8 @@ function mechParts(){let m=mech(),S=SHEAVE_Y;return [
  [cableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cy+4.2))],[cwCableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cw+2.4))],
  [wheelM,[1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[-1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[1,S,LIFT_Z-3.1],-m.spin,1],[wheelM,[-1,S,LIFT_Z-3.1],-m.spin,1],
  [lockWaterM,[0,m.lockY,0],0,1],[gateM,[CX,m.gUp*8,LOCK_A],0,1],[gateM,[CX,m.gDown*8,LOCK_B],0,1],
- [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)];}
-try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh};}catch(e){}
+ [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY),...caissonRiderParts()];}
+try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh,caissonRiderPosition};}catch(e){}
 
 // GRAPHICS NONREGRESSION: RealASCII3d(3).html is the minimum visual standard. Preserve semantic palette, geometry, glyphs, light, detail; use camera dolly/zoom rather than reducing quality.
 function legacyRenderer(old){const c2=old.cloneNode(false);old.replaceWith(c2);const c=c2,ctx=c.getContext("2d",{alpha:false});document.querySelector("#err").style.display="none";c.dataset.renderer="canvas-compatibility";
@@ -836,7 +883,7 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=y*W+x,ray=add(forward,add(mul(rig
 for(let k=0;k<levels;k++){if(Math.abs(k-lev)>2&&k!==0)continue;for(let t of districts[k]){raster(t);if(k===lev&&t.v.every(v=>v[1]>refY+.05&&v[2]<back(k)+15))raster(t,null,true);}}
 for(let tr of trees){let p=project(tr.root);if(p[2]<.5||p[0]<-W*.4||p[0]>W*1.4||p[1]<-H*.5||p[1]>H*1.5)continue;let tf=v=>[v[0]+tr.root[0]+Math.sin(time*1.2+tr.phase)*.04*v[1]*v[1]/tr.h,tr.root[1]+v[1],tr.root[2]+v[2]+Math.cos(time*.9+tr.phase)*.024*v[1]];drawMesh(tr.mesh,tf,Math.abs(tr.root[1]-refY)<4&&tr.root[2]<back(lev)+15);}
 for(let t of falls)if(Math.abs(t.v[0][1]-boat[1])<35)raster(t);
-function boatTransform(p){let yy=p[1]*Math.cos(roll)-p[2]*Math.sin(roll),zz=p[1]*Math.sin(roll)+p[2]*Math.cos(roll),xx=p[0]*Math.cos(pitch)-yy*Math.sin(pitch),Yp=p[0]*Math.sin(pitch)+yy*Math.cos(pitch);return [boat[0]+xx*Math.cos(yaw)-zz*Math.sin(yaw),boat[1]+Yp,boat[2]+xx*Math.sin(yaw)+zz*Math.cos(yaw)]}let refl=Math.abs(boat[1]-refY)<.6;drawMesh(boatMesh,boatTransform,refl);drawMesh(sailMesh,p=>boatTransform([p[0],p[1],p[2]+.045*Math.sin(time*2.6+p[1]*2+p[0])*Math.max(0,p[0]-.19)]),refl);drawMesh(heroMesh,p=>boatTransform([p[0]+.013*Math.sin(time*1.6)*Math.max(0,p[1]-.45),p[1],p[2]]),refl);drawMesh(mechStatic,null,false);for(let [ms,off,spin,st] of mechParts()){let cs=Math.cos(spin),sn=Math.sin(spin);drawMesh(ms,p=>{let y=p[1]*st;return [p[0]+off[0],cs*y-sn*p[2]+off[1],sn*y+cs*p[2]+off[2]]},false);}
+function boatTransform(p){let yy=p[1]*Math.cos(roll)-p[2]*Math.sin(roll),zz=p[1]*Math.sin(roll)+p[2]*Math.cos(roll),xx=p[0]*Math.cos(pitch)-yy*Math.sin(pitch),Yp=p[0]*Math.sin(pitch)+yy*Math.cos(pitch);return [boat[0]+xx*Math.cos(yaw)-zz*Math.sin(yaw),boat[1]+Yp,boat[2]+xx*Math.sin(yaw)+zz*Math.cos(yaw)]}let refl=Math.abs(boat[1]-refY)<.6;drawMesh(boatMesh,boatTransform,refl);drawMesh(sailMesh,p=>boatTransform([p[0],p[1],p[2]+.045*Math.sin(time*2.6+p[1]*2+p[0])*Math.max(0,p[0]-.19)]),refl);if(!caissonRiderStation)drawMesh(heroMesh,p=>boatTransform([p[0]+.013*Math.sin(time*1.6)*Math.max(0,p[1]-.45),p[1],p[2]]),refl);drawMesh(mechStatic,null,false);for(let [ms,off,spin,st] of mechParts()){let cs=Math.cos(spin),sn=Math.sin(spin);drawMesh(ms,p=>{let y=p[1]*st;return [p[0]+off[0],cs*y-sn*p[2]+off[1],sn*y+cs*p[2]+off[2]]},false);}
 // World-space waterfall spray, mist and warm flame glyphs, with depth occlusion.
 function mark(p,m,s){let a=project(p),x=Math.floor(a[0]),y=Math.floor(a[1]);if(a[2]>.2&&x>=0&&x<W&&y>=0&&y<H){let i=y*W+x;if(a[2]<depth[i]){depth[i]=a[2];mat[i]=m;shade[i]=s;WX[i]=p[0];WY[i]=p[1];WZ[i]=p[2];}}}for(let k=0;k<levels-1;k++){if(Math.abs(k-lev)>2)continue;for(let j=0;j<130;j++){let age=(time*.48+hash(j,k))%1,x=(hash(k,j+12)*2-1)*sideX(lip(k),k),z=lip(k)-2.8-age*2.6;mark([x+Math.sin(j*2)*age,Y(k+1)+Math.sin(age*Math.PI)*(.5+hash(j,k+7)*2),z],M.foam,9+Math.floor(3*(1-age)));}}for(let [x,y,z] of lanterns)for(let j=0;j<5;j++){let a=(time*.8+hash(x,j))%1;mark([x+Math.sin(j*8+a*7)*.14,y+a*.5,z],M.gold,12);}
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=y*W+x,m=mat[i],s=shade[i],z=depth[i],fog=Number.isFinite(z)?clamp(Math.floor((z-22)/7),0,8):0;let X=WX[i],Y=WY[i],Z=WZ[i],water=m===M.water||m===M.waterLight;let h=hash(Math.floor(X*7),Math.floor(Y*8+Z*5),m),dict=colors[m][2],g=dict[Math.floor(h*dict.length)];let bg=tone(m,s,fog,0),fg=tone(m,s,fog,1);
@@ -960,7 +1007,7 @@ function release(e){if(touches.size===1&&!multi&&drag&&e.type==='pointerup'&&Mat
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=release;c.addEventListener('wheel',e=>{e.preventDefault();zoomTarget=clamp(zoomTarget*Math.exp(e.deltaY*.001),.57,2.15)},{passive:false});addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();paused=!paused;}if(e.code==='KeyR'){closeLockPanel();closeCaissonPanel();ST.pos=0;ST.vel=0;journey=0;done=false;paused=false;}if(e.code==='ArrowLeft')desired=clamp(desired-.15,-1.1,1.1);if(e.code==='ArrowRight')desired=clamp(desired+.15,-1.1,1.1);if(e.key==='+'||e.key==='=')zoomTarget=clamp(zoomTarget*.85,.57,2.15);if(e.key==='-')zoomTarget=clamp(zoomTarget*1.18,.57,2.15);});
 try{
 const main=program(VS,FS),sky=program(FULL,SKY),compose=program(FULL,COMPOSE),glowP=program(FULL,GLOW),sharpP=program(FULL,SHARP),pp=program(PVS,PFS),at=atlas(),empty=gl.createVertexArray(),districtB=districts.map((d,i)=>batch(d,trees.filter(t=>i===0?t.root[2]>lip(0):t.root[2]<=lip(i-1)&&(i===levels-1||t.root[2]>lip(i))))),riverB=batch(river),fallsB=batch(falls),boatB=[batch(boatMesh),batch(sailMesh),batch(heroMesh)],particleB=particles();const mechStaticB=batch(mechStatic),mechCache=new Map();for(let [ms] of mechParts())if(!mechCache.has(ms))mechCache.set(ms,batch(ms));function mechDraw(){for(let [ms,off,spin,st] of mechParts()){i(main,'uMode',4);v3(main,'uLift',off);f(main,'uSpin',spin);f(main,'uStretch',st);draw(mechCache.get(ms));}i(main,'uMode',0);}
-gl.disable(gl.DITHER);gl.disable(gl.CULL_FACE);gl.clearDepth(1);let loc=new Map();function U(pr,n){let key=[pr,n];let map=loc.get(pr);if(!map){map=new Map();loc.set(pr,map)}if(!map.has(n))map.set(n,gl.getUniformLocation(pr,n));return map.get(n);}function f(pr,n,x){gl.uniform1f(U(pr,n),x)}function i(pr,n,x){gl.uniform1i(U(pr,n),x)}function v2(pr,n,x){gl.uniform2fv(U(pr,n),x)}function v3(pr,n,x){gl.uniform3fv(U(pr,n),x)}function bind(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)}function cam(pr,camera){v3(pr,'uEye',camera.eye);v3(pr,'uRight',camera.r);v3(pr,'uUp',camera.u);v3(pr,'uForward',camera.f);v2(pr,'uLens',camera.lens);f(pr,'uTime',time);v2(pr,'uGrid',[W,H]);}function draw(b){gl.bindVertexArray(b.va);gl.drawArrays(gl.TRIANGLES,0,b.n)}function boatDraw(){for(let j=0;j<3;j++){i(main,'uMode',j+1);draw(boatB[j]);}i(main,'uMode',0);}
+gl.disable(gl.DITHER);gl.disable(gl.CULL_FACE);gl.clearDepth(1);let loc=new Map();function U(pr,n){let key=[pr,n];let map=loc.get(pr);if(!map){map=new Map();loc.set(pr,map)}if(!map.has(n))map.set(n,gl.getUniformLocation(pr,n));return map.get(n);}function f(pr,n,x){gl.uniform1f(U(pr,n),x)}function i(pr,n,x){gl.uniform1i(U(pr,n),x)}function v2(pr,n,x){gl.uniform2fv(U(pr,n),x)}function v3(pr,n,x){gl.uniform3fv(U(pr,n),x)}function bind(unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)}function cam(pr,camera){v3(pr,'uEye',camera.eye);v3(pr,'uRight',camera.r);v3(pr,'uUp',camera.u);v3(pr,'uForward',camera.f);v2(pr,'uLens',camera.lens);f(pr,'uTime',time);v2(pr,'uGrid',[W,H]);}function draw(b){gl.bindVertexArray(b.va);gl.drawArrays(gl.TRIANGLES,0,b.n)}function boatDraw(){for(let j=0;j<3;j++){if(j===2&&caissonRiderStation)continue;i(main,'uMode',j+1);draw(boatB[j]);}i(main,'uMode',0);}
 function frame(now){let dt=last?Math.min(.07,(now-last)/1000):0;last=now;advance(dt);transform(dt);camDt=dt;glitch+=(.035+clamp(-pitch*.9,0,.85)-glitch)*Math.min(1,dt*4);let ca=camera(),lev=clamp(Math.round(-boat[1]/DROP),0,levels-1);gl.viewport(0,0,W,H);bind(0,at);bind(1,at);gl.bindFramebuffer(gl.FRAMEBUFFER,reflection.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(main);cam(main,ca);v3(main,'uBoat',boat);f(main,'uYaw',yaw);f(main,'uPitch',pitch);f(main,'uRoll',roll);f(main,'uReflect',1);i(main,'uMode',0);for(let j=Math.max(0,lev-1);j<=Math.min(levels-1,lev+1);j++){f(main,'uReflectY',Y(j));draw(districtB[j]);if(j===lev&&Math.abs(boat[1]-Y(j))<.6)boatDraw();}f(main,'uReflect',0);
  gl.bindFramebuffer(gl.FRAMEBUFFER,opaque.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);cam(sky,ca);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.useProgram(main);cam(main,ca);i(main,'uMode',0);for(let j=0;j<levels;j++)draw(districtB[j]);boatDraw();draw(mechStaticB);mechDraw();
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,opaque.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,scene.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,scene.f);gl.useProgram(main);bind(0,reflection.t);bind(1,opaque.t);i(main,'uReflection',0);i(main,'uOpaque',1);draw(riverB);draw(fallsB);gl.useProgram(pp);cam(pp,ca);gl.bindVertexArray(particleB.va);gl.drawArrays(gl.POINTS,0,particleB.n);

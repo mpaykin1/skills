@@ -67,7 +67,7 @@ if manual:
                       'ST.boat=caissonState?caissonState.position:lockState?[CX,lockState.position,LOCK_MID]:[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];')
     KIT = KIT.replace('ST.roll=.055*Math.sin(ST.time*1.8);}',
                       'ST.roll=.055*Math.sin(ST.time*1.8);if(caissonState){ST.yaw=-Math.PI/2;ST.pitch=0;ST.roll=0;}}')
-    KIT = KIT.replace('window.__ivwLift={ST,ROUTE,mech}', 'window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh}')
+    KIT = KIT.replace('window.__ivwLift={ST,ROUTE,mech}', 'window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh,caissonRiderPosition}')
     KIT = KIT.replace("box(-1.35,-1.15,0,.25,.8,6.3,'wood')", "box(-1.35,-1.15,0,.25,.65,6.3,'wood')")
     KIT = KIT.replace("box(0,-1.15,s*3.05,2.95,.8,.25,'gold')", "box(0,-1.15,s*3.05,2.95,.65,.25,'gold')")
     KIT = KIT.replace(' let lockY=k===0?', ' if(caissonState)cy=caissonState.position[1];\n let lockY=k===0?')
@@ -83,7 +83,7 @@ if manual:
                       'const caissonEscapeMesh=[];mesh=caissonEscapeMesh;buildCaissonEscapeRoute();mesh=mechStatic;mechStatic.push(...caissonEscapeMesh);'
                       'const steamCage = steamCageMeshes();')
     KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
-                      '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)]')
+                      '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY),...caissonRiderParts()]')
     KIT = KIT.replace('const steam=steamCageView();',
                       "if(!cagePanel.hidden){const state=manualCage?.snapshot();const focus=state?.riderTransfer?ladderRiderPosition(state.riderTransfer):(state??cageRide(ST.time)).position;return [1,[-13,7,-14],[focus[0],focus[1]+1,focus[2]]];}const steam=steamCageView();")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
@@ -115,6 +115,9 @@ rep("let target=[p[0]*.55,p[1]+1.4-wide*5,p[2]+4.2];forward=","let target=[p[0]*
 rep("p[2]+4.2];if(!camS)","p[2]+4.2];"+LW+"if(!camS)")
 rep("drawMesh(heroMesh,p=>boatTransform([p[0]+.013*Math.sin(time*1.6)*Math.max(0,p[1]-.45),p[1],p[2]]),refl);",
 "drawMesh(heroMesh,p=>boatTransform([p[0]+.013*Math.sin(time*1.6)*Math.max(0,p[1]-.45),p[1],p[2]]),refl);drawMesh(mechStatic,null,false);for(let [ms,off,spin,st] of mechParts()){let cs=Math.cos(spin),sn=Math.sin(spin);drawMesh(ms,p=>{let y=p[1]*st;return [p[0]+off[0],cs*y-sn*p[2]+off[1],sn*y+cs*p[2]+off[2]]},false);}")
+if manual:
+    rep("drawMesh(heroMesh,p=>boatTransform(", "if(!caissonRiderStation)drawMesh(heroMesh,p=>boatTransform(")
+    rep("function boatDraw(){for(let j=0;j<3;j++){", "function boatDraw(){for(let j=0;j<3;j++){if(j===2&&caissonRiderStation)continue;")
 rep("uniform float uTime,uYaw,uPitch,uRoll,uReflect,uReflectY;uniform int uMode;","uniform float uTime,uYaw,uPitch,uRoll,uReflect,uReflectY,uSpin,uStretch;uniform vec3 uLift;uniform int uMode;")
 rep("if(uMode>0){if(uMode==2)","if(uMode==4){p.y*=uStretch;float cs=cos(uSpin),sn=sin(uSpin);p=vec3(p.x,cs*p.y-sn*p.z,sn*p.y+cs*p.z)+uLift;n=vec3(n.x,cs*n.y-sn*n.z,sn*n.y+cs*n.z);}else if(uMode>0){if(uMode==2)")
 rep("else if(m==${M.foam})","else if(m==${M.waterLight}){float t=uTime,fl=sin(p.z*2.4-t*3.1+sin(p.x*3.1+t)*.7),rp=sin(p.x*5.3+p.z*1.7-t*2.2);rgb=mix(vec3(.08,.24,.37),vec3(.50,.80,.92),sat(.28+.22*fl+.14*rp+.25*rimLight));glyph=fl>.72?4.:fl>.25?3.:rp>.6?7.:h>.55?1.:0.;}\nelse if(m==${M.foam})")
