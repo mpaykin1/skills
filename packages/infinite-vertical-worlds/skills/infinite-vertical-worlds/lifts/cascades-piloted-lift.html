@@ -11,6 +11,7 @@
 <button type="button" data-cage="rider"></button>
 <button type="button" data-cage="cargo"></button>
 <button type="button" data-cage="travel"></button>
+<button type="button" data-cage="ladder">По лестнице</button>
 <button type="button" data-cage="close">К кораблю</button>
 </div>
 </section>
@@ -155,12 +156,13 @@ let manualTime;
 let displayedState;
 
 function showCageState(state) {
-  const { station, destination, rider, cargo, riderStation, cargoStation } = state;
+  const { station, destination, rider, cargo, riderStation, cargoStation, riderTransfer } = state;
   const displayKey = [station, destination, riderStation, cargoStation].join('/');
   if (displayKey === displayedState) return;
   displayedState = displayKey;
   const status = station ? landings[station] : destination === 'upper' ? 'Лифт поднимается' : 'Лифт опускается';
-  const message = status + ' · Пассажир: ' + (rider ? 'в лифте' : landings[riderStation].toLowerCase()) + ' · Груз: ' + (cargo ? 'в лифте' : landings[cargoStation].toLowerCase());
+  const riderLabel = rider ? 'в лифте' : riderTransfer ? 'на лестнице' : landings[riderStation].toLowerCase();
+  const message = status + ' · Пассажир: ' + riderLabel + ' · Груз: ' + (cargo ? 'в лифте' : landings[cargoStation].toLowerCase());
   if (cageStatus.textContent !== message) cageStatus.textContent = message;
   cageButtons.rider.textContent = rider ? 'Выйти' : 'Войти';
   cageButtons.cargo.textContent = cargo ? 'Выгрузить' : 'Загрузить';
@@ -169,6 +171,7 @@ function showCageState(state) {
   cageButtons.cargo.disabled = !station || (!cargo && cargoStation !== station);
   cageButtons.travel.disabled = !station;
   cageButtons.close.disabled = !station;
+  cageButtons.ladder.disabled = !riderStation;
 }
 
 function startManualCage(time) {
@@ -204,6 +207,7 @@ cageControls.addEventListener('click', event => {
       cageButtons.cargo.textContent = 'Загрузить';
       cageButtons.travel.textContent = 'Вверх';
       cageButtons.rider.disabled = cageButtons.cargo.disabled = cageButtons.travel.disabled = true;
+      cageButtons.ladder.disabled = true;
     }
     cagePanel.hidden = false;
     cageButtons.open.hidden = true;
@@ -216,6 +220,8 @@ cageControls.addEventListener('click', event => {
     const state = manualCage.snapshot();
     if (action === 'travel') {
       manualCage.depart(state.station === 'upper' ? 'lower' : 'upper');
+    } else if (action === 'ladder') {
+      manualCage.beginRiderTransfer(2 + Math.abs(CAGE_HI - CAGE_LO) / 1.6);
     } else if (state[action]) {
       manualCage.unload(action);
     } else {
@@ -237,8 +243,10 @@ const cageFloorHeight = .15;
 const cageFloorEdge = .95;
 const landingDepth = 2;
 
+const landingLadderOffset = cageFloorEdge + landingDepth + .08;
+
 function buildLandingLadder(lowerDeck, upperDeck) {
-  const z = CAGE_Z + cageFloorEdge + landingDepth + .08;
+  const z = CAGE_Z + landingLadderOffset;
   const halfWidth = .34;
   const intervals = Math.ceil((upperDeck - lowerDeck) / .28);
   for (const x of [CAGE_X - halfWidth, CAGE_X + halfWidth]) {
@@ -261,15 +269,32 @@ function buildCageLandings() {
   }
 }
 
+function cageLandingHeight(station) {
+  return (station === 'upper' ? CAGE_HI : CAGE_LO) + cageFloorHeight;
+}
+
+function ladderRiderPosition({ from, to, elapsed, duration }) {
+  const progress = elapsed / duration;
+  const approach = Math.min(1, progress / .15, (1 - progress) / .15);
+  const climb = Math.min(1, Math.max(0, (progress - .15) / .7));
+  return [
+    mix(CAGE_X - .45, CAGE_X, approach),
+    mix(cageLandingHeight(from), cageLandingHeight(to), climb),
+    CAGE_Z + mix(1.65, landingLadderOffset - .16, approach)
+  ];
+}
+
 function cageOccupantParts(cageY) {
   const state = manualCage?.snapshot();
-  const landingY = station => station === 'upper' ? CAGE_HI : CAGE_LO;
-  const rider = state?.riderStation ?
-    [CAGE_X - .45, landingY(state.riderStation) + cageFloorHeight, CAGE_Z + 1.65] :
-    [CAGE_X - .35, cageY + cageFloorHeight, CAGE_Z];
+  let rider = [CAGE_X - .35, cageY + cageFloorHeight, CAGE_Z];
+  if (state?.riderTransfer) {
+    rider = ladderRiderPosition(state.riderTransfer);
+  } else if (state?.riderStation) {
+    rider = [CAGE_X - .45, cageLandingHeight(state.riderStation), CAGE_Z + 1.65];
+  }
   const cargoStation = !state ? 'lower' : state.cargoStation;
   const cargo = cargoStation ?
-    [CAGE_X + .45, landingY(cargoStation) + cageFloorHeight, CAGE_Z + 1.65] :
+    [CAGE_X + .45, cageLandingHeight(cargoStation), CAGE_Z + 1.65] :
     [CAGE_X + .4, cageY + cageFloorHeight, CAGE_Z];
   return [[cageRiderMesh, rider, 0, 1], [cageCargoMesh, cargo, 0, 1]];
 }

@@ -110,6 +110,20 @@ async function checkPilotedCage(page) {
   assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: внизу · Груз: внизу/);
   await page.getByRole('button', { name: 'К кораблю' }).tap();
   assert.equal(await open.isVisible(), true);
+
+  await open.tap();
+  const ladder = page.getByRole('button', { name: 'По лестнице' });
+  const status = page.locator('#cage-controls output');
+  for (const deck of ['наверху', 'внизу']) {
+    await ladder.tap();
+    assert.equal(await ladder.isDisabled(), true);
+    await page.waitForFunction(target => {
+      const value = document.querySelector('#cage-controls output').textContent;
+      return value.includes('Пассажир: ' + target + ' · Груз: внизу');
+    }, deck, { timeout: 40000 });
+    assert.match(await status.textContent(), /^Внизу · /);
+  }
+  await page.getByRole('button', { name: 'К кораблю' }).tap();
 }
 
 async function run(type, opts = {}) {
