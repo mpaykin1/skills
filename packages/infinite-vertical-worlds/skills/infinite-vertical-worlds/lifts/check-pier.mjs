@@ -68,29 +68,40 @@ for (const engine of [chromium, webkit]) {
       await unload.waitFor({ state: 'visible' });
       await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-loaded.png`) });
     }
-    await page.keyboard.down('ArrowUp');
-    await page.waitForFunction(() => globalThis.cascades().state.route.liftV > 0);
-    await page.keyboard.up('ArrowUp');
-    await page.waitForFunction(() => {
-      const { state } = globalThis.cascades();
-      return state.route.liftV > 0 && document.querySelector('[data-harbor]').disabled;
-    }, null, { timeout: 5000 });
-    await page.waitForFunction(() => {
-      const { state } = globalThis.cascades();
-      return state.tier === 1 && state.route.liftV === 0;
-    }, null, { timeout: 45000 });
-    await unload.tap();
-    const cargo = await page.evaluate(() => {
-      const { state } = globalThis.cascades();
-      return [state.liftCargoTier, state.route.liftCargoMass];
-    });
-    assert.deepEqual(cargo, [1, 0]);
+    async function travelWithCargo(key, destination, direction) {
+      await page.keyboard.down(key);
+      try {
+        await page.waitForFunction(sign => Math.sign(globalThis.cascades().state.route.liftV) === sign, direction);
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await page.waitForFunction(sign => {
+        const { state } = globalThis.cascades();
+        return Math.sign(state.route.liftV) === sign && document.querySelector('[data-harbor]').disabled;
+      }, direction, { timeout: 5000 });
+      await page.waitForFunction(tier => {
+        const { state } = globalThis.cascades();
+        return state.tier === tier && state.route.liftV === 0;
+      }, destination, { timeout: 45000 });
+      assert.equal(await page.evaluate(() => globalThis.cascades().state.route.liftCargoMass), 55);
+      await unload.tap();
+      const cargo = await page.evaluate(() => {
+        const { state } = globalThis.cascades();
+        return [state.liftCargoTier, state.route.liftCargoMass];
+      });
+      assert.deepEqual(cargo, [destination, 0]);
+    }
+
+    await travelWithCargo('ArrowUp', 1, 1);
     if (screenshots) {
       await load.waitFor({ state: 'visible' });
       await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-unloaded.png`) });
     }
+    await load.tap();
+    assert.equal(await page.evaluate(() => globalThis.cascades().state.route.liftCargoMass), 55);
+    await travelWithCargo('ArrowDown', 0, -1);
     assert.deepEqual(problems, []);
-    console.log(engine.name() + ': cargo loads and unloads by touch and stays on the upper tier');
+    console.log(engine.name() + ': cargo travels both ways, with unloading locked during motion');
     console.log(engine.name() + ': pier returns to stairs and reaches the lift and ladder approaches through touch controls');
   } finally {
     await browser.close();
