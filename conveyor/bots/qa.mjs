@@ -30,6 +30,10 @@ async function checkProfile(profile, html) {
     page.on('console', message => {
       if (message.type() === 'error') errors.push(message.text());
     });
+    await page.routeWebSocket('**/*', socket => {
+      errors.push('Внешний WebSocket: ' + socket.url());
+      socket.close();
+    });
     await page.route('**/*', async route => {
       if (route.request().isNavigationRequest() && route.request().url() === gameURL) {
         await route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
