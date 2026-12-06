@@ -66,6 +66,7 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await page.evaluate(() => globalThis.cascades().state.route.liftCargoMass), 55);
     if (screenshots) {
       await unload.waitFor({ state: 'visible' });
+      await page.waitForFunction(() => globalThis.cascades().cameraZoom >= 2.1);
       await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-loaded.png`) });
     }
     async function travelWithCargo(key, destination, direction) {
@@ -95,6 +96,7 @@ for (const engine of [chromium, webkit]) {
     await travelWithCargo('ArrowUp', 1, 1);
     if (screenshots) {
       await load.waitFor({ state: 'visible' });
+      await page.waitForFunction(() => globalThis.cascades().cameraZoom >= 2.1);
       await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-unloaded.png`) });
     }
     await load.tap();
