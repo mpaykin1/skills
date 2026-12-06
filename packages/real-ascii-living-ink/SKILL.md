@@ -74,7 +74,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 |33|Sapling Tree Gen|https://projects.blender.org/extensions/add_curve_sapling|U|
 |34|Space Colonization|https://github.com/jasonwebb/space-colonization|U|
 |35|Proctree|https://github.com/supereggbert/proctree.js|U|
-|36|Three BVH CSG|https://github.com/gkjohnson/three-bvh-csg|U|
+|36|Three BVH CSG|https://github.com/gkjohnson/three-bvh-csg|V|
 |37|PyMeshLab|https://github.com/cnr-isti-vclab/PyMeshLab|U|
 |38|Instant Meshes|https://github.com/wjakob/instant-meshes|U|
 |39|FFT Ocean|https://github.com/jbouny/fft-ocean|U|
@@ -97,7 +97,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 |56|Meshoptimizer|https://github.com/zeux/meshoptimizer|U|
 |57|glTF Transform|https://github.com/donmccurdy/glTF-Transform|U|
 |58|Basis Universal|https://github.com/BinomialLLC/basis_universal|U|
-|59|Three Mesh BVH|https://github.com/gkjohnson/three-mesh-bvh|U|
+|59|Three Mesh BVH|https://github.com/gkjohnson/three-mesh-bvh|V|
 |60|Draco|https://github.com/google/draco|U|
 |61|ACL|https://github.com/nfrechette/acl|U|
 |62|Spector.js|https://github.com/BabylonJS/Spector.js|U|
@@ -109,10 +109,10 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 ## Начальный прогресс
 
 - Всего: 64 позиции.
-- Установлено подтверждённо (I+V): 4.
-- Интегрировано и проверено в демонстрационной цепочке (V): 4.
-- Осталось закрыть: 60.
-- Не проверено (U): 60.
+- Установлено подтверждённо (I+V): 6.
+- Интегрировано и проверено в демонстрационной цепочке (V): 6.
+- Осталось закрыть: 58.
+- Не проверено (U): 58.
 - Блокеры (B): 0 выявленных.
 - Реальное наличие ранее установленных библиотек неизвестно до инвентаризации.
 - Демо: demo.html (автономное, визуально проверено в Chromium на Windows).
@@ -132,3 +132,5 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 2026-12-06 — 24 Blender V: GLB из 70417ac49433c1f89ca51f7e70445111260ed181 виден в офлайн Chromium на Windows в обоих разрешениях 390×844 и 844×390. Существующие дерево, океан, частицы и Real ASCII сохранены; новая арка использует те же свет, туман, GPU-рендер и пространственные глифы. На портретном экране край арки близок к границе кадра; пользовательская орбита позволяет изменить ракурс. Тест на физическом телефоне и мобильный FPS не выполнены. Следующий компонент 32 Rapier: физика без второго цикла симуляции. Всего V=3, U=61.
 
 2026-12-06 — 32 Rapier V: @dimforge/rapier3d-compat 0.17.3, Apache-2.0, встроенный ESM/WASM с pinned integrity (dependencies-rapier.json). Один физический мир в META FrameLoop 1/60, пять статических trimesh-коллайдеров из фактической геометрии острова, дерева и арки; динамический резной маятник с convex hull, сферическим шарниром, CCD и ветром. Render использует физические transforms; касание маятника даёт импульс. Проверено file:// в Chromium на Windows: 390×844 и 844×390, изменение позиции 0.63 м за 61 физический шаг, ошибка шарнира 0.000033 м, JS/WebGL console errors 0. Скорректирована портретная камера для сохранения арки. Мобильный FPS, полное испытание столкновений и touch на физическом телефоне не проверены; это демонстрация, не готовая игра. Всего V=4, U=60. Следующий компонент 36 Three BVH CSG.
+
+2026-12-06 — 36 Three BVH CSG 0.0.16 и 59 Three Mesh BVH 0.8.0 V, MIT. Закреплены версии и integrity, лицензии приложены. CSG 0.0.18 требует Three >=0.179.0, поэтому сохранён совместимый r160 и CSG 0.0.16. Офлайн assets/build_rose.mjs выполняет булево вычитание 7 отверстий, независимая проверка MeshBVH подтверждает проходимость отверстий и непроходимость камня. Результат 3480 треугольников встроен в HTML и передаётся в общий Real ASCII, а Rapier создаёт trimesh из той же геометрии. В Chromium file:// все 7 лучей через отверстия не встретили коллайдер, два луча в камень встретили; обе ориентации отрисованы, маятник движется, ошибок JS/WebGL нет. BVH и CSG используются в офлайн-конвейере, не добавляют CPU-вычислений в кадре; динамическое разрушение в runtime не реализовано. Мобильный FPS не измерен. Всего V=6, U=58. Следующий компонент 56 meshoptimizer: уплотнение и оптимизация запечённой геометрии.
