@@ -64,7 +64,10 @@ for (const engine of [chromium, webkit]) {
     await page.keyboard.down('ArrowUp');
     await page.waitForFunction(() => globalThis.cascades().state.route.liftV > 0);
     await page.keyboard.up('ArrowUp');
-    assert.equal(await unload.isDisabled(), true);
+    await page.waitForFunction(() => {
+      const { state } = globalThis.cascades();
+      return state.route.liftV > 0 && document.querySelector('[data-harbor]').disabled;
+    }, null, { timeout: 5000 });
     await page.waitForFunction(() => {
       const { state } = globalThis.cascades();
       return state.tier === 1 && state.route.liftV === 0;
