@@ -47,7 +47,36 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-climb]').tap();
     await page.waitForFunction(() => globalThis.cascades().state.mode === 'climb');
     assert.equal(await page.evaluate(() => globalThis.cascades().state.climb.lower), tier);
+    await page.reload();
+    await page.waitForFunction(() => globalThis.cascades?.().ready && globalThis.cascades().renderCount >= 4);
+    await route.tap();
+    await page.waitForFunction(() => globalThis.cascades().state.route.mode === 'link');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(() => globalThis.cascades().state.route.s >= globalThis.Traversal.LINK);
+    await page.keyboard.up('ArrowUp');
+    await page.waitForFunction(() => Math.abs(globalThis.cascades().state.route.v) <= .08);
+    await route.tap();
+
+    const load = page.getByRole('button', { name: 'Загрузить ящик' });
+    const unload = page.getByRole('button', { name: 'Выгрузить ящик' });
+    await load.tap();
+    assert.equal(await page.evaluate(() => globalThis.cascades().state.route.liftCargoMass), 55);
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(() => globalThis.cascades().state.route.liftV > 0);
+    await page.keyboard.up('ArrowUp');
+    assert.equal(await unload.isDisabled(), true);
+    await page.waitForFunction(() => {
+      const { state } = globalThis.cascades();
+      return state.tier === 1 && state.route.liftV === 0;
+    }, null, { timeout: 45000 });
+    await unload.tap();
+    const cargo = await page.evaluate(() => {
+      const { state } = globalThis.cascades();
+      return [state.liftCargoTier, state.route.liftCargoMass];
+    });
+    assert.deepEqual(cargo, [1, 0]);
     assert.deepEqual(problems, []);
+    console.log(engine.name() + ': cargo loads and unloads by touch and stays on the upper tier');
     console.log(engine.name() + ': pier returns to stairs and reaches the lift and ladder approaches through touch controls');
   } finally {
     await browser.close();
