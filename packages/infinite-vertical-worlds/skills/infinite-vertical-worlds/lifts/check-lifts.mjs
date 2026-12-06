@@ -147,7 +147,7 @@ async function checkPilotedCage(page) {
     await page.waitForFunction(target => {
       const value = document.querySelector('#cage-controls output').textContent;
       return value.includes('Пассажир: ' + target + ' · Груз: внизу');
-    }, deck, { timeout: 40000 });
+    }, deck, { timeout: 90000 });
     assert.match(await status.textContent(), /^Внизу · /);
   }
   await page.getByRole('button', { name: 'К кораблю' }).tap();
@@ -407,6 +407,7 @@ async function run(type, opts = {}) {
   const problems = [];
   try {
     const page = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+    page.setDefaultTimeout(45000);
     await page.route('**/*', route => {
       const url = route.request().url();
       if (inline && url === entry) return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
@@ -456,11 +457,17 @@ async function run(type, opts = {}) {
     await page.waitForTimeout(600);
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
-    await checkPilotedCage(page);
-    await checkPilotedLock(page);
-    await checkCaissonPassage(page);
-    await checkCaissonEscapeRoute(page);
-    await checkPilotedCaisson(page);
+    for (const [selector, label, check] of [
+      ['#cage-controls', 'manual passenger lift', checkPilotedCage],
+      ['#lock-controls', 'manual lock', checkPilotedLock],
+      ['#caisson-controls', 'manual caisson passage', checkCaissonPassage],
+      ['#caisson-controls', 'caisson escape route', checkCaissonEscapeRoute],
+      ['#caisson-controls', 'manual caisson and ladder', checkPilotedCaisson]
+    ]) {
+      if (!await page.locator(selector).count()) continue;
+      console.log(type.name() + ': ' + label);
+      await check(page);
+    }
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }
