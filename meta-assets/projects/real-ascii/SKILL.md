@@ -31,3 +31,7 @@ description: Создаёт настоящие живые ASCII Pixel Art мир
 
 ## Mandatory META CHECKPOINT GUARD v1.2
 Before any project work, before risky operations, after every meaningful completed stage and before ending this turn with changed artifacts, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Maintain stable START_HERE.md and PROGRESS.json, save real code, original assets, and development state in META ASSETS and the authorized GitHub branch; verify both stores before claiming completion. Preserve prior checkpoints and mark exact pending sync blockers. Update META ARTIFACTS when HTML changes. No main/meta6 changes; existing quality rules remain mandatory.
+
+
+## REAL ASCII LIVING SURFACES v1.0.0
+При работе с водой, каустикой, пеной, текучими и светящимися материалами обязательно применять [real-ascii-living-surfaces/SKILL.md](real-ascii-living-surfaces/SKILL.md). Использовать surfaces.mjs в существующем GPU-рендере вместе с ASCII Water Engine и Living Motion, без подмены физики, моделей или исходного HTML. Демо оптического материала отдельно; это не готовая игра.
