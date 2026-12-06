@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
 const {build, transform} = requireTool('esbuild');
 const sourceHash = '2aafc5360d33a7a57ea52b5fbdfa48cd312bd79273df130d7431db36763ae41c';
-const runtime = fileURLToPath(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/auto-three-runtime.mjs', import.meta.url));
+const runtime = fileURLToPath(new URL('./three-worlds-probe-runtime.mjs', import.meta.url));
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html');

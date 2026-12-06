@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {test} from 'node:test';
+import {createNormalGeometryScope} from './normal-geometry-scope.mjs';
+const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
+const THREE = requireTool('three');
+
+test('normal preparation is reversible, cached, invalidated and disposed', () => {
+  const scope = createNormalGeometryScope(), scene = new THREE.Scene();
+  const source = new THREE.PlaneGeometry(); source.deleteAttribute('normal');
+  const position = source.attributes.position;
+  const originalPositions = [...position.array];
+  const material = new THREE.MeshStandardMaterial();
+  const a = new THREE.Mesh(source, material), b = new THREE.Mesh(source, material);
+  scene.add(a, b);
+  let clone, disposed = 0;
+  scope.render(scene, () => {
+    clone = a.geometry;
+    assert.notEqual(clone, source);
+    assert.equal(b.geometry, clone);
+    assert.ok(clone.attributes.normal);
+    clone.addEventListener('dispose', () => disposed++);
+  });
+  assert.equal(a.geometry, source);
+  assert.equal(b.geometry, source);
+  assert.equal(source.attributes.normal, undefined);
+  assert.deepEqual([...source.attributes.position.array], originalPositions);
+  scope.render(scene, () => assert.equal(a.geometry, clone));
+  scope.render(scene, () => assert.equal(a.geometry, source), false);
+  assert.throws(() => scope.render(scene, () => { throw Error('render failed'); }), /render failed/);
+  assert.equal(a.geometry, source);
+  position.setZ(0, .5); position.needsUpdate = true;
+  scope.render(scene, () => assert.notEqual(a.geometry, clone));
+  assert.equal(disposed, 1);
+  let replacement;
+  scope.render(scene, () => { replacement = a.geometry; });
+  let replacementDisposed = 0;
+  replacement.addEventListener('dispose', () => replacementDisposed++);
+  scene.remove(a, b);
+  scope.render(scene, () => {});
+  assert.equal(replacementDisposed, 1);
+  scope.dispose(); scope.dispose();
+  source.dispose(); material.dispose();
+});

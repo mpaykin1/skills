@@ -10,6 +10,7 @@ on:
       - 'conveyor/bots/ascii-inbox.mjs'
       - 'conveyor/bots/ascii-inbox.test.mjs'
       - 'conveyor/bots/ascii-publication.mjs'
+      - 'conveyor/c02/*.mjs'
       - 'conveyor/queue.json'
       - 'conveyor/inbox/**'
       - 'meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/**'
@@ -109,6 +110,8 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright-core install --with-deps chromium webkit
+      - name: Test reversible diagnostic normal geometry
+        run: node --test conveyor/c02/normal-geometry-scope.test.mjs
       - name: Build conveyor inbox candidates
         run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
       - name: Show per-game result in the run summary
