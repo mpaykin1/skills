@@ -39,7 +39,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 
 | ID | Компонент | Источник | Статус |
 |---|---|---|---|
-|01|Three.js|https://github.com/mrdoob/three.js|U|
+|01|Three.js|https://github.com/mrdoob/three.js|I|
 |02|Emil Widlund ASCII|https://github.com/emilwidlund/ASCII|U|
 |03|Isladjan ASCII|https://github.com/isladjan/ascii|U|
 |04|Morphing ASCII Shader|https://github.com/niccolofanton/morphing-ascii-shader|U|
@@ -102,21 +102,23 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 |61|ACL|https://github.com/nfrechette/acl|U|
 |62|Spector.js|https://github.com/BabylonJS/Spector.js|U|
 |63|fflate|https://github.com/101arrowz/fflate|U|
-|64|Meta Optimization Runtime|https://github.com/mpaykin1/skills/tree/lab/meta-optimization-runtime-v010/packages/meta-optimization-runtime|U|
+|64|Meta Optimization Runtime|https://github.com/mpaykin1/skills/tree/lab/meta-optimization-runtime-v010/packages/meta-optimization-runtime|I|
 
 Примечание к порядку: 54–55 относятся к ASCII, 56–64 к оптимизации; 52–53 — альтернативные шрифты. Начать с аудита 01/64, 24, затем подтвердить совместимый ASCII-проход и демо. 
 
 ## Начальный прогресс
 
 - Всего: 64 позиции.
-- Установлено подтверждённо (I+V): 0.
+- Установлено подтверждённо (I+V): 2.
 - Интегрировано и проверено (V): 0.
 - Осталось закрыть: 64.
-- Не проверено (U): 64.
+- Не проверено (U): 62.
 - Блокеры (B): 0 выявленных.
 - Реальное наличие ранее установленных библиотек неизвестно до инвентаризации.
-- Демо: не создано в этом запуске.
+- Демо: demo.html (автономное; визуальная проверка ожидается).
 
 ## Журнал
 
 2026-12-06 — создан скилл и начальный реестр. Установка не выполнялась. Следующий шаг: аудит имеющихся Real ASCII модулей и интеграция первого незавершённого совместимого компонента.
+
+2026-12-06 — аудит Real ASCII: package.json фиксирует three 0.160.0, но наличие npm-строки не засчитано как установка. В demo.html встроены оригинальный Three.js r160 (MIT, LICENSE.three.txt) и Meta Optimization Runtime из b46fdee6b0dc98ea145a55831431099b433a45db (внутренний модуль владельца). Общие Quality/FrameLoop/noise2 управляют сценой и финальным GPU ASCII-проходом; обе позиции I до браузерной проверки. Следующий шаг: визуальная проверка, затем продолжение очереди. Внешних CDN нет.
