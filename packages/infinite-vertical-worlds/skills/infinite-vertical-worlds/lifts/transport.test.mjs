@@ -80,3 +80,28 @@ assert.equal(shuttle.unload('cargo'), true);
 assert.equal(shuttle.snapshot().cargoStation, 'lower');
 assert.equal(shuttle.snapshot().riderStation, 'lower');
 console.log('IVW stations: loaded ascent, separate unloading, empty return and cargo recovery pass');
+
+const bypass = createStationTransport({ path: t => [0, 8 * t, 0], duration: 4, capacity: 130 }, {
+  rider: { id: 'hero', mass: 80, station: 'lower' },
+  cargo: { id: 'supply', mass: 40, station: 'lower' }
+});
+assert.equal(bypass.beginRiderTransfer(0), false);
+assert.equal(bypass.board('cargo'), true);
+assert.equal(bypass.depart('upper'), true);
+assert.equal(bypass.beginRiderTransfer(2), true);
+assert.equal(bypass.beginRiderTransfer(2), false);
+assert.equal(bypass.board('rider'), false);
+assert.deepEqual(bypass.tick(1).riderTransfer, { from: 'lower', to: 'upper', duration: 2, elapsed: 1 });
+assert.equal(bypass.unload('rider'), false);
+assert.equal(bypass.tick(1).riderStation, 'upper');
+assert.equal(bypass.snapshot().cargo, 'supply');
+assert.equal(bypass.snapshot().station, null);
+assert.equal(bypass.tick(2).station, 'upper');
+assert.equal(bypass.board('rider'), true);
+assert.equal(bypass.beginRiderTransfer(2), false);
+assert.equal(bypass.unload('rider'), true);
+assert.equal(bypass.beginRiderTransfer(2), true);
+assert.equal(bypass.tick(2).riderStation, 'lower');
+assert.equal(bypass.snapshot().cargo, 'supply');
+assert.equal(bypass.snapshot().station, 'upper');
+console.log('IVW ladder: rider transfers both ways independently of the cage and cargo');

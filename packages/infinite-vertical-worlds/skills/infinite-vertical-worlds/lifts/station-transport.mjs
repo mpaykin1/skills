@@ -9,11 +9,14 @@ export function createStationTransport(configuration, initialOccupants) {
     cargo: { ...initialOccupants.cargo }
   };
 
+  let riderTransfer = null;
+
   function snapshot() {
     return {
       ...carrier.snapshot(),
       riderStation: occupants.rider.station,
-      cargoStation: occupants.cargo.station
+      cargoStation: occupants.cargo.station,
+      ...(riderTransfer && { riderTransfer: { ...riderTransfer } })
     };
   }
 
@@ -35,10 +38,25 @@ export function createStationTransport(configuration, initialOccupants) {
     return true;
   }
 
+  function beginRiderTransfer(duration) {
+    const from = occupants.rider.station;
+    if ((from !== 'lower' && from !== 'upper') || !Number.isFinite(duration) || duration <= 0) return false;
+    riderTransfer = { from, to: from === 'lower' ? 'upper' : 'lower', duration, elapsed: 0 };
+    occupants.rider.station = null;
+    return true;
+  }
+
   function tick(dt) {
     carrier.tick(dt);
+    if (riderTransfer) {
+      riderTransfer.elapsed += dt;
+      if (riderTransfer.elapsed >= riderTransfer.duration) {
+        occupants.rider.station = riderTransfer.to;
+        riderTransfer = null;
+      }
+    }
     return snapshot();
   }
 
-  return { board, unload, depart: carrier.depart, tick, snapshot };
+  return { board, unload, depart: carrier.depart, beginRiderTransfer, tick, snapshot };
 }
