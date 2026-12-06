@@ -217,6 +217,70 @@ async function checkPilotedLock(page) {
   await page.keyboard.press('Space');
 }
 
+async function checkCaissonPassage(page) {
+  const clearances = await page.evaluate(() => {
+    const { ST, ROUTE, mech, boatMesh, caissonM, routeStep, routePose } = window.__ivwLift;
+    if (!routePose) return null;
+    const saved = { ...ST };
+    const hull = boatMesh.flatMap(triangle => triangle.v);
+    const caisson = caissonM.flatMap(triangle => triangle.v);
+    const near = (a, b) => Math.abs(a - b) < 1e-6;
+    const sideTop = Math.max(...caisson.filter(([x, , z]) =>
+      (near(x, -1.225) || near(x, -1.475)) && near(Math.abs(z), 3.15)).map(([, y]) => y));
+    const endTop = Math.max(...caisson.filter(([, , z]) =>
+      near(Math.abs(z), 2.925) || near(Math.abs(z), 3.175)).map(([, y]) => y));
+    const [centerX, , centerZ] = ROUTE.at(ROUTE.start[2] + .1).p;
+    const minClearance = { entrance: Infinity, exit: Infinity };
+    try {
+      for (const [name, segment, finish] of [['entrance', 1, 'liftWait'], ['exit', 4, 'canal']]) {
+        const at = ROUTE.at(ROUTE.start[segment] + .001);
+        const behind = ROUTE.at(ROUTE.start[segment] - .1);
+        for (let phase = 0; phase < 8; phase++) {
+          ST.pos = at.pos;
+          ST.vel = 0;
+          ST.time = phase * .5;
+          ST.yaw = segment === 1 ? Math.atan2(at.p[2] - behind.p[2], at.p[0] - behind.p[0]) : -Math.PI / 2;
+          ST.pitch = ST.roll = 0;
+          for (let frame = 0; frame < 2200; frame++) {
+            const dt = 1 / 60;
+            ST.time += dt;
+            routeStep(dt);
+            routePose(dt);
+            const [bx, by, bz] = ST.boat;
+            if (Math.abs(bx - centerX) < 4.2 && Math.abs(bz - centerZ) < 6) {
+              const { cy } = mech();
+              const sy = Math.sin(ST.yaw), cyaw = Math.cos(ST.yaw);
+              const sp = Math.sin(ST.pitch), cp = Math.cos(ST.pitch);
+              const sr = Math.sin(ST.roll), cr = Math.cos(ST.roll);
+              for (const [x, y, z] of hull) {
+                const ry = y * cr - z * sr, rz = y * sr + z * cr;
+                const rx = x * cp - ry * sp;
+                const wx = bx - centerX + rx * cyaw - rz * sy;
+                const wz = bz - centerZ + rx * sy + rz * cyaw;
+                const wy = by - cy + x * sp + ry * cp;
+                if (wx >= -1.475 && wx <= -1.225 && Math.abs(wz) <= 3.15) {
+                  minClearance[name] = Math.min(minClearance[name], wy - sideTop);
+                }
+                if (Math.abs(wz) >= 2.925 && Math.abs(wz) <= 3.175 && Math.abs(wx) <= 1.475) {
+                  minClearance[name] = Math.min(minClearance[name], wy - endTop);
+                }
+              }
+            }
+            if (ST.seg.n === finish) break;
+          }
+        }
+      }
+      return minClearance;
+    } finally {
+      Object.assign(ST, saved);
+    }
+  });
+  if (!clearances) return;
+  for (const [name, gap] of Object.entries(clearances)) {
+    assert.ok(Number.isFinite(gap) && gap > .1, name + ' clearance over caisson railing: ' + gap);
+  }
+}
+
 async function checkPilotedCaisson(page) {
   const controls = page.locator('#caisson-controls');
   if (!await controls.count()) return;
@@ -333,6 +397,7 @@ async function run(type, opts = {}) {
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
     await checkPilotedCage(page);
     await checkPilotedLock(page);
+    await checkCaissonPassage(page);
     await checkPilotedCaisson(page);
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));

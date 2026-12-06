@@ -713,7 +713,7 @@ const mechStatic=[],caissonM=[],cwM=[],cableM=[],cwCableM=[],wheelM=[],cageWheel
 function wheel(r,m){for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8;limb([0,Math.sin(a)*r,Math.cos(a)*r],[0,Math.sin(b)*r,Math.cos(b)*r],.1*r,.1*r,m);}for(let j=0;j<6;j++){let a=j*Math.PI/3;limb([0,0,0],[0,Math.sin(a)*r*.93,Math.cos(a)*r*.93],.05*r,.04*r,'wood');}ell(0,0,0,.3*r,.22*r,.22*r,m,7);}
 mesh=wheelM;wheel(.5,'gold');mesh=cageWheelM;wheel(.6,'gold');
 // Caisson (water surface at local y=0). Low +z end and low -x side let the boat sail in at the bottom and out at the top.
-mesh=caissonM;box(0,-1.15,0,2.95,.25,6.3,'wood');box(1.35,-1.15,0,.25,1.7,6.3,'wood');box(-1.35,-1.15,0,.25,.8,6.3,'wood');for(let s of [-1,1])box(0,-1.15,s*3.05,2.95,.8,.25,'gold');
+mesh=caissonM;box(0,-1.15,0,2.95,.25,6.3,'wood');box(1.35,-1.15,0,.25,1.7,6.3,'wood');box(-1.35,-1.15,0,.25,.65,6.3,'wood');for(let s of [-1,1])box(0,-1.15,s*3.05,2.95,.65,.25,'gold');
 for(let s of [-1,1])for(let t of [-1,1])limb([s*1.3,-1.15,t*2.6],[s*1.3,4.1,t*2.6],.07,.07,'gold');for(let t of [-1,1])box(0,3.9,t*2.6,2.9,.3,.3,'wood');
 quad([-1.2,0,-2.9],[-1.2,0,2.9],[1.2,0,2.9],[1.2,0,-2.9],'waterLight');
 mesh=cwM;for(let t of [-1,1]){box(0,0,t*3.6,2.6,2.4,.7,'rockDark');for(let y of [.3,1.9])box(0,y,t*3.6,2.7,.18,.8,'gold');}
@@ -781,7 +781,7 @@ function mechParts(){let m=mech(),S=SHEAVE_Y;return [
  [wheelM,[1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[-1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[1,S,LIFT_Z-3.1],-m.spin,1],[wheelM,[-1,S,LIFT_Z-3.1],-m.spin,1],
  [lockWaterM,[0,m.lockY,0],0,1],[gateM,[CX,m.gUp*8,LOCK_A],0,1],[gateM,[CX,m.gDown*8,LOCK_B],0,1],
  [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)];}
-try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh};}catch(e){}
+try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose};}catch(e){}
 
 // GRAPHICS NONREGRESSION: RealASCII3d(3).html is the minimum visual standard. Preserve semantic palette, geometry, glyphs, light, detail; use camera dolly/zoom rather than reducing quality.
 function legacyRenderer(old){const c2=old.cloneNode(false);old.replaceWith(c2);const c=c2,ctx=c.getContext("2d",{alpha:false});document.querySelector("#err").style.display="none";c.dataset.renderer="canvas-compatibility";
