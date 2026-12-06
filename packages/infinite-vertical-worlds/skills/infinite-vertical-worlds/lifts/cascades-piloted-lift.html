@@ -219,7 +219,21 @@ const cageFloorHeight = .15;
 const cageFloorEdge = .95;
 const landingDepth = 2;
 
+function buildLandingLadder(lowerDeck, upperDeck) {
+  const z = CAGE_Z + cageFloorEdge + landingDepth + .08;
+  const halfWidth = .34;
+  const intervals = Math.ceil((upperDeck - lowerDeck) / .28);
+  for (const x of [CAGE_X - halfWidth, CAGE_X + halfWidth]) {
+    limb([x, lowerDeck, z], [x, upperDeck + .8, z], .045, .045, 'wood');
+  }
+  for (let i = 0; i <= intervals; i++) {
+    const y = mix(lowerDeck, upperDeck, i / intervals);
+    limb([CAGE_X - halfWidth, y, z], [CAGE_X + halfWidth, y, z], .027, .027, 'gold');
+  }
+}
+
 function buildCageLandings() {
+  buildLandingLadder(CAGE_LO + cageFloorHeight, CAGE_HI + cageFloorHeight);
   for (const y of [CAGE_LO, CAGE_HI]) {
     box(CAGE_X, y + cageFloorHeight - .24, CAGE_Z + cageFloorEdge + landingDepth / 2, 2.1, .24, landingDepth, 'wood');
     for (const x of [-.9, .9]) {
