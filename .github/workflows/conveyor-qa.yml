@@ -32,5 +32,9 @@ jobs:
           npx playwright-core install --with-deps chromium webkit
       - name: Check four browser profiles and deliberate mutations
         run: node conveyor/bots/qa.test.mjs
+      - name: Install pinned gameplay contract runner
+        run: npm ci --ignore-scripts --prefix packages/meta-game-precision-guard/skills/meta-game-precision-guard/scripts/contract-guard
+      - name: Validate gameplay plan integration
+        run: node --test conveyor/bots/qa-contracts.test.mjs
       - name: Reject external WebSocket attempts
         run: node --test conveyor/bots/qa-network.test.mjs

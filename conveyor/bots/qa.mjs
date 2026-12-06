@@ -3,6 +3,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, webkit, devices } from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
+import {prepareGameplayPlan} from './qa-contracts.mjs';
 
 const gameURL = 'http://conveyor.test/';
 const profiles = [
@@ -76,19 +77,26 @@ async function checkProfile(profile, html) {
   return { profile: profile.name, errors };
 }
 
-export async function preflight({ baseline, candidate, selectedProfiles = profiles }) {
+export async function preflight({ baseline, candidate, selectedProfiles = profiles, contracts }) {
   const [original, html] = await Promise.all([readFile(baseline), readFile(candidate)]);
   const checks = [];
   for (const profile of selectedProfiles) checks.push(await checkProfile(profile, html));
   const bytes = { baseline: original.length, candidate: html.length };
+  const candidateSha256 = createHash('sha256').update(html).digest('hex');
+  let gameplay;
+  if (contracts !== undefined) {
+    try { gameplay = {plan: await prepareGameplayPlan(contracts, candidateSha256)}; }
+    catch (error) { gameplay = {blocked: error.message}; }
+  }
   const errors = bytes.candidate > bytes.baseline ? ['HTML больше исходной версии'] : [];
   const failed = errors.length || checks.some(check => check.errors.length);
-  const blocked = checks.some(check => check.blocked);
+  const blocked = checks.some(check => check.blocked) || Boolean(gameplay?.blocked);
   return {
     schema: 'conveyor-qa/1',
     status: failed ? 'fail' : blocked ? 'blocked' : 'pending',
     baselineSha256: createHash('sha256').update(original).digest('hex'),
-    candidateSha256: createHash('sha256').update(html).digest('hex'),
+    candidateSha256,
+    ...(gameplay ? {gameplay} : {}),
     bytes,
     errors,
     checks,
