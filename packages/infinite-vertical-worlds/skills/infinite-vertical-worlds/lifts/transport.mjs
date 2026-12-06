@@ -1,3 +1,8 @@
+// Open only at a matched water level and with the opposite gate shut.
+export function lockGateCanOpen(level, landingLevel, oppositeOpening) {
+  return Math.abs(level - landingLevel) <= 1e-6 && oppositeOpening === 0;
+}
+
 // Quintic easing keeps acceleration continuous at both landings.
 export function transportPosition(path, fraction) {
   const u = Math.min(1, Math.max(0, fraction));

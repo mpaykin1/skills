@@ -299,6 +299,11 @@ function cageOccupantParts(cageY) {
   return [[cageRiderMesh, rider, 0, 1], [cageCargoMesh, cargo, 0, 1]];
 }
 
+// Open only at a matched water level and with the opposite gate shut.
+function lockGateCanOpen(level, landingLevel, oppositeOpening) {
+  return Math.abs(level - landingLevel) <= 1e-6 && oppositeOpening === 0;
+}
+
 // Quintic easing keeps acceleration continuous at both landings.
 function transportPosition(path, fraction) {
   const u = Math.min(1, Math.max(0, fraction));
@@ -487,6 +492,8 @@ function mech(){let a=ST.seg,k=a.k,u=a.u,s=a.s,t=ST.time;
  let gUp=k===8?1-smooth(u):k>=9?0:k===0?smooth((s-26)/5):1;
  let gDown=k===10?smooth(u):k===11?1:k===0?1-smooth(s/5):0;
  let cageY=pilotedCagePosition(t);
+ gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;
+ gDown=lockGateCanOpen(lockY,0,gUp)?gDown:0;
  return {cy,cw:CANAL_Y+YB-cy+2,lockY,gUp,gDown,spin:(cy-YB)/.5,cageY,cageSpin:(cageY-CAGE_LO)/.6};}
 const mechStatic=[],caissonM=[],cwM=[],cableM=[],cwCableM=[],wheelM=[],cageWheelM=[],lockWaterM=[],gateM=[],cageM=[],ropeM=[];
 function wheel(r,m){for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8;limb([0,Math.sin(a)*r,Math.cos(a)*r],[0,Math.sin(b)*r,Math.cos(b)*r],.1*r,.1*r,m);}for(let j=0;j<6;j++){let a=j*Math.PI/3;limb([0,0,0],[0,Math.sin(a)*r*.93,Math.cos(a)*r*.93],.05*r,.04*r,'wood');}ell(0,0,0,.3*r,.22*r,.22*r,m,7);}

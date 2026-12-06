@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { createTransport } from './transport.mjs';
+import { createTransport, lockGateCanOpen } from './transport.mjs';
+import { createLockTransport } from './lock-transport.mjs';
 import { createStationTransport } from './station-transport.mjs';
 
 const lift = createTransport({ path: t => [2 * t, 18 * t, -6], duration: 10, capacity: 140 });
@@ -136,3 +137,29 @@ assert.equal(dock.tier, 0);
 assert.equal(dock.liftCargoMass, cargo);
 assert.equal(traversal.setLiftCargo(dock, 0), true);
 console.log('IVW physical lift: overload blocks departure, cargo travels both ways and unloads at the landing');
+
+// Gate interlocks hold during both loaded journeys and release at equal levels.
+assert.equal(lockGateCanOpen(3, 3, 1), false);
+assert.equal(lockGateCanOpen(2.9, 3, 0), false);
+assert.equal(lockGateCanOpen(3, 3, 0), true);
+const waterLock = createLockTransport({ lowerLevel: 0, upperLevel: 3, duration: 6, capacity: 140 });
+assert.equal(waterLock.openGate('upper'), false);
+assert.equal(waterLock.board('rider', 'hero', 80, 'lower'), false);
+assert.equal(waterLock.openGate('lower'), true);
+assert.equal(waterLock.board('rider', 'hero', 80, 'lower'), true);
+assert.equal(waterLock.board('cargo', 'cargo', 40, 'lower'), true);
+for (const [from, to, level] of [['lower', 'upper', 3], ['upper', 'lower', 0]]) {
+  assert.equal(waterLock.depart(to), false);
+  waterLock.closeGate();
+  assert.equal(waterLock.depart(to), true);
+  const mid = waterLock.tick(3);
+  assert.equal(mid.position, 1.5);
+  assert.equal(mid.gate, null);
+  assert.equal(waterLock.openGate(from), false);
+  assert.equal(waterLock.openGate(to), false);
+  assert.equal(waterLock.unload(to, 'cargo'), null);
+  assert.equal(waterLock.tick(3).position, level);
+  assert.equal(waterLock.openGate(to), true);
+}
+assert.deepEqual(waterLock.unload('lower'), { rider: 'hero', cargo: 'cargo' });
+console.log('IVW lock: loaded round trip, matched water levels and gate interlocks pass');

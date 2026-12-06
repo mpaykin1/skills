@@ -65,6 +65,11 @@ for(let i=0;i<levels;i++){activeDistrict=i;mesh=districts[i];let y=Y(i),a=front(
 for(let j=0;j<13;j++){let z=a+1+(b-a-2)*(j+.5)/13,x=side*(sideX(z,i)+.28+hash(j,i)*.85),yy=shoreY(z,i,0);for(let k=0;k<3;k++){let aa=hash(j,k,i)*6.28,hh=.25+hash(k,j,i)*.45;limb([x,yy,z],[x+Math.sin(aa)*.19,yy+hh,z+Math.cos(aa)*.16],.018,.008,k===1?'grassLit':'vine');}}}
 if(i>0){let z=b-7;for(let side of [-1,1]){let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;for(let j=0;j<6;j++){let r=1.1+.38,aa=j*Math.PI/5;let xx=x+Math.cos(aa)*r,cy=yy+2+Math.sin(aa)*r;ell(xx,cy,z-.47,.11,.11,.08,'gold',6);}for(let side2 of [-1,1]){let xx=x+side2*1.58;limb([xx,yy+.25,z-.52],[xx,yy+1.85,z-.52],.045,.045,'gold');}}}}
 mesh=staticMesh;
+// Open only at a matched water level and with the opposite gate shut.
+function lockGateCanOpen(level, landingLevel, oppositeOpening) {
+  return Math.abs(level - landingLevel) <= 1e-6 && oppositeOpening === 0;
+}
+
 // Quintic easing keeps acceleration continuous at both landings.
 function transportPosition(path, fraction) {
   const u = Math.min(1, Math.max(0, fraction));
@@ -253,6 +258,8 @@ function mech(){let a=ST.seg,k=a.k,u=a.u,s=a.s,t=ST.time;
  let gUp=k===8?1-smooth(u):k>=9?0:k===0?smooth((s-26)/5):1;
  let gDown=k===10?smooth(u):k===11?1:k===0?1-smooth(s/5):0;
  let cageY=cageRide(t).position[1];
+ gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;
+ gDown=lockGateCanOpen(lockY,0,gUp)?gDown:0;
  return {cy,cw:CANAL_Y+YB-cy+2,lockY,gUp,gDown,spin:(cy-YB)/.5,cageY,cageSpin:(cageY-CAGE_LO)/.6};}
 const mechStatic=[],caissonM=[],cwM=[],cableM=[],cwCableM=[],wheelM=[],cageWheelM=[],lockWaterM=[],gateM=[],cageM=[],ropeM=[];
 function wheel(r,m){for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8;limb([0,Math.sin(a)*r,Math.cos(a)*r],[0,Math.sin(b)*r,Math.cos(b)*r],.1*r,.1*r,m);}for(let j=0;j<6;j++){let a=j*Math.PI/3;limb([0,0,0],[0,Math.sin(a)*r*.93,Math.cos(a)*r*.93],.05*r,.04*r,'wood');}ell(0,0,0,.3*r,.22*r,.22*r,m,7);}

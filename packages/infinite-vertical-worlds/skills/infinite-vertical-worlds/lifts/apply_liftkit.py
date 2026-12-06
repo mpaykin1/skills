@@ -24,7 +24,7 @@ with_transport = manual or '--transport' in sys.argv[3:]
 KIT=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'liftkit.js')).read()
 if with_transport:
     transport = Path(__file__).with_name('transport.mjs').read_text()
-    for name in ['transportPosition', 'createTransport']:
+    for name in ['transportPosition', 'createTransport', 'lockGateCanOpen']:
         assert transport.count(f'export function {name}(') == 1
         transport = transport.replace(f'export function {name}(', f'function {name}(')
     substitutions = {
@@ -38,6 +38,8 @@ if with_transport:
             'transportPosition(v=>mix(CANAL_Y,YB,v),(ST.pos-ROUTE.start[5]-5)/55)',
         'mix(0,CANAL_Y,smooth((s-6)/18))':
             'transportPosition(v=>mix(0,CANAL_Y,v),(s-6)/18)',
+        ' return {cy,cw:CANAL_Y+YB-cy+2,lockY,gUp,gDown,spin:(cy-YB)/.5,cageY,cageSpin:(cageY-CAGE_LO)/.6};}':
+            ' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;\n gDown=lockGateCanOpen(lockY,0,gUp)?gDown:0;\n return {cy,cw:CANAL_Y+YB-cy+2,lockY,gUp,gDown,spin:(cy-YB)/.5,cageY,cageSpin:(cageY-CAGE_LO)/.6};}',
         'function mechParts(){':
             'const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);\nfunction mechParts(){',
         'function mechView(){let a=ST.seg,k=a.k,':
