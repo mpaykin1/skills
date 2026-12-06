@@ -3,6 +3,10 @@ name: blender-model-animation-enhancer
 description: "Используй для улучшения 3D-моделей, очистки мешей, сохранения ригов, полировки существующих анимаций и экспорта GLB для Three.js. Вход: GLB, glTF, FBX, OBJ, blend. Use for Blender model/animation enhancement and game-ready exports, protecting one consistent character."
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Blender Model & Animation Enhancer — v1.9 (Blender + PyMeshLab + Instant Meshes + SkinTokens + Open Mocap + Rigger + Material Maker + glTF Transform + meshoptimizer + glTF Validator)
 
 

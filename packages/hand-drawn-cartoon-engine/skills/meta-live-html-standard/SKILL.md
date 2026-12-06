@@ -2,6 +2,10 @@
 name: meta-live-html-standard
 description: 'MANDATORY companion for every game/asset creation or improvement, animated game presentation, standalone HTML, playable preview, game repair, renderer, physics, animation, scene or mobile task in this package. Apply before producing any working game/asset presentation and after every production cycle; preserve existing game controls and specialist quality gates.'
 ---
+
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
 # META LIVE HTML STANDARD v1.0.0 — единый обязательный контракт игровой презентации
 
 Этот стандарт применяется совместно с основным и всеми профильными скиллами пакета при создании, развитии, ремонте игровых сцен и ассетов. Не заменяет исходный скилл, Animated World Guard, Black Screen Guard, solid-motion-guard, no-deformation lock, права на ассеты, физику и проверку качества. При конфликте старых инструкций о формате ПРЕЗЕНТАЦИИ этот стандарт имеет приоритет; полноценная ИГРА сохраняет управление, интерфейс, правила и 100% игровой логики. Для чистой консультации/аудита/плана, самостоятельного музыкального файла или GIF по запросу не изобретать игру; если работа входит в производственный цикл игры, передать реальные улучшения в общий сборщик, который обязан выдать HTML в этом же цикле. Не считать передачу или намерение исполнением.
