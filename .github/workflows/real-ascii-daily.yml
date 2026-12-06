@@ -120,6 +120,11 @@ jobs:
             --output "$RUNNER_TEMP/three-worlds-source.html"
           node conveyor/c02/probe-three-worlds.mjs "$RUNNER_TEMP/three-worlds-source.html" "$RUNNER_TEMP/three-worlds-diagnostic.html"
           node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-diagnostic.html" "$RUNNER_TEMP/three-worlds"
+      - name: Replay pinned Three Worlds diagnostic in WebKit
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_PROBE_BROWSER: webkit
+        run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-diagnostic.html" "$RUNNER_TEMP/three-worlds-webkit"
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         with:

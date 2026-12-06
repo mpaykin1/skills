@@ -3,19 +3,26 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
-const {chromium} = requireTool('playwright-core');
+const {chromium, webkit} = requireTool('playwright-core');
 const [input, screenshotPrefix] = process.argv.slice(2);
 if (!input) throw Error('Usage: node probe-three-worlds-browser.mjs DIAGNOSTIC.html [SCREENSHOT_PREFIX]');
 const html = await readFile(input);
-const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const engine = process.env.C02_PROBE_BROWSER || 'chromium';
+if (!['chromium', 'webkit'].includes(engine)) throw Error('Unknown diagnostic browser');
+const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']}));
 try {
   const page = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+  if (engine === 'webkit') await page.addInitScript(() => {
+    for (const name of ['t', 'P', 'g', 'W', 'H']) Object.defineProperty(window, name, {value: Symbol.for(name), writable: true});
+  });
   const errors = [], url = 'http://three-worlds.test/';
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.route('**/*', route => {
     if (route.request().isNavigationRequest() && route.request().url() === url) return route.fulfill({body: html, contentType: 'text/html'});
+    const requested = new URL(route.request().url());
+    if (requested.protocol === 'data:' || requested.protocol === 'blob:' && requested.origin === new URL(url).origin) return route.continue();
     errors.push('External request: ' + route.request().url()); return route.abort();
   });
   await page.goto(url);
@@ -46,5 +53,7 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-real-ascii-toggle]').getAttribute('aria-pressed') === 'true');
   assert.equal(await page.evaluate(() => [...window.__c02GeometrySnapshot].every(([object, geometry]) => object.geometry === geometry)), true);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({diagnosticOnly: true, ...inventory, movement: true, geometryRestored: true, errors}));
+  if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
+    ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
+  console.log(JSON.stringify({diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
 } finally { await browser.close(); }
