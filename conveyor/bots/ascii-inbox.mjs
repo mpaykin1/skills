@@ -138,6 +138,10 @@ export async function runInbox(root, output, {build, verify, selection}) {
         if (!(await readFile(html)).equals(bytes)) {
           throw Error('HTML changed during verification; rebuild and verify again');
         }
+        if (fingerprint && source.protocol === 'file:' &&
+            await fingerprintSource(source) !== fingerprint.sourceSha256) {
+          throw Error('Local source changed during build or verification; retry the new version');
+        }
         step = 'stage';
         const destination = join(output, 'games', game.id);
         await mkdir(destination, {recursive: true});

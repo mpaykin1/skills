@@ -157,6 +157,29 @@ test('local source hashing rejects linked dependency directories', async context
   await assert.rejects(fingerprintSource(pathToFileURL(join(game, 'index.html'))), /Unsupported source dependency/);
 });
 
+test('a dependency changed during verification cannot be staged with an old source hash', async context => {
+  const root = await mkdtemp(join(tmpdir(), 'ascii-changing-source-'));
+  context.after(() => rm(root, {recursive: true, force: true}));
+  const directory = join(root, 'inbox', 'game');
+  await mkdir(directory, {recursive: true});
+  await writeFile(join(directory, 'index.html'), 'game');
+  await writeFile(join(directory, 'source.json'), '{}');
+  const asset = join(directory, 'game.js');
+  await writeFile(asset, 'old asset');
+  await writeFile(join(root, 'queue.json'), JSON.stringify({schema: 'conveyor/1', games: [{id: 'game', stage: 'inbox'}]}));
+  const selection = {manifest: {schema: 'real-ascii-auto/1', games: []}, converterSha256: hash('converter')};
+  const output = join(root, 'output');
+  await runInbox(root, output, {selection,
+    build: async (source, target) => writeFile(target, await readFile(source)),
+    async verify() { await writeFile(asset, 'new asset'); return true; }});
+  const [row] = JSON.parse(await readFile(join(output, 'ascii-report.json'), 'utf8'));
+  assert.equal(row.status, 'inbox');
+  assert.equal(row.step, 'verify');
+  assert.match(row.error, /Local source changed/);
+  assert.notEqual(row.sourceSha256, await fingerprintSource(pathToFileURL(join(directory, 'index.html'))));
+  await assert.rejects(readFile(join(output, 'games', 'game', 'ascii', 'index.html')), {code: 'ENOENT'});
+});
+
 test('a new pinned revision retries a game even when its HTML is unchanged', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'ascii-pinned-source-'));
   context.after(() => rm(root, {recursive: true, force: true}));
