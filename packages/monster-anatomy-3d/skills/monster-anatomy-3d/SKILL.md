@@ -3,6 +3,11 @@ name: monster-anatomy-3d
 description: "Create expressive sprite-stacked volumetric 3D horror monsters with CPU-generated RGBA cross-sections, all-view Three.js GLSL raymarch, real articulated anatomical source skeleton, muscles, animation poses, and retained GLB output. Use when a user supplies a drawing of a skeletal, muscular mutant or asks for anatomically sculpted creatures."
 ---
 
+## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
+При создании, конвертации, проверке и улучшении ASCII-игры или её ассетов обязательно применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md): GPU-first runtime, стабильные мировые глифы, полный кадр без ряби, сохранение моделей/анимаций/логики, кэш, LOD, 16-bit модели и гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Для офлайн подготовки не заменять необходимый CPU-инструмент; для игрового runtime применять все 30 относящихся к нему правил. Цели размера и FPS проверять измерениями.
+
+
+
 
 ## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
 При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
