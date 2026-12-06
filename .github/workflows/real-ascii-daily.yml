@@ -112,6 +112,19 @@ jobs:
           npx playwright-core install --with-deps chromium webkit
       - name: Test reversible diagnostic normal geometry
         run: node --test conveyor/c02/normal-geometry-scope.test.mjs
+      - name: Replay pinned Three Worlds diagnostic in Chromium
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            https://raw.githubusercontent.com/mpaykin1/meta6/c9fcd646e7bd35fc02dba4d234345610aa2db87d/three-worlds-game/index.html \
+            --output "$RUNNER_TEMP/three-worlds-source.html"
+          node conveyor/c02/probe-three-worlds.mjs "$RUNNER_TEMP/three-worlds-source.html" "$RUNNER_TEMP/three-worlds-diagnostic.html"
+          node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-diagnostic.html" "$RUNNER_TEMP/three-worlds"
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        with:
+          name: c02-three-worlds-diagnostic-frames
+          path: ${{ runner.temp }}/three-worlds-*.png
       - name: Build conveyor inbox candidates
         run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
       - name: Show per-game result in the run summary
