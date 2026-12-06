@@ -89,6 +89,12 @@
       "source": "window.__isle.G.time and player.pos",
       "unit": "render clock and world position",
       "method": "Observe position over 750 ms while the source render clock advances; G.time intentionally advances while paused (source frame loop), so it is not a simulation clock"
+    },
+    {
+      "id": "movement-control",
+      "source": "window.__isle.player.pos",
+      "unit": "world distance",
+      "method": "Hold the source KeyW control until horizontal displacement exceeds 0.3, then release; never assign position"
     }
   ],
   "contracts": [
@@ -110,7 +116,8 @@
         "paused-state",
         "resumed-state",
         "player-location",
-        "paused-simulation"
+        "paused-simulation",
+        "movement-control"
       ],
       "outcomes": [
         {
@@ -140,16 +147,31 @@
           "observations": [
             "paused-simulation"
           ]
+        },
+        {
+          "id": "movement-responds",
+          "description": "Ordinary keyboard movement responds before the pause test",
+          "observations": [
+            "movement-control"
+          ]
         }
       ],
       "scenarios": [
         {
           "id": "pause-resume-through-menu",
           "condition": "normal",
-          "description": "Open the original menu and tap its pause control twice",
+          "description": "Move with the source keyboard control, pause through the visible menu, verify held movement cannot move the paused player, then resume",
           "routeBranch": "not-applicable",
           "samples": [],
           "actions": [
+            {
+              "id": "move-before-pause",
+              "command": "move-with-keyboard",
+              "parameters": {
+                "code": "KeyW",
+                "minimumDistance": 0.3
+              }
+            },
             {
               "id": "open-menu",
               "command": "open-game-menu",
@@ -164,7 +186,8 @@
               "id": "hold-pause",
               "command": "observe-paused-interval",
               "parameters": {
-                "milliseconds": 750
+                "milliseconds": 750,
+                "code": "KeyW"
               }
             },
             {
@@ -177,7 +200,8 @@
             "paused",
             "resumed",
             "location-preserved",
-            "pause-holds"
+            "pause-holds",
+            "movement-responds"
           ]
         }
       ]

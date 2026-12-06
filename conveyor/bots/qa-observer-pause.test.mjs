@@ -7,7 +7,7 @@ import {prepareGameplayPlan} from './qa-contracts.mjs';
 import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 
 // A real input regression only; this does not constitute full C06 coverage.
-test('pinned Observer pauses and resumes through visible touch controls', {timeout: 90_000}, async context => {
+test('pinned Observer moves with keyboard and holds position through touch pause', {timeout: 90_000}, async context => {
   assert.ok(process.env.OBSERVER_HTML, 'OBSERVER_HTML is required');
   const html = await readFile(process.env.OBSERVER_HTML);
   assert.equal(createHash('sha256').update(html).digest('hex'),
@@ -17,9 +17,10 @@ test('pinned Observer pauses and resumes through visible touch controls', {timeo
     game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
   assert.equal(plan.cases.length, 1, 'This trusted adapter implements one explicitly scoped scenario');
   assert.equal(plan.cases[0].scenarioId, 'pause-resume-through-menu');
-  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause']);
-  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds']);
-  assert.deepEqual(plan.cases[0].actions[2].parameters, {milliseconds: 750});
+  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['move-with-keyboard', 'open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause']);
+  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds', 'movement-responds']);
+  assert.deepEqual(plan.cases[0].actions[3].parameters, {milliseconds: 750, code: 'KeyW'});
+  assert.deepEqual(plan.cases[0].actions[0].parameters, {code: 'KeyW', minimumDistance: .3});
   const engine = process.env.QA_OBSERVER_BROWSER || 'chromium';
   assert.ok(['chromium', 'webkit'].includes(engine));
   const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
@@ -40,13 +41,23 @@ test('pinned Observer pauses and resumes through visible touch controls', {timeo
   });
   await page.goto(url);
   await page.waitForFunction(() => window.__isle?.G.state === 'play', null, {timeout: 45_000});
+  const initial = await page.evaluate(() => window.__isle.player.pos.toArray());
+  await page.keyboard.down('KeyW');
+  try {
+    await page.waitForFunction(({initial, minimum}) => {
+      const current = window.__isle.player.pos.toArray();
+      return Math.hypot(initial[0] - current[0], initial[2] - current[2]) > minimum;
+    }, {initial, minimum: .3}, {timeout: 45_000});
+  } finally { await page.keyboard.up('KeyW'); }
   await page.locator('#v5Menu summary').tap();
   await page.locator('#v5Pause').tap();
   await page.waitForFunction(() => window.__isle.G.state === 'paused');
   assert.equal(await page.locator('#v5Pause').isVisible(), true);
   const position = await page.evaluate(() => window.__isle.player.pos.toArray());
   const pausedTime = await page.evaluate(() => window.__isle.G.time);
-  await page.waitForTimeout(plan.cases[0].actions[2].parameters.milliseconds);
+  await page.keyboard.down('KeyW');
+  try { await page.waitForTimeout(plan.cases[0].actions[3].parameters.milliseconds); }
+  finally { await page.keyboard.up('KeyW'); }
   const held = await page.evaluate(() => ({state: window.__isle.G.state,
     time: window.__isle.G.time, position: window.__isle.player.pos.toArray()}));
   assert.equal(held.state, 'paused');
