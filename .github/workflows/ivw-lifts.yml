@@ -38,6 +38,14 @@ jobs:
       - run: npx playwright-core install --with-deps chromium webkit
       - run: node "$LIFTS/check-lifts.mjs"
       - run: node "$LIFTS/check-pier.mjs"
+        env:
+          IVW_SCREENSHOTS: ivw-screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivw-lift-cargo
+          path: ivw-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
       - run: |
           python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-transport.html --transport
           cmp /tmp/cascades-transport.html "$LIFTS/cascades-transport.html"

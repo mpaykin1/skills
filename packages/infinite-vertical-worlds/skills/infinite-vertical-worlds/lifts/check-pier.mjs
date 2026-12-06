@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium, webkit } from 'playwright-core';
 
 const html = await readFile(new URL('../play.html', import.meta.url), 'utf8');
 const entry = 'https://ivw.test/play.html';
+const screenshots = process.env.IVW_SCREENSHOTS;
+if (screenshots) await mkdir(screenshots, { recursive: true });
 
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch(engine === chromium ? {
@@ -61,6 +64,10 @@ for (const engine of [chromium, webkit]) {
     const unload = page.getByRole('button', { name: 'Выгрузить ящик' });
     await load.tap();
     assert.equal(await page.evaluate(() => globalThis.cascades().state.route.liftCargoMass), 55);
+    if (screenshots) {
+      await unload.waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-loaded.png`) });
+    }
     await page.keyboard.down('ArrowUp');
     await page.waitForFunction(() => globalThis.cascades().state.route.liftV > 0);
     await page.keyboard.up('ArrowUp');
@@ -78,6 +85,10 @@ for (const engine of [chromium, webkit]) {
       return [state.liftCargoTier, state.route.liftCargoMass];
     });
     assert.deepEqual(cargo, [1, 0]);
+    if (screenshots) {
+      await load.waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(screenshots, `${engine.name()}-cargo-unloaded.png`) });
+    }
     assert.deepEqual(problems, []);
     console.log(engine.name() + ': cargo loads and unloads by touch and stays on the upper tier');
     console.log(engine.name() + ': pier returns to stairs and reaches the lift and ladder approaches through touch controls');
