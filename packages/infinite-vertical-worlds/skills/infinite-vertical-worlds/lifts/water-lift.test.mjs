@@ -11,10 +11,16 @@ assert.equal(lift.unload('cargo'),false);
 const moving=lift.tick(10);
 assert.ok(moving.position[1]>0 && moving.position[1]<8);
 lift.setFlow(0);
-assert.deepEqual(lift.tick(100).position,moving.position,'flow loss holds the carrier without teleport');
+assert.deepEqual(lift.snapshot().position,moving.position,'switching power does not teleport the carrier');
+const coasting = lift.tick(.5);
+assert.ok(coasting.position[1] > moving.position[1]);
+assert.ok(coasting.driveScale > 0 && coasting.driveScale < 1);
+const stopped = lift.tick(.5);
+assert.equal(stopped.driveScale,0);
+assert.deepEqual(lift.tick(100).position,stopped.position,'brake holds after a smooth coast');
 assert.equal(lift.snapshot().brake,true);
 lift.useReserve(true);
-assert.deepEqual(lift.tick(20).position,[0,8,0],'independent reserve completes the interrupted ascent');
+assert.deepEqual(lift.tick(21).position,[0,8,0],'independent reserve completes the interrupted ascent');
 assert.equal(lift.unload('rider'),true);
 assert.equal(lift.unload('cargo'),true);
 assert.equal(lift.snapshot().cargoStation,'upper');
@@ -36,3 +42,10 @@ assert.throws(()=>lift.tick(NaN),TypeError);
 assert.throws(()=>createWaterLift({...config,reservePower:1},occupants),RangeError);
 assert.throws(()=>waterLiftProfile({...config,height:8,efficiency:2}),TypeError);
 console.log('Water lift: loaded return, power loss, reserve recovery, independent escape and input guards PASS');
+
+const whole = createWaterLift(config,occupants), split = createWaterLift(config,occupants);
+for (const test of [whole,split]) { test.depart('upper'); test.tick(5); test.setFlow(0); }
+whole.tick(1);
+for (let i=0;i<100;i++) split.tick(.01);
+assert.ok(Math.abs(whole.snapshot().position[1]-split.snapshot().position[1]) < 1e-10,
+  'braking integration is independent of frame partition');

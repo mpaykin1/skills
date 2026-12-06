@@ -2,14 +2,14 @@ import { createStationTransport } from './station-transport.mjs';
 
 // Conservative power envelope for the existing quintic carrier path.
 // SI units. 1.875 and 10/sqrt(3) bound its velocity and acceleration.
-export function waterLiftProfile({height, duration, capacity, cageMass, friction, head, flow, efficiency}) {
-  for (const value of [height, duration, capacity, cageMass, head, efficiency]) {
+export function waterLiftProfile({height, duration, capacity, cageMass, friction, head, flow, efficiency, driveSeconds = 1}) {
+  for (const value of [height, duration, capacity, cageMass, head, efficiency, driveSeconds]) {
     if (!Number.isFinite(value) || value <= 0) throw new TypeError('Invalid water lift profile');
   }
   if (efficiency > 1 || !Number.isFinite(flow) || flow < 0 || !Number.isFinite(friction) || friction < 0)
     throw new TypeError('Invalid water lift losses or flow');
   const peakSpeed = 1.875 * height / duration;
-  const peakAcceleration = 10 / Math.sqrt(3) * height / duration ** 2;
+  const peakAcceleration = 10 / Math.sqrt(3) * height / duration ** 2 + peakSpeed * 1.875 / driveSeconds;
   const requiredPower = ((capacity + cageMass) * (9.81 + peakAcceleration) + friction) * peakSpeed;
   return {peakSpeed, peakAcceleration, requiredPower, waterPower: 1000 * 9.81 * flow * head * efficiency};
 }
@@ -32,23 +32,39 @@ export function createWaterLift(configuration, occupants) {
   }, occupants);
   let reserve = false;
   const powered = () => (reserve ? reservePower : power.waterPower) >= power.requiredPower;
+  const driveSeconds = profile.driveSeconds ?? 1;
+  const smooth = u => u ** 3 * (10 + u * (-15 + 6 * u));
+  const integral = u => u ** 4 * (2.5 + u * (-3 + u));
+  let target = powered() ? 1 : 0, from = target, elapsed = driveSeconds;
+  const scale = () => from + (target - from) * smooth(Math.min(1, elapsed / driveSeconds));
+  function updateDrive() {
+    const next = powered() ? 1 : 0;
+    if (next !== target) { from = scale(); target = next; elapsed = 0; }
+  }
+  function driveTime(dt) {
+    const remaining = Math.min(dt, Math.max(0, driveSeconds - elapsed));
+    const a = elapsed / driveSeconds, b = (elapsed + remaining) / driveSeconds;
+    const time = from * remaining + (target - from) * driveSeconds * (integral(b) - integral(a));
+    elapsed += remaining;
+    return time + target * (dt - remaining);
+  }
   function snapshot() {
     const state = carrier.snapshot();
     const drumAngle = (state.position[1] - lower[1]) / drumRadius;
     return {...state, ...power, drumAngle, wheelAngle: drumAngle / gearRatio,
-      reserve, brake: Boolean(state.station) || !powered()};
+      reserve, driveScale: scale(), braking: target === 0 && scale() > 0, brake: Boolean(state.station) || target === 0};
   }
   return {
     board: carrier.board, unload: carrier.unload, beginRiderTransfer: carrier.beginRiderTransfer,
     depart(destination) { return powered() && carrier.depart(destination); },
-    setFlow(flow) { power = waterLiftProfile({...profile, height, flow}); },
+    setFlow(flow) { power = waterLiftProfile({...profile, height, flow}); updateDrive(); },
     useReserve(enabled) {
       if (typeof enabled !== 'boolean') throw new TypeError('Reserve switch must be boolean');
-      reserve = enabled;
+      reserve = enabled; updateDrive();
     },
     tick(dt) {
       if (!Number.isFinite(dt) || dt < 0) throw new TypeError('Invalid water lift time step');
-      carrier.tick(dt, powered() ? dt : 0);
+      carrier.tick(dt, driveTime(dt));
       return snapshot();
     },
     snapshot
