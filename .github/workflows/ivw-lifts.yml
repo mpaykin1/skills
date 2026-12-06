@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/play.html'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/voyage.js'
       - '.github/workflows/ivw-lifts.yml'
   push:
     branches: ['work/ivw/M-engine']
     paths:
       - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/play.html'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/voyage.js'
       - '.github/workflows/ivw-lifts.yml'
 
 concurrency:
@@ -33,6 +37,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - run: npx playwright-core install --with-deps chromium webkit
       - run: node "$LIFTS/check-lifts.mjs"
+      - run: node "$LIFTS/check-pier.mjs"
       - run: |
           python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-transport.html --transport
           cmp /tmp/cascades-transport.html "$LIFTS/cascades-transport.html"
