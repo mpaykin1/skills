@@ -215,9 +215,13 @@ function buildCageCargo() {
   }
 }
 
+const cageFloorHeight = .15;
+const cageFloorEdge = .95;
+const landingDepth = 2;
+
 function buildCageLandings() {
   for (const y of [CAGE_LO, CAGE_HI]) {
-    box(CAGE_X, y - .24, CAGE_Z + 2, 2.1, .24, 2, 'wood');
+    box(CAGE_X, y + cageFloorHeight - .24, CAGE_Z + cageFloorEdge + landingDepth / 2, 2.1, .24, landingDepth, 'wood');
     for (const x of [-.9, .9]) {
       limb([CAGE_X + x, y - 1.3, CAGE_Z + 2.8],
         [CAGE_X + x, y - .18, CAGE_Z + 1.15], .075, .075, 'gold');
@@ -229,12 +233,12 @@ function cageOccupantParts(cageY) {
   const state = manualCage?.snapshot();
   const landingY = station => station === 'upper' ? CAGE_HI : CAGE_LO;
   const rider = state?.riderStation ?
-    [CAGE_X - .45, landingY(state.riderStation), CAGE_Z + 1.65] :
-    [CAGE_X - .35, cageY + .15, CAGE_Z];
+    [CAGE_X - .45, landingY(state.riderStation) + cageFloorHeight, CAGE_Z + 1.65] :
+    [CAGE_X - .35, cageY + cageFloorHeight, CAGE_Z];
   const cargoStation = !state ? 'lower' : state.cargoStation;
   const cargo = cargoStation ?
-    [CAGE_X + .45, landingY(cargoStation), CAGE_Z + 1.65] :
-    [CAGE_X + .4, cageY + .15, CAGE_Z];
+    [CAGE_X + .45, landingY(cargoStation) + cageFloorHeight, CAGE_Z + 1.65] :
+    [CAGE_X + .4, cageY + cageFloorHeight, CAGE_Z];
   return [[cageRiderMesh, rider, 0, 1], [cageCargoMesh, cargo, 0, 1]];
 }
 
