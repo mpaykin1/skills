@@ -3,6 +3,11 @@ name: meta-game-precision-guard
 description: Mandatory gameplay detail and interaction fidelity guard for META GAMES. Discover every intended player action, world-object affordance, condition, alternative route and consequence; verify real gameplay and repair root causes; enforce typography, clean player UI, lossless mathematical optimization, meaningful gameplay diversity, and mandatory micro-detail checks across physics, animation, living environments, rendering, camera, sound, NPCs, UI, world affordances, grounded props, anatomical integrity and credible run, leap, pursuit and flight; universal all-domain defect discovery and causal repair, predictive freeze-risk diagnosis, mathematical optimization and action-regression prevention as primary mission.
 ---
 
+## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
+При любой работе над ASCII-игрой или её ассетом обязательно прочитать и применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md). GPU-first, устойчивые мировые глифы, инстансинг, карта материалов, LOD/impostors, culling, streaming, кэширование, 16-bit модели, клетки 3,6 CSS px мобильный / 3,0 ПК / минимум 2,4, адаптивная частота и обязательный гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Не чередовать половины кадра, не ухудшать исходную графику, физику или анимации. Для отдельного ассета применять относящиеся к нему пункты, для релиза — все применимые; цели размера и FPS подтверждать измерениями.
+
+
+
 
 ## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
 При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
