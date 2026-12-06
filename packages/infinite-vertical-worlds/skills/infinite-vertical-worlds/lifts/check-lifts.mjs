@@ -156,13 +156,21 @@ async function run(type, opts = {}) {
     const total = await page.evaluate(() => window.__ivwLift.ROUTE.total);
     const starts = await page.evaluate(() => window.__ivwLift.ROUTE.start);
     const seen = new Set();
+    // A short segment can end before the frame sample when the boat is moving.
+    await page.keyboard.press('Space');
     for (const [k, s] of starts.entries()) {
       const next = starts[k + 1] ?? total;
       for (const f of [0.35, 0.8]) {
         const pos = s + (next - s) * f;
-        await page.evaluate((p) => { const L = window.__ivwLift; L.ST.pos = p; L.ST.vel = 0.0001; }, pos);
+        const expected = await page.evaluate(p => {
+          const { ST, ROUTE } = window.__ivwLift;
+          ST.pos = p;
+          ST.vel = 0;
+          return ROUTE.at(p).n;
+        }, pos);
         await page.waitForTimeout(450);
         const r = await page.evaluate(() => { const L = window.__ivwLift, m = L.mech(); return {k: L.ST.seg.k, n: L.ST.seg.n, y: L.ST.seg.p[1], ...m}; });
+        assert.equal(r.n, expected, 'rendered segment matches the sampled route position');
         seen.add(r.n);
         if (r.n === 'liftUp') assert.ok(Math.abs(r.cy - r.y) < 1e-6, 'caisson must carry the boat');
         if (r.n === 'lockLower') { assert.ok(Math.abs(r.lockY - r.y) < 1e-6, 'lock water must carry the boat'); assert.equal(r.gUp, 0); assert.equal(r.gDown, 0); }
@@ -170,6 +178,7 @@ async function run(type, opts = {}) {
       }
     }
     assert.equal(seen.size, starts.length, 'every route segment visited: ' + [...seen].join(','));
+    await page.keyboard.press('Space');
     const f1 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     await page.waitForTimeout(600);
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
