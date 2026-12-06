@@ -88,6 +88,7 @@ async function checkPilotedCage(page) {
   const open = page.getByRole('button', { name: 'Управлять лифтом' });
   if (!await open.count()) return;
   await open.tap();
+  const mooredAt = await page.evaluate(() => window.__ivwLift.ST.pos);
   await page.getByRole('button', { name: 'Войти', exact: true }).tap({ timeout: 60000 });
   await page.getByRole('button', { name: 'Загрузить', exact: true }).tap();
   await page.getByRole('button', { name: 'Вверх', exact: true }).tap();
@@ -97,6 +98,7 @@ async function checkPilotedCage(page) {
     null, { timeout: 40000 });
   await page.getByRole('button', { name: 'Выгрузить' }).tap();
   assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: в лифте · Груз: наверху/);
+  assert.equal(await page.evaluate(() => window.__ivwLift.ST.pos), mooredAt);
   await page.getByRole('button', { name: 'К кораблю' }).tap();
   await open.tap();
   assert.equal(await page.locator('#cage-controls output').textContent(), 'Наверху · Пассажир: в лифте · Груз: наверху');
@@ -110,6 +112,7 @@ async function checkPilotedCage(page) {
   assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: внизу · Груз: внизу/);
   await page.getByRole('button', { name: 'К кораблю' }).tap();
   assert.equal(await open.isVisible(), true);
+  await page.waitForFunction(pos => window.__ivwLift.ST.pos !== pos, mooredAt);
 
   await open.tap();
   const ladder = page.getByRole('button', { name: 'По лестнице' });

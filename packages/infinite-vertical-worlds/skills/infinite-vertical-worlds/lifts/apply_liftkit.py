@@ -63,7 +63,7 @@ if manual:
     KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
                       '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)]')
     KIT = KIT.replace('const steam=steamCageView();',
-                      "if(!cagePanel.hidden)return [1,[-13,7,-14],[CAGE_X,(manualCage?.snapshot() ?? cageRide(ST.time)).position[1]+1,CAGE_Z]];const steam=steamCageView();")
+                      "if(!cagePanel.hidden){const state=manualCage?.snapshot();const focus=state?.riderTransfer?ladderRiderPosition(state.riderTransfer):(state??cageRide(ST.time)).position;return [1,[-13,7,-14],[focus[0],focus[1]+1,focus[2]]];}const steam=steamCageView();")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
@@ -78,6 +78,9 @@ lines[b:b+4]=["let boat=[0,0,-4],yaw=ST.yaw,pitch=0,roll=0;",
 "function advance(dt){time+=dt;ST.time=time;angle+=(desired-angle)*Math.min(1,dt*5);zoom+=(zoomTarget-zoom)*Math.min(1,dt*6);if(paused)return;routeStep(dt);journey=ST.pos;}",
 "function transform(dt){routePose(dt);boat=ST.boat;yaw=ST.yaw;pitch=ST.pitch;roll=ST.roll;}"]
 src='\n'.join(lines)
+if manual:
+    rep('if(paused)return;routeStep(dt);journey=ST.pos;',
+        'if(paused||!cagePanel.hidden)return;routeStep(dt);journey=ST.pos;', 2)
 rep("if(e.code==='KeyR'){journey=0;done=false;paused=false;}","if(e.code==='KeyR'){ST.pos=0;ST.vel=0;journey=0;done=false;paused=false;}",2)
 rep("near=lev<5?","near=lev<5&&ST.seg.k===0?",2)
 rep("1-clamp(journey/7,0,1)","(ST.lap?0:1-clamp(journey/7,0,1))",2)
