@@ -17,8 +17,9 @@ test('pinned Observer pauses and resumes through visible touch controls', {timeo
     game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
   assert.equal(plan.cases.length, 1, 'This trusted adapter implements one explicitly scoped scenario');
   assert.equal(plan.cases[0].scenarioId, 'pause-resume-through-menu');
-  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['open-game-menu', 'toggle-pause', 'toggle-pause']);
-  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved']);
+  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause']);
+  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds']);
+  assert.deepEqual(plan.cases[0].actions[2].parameters, {milliseconds: 750});
   const engine = process.env.QA_OBSERVER_BROWSER || 'chromium';
   assert.ok(['chromium', 'webkit'].includes(engine));
   const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
@@ -44,6 +45,14 @@ test('pinned Observer pauses and resumes through visible touch controls', {timeo
   await page.waitForFunction(() => window.__isle.G.state === 'paused');
   assert.equal(await page.locator('#v5Pause').isVisible(), true);
   const position = await page.evaluate(() => window.__isle.player.pos.toArray());
+  const pausedTime = await page.evaluate(() => window.__isle.G.time);
+  await page.waitForTimeout(plan.cases[0].actions[2].parameters.milliseconds);
+  const held = await page.evaluate(() => ({state: window.__isle.G.state,
+    time: window.__isle.G.time, position: window.__isle.player.pos.toArray()}));
+  assert.equal(held.state, 'paused');
+  assert.ok(held.time > pausedTime, 'Observe continuing render frames while the player is paused');
+  assert.ok(Math.hypot(...position.map((value, index) => value - held.position[index])) < .01,
+    'Player must remain in place throughout the observed pause');
   await page.locator('#v5Pause').tap();
   await page.waitForFunction(() => window.__isle.G.state === 'play');
   const resumed = await page.evaluate(() => window.__isle.player.pos.toArray());
