@@ -153,6 +153,44 @@ async function checkPilotedCage(page) {
   await page.getByRole('button', { name: 'К кораблю' }).tap();
 }
 
+async function checkPilotedLock(page) {
+  const controls = page.locator('#lock-controls');
+  if (!await controls.count()) return;
+  const open = controls.getByRole('button', { name: 'Управлять шлюзом' });
+  const exit = controls.getByRole('button', { name: 'К маршруту' });
+  const gate = controls.locator('[data-lock="gate"]');
+  const travel = controls.locator('[data-lock="travel"]');
+  const status = controls.locator('output');
+  await page.keyboard.press('Space');
+  await page.evaluate(() => {
+    const { ST, ROUTE } = window.__ivwLift;
+    ST.pos = ROUTE.start[8] + .3;
+    ST.vel = 0;
+  });
+  await open.tap();
+  await exit.tap();
+  await open.tap();
+  await gate.tap();
+  assert.equal(await travel.isDisabled(), true, 'open upper gate blocks descent');
+  await gate.tap();
+  await travel.tap();
+  assert.equal(await gate.isDisabled(), true, 'water in motion blocks the gate');
+  assert.equal(await exit.isDisabled(), true, 'boat stays in the chamber while the water moves');
+  await page.waitForFunction(() => {
+    const { ST, mech } = window.__ivwLift;
+    const { lockY, gUp, gDown } = mech();
+    return lockY > 0 && lockY < 3 && Math.abs(ST.boat[1] - lockY) < 1e-6 && !gUp && !gDown;
+  });
+  await page.waitForFunction(() => document.querySelector('#lock-controls output').textContent.startsWith('Уровень реки'), null, { timeout: 40000 });
+  await gate.tap();
+  await page.waitForFunction(() => window.__ivwLift.mech().gDown === 1);
+  assert.match(await status.textContent(), /Затвор открыт/);
+  await gate.tap();
+  await exit.tap();
+  await page.waitForFunction(() => window.__ivwLift.ST.seg.n === 'lockOpen');
+  await page.keyboard.press('Space');
+}
+
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
@@ -208,6 +246,7 @@ async function run(type, opts = {}) {
     const f2 = await page.evaluate(() => Number(document.querySelector('canvas').dataset.frames || 0));
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
     await checkPilotedCage(page);
+    await checkPilotedLock(page);
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }

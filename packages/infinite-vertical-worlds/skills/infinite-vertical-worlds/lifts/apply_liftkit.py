@@ -58,8 +58,16 @@ if manual:
     module = module.removeprefix("import { createTransport } from './transport.mjs';").replace(
         'export function createStationTransport(', 'function createStationTransport(')
     controls = Path(__file__).with_name('cage-controls.js').read_text()
-    KIT = module + '\n' + controls + '\n' + KIT
-    rep('<script>(()=>{', Path(__file__).with_name('cage-controls.html').read_text() + '<script>(()=>{')
+    lock = Path(__file__).with_name('lock-transport.mjs').read_text().split('\n', 1)[1]
+    lock = lock.replace('export function createLockTransport(', 'function createLockTransport(')
+    lock_controls = Path(__file__).with_name('lock-controls.js').read_text()
+    KIT = module + '\n' + controls + '\n' + lock + '\n' + lock_controls + '\n' + KIT
+    KIT = KIT.replace('ST.boat=[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];',
+                      'ST.boat=lockState?[CX,lockState.position,LOCK_MID]:[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];')
+    KIT = KIT.replace(' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;',
+                      " if(lockState){lockY=lockState.position;gUp=Number(lockState.gate==='upper');gDown=Number(lockState.gate==='lower');}\n"
+                      ' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;')
+    rep('<script>(()=>{', Path(__file__).with_name('cage-controls.html').read_text() + Path(__file__).with_name('lock-controls.html').read_text() + '<script>(()=>{')
     KIT = KIT.replace('let cageY=cageRide(t).position[1];',
                       'let cageY=pilotedCagePosition(t);')
     KIT = KIT.replace('ell(0,.62,0', 'const cageRiderMesh=[];mesh=cageRiderMesh;ell(0,.62,0')
@@ -86,8 +94,10 @@ lines[b:b+4]=["let boat=[0,0,-4],yaw=ST.yaw,pitch=0,roll=0;",
 src='\n'.join(lines)
 if manual:
     rep('if(paused)return;routeStep(dt);journey=ST.pos;',
-        'if(paused||!cagePanel.hidden)return;routeStep(dt);journey=ST.pos;', 2)
+        'tickManualLock(dt);if(paused||!cagePanel.hidden||manualLock)return;routeStep(dt);journey=ST.pos;', 2)
 rep("if(e.code==='KeyR'){journey=0;done=false;paused=false;}","if(e.code==='KeyR'){ST.pos=0;ST.vel=0;journey=0;done=false;paused=false;}",2)
+if manual:
+    rep("if(e.code==='KeyR'){ST.pos=0;", "if(e.code==='KeyR'){closeLockPanel();ST.pos=0;",2)
 rep("near=lev<5?","near=lev<5&&ST.seg.k===0?",2)
 rep("1-clamp(journey/7,0,1)","(ST.lap?0:1-clamp(journey/7,0,1))",2)
 LW="{let [lw,lo]=mechView();if(lw>0){let le=[p[0]+lo[0]*zoom,p[1]+lo[1]*zoom,p[2]+lo[2]*zoom],lt=[p[0],p[1]+1.6,p[2]];eye=eye.map((v,i)=>mix(v,le[i],lw));target=target.map((v,i)=>mix(v,lt[i],lw));}}"
