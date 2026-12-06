@@ -40,8 +40,15 @@ for (const engine of [chromium, webkit]) {
       return state.mode === 'route' && state.route.mode === 'link';
     });
     assert.equal(await page.evaluate(() => globalThis.cascades().state.tier), tier);
+    await route.tap();
+    await page.waitForFunction(() => globalThis.cascades().state.route.mode === 'stairs');
+    await harbor.tap();
+    await page.waitForFunction(() => globalThis.cascades().state.mode === 'pier');
+    await page.locator('[data-climb]').tap();
+    await page.waitForFunction(() => globalThis.cascades().state.mode === 'climb');
+    assert.equal(await page.evaluate(() => globalThis.cascades().state.climb.lower), tier);
     assert.deepEqual(problems, []);
-    console.log(engine.name() + ': pier returns to stairs and reaches the lift approach through touch controls');
+    console.log(engine.name() + ': pier returns to stairs and reaches the lift and ladder approaches through touch controls');
   } finally {
     await browser.close();
   }

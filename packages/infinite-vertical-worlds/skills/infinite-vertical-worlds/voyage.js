@@ -22,7 +22,14 @@ function action(s){if(s.mode==='route'){if(g.BridgeAssembly?.closed(s,s.tier))re
  if(s.mode==='pier'){const a=s.walk,b=s.boat;if(a.grounded===false)return false;if(canReturnToRoute(s)){begin(s,'return',T.pose(s.route));return true;}let seatX=b.x-Math.cos(b.yaw),seatZ=b.z-Math.sin(b.yaw);if(b.moored&&Math.hypot(a.vx,a.vz)<.1&&Math.hypot(a.x-seatX,a.z-seatZ)<2&&a.z<4.5){begin(s,'board',{x:seatX,z:seatZ,y:W.height(s.tier)+.34,yaw:b.yaw});return true;}}
  if(s.mode==='boat'){let b=s.boat;if(b.moored&&b.v<.03){let x=b.x-Math.cos(b.yaw),z=D.dockZ;if(support(x,z)){s.walk={x,z,vx:0,vz:0,yaw:PI/2,dist:0};begin(s,'exit',{x,z,y:W.height(s.tier)+D.deck,yaw:PI/2});return true;}}else if(b.v<.32&&Math.hypot(b.x-D.berthX,b.z-D.berthZ)<.24&&Math.min(Math.abs(angle(b.yaw)),Math.abs(angle(b.yaw-PI)))<.20){b.moored=true;b.v=0;b.omega=0;return true;}}
  return false;}
-function climbAction(s,dir=1){const C=g.VerticalMechanics;if(s.mode==='route'&&s.route.mode==='stairs'&&s.route.s<.001&&Math.abs(s.route.v)<.08){s.climb=C.climbCreate(s.tier,dir);s.mode='climb';return true;}if(s.mode==='climb'&&(s.climb.s<.001||s.climb.s>C.MAX-.001)&&Math.abs(s.climb.v)<.08){s.tier=s.climb.lower+(s.climb.s>C.MAX-.001?1:0);s.route=T.create(s.tier);s.mode='route';s.climb=null;return true;}return false;}
+function climbAction(s,dir=1){const C=g.VerticalMechanics;
+ if(s.mode==='pier'&&canReturnToRoute(s)){
+  const climb=C.climbCreate(s.tier,dir);
+  begin(s,'returnClimb',C.climbPoint(climb.lower,climb.s));
+  s.climb=climb;
+  return true;
+ }
+ if(s.mode==='route'&&s.route.mode==='stairs'&&s.route.s<.001&&Math.abs(s.route.v)<.08){s.climb=C.climbCreate(s.tier,dir);s.mode='climb';return true;}if(s.mode==='climb'&&(s.climb.s<.001||s.climb.s>C.MAX-.001)&&Math.abs(s.climb.v)<.08){s.tier=s.climb.lower+(s.climb.s>C.MAX-.001?1:0);s.route=T.create(s.tier);s.mode='route';s.climb=null;return true;}return false;}
 function grappleAction(s){const R=g.Grapple;if(s.mode==='route'&&s.route.mode==='stairs'&&s.route.s<.001&&Math.abs(s.route.v)<.08){s.grapple=R.create(s.tier);s.mode='grapple';return true;}if(s.mode==='grapple'){if(R.atHub(s.grapple)){s.route=T.create(s.tier);s.mode='route';s.grapple=null;return true;}return R.action(s.grapple);}return false;}
 function changeRoute(s){
  if(s.mode==='pier'&&canReturnToRoute(s)){begin(s,'returnLift',T.pose(s.route));return true;}
@@ -35,7 +42,8 @@ function tick(s,up,turn,dt,jump=false){if(!(dt>0&&dt<=1/30))throw Error('fixed s
  else{s.transfer+=dt;if(s.transfer>=.8){if(s.mode==='returnLift'){
    s.mode='route';
    T.switchRoute(s.route,'lift');
-  }else s.mode=s.mode==='board'?'boat':s.mode==='return'?'route':'pier';
+  }else if(s.mode==='returnClimb')s.mode='climb';
+  else s.mode=s.mode==='board'?'boat':s.mode==='return'?'route':'pier';
   s.transfer=.8;}}
  let q=pose(s);if(s.mode==='route'||s.mode==='pier')s.dist+=Math.hypot(q.x-before.x,q.z-before.z);return s;}
 const api={D,decks,waterOK,support,create,pose,tick,action,changeRoute,climbAction,grappleAction};g.Voyage=api;if(typeof module!=='undefined')module.exports=api;
