@@ -53,3 +53,8 @@ jobs:
         env:
           OBSERVER_HTML: ${{ runner.temp }}/observer-v7.html
         run: node --test conveyor/bots/qa-observer-pause.test.mjs
+      - name: Replay Observer pause and resume in WebKit
+        env:
+          OBSERVER_HTML: ${{ runner.temp }}/observer-v7.html
+          QA_OBSERVER_BROWSER: webkit
+        run: node --test conveyor/bots/qa-observer-pause.test.mjs
