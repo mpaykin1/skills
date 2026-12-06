@@ -35,3 +35,9 @@ Before any project work, before risky operations, after every meaningful complet
 
 ## REAL ASCII LIVING SURFACES v1.0.0
 При работе с водой, каустикой, пеной, текучими и светящимися материалами обязательно применять [real-ascii-living-surfaces/SKILL.md](real-ascii-living-surfaces/SKILL.md). Использовать surfaces.mjs в существующем GPU-рендере вместе с ASCII Water Engine и Living Motion, без подмены физики, моделей или исходного HTML. Демо оптического материала отдельно; это не готовая игра.
+
+
+
+
+## META LIVING WORLD — обязательный общий стандарт анимации
+Все авторские игровые и графические скиллы перед работой над живой средой обязаны применять [META LIVING WORLD — DUAL GPU ANIMATION v1.0.0](https://github.com/mpaykin1/skills/blob/lab/atlas-living-worlds-v100/meta-assets/projects/real-ascii/atlas-living-worlds-v100/SKILL.md): Living Motion для геометрической деформации и Living Surfaces для оптики/текучих материалов. Совмещать там, где применимо; брать реальные исходники и ассеты из общего пакета, сохранять физику и стиль. Skill Nexus распространяет это правило на реальные entrypoints текущих и будущих авторских скиллов. Не считать ссылку подтверждением индивидуальной интеграции.
