@@ -65,6 +65,9 @@ if manual:
     KIT = module + '\n' + controls + '\n' + lock + '\n' + lock_controls + '\n' + caisson_controls + '\n' + KIT
     KIT = KIT.replace('ST.boat=[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];',
                       'ST.boat=caissonState?caissonState.position:lockState?[CX,lockState.position,LOCK_MID]:[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];')
+    KIT = KIT.replace('ST.roll=.055*Math.sin(ST.time*1.8);}',
+                      'ST.roll=.055*Math.sin(ST.time*1.8);if(caissonState){ST.yaw=-Math.PI/2;ST.pitch=0;ST.roll=0;}}')
+    KIT = KIT.replace('window.__ivwLift={ST,ROUTE,mech}', 'window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh}')
     KIT = KIT.replace(' let lockY=k===0?', ' if(caissonState)cy=caissonState.position[1];\n let lockY=k===0?')
     KIT = KIT.replace(' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;',
                       " if(lockState){lockY=lockState.position;gUp=manualGateOpening('upper');gDown=manualGateOpening('lower');}\n"

@@ -230,6 +230,7 @@ async function checkPilotedCaisson(page) {
     ST.pos = ROUTE.start[2] + .3;
     ST.seg = ROUTE.at(ST.pos);
     ST.vel = 0;
+    ST.yaw = 0;
     const { cy, cw } = mech();
     return { low: ST.seg.p[1], high: ROUTE.at(ROUTE.start[4] + .01).p[1], balance: cy + cw };
   });
@@ -251,6 +252,25 @@ async function checkPilotedCaisson(page) {
       return document.querySelector('#caisson-controls output').textContent === landing
         && mech().cy === level && ST.boat[1] === level;
     }, { landing, level }, { timeout: 60000 });
+    const clearance = await page.evaluate(() => {
+      const { ST, boatMesh, sailMesh } = window.__ivwLift;
+      const points = [...boatMesh, ...sailMesh].flatMap(triangle => triangle.v);
+      const c = Math.cos(ST.yaw), s = Math.sin(ST.yaw);
+      // Limits are the inner faces of the caisson side and end walls, floor and crossbeam.
+      return {
+        side: 1.225 - Math.max(...points.map(([x, , z]) => Math.abs(x * c - z * s))),
+        end: 2.925 - Math.max(...points.map(([x, , z]) => Math.abs(x * s + z * c))),
+        floor: .9 + Math.min(...points.map(([, y]) => y)),
+        overhead: 3.9 - Math.max(...points.map(([, y]) => y)),
+        pitch: ST.pitch,
+        roll: ST.roll
+      };
+    });
+    assert.equal(clearance.pitch, 0);
+    assert.equal(clearance.roll, 0);
+    for (const key of ['side', 'end', 'floor', 'overhead']) {
+      assert.ok(clearance[key] > .1, key + ' clearance: ' + clearance[key]);
+    }
     await exit.tap();
     await page.waitForFunction(name => window.__ivwLift.ST.seg.n === name, segment);
   }
