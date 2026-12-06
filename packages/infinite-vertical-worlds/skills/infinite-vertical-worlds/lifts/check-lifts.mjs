@@ -281,6 +281,38 @@ async function checkCaissonPassage(page) {
   }
 }
 
+async function checkCaissonEscapeRoute(page) {
+  const route = await page.evaluate(() => {
+    const { caissonEscapeRoute, caissonEscapeMesh } = window.__ivwLift;
+    if (!caissonEscapeRoute) return null;
+    const spec = caissonEscapeRoute();
+    const points = caissonEscapeMesh.flatMap(triangle => triangle.v);
+    const landings = [spec.lower, spec.upper].map(y =>
+      points.some(([x, py, z]) => Math.abs(py - y) < 1e-6
+        && Math.abs(x - (spec.deck.x - spec.deck.width / 2)) < 1e-6
+        && Math.abs(z - (spec.deck.z - spec.deck.depth / 2)) < 1e-6));
+    const rungs = points.filter(([x, , z]) => Math.abs(x - (spec.ladder.x - .032)) < 1e-6
+      && Math.abs(z - (spec.ladder.z - spec.ladder.halfWidth)) < 1e-6).map(([, y]) => y);
+    const rungCenters = [...new Set(rungs)].sort((a, b) => a - b);
+    return {
+      landings,
+      minX: Math.min(...points.map(([x]) => x)),
+      first: rungCenters[0],
+      last: rungCenters.at(-1),
+      maxGap: Math.max(...rungCenters.slice(1).map((y, i) => y - rungCenters[i])),
+      lower: spec.lower,
+      upper: spec.upper,
+      allowedGap: spec.ladder.maxRungGap
+    };
+  });
+  if (!route) return;
+  assert.deepEqual(route.landings, [true, true], 'both escape decks are rendered');
+  assert.ok(route.minX > 1.475 + .1, 'escape structure clears the side of the caisson');
+  assert.ok(Math.abs(route.first - route.lower) < 1e-6);
+  assert.ok(Math.abs(route.last - route.upper) < 1e-6);
+  assert.ok(route.maxGap <= route.allowedGap + 1e-6, 'reachable rung spacing throughout the tower');
+}
+
 async function checkPilotedCaisson(page) {
   const controls = page.locator('#caisson-controls');
   if (!await controls.count()) return;
@@ -398,6 +430,7 @@ async function run(type, opts = {}) {
     await checkPilotedCage(page);
     await checkPilotedLock(page);
     await checkCaissonPassage(page);
+    await checkCaissonEscapeRoute(page);
     await checkPilotedCaisson(page);
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));

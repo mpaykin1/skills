@@ -61,3 +61,31 @@ caissonControls.addEventListener('click', event => {
     closeCaissonPanel();
   }
 });
+
+// Fixed escape route beside the starboard rail, clear of the boat and counterweights.
+function caissonEscapeRoute() {
+  const deck = { x: 2.55, z: LIFT_Z + .35, width: 1.9, depth: 2.7, thickness: .18 };
+  const ladder = { x: 3.32, z: LIFT_Z + .9, halfWidth: .35, maxRungGap: .28 };
+  return { deck, ladder, lower: YB + .56, upper: CANAL_Y + .56 };
+}
+
+function buildCaissonEscapeRoute() {
+  const { deck, ladder, lower, upper } = caissonEscapeRoute();
+  for (const y of [lower, upper]) {
+    box(deck.x, y - deck.thickness, deck.z, deck.width, deck.thickness, deck.depth, 'wood');
+    for (const z of [deck.z - .95, deck.z + .95]) {
+      limb([deck.x - .58, y - .16, z], [4.15, y - 1.12, z], .07, .07, 'wood');
+    }
+    for (const z of [deck.z - .83, deck.z + .83]) {
+      limb([deck.x + .84, y, z], [deck.x + .84, y + 1, z], .065, .065, 'gold');
+    }
+  }
+  for (const z of [ladder.z - ladder.halfWidth, ladder.z + ladder.halfWidth]) {
+    limb([ladder.x, lower - .1, z], [ladder.x, upper + .75, z], .06, .06, 'wood');
+  }
+  const intervals = Math.ceil((upper - lower) / ladder.maxRungGap);
+  for (let rung = 0; rung <= intervals; rung++) {
+    const y = mix(lower, upper, rung / intervals);
+    limb([ladder.x, y, ladder.z - ladder.halfWidth], [ladder.x, y, ladder.z + ladder.halfWidth], .032, .032, 'gold');
+  }
+}

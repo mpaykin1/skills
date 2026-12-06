@@ -511,6 +511,34 @@ caissonControls.addEventListener('click', event => {
   }
 });
 
+// Fixed escape route beside the starboard rail, clear of the boat and counterweights.
+function caissonEscapeRoute() {
+  const deck = { x: 2.55, z: LIFT_Z + .35, width: 1.9, depth: 2.7, thickness: .18 };
+  const ladder = { x: 3.32, z: LIFT_Z + .9, halfWidth: .35, maxRungGap: .28 };
+  return { deck, ladder, lower: YB + .56, upper: CANAL_Y + .56 };
+}
+
+function buildCaissonEscapeRoute() {
+  const { deck, ladder, lower, upper } = caissonEscapeRoute();
+  for (const y of [lower, upper]) {
+    box(deck.x, y - deck.thickness, deck.z, deck.width, deck.thickness, deck.depth, 'wood');
+    for (const z of [deck.z - .95, deck.z + .95]) {
+      limb([deck.x - .58, y - .16, z], [4.15, y - 1.12, z], .07, .07, 'wood');
+    }
+    for (const z of [deck.z - .83, deck.z + .83]) {
+      limb([deck.x + .84, y, z], [deck.x + .84, y + 1, z], .065, .065, 'gold');
+    }
+  }
+  for (const z of [ladder.z - ladder.halfWidth, ladder.z + ladder.halfWidth]) {
+    limb([ladder.x, lower - .1, z], [ladder.x, upper + .75, z], .06, .06, 'wood');
+  }
+  const intervals = Math.ceil((upper - lower) / ladder.maxRungGap);
+  for (let rung = 0; rung <= intervals; rung++) {
+    const y = mix(lower, upper, rung / intervals);
+    limb([ladder.x, y, ladder.z - ladder.halfWidth], [ladder.x, y, ladder.z + ladder.halfWidth], .032, .032, 'gold');
+  }
+}
+
 // Open only at a matched water level and with the opposite gate shut.
 function lockGateCanOpen(level, landingLevel, oppositeOpening) {
   return Math.abs(level - landingLevel) <= 1e-6 && oppositeOpening === 0;
@@ -774,14 +802,14 @@ function gothicRuin(x,y,z,k,seed){let L=6*k,W=3.2*k;box(x,y-2,z,W+1,2.2,L+1,'roc
  for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8,r=15;tri([0,YB+.42,-176],[Math.cos(a)*r/.8,YB+.42,-176+Math.sin(a)*r/1.1],[Math.cos(b)*r/.8,YB+.42,-176+Math.sin(b)*r/1.1],'waterLight');}
  for(let [x,z,k] of [[-24,-190,1.7],[22,-196,1.4],[-6,-205,2.1],[40,-178,1.2]])gothicRuin(x,backH(x,z),z,k,Math.round(x+z));}
 for(let s of [-1,1])for(let j=0;j<7;j++){let z=-158+j*26+hash(j,s)*8,d=riverD(z)+(hash(s,j,4)>.5?11:-10)+hash(j,s,5)*3;if(z>3&&22+d<56)continue;gothicRuin(s*(22+d),farH(s,d,z),z,1.1+hash(s,j,6)*.7,j*7+(s>0?3:0));}
-const cageCargoMesh=[];mesh=cageCargoMesh;buildCageCargo();mesh=mechStatic;buildCageLandings();const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);
+const cageCargoMesh=[];mesh=cageCargoMesh;buildCageCargo();mesh=mechStatic;buildCageLandings();const caissonEscapeMesh=[];mesh=caissonEscapeMesh;buildCaissonEscapeRoute();mesh=mechStatic;mechStatic.push(...caissonEscapeMesh);const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);
 function mechParts(){let m=mech(),S=SHEAVE_Y;return [
  [caissonM,[0,m.cy,LIFT_Z],0,1],[cwM,[0,m.cw,LIFT_Z],0,1],
  [cableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cy+4.2))],[cwCableM,[0,S,LIFT_Z],0,Math.max(.05,S-(m.cw+2.4))],
  [wheelM,[1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[-1,S,LIFT_Z+3.1],m.spin,1],[wheelM,[1,S,LIFT_Z-3.1],-m.spin,1],[wheelM,[-1,S,LIFT_Z-3.1],-m.spin,1],
  [lockWaterM,[0,m.lockY,0],0,1],[gateM,[CX,m.gUp*8,LOCK_A],0,1],[gateM,[CX,m.gDown*8,LOCK_B],0,1],
  [cageM,[CAGE_X,m.cageY,CAGE_Z],0,1],[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)];}
-try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose};}catch(e){}
+try{window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh};}catch(e){}
 
 // GRAPHICS NONREGRESSION: RealASCII3d(3).html is the minimum visual standard. Preserve semantic palette, geometry, glyphs, light, detail; use camera dolly/zoom rather than reducing quality.
 function legacyRenderer(old){const c2=old.cloneNode(false);old.replaceWith(c2);const c=c2,ctx=c.getContext("2d",{alpha:false});document.querySelector("#err").style.display="none";c.dataset.renderer="canvas-compatibility";

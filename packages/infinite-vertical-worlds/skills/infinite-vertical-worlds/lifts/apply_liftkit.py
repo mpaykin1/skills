@@ -67,7 +67,7 @@ if manual:
                       'ST.boat=caissonState?caissonState.position:lockState?[CX,lockState.position,LOCK_MID]:[a.p[0],a.p[1]+.08*Math.sin(ST.time*2.3),a.p[2]];')
     KIT = KIT.replace('ST.roll=.055*Math.sin(ST.time*1.8);}',
                       'ST.roll=.055*Math.sin(ST.time*1.8);if(caissonState){ST.yaw=-Math.PI/2;ST.pitch=0;ST.roll=0;}}')
-    KIT = KIT.replace('window.__ivwLift={ST,ROUTE,mech}', 'window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose}')
+    KIT = KIT.replace('window.__ivwLift={ST,ROUTE,mech}', 'window.__ivwLift={ST,ROUTE,mech,boatMesh,sailMesh,caissonM,routeStep,routePose,caissonEscapeRoute,caissonEscapeMesh}')
     KIT = KIT.replace("box(-1.35,-1.15,0,.25,.8,6.3,'wood')", "box(-1.35,-1.15,0,.25,.65,6.3,'wood')")
     KIT = KIT.replace("box(0,-1.15,s*3.05,2.95,.8,.25,'gold')", "box(0,-1.15,s*3.05,2.95,.65,.25,'gold')")
     KIT = KIT.replace(' let lockY=k===0?', ' if(caissonState)cy=caissonState.position[1];\n let lockY=k===0?')
@@ -80,6 +80,7 @@ if manual:
     KIT = KIT.replace('ell(0,.62,0', 'const cageRiderMesh=[];mesh=cageRiderMesh;ell(0,.62,0')
     KIT = KIT.replace('const steamCage = steamCageMeshes();',
                       'const cageCargoMesh=[];mesh=cageCargoMesh;buildCageCargo();mesh=mechStatic;buildCageLandings();'
+                      'const caissonEscapeMesh=[];mesh=caissonEscapeMesh;buildCaissonEscapeRoute();mesh=mechStatic;mechStatic.push(...caissonEscapeMesh);'
                       'const steamCage = steamCageMeshes();')
     KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
                       '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY)]')
