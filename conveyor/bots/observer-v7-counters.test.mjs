@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {test} from 'node:test';
 import {installObserverCounters, readObserverCounters, restoreObserverCounters} from './observer-v7-counters.mjs';
+import {captureObserverVisualPair} from './look-observer-capture.mjs';
 
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
 const {chromium} = requireTool('playwright-core');
@@ -45,4 +46,12 @@ test('pinned Observer counts completed frames and all composer passes in both mo
   await restoreObserverCounters(page);
   assert.equal(await page.evaluate(() => Boolean(window.__lookObserverCounters)), false);
   assert.deepEqual(errors, []);
+  const pair = await captureObserverVisualPair({browser, html, viewport: {width: 390, height: 844}});
+  assert.equal(pair.status, 'CAPTURED');
+  assert.equal(pair.sampling, 'frozen-visual-only');
+  assert.deepEqual(pair.original.state, pair.ascii.state);
+  assert.deepEqual(pair.original.errors, []);
+  assert.deepEqual(pair.ascii.errors, []);
+  assert.equal(pair.ascii.renderFps, null);
+  assert.notDeepEqual(pair.original.png, pair.ascii.png);
 });
