@@ -10,7 +10,7 @@ const gateDuration = .85;
 
 function showLockState() {
   lockButtons.open.hidden = !!manualLock || ST.seg.n !== 'lockClose' || !cagePanel.hidden;
-  cageButtons.open.hidden = !!manualLock || !cagePanel.hidden;
+  cageButtons.open.hidden = !!manualLock || !!manualCaisson || !cagePanel.hidden;
   if (!lockState) return;
   const { station, destination, gate } = lockState;
   const label = station ? (station === 'upper' ? 'Уровень канала' : 'Уровень реки')

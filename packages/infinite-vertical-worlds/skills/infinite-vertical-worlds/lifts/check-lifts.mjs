@@ -217,6 +217,46 @@ async function checkPilotedLock(page) {
   await page.keyboard.press('Space');
 }
 
+async function checkPilotedCaisson(page) {
+  const controls = page.locator('#caisson-controls');
+  if (!await controls.count()) return;
+  const open = controls.getByRole('button', { name: 'Управлять кессоном' });
+  const travel = controls.locator('[data-caisson="travel"]');
+  const exit = controls.getByRole('button', { name: 'К маршруту' });
+  const status = controls.locator('output');
+  await page.keyboard.press('Space');
+  const { low, high, balance } = await page.evaluate(() => {
+    const { ST, ROUTE, mech } = window.__ivwLift;
+    ST.pos = ROUTE.start[2] + .3;
+    ST.seg = ROUTE.at(ST.pos);
+    ST.vel = 0;
+    const { cy, cw } = mech();
+    return { low: ST.seg.p[1], high: ROUTE.at(ROUTE.start[4] + .01).p[1], balance: cy + cw };
+  });
+  for (const [landing, level, segment, direction] of [
+    ['Верхняя остановка', high, 'liftTop', 'Кессон поднимается'],
+    ['Нижняя остановка', low, 'liftWait', 'Кессон опускается']
+  ]) {
+    await open.tap();
+    await travel.tap();
+    assert.equal(await exit.isDisabled(), true);
+    assert.equal(await status.textContent(), direction);
+    await page.waitForFunction(({ low, high, balance }) => {
+      const { ST, mech } = window.__ivwLift;
+      const { cy, cw } = mech();
+      return cy > low + .1 && cy < high - .1 && cy === ST.boat[1] && Math.abs(cy + cw - balance) < 1e-6;
+    }, { low, high, balance });
+    await page.waitForFunction(({ landing, level }) => {
+      const { ST, mech } = window.__ivwLift;
+      return document.querySelector('#caisson-controls output').textContent === landing
+        && mech().cy === level && ST.boat[1] === level;
+    }, { landing, level }, { timeout: 60000 });
+    await exit.tap();
+    await page.waitForFunction(name => window.__ivwLift.ST.seg.n === name, segment);
+  }
+  await page.keyboard.press('Space');
+}
+
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
@@ -273,6 +313,7 @@ async function run(type, opts = {}) {
     assert.ok(f2 > f1 || (await page.evaluate(() => document.querySelector('canvas').dataset.renderer)) === 'canvas-compatibility', 'frames advance');
     await checkPilotedCage(page);
     await checkPilotedLock(page);
+    await checkPilotedCaisson(page);
     assert.deepEqual(problems, []);
     console.log(type.name() + ' (' + renderer + '): OK — ' + seen.size + ' route segments, total ' + total.toFixed(1));
   } finally { await browser.close(); }
