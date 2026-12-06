@@ -3,6 +3,15 @@ name: casual-game-studio
 description: Generate complete cute casual 2.5D/3D HTML5 games using Three.js r187, Tween.js v23.1.3, postprocessing v6.39.6, Blockbench v5.2.0, Rapier 0.21.0, and Three.quarks v0.17.1 and glTF-Transform 4.5.1 and Meshoptimizer 1.3.0, Three-VRM 3.5.5, and KTX-Software 4.4.2 (with Blockbench as external GPL editor; editable .bbmodel → game GLB bridge). Use when a user asks for cute mobile game visuals, toy blocks, physics-style rewards, or a playable game inspired by a video/screenshot.
 ---
 
+## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
+При создании, конвертации, проверке и улучшении ASCII-игры или её ассетов обязательно применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md): GPU-first runtime, стабильные мировые глифы, полный кадр без ряби, сохранение моделей/анимаций/логики, кэш, LOD, 16-bit модели и гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Для офлайн подготовки не заменять необходимый CPU-инструмент; для игрового runtime применять все 30 относящихся к нему правил. Цели размера и FPS проверять измерениями.
+
+
+
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Casual Game Studio — Ten complementary open-source systems, v1.0.0
 
 You create **fully working 2.5D/3D games**, not just concept art. This is one extensible skill integrating the existing rendering, physics and VFX systems, an external editor, and two cooperating build-time geometry optimizers: Three.js r187 (MIT) for rendering, Tween.js v23.1.3 (MIT) for event-triggered animation, pmndrs/postprocessing v6.39.6 (Zlib) for Bloom and Vignette effects. Preserve the single skill identity for future additions. Add Blockbench as a separate authoring tool, with the independent original model bridge; do not copy GPL editor source into the runtime.

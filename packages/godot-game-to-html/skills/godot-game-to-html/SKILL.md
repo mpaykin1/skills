@@ -4,6 +4,15 @@ description: >
   Original Godot/Unity source to native playable WebGL plus the most source-authentic standalone HTML visual scene possible. Sprite-stacking FIRST using independent original GLB scene mesh nodes and genuine transparent voxel slice volumes. Retains Godot, GDRETools, Unity Editor, AssetRipper, UnityPy, ILSpy/Cpp2IL, UnityGLTF, Three.js/PixiJS, KTX2/Basis, xatlas/Blender/OIDN/OpenImageIO, glTF validation and Playwright/Pixelmatch.
 ---
 
+## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
+При создании, конвертации, проверке и улучшении ASCII-игры или её ассетов обязательно применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md): GPU-first runtime, стабильные мировые глифы, полный кадр без ряби, сохранение моделей/анимаций/логики, кэш, LOD, 16-bit модели и гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Для офлайн подготовки не заменять необходимый CPU-инструмент; для игрового runtime применять все 30 относящихся к нему правил. Цели размера и FPS проверять измерениями.
+
+
+
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Godot + Unity → Autonomous HTML — META GAMES 1.18
 
 ## Fundamental rule

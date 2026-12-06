@@ -4,6 +4,10 @@ name: voxel-game-creator-minecraft
 description: "Minecraft-W original MIT Three.js v9; 45 biomes, survival/crafting/portal/boss campaign, original terrain/physics/saves, Ragnagrok voxels and Blockbench GLB, optional original Vesper shader rain/mist."
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Minecraft-W in Voxel Game Creator v0.12
 
 Use when user wants a large Minecraft-like survival world with true 3D collisions, editable blocks, mobile/gamepad controls, cave/ore/climate generation, and campaign progression. Minecraft-W is the 12th independent open-source component, not a modification to Lumenwild or Blockwild. Preserve all earlier engines and features.

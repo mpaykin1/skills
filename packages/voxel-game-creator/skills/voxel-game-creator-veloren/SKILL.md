@@ -4,6 +4,10 @@ version: 0.16.0
 description: Bridge real MagicaVoxel VOX assets from Veloren or user's own models to the Ragnagrok project format used by Voxel Game Creator, and export back to VOX, with GPL rights isolation.
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Veloren asset bridge — Voxel Game Creator 0.16.0
 
 Veloren is a GPL-3.0-or-later Rust desktop voxel RPG. The upstream [GitHub mirror](https://github.com/veloren/veloren) is pinned at `131d1193387861d35c74655662148f303c22c5b4`; source of truth is `https://gitlab.com/veloren/veloren`. This **does not** replace any MIT browser engine, port Rust to Three.js, or grant use of non-commercial/restricted textures, music, or models. The integration is a real, deterministic `.vox` **model interchange**, not an engine port.
