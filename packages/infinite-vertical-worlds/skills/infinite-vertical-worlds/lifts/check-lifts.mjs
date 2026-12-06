@@ -171,8 +171,17 @@ async function checkPilotedLock(page) {
   await exit.tap();
   await open.tap();
   await gate.tap();
-  assert.equal(await travel.isDisabled(), true, 'open upper gate blocks descent');
+  await page.waitForFunction(() => {
+    const { gUp, gDown, lockY } = window.__ivwLift.mech();
+    return gUp > 0 && gUp < 1 && gDown === 0 && lockY === 3;
+  });
+  assert.equal(await travel.isDisabled(), true, 'opening and open gates block descent');
   await gate.tap();
+  await page.waitForFunction(() => {
+    const { gUp, lockY } = window.__ivwLift.mech();
+    return gUp > 0 && gUp < 1 && lockY === 3;
+  });
+  assert.equal(await exit.isDisabled(), true, 'exit waits for the gate to close fully');
   await travel.tap();
   assert.equal(await gate.isDisabled(), true, 'water in motion blocks the gate');
   assert.equal(await exit.isDisabled(), true, 'boat stays in the chamber while the water moves');
