@@ -182,19 +182,36 @@ async function checkPilotedLock(page) {
     return gUp > 0 && gUp < 1 && lockY === 3;
   });
   assert.equal(await exit.isDisabled(), true, 'exit waits for the gate to close fully');
-  await travel.tap();
-  assert.equal(await gate.isDisabled(), true, 'water in motion blocks the gate');
-  assert.equal(await exit.isDisabled(), true, 'boat stays in the chamber while the water moves');
-  await page.waitForFunction(() => {
-    const { ST, mech } = window.__ivwLift;
-    const { lockY, gUp, gDown } = mech();
-    return lockY > 0 && lockY < 3 && Math.abs(ST.boat[1] - lockY) < 1e-6 && !gUp && !gDown;
-  });
-  await page.waitForFunction(() => document.querySelector('#lock-controls output').textContent.startsWith('Уровень реки'), null, { timeout: 40000 });
+  async function checkWaterTravel(destination, level) {
+    await travel.tap();
+    assert.equal(await gate.isDisabled(), true, 'water in motion blocks the gate');
+    assert.equal(await exit.isDisabled(), true, 'boat stays in the chamber while the water moves');
+    await page.waitForFunction(() => {
+      const { ST, mech } = window.__ivwLift;
+      const { lockY, gUp, gDown } = mech();
+      return lockY > 0 && lockY < 3 && Math.abs(ST.boat[1] - lockY) < 1e-6 && !gUp && !gDown;
+    });
+    await page.waitForFunction(label => document.querySelector('#lock-controls output').textContent.startsWith(label),
+      destination, { timeout: 40000 });
+    await page.waitForFunction(y => {
+      const { ST, mech } = window.__ivwLift;
+      return mech().lockY === y && ST.boat[1] === y;
+    }, level);
+  }
+
+  await checkWaterTravel('Уровень реки', 0);
   await gate.tap();
   await page.waitForFunction(() => window.__ivwLift.mech().gDown === 1);
   assert.match(await status.textContent(), /Затвор открыт/);
   await gate.tap();
+  await checkWaterTravel('Уровень канала', 3);
+  await gate.tap();
+  await page.waitForFunction(() => {
+    const { gUp, gDown } = window.__ivwLift.mech();
+    return gUp === 1 && gDown === 0;
+  });
+  await gate.tap();
+  await checkWaterTravel('Уровень реки', 0);
   await exit.tap();
   await page.waitForFunction(() => window.__ivwLift.ST.seg.n === 'lockOpen');
   await page.keyboard.press('Space');
