@@ -43,4 +43,23 @@ test('pinned Observer pauses and resumes through visible touch controls', {timeo
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
+  if (process.env.QA_OBSERVER_SCREENSHOT || process.env.QA_REQUIRE_WORLD === '1') {
+    await page.locator('#v5Menu summary').tap();
+    await page.waitForFunction(() => window.__isle.G.time > 3, null, {timeout: 45_000});
+    const png = await page.screenshot({path: process.env.QA_OBSERVER_SCREENSHOT || undefined});
+    if (process.env.QA_REQUIRE_WORLD === '1') {
+      const colors = await page.evaluate(async encoded => {
+        const image = new Image(); image.src = 'data:image/png;base64,' + encoded; await image.decode();
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
+        const rgba = ctx.getImageData(40, 200, 240, 220).data, unique = new Set();
+        for (let i = 0; i < rgba.length; i += 4) {
+          unique.add(((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3));
+          if (unique.size >= 8) break;
+        }
+        return unique.size;
+      }, png.toString('base64'));
+      assert.ok(colors >= 8, 'Observer world region is blank despite a responsive pause menu');
+    }
+  }
 });
