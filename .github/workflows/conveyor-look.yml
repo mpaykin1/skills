@@ -20,12 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test conveyor/bots/look-verdict.test.mjs
       - run: |
           cd "$ASCII_TOOL"
           npm ci --ignore-scripts
           npx playwright-core install --with-deps chromium
           browser="$(node -p "require('playwright-core').chromium.executablePath()")"
           echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
+      - run: node --test conveyor/bots/look-capture.test.mjs
       - run: |
           curl --fail --silent --show-error --max-time 30 \
             https://raw.githubusercontent.com/mpaykin1/skills/f2ca9594ce91d6d069d0b09c2a5361d8cdb653ad/real-ascii-converter/ascii.html \

@@ -38,6 +38,8 @@ async function frameSample(page) {
 }
 // Adapter contract: start(page, mode), freeze(page), state(page), counters(page).
 // Optional prepare(page, mode) installs deterministic scene hooks before navigation.
+// counters.renderedFrames, when provided, is a cumulative count of completed
+// game frames (not RAF callbacks or individual draw calls). Missing = unmeasured.
 // state returns a serializable, deterministic scene signature (camera/position/time), not the render mode.
 export async function capturePair({ browser, root, entry, adapter, viewport }) {
   if (!VIEWPORTS.some(v=>v.width===viewport?.width && v.height===viewport?.height)) throw new Error('Unsupported viewport');
@@ -70,8 +72,14 @@ export async function capturePair({ browser, root, entry, adapter, viewport }) {
       if(url.origin!==local.origin) throw new Error('Invalid local entry');
       await page.goto(url.href,{waitUntil:'load',timeout:15000});
       await deadline(adapter.start(page,mode),15000,'adapter start');
+      const before=await deadline(adapter.counters(page),5000,'initial renderer counters');
+      const sampleStart=performance.now();
       const frames=await frameSample(page);
       const counters=await deadline(adapter.counters(page),5000,'renderer counters');
+      const sampleMs=performance.now()-sampleStart;
+      const renderedFrames=Number.isSafeInteger(before?.renderedFrames) && before.renderedFrames>=0 &&
+        Number.isSafeInteger(counters?.renderedFrames) && counters.renderedFrames>=before.renderedFrames
+        ? counters.renderedFrames-before.renderedFrames : null;
       if (!['drawCalls','triangles','programs'].every(k=>Number.isInteger(counters?.[k]) && counters[k]>=0) || frames.some(t=>!Number.isFinite(t)||t<=0)) throw new Error('Missing or invalid renderer metrics');
       await deadline(adapter.freeze(page),5000,'scene freeze');
       const state=await deadline(adapter.state(page),5000,'scene signature');
@@ -81,7 +89,8 @@ export async function capturePair({ browser, root, entry, adapter, viewport }) {
       if(!isDeepStrictEqual(state,stable)) throw new Error('Scene changed during screenshot');
       if(await page.evaluate(()=>globalThis.__lookContextLost)) errors.push('WebGL context lost');
       const mean=frames.reduce((a,b)=>a+b,0)/frames.length;
-      return {png,state,counters,frameMs:mean,fps:1000/mean,errors};
+      return {png,state,counters,frameMs:mean,fps:1000/mean,
+        renderFps:renderedFrames===null?null:1000*renderedFrames/sampleMs,renderedFrames,sampleMs,errors};
     } finally {await context.close();}
   };
   try {
