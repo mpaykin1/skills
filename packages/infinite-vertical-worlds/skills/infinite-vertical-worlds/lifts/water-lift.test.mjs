@@ -49,3 +49,30 @@ whole.tick(1);
 for (let i=0;i<100;i++) split.tick(.01);
 assert.ok(Math.abs(whole.snapshot().position[1]-split.snapshot().position[1]) < 1e-10,
   'braking integration is independent of frame partition');
+
+// Power can change again while the drive is still ramping. Neither a
+// reserve takeover nor another outage should jump the current speed.
+const interrupted = createWaterLift(config,occupants);
+assert.equal(interrupted.board('rider'),true);
+assert.equal(interrupted.board('cargo'),true);
+assert.equal(interrupted.depart('upper'),true);
+interrupted.tick(9);
+interrupted.setFlow(0);
+const slowing = interrupted.tick(.25);
+interrupted.useReserve(true);
+assert.equal(interrupted.snapshot().driveScale,slowing.driveScale);
+assert.deepEqual(interrupted.snapshot().position,slowing.position);
+const accelerating = interrupted.tick(.25);
+assert.ok(accelerating.driveScale > slowing.driveScale);
+interrupted.useReserve(false);
+assert.equal(interrupted.snapshot().driveScale,accelerating.driveScale);
+assert.deepEqual(interrupted.snapshot().position,accelerating.position);
+const held = interrupted.tick(1);
+assert.equal(held.driveScale,0);
+assert.ok(held.position[1] > accelerating.position[1] && held.position[1] < 8);
+assert.deepEqual(interrupted.tick(3).position,held.position);
+interrupted.useReserve(true);
+assert.equal(interrupted.tick(30).station,'upper');
+assert.equal(interrupted.unload('rider'),true);
+assert.equal(interrupted.unload('cargo'),true);
+console.log('Water lift: interrupted braking and recovery PASS');
