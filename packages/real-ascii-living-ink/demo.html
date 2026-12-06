@@ -389,20 +389,198 @@ export class OptimizationRuntime {
  frame({camera,width,height,draw,dtMs}){if(this.pixelRatio!==this.quality.dpr()||width!==this.width||height!==this.height)this.resize(width,height);if(dtMs>0)this.metrics.record(dtMs);this.batches?.flush();draw(this.quality,camera);}
  dispose(){this.batches?.dispose();}
 }
+</script><script type="text/plain" id="surface-source">export const materials = {
+  stone: { glyphs: ' .:#/%', density: 15 },
+  wood: { glyphs: ' -=|/', density: 12 },
+  metal: { glyphs: ' .:+#', density: 18 },
+  skin: { glyphs: ' .:o', density: 22 },
+  fabric: { glyphs: ' .:/', density: 20 },
+  foliage: { glyphs: ' .,v^', density: 14 },
+  water: { glyphs: ' .:-~', density: 16, flow: [0.12, -0.5] },
+  fire: { glyphs: ' .:^*', density: 12, flow: [0, -1.8] },
+  smoke: { glyphs: ' .:~', density: 8, flow: [0.1, -0.35] },
+  glass: { glyphs: ' .:+', density: 18 },
+};
+
+export function inventory(root) {
+  const rows = [];
+  root.traverse(object => {
+    if (!object.isMesh && !object.isPoints && !object.isSprite && !object.isLight) return;
+    const originals = [object.material].flat().filter(Boolean);
+    rows.push({
+      id: object.uuid,
+      name: object.name,
+      type: object.type,
+      vertices: object.geometry?.attributes?.position?.count ?? 0,
+      skinned: !!object.isSkinnedMesh,
+      instanced: !!object.isInstancedMesh,
+      morphs: !!object.morphTargetInfluences,
+      clips: (object.animations ?? []).map(({ name, duration }) => ({ name, duration })),
+      materials: originals.map(material => ({
+        name: material.name,
+        type: material.type,
+        transparent: material.transparent,
+        custom: !!material.isShaderMaterial,
+        semantic: object.userData?.asciiMaterial ?? material.userData?.asciiMaterial ?? null,
+      })),
+      protected: !!object.userData?.asciiSkip,
+    });
+  });
+  return rows;
+}
+
+export function surfacePhase(kind, time) {
+  return (materials[kind]?.flow ?? [0, 0]).map(velocity => velocity * time);
+}
+
+export function glyphLOD(projectedCellPixels) {
+  return Math.max(0, Math.min(1, (projectedCellPixels - 1.5) / 3));
+}
+
+// Kept for external v0.6 material adapters.
+export const flowGLSL = `
+  vec2 asciiFlow(vec2 surfaceUV, vec2 velocity, float elapsed) {
+    return surfaceUV + velocity * elapsed;
+  }
+  float asciiVisibility(vec2 uv) {
+    float footprint = max(length(dFdx(uv)), length(dFdy(uv)));
+    return 1.0 - smoothstep(0.25, 0.75, footprint);
+  }
+`;
+</script><script type="text/plain" id="converter-source">// Real ASCII Converter 0.7 — reversible spatial glyph material adapter.
+import { materials } from './surface.mjs';
+export { inventory } from './surface.mjs';
+const DICT = { ...materials, stone:{...materials.stone,glyphs:' .:+#@'}, skin:{...materials.skin,glyphs:' .:o#@'}, foliage:{...materials.foliage,glyphs:" .,v^'"}, weather:{glyphs:' .:*|',density:12}, sky:{glyphs:' .*',density:12}, default:{glyphs:' .:+=#@',density:12} };
+const monoGLSL = `uniform float raMono;
+float raLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
+vec3 raGray(vec3 c){return mix(c,vec3(raLum(c)),raMono);}`;
+const vary='varying vec3 raPosition; varying vec3 raNormal;\n';
+export function createAsciiConverter(THREE,{mode='replace',density=12,ink=1.15,paper=.16,monochrome=false,semanticDensity=false,lightDrivenGlyphs=false,resolve=(m,o)=>o.userData?.asciiMaterial||m.userData?.asciiMaterial||'default',resolveShader=()=>null,onUnsupported=()=>{}}={}){
+ if(!['replace','modulate'].includes(mode)||!Number.isFinite(density)||density<=0||density>1000)throw Error('Invalid ASCII options');
+ const replace=mode==='replace', originals=new Map(),cache=new Map(),atlas=new Map(); let enabled=true;
+ const time={value:0},spacing={value:density},mono={value:monochrome?1:0};
+ function glyphAtlas(kind){if(atlas.has(kind))return atlas.get(kind);const chars=(replace?DICT[kind].glyphs:({default:' .:;+=#',stone:materials.stone.glyphs,skin:materials.skin.glyphs}[kind]??DICT[kind].glyphs)),c=document.createElement('canvas');c.width=8*64;c.height=64;const g=c.getContext('2d');g.fillStyle='black';g.fillRect(0,0,c.width,64);g.font=replace?'bold 60px monospace':'bold 52px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='white';Array.from(chars).forEach((ch,i)=>g.fillText(ch,i*64+32,32));const texture=new THREE.CanvasTexture(c);texture.minFilter=replace?THREE.LinearFilter:THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=!replace;texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping;const out={texture,count:chars.length};atlas.set(kind,out);return out;}
+ const surfaceGLSL=()=>vary+`
+ uniform sampler2D raAtlas;
+ uniform float raCount,raDensity,raInk,raPaper,raTime,raProfileDensity,raCharacter;
+ uniform vec2 raFlow;
+ float raHash(vec2 p){return fract(sin(dot(mod(p,251.0),vec2(12.9898,78.233)))*43758.5453);}
+ vec2 raPlane(vec3 p){vec3 n=abs(raNormal);return n.x>=n.y&&n.x>=n.z?p.yz:n.y>=n.z?p.xz:p.xy;}
+ vec2 raGrid(){return raPlane(raPosition)*(raDensity*raProfileDensity);}
+ float raFoot(vec2 p){return max(length(dFdx(p)),length(dFdy(p)));}
+ float raLod(vec2 p){return clamp(log2(max(1.0,raFoot(p)*5.0)),0.0,2.0);}
+ float raCell(vec2 p,float light){
+   vec2 tile=floor(p),f=clamp(fract(p),vec2(.015),vec2(.985));
+   float rnd=raHash(tile),idx;
+   if(light<0.0){idx=1.0+floor(rnd*max(1.0,raCount-1.0));}
+   else {idx=floor(clamp(light+(rnd-.5)*.16,0.0,.999)*raCount);}
+   return smoothstep(.06,.68,texture2D(raAtlas,vec2((idx+f.x)/8.0,f.y)).r);
+ }
+ float raMask(vec2 p,float light){
+   p+=raFlow*raTime;
+   ${replace?`float lod=raLod(p)*(1.0-raCharacter),k=floor(lod),s=exp2(k);float a=raCell(p/s,light);float b=raCell(p/min(4.0,s*2.0),light);return mix(a,b,smoothstep(0.25,0.85,fract(lod)));`:`float vis=1.0-smoothstep(.12,.5,raFoot(p));vec2 tile=mod(floor(p),251.0);float key=mod(dot(tile,vec2(13.,29.)),raCount-1.0);float idx=key+1.0;if(light>=0.0)idx=floor(clamp(light+(key/max(1.,raCount-1.)-.5)*.36,0.,.999)*raCount);vec2 f=clamp(fract(p),vec2(.02),vec2(.98));float cov=texture2DGradEXT(raAtlas,vec2((idx+f.x)/8.,f.y),dFdx(p)/vec2(8.,1.),dFdy(p)/vec2(8.,1.)).r;return mix((1.0-raPaper)/max(raInk-raPaper,.001),cov,vis);`}
+ }
+ float raGlyph(float light){${replace?`return raMask(raGrid(),light);`:`vec3 n=abs(raNormal);vec3 w=pow(n/max(max(n.x,n.y),max(n.z,.0001)),vec3(12.0));w/=max(dot(w,vec3(1.0)),.0001);vec3 p=raPosition*(raDensity*raProfileDensity);return raMask(p.yz,light)*w.x+raMask(p.xz,light)*w.y+raMask(p.xy,light)*w.z;`}}
+ float raLevel(vec3 c){float y=max(0.0,raLum(c));return ${replace?`clamp(max(.22+.78*pow(y/(y+.02),.55),raCharacter*.58),0.0,.999)`:`clamp(pow(y,.45)*.9,0.0,.999)`};}
+ // Draw both cell tones from the same lit surface palette.
+ vec3 raPaint(vec3 c,float light){float g=raGlyph(light);${replace?`vec3 rgb=max(c,vec3(0.0));vec3 bg=rgb*mix(.74,.62,raCharacter);vec3 fg=rgb*1.28+vec3(.012);return mix(bg,fg,g);`:`return c*mix(raPaper,raInk,g);`}}
+ // Estimate UV change over a rest-space glyph cell, not over an arbitrary screen tile.
+ // Four fixed samples approximate the cell's mean color; exact alpha is retained for cutouts.
+ vec2 raUvOffset(vec2 uv,vec2 delta,vec2 p){vec2 x=dFdx(p),y=dFdy(p);float det=x.x*y.y-x.y*y.x;if(abs(det)<1e-8)return vec2(0.0);vec2 t=vec2(delta.x*y.y-delta.y*y.x,x.x*delta.y-x.y*delta.x)/det;return dFdx(uv)*t.x+dFdy(uv)*t.y;}
+ vec4 raAverageAt(sampler2D tex,vec2 uv,vec2 p){
+   float s=exp2(floor(raLod(p)+.5));vec2 d=(.5-fract(p/s))*s;
+   vec2 center=uv+raUvOffset(uv,d,p),a=raUvOffset(uv,vec2(s*.23,0.),p),b=raUvOffset(uv,vec2(0.,s*.23),p);
+   vec3 c=(texture2D(tex,center+a+b).rgb+texture2D(tex,center-a+b).rgb+texture2D(tex,center+a-b).rgb+texture2D(tex,center-a-b).rgb)*.25;
+   return vec4(c,texture2D(tex,uv).a);
+ }
+ vec4 raAverage(sampler2D tex,vec2 uv){return raAverageAt(tex,uv,raGrid());}
+ // Sample the current atlas frame alone. Keep exact alpha for the original silhouette.
+ vec4 raAverageSkin(sampler2D tex,vec2 uv,mat3 transform){
+   vec2 p=raGrid();
+   vec2 center=uv+raUvOffset(uv,.5-fract(p),p);
+   vec2 a=raUvOffset(uv,vec2(.23,0.),p),b=raUvOffset(uv,vec2(0.,.23),p);
+   vec2 start=transform[2].xy,span=transform[0].xy+transform[1].xy;
+   vec2 low=min(start,start+span)+.0001,high=max(start,start+span)-.0001;
+   vec4 q0=texture2D(tex,clamp(center+a+b,low,high)),q1=texture2D(tex,clamp(center-a+b,low,high));
+   vec4 q2=texture2D(tex,clamp(center+a-b,low,high)),q3=texture2D(tex,clamp(center-a-b,low,high));
+   vec4 original=texture2D(tex,uv);float total=q0.a+q1.a+q2.a+q3.a;
+   vec3 mean=(q0.rgb*q0.a+q1.rgb*q1.a+q2.rgb*q2.a+q3.rgb*q3.a)/max(total,.0001);
+   return vec4(total>.0001?mean:original.rgb,original.a);
+ }
+ vec3 raSky(vec3 c){vec3 d=normalize(raPosition);vec2 p=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.0,1.0)))*24.0;float r=raHash(floor(p));float idx=r>.985?2.0:1.0;vec2 f=fract(p);float g=texture2D(raAtlas,vec2((idx+f.x)/8.0,f.y)).r*step(.92,r);return mix(c,c*1.28+vec3(.012),g);}
+ `;
+ const pointGLSL=`uniform sampler2D raAtlas;uniform float raCount;
+ float raPoint(float idx){vec2 uv=vec2((idx+gl_PointCoord.x)/8.0,1.0-gl_PointCoord.y);float a=texture2D(raAtlas,uv).r;float px=1.0/max(fwidth(gl_PointCoord.x),.001);return mix(.23,a,smoothstep(1.5,6.0,px));}`;
+ function supported(m,o){return (m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial||m.isMeshBasicMaterial||m.isMeshToonMaterial||m.isSpriteMaterial)&&!m.wireframe&&(o.isSprite||o.geometry?.attributes?.normal);}
+ function makeMaterial(m,o){
+   if(!m||o.userData?.asciiSkip||m.userData?.asciiSkip)return m;
+   const rule=m.isShaderMaterial?resolveShader(m,o):null;if(!rule&&!supported(m,o)){onUnsupported(m,o,'unsupported material');return m;}
+   const selected=resolve(m,o),kind=Object.hasOwn(DICT,selected)?selected:'default',profile=DICT[kind];
+   let group=cache.get(m);if(!group)cache.set(m,group=new Map());const key=JSON.stringify([kind,rule,!!o.isSprite]);if(group.has(key))return group.get(key);
+   const a=glyphAtlas(kind),uniforms={raAtlas:{value:a.texture},raCount:{value:a.count},raDensity:spacing,raMono:mono,raTime:time,raCharacter:{value:kind==='skin'?1:0},raProfileDensity:{value:(semanticDensity?profile.density/12:1)*(rule?.densityScale??(replace&&kind==='skin' ? .9 : 1))},raFlow:{value:new THREE.Vector2(...(profile.flow??[0,0]))},raInk:{value:ink},raPaper:{value:paper}};
+   const copy=rule?new THREE.ShaderMaterial().copy(m):m.clone();
+   if(rule){
+     const {vertexAnchor,fragmentAnchor,position='position',normal='normal',color='gl_FragColor.rgb',glyphOpacity=false,point=false,glyphIndex='min(4.0,raCount-1.0)',sky=false,average=[]}=rule;
+     if((!point&&(!vertexAnchor||!m.vertexShader.includes(vertexAnchor)))||!fragmentAnchor||!m.fragmentShader.includes(fragmentAnchor)){copy.dispose();onUnsupported(m,o,'missing custom shader anchor');return m;}
+     copy.uniforms={...m.uniforms,...uniforms};
+     if(!point)copy.vertexShader=vary+m.vertexShader.replace(vertexAnchor,`${vertexAnchor}\nraPosition=${position}; raNormal=${normal};\n`);
+     let f=m.fragmentShader;
+     if(replace&&!point)for(const sampler of average){f=f.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,','g'),'raAverage('+sampler+',');}
+     const level=replace||lightDrivenGlyphs?`raLevel(${color})`:'-1.0';
+     let apply;
+     if(point){apply=glyphOpacity||replace?`gl_FragColor.a*=raPoint(${glyphIndex});`:`${color}*=mix(.7,1.2,raPoint(${glyphIndex}));`;}
+     else if(sky&&replace)apply=`${color}=raSky(${color});`;
+     else if(glyphOpacity)apply=`gl_FragColor.a*=${replace?`raGlyph(${level})`:`mix(raPaper,raInk,raGlyph(${level}))`};`;
+     else apply=`${color}=raPaint(${color},${level});`;
+     f=f.replace(fragmentAnchor,`${fragmentAnchor}\n${apply}\n${color}=raGray(${color});\n`);
+     copy.fragmentShader=monoGLSL+(point?pointGLSL:surfaceGLSL())+f;
+   }
+   const prior=m.customProgramCacheKey.call(m);
+   copy.onBeforeCompile=function(shader,renderer){
+     m.onBeforeCompile(shader,renderer);if(rule)return;
+     const anchor=o.isSprite?'#include <uv_vertex>':'#include <begin_vertex>';
+     if(!shader.vertexShader.includes(anchor)||!shader.fragmentShader.includes('#include <map_fragment>')||!shader.fragmentShader.includes('#include <opaque_fragment>')){onUnsupported(m,o,'incompatible shader chunks');return;}
+     Object.assign(shader.uniforms,uniforms);
+     shader.vertexShader=vary+shader.vertexShader.replace(anchor,anchor+`\nraPosition=position; raNormal=${o.isSprite?'vec3(0.0,0.0,1.0)':'normal'};`);
+     let f=shader.fragmentShader;
+     // Keep the exact current animated character frame: transparent neighbouring atlas cells must not contaminate glyph color.
+     if(replace){
+       for(const [chunk,sampler,uv,define] of [['map_fragment','map','vMapUv','USE_MAP'],['emissivemap_fragment','emissiveMap','vEmissiveMapUv','USE_EMISSIVEMAP']]){
+         if(!f.includes('#include <'+chunk+'>'))continue;
+         const original=THREE.ShaderChunk[chunk],transform=sampler+'Transform';
+         const sample=kind==='skin'?`raAverageSkin(${sampler},${uv},${transform})`:`raAverage(${sampler},${uv})`;
+         const source=original.replace(new RegExp('texture2D\\(\\s*'+sampler+'\\s*,\\s*'+uv+'\\s*\\)','g'),sample);
+         f=f.replace('#include <'+chunk+'>',source);
+         if(kind==='skin')f=`#ifdef ${define}\nuniform mat3 ${transform};\n#endif\n`+f;
+       }
+     }
+     if(replace||lightDrivenGlyphs)f=f.replace('#include <opaque_fragment>','outgoingLight=raPaint(outgoingLight,raLevel(outgoingLight));\n#include <opaque_fragment>');else f=f.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=raPaint(diffuseColor.rgb,-1.0);');
+     f=f.replace('#include <fog_fragment>', '#include <fog_fragment>'+'\n'+'gl_FragColor.rgb=raGray(gl_FragColor.rgb);');
+     shader.fragmentShader=monoGLSL+surfaceGLSL()+f;
+   };
+   copy.customProgramCacheKey=()=>`${prior}|real-ascii-075|${mode}|${lightDrivenGlyphs}|${key}`;group.set(key,copy);return copy;
+ }
+ function sync(original,converted){if(original===converted||original.isShaderMaterial)return;if(Array.isArray(original)){original.forEach((m,i)=>sync(m,converted[i]));return;}for(const k of ['map','emissiveMap','alphaMap','normalMap','roughnessMap','metalnessMap','envMap'])if(k in original&&original[k]!==converted[k]){converted[k]=original[k];converted.needsUpdate=true;}for(const k of ['color','emissive'])if(original[k]?.isColor)converted[k].copy(original[k]);for(const k of ['emissiveIntensity','opacity','roughness','metalness','alphaTest'])if(k in original)converted[k]=original[k];}
+ function scan(root){const seen=new Set();root.traverse(o=>{if((!o.isMesh&&!o.isPoints&&!o.isSprite)||!o.material)return;seen.add(o);const p=originals.get(o);if(p&&(o.material===p.original||o.material===p.converted)){sync(p.original,p.converted);return;}const original=o.material,converted=Array.isArray(original)?original.map(m=>makeMaterial(m,o)):makeMaterial(original,o);originals.set(o,{original,converted});if(enabled)o.material=converted;});for(const [o,r] of originals)if(!seen.has(o)){if(o.material===r.converted)o.material=r.original;originals.delete(o);}return api;}
+ function setEnabled(value){enabled=!!value;for(const [o,r] of originals){if(o.material===r.original||o.material===r.converted){sync(r.original,r.converted);o.material=enabled?r.converted:r.original;}}return api;}
+ function dispose(){setEnabled(false);for(const group of cache.values())for(const m of group.values())m.dispose();for(const a of atlas.values())a.texture.dispose();cache.clear();atlas.clear();originals.clear();}
+ const api={scan,setEnabled,dispose,update(seconds){if(Number.isFinite(seconds))time.value=seconds;},setDensity(value){if(Number.isFinite(value)&&value>0&&value<=1000)spacing.value=value;},setMonochrome(value){mono.value=value?1:0;},get enabled(){return enabled;},mode};return api;
+}
 </script><script type="module">
 const mod=async id=>{const u=URL.createObjectURL(new Blob([document.getElementById(id).textContent],{type:'text/javascript'}));try{return await import(u)}finally{URL.revokeObjectURL(u)}};
 try{
 const T=await mod('three-source'),M=await mod('meta-source');
+const surfaceURL=URL.createObjectURL(new Blob([document.querySelector('#surface-source').textContent],{type:'text/javascript'}));const converterURL=URL.createObjectURL(new Blob([document.querySelector('#converter-source').textContent.replaceAll('./surface.mjs',surfaceURL)],{type:'text/javascript'}));const {createAsciiConverter}=await import(converterURL);URL.revokeObjectURL(converterURL);URL.revokeObjectURL(surfaceURL);
 const canvas=document.querySelector('canvas'),button=document.querySelector('button'),status=document.querySelector('#status');
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 renderer.setClearColor(0x090b0e);renderer.outputColorSpace=T.SRGBColorSpace;
-const scene=new T.Scene();scene.background=new T.Color(0x080a0d);scene.fog=new T.FogExp2(0x12151a,.022);
+const scene=new T.Scene();scene.background=new T.Color(0x080a0d);scene.fog=new T.FogExp2(0x12151a,.013);
 const camera=new T.PerspectiveCamera(43,1,.15,120);
-scene.add(new T.HemisphereLight(0xdde3eb,0x15181d,1.35));
-const light=new T.DirectionalLight(0xf8f3e9,3);light.position.set(-8,12,-9);scene.add(light);
+scene.add(new T.HemisphereLight(0xdde3eb,0x51535a,2.1));
+const light=new T.DirectionalLight(0xf8f3e9,3);light.position.set(-8,12,7);scene.add(light);
 const rim=new T.DirectionalLight(0x9baac4,1.2);rim.position.set(8,3,4);scene.add(rim);
 let seed=149;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
-const dark=new T.MeshStandardMaterial({color:0x303236,roughness:.95});
+const dark=new T.MeshStandardMaterial({color:0x56585a,roughness:.95});
 const geom=new T.PlaneGeometry(20,14,100,70);geom.rotateX(-Math.PI/2);
 let p=geom.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),r=Math.hypot(x*.125,z*.17);let h=Math.max(0,1-r*r)*1.45-.45+(M.noise2(x*.55,z*.55,12)-.5)*.45+(M.noise2(x*1.8,z*1.8,32)-.5)*.18;p.setY(i,h);}geom.computeVertexNormals();scene.add(new T.Mesh(geom,dark));
 const tree=new T.Group();tree.position.set(0,1.05,0);scene.add(tree);
@@ -414,23 +592,24 @@ if(depth>0){let n=depth===4?5:3;for(let k=0;k<n;k++){let t=.38+.58*(k+rand()*.55
 }
 branch(new T.Vector3(0,-.2,0),new T.Vector3(.14,1,.03),7,.46,4);
 for(let j=0;j<7;j++){let a=j/7*Math.PI*2;branch(new T.Vector3(0,.25,0),new T.Vector3(Math.cos(a),-.18,Math.sin(a)),2.2+rand()*1.5,.22,1)}
-const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(verts,3));tg.setIndex(inds);tg.computeVertexNormals();tree.add(new T.Mesh(tg,new T.MeshStandardMaterial({color:0x6e7072,roughness:1})));
+const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(verts,3));tg.setIndex(inds);tg.computeVertexNormals();tree.add(new T.Mesh(tg,new T.MeshStandardMaterial({color:0xb6b6b0,roughness:1,side:T.DoubleSide})));
 const clock={value:0};
 const seaGeo=new T.PlaneGeometry(160,160,100,100);seaGeo.rotateX(-Math.PI/2);
-const sea=new T.Mesh(seaGeo,new T.ShaderMaterial({uniforms:{time:clock},vertexShader:'uniform float time;varying vec3 w;void main(){vec3 p=position;p.y+=.12*sin(p.x*.82+p.z*.57+time*.9)+.06*sin(p.z*1.8-p.x*.46-time*1.3);w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float time;varying vec3 w;void main(){float a=sin(w.x*.82+w.z*.57+time*.9);float b=sin(w.z*1.8-w.x*.46-time*1.3);float c=sin(w.z*5.5+w.x*.7+time*.65);float h=pow(max(0.,a*.55+b*.3+c*.15),4.);float fog=1.-exp(-length(w.xz)*.035);vec3 col=mix(vec3(.025,.032,.04)+h*.28,vec3(.035,.043,.054),fog);gl_FragColor=vec4(col,1.);}' }));sea.position.y=-.24;scene.add(sea);
+const sea=new T.Mesh(seaGeo,new T.ShaderMaterial({uniforms:{time:clock},vertexShader:'uniform float time;varying vec3 w;void main(){vec3 p=position;p.y+=.12*sin(p.x*.82+p.z*.57+time*.9)+.06*sin(p.z*1.8-p.x*.46-time*1.3);w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float time;varying vec3 w;void main(){float a=sin(w.x*.82+w.z*.57+time*.9);float b=sin(w.z*1.8-w.x*.46-time*1.3);float c=sin(w.z*5.5+w.x*.7+time*.65);float h=pow(max(0.,a*.55+b*.3+c*.15),4.);float fog=1.-exp(-length(w.xz)*.035);vec3 col=mix(vec3(.009,.012,.017)+h*.19,vec3(.021,.027,.034),fog);gl_FragColor=vec4(col,1.);}' }));sea.position.y=-.24;scene.add(sea);
 const moon=new T.Mesh(new T.SphereGeometry(4.3,48,32),new T.MeshBasicMaterial({color:0x9a9b9a}));moon.position.set(-3,12,-33);scene.add(moon);
 const ringPoints=[];for(let i=0;i<=180;i++){let a=i/180*Math.PI*2;ringPoints.push(new T.Vector3(-3+5.4*Math.cos(a),12+5.4*Math.sin(a),-32.8));}scene.add(new T.Line(new T.BufferGeometry().setFromPoints(ringPoints),new T.LineBasicMaterial({color:0x8a8a88,transparent:true,opacity:.6})));
 const N=1600,pp=new Float32Array(N*3),ph=new Float32Array(N);for(let i=0;i<N;i++){pp[3*i]=(rand()-.5)*34;pp[3*i+1]=rand()*14;pp[3*i+2]=(rand()-.5)*27;ph[i]=rand()*6.28;}const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('phase',new T.BufferAttribute(ph,1));
 const particles=new T.Points(pg,new T.ShaderMaterial({uniforms:{time:clock},transparent:true,depthWrite:false,vertexShader:'uniform float time;attribute float phase;varying float a;void main(){vec3 p=position;p.x+=sin(time*.24+phase+p.y*.3)*1.6;p.y+=sin(time*.45+phase)*.7;p.z+=cos(time*.18+phase)*.8;vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(23./-v.z,1.,2.6);a=.15+.35*pow(.5+.5*sin(time*.8+phase),2.);}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.65),a*(1.-smoothstep(.1,.5,d)));}'}));scene.add(particles);
+tree.traverse(o=>{if(o.isMesh)o.userData.asciiMaterial='wood'});moon.userData.asciiSkip=true;sea.userData.asciiSkip=true;particles.userData.asciiSkip=true;const surfaceAscii=createAsciiConverter(T,{mode:'replace',density:9,monochrome:true,semanticDensity:true});surfaceAscii.scan(scene);
 const chars=Array.from(' .,:;!+*ox%#@');const atlas=document.createElement('canvas');atlas.width=chars.length*32;atlas.height=48;const g=atlas.getContext('2d');g.fillStyle='black';g.fillRect(0,0,atlas.width,48);g.fillStyle='white';g.font='bold 38px monospace';g.textAlign='center';g.textBaseline='middle';chars.forEach((c,i)=>g.fillText(c,32*i+16,24));const at=new T.CanvasTexture(atlas);at.minFilter=T.LinearFilter;at.magFilter=T.LinearFilter;at.generateMipmaps=false;
 const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});const u={image:{value:target.texture},glyphs:{value:at},resolution:{value:new T.Vector2(1,1)},cell:{value:new T.Vector2(3,4.5)},ascii:{value:1},count:{value:chars.length}};
 const pass=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
-const mat=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 uv0;uniform sampler2D image,glyphs;uniform vec2 resolution,cell;uniform float ascii,count;float l(vec2 uv){return dot(texture2D(image,clamp(uv,0.,1.)).rgb,vec3(.2126,.7152,.0722));}void main(){vec2 px=uv0*resolution;vec2 grid=floor(px/cell);vec2 q=(grid+.5)*cell/resolution;float y=pow(max(l(q),0.),.58);vec2 d=cell/resolution;float edge=abs(l(q+d*vec2(1.,0.))-l(q-d*vec2(1.,0.)))+abs(l(q+d*vec2(0.,1.))-l(q-d*vec2(0.,1.)));float hash=fract(sin(dot(mod(grid,251.),vec2(12.9898,78.233)))*43758.5453);float i=floor(clamp(y+edge*.32+(hash-.5)*.05,0.,.999)*count);vec2 f=clamp(fract(px/cell),.015,.985);float a=texture2D(glyphs,vec2((i+f.x)/count,f.y)).r;float c=mix(y*.28+.018,min(1.,y*.88+.22),a);float orig=pow(max(l(uv0),0.),.48);gl_FragColor=vec4(vec3(mix(orig,c,ascii)),1.);}'});
+const mat=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 uv0;uniform sampler2D image,glyphs;uniform vec2 resolution,cell;uniform float ascii,count;float l(vec2 uv){return dot(texture2D(image,clamp(uv,0.,1.)).rgb,vec3(.2126,.7152,.0722));}void main(){vec2 px=uv0*resolution;vec2 grid=floor(px/cell);vec2 q=(grid+.5)*cell/resolution;float y=pow(max(l(q),0.),.58);vec2 d=cell/resolution;float edge=abs(l(q+d*vec2(1.,0.))-l(q-d*vec2(1.,0.)))+abs(l(q+d*vec2(0.,1.))-l(q-d*vec2(0.,1.)));float hash=fract(sin(dot(mod(grid,251.),vec2(12.9898,78.233)))*43758.5453);float i=floor(clamp(y+edge*.32+(hash-.5)*.05,0.,.999)*count);vec2 f=clamp(fract(px/cell),.015,.985);float a=texture2D(glyphs,vec2((i+f.x)/count,f.y)).r;float c=mix(y*.47+.012,min(1.,y*1.04+.32),a);float orig=pow(max(l(uv0),0.),.48);c=max(c,orig*.62);gl_FragColor=vec4(vec3(mix(orig,c,ascii)),1.);}'});
 pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
 const q=new M.Quality({mobile:matchMedia('(pointer:coarse)').matches,minFPS:30,maxDPR:2});
-let az=.13,desired=.13,el=.14,w=0,h=0,rev=-1,drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){desired+=(e.clientX-drag[0])*.005;el=T.MathUtils.clamp(el+(e.clientY-drag[1])*.003,-.03,.55);drag=[e.clientX,e.clientY]}});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);button.onclick=()=>{u.ascii.value=1-u.ascii.value;button.textContent=u.ascii.value?'ASCII':'3D';};
+let az=.13,desired=.13,el=.14,w=0,h=0,rev=-1,drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){desired+=(e.clientX-drag[0])*.005;el=T.MathUtils.clamp(el+(e.clientY-drag[1])*.003,-.03,.55);drag=[e.clientX,e.clientY]}});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);button.onclick=()=>{u.ascii.value=1-u.ascii.value;button.textContent=u.ascii.value?'ASCII':'3D';surfaceAscii.setEnabled(Boolean(u.ascii.value));};
 let sim=0;function resize(){w=innerWidth;h=innerHeight;const dpr=q.dpr();renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);target.setSize(Math.max(1,Math.floor(w*dpr)),Math.max(1,Math.floor(h*dpr)));u.resolution.value.set(target.width,target.height);u.cell.value.set(q.cell*dpr,q.cell*1.48*dpr);camera.aspect=w/h;camera.updateProjectionMatrix();rev=q.revision;}
 addEventListener('resize',resize);resize();let frames=0;
-const loop=new M.FrameLoop({quality:q,simulate:dt=>{sim+=dt;az+=(desired-az)*Math.min(1,dt*6);},moving:()=>true,render:()=>{if(rev!==q.revision||w!==innerWidth||h!==innerHeight)resize();clock.value=sim;const radius= h>w?24:18;camera.position.set(Math.sin(az)*radius,4.6+el*radius,Math.cos(az)*radius);camera.lookAt(0,3.8,0);renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pass,ortho);if(++frames===1){document.body.dataset.ready='true';status.textContent='LIVING INK · I';}}});loop.start();window.livingInk={renderer,scene,loop,quality:q,version:T.REVISION};
+const loop=new M.FrameLoop({quality:q,simulate:dt=>{sim+=dt;az+=(desired-az)*Math.min(1,dt*6);},moving:()=>true,render:()=>{if(rev!==q.revision||w!==innerWidth||h!==innerHeight)resize();clock.value=sim;surfaceAscii.update(sim);const radius= h>w?21:18;camera.position.set(Math.sin(az)*radius,4.6+el*radius,Math.cos(az)*radius);camera.lookAt(0,3.8,0);renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pass,ortho);if(++frames===1){document.body.dataset.ready='true';status.textContent='LIVING INK · I';}}});loop.start();window.livingInk={renderer,scene,loop,quality:q,version:T.REVISION};
 }catch(e){document.querySelector('#status').textContent='WebGL: '+e.message;console.error(e);}
 </script></html>
