@@ -23,3 +23,13 @@ loop.start();
 ```
 
 For existing games, replace only the corresponding bottleneck. Adapter functions require engine-specific asset data, camera, shaders, and draw passes. No guarantee of FPS, compression or visual parity without integration and measurement on the actual target game/phone. Never render alternating screen halves or replace approved geometry with primitive stand-ins.
+
+## Verification
+
+Run the regression suite with Node.js 18 or newer:
+
+```sh
+node --test packages/meta-optimization-runtime/index.test.mjs
+```
+
+Frame metrics report FPS, p95 frame time, and frames over 50 ms within the same rolling sample window. Feed gameplay frame times into the metrics when checking the performance of a game. For the publication check in rule 30, measure a repeatable gameplay route on the target low-end phone. Record the device, viewport, loaded assets, glyph size, frame times, and long frames. Compare the packaged size with the original build using the same compression settings, and review glyph stability and shoreline motion on the device.
