@@ -97,6 +97,10 @@ async function checkPilotedCage(page) {
     null, { timeout: 40000 });
   await page.getByRole('button', { name: 'Выгрузить' }).tap();
   assert.match(await page.locator('#cage-controls output').textContent(), /Пассажир: в лифте · Груз: наверху/);
+  await page.getByRole('button', { name: 'К кораблю' }).tap();
+  await open.tap();
+  assert.equal(await page.locator('#cage-controls output').textContent(), 'Наверху · Пассажир: в лифте · Груз: наверху');
+  assert.equal(await page.getByRole('button', { name: 'Загрузить', exact: true }).isEnabled(), true);
   await page.getByRole('button', { name: 'Загрузить', exact: true }).tap();
   await page.getByRole('button', { name: 'Вниз', exact: true }).tap();
   await page.waitForFunction(() => document.querySelector('#cage-controls output').textContent.startsWith('Внизу'),
