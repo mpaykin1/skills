@@ -3,6 +3,11 @@ name: blockwild-visual-benchmark
 description: "Measure actual BLOCKWILD gameplay screenshot perceptual differences using the official BSD-2-Clause LPIPS model; reuse native/browser frame capture and assess relative closeness to an approved visual reference without inventing graphical improvement percentages."
 ---
 
+## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
+При любой работе с ASCII-играми и их ассетами прочитать и применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md) в пределах роли скила. GPU-first runtime, стабильные мировые глифы, полный кадр без ряби, сохранение моделей/анимаций/логики, кэш, LOD, 16-bit модели и мобильный гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Цели размера и FPS подтверждать измерениями; офлайн CPU-инструменты не подменять.
+
+
+
 
 ## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
 При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
