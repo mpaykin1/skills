@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
-import {lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {createReadStream} from 'node:fs';
+import {lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
+import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const converterRoot = new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/', import.meta.url);
@@ -40,7 +41,29 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const validHash = (hash) => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
 
 export async function fingerprintSource(source) {
-  if (source.protocol === 'file:') return sha256(await readFile(fileURLToPath(source)));
+  if (source.protocol === 'file:') {
+    const entry = fileURLToPath(source);
+    if (!(await lstat(entry)).isFile()) throw Error('Expected a regular source entry');
+    const digest = createHash('sha256').update('local-source-tree/1\0');
+    // The converter can load relative scripts, fonts and models. Hash their
+    // contents too, so an unchanged index.html cannot hide a dependency fix.
+    const visit = async (directory, prefix = '') => {
+      if (!(await lstat(directory)).isDirectory()) throw Error('Expected a regular source directory');
+      const entries = await readdir(directory, {withFileTypes: true});
+      entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+      for (const item of entries) {
+        const path = join(directory, item.name), name = prefix + item.name;
+        const info = await lstat(path);
+        if (info.isDirectory()) { await visit(path, name + '/'); continue; }
+        if (!info.isFile()) throw Error('Unsupported source dependency: ' + name);
+        const file = createHash('sha256');
+        for await (const chunk of createReadStream(path)) file.update(chunk);
+        digest.update(name + '\0').update(file.digest());
+      }
+    };
+    await visit(dirname(entry));
+    return digest.digest('hex');
+  }
   const response = await fetch(source, {signal: AbortSignal.timeout(20_000)});
   if (!response.ok) throw Error('Source HTTP ' + response.status + ': ' + source);
   // The pinned revision also identifies relative scripts, models and other
