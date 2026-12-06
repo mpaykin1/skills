@@ -34,6 +34,7 @@ jobs:
         with:
           node-version: 22
       - run: node "$LIFTS/transport.test.mjs"
+      - run: node "$LIFTS/water-lift.test.mjs"
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - run: npx playwright-core install --with-deps chromium webkit
       - run: node "$LIFTS/check-lifts.mjs"

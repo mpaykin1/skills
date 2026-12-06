@@ -46,8 +46,9 @@ export function createStationTransport(configuration, initialOccupants) {
     return true;
   }
 
-  function tick(dt) {
-    carrier.tick(dt);
+  function tick(dt, carrierTime = dt) {
+    if (!Number.isFinite(dt) || dt < 0) throw new TypeError('Invalid station time step');
+    carrier.tick(carrierTime);
     if (riderTransfer) {
       riderTransfer.elapsed += dt;
       if (riderTransfer.elapsed >= riderTransfer.duration) {
