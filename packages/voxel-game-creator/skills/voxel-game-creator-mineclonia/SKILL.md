@@ -3,6 +3,10 @@ name: voxel-game-creator-mineclonia
 description: "Use the real GPLv3 Mineclonia game on Luanti, with authored Ragnagrok voxel sculptures and own MagicaVoxel/Veloren-compatible VOX converted into native Lua blocks, luminous particle motion and an optional offline mod-only pack. Preserves prior Voxel Game Creator engines and separates GPL art from MIT runtimes."
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Voxel Game Creator — Mineclonia native integration (2026-11-21)
 
 Trigger for Mineclonia, Luanti native gameplay and user-authored colored voxel sculpture import. Use the existing plugin **Voxel Game Creator**: this is an additional engine route, not a new plugin. Source: https://codeberg.org/mineclonia/mineclonia, current reviewed commit `a40455bd5e227976b4e70c02d17ce1ab07bc904b`; pinned GitHub mirror https://github.com/mineclonia-mirror/mineclonia . Game code GPLv3-or-later. Mixed artwork licenses — preserve original `LEGAL.md`, credits, texture/sound licenses. Do not copy Mineclonia game code/assets into MIT Three.js builds, nor confuse original native Lua engine with WebGL.

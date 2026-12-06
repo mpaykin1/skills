@@ -3,6 +3,10 @@ name: voxel-game-creator-vesper
 description: "Vesper Street MIT Three.js voxel horror and shaders integrated into the SAME Voxel Game Creator: playable Vesper with Ragnagrok and Blockbench models, or GPU rain+fog in native Blockwild."
 ---
 
+
+## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
+При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
+
 # Voxel Game Creator v0.11 — Vesper Street, the eleventh open-source component
 
 Use this skill for atmospheric rainy voxel scenes and faithful dark Three.js games, especially when the user references **Vesper Street**, drenched streets, rain, night fog, eerie architecture or volumetric-looking light.
