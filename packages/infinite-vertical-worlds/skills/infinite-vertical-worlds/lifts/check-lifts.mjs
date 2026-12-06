@@ -321,6 +321,7 @@ async function checkPilotedCaisson(page) {
   const exit = controls.getByRole('button', { name: 'К маршруту' });
   const status = controls.locator('output');
   const rider = controls.locator('[data-caisson="rider"]');
+  const ladder = controls.getByRole('button', { name: 'По лестнице' });
   await page.keyboard.press('Space');
   const { low, high, balance } = await page.evaluate(() => {
     const { ST, ROUTE, mech } = window.__ivwLift;
@@ -336,9 +337,27 @@ async function checkPilotedCaisson(page) {
     ['Нижняя остановка', low, 'liftWait', 'Кессон опускается']
   ]) {
     await open.tap();
+    await rider.tap();
+    await page.waitForFunction(() => {
+      const point = window.__ivwLift.caissonRiderPosition();
+      return point && point[0] > .1 && point[0] < 1.9;
+    });
+    assert.equal(await exit.isDisabled(), true);
+    await page.waitForFunction(() => document.querySelector('#caisson-controls output').textContent.endsWith('на настиле'));
+    assert.equal(await exit.isDisabled(), true, 'route stays paused while passenger is on the deck');
     await travel.tap();
     assert.equal(await exit.isDisabled(), true);
     assert.ok((await status.textContent()).startsWith(direction));
+    await ladder.tap();
+    assert.equal(await ladder.isDisabled(), true);
+    assert.equal(await rider.isDisabled(), true);
+    await page.waitForFunction(({ low, high }) => {
+      const { caissonRiderPosition, caissonEscapeRoute, mech } = window.__ivwLift;
+      const [x, y, z] = caissonRiderPosition();
+      const { ladder: rail } = caissonEscapeRoute();
+      return x === rail.x - .16 && z === rail.z && y > low + 2 && y < high - 2
+        && Math.abs(y - mech().cy) > .1;
+    }, { low, high });
     await page.waitForFunction(({ low, high, balance }) => {
       const { ST, mech } = window.__ivwLift;
       const { cy, cw } = mech();
@@ -368,16 +387,13 @@ async function checkPilotedCaisson(page) {
     for (const key of ['side', 'end', 'floor', 'overhead']) {
       assert.ok(clearance[key] > .1, key + ' clearance: ' + clearance[key]);
     }
-    await rider.tap();
-    await page.waitForFunction(() => {
-      const point = window.__ivwLift.caissonRiderPosition();
-      return point && point[0] > .1 && point[0] < 1.9;
-    });
-    assert.equal(await exit.isDisabled(), true);
-    await page.waitForFunction(() => document.querySelector('#caisson-controls output').textContent.endsWith('на настиле'));
-    const ashore = await page.evaluate(() => window.__ivwLift.caissonRiderPosition());
-    assert.ok(Math.abs(ashore[1] - (level + .56)) < 1e-6);
-    assert.equal(await exit.isDisabled(), true, 'route stays paused while passenger is on the deck');
+    await page.waitForFunction(level => {
+      const { caissonRiderPosition, caissonEscapeRoute } = window.__ivwLift;
+      const { deck } = caissonEscapeRoute();
+      const [x, y] = caissonRiderPosition();
+      return x === deck.x - .5 && Math.abs(y - (level + .56)) < 1e-6;
+    }, level, { timeout: 120000 });
+    assert.equal(await exit.isDisabled(), true, 'route stays paused until passenger boards');
     await rider.tap();
     await page.waitForFunction(() => window.__ivwLift.caissonRiderPosition() === null);
     await exit.tap();

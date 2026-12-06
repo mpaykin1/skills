@@ -7,6 +7,8 @@ let manualCaisson = null;
 let caissonState = null;
 let caissonRiderStation = null;
 let caissonRiderTransfer = null;
+let caissonClimb = null;
+const caissonClimbSpeed = 4;
 const caissonBoardingTime = 1.8;
 
 function caissonLanding() {
@@ -21,7 +23,7 @@ function showCaissonState() {
   const { station, destination, rider } = caissonState;
   const status = station ? (station === 'upper' ? 'Верхняя остановка' : 'Нижняя остановка')
     : destination === 'upper' ? 'Кессон поднимается' : 'Кессон опускается';
-  const riderLabel = caissonRiderTransfer ? 'переходит' : rider ? 'в лодке' : 'на настиле';
+  const riderLabel = caissonClimb ? 'на лестнице' : caissonRiderTransfer ? 'переходит' : rider ? 'в лодке' : 'на настиле';
   const message = status + ' · Пассажир ' + riderLabel;
   if (caissonStatus.textContent !== message) caissonStatus.textContent = message;
   const direction = (station ?? destination) === 'upper' ? 'Опустить кессон' : 'Поднять кессон';
@@ -30,7 +32,8 @@ function showCaissonState() {
   if (caissonButtons.rider.textContent !== boarding) caissonButtons.rider.textContent = boarding;
   caissonButtons.travel.disabled = !station || !!caissonRiderTransfer;
   caissonButtons.close.disabled = caissonButtons.travel.disabled || !rider;
-  caissonButtons.rider.disabled = caissonButtons.travel.disabled || (!rider && caissonRiderStation !== station);
+  caissonButtons.rider.disabled = caissonButtons.travel.disabled || !!caissonClimb || (!rider && caissonRiderStation !== station);
+  caissonButtons.ladder.disabled = !caissonRiderStation || !!caissonRiderTransfer || !!caissonClimb;
 }
 
 function tickManualCaisson(dt) {
@@ -44,11 +47,18 @@ function tickManualCaisson(dt) {
       caissonState = manualCaisson.snapshot();
     }
   }
+  if (caissonClimb) {
+    caissonClimb.elapsed += dt;
+    if (caissonClimb.elapsed >= caissonClimb.duration) {
+      caissonRiderStation = caissonClimb.to;
+      caissonClimb = null;
+    }
+  }
   showCaissonState();
 }
 
 function closeCaissonPanel() {
-  manualCaisson = caissonState = caissonRiderStation = caissonRiderTransfer = null;
+  manualCaisson = caissonState = caissonRiderStation = caissonRiderTransfer = caissonClimb = null;
   caissonPanel.hidden = true;
 }
 
@@ -68,6 +78,16 @@ caissonControls.addEventListener('click', event => {
     caissonButtons.travel.focus();
     return;
   }
+  if (action === 'ladder' && caissonRiderStation && !caissonRiderTransfer && !caissonClimb) {
+    const { lower, upper } = caissonEscapeRoute();
+    caissonClimb = {
+      to: caissonRiderStation === 'upper' ? 'lower' : 'upper',
+      elapsed: 0,
+      duration: 2 + (upper - lower) / caissonClimbSpeed
+    };
+    showCaissonState();
+    return;
+  }
   if (!manualCaisson || !caissonState.station || caissonRiderTransfer) return;
   if (action === 'travel') {
     manualCaisson.depart(caissonState.station === 'upper' ? 'lower' : 'upper');
@@ -75,6 +95,7 @@ caissonControls.addEventListener('click', event => {
     showCaissonState();
   } else if (action === 'rider') {
     const landing = caissonState.station;
+    if (caissonClimb) return;
     const boarding = !caissonState.rider;
     if (boarding && caissonRiderStation !== landing) return;
     if (!boarding) {
@@ -121,8 +142,16 @@ function buildCaissonEscapeRoute() {
 
 function caissonRiderPosition() {
   if (!caissonRiderStation) return null;
-  const { deck, lower, upper } = caissonEscapeRoute();
+  const { deck, ladder, lower, upper } = caissonEscapeRoute();
   const landing = caissonRiderStation === 'upper' ? upper : lower;
+  if (caissonClimb) {
+    const { elapsed, duration, to } = caissonClimb;
+    const approach = Math.max(0, Math.min(1, elapsed, duration - elapsed));
+    const climb = Math.max(0, Math.min(1, (elapsed - 1) / (duration - 2)));
+    return [mix(deck.x - .5, ladder.x - .16, approach),
+      mix(landing, to === 'upper' ? upper : lower, climb),
+      mix(deck.z + .3, ladder.z, approach)];
+  }
   const movement = caissonRiderTransfer;
   const fraction = movement ? transportPosition(u => u, movement.elapsed / caissonBoardingTime) : 1;
   const across = movement?.boarding ? 1 - fraction : fraction;

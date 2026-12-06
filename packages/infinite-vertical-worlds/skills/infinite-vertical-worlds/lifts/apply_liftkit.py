@@ -85,7 +85,7 @@ if manual:
     KIT = KIT.replace('[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]]',
                       '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY),...caissonRiderParts()]')
     KIT = KIT.replace('const steam=steamCageView();',
-                      "if(!cagePanel.hidden){const state=manualCage?.snapshot();const focus=state?.riderTransfer?ladderRiderPosition(state.riderTransfer):(state??cageRide(ST.time)).position;return [1,[-13,7,-14],[focus[0],focus[1]+1,focus[2]]];}const steam=steamCageView();")
+                      "if(caissonClimb){const rider=caissonRiderPosition();return [1,[-5,4,12],[rider[0],rider[1]+.8,rider[2]]];}if(!cagePanel.hidden){const state=manualCage?.snapshot();const focus=state?.riderTransfer?ladderRiderPosition(state.riderTransfer):(state??cageRide(ST.time)).position;return [1,[-13,7,-14],[focus[0],focus[1]+1,focus[2]]];}const steam=steamCageView();")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
