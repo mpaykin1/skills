@@ -45,6 +45,7 @@ jobs:
       - name: Measure real Observer renderer counters
         env:
           OBSERVER_HTML: ${{ runner.temp }}/observer-v7.html
+          OBSERVER_FRAMES: ${{ runner.temp }}/observer-pair
         run: node --test conveyor/bots/observer-v7-counters.test.mjs
       - run: |
           curl --fail --silent --show-error --max-time 30 \
@@ -55,4 +56,6 @@ jobs:
         if: always()
         with:
           name: ascii-look-reference
-          path: ${{ runner.temp }}/look-reference
+          path: |
+            ${{ runner.temp }}/look-reference
+            ${{ runner.temp }}/observer-pair

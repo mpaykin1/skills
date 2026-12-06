@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import {test} from 'node:test';
 import {installObserverCounters, readObserverCounters, restoreObserverCounters} from './observer-v7-counters.mjs';
@@ -54,4 +55,9 @@ test('pinned Observer counts completed frames and all composer passes in both mo
   assert.deepEqual(pair.ascii.errors, []);
   assert.equal(pair.ascii.renderFps, null);
   assert.notDeepEqual(pair.original.png, pair.ascii.png);
+  if (process.env.OBSERVER_FRAMES) {
+    await mkdir(process.env.OBSERVER_FRAMES, {recursive: true});
+    await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-original.png'), pair.original.png);
+    await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-ascii.png'), pair.ascii.png);
+  }
 });
