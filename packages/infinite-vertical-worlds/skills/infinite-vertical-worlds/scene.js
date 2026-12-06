@@ -40,7 +40,7 @@ if(playing&&bridgeStorage){const restored=BridgeAssembly.restore(bridgeStorage,V
 function saveBridge(force=false){if(!playing||!bridgeStorage||!state.bridgeBuild)return;const d=BridgeAssembly.snapshot(state),mark=`${d.tier}:${d.revision}:${d.elapsed}`;if(mark===lastSave)return;if(!force&&state.time-saveClock<.25&&state.bridgeBuild.active)return;saveClock=state.time;saveOK=BridgeAssembly.write(bridgeStorage,state);if(saveOK)lastSave=mark;}
 function startBuild(){if(playing&&BridgeAssembly.start(state))saveBridge(true);}
 addEventListener('pagehide',()=>saveBridge(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBridge(true);});
-function frame(ms){requestAnimationFrame(frame);if(!last)last=ms;let raw=(ms-last)/1000,dt=Math.min(.067,raw);last=ms;if(raw>0&&raw<1){frameSamples.push(raw);if(frameSamples.length>120)frameSamples.shift();}phase+=dt;if(!playing){previewAge+=dt;if(!preview.bridgeBuild&&previewAge>1)BridgeAssembly.start(preview);BridgeAssembly.tick(preview,dt);if(previewAge>16){preview.bridgeBuild=null;previewAge=0;}}if(buildButton)buildButton.disabled=!playing||!BridgeAssembly.canStart(state);
+function frame(ms){requestAnimationFrame(frame);if(!last)last=ms;let raw=(ms-last)/1000,dt=Math.min(.067,raw);last=ms;if(raw>0&&raw<1){frameSamples.push(raw);if(frameSamples.length>120)frameSamples.shift();}phase+=dt;if(!playing){previewAge+=dt;if(!preview.bridgeBuild&&previewAge>1)BridgeAssembly.start(preview);BridgeAssembly.tick(preview,dt);if(previewAge>16){preview.bridgeBuild=null;previewAge=0;}}updateHarborButton();if(buildButton)buildButton.disabled=!playing||!BridgeAssembly.canStart(state);
 if(playing){acc+=dt;let count=0;while(acc>=1/60&&count++<4){let v=input||((keys.has('ArrowUp')||keys.has('KeyW')?1:0)-(keys.has('ArrowDown')||keys.has('KeyS')?1:0));let turn=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);V.tick(state,v,turn||touchTurn,1/60,jumpPending);jumpPending=false;acc-=1/60;}saveBridge();if(count>4)acc=0;const q=V.pose(state);const grip=state.mode==='grapple'&&state.grapple.phase!=='approach',gy=grip?Grapple.anchor(state.tier).y:0;camera+=((grip?q.y*.7+gy*.3+1:q.y+1.3)-camera)*Math.min(1,dt*6);const focus=BridgeAssembly.closed(state,state.tier)&&state.mode==='route'&&state.route.mode==='stairs'&&state.route.s<.001;camX+=((focus?-9.3:grip?q.x*.78+Grapple.AX*.22:q.x)-camX)*Math.min(1,dt*5);camZ+=((focus?2.1:q.z)-camZ)*Math.min(1,dt*5);}else{camera=23+16*Math.sin(phase*.045);camX=camZ=0;}
 const middle=Math.floor(camera/W.spacing);const plans=stream.update(middle);for(const i of cache.keys())if(!plans.has(i))cache.delete(i);for(const [i,p]of plans)if(!cache.has(i))cache.set(i,make(p));scale+=(baseScale*(playing&&BridgeAssembly.closed(state,state.tier)&&state.mode==='route'&&state.route.s<.001?1.45:playing&&state.mode==='climb'?1.35:playing&&state.mode==='grapple'?1.52:1)-scale)*Math.min(1,dt*5);angle=playing?(state.mode==='grapple'?.08:.38):.23+.09*Math.sin(phase*.095);depth.fill(-Infinity);code.fill(0);tone.fill(0);const t=phase;
 // Distant ridges, in world coordinates relative to the floating origin.
@@ -58,6 +58,16 @@ if(Math.abs(i-middle)<=2){const anchor=Grapple.anchor(i),r=playing&&state.mode==
 if(Math.abs(i-middle)<=2){const a=t*.21+i*1.3,active=playing&&state.boatTier===i,occupied=active&&state.mode==='boat',b=state.boat,bx=active?b.x:3.8*Math.sin(a),bz=active?b.z:2.7*Math.cos(a)-.5,yaw=active?b.yaw:Math.atan2(-2.7*Math.sin(a),3.8*Math.cos(a)),ca=Math.cos(yaw),sa=Math.sin(yaw),bob=active?0:.06*Math.sin(t*2+i),roll=active?0:.035*Math.sin(t*1.8+i),model=active&&!occupied?emptyBoatPts:boatPts;for(let j=0;j<model.length;j+=6*(quality===1?1:2)){const px=model[j],py=model[j+1],pz=model[j+2],zz=pz*Math.cos(roll)+py*Math.sin(roll),yy=py*Math.cos(roll)-pz*Math.sin(roll);put(bx+px*ca-zz*sa,y+.06+bob+yy,bz+px*sa+zz*ca,model[j+3],model[j+4],model[j+5],t);}}
 // Hydraulic cabin and its physical deck. Player cabin uses exact solver state; other cabins cycle.
 const liftY=playing&&state.mode==='route'&&state.route.mode==='lift'&&Math.min(state.route.liftStart,Math.round((state.route.liftTarget-T.BASE)/W.spacing))===i?state.route.liftY:T.platformAt(i,t);const paint=(xx,yy,zz,m,b)=>put(xx,yy,zz,m,b,rand(i,Math.floor(xx*91+yy*17+zz*37)),t);slab(T.LX,liftY-.18,T.Z0,1.65,.18,1.5,6,6,paint,.14);for(let xx of [T.LX-.73,T.LX+.73])for(let zz of [T.Z0-.65,T.Z0+.65])slab(xx,liftY,zz,.12,1.45,.12,6,6,paint,.14);slab(T.LX,liftY+1.45,T.Z0,1.75,.12,1.6,7,7,paint,.14);for(let xx of [T.LX-.73,T.LX+.73])slab(xx,liftY+.72,T.Z0,.12,.10,1.4,6,6,paint,.14);
+if(playing){
+ const loaded=state.route.liftCargoMass>0;
+ const carrying=loaded&&state.mode==='route'&&state.route.mode==='lift'
+   &&Math.min(state.route.liftStart,Math.round((state.route.liftTarget-T.BASE)/W.spacing))===i;
+ if(carrying||(!loaded&&state.liftCargoTier===i)){
+  const x=T.LX+(carrying?.42:1.15),yy=carrying?liftY:T.tierY(i),z=T.Z0+.28;
+  slab(x,yy,z,.38,.32,.36,6,6,paint,.09);
+  for(const strap of [-.11,.11])slab(x+strap,yy,z,.045,.335,.378,7,7,paint,.045);
+ }
+}
 // Wooden water wheel: two rims, spokes, curved paddle surfaces and a shared angular phase.
 const wx=T.LX-2.4,wy=y+4.2,wz=T.Z0-.3,rad=2.45,spin=t*.73+i;for(let j=0;j<96;j++){const a=j*Math.PI/48+spin;for(let zz of [-.55,.55])for(let rr of [rad-.17,rad])paint(wx+rr*Math.cos(a),wy+rr*Math.sin(a),wz+zz,6,.89);}for(let j=0;j<12;j++){const a=spin+j*Math.PI/6;for(let rr=.2;rr<rad;rr+=.13)for(let zz of [-.55,.55])paint(wx+rr*Math.cos(a),wy+rr*Math.sin(a),wz+zz,6,.8);for(let zz=-.7;zz<=.7;zz+=.14)for(let rr=rad-.45;rr<=rad;rr+=.13)paint(wx+rr*Math.cos(a),wy+rr*Math.sin(a),wz+zz,6,.9);}
 // Visible feeder flume for wheel, distinct from the main fall; water motion follows the shared tier Q.
@@ -68,6 +78,18 @@ ctx.fillStyle='#050607';ctx.fillRect(0,0,c.width,c.height);for(let i=0;i<code.le
 function changeRoute(){if(playing)V.changeRoute(state);}
 buildButton?.addEventListener('click',startBuild);
 let touchTurn=0,jumpPending=false;function harbor(){if(playing)V.action(state);}
+const harborButton=document.querySelector('[data-harbor]');
+function updateHarborButton(){
+ if(!playing||!harborButton)return;
+ const active=state.mode==='route'&&state.route.mode==='lift';
+ const loaded=state.route.liftCargoMass>0;
+ const label=active?(loaded?'Выгрузить ящик':'Загрузить ящик'):'Причал и посадка';
+ if(harborButton.getAttribute('aria-label')!==label){
+  harborButton.setAttribute('aria-label',label);
+  harborButton.textContent=active?'▣':'⚓';
+ }
+ harborButton.disabled=active&&(state.route.liftV!==0||state.route.liftY!==state.route.liftTarget||(!loaded&&state.liftCargoTier!==state.route.tier));
+}
 addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyB'&&!e.repeat&&playing)startBuild();if(e.code==='KeyG'&&!e.repeat&&playing)V.grappleAction(state);if(e.code==='KeyC'&&!e.repeat&&playing)V.climbAction(state,e.shiftKey?-1:1);if(e.code==='KeyJ'&&!e.repeat)jumpPending=true;if(e.code==='KeyM')colored=!colored;if(e.code==='KeyE'&&!e.repeat)harbor();if(e.code==='Space'&&!e.repeat){e.preventDefault();changeRoute();}if(e.code.startsWith('Arrow'))e.preventDefault();});addEventListener('keyup',e=>keys.delete(e.code));
 for(const el of document.querySelectorAll('[data-move]')){const d=Number(el.dataset.move);el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);input=d;e.preventDefault();});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>input=0);}document.querySelector('[data-jump]')?.addEventListener('pointerdown',e=>{e.preventDefault();jumpPending=true;});document.querySelector('[data-grapple]')?.addEventListener('click',()=>V.grappleAction(state));document.querySelector('[data-climb]')?.addEventListener('click',()=>V.climbAction(state,input<0?-1:1));document.querySelector('[data-action]')?.addEventListener('click',changeRoute);document.querySelector('[data-harbor]')?.addEventListener('click',harbor);for(const el of document.querySelectorAll('[data-turn]')){const d=Number(el.dataset.turn);el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);touchTurn=d;e.preventDefault();});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>touchTurn=0);}if(playing)document.body.classList.add('playing');else c.addEventListener('dblclick',()=>colored=!colored);
 addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{last=0;acc=0;keys.clear();input=0;touchTurn=0;jumpPending=false;});addEventListener('blur',()=>{keys.clear();input=0;touchTurn=0;jumpPending=false;});
