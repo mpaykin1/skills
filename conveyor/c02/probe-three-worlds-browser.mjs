@@ -36,13 +36,29 @@ try {
     return {meshes: originals.size, unsupported};
   });
   const toggle = page.locator('[data-real-ascii-toggle]');
+  const checkWorldFrame = async mode => {
+    const png = await page.screenshot(screenshotPrefix ? {path: screenshotPrefix + '-' + mode + '.png'} : {});
+    const colors = await page.evaluate(async encoded => {
+      const image = new Image(); image.src = 'data:image/png;base64,' + encoded; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
+      // Fixed pinned-scene region, clear of the HUD/menu/touch controls.
+      const pixels = ctx.getImageData(40, 200, 240, 220).data, distinct = new Set();
+      for (let i = 0; i < pixels.length; i += 4) {
+        distinct.add(((pixels[i] >> 3) << 10) | ((pixels[i + 1] >> 3) << 5) | (pixels[i + 2] >> 3));
+        if (distinct.size >= 8) break;
+      }
+      return distinct.size;
+    }, png.toString('base64'));
+    assert.ok(colors >= 8, 'Pinned world region is blank in ' + mode + ' mode');
+  };
   assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
-  if (screenshotPrefix) await page.screenshot({path: screenshotPrefix + '-ascii.png'});
+  await checkWorldFrame('ascii');
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
   const time = await page.evaluate(() => window.__isle.G.time);
   await page.waitForFunction(time => window.__isle.G.time > time, time);
-  if (screenshotPrefix) await page.screenshot({path: screenshotPrefix + '-original.png'});
+  await checkWorldFrame('original');
   const position = await page.evaluate(() => ({x: window.__isle.player.pos.x, z: window.__isle.player.pos.z}));
   await page.keyboard.down('KeyW');
   try {
