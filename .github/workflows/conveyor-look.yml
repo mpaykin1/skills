@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'conveyor/bots/look-*.mjs'
+      - 'conveyor/bots/observer-v7-counters*.mjs'
       - '.github/workflows/conveyor-look.yml'
 
 permissions:
@@ -29,6 +30,21 @@ jobs:
           echo "CHROMIUM_PATH=$browser" >> "$GITHUB_ENV"
       - run: node --test conveyor/bots/look-capture.test.mjs
       - run: node --test conveyor/bots/look-image-metrics.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 37f426c9ca992a0adf18528b6804f1cac98abf10
+          path: work/c02-fixture
+      - name: Build pinned Observer fixture with its verified C02 converter
+        run: |
+          fixture="work/c02-fixture/$ASCII_TOOL"
+          npm ci --ignore-scripts --prefix "$fixture"
+          node "$fixture/auto-three.mjs" \
+            https://raw.githubusercontent.com/mpaykin1/meta6/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html \
+            "$RUNNER_TEMP/observer-v7.html"
+      - name: Measure real Observer renderer counters
+        env:
+          OBSERVER_HTML: ${{ runner.temp }}/observer-v7.html
+        run: node --test conveyor/bots/observer-v7-counters.test.mjs
       - run: |
           curl --fail --silent --show-error --max-time 30 \
             https://raw.githubusercontent.com/mpaykin1/skills/f2ca9594ce91d6d069d0b09c2a5361d8cdb653ad/real-ascii-converter/ascii.html \
