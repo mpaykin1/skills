@@ -43,6 +43,7 @@ async function checkMechanismTravel(page) {
         caisson: [sample(...caisson, boat), sample(...caisson.toReversed(), boat)],
         caissonReturn: sample(range('bridge')[0] + 5, range('bridge')[0] + 60, boat),
         lock: [sample(...lock, boat), sample(...lock.toReversed(), boat)],
+        lockRefill: sample(range('descent')[0] + 5, range('descent')[0] + 27, boat),
         channel: [sample(...channel, boat), sample(...channel.toReversed(), boat)],
         cage: [sample(3, 8.5, cage), sample(11.5, 17, cage)]
       };
@@ -83,6 +84,20 @@ async function checkMechanismTravel(page) {
       assert.equal(gUp + gDown, 0, 'both gates remain closed while the water level changes');
     }
   }
+  const refill = travel.lockRefill;
+  const lowWater = travel.lock[0].at(-1).lockY;
+  const highWater = travel.lock[0][0].lockY;
+  expectTravel('lock refill', refill.map(({ lockY }) => lockY), 1);
+  assert.ok(Math.abs(refill[0].lockY - lowWater) < 1e-6, 'refill starts at river level');
+  assert.ok(Math.abs(refill.at(-1).lockY - highWater) < 1e-6, 'refill reaches canal level');
+  assert.equal(refill[0].gDown, 0, 'downstream gate closes before refill starts');
+  assert.ok(refill.at(-1).gUp > 0, 'upstream gate opens once the chamber is full');
+  for (const { lockY, gUp, gDown } of refill) {
+    if (lockY > lowWater + 1e-6 && lockY < highWater - 1e-6) {
+      assert.equal(gUp + gDown, 0, 'both gates remain closed during refill');
+    }
+  }
+
   for (const [i, samples] of travel.channel.entries()) {
     expectTravel('aqueduct', samples.map(({ position }) => position[2]), i === 0 ? 1 : -1);
     const y = samples[0].position[1];

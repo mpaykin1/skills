@@ -36,6 +36,8 @@ if with_transport:
             'f:u=>transportPosition(v=>[CX,mix(CANAL_Y,0,v),LOCK_MID],u)',
         'mix(CANAL_Y,YB,smooth((ST.pos-ROUTE.start[5]-5)/55))':
             'transportPosition(v=>mix(CANAL_Y,YB,v),(ST.pos-ROUTE.start[5]-5)/55)',
+        'mix(0,CANAL_Y,smooth((s-6)/18))':
+            'transportPosition(v=>mix(0,CANAL_Y,v),(s-6)/18)',
         'function mechParts(){':
             'const steamCage = steamCageMeshes(); mechStatic.push(...steamCage.housing);\nfunction mechParts(){',
         'function mechView(){let a=ST.seg,k=a.k,':
