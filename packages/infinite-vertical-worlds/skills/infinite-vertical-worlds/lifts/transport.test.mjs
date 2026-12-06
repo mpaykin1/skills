@@ -105,3 +105,34 @@ assert.equal(bypass.tick(2).riderStation, 'lower');
 assert.equal(bypass.snapshot().cargo, 'supply');
 assert.equal(bypass.snapshot().station, 'upper');
 console.log('IVW ladder: rider transfers both ways independently of the cage and cargo');
+
+await import('../world.js');
+const { default: traversal } = await import('../traversal.js');
+const dock = traversal.create(0);
+assert.equal(traversal.setLiftCargo(dock, 10), false);
+assert.equal(traversal.switchRoute(dock, 'lift'), true);
+dock.s = traversal.LINK;
+assert.equal(traversal.switchRoute(dock, 'lift'), true);
+assert.equal(traversal.setLiftCargo(dock, -1), false);
+assert.equal(traversal.setLiftCargo(dock, Infinity), false);
+
+const { available, required } = traversal.liftPower(0);
+assert.ok(available > required);
+const payload = (available - required) / (globalThis.VerticalWorld.G * traversal.LSPEED);
+assert.equal(traversal.setLiftCargo(dock, payload * 1.1), true);
+traversal.tick(dock, 1, 1 / 60);
+assert.equal(dock.liftTarget, traversal.tierY(0));
+
+const cargo = payload * 0.9;
+assert.equal(traversal.setLiftCargo(dock, cargo), true);
+traversal.tick(dock, 1, 1 / 60);
+assert.equal(dock.liftTarget, traversal.tierY(1));
+assert.equal(traversal.setLiftCargo(dock, 0), false);
+for (let frame = 0; frame < 1200; frame++) traversal.tick(dock, 1, 1 / 60);
+assert.equal(dock.tier, 1);
+assert.equal(dock.liftCargoMass, cargo);
+for (let frame = 0; frame < 1200; frame++) traversal.tick(dock, -1, 1 / 60);
+assert.equal(dock.tier, 0);
+assert.equal(dock.liftCargoMass, cargo);
+assert.equal(traversal.setLiftCargo(dock, 0), true);
+console.log('IVW physical lift: overload blocks departure, cargo travels both ways and unloads at the landing');

@@ -30,9 +30,9 @@ function route(i){const y=tierY(i),out=[];const b=(x,yy,z,w,h,d)=>out.push({x,y:
  b(X0,y+2*N*STEP-.22,(Z0+Z1)/2,WIDTH,.22,LANE+WIDTH);
  b((X0+LX)/2,y-.24,Z0,LINK,.24,WIDTH);b(LX,y-.24,Z0,1.6,.24,1.7);
  return out;}
-const SPEED=2.7,ACCEL=7,BRAKE=10,LSPEED=1.15,LACCEL=.8;
-function liftPower(i,seed=42,mass=160){let p=W.plan(seed,i),available=1000*W.G*p.lake.Q*W.spacing*.65,required=mass*W.G*LSPEED+350;return {available,required,ok:available>=required};}
-function create(i=0){return {tier:i,mode:'stairs',s:0,v:0,dir:1,liftY:tierY(i),liftV:0,liftTarget:tierY(i),liftStart:i,time:0,walkDistance:0,gateDir:0};}
+const SPEED=2.7,ACCEL=7,BRAKE=10,LSPEED=1.15,LACCEL=.8,LIFT_BASE_MASS=160;
+function liftPower(i,seed=42,mass=LIFT_BASE_MASS){let p=W.plan(seed,i),available=1000*W.G*p.lake.Q*W.spacing*.65,required=mass*W.G*LSPEED+350;return {available,required,ok:available>=required};}
+function create(i=0){return {tier:i,mode:'stairs',s:0,v:0,dir:1,liftY:tierY(i),liftV:0,liftTarget:tierY(i),liftStart:i,liftCargoMass:0,time:0,walkDistance:0,gateDir:0};}
 function pose(p){if(p.mode==='stairs'){const q=stairs(p.tier,p.s);q.yaw+=p.dir<0?Math.PI:0;return q;}if(p.mode==='link'){const q=link(p.tier,p.s);q.yaw+=p.dir<0?Math.PI:0;return q;}return {x:LX,y:p.liftY,z:Z0,yaw:p.dir<0?0:Math.PI};}
 function approach(a,b,d){return a<b?Math.min(b,a+d):Math.max(b,a-d);}
 function switchRoute(p,choice){if(Math.abs(p.v)>.08||Math.abs(p.liftV)>.01)return false;
@@ -40,9 +40,14 @@ function switchRoute(p,choice){if(Math.abs(p.v)>.08||Math.abs(p.liftV)>.01)retur
  if(p.mode==='link'&&p.s<.001&&choice==='stairs'){p.mode='stairs';p.s=0;return true;}
  if(p.mode==='link'&&p.s>LINK-.001&&choice==='lift'){p.mode='lift';p.s=0;p.liftY=tierY(p.tier);p.liftTarget=p.liftY;p.liftStart=p.tier;return true;}
  if(p.mode==='lift'&&p.liftY===p.liftTarget&&choice==='stairs'){p.mode='link';p.s=LINK;p.v=0;p.gateDir=0;return true;}return false;}
+function setLiftCargo(p,mass) {
+ if(p.mode!=='lift'||p.liftY!==p.liftTarget||p.liftV!==0||!Number.isFinite(mass)||mass<0)return false;
+ p.liftCargoMass=mass;
+ return true;
+}
 function tick(p,input,dt,seed=42){if(!(dt>0&&dt<=1/30))throw Error('fixed step required');input=clamp(input,-1,1);p.time+=dt;
  if(p.mode==='lift'){
-  if(p.gateDir){if(Math.sign(input)===p.gateDir)return p;p.gateDir=0;}if(p.liftY===p.liftTarget&&p.liftV===0&&input!==0){let i=input>0?p.tier:p.tier-1;if(liftPower(i,seed).ok){p.liftStart=p.tier;p.liftTarget=tierY(p.tier+Math.sign(input));}}
+  if(p.gateDir){if(Math.sign(input)===p.gateDir)return p;p.gateDir=0;}if(p.liftY===p.liftTarget&&p.liftV===0&&input!==0){let i=input>0?p.tier:p.tier-1;if(liftPower(i,seed,LIFT_BASE_MASS+(p.liftCargoMass??0)).ok){p.liftStart=p.tier;p.liftTarget=tierY(p.tier+Math.sign(input));}}
   const d=p.liftTarget-p.liftY,sg=Math.sign(d),target=sg*Math.min(LSPEED,Math.sqrt(2*LACCEL*Math.abs(d)));p.liftV=approach(p.liftV,target,LACCEL*dt);const dy=p.liftV*dt;
   if(Math.abs(d)<=Math.abs(dy)+1e-8){if(sg)p.gateDir=sg;p.liftY=p.liftTarget;p.liftV=0;p.tier=Math.round((p.liftY-BASE)/W.spacing);}else p.liftY+=dy;
   return p;}
@@ -54,7 +59,7 @@ function tick(p,input,dt,seed=42){if(!(dt>0&&dt<=1/30))throw Error('fixed step r
 // Non-actor geometry helper: occupied deck, rail and mechanism state in world coordinates.
 function platformAt(i,t){let period=2*W.spacing/LSPEED+4,u=((t+i*1.7)%period+period)%period,travel=W.spacing/LSPEED;return tierY(i)+(u<2?0:u<2+travel?(u-2)*LSPEED:u<4+travel?W.spacing:Math.max(0,W.spacing-(u-4-travel)*LSPEED));}
 function simulate(seed,start,steps,input){const p=create(start);let maxDy=0,prev=pose(p);for(let k=0;k<steps;k++){tick(p,input,1/60,seed);const q=pose(p);maxDy=Math.max(maxDy,Math.abs(q.y-prev.y));prev=q;}return {p,pose:prev,maxDy};}
-const api={STEP,TREAD,N,FLIGHT,LANE,WIDTH,X0,X1,Z0,Z1,BASE,LX,LINK,LEN,R,MAX_STEP,SPEED,LSPEED,stairs,link,route,tierY,create,pose,tick,switchRoute,liftPower,platformAt,simulate};g.Traversal=api;if(typeof module!=='undefined')module.exports=api;
+const api={STEP,TREAD,N,FLIGHT,LANE,WIDTH,X0,X1,Z0,Z1,BASE,LX,LINK,LEN,R,MAX_STEP,SPEED,LSPEED,stairs,link,route,tierY,create,pose,tick,switchRoute,liftPower,setLiftCargo,platformAt,simulate};g.Traversal=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
 /* Real ASCII v0.2.0 geometry adapter. Source: META ASSETS/real-ascii/v0.4.0/legacy/demo-3d-v020.html. */
