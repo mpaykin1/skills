@@ -1,5 +1,6 @@
 // Diagnostic replay only; unsupported shaders intentionally prevent acceptance.
 import assert from 'node:assert/strict';
+import {installCharacterDrawProbe} from './character-draw-probe.mjs';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
@@ -27,6 +28,7 @@ try {
   });
   await page.goto(url);
   await page.waitForFunction(() => window.__isle?.G.time > 8, null, {timeout: 60_000});
+  const drawProbe = await page.evaluateHandle(installCharacterDrawProbe);
   const inventory = await page.evaluate(() => {
     if (window.__c02Scene !== window.__isle.scene) throw Error('Not the game scene');
     const originals = new Map();
@@ -71,5 +73,8 @@ try {
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
-  console.log(JSON.stringify({diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
+  const characterDraws = await drawProbe.evaluate(probe => probe.snapshot());
+  await drawProbe.evaluate(probe => probe.restore());
+  await drawProbe.dispose();
+  console.log(JSON.stringify({characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
 } finally { await browser.close(); }
