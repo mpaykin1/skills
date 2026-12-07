@@ -100,7 +100,11 @@ test('pinned Observer moves with keyboard and holds position through touch pause
   assert.ok(events[0].transform.includes('calc('), 'Source joystick handler must show displaced knob on press');
   assert.match(events[1].transform, /^translate\(-50%,\s*-50%\)$/);
   assert.ok(await page.evaluate(() => window.__OBSERVER_WORLD_V7__.mobile.counters.moveCount) > beforeTouch);
-  if (engine === 'chromium') console.log('joystick diagnostic', await probeChromiumJoystick(page));
+  if (engine === 'chromium') {
+    const joystickPlan = await prepareGameplayPlan({path: fileURLToPath(new URL('../contracts/observer-joystick.json', import.meta.url)),
+      game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
+    console.log('joystick scoped contract', await probeChromiumJoystick(page, joystickPlan));
+  }
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);

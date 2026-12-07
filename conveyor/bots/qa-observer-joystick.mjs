@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 
 // Chromium CDP touch injection exercises browser pointer capture. This is not
 // a WebKit driver, physical-device measurement or whole-game QA verdict.
-export async function probeChromiumJoystick(page) {
+export async function probeChromiumJoystick(page, plan) {
+  assert.equal(plan.cases.length, 1);
+  const scenario = plan.cases[0];
+  assert.equal(scenario.scenarioId, 'drag-and-release');
+  assert.deepEqual(scenario.actions.map(action => action.command), ['drag-v7-stick', 'release-v7-stick', 'observe-player-stop']);
+  assert.deepEqual(scenario.actions[0].parameters, {offsetFraction: .28, minimumDistance: .3});
+  assert.deepEqual(scenario.actions[1].parameters, {});
+  assert.deepEqual(scenario.actions[2].parameters, {maxSpeed: .02, maxDrift: .02, clockInterval: .3});
+  assert.deepEqual(scenario.expected.map(outcome => outcome.id), ['moved', 'released', 'stopped']);
   const session = await page.context().newCDPSession(page);
   const stick = page.locator('#v7Stick'), box = await stick.boundingBox();
   assert.ok(box, 'Actual Observer joystick must be visible');
