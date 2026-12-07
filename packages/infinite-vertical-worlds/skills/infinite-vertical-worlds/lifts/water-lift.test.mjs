@@ -163,3 +163,25 @@ assert.equal(ascentBrake.tick(config.duration).station, 'upper');
 assert.ok(Math.abs(brakingDescent.brakeHeat - loadedMass * 9.81 * (config.upper[1] - brakingDescent.position[1])) < 1e-8,
   'a descent already budgets lost potential energy');
 console.log('Water lift brake: uphill outages reserve kinetic heat once, including loss of reserve power PASS');
+
+const guarded = createWaterLift({...config, brakeCoolingPower: 200, enforceBrakeBudget: true}, occupants);
+assert.equal(guarded.board('rider'), true);
+assert.equal(guarded.board('cargo'), true);
+assert.equal(guarded.depart('upper'), true);
+assert.equal(guarded.tick(config.duration).station, 'upper');
+assert.equal(guarded.depart('lower'), true);
+assert.equal(guarded.tick(config.duration).station, 'lower');
+assert.equal(guarded.depart('upper'), true);
+assert.equal(guarded.tick(config.duration).station, 'upper');
+assert.equal(guarded.snapshot().brakeCooling, true, 'a second descent needs a cool brake');
+assert.equal(guarded.depart('lower'), false);
+assert.equal(guarded.unload('rider'), true);
+assert.equal(guarded.beginRiderTransfer(4), true, 'the escape ladder remains available');
+assert.equal(guarded.tick(4).riderStation, 'lower');
+assert.equal(guarded.snapshot().brakeCooling, true, 'the remaining cargo still needs more cooling');
+assert.equal(guarded.tick(60).brakeCooling, false);
+assert.equal(guarded.depart('lower'), true);
+assert.equal(guarded.tick(config.duration / 2).brakeCooling, false, 'the gate does not interrupt motion');
+assert.equal(guarded.tick(config.duration).station, 'lower');
+assert.equal(guarded.unload('cargo'), true);
+console.log('Water lift brake: hot departures are held at the landing while the escape stays available PASS');

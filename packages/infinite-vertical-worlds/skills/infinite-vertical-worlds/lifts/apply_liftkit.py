@@ -70,16 +70,17 @@ if manual:
     lower: [CAGE_X, CAGE_LO, CAGE_Z], upper: [CAGE_X, CAGE_HI, CAGE_Z],
     duration: 12, capacity: 230, cageMass: 90, friction: 80,
     head: 10, flow: .14, efficiency: .72, drumRadius: .6, gearRatio: 3,
-    reservePower: 15000, brakeForce: 12000, brakePower: 15000, brakeEnergy: 60000
+    reservePower: 15000, brakeForce: 12000, brakePower: 15000, brakeEnergy: 60000,
+    brakeCoolingPower: 1500, enforceBrakeBudget: true
   }""")
     if water:
         controls = controls.replace('function showCageState(state) {',
             'function showCageState(state) {updateWaterDrive(state);')
         controls = controls.replace('[station, destination, riderStation, cargoStation].join',
-            '[station, destination, riderStation, cargoStation, state.braking, state.driveScale === 0, state.reserve, waterDrive.flow].join')
-        controls = controls.replace("const status = station ?", "const status = !station && state.braking ? 'Торможение' : !station && state.brake && state.driveScale === 0 ? 'Лифт остановлен' : station ?")
+            '[station, destination, riderStation, cargoStation, state.braking, state.driveScale === 0, state.reserve, waterDrive.flow, state.brakeCooling].join')
+        controls = controls.replace("const status = station ?", "const status = !station && state.braking ? 'Торможение' : state.brakeCooling ? 'Тормоз остывает' : !station && state.brake && state.driveScale === 0 ? 'Лифт остановлен' : station ?")
         controls = controls.replace('cageButtons.travel.disabled = !station;',
-            'cageButtons.travel.disabled = !station || (!state.reserve && !waterDrive.flow);')
+            'cageButtons.travel.disabled = !station || state.brakeCooling || (!state.reserve && !waterDrive.flow);')
         controls += '\n' + Path(__file__).with_name('water-controls.js').read_text()
     lock = Path(__file__).with_name('lock-transport.mjs').read_text().split('\n', 1)[1]
     lock = lock.replace('export function createLockTransport(', 'function createLockTransport(')

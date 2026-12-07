@@ -22,14 +22,14 @@ export function waterLiftProfile({height, duration, capacity, cageMass, friction
 // brake, safe landings and independent escape ladder before release.
 export function createWaterLift(configuration, occupants) {
   const {lower, upper, drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy,
-    brakeCoolingPower = 0, ...profile} = configuration;
+    brakeCoolingPower = 0, enforceBrakeBudget = false, ...profile} = configuration;
   if (!Array.isArray(lower) || !Array.isArray(upper) || lower.length !== 3 || upper.length !== 3
       || ![...lower, ...upper].every(Number.isFinite) || upper[1] <= lower[1]
       || lower[0] !== upper[0] || lower[2] !== upper[2]
       || ![drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy].every(v => Number.isFinite(v) && v > 0))
     throw new TypeError('Invalid water lift path or drive');
-  if (!Number.isFinite(brakeCoolingPower) || brakeCoolingPower < 0)
-    throw new TypeError('Invalid brake cooling power');
+  if (!Number.isFinite(brakeCoolingPower) || brakeCoolingPower < 0 || typeof enforceBrakeBudget !== 'boolean')
+    throw new TypeError('Invalid brake thermal configuration');
   const height = upper[1] - lower[1];
   let power = waterLiftProfile({...profile, height});
   if (brakeForce < power.requiredBrakeForce || brakePower < power.requiredBrakePower || brakeEnergy < power.requiredBrakeEnergy)
@@ -71,15 +71,21 @@ export function createWaterLift(configuration, occupants) {
     elapsed += remaining;
     return time + target * (dt - remaining);
   }
+  function needsCooling(state) {
+    if (!enforceBrakeBudget || !state.station) return false;
+    const descentHeight = state.station === 'upper' ? height : 0;
+    const energy = (profile.cageMass + state.totalMass) * (9.81 * descentHeight + .5 * power.peakSpeed ** 2);
+    return brakeHeat + energy > brakeEnergy;
+  }
   function snapshot(state = carrier.snapshot()) {
     const drumAngle = (state.position[1] - lower[1]) / drumRadius;
     return {...state, ...power, drumAngle, wheelAngle: drumAngle / gearRatio,
-      brakeHeat, brakeThermalHeadroom: brakeEnergy - brakeHeat,
+      brakeHeat, brakeThermalHeadroom: brakeEnergy - brakeHeat, brakeCooling: needsCooling(state),
       reserve, driveScale: scale(), braking: target === 0 && scale() > 0, brake: Boolean(state.station) || target === 0};
   }
   return {
     board: carrier.board, unload: carrier.unload, beginRiderTransfer: carrier.beginRiderTransfer,
-    depart(destination) { return powered() && carrier.depart(destination); },
+    depart(destination) { return powered() && !needsCooling(carrier.snapshot()) && carrier.depart(destination); },
     setFlow(flow) { power = waterLiftProfile({...profile, height, flow}); updateDrive(); },
     useReserve(enabled) {
       if (typeof enabled !== 'boolean') throw new TypeError('Reserve switch must be boolean');
