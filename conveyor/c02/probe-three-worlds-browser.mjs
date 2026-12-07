@@ -74,6 +74,14 @@ try {
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
   const characterDraws = await drawProbe.evaluate(probe => probe.snapshot());
+  if (process.env.C02_REQUIRE_CHARACTER_SHADER === '1') {
+    assert.ok(characterDraws.some(entry => Object.entries(entry.gpuPrograms).some(([key, program]) =>
+      key.startsWith('ascii/') && program.glyphAtlas && program.characterProfileAtFirstDraw === 1)),
+      'No target draw used the experimental skin glyph program');
+    assert.ok(characterDraws.some(entry => Object.entries(entry.gpuPrograms).some(([key, program]) =>
+      key.startsWith('original/') && !program.glyphAtlas && program.characterProfileAtFirstDraw === null)),
+      'Original target draw did not preserve its source program');
+  }
   await drawProbe.evaluate(probe => probe.restore());
   await drawProbe.dispose();
   console.log(JSON.stringify({characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));

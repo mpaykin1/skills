@@ -125,6 +125,19 @@ jobs:
         env:
           C02_PROBE_BROWSER: webkit
         run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-diagnostic.html" "$RUNNER_TEMP/three-worlds-webkit"
+      - name: Probe opt-in character shader in Chromium
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_REQUIRE_CHARACTER_SHADER: '1'
+        run: |
+          node conveyor/c02/probe-three-worlds.mjs "$RUNNER_TEMP/three-worlds-source.html" "$RUNNER_TEMP/three-worlds-character.html" --character-shader
+          node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-character.html" "$RUNNER_TEMP/three-worlds-character-chromium"
+      - name: Probe opt-in character shader in WebKit
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_REQUIRE_CHARACTER_SHADER: '1'
+          C02_PROBE_BROWSER: webkit
+        run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-character.html" "$RUNNER_TEMP/three-worlds-character-webkit"
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         with:
