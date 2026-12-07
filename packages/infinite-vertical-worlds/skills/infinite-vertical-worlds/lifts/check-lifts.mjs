@@ -439,6 +439,58 @@ async function checkWaterLift(page, engine) {
   assert.equal(await status.textContent(), 'Внизу · Пассажир: внизу · Груз: внизу');
 }
 
+
+async function checkBrakeCooling(page, engine) {
+  const probeUrl = 'https://ivw.test/brake-cooling.html';
+  const source = body ?? await readFile(html, 'utf8');
+  const marker = 'function pilotedCagePosition(time) {';
+  assert.ok(source.includes(marker), 'The water lift fixture must expose a simulation step');
+  // Advance the simulation in this page only. The normal route above
+  // still runs the original HTML at the regular frame rate.
+  const fixture = source.replace(marker, `
+window.advanceBrakeTest = seconds => {
+  const frameTime = manualTime;
+  pilotedCagePosition(frameTime + seconds);
+  manualTime = frameTime;
+};
+${marker}`);
+  await page.route(probeUrl, route => route.fulfill({contentType: 'text/html; charset=utf-8', body: fixture}));
+  await page.goto(probeUrl);
+
+  const controls = page.locator('#cage-controls');
+  const status = controls.locator('output');
+  const control = action => controls.locator(`[data-cage="${action}"]`);
+  const advance = seconds => page.evaluate(seconds => window.advanceBrakeTest(seconds), seconds);
+  await control('open').tap();
+  await control('rider').tap();
+  await control('cargo').tap();
+
+  for (let trip = 0; trip < 10; trip++) {
+    await control('travel').tap();
+    await advance(12.1);
+    if (await control('travel').isDisabled()) break;
+    assert.match(await status.textContent(), /^Наверху/);
+    await control('travel').tap();
+    await advance(12.1);
+    assert.match(await status.textContent(), /^Внизу/);
+  }
+  assert.match(await status.textContent(), /^Тормоз остывает/);
+  assert.equal(await control('travel').isDisabled(), true);
+  assert.match(await control('travel').textContent(), /Вниз/);
+  const output = resolve(process.env.IVW_SCREENSHOTS || 'ivw-water-screenshots');
+  await page.screenshot({path: resolve(output, `${engine}-water-brake-cooling.png`)});
+
+  await control('rider').tap();
+  await control('ladder').tap();
+  await advance(60);
+  assert.match(await status.textContent(), /^Наверху · Пассажир: внизу · Груз: в лифте/);
+  assert.equal(await control('travel').isEnabled(), true);
+  await control('travel').tap();
+  await advance(12.1);
+  assert.match(await status.textContent(), /^Внизу/);
+  console.log(engine + ': brake warning, escape ladder and departure after cooling OK');
+}
+
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
@@ -466,6 +518,7 @@ async function run(type, opts = {}) {
     if (water) {
       assert.match(await page.title(), /Water Lift/, 'Expected the --water build');
       await checkWaterLift(page, type.name());
+      await checkBrakeCooling(page, type.name());
       assert.deepEqual(problems, []);
       console.log(type.name() + ' (' + renderer + '): loaded water lift round trip OK');
       return;
