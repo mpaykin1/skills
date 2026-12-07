@@ -1,3 +1,4 @@
+import {blockExternalWebSockets} from './qa-network-guard.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -42,6 +43,7 @@ test('pinned Observer moves with keyboard and holds position through touch pause
     if (requested.protocol === 'data:' || requested.protocol === 'blob:' && requested.origin === new URL(url).origin) return route.continue();
     errors.push('External request: ' + route.request().url()); return route.abort();
   });
+  await blockExternalWebSockets(page, errors);
   await page.goto(url);
   await page.waitForFunction(() => window.__isle?.G.state === 'play', null, {timeout: 45_000});
   const initial = await page.evaluate(() => window.__isle.player.pos.toArray());
