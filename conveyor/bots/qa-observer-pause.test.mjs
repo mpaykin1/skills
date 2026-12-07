@@ -17,10 +17,11 @@ test('pinned Observer moves with keyboard and holds position through touch pause
     game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
   assert.equal(plan.cases.length, 1, 'This trusted adapter implements one explicitly scoped scenario');
   assert.equal(plan.cases[0].scenarioId, 'pause-resume-through-menu');
-  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['move-with-keyboard', 'open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause']);
-  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds', 'movement-responds']);
+  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['move-with-keyboard', 'open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause', 'close-game-menu', 'move-with-keyboard']);
+  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds', 'movement-responds', 'movement-resumes']);
   assert.deepEqual(plan.cases[0].actions[3].parameters, {milliseconds: 750, code: 'KeyW'});
   assert.deepEqual(plan.cases[0].actions[0].parameters, {code: 'KeyW', minimumDistance: .3});
+  assert.deepEqual(plan.cases[0].actions[6].parameters, {code: 'KeyW', minimumDistance: .3});
   const engine = process.env.QA_OBSERVER_BROWSER || 'chromium';
   assert.ok(['chromium', 'webkit'].includes(engine));
   const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
@@ -69,11 +70,19 @@ test('pinned Observer moves with keyboard and holds position through touch pause
   const resumed = await page.evaluate(() => window.__isle.player.pos.toArray());
   assert.ok(Math.hypot(...position.map((value, index) => value - resumed[index])) < .01,
     'Resume must not move the player to a different location');
+  await page.locator('#v5Menu summary').tap();
+  await page.keyboard.down('KeyW');
+  try {
+    await page.waitForFunction(({initial, minimum}) => {
+      const current = window.__isle.player.pos.toArray();
+      return Math.hypot(initial[0] - current[0], initial[2] - current[2]) > minimum;
+    }, {initial: resumed, minimum: .3}, {timeout: 45_000});
+  } finally { await page.keyboard.up('KeyW'); }
+  assert.equal(await page.evaluate(() => window.__isle.G.state), 'play');
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
   if (process.env.QA_OBSERVER_SCREENSHOT || process.env.QA_REQUIRE_WORLD === '1') {
-    await page.locator('#v5Menu summary').tap();
     await page.waitForFunction(() => window.__isle.G.time > 3, null, {timeout: 45_000});
     const png = await page.screenshot({path: process.env.QA_OBSERVER_SCREENSHOT || undefined});
     if (process.env.QA_REQUIRE_WORLD === '1') {

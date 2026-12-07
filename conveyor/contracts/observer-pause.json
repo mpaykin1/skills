@@ -154,6 +154,13 @@
           "observations": [
             "movement-control"
           ]
+        },
+        {
+          "id": "movement-resumes",
+          "description": "Keyboard movement works again after resume and menu closure",
+          "observations": [
+            "movement-control"
+          ]
         }
       ],
       "scenarios": [
@@ -194,6 +201,19 @@
               "id": "resume",
               "command": "toggle-pause",
               "parameters": {}
+            },
+            {
+              "id": "close-menu",
+              "command": "close-game-menu",
+              "parameters": {}
+            },
+            {
+              "id": "move-after-resume",
+              "command": "move-with-keyboard",
+              "parameters": {
+                "code": "KeyW",
+                "minimumDistance": 0.3
+              }
             }
           ],
           "expects": [
@@ -201,7 +221,8 @@
             "resumed",
             "location-preserved",
             "pause-holds",
-            "movement-responds"
+            "movement-responds",
+            "movement-resumes"
           ]
         }
       ]
