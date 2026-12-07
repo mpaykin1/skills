@@ -117,11 +117,20 @@ if water:
     rep('Cascades + Lifts (IVW lift kit)', 'Cascades — Water Lift')
     steam_parts = '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]'
     assert KIT.count(steam_parts) == 1
-    KIT = KIT.replace('mechStatic.push(...steamCage.housing);', '')
+    KIT = KIT.replace('mechStatic.push(...steamCage.housing);', """const waterWheelMesh=[];
+mesh=waterWheelMesh;
+wheel(.88,'gold');
+for(let paddle=0;paddle<8;paddle++){
+ const angle=paddle*Math.PI/4;
+ const y=Math.sin(angle)*.88,z=Math.cos(angle)*.88;
+ limb([-.36,y,z],[.36,y,z],.12,.12,'wood');
+}
+mesh=mechStatic;
+""")
     KIT = KIT.replace('let m=mech(),S=SHEAVE_Y;', 'let m=mech(),S=SHEAVE_Y,drive=manualCage?.snapshot();')
     KIT = KIT.replace(steam_parts, """[ropeM,[CAGE_X,CAGE_TOP,CAGE_Z],0,Math.max(.05,CAGE_TOP-(m.cageY+2.5))],
  [cageWheelM,[CAGE_X,CAGE_TOP,CAGE_Z-.6],drive?.drumAngle??m.cageSpin,1],
- [wheelM,[CAGE_X-1.6,CAGE_LO+1.5,CAGE_Z],drive?.wheelAngle??m.cageSpin/3,1]""")
+ [waterWheelMesh,[CAGE_X-2.12,CAGE_LO+2.05,CAGE_Z],drive?.wheelAngle??m.cageSpin/3,1]""")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
