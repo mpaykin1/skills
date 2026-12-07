@@ -19,7 +19,8 @@ rep("function broadTree(x,y,z,h,seed){","function broadTree(x,y,z,h,seed){if(blo
 rep("let x=s*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=s*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;")
 rep("let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);","let x=side*(sideX(z,i)+3.8),yy=shoreY(z,i,2);if(blocked(x,z,2))continue;")
 rep("quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}","if(!(i===0&&z>LOCK_A-1.6&&z<LOCK_B+.4&&Math.abs((x+x2)/2-CX)<4.6)){quad([x,h,z],[xx,h2,z2],[xx2,h4,z2],[x2,h3,z],j===0?'grassLit':'grass');if(j===0){quad([x,y-3.8,z],[xx,y-3.8,z2],[xx,h2,z2],[x,h,z],'rockDark');}}")
-manual = '--manual' in sys.argv[3:]
+water = '--water' in sys.argv[3:]
+manual = water or '--manual' in sys.argv[3:]
 with_transport = manual or '--transport' in sys.argv[3:]
 KIT=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'liftkit.js')).read()
 if with_transport:
@@ -58,6 +59,19 @@ if manual:
     module = module.removeprefix("import { createTransport } from './transport.mjs';").replace(
         'export function createStationTransport(', 'function createStationTransport(')
     controls = Path(__file__).with_name('cage-controls.js').read_text()
+    if water:
+        drive = Path(__file__).with_name('water-lift.mjs').read_text().split('\n', 1)[1]
+        module += '\n' + drive.replace('export function ', 'function ')
+        cage_factory = """createStationTransport({
+    path: u => [CAGE_X, mix(CAGE_LO, CAGE_HI, u), CAGE_Z], duration: 5.5, capacity: 230
+  }"""
+        assert controls.count(cage_factory) == 1
+        controls = controls.replace(cage_factory, """createWaterLift({
+    lower: [CAGE_X, CAGE_LO, CAGE_Z], upper: [CAGE_X, CAGE_HI, CAGE_Z],
+    duration: 12, capacity: 230, cageMass: 90, friction: 80,
+    head: 10, flow: .14, efficiency: .72, drumRadius: .6, gearRatio: 3,
+    reservePower: 15000, brakeForce: 12000, brakePower: 15000, brakeEnergy: 60000
+  }""")
     lock = Path(__file__).with_name('lock-transport.mjs').read_text().split('\n', 1)[1]
     lock = lock.replace('export function createLockTransport(', 'function createLockTransport(')
     lock_controls = Path(__file__).with_name('lock-controls.js').read_text()
@@ -86,6 +100,15 @@ if manual:
                       '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1],...cageOccupantParts(m.cageY),...caissonRiderParts()]')
     KIT = KIT.replace('const steam=steamCageView();',
                       "if(caissonClimb){const rider=caissonRiderPosition();return [1,[-5,4,12],[rider[0],rider[1]+.8,rider[2]]];}if(!cagePanel.hidden){const state=manualCage?.snapshot();const focus=state?.riderTransfer?ladderRiderPosition(state.riderTransfer):(state??cageRide(ST.time)).position;return [1,[-13,7,-14],[focus[0],focus[1]+1,focus[2]]];}const steam=steamCageView();")
+if water:
+    rep('Cascades + Lifts (IVW lift kit)', 'Cascades — Water Lift')
+    steam_parts = '[steamCage.slider,[CAGE_X,m.cageY,CAGE_Z],0,1]'
+    assert KIT.count(steam_parts) == 1
+    KIT = KIT.replace('mechStatic.push(...steamCage.housing);', '')
+    KIT = KIT.replace('let m=mech(),S=SHEAVE_Y;', 'let m=mech(),S=SHEAVE_Y,drive=manualCage?.snapshot();')
+    KIT = KIT.replace(steam_parts, """[ropeM,[CAGE_X,CAGE_TOP,CAGE_Z],0,Math.max(.05,CAGE_TOP-(m.cageY+2.5))],
+ [cageWheelM,[CAGE_X,CAGE_TOP,CAGE_Z-.6],drive?.drumAngle??m.cageSpin,1],
+ [wheelM,[CAGE_X-1.6,CAGE_LO+1.5,CAGE_Z],drive?.wheelAngle??m.cageSpin/3,1]""")
 rep("mesh=staticMesh;\n\n// GRAPHICS NONREGRESSION","mesh=staticMesh;\n"+KIT+"\n// GRAPHICS NONREGRESSION")
 # legacy route (lines path..transform, first occurrences)
 lines=src.split('\n')
