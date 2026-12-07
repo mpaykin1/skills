@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {prepareGameplayPlan} from './qa-contracts.mjs';
+import {probeChromiumJoystick} from './qa-observer-joystick.mjs';
 import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 
 // A real input regression only; this does not constitute full C06 coverage.
@@ -99,6 +100,7 @@ test('pinned Observer moves with keyboard and holds position through touch pause
   assert.ok(events[0].transform.includes('calc('), 'Source joystick handler must show displaced knob on press');
   assert.match(events[1].transform, /^translate\(-50%,\s*-50%\)$/);
   assert.ok(await page.evaluate(() => window.__OBSERVER_WORLD_V7__.mobile.counters.moveCount) > beforeTouch);
+  if (engine === 'chromium') console.log('joystick diagnostic', await probeChromiumJoystick(page));
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
