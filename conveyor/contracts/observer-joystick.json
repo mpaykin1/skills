@@ -68,7 +68,7 @@
   "observations": [
     {
       "id": "drag-input",
-      "source": "v7Stick pointerdown/move/up",
+      "source": "v7Stick pointerdown/move/up/cancel",
       "unit": "trusted touch events",
       "method": "Observe real Chromium CDP touch events, never assign game controls"
     },
@@ -129,6 +129,15 @@
           "observations": [
             "horizontal-motion"
           ]
+        },
+        {
+          "id": "cancelled",
+          "description": "Touch cancellation resets the joystick knob and stops movement",
+          "observations": [
+            "drag-input",
+            "knob-release",
+            "horizontal-motion"
+          ]
         }
       ],
       "scenarios": [
@@ -165,6 +174,42 @@
           "expects": [
             "moved",
             "released",
+            "stopped"
+          ]
+        },
+        {
+          "id": "drag-and-cancel",
+          "condition": "normal",
+          "description": "Drag the actual joystick, cancel the touch and observe the live player stop",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "drag",
+              "command": "drag-v7-stick",
+              "parameters": {
+                "offsetFraction": 0.28,
+                "minimumDistance": 0.3
+              }
+            },
+            {
+              "id": "cancel",
+              "command": "cancel-v7-stick",
+              "parameters": {}
+            },
+            {
+              "id": "stop",
+              "command": "observe-player-stop",
+              "parameters": {
+                "maxSpeed": 0.02,
+                "maxDrift": 0.02,
+                "clockInterval": 0.3
+              }
+            }
+          ],
+          "expects": [
+            "moved",
+            "cancelled",
             "stopped"
           ]
         }
