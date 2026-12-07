@@ -55,3 +55,28 @@ jobs:
           python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-piloted-lift.html --manual
           cmp /tmp/cascades-piloted-lift.html "$LIFTS/cascades-piloted-lift.html"
           node "$LIFTS/check-lifts.mjs" /tmp/cascades-piloted-lift.html
+
+  water-lift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      LIFTS: packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts
+      IVW_SCREENSHOTS: ivw-water-screenshots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium webkit
+      - name: Build and check the water lift in both browsers
+        run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-water-lift.html --water
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-water-lift.html --water --inline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ivw-water-lift
+          path: ivw-water-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7

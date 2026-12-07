@@ -3,13 +3,14 @@
 // Walks the whole route and proves the machines agree with the boat: caisson carries it up,
 // lock water lowers with it, gates are closed while levels differ, the people lift moves.
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdir, readFile} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium, webkit} from 'playwright-core';
 
 const args = process.argv.slice(2);
-const html = resolve(args.find(arg => arg !== '--inline') || resolve(dirname(fileURLToPath(import.meta.url)), 'cascades-lifts.html'));
+const water = args.includes('--water');
+const html = resolve(args.find(arg => !arg.startsWith('--')) || resolve(dirname(fileURLToPath(import.meta.url)), 'cascades-lifts.html'));
 const inline = args.includes('--inline');
 const entry = inline ? 'https://ivw.test/cascades-lifts.html' : pathToFileURL(html).href;
 const body = inline ? await readFile(html, 'utf8') : null;
@@ -402,6 +403,35 @@ async function checkPilotedCaisson(page) {
   await page.keyboard.press('Space');
 }
 
+async function checkWaterLift(page, engine) {
+  const output = resolve(process.env.IVW_SCREENSHOTS || 'ivw-water-screenshots');
+  await mkdir(output, {recursive: true});
+  const controls = page.locator('#cage-controls');
+  const status = controls.locator('output');
+  const control = action => controls.locator(`[data-cage="${action}"]`);
+  const waitForStatus = state => page.waitForFunction(state =>
+    document.querySelector('#cage-controls output')?.textContent.startsWith(state),
+    state, {timeout: 90000});
+
+  await control('open').tap();
+  await control('rider').tap();
+  await control('cargo').tap();
+  for (const [moving, arrival, name] of [
+    ['Лифт поднимается', 'Наверху', 'ascent'],
+    ['Лифт опускается', 'Внизу', 'descent'],
+  ]) {
+    await control('travel').tap();
+    await waitForStatus(moving);
+    assert.match(await status.textContent(), /Пассажир: в лифте · Груз: в лифте/);
+    await page.screenshot({path: resolve(output, `${engine}-water-${name}.png`)});
+    await waitForStatus(arrival);
+    assert.match(await status.textContent(), /Пассажир: в лифте · Груз: в лифте/);
+  }
+  await control('rider').tap();
+  await control('cargo').tap();
+  assert.equal(await status.textContent(), 'Внизу · Пассажир: внизу · Груз: внизу');
+}
+
 async function run(type, opts = {}) {
   const browser = await type.launch(opts);
   const problems = [];
@@ -426,6 +456,13 @@ async function run(type, opts = {}) {
     }, null, {timeout: 45000});
     const renderer = await page.locator('canvas').getAttribute('data-renderer');
     assert.ok(renderer, await page.locator('#err').textContent());
+    if (water) {
+      assert.match(await page.title(), /Water Lift/, 'Expected the --water build');
+      await checkWaterLift(page, type.name());
+      assert.deepEqual(problems, []);
+      console.log(type.name() + ' (' + renderer + '): loaded water lift round trip OK');
+      return;
+    }
     await checkMechanismTravel(page);
     const total = await page.evaluate(() => window.__ivwLift.ROUTE.total);
     const starts = await page.evaluate(() => window.__ivwLift.ROUTE.start);
