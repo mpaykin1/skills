@@ -17,11 +17,12 @@ test('pinned Observer moves with keyboard and holds position through touch pause
     game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
   assert.equal(plan.cases.length, 1, 'This trusted adapter implements one explicitly scoped scenario');
   assert.equal(plan.cases[0].scenarioId, 'pause-resume-through-menu');
-  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['move-with-keyboard', 'open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause', 'close-game-menu', 'move-with-keyboard']);
-  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds', 'movement-responds', 'movement-resumes']);
+  assert.deepEqual(plan.cases[0].actions.map(action => action.command), ['move-with-keyboard', 'open-game-menu', 'toggle-pause', 'observe-paused-interval', 'toggle-pause', 'close-game-menu', 'move-with-keyboard', 'tap-v7-stick']);
+  assert.deepEqual(plan.cases[0].expected.map(outcome => outcome.id), ['paused', 'resumed', 'location-preserved', 'pause-holds', 'movement-responds', 'movement-resumes', 'stick-released']);
   assert.deepEqual(plan.cases[0].actions[3].parameters, {milliseconds: 750, code: 'KeyW'});
   assert.deepEqual(plan.cases[0].actions[0].parameters, {code: 'KeyW', minimumDistance: .3});
   assert.deepEqual(plan.cases[0].actions[6].parameters, {code: 'KeyW', minimumDistance: .3});
+  assert.deepEqual(plan.cases[0].actions[7].parameters, {xFraction: .75, yFraction: .5});
   const engine = process.env.QA_OBSERVER_BROWSER || 'chromium';
   assert.ok(['chromium', 'webkit'].includes(engine));
   const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
@@ -79,6 +80,25 @@ test('pinned Observer moves with keyboard and holds position through touch pause
     }, {initial: resumed, minimum: .3}, {timeout: 45_000});
   } finally { await page.keyboard.up('KeyW'); }
   assert.equal(await page.evaluate(() => window.__isle.G.state), 'play');
+  const stick = page.locator('#v7Stick');
+  assert.equal(await stick.isVisible(), true);
+  const beforeTouch = await page.evaluate(() => window.__OBSERVER_WORLD_V7__.mobile.counters.moveCount);
+  await stick.evaluate(element => {
+    window.__qaStickEvents = [];
+    for (const type of ['pointerdown', 'pointerup']) element.addEventListener(type, event =>
+      window.__qaStickEvents.push({type, trusted: event.isTrusted, pointerType: event.pointerType,
+        transform: document.querySelector('#v7Knob').style.transform}), {once: true});
+  });
+  const box = await stick.boundingBox(), point = plan.cases[0].actions[7].parameters;
+  assert.ok(box);
+  await page.touchscreen.tap(box.x + box.width * point.xFraction, box.y + box.height * point.yFraction);
+  const events = await page.evaluate(() => window.__qaStickEvents);
+  assert.deepEqual(events.map(({transform, ...event}) => event), [
+    {type: 'pointerdown', trusted: true, pointerType: 'touch'},
+    {type: 'pointerup', trusted: true, pointerType: 'touch'}]);
+  assert.ok(events[0].transform.includes('calc('), 'Source joystick handler must show displaced knob on press');
+  assert.match(events[1].transform, /^translate\(-50%,\s*-50%\)$/);
+  assert.ok(await page.evaluate(() => window.__OBSERVER_WORLD_V7__.mobile.counters.moveCount) > beforeTouch);
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);

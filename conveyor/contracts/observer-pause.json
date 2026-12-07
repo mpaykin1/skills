@@ -95,6 +95,12 @@
       "source": "window.__isle.player.pos",
       "unit": "world distance",
       "method": "Hold the source KeyW control until horizontal displacement exceeds 0.3, then release; never assign position"
+    },
+    {
+      "id": "v7-stick-release",
+      "source": "pinned embedded ObserverMobileControls v7Stick/v7Knob and __OBSERVER_WORLD_V7__.mobile.counters",
+      "unit": "trusted pointer sequence, move count and knob transform",
+      "method": "Tap the actual v7Stick off centre; observe source handler feedback on down and reset on up. This proves tap/release only, not sustained drag"
     }
   ],
   "contracts": [
@@ -117,7 +123,8 @@
         "resumed-state",
         "player-location",
         "paused-simulation",
-        "movement-control"
+        "movement-control",
+        "v7-stick-release"
       ],
       "outcomes": [
         {
@@ -160,6 +167,13 @@
           "description": "Keyboard movement works again after resume and menu closure",
           "observations": [
             "movement-control"
+          ]
+        },
+        {
+          "id": "stick-released",
+          "description": "The real v7 joystick accepts touch and resets after release",
+          "observations": [
+            "v7-stick-release"
           ]
         }
       ],
@@ -214,6 +228,14 @@
                 "code": "KeyW",
                 "minimumDistance": 0.3
               }
+            },
+            {
+              "id": "release-stick",
+              "command": "tap-v7-stick",
+              "parameters": {
+                "xFraction": 0.75,
+                "yFraction": 0.5
+              }
             }
           ],
           "expects": [
@@ -222,7 +244,8 @@
             "location-preserved",
             "pause-holds",
             "movement-responds",
-            "movement-resumes"
+            "movement-resumes",
+            "stick-released"
           ]
         }
       ]
