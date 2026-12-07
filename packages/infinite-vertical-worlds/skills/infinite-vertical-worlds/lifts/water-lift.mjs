@@ -21,12 +21,15 @@ export function waterLiftProfile({height, duration, capacity, cageMass, friction
 // A controller only: scene integration must provide the wheel, drum, rope,
 // brake, safe landings and independent escape ladder before release.
 export function createWaterLift(configuration, occupants) {
-  const {lower, upper, drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy, ...profile} = configuration;
+  const {lower, upper, drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy,
+    brakeCoolingPower = 0, ...profile} = configuration;
   if (!Array.isArray(lower) || !Array.isArray(upper) || lower.length !== 3 || upper.length !== 3
       || ![...lower, ...upper].every(Number.isFinite) || upper[1] <= lower[1]
       || lower[0] !== upper[0] || lower[2] !== upper[2]
       || ![drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy].every(v => Number.isFinite(v) && v > 0))
     throw new TypeError('Invalid water lift path or drive');
+  if (!Number.isFinite(brakeCoolingPower) || brakeCoolingPower < 0)
+    throw new TypeError('Invalid brake cooling power');
   const height = upper[1] - lower[1];
   let power = waterLiftProfile({...profile, height});
   if (brakeForce < power.requiredBrakeForce || brakePower < power.requiredBrakePower || brakeEnergy < power.requiredBrakeEnergy)
@@ -37,6 +40,8 @@ export function createWaterLift(configuration, occupants) {
     duration: profile.duration, capacity: profile.capacity
   }, occupants);
   let reserve = false;
+  let brakeHeat = 0;
+  let previousHeight = lower[1];
   const powered = () => (reserve ? reservePower : power.waterPower) >= power.requiredPower;
   const driveSeconds = profile.driveSeconds ?? 1;
   const smooth = u => u ** 3 * (10 + u * (-15 + 6 * u));
@@ -54,10 +59,10 @@ export function createWaterLift(configuration, occupants) {
     elapsed += remaining;
     return time + target * (dt - remaining);
   }
-  function snapshot() {
-    const state = carrier.snapshot();
+  function snapshot(state = carrier.snapshot()) {
     const drumAngle = (state.position[1] - lower[1]) / drumRadius;
     return {...state, ...power, drumAngle, wheelAngle: drumAngle / gearRatio,
+      brakeHeat, brakeThermalHeadroom: brakeEnergy - brakeHeat,
       reserve, driveScale: scale(), braking: target === 0 && scale() > 0, brake: Boolean(state.station) || target === 0};
   }
   return {
@@ -70,9 +75,15 @@ export function createWaterLift(configuration, occupants) {
     },
     tick(dt) {
       if (!Number.isFinite(dt) || dt < 0) throw new TypeError('Invalid water lift time step');
-      carrier.tick(dt, driveTime(dt));
-      return snapshot();
+      const after = carrier.tick(dt, driveTime(dt));
+      const drop = previousHeight - after.position[1];
+      previousHeight = after.position[1];
+      // Budget all lost potential energy as heat. Only cool during a tick
+      // with no travel, so a tick spanning arrival cannot overcount cooling.
+      if (drop > 0) brakeHeat += (profile.cageMass + after.totalMass) * 9.81 * drop;
+      if (drop === 0) brakeHeat = Math.max(0, brakeHeat - brakeCoolingPower * dt);
+      return snapshot(after);
     },
-    snapshot
+    snapshot() { return snapshot(); }
   };
 }

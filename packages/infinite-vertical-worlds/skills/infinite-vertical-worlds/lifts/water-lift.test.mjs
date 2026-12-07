@@ -105,3 +105,34 @@ assert.equal(ratedDescent.tick(config.duration).station, 'lower');
 assert.equal(ratedDescent.unload('rider'), true);
 assert.equal(ratedDescent.unload('cargo'), true);
 console.log('Water lift: loaded descent brakes and resumes on reserve PASS');
+
+const thermal = createWaterLift({...config, brakeCoolingPower: 200}, occupants);
+assert.equal(thermal.board('rider'), true);
+assert.equal(thermal.board('cargo'), true);
+const descentHeat = (config.cageMass + occupants.rider.mass + occupants.cargo.mass) * 9.81 * 8;
+for (let trip = 1; trip <= 2; trip++) {
+  assert.equal(thermal.depart('upper'), true);
+  thermal.tick(config.duration);
+  assert.equal(thermal.depart('lower'), true);
+  for (let second = 0; second < config.duration; second++) thermal.tick(1);
+  assert.ok(Math.abs(thermal.snapshot().brakeHeat - trip * descentHeat) < 1e-8);
+}
+assert.ok(thermal.snapshot().brakeThermalHeadroom < 0, 'repeated descents can exhaust the heat budget');
+const lowerHeat = thermal.tick(60);
+assert.ok(Math.abs(lowerHeat.brakeHeat - (2 * descentHeat - 12000)) < 1e-8);
+assert.ok(lowerHeat.brakeThermalHeadroom > 0, 'dwell restores thermal headroom');
+assert.equal(thermal.tick(1000).brakeHeat, 0, 'the brake cannot cool below ambient');
+assert.equal(thermal.snapshot().brakeThermalHeadroom, config.brakeEnergy);
+assert.throws(() => createWaterLift({...config, brakeCoolingPower: -1}, occupants), TypeError);
+
+const heldThermal = createWaterLift({...config, brakeCoolingPower: 200}, occupants);
+assert.equal(heldThermal.depart('upper'), true);
+heldThermal.tick(config.duration);
+assert.equal(heldThermal.depart('lower'), true);
+heldThermal.tick(10);
+heldThermal.setFlow(0);
+const heldHot = heldThermal.tick(1);
+const heldCool = heldThermal.tick(2);
+assert.deepEqual(heldCool.position, heldHot.position);
+assert.ok(Math.abs(heldCool.brakeHeat - (heldHot.brakeHeat - 400)) < 1e-8);
+console.log('Water lift brake: heat accumulates on loaded descents and dissipates while stopped PASS');
