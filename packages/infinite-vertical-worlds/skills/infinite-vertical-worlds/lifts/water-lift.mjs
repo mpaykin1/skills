@@ -50,7 +50,19 @@ export function createWaterLift(configuration, occupants) {
   const scale = () => from + (target - from) * smooth(Math.min(1, elapsed / driveSeconds));
   function updateDrive() {
     const next = powered() ? 1 : 0;
-    if (next !== target) { from = scale(); target = next; elapsed = 0; }
+    if (next === target) return;
+    from = scale();
+    if (next === 0 && from > 0 && previousHeight > lower[1] && previousHeight < upper[1]) {
+      const state = carrier.snapshot();
+      if (state.destination === 'upper') {
+        // The profile bounds carrier speed. Charge that upper bound once
+        // when braking begins, including a loss of the reserve drive.
+        const speedBound = power.peakSpeed * from;
+        brakeHeat += .5 * (profile.cageMass + state.totalMass) * speedBound ** 2;
+      }
+    }
+    target = next;
+    elapsed = 0;
   }
   function driveTime(dt) {
     const remaining = Math.min(dt, Math.max(0, driveSeconds - elapsed));
