@@ -1,0 +1,21 @@
+import {NodeIO} from '@gltf-transform/core';
+import {EXTMeshoptCompression} from '@gltf-transform/extensions';
+import {dedup,reorder} from '@gltf-transform/functions';
+import {MeshoptEncoder as E,MeshoptDecoder as D} from 'meshoptimizer';
+import {readFileSync,writeFileSync} from 'node:fs';
+import path from 'node:path';import {fileURLToPath} from 'node:url';
+const dir=process.argv[2]||path.dirname(fileURLToPath(import.meta.url));
+await Promise.all([E.ready,D.ready]);
+const io=new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({'meshopt.encoder':E,'meshopt.decoder':D});
+const src=Buffer.from(readFileSync(path.join(dir,'shrine.glb.b64'),'utf8').trim(),'base64');
+const doc=await io.readBinary(src);
+function signature(doc){return doc.getRoot().listNodes().map(n=>({name:n.getName(),translation:n.getTranslation(),rotation:n.getRotation(),scale:n.getScale(),primitives:n.getMesh().listPrimitives().map(p=>{const a=p.getAttribute('POSITION').getArray(),b=p.getAttribute('NORMAL').getArray(),idx=p.getIndices().getArray();const key=i=>Buffer.concat([Buffer.from(a.buffer,a.byteOffset+i*12,12),Buffer.from(b.buffer,b.byteOffset+i*12,12)]).toString('hex');let triangles=[];for(let j=0;j<idx.length;j+=3){let x=key(idx[j]),y=key(idx[j+1]),z=key(idx[j+2]);triangles.push([x+y+z,y+z+x,z+x+y].sort()[0]);}return {triangles:triangles.sort(),color:p.getMaterial().getBaseColorFactor(),roughness:p.getMaterial().getRoughnessFactor(),metallic:p.getMaterial().getMetallicFactor()};})})).sort((a,b)=>a.name.localeCompare(b.name));}
+const before=JSON.stringify(signature(doc));
+await doc.transform(dedup(),reorder({encoder:E,target:'size'}));
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
+const out=await io.writeBinary(doc),decoded=await io.readBinary(out);
+if(before!==JSON.stringify(signature(decoded)))throw Error('Geometry/material changed');
+const view=new DataView(out.buffer,out.byteOffset,out.byteLength),jl=view.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(out.subarray(20,20+jl)));
+if(!g.extensionsRequired?.includes('EXT_meshopt_compression'))throw Error('missing extension');
+writeFileSync(path.join(dir,'shrine.meshopt.glb.b64'),Buffer.from(out).toString('base64')+'\n');
+console.log(JSON.stringify({before:src.length,after:out.length,exact:true,nodes:g.nodes,views:g.bufferViews.map(v=>v.extensions?.EXT_meshopt_compression),triangles:signature(decoded).reduce((a,n)=>a+n.primitives.reduce((b,p)=>b+p.triangles.length,0),0)}));
