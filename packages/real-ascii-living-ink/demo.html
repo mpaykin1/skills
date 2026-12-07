@@ -1226,7 +1226,28 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</script><script type="module">
+SOFTWARE.</script><script type="text/plain" id="morph-license">MIT License
+
+Copyright (c) 2026 Niccolò Fanton
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</script><script type="module">
 const mod=async id=>{const u=URL.createObjectURL(new Blob([document.getElementById(id).textContent],{type:'text/javascript'}));try{return await import(u)}finally{URL.revokeObjectURL(u)}};
 try{
 const T=await mod('three-source'),M=await mod('meta-source'),R=(await mod('rapier-source')).default;await R.init();
@@ -1387,12 +1408,146 @@ function widlundAtlas(T,font="bold 54px monospace"){
 const widlund=widlundAtlas(T);
 const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});const u={image:{value:target.texture},glyphs:{value:at},resolution:{value:new T.Vector2(1,1)},cell:{value:new T.Vector2(3,4.5)},ascii:{value:1},count:{value:chars.length},uCharacters:{value:widlund.texture},uCharactersCount:{value:widlund.count},uCellSize:{value:new T.Vector2(4,6)},widlundMode:{value:2}};
 const pass=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
-const mat=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 uv0;uniform sampler2D image,glyphs;uniform vec2 resolution,cell;uniform float ascii,count;float l(vec2 uv){return dot(texture2D(image,clamp(uv,0.,1.)).rgb,vec3(.2126,.7152,.0722));} uniform sampler2D uCharacters; uniform float uCharactersCount; uniform vec2 uCellSize; uniform float widlundMode;    const vec2 SIZE = vec2(16.);  vec3 greyscale(vec3 color, float strength) {     float g = dot(color, vec3(0.299, 0.587, 0.114));     return mix(color, vec3(g), strength); }  vec3 greyscale(vec3 color) {     return greyscale(color, 1.0); }  void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {     vec2 cell = resolution / uCellSize;     vec2 grid = 1.0 / cell;     vec2 pixelizedUV = grid * (0.5 + floor(uv / grid));     vec4 pixelized = texture2D(image, clamp(pixelizedUV, 0.0, 1.0));     float greyscaled = pow(max(greyscale(pixelized.rgb).r,0.0),0.57);     vec2 d = uCellSize / resolution;     float contour = abs(l(pixelizedUV+vec2(d.x,0.))-l(pixelizedUV-vec2(d.x,0.)))+abs(l(pixelizedUV+vec2(0.,d.y))-l(pixelizedUV-vec2(0.,d.y)));     greyscaled = clamp(greyscaled + contour*.22,0.,.999);     float h = fract(sin(dot(mod(floor(uv/grid),251.),vec2(12.9898,78.233)))*43758.5453);     greyscaled = clamp(greyscaled+(h-.5)*.045*smoothstep(.10,.35,greyscaled),0.,.999);        float characterIndex = floor((uCharactersCount - 1.0) * greyscaled);     vec2 characterPosition = vec2(mod(characterIndex, SIZE.x), floor(characterIndex / SIZE.y));     vec2 offset = vec2(characterPosition.x, -characterPosition.y) / SIZE;     vec2 charUV = mod(uv * (cell / SIZE), 1.0 / SIZE) - vec2(0., 1.0 / SIZE) + offset;     vec4 asciiCharacter = texture2D(uCharacters, charUV);       if (widlundMode > 1.5) {     asciiCharacter = vec4(vec3(asciiCharacter.r), 1.0);     if(asciiCharacter.r == 0.0 && asciiCharacter.g == 0.0 && asciiCharacter.b == 0.0) {           asciiCharacter = vec4(0.0, 0.0, 0.0, 0.0);       }     float originalTone = pow(max(l(uv),0.),.48);     float visibleInk = asciiCharacter.r * asciiCharacter.a * smoothstep(.09,.32,greyscaled);     float baseTone = originalTone * .58;     float highlight = min(1.,greyscaled*.68+.32);     outputColor = vec4(vec3(mix(baseTone,max(baseTone,highlight),visibleInk*.88)),1.);     return; }  float ink = asciiCharacter.r*smoothstep(.13,.36,greyscaled);     float tone = pow(max(l(uv),0.),.48);     float shade = mix(greyscaled*.30+.006,min(1.,greyscaled*.85+.40),ink);     outputColor = vec4(vec3(max(shade,tone*.60)),1.); }  void main(){if(widlundMode>.5&&ascii>.5){vec4 ink;mainImage(vec4(0.),uv0,ink);gl_FragColor=ink;return;}vec2 px=uv0*resolution;vec2 grid=floor(px/cell);vec2 q=(grid+.5)*cell/resolution;float y=pow(max(l(q),0.),.58);vec2 d=cell/resolution;float edge=abs(l(q+d*vec2(1.,0.))-l(q-d*vec2(1.,0.)))+abs(l(q+d*vec2(0.,1.))-l(q-d*vec2(0.,1.)));float hash=fract(sin(dot(mod(grid,251.),vec2(12.9898,78.233)))*43758.5453);float i=floor(clamp(y+edge*.32+(hash-.5)*.05,0.,.999)*count);vec2 f=clamp(fract(px/cell),.015,.985);float a=texture2D(glyphs,vec2((i+f.x)/count,f.y)).r;float c=mix(y*.47+.012,min(1.,y*1.04+.32),a);float orig=pow(max(l(uv0),0.),.48);c=max(c,orig*.62);gl_FragColor=vec4(vec3(mix(orig,c,ascii)),1.);}'});
+function _edt1d(f, d, v, z, n) {
+  let k = 0;
+  v[0] = 0;
+  z[0] = -1e20;
+  z[1] = 1e20;
+  for (let q = 1; q < n; q++) {
+    let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) {
+      k--;
+      s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    }
+    k++;
+    v[k] = q;
+    z[k] = s;
+    z[k + 1] = 1e20;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1] < q) k++;
+    const dx = q - v[k];
+    d[q] = dx * dx + f[v[k]];
+  }
+}
+
+// EDT 2D in-place su 'grid' (W x H di costi): prima colonne, poi righe. A fine 'grid' contiene
+// la distanza euclidea AL QUADRATO verso la cella-seed (costo 0) piu vicina.
+function _edt2d(grid, W, H) {
+  const maxd = Math.max(W, H);
+  const d = new Float64Array(maxd);
+  const v = new Int32Array(maxd);
+  const z = new Float64Array(maxd + 1);
+  const buf = new Float64Array(maxd);
+  for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++) buf[y] = grid[y * W + x];
+    _edt1d(buf, d, v, z, H);
+    for (let y = 0; y < H; y++) grid[y * W + x] = d[y];
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) buf[x] = grid[y * W + x];
+    _edt1d(buf, d, v, z, W);
+    for (let x = 0; x < W; x++) grid[y * W + x] = d[x];
+  }
+}
+
+// Costruisce un atlante SDF (signed distance field) dei glifi, con la STESSA geometria e
+// orientamento dell'atlante alpha (Texture da canvas -> stesso flipY). Nel canale: 0.5 = bordo,
+// >0.5 dentro, <0.5 fuori, su un range di +/- 'spread' px. Serve al MORPH DI FORMA: interpolando
+// la distanza tra due glifi e sogliando, la forma di uno si trasforma progressivamente nell'altro.
+// Generazione una tantum (init / cambio charset) via EDT separabile -> pochi ms.
+function buildSdfAtlas(charset, glyphSize = 96, spread = 12) {
+  const count = Math.max(1, charset.length);
+  const canvas = document.createElement('canvas');
+  canvas.width = glyphSize * count;
+  canvas.height = glyphSize;
+  const ctx = canvas.getContext('2d');
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `${Math.floor(glyphSize * 0.76)}px monospace`;
+  for (let i = 0; i < count; i++) {
+    ctx.fillText(charset[i], i * glyphSize + glyphSize / 2, glyphSize / 2);
+  }
+
+  const W = glyphSize, H = glyphSize;
+  const src = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const out = new Uint8ClampedArray(canvas.width * canvas.height * 4);
+
+  const mask = new Uint8Array(W * H);
+  const inside = new Float64Array(W * H);
+  const outside = new Float64Array(W * H);
+  const INF = 1e20;
+
+  for (let g = 0; g < count; g++) {
+    let anyIn = false, anyOut = false;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const a = src.data[(y * src.width + (g * W + x)) * 4 + 3]; // alpha del glifo (0..255)
+        const isIn = a > 127;
+        const p = y * W + x;
+        mask[p] = isIn ? 1 : 0;
+        if (isIn) { inside[p] = 0; outside[p] = INF; anyIn = true; }
+        else { inside[p] = INF; outside[p] = 0; anyOut = true; }
+      }
+    }
+    // inside[]  -> dist^2 al pixel INSIDE piu vicino  (valida per i pixel FUORI)
+    // outside[] -> dist^2 al pixel OUTSIDE piu vicino (valida per i pixel DENTRO)
+    _edt2d(inside, W, H);
+    _edt2d(outside, W, H);
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const p = y * W + x;
+        let signed;
+        if (!anyIn) signed = -spread;        // glifo vuoto (es. lo spazio): tutto "fuori"
+        else if (!anyOut) signed = spread;   // glifo pieno
+        else signed = mask[p] ? Math.sqrt(outside[p]) : -Math.sqrt(inside[p]);
+        let v01 = 0.5 + (signed / spread) * 0.5;   // 0.5 = bordo, >0.5 dentro
+        v01 = v01 < 0 ? 0 : v01 > 1 ? 1 : v01;
+        const oi = (y * canvas.width + (g * W + x)) * 4;
+        const byte = Math.round(v01 * 255);
+        out[oi] = byte; out[oi + 1] = byte; out[oi + 2] = byte; out[oi + 3] = 255;
+      }
+    }
+  }
+
+  ctx.putImageData(new ImageData(out, canvas.width, canvas.height), 0, 0);
+  const texture = new T.Texture(canvas);
+  texture.format = T.RGBAFormat;
+  texture.magFilter = T.LinearFilter; // filtro lineare SULLA DISTANZA = bordo liscio sub-texel
+  texture.minFilter = T.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return { texture, count };
+}
+
+
+const MEMORY_SHADER="\nvarying vec2 vUv;\nuniform sampler2D uPrev, uScene;\nuniform vec2 uGridSize, uCellPx, uBufferPx;\nuniform float uDt, uRate;\nuniform bool uReset;\nfloat luma(vec3 c){return dot(c,vec3(.299,.587,.114));}\nfloat tone(vec2 uv){return pow(max(luma(texture2D(uScene,clamp(uv,0.,1.)).rgb),0.),.57);}\nvoid main(){\n vec2 cellIndex=floor(vUv*uGridSize);\n vec2 q=(cellIndex+.5)*uCellPx/uBufferPx,stepPx=uCellPx/uBufferPx;\n float target=tone(q);\n float tl=tone(q+vec2(-stepPx.x,stepPx.y)),t=tone(q+vec2(0.,stepPx.y)),tr=tone(q+stepPx);\n float l=tone(q-vec2(stepPx.x,0.)),r=tone(q+vec2(stepPx.x,0.));\n float bl=tone(q-stepPx),b=tone(q-vec2(0.,stepPx.y)),br=tone(q+vec2(stepPx.x,-stepPx.y));\n float gx=-tl-2.*l-bl+tr+2.*r+br;\n float gy=tl+2.*t+tr-bl-2.*b-br;\n float mag=length(vec2(gx,gy));\n float edgeIdx=0.;\n if(mag>.001){\n  float angle=mod(atan(gy,gx)+3.14159265+0.39269908,3.14159265);\n  float sector=floor(angle/(3.14159265/4.));\n  edgeIdx=sector==0.?1.:sector==1.?3.:sector==2.?0.:2.;\n }\n float prev=texture2D(uPrev,(cellIndex+.5)/uGridSize).r;\n const float MAX_STEP=.85;\n float k = min(1.0 - exp(-uDt * uRate), MAX_STEP);\n float delta=target-prev;\n // Ensure RGBA8 convergence even with small dt; clear history when camera cuts/resizes.\n float next=uReset?target:prev+sign(delta)*min(abs(delta),max(abs(delta)*k,1./255.));\n float residual=abs(target-next);\n float activity=smoothstep(.01,.12,residual);\n gl_FragColor=vec4(next,activity,edgeIdx/3.,clamp(mag*.45,0.,1.));\n}\n";
+
+// Morphing ASCII Shader by Niccolo Fanton (MIT). Shared scene renderer, cell-resolution history.
+function createMorphGrid(T,renderer,target,u,ortho){
+ const glyphs=' .:;+=*#%@-|/\\';
+ const sdf=buildSdfAtlas(glyphs,64,12);
+ const mk=()=>new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
+ let a=mk(),b=mk(),reset=true,last=-1,updates=0,cols=1,rows=1;
+ const uniforms={uPrev:{value:a.texture},uScene:{value:target.texture},uGridSize:{value:new T.Vector2(1,1)},uCellPx:{value:u.uCellSize.value},uBufferPx:{value:u.resolution.value},uDt:{value:1/60},uRate:{value:12},uReset:{value:true}};
+ const material=new T.ShaderMaterial({uniforms,depthWrite:false,depthTest:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:MEMORY_SHADER});
+ const scene=new T.Scene();scene.add(new T.Mesh(new T.PlaneGeometry(2,2),material));
+ u.morphSdf={value:sdf.texture};u.morphCount={value:sdf.count};u.morphMemory={value:a.texture};u.morphGrid={value:uniforms.uGridSize.value};
+ return {resize(){const c=Math.ceil(target.width/u.uCellSize.value.x),r=Math.ceil(target.height/u.uCellSize.value.y);if(c!==cols||r!==rows){cols=c;rows=r;a.setSize(c,r);b.setSize(c,r);uniforms.uGridSize.value.set(c,r);}reset=true;},reset(){reset=true;},update(sim){uniforms.uPrev.value=a.texture;uniforms.uReset.value=reset||last<0||sim-last>.15;uniforms.uDt.value=Math.min(.1,Math.max(0,sim-last));renderer.setRenderTarget(b);renderer.render(scene,ortho);const old=a;a=b;b=old;u.morphMemory.value=a.texture;last=sim;reset=false;updates++;},get renderTarget(){return a},get texture(){return a.texture},get width(){return cols},get height(){return rows},get updates(){return updates}};
+}
+
+const morphGrid=createMorphGrid(T,renderer,target,u,ortho);
+const mat=new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 uv0;uniform sampler2D image,glyphs;uniform vec2 resolution,cell;uniform float ascii,count;float l(vec2 uv){return dot(texture2D(image,clamp(uv,0.,1.)).rgb,vec3(.2126,.7152,.0722));} uniform sampler2D uCharacters; uniform float uCharactersCount; uniform vec2 uCellSize; uniform float widlundMode;    const vec2 SIZE = vec2(16.);  vec3 greyscale(vec3 color, float strength) {     float g = dot(color, vec3(0.299, 0.587, 0.114));     return mix(color, vec3(g), strength); }  vec3 greyscale(vec3 color) {     return greyscale(color, 1.0); }  void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {     vec2 cell = resolution / uCellSize;     vec2 grid = 1.0 / cell;     vec2 pixelizedUV = grid * (0.5 + floor(uv / grid));     vec4 pixelized = texture2D(image, clamp(pixelizedUV, 0.0, 1.0));     float greyscaled = pow(max(greyscale(pixelized.rgb).r,0.0),0.57);     vec2 d = uCellSize / resolution;     float contour = abs(l(pixelizedUV+vec2(d.x,0.))-l(pixelizedUV-vec2(d.x,0.)))+abs(l(pixelizedUV+vec2(0.,d.y))-l(pixelizedUV-vec2(0.,d.y)));     greyscaled = clamp(greyscaled + contour*.22,0.,.999);     float h = fract(sin(dot(mod(floor(uv/grid),251.),vec2(12.9898,78.233)))*43758.5453);     greyscaled = clamp(greyscaled+(h-.5)*.045*smoothstep(.10,.35,greyscaled),0.,.999);        float characterIndex = floor((uCharactersCount - 1.0) * greyscaled);     vec2 characterPosition = vec2(mod(characterIndex, SIZE.x), floor(characterIndex / SIZE.y));     vec2 offset = vec2(characterPosition.x, -characterPosition.y) / SIZE;     vec2 charUV = mod(uv * (cell / SIZE), 1.0 / SIZE) - vec2(0., 1.0 / SIZE) + offset;     vec4 asciiCharacter = texture2D(uCharacters, charUV);       if (widlundMode > 1.5) {     asciiCharacter = vec4(vec3(asciiCharacter.r), 1.0);     if(asciiCharacter.r == 0.0 && asciiCharacter.g == 0.0 && asciiCharacter.b == 0.0) {           asciiCharacter = vec4(0.0, 0.0, 0.0, 0.0);       }     float originalTone = pow(max(l(uv),0.),.48);     float visibleInk = asciiCharacter.r * asciiCharacter.a * smoothstep(.09,.32,greyscaled);     float baseTone = originalTone * .58;     float highlight = min(1.,greyscaled*.68+.32);     outputColor = vec4(vec3(mix(baseTone,max(baseTone,highlight),visibleInk*.88)),1.);     return; }  float ink = asciiCharacter.r*smoothstep(.13,.36,greyscaled);     float tone = pow(max(l(uv),0.),.48);     float shade = mix(greyscaled*.30+.006,min(1.,greyscaled*.85+.40),ink);     outputColor = vec4(vec3(max(shade,tone*.60)),1.); }  uniform sampler2D morphSdf,morphMemory; uniform float morphCount; uniform vec2 morphGrid; float sampleSdf(float idx,vec2 p){  if(p.x<0.||p.x>1.||p.y<0.||p.y>1.)return 0.;  idx=clamp(idx,0.,morphCount-1.);  return texture2D(morphSdf,vec2((idx+p.x)/morphCount,p.y)).r; } vec4 morphImage(vec2 uv){  vec2 fragPx=uv*resolution,cellIndex=floor(fragPx/uCellSize);  vec4 mem=texture2D(morphMemory,(cellIndex+.5)/morphGrid);  float live=pow(max(l((cellIndex+.5)*uCellSize/resolution),0.),.57);  float tone=pow(max(l(uv),0.),.48);  float lum=mix(mem.r,live,smoothstep(.08,.36,abs(live-mem.r))*.65);  vec2 local=fract(fragPx/uCellSize),pScaled=(local-.5)/.94+.5;  float h=fract(sin(dot(mod(cellIndex,251.),vec2(12.9898,78.233)))*43758.5453);  float base=clamp(pow(lum,.76)*9.+(h-.5)*.22,0.,8.999);  float i=floor(base),f=fract(base),activity=mem.g,uMagnet=.76;  float morphAmt = clamp(activity * 3.0, 0.0, 1.0);  float blendZone = max(0.04, mix(1.0, 0.08, uMagnet));  float tFade = smoothstep(0.0, blendZone, morphAmt);  float snap = clamp((1.0 - tFade) * uMagnet, 0.0, 1.0);  float snapped = smoothstep(0.5 - 0.12, 0.5 + 0.12, f);  float fAdj = mix(f, snapped, snap);  float dA=sampleSdf(i,pScaled),dB=sampleSdf(i+1.,pScaled);  float d=mix(dA,dB,fAdj);  float aa=max(.045,fwidth(d)*.5);  float mask=smoothstep(.5-aa,.5+aa,d);  float edge=smoothstep(.22,.58,mem.a);  float ed=sampleSdf(10.+floor(mem.b*3.+.5),pScaled);  mask=mix(mask,smoothstep(.5-aa,.5+aa,ed),edge);    float halo=smoothstep(.26,.5,d)*(1.-mask)*.19;  float ink=(mask+halo)*smoothstep(.09,.35,max(lum,live)+edge*.16);  float shade=mix(tone*.58,max(tone*.58,.42+lum*.78),clamp(ink,0.,1.));  return vec4(vec3(shade),1.); }  void main(){if(widlundMode>2.5&&ascii>.5){gl_FragColor=morphImage(uv0);return;}if(widlundMode>.5&&ascii>.5){vec4 ink;mainImage(vec4(0.),uv0,ink);gl_FragColor=ink;return;}vec2 px=uv0*resolution;vec2 grid=floor(px/cell);vec2 q=(grid+.5)*cell/resolution;float y=pow(max(l(q),0.),.58);vec2 d=cell/resolution;float edge=abs(l(q+d*vec2(1.,0.))-l(q-d*vec2(1.,0.)))+abs(l(q+d*vec2(0.,1.))-l(q-d*vec2(0.,1.)));float hash=fract(sin(dot(mod(grid,251.),vec2(12.9898,78.233)))*43758.5453);float i=floor(clamp(y+edge*.32+(hash-.5)*.05,0.,.999)*count);vec2 f=clamp(fract(px/cell),.015,.985);float a=texture2D(glyphs,vec2((i+f.x)/count,f.y)).r;float c=mix(y*.47+.012,min(1.,y*1.04+.32),a);float orig=pow(max(l(uv0),0.),.48);c=max(c,orig*.62);gl_FragColor=vec4(vec3(mix(orig,c,ascii)),1.);}'});
 pass.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
 const q=new M.Quality({mobile:matchMedia('(pointer:coarse)').matches,minFPS:30,maxDPR:2});
-let az=.13,desired=.13,el=.14,w=0,h=0,rev=-1,drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){desired+=(e.clientX-drag[0])*.005;el=T.MathUtils.clamp(el+(e.clientY-drag[1])*.003,-.03,.55);drag=[e.clientX,e.clientY]}});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);let inkMode=0;function setInkMode(m){inkMode=m;u.ascii.value=m===3?0:1;u.widlundMode.value=m===0?2:m===1?1:0;button.textContent=['ETCH','INK','ASCII','3D'][m];surfaceAscii.setEnabled(m===1||m===2);}setInkMode(0);button.onclick=()=>setInkMode((inkMode+1)%4);
-const presentation=new URLSearchParams(location.search).has('presentation');if(presentation){button.style.display='none';document.querySelector('footer').style.display='none';status.style.opacity='0';}let sim=0;function resize(){w=innerWidth;h=innerHeight;const dpr=q.dpr();renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);target.setSize(Math.max(1,Math.floor(w*dpr)),Math.max(1,Math.floor(h*dpr)));u.resolution.value.set(target.width,target.height);u.cell.value.set(q.cell*dpr,q.cell*1.48*dpr);u.uCellSize.value.set(Math.max(3.5,q.cell)*dpr,Math.max(3.5,q.cell)*1.48*dpr);camera.aspect=w/h;camera.updateProjectionMatrix();rev=q.revision;}
+let az=.13,desired=.13,el=.14,w=0,h=0,rev=-1,drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){desired+=(e.clientX-drag[0])*.005;el=T.MathUtils.clamp(el+(e.clientY-drag[1])*.003,-.03,.55);drag=[e.clientX,e.clientY]}});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);let inkMode=0;function setInkMode(m){inkMode=m;u.ascii.value=m===4?0:1;u.widlundMode.value=m===0?3:m===1?2:m===2?1:0;button.textContent=['MORPH','ETCH','INK','ASCII','3D'][m];surfaceAscii.setEnabled(m===2||m===3);morphGrid.reset();}setInkMode(0);button.onclick=()=>setInkMode((inkMode+1)%5);
+const presentation=new URLSearchParams(location.search).has('presentation');if(presentation){button.style.display='none';document.querySelector('footer').style.display='none';status.style.opacity='0';}let sim=0;function resize(){w=innerWidth;h=innerHeight;const dpr=q.dpr();renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);target.setSize(Math.max(1,Math.floor(w*dpr)),Math.max(1,Math.floor(h*dpr)));u.resolution.value.set(target.width,target.height);u.cell.value.set(q.cell*dpr,q.cell*1.48*dpr);u.uCellSize.value.set(Math.max(3.5,q.cell)*dpr,Math.max(3.5,q.cell)*1.48*dpr);morphGrid.resize();camera.aspect=w/h;camera.updateProjectionMatrix();rev=q.revision;}
 addEventListener('resize',resize);resize();let frames=0;
-const loop=new M.FrameLoop({quality:q,simulate:dt=>{sim+=dt;physicsStep(dt);if(presentation)desired=.13+.26*Math.sin(sim*.13);az+=(desired-az)*Math.min(1,dt*6);},moving:()=>true,render:()=>{if(rev!==q.revision||w!==innerWidth||h!==innerHeight)resize();clock.value=sim;syncPhysics();surfaceAscii.update(sim);const radius= h>w?25:18;camera.position.set(Math.sin(az)*radius,4.6+el*radius,Math.cos(az)*radius);camera.lookAt(h>w?-.25:0,3.8,0);renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pass,ortho);if(++frames===2){document.body.dataset.ready='true';status.textContent='LIVING INK · X';}}});loop.start();window.livingInk={renderer,scene,loop,quality:q,version:T.REVISION,setInkMode,basisMoon,shrine,rose,roseCollider,roseData,R,T,physics:{world:physicsWorld,bellBody,anchor,fixedMeshes,get steps(){return physicsSteps},get jointError(){return maximumJointError}}};
+const loop=new M.FrameLoop({quality:q,simulate:dt=>{sim+=dt;physicsStep(dt);if(presentation)desired=.13+.26*Math.sin(sim*.13);az+=(desired-az)*Math.min(1,dt*6);},moving:()=>true,render:()=>{if(rev!==q.revision||w!==innerWidth||h!==innerHeight)resize();clock.value=sim;syncPhysics();surfaceAscii.update(sim);const radius= h>w?25:18;camera.position.set(Math.sin(az)*radius,4.6+el*radius,Math.cos(az)*radius);camera.lookAt(h>w?-.25:0,3.8,0);renderer.setRenderTarget(target);renderer.render(scene,camera);if(inkMode===0){if(drag)morphGrid.reset();morphGrid.update(sim);}renderer.setRenderTarget(null);renderer.render(pass,ortho);if(++frames===2){document.body.dataset.ready='true';status.textContent='LIVING INK · XI';}}});loop.start();window.livingInk={renderer,scene,loop,quality:q,version:T.REVISION,setInkMode,morphGrid,basisMoon,shrine,rose,roseCollider,roseData,R,T,physics:{world:physicsWorld,bellBody,anchor,fixedMeshes,get steps(){return physicsSteps},get jointError(){return maximumJointError}}};
 }catch(e){document.querySelector('#status').textContent='WebGL: '+e.message;console.error(e);}
 </script></html>

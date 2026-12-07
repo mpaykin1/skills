@@ -42,7 +42,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 |01|Three.js|https://github.com/mrdoob/three.js|V|
 |02|Emil Widlund ASCII|https://github.com/emilwidlund/ASCII|V|
 |03|Isladjan ASCII|https://github.com/isladjan/ascii|V|
-|04|Morphing ASCII Shader|https://github.com/niccolofanton/morphing-ascii-shader|U|
+|04|Morphing ASCII Shader|https://github.com/niccolofanton/morphing-ascii-shader|V|
 |05|ASCII-FX|https://github.com/Amir-Abushanab/ascii-fx|U|
 |06|AuraASCII|https://github.com/sunilgentyala/auraascii|U|
 |07|Asciify|https://github.com/sister-software/asciify|U|
@@ -109,10 +109,10 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 ## Начальный прогресс
 
 - Всего: 64 позиции.
-- Установлено подтверждённо (I+V): 12.
-- Интегрировано и проверено в демонстрационной цепочке (V): 12.
-- Осталось закрыть: 52.
-- Не проверено (U): 52.
+- Установлено подтверждённо (I+V): 13.
+- Интегрировано и проверено в демонстрационной цепочке (V): 13.
+- Осталось закрыть: 51.
+- Не проверено (U): 51.
 - Блокеры (B): 0 выявленных.
 - Реальное наличие ранее установленных библиотек неизвестно до инвентаризации.
 - Демо: demo.html (автономное, визуально проверено в Chromium на Windows).
@@ -146,3 +146,5 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 2026-12-07 — 02 Emil Widlund ASCII 1.0.0 V, upstream e0ef82c08610aeaa2c6fd06fd242bdc10fd25951; MIT указан автором в package.json, отдельный LICENSE отсутствует, атрибуция и неизменённый исходник в vendor/widlund-ascii. mainImage и 16×16 атлас адаптированы к существующему fullscreen GPU pass без EffectComposer/React/нового Three. INK использует гамму, градиент контура, фиксированный пространственный dithering, подавление лишних глифов в тенях; прежний ASCII и 3D сохранены. Проверены file:// Chromium 390×844/844×390, переключение INK→ASCII→3D→INK, движение маятника и 7 отверстий Rapier; ошибок JS/WebGL нет. FPS физического телефона не измерен, художественный эталон ещё не достигнут. V=11, U=53. Следующий компонент 03 Isladjan ASCII.
 
 2026-12-07 — 03 Isladjan ASCII 1.0.1 V, upstream bc53507c6d4ccadf23721d1c415d019ad1294c03, MIT (vendor/isladjan-ascii/LICENCE, оригинальный исходник сохранён). Адаптированы прозрачность нулевого глифа и параметр шрифта в существующий Widlund pass; новый ETCH накладывает символы поверх исходной объёмной светотени, без второго composer, движка или атласа. Старые INK/ASCII/3D сохранены. HTML +1708 байт. Chromium file://: 390×844/844×390, цикл ETCH→INK→ASCII→3D→ETCH, движущийся маятник, 7 проёмов и 2 твёрдых участка Rapier проверены, ошибок JS/WebGL нет. FPS физического телефона не измерен, художественный эталон ещё не достигнут. V=12, U=52. Далее 04 Morphing ASCII Shader.
+
+2026-12-07 — 04 Morphing ASCII Shader / evolving-ascii-shader 1.0.1 V, MIT, upstream ec44898757086d74f42dea9b1a13436ad5af0ec9. Оригиналы и LICENSE в vendor/morphing-ascii-shader. EDT/SDF-атлас и магнитная интерполяция формы, экспоненциальная память ячеек и направленные контуры Sobel адаптированы к Three r160 без нового EffectComposer. MORPH использует два малых RGBA8 ping-pong RT (один тексель на ячейку), один update на кадр только в MORPH, финальный общий проход, локальный мягкий SDF-ореол; оригинальный 64-tap InkBleed не подключён. Сброс памяти при смене режима, размера/качества, drag и длинном разрыве. Проверены Chromium file:// в обеих ориентациях, смена пяти режимов, реальные меняющиеся данные памяти и ненулевая активность morph/контуров, движение маятника, семь проёмов и два твёрдых участка Rapier, ошибки WebGL/JS 0. Все прежние режимы, модели и анимации сохранены; FPS телефона и соответствие художественному эталону не подтверждены. V=13, U=51. Далее 05 ASCII-FX.

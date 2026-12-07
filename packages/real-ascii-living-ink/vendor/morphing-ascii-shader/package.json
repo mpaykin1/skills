@@ -1,0 +1,80 @@
+{
+  "packageManager": "pnpm@12.5.1",
+  "name": "@niccolofanton/evolving-ascii-shader",
+  "version": "1.0.1",
+  "description": "Real-time ASCII/halftone post-processing toolkit: maps video or any scene onto a glyph atlas by luminance, with Sobel edges, per-cell temporal memory and SDF morphing.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Niccolò Fanton",
+  "homepage": "https://github.com/niccolofanton/morphing-ascii-shader#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niccolofanton/morphing-ascii-shader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/niccolofanton/morphing-ascii-shader/issues"
+  },
+  "keywords": [
+    "three",
+    "threejs",
+    "postprocessing",
+    "pmndrs",
+    "ascii",
+    "halftone",
+    "shader",
+    "glsl",
+    "webgl",
+    "effect",
+    "sdf",
+    "creative-coding"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "types",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "node tools/launch-mobile.mjs",
+    "dev:android": "node tools/launch-mobile.mjs android",
+    "dev:ios": "node tools/launch-mobile.mjs ios",
+    "build": "vite build && vite build --config vite.config.demo.js",
+    "build:demo": "vite build --config vite.config.demo.js",
+    "preview": "vite preview --config vite.config.demo.js",
+    "prepublishOnly": "npm run build",
+    "serve": "vite --config vite.config.demo.js --host localhost"
+  },
+  "peerDependencies": {
+    "postprocessing": ">=6.36.0",
+    "three": ">=0.161.0"
+  },
+  "devDependencies": {
+    "@niccolofanton/driftpane": "^1.4.2",
+    "postprocessing": "6.36.3",
+    "three": "0.161.0",
+    "tweakpane": "4.0.5",
+    "vite": "^8.0.16"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.0.0",
+      "onFail": "download"
+    }
+  }
+}
