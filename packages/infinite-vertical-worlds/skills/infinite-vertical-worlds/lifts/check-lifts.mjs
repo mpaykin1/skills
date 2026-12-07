@@ -448,6 +448,7 @@ async function checkBrakeCooling(page, engine) {
   // Advance the simulation in this page only. The normal route above
   // still runs the original HTML at the regular frame rate.
   const fixture = source.replace(marker, `
+window.brakeTestLandingHeight = () => CAGE_HI;
 window.advanceBrakeTest = seconds => {
   const frameTime = manualTime;
   pilotedCagePosition(frameTime + seconds);
@@ -477,6 +478,14 @@ ${marker}`);
   assert.match(await status.textContent(), /^Тормоз остывает/);
   assert.equal(await control('travel').isDisabled(), true);
   assert.match(await control('travel').textContent(), /Вниз/);
+  // The test clock updates the controls synchronously, before WebGL draws.
+  const frame = await page.locator('canvas').getAttribute('data-frames');
+  await page.waitForFunction(previous => {
+    const canvas = document.querySelector('canvas');
+    return Number(canvas.dataset.frames) > previous
+      && Math.abs(window.__ivwLift.mech().cageY - window.brakeTestLandingHeight()) < 1e-6;
+  }, Number(frame));
+  assert.match(await status.textContent(), /^Тормоз остывает/);
   const output = resolve(process.env.IVW_SCREENSHOTS || 'ivw-water-screenshots');
   await page.screenshot({path: resolve(output, `${engine}-water-brake-cooling.png`)});
 
