@@ -31,5 +31,15 @@ export async function probeChromiumJoystick(page) {
   }
   assert.match(await page.locator('#v7Knob').evaluate(element => element.style.transform), /^translate\(-50%,\s*-50%\)$/);
   assert.equal(await page.evaluate(() => window.__isle.G.state), 'play');
-  return {driver: 'chromium-cdp-touch', horizontalMovement: true, releasedKnob: true};
+  await page.waitForFunction(() => {
+    const game = window.__isle, velocity = game.player.vel;
+    return game.G.state === 'play' && Math.hypot(velocity.x, velocity.z) < .02;
+  }, null, {timeout: 30_000});
+  const stopped = await page.evaluate(() => ({time: window.__isle.G.time, position: window.__isle.player.pos.toArray()}));
+  await page.waitForFunction(time => window.__isle.G.time > time + .3, stopped.time, {timeout: 30_000});
+  const after = await page.evaluate(() => ({state: window.__isle.G.state, position: window.__isle.player.pos.toArray()}));
+  assert.equal(after.state, 'play');
+  assert.ok(Math.hypot(stopped.position[0]-after.position[0], stopped.position[2]-after.position[2]) < .02,
+    'Released joystick must leave the live player stopped across continuing frames');
+  return {driver: 'chromium-cdp-touch', horizontalMovement: true, releasedKnob: true, playerStopped: true};
 }
