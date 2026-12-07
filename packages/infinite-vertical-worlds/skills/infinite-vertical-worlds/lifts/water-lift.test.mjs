@@ -84,3 +84,24 @@ for (const [key,limit] of [['brakeForce',rated.requiredBrakeForce],['brakePower'
 }
 assert.throws(()=>createWaterLift({...config,brakeForce:undefined},occupants),TypeError);
 console.log('Water lift brake: static holding force, peak power and full descent energy ratings PASS');
+
+const ratedDescent = createWaterLift(config, occupants);
+assert.equal(ratedDescent.board('rider'), true);
+assert.equal(ratedDescent.board('cargo'), true);
+assert.equal(ratedDescent.depart('upper'), true);
+assert.equal(ratedDescent.tick(config.duration).station, 'upper');
+assert.equal(ratedDescent.depart('lower'), true);
+const descending = ratedDescent.tick(config.duration / 2);
+ratedDescent.setFlow(0);
+const brakingDescent = ratedDescent.tick(.5);
+assert.equal(brakingDescent.braking, true);
+assert.ok(brakingDescent.position[1] < descending.position[1]);
+const heldDescent = ratedDescent.tick(.5);
+assert.equal(heldDescent.driveScale, 0);
+assert.ok(heldDescent.position[1] > config.lower[1]);
+assert.deepEqual(ratedDescent.tick(10).position, heldDescent.position);
+ratedDescent.useReserve(true);
+assert.equal(ratedDescent.tick(config.duration).station, 'lower');
+assert.equal(ratedDescent.unload('rider'), true);
+assert.equal(ratedDescent.unload('cargo'), true);
+console.log('Water lift: loaded descent brakes and resumes on reserve PASS');
