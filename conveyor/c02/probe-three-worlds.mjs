@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {dirname} from 'node:path';
 import {createRequire} from 'node:module';
 
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
@@ -9,8 +10,10 @@ const {build, transform} = requireTool('esbuild');
 const sourceHash = '2aafc5360d33a7a57ea52b5fbdfa48cd312bd79273df130d7431db36763ae41c';
 const runtime = fileURLToPath(new URL('./three-worlds-probe-runtime.mjs', import.meta.url));
 
-const [input, output] = process.argv.slice(2);
-if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html');
+const [input, output, option] = process.argv.slice(2);
+if (option && option !== '--character-shader') throw Error('Unknown diagnostic option');
+const characterShader = option === '--character-shader';
+if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html [--character-shader]');
 const bytes = await readFile(input);
 if (createHash('sha256').update(bytes).digest('hex') !== sourceHash) throw Error('Unexpected Three Worlds source SHA-256');
 const html = bytes.toString('utf8');
@@ -28,7 +31,18 @@ const wrapper = `${anchor}if(q===globalThis.__isle?.scene)globalThis.__c02Scene=
 const patched = pretty.slice(0, begin) + wrapper + pretty.slice(end + '\n        };'.length);
 // Parse and compact the modified source before producing the temporary page.
 const compact = (await transform(patched, {minify: true})).code;
-const bundled = await build({entryPoints: [runtime], bundle: true, write: false,
+const characterModule = fileURLToPath(new URL('./three-worlds-character-shader.mjs', import.meta.url)).replaceAll('\\', '/');
+const plugins = characterShader ? [{name: 'pinned-character-experiment', setup(builder) {
+  builder.onLoad({filter: /auto-three-runtime\.mjs$/}, async args => {
+    const source = await readFile(args.path, 'utf8');
+    const anchor = 'resolveShader: REAL_ASCII_OBSERVER_V7 ? resolveObserverV7Shader : undefined,';
+    if (source.split(anchor).length !== 2) throw Error('Runtime resolver seam changed');
+    return {loader: 'js', resolveDir: dirname(args.path), contents:
+      `import {isThreeWorldsCharacter,resolveThreeWorldsCharacter} from ${JSON.stringify(characterModule)};\n` +
+      source.replace(anchor, `resolveShader: resolveThreeWorldsCharacter,resolve: (m,o)=>isThreeWorldsCharacter(m,o)?'skin':o.userData?.asciiMaterial||m.userData?.asciiMaterial||'default',`)};
+  });
+}}] : [];
+const bundled = await build({plugins,entryPoints: [runtime], bundle: true, write: false,
   format: 'iife', globalName: 'C02AsciiProbe', minify: true,
   define: {REAL_ASCII_OBSERVER_V7: 'false'}});
 if (bundled.outputFiles.length !== 1 || bundled.warnings.length) throw Error('Unexpected probe runtime output');
@@ -36,4 +50,4 @@ const replacement = `<script>${bundled.outputFiles[0].text}</script><script>${co
 const candidate = html.slice(0, script.index) + replacement + html.slice(script.index + script[0].length);
 await writeFile(output, candidate, {flag: 'wx'});
 console.log(JSON.stringify({sourceSha256: sourceHash, sourceBytes: bytes.length,
-  candidateBytes: Buffer.byteLength(candidate), diagnosticOnly: true}));
+  candidateBytes: Buffer.byteLength(candidate), characterShader, diagnosticOnly: true}));
