@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createWaterLift, waterLiftProfile} from './water-lift.mjs';
 const config = {lower:[0,0,0],upper:[0,8,0],duration:30,capacity:150,cageMass:60,
-  friction:40,head:4,flow:.1,efficiency:.7,drumRadius:.2,gearRatio:4,reservePower:1500};
+  friction:40,head:4,flow:.1,efficiency:.7,drumRadius:.2,gearRatio:4,reservePower:1500,brakeForce:3000,brakePower:1500,brakeEnergy:20000};
 const occupants = {rider:{id:'hero',mass:80,station:'lower'},cargo:{id:'crate',mass:55,station:'lower'}};
 const lift = createWaterLift(config, occupants);
 assert.equal(lift.board('rider'),true);
@@ -76,3 +76,11 @@ assert.equal(interrupted.tick(30).station,'upper');
 assert.equal(interrupted.unload('rider'),true);
 assert.equal(interrupted.unload('cargo'),true);
 console.log('Water lift: interrupted braking and recovery PASS');
+
+const rated=waterLiftProfile({...config,height:8});
+assert.ok(rated.requiredBrakeEnergy > (config.capacity+config.cageMass)*9.81*8);
+for (const [key,limit] of [['brakeForce',rated.requiredBrakeForce],['brakePower',rated.requiredBrakePower],['brakeEnergy',rated.requiredBrakeEnergy]]) {
+  assert.throws(()=>createWaterLift({...config,[key]:limit*.99},occupants),RangeError,key+' rejects undersized brake');
+}
+assert.throws(()=>createWaterLift({...config,brakeForce:undefined},occupants),TypeError);
+console.log('Water lift brake: static holding force, peak power and full descent energy ratings PASS');

@@ -11,20 +11,26 @@ export function waterLiftProfile({height, duration, capacity, cageMass, friction
   const peakSpeed = 1.875 * height / duration;
   const peakAcceleration = 10 / Math.sqrt(3) * height / duration ** 2 + peakSpeed * 1.875 / driveSeconds;
   const requiredPower = ((capacity + cageMass) * (9.81 + peakAcceleration) + friction) * peakSpeed;
-  return {peakSpeed, peakAcceleration, requiredPower, waterPower: 1000 * 9.81 * flow * head * efficiency};
+  const requiredBrakeForce = (capacity + cageMass) * (9.81 + peakAcceleration);
+  const requiredBrakePower = requiredBrakeForce * peakSpeed;
+  // Conservative full descent plus the maximum kinetic energy: no regeneration assumed.
+  const requiredBrakeEnergy = (capacity + cageMass) * (9.81 * height + .5 * peakSpeed ** 2);
+  return {peakSpeed, peakAcceleration, requiredPower, requiredBrakeForce, requiredBrakePower, requiredBrakeEnergy, waterPower: 1000 * 9.81 * flow * head * efficiency};
 }
 
 // A controller only: scene integration must provide the wheel, drum, rope,
 // brake, safe landings and independent escape ladder before release.
 export function createWaterLift(configuration, occupants) {
-  const {lower, upper, drumRadius, gearRatio, reservePower, ...profile} = configuration;
+  const {lower, upper, drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy, ...profile} = configuration;
   if (!Array.isArray(lower) || !Array.isArray(upper) || lower.length !== 3 || upper.length !== 3
       || ![...lower, ...upper].every(Number.isFinite) || upper[1] <= lower[1]
       || lower[0] !== upper[0] || lower[2] !== upper[2]
-      || ![drumRadius, gearRatio, reservePower].every(v => Number.isFinite(v) && v > 0))
+      || ![drumRadius, gearRatio, reservePower, brakeForce, brakePower, brakeEnergy].every(v => Number.isFinite(v) && v > 0))
     throw new TypeError('Invalid water lift path or drive');
   const height = upper[1] - lower[1];
   let power = waterLiftProfile({...profile, height});
+  if (brakeForce < power.requiredBrakeForce || brakePower < power.requiredBrakePower || brakeEnergy < power.requiredBrakeEnergy)
+    throw new RangeError('Brake cannot hold and stop the rated descent');
   if (reservePower < power.requiredPower) throw new RangeError('Reserve drive cannot recover the rated load');
   const carrier = createStationTransport({
     path: u => [lower[0], lower[1] + height * u, lower[2]],
