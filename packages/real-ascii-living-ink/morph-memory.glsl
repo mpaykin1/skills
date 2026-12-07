@@ -3,12 +3,27 @@ varying vec2 vUv;
 uniform sampler2D uPrev, uScene;
 uniform vec2 uGridSize, uCellPx, uBufferPx;
 uniform float uDt, uRate;
-uniform bool uReset;
+uniform bool uReset; uniform float uFxMode; uniform sampler2D fxLut;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float tone(vec2 uv){return pow(max(luma(texture2D(uScene,clamp(uv,0.,1.)).rgb),0.),.57);}
 void main(){
  vec2 cellIndex=floor(vUv*uGridSize);
  vec2 q=(cellIndex+.5)*uCellPx/uBufferPx,stepPx=uCellPx/uBufferPx;
+ 
+ if(uFxMode>.5){
+  float values[9];float mn=1.,mx=0.,sum=0.;
+  for(int j=0;j<9;j++){
+   float x=mod(float(j),3.)-1.,y=1.-floor(float(j)/3.);
+   float v=tone(q+vec2(x,y)*stepPx/3.);
+   values[j]=v;mn=min(mn,v);mx=max(mx,v);sum+=v;
+  }
+  float mean=sum/9.,mid=(mn+mx)*.5,mask=0.,bit=1.;
+  for(int j=0;j<9;j++){mask+=step(mid,values[j])*bit;bit*=2.;}
+  float h=fract(sin(dot(mod(cellIndex,251.),vec2(12.9898,78.233)))*43758.5453);float ramp=clamp(mean+(h-.5)*.10*smoothstep(.06,.24,mean),0.,1.);float index=mx-mn<.16?512.+floor(ramp*255.+.5):mask;
+  float glyph=texture2D(fxLut,vec2((index+.5)/768.,.5)).r;
+  gl_FragColor=vec4(mean,mn,glyph,mx);return;
+ }
+
  float target=tone(q);
  float tl=tone(q+vec2(-stepPx.x,stepPx.y)),t=tone(q+vec2(0.,stepPx.y)),tr=tone(q+stepPx);
  float l=tone(q-vec2(stepPx.x,0.)),r=tone(q+vec2(stepPx.x,0.));
