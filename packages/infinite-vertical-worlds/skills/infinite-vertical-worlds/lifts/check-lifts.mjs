@@ -480,15 +480,25 @@ async function run(type, opts = {}) {
       const next = starts[k + 1] ?? total;
       for (const f of [0.35, 0.8]) {
         const pos = s + (next - s) * f;
-        const expected = await page.evaluate(p => {
+        const sample = await page.evaluate(p => {
           const { ST, ROUTE } = window.__ivwLift;
+          const canvas = document.querySelector('canvas');
           ST.pos = p;
           ST.vel = 0;
-          return ROUTE.at(p).n;
+          const segment = ROUTE.at(p);
+          return {
+            pos: segment.pos,
+            name: segment.n,
+            frame: canvas.dataset.renderer === 'canvas-compatibility' ? null : Number(canvas.dataset.frames)
+          };
         }, pos);
-        await page.waitForTimeout(450);
+        await page.waitForFunction(({ pos, frame }) => {
+          const canvas = document.querySelector('canvas');
+          return window.__ivwLift.ST.seg.pos === pos
+            && (frame === null || Number(canvas.dataset.frames) > frame);
+        }, sample);
         const r = await page.evaluate(() => { const L = window.__ivwLift, m = L.mech(); return {k: L.ST.seg.k, n: L.ST.seg.n, y: L.ST.seg.p[1], ...m}; });
-        assert.equal(r.n, expected, 'rendered segment matches the sampled route position');
+        assert.equal(r.n, sample.name, 'rendered segment matches the sampled route position');
         seen.add(r.n);
         if (r.n === 'liftUp') assert.ok(Math.abs(r.cy - r.y) < 1e-6, 'caisson must carry the boat');
         if (r.n === 'lockLower') { assert.ok(Math.abs(r.lockY - r.y) < 1e-6, 'lock water must carry the boat'); assert.equal(r.gUp, 0); assert.equal(r.gDown, 0); }
