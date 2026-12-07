@@ -72,6 +72,15 @@ if manual:
     head: 10, flow: .14, efficiency: .72, drumRadius: .6, gearRatio: 3,
     reservePower: 15000, brakeForce: 12000, brakePower: 15000, brakeEnergy: 60000
   }""")
+    if water:
+        controls = controls.replace('function showCageState(state) {',
+            'function showCageState(state) {updateWaterDrive(state);')
+        controls = controls.replace('[station, destination, riderStation, cargoStation].join',
+            '[station, destination, riderStation, cargoStation, state.braking, state.driveScale === 0, state.reserve, waterDrive.flow].join')
+        controls = controls.replace("const status = station ?", "const status = !station && state.braking ? 'Торможение' : !station && state.brake && state.driveScale === 0 ? 'Лифт остановлен' : station ?")
+        controls = controls.replace('cageButtons.travel.disabled = !station;',
+            'cageButtons.travel.disabled = !station || (!state.reserve && !waterDrive.flow);')
+        controls += '\n' + Path(__file__).with_name('water-controls.js').read_text()
     lock = Path(__file__).with_name('lock-transport.mjs').read_text().split('\n', 1)[1]
     lock = lock.replace('export function createLockTransport(', 'function createLockTransport(')
     lock_controls = Path(__file__).with_name('lock-controls.js').read_text()
@@ -88,7 +97,11 @@ if manual:
     KIT = KIT.replace(' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;',
                       " if(lockState){lockY=lockState.position;gUp=manualGateOpening('upper');gDown=manualGateOpening('lower');}\n"
                       ' gUp=lockGateCanOpen(lockY,CANAL_Y,gDown)?gUp:0;')
-    rep('<script>(()=>{', Path(__file__).with_name('cage-controls.html').read_text() + Path(__file__).with_name('lock-controls.html').read_text() + Path(__file__).with_name('caisson-controls.html').read_text() + '<script>(()=>{')
+    cage_html = Path(__file__).with_name('cage-controls.html').read_text()
+    if water:
+        cage_html = cage_html.replace('<button type="button" data-cage="close">',
+            '<button type="button" data-cage="flow" disabled>Вода: вкл</button><button type="button" data-cage="reserve" disabled>Резерв: выкл</button><button type="button" data-cage="close">')
+    rep('<script>(()=>{', cage_html + Path(__file__).with_name('lock-controls.html').read_text() + Path(__file__).with_name('caisson-controls.html').read_text() + '<script>(()=>{')
     KIT = KIT.replace('let cageY=cageRide(t).position[1];',
                       'let cageY=pilotedCagePosition(t);')
     KIT = KIT.replace('ell(0,.62,0', 'const cageRiderMesh=[];mesh=cageRiderMesh;ell(0,.62,0')

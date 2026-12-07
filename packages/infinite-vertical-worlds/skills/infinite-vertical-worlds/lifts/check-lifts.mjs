@@ -422,6 +422,13 @@ async function checkWaterLift(page, engine) {
   ]) {
     await control('travel').tap();
     await waitForStatus(moving);
+    await control(name === 'ascent' ? 'flow' : 'reserve').tap();
+    await waitForStatus('Лифт остановлен');
+    const held = await page.evaluate(() => window.__ivwLift.mech().cageY);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.__ivwLift.mech().cageY), held, 'Stopped drive must hold the loaded cage');
+    await control('reserve').tap();
+    await waitForStatus(moving);
     assert.match(await status.textContent(), /Пассажир: в лифте · Груз: в лифте/);
     await page.screenshot({path: resolve(output, `${engine}-water-${name}.png`)});
     await waitForStatus(arrival);
