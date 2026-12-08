@@ -44,7 +44,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 |03|Isladjan ASCII|https://github.com/isladjan/ascii|V|
 |04|Morphing ASCII Shader|https://github.com/niccolofanton/morphing-ascii-shader|V|
 |05|ASCII-FX|https://github.com/Amir-Abushanab/ascii-fx|V|
-|06|AuraASCII|https://github.com/sunilgentyala/auraascii|U|
+|06|AuraASCII|https://github.com/sunilgentyala/auraascii|V|
 |07|Asciify|https://github.com/sister-software/asciify|U|
 |08|WebGL Fluid Simulation|https://github.com/PavelDoGreat/WebGL-Fluid-Simulation|U|
 |09|OpenVDB|https://github.com/AcademySoftwareFoundation/openvdb|U|
@@ -109,10 +109,10 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 ## Начальный прогресс
 
 - Всего: 64 позиции.
-- Установлено подтверждённо (I+V): 14.
-- Интегрировано и проверено в демонстрационной цепочке (V): 14.
-- Осталось закрыть: 50.
-- Не проверено (U): 50.
+- Установлено подтверждённо (I+V): 15.
+- Интегрировано и проверено в демонстрационной цепочке (V): 15.
+- Осталось закрыть: 49.
+- Не проверено (U): 49.
 - Блокеры (B): 0 выявленных.
 - Реальное наличие ранее установленных библиотек неизвестно до инвентаризации.
 - Демо: demo.html (автономное, визуально проверено в Chromium на Windows).
@@ -150,3 +150,7 @@ F. Кино: 43–49. Глубина и нормали переиспользу�
 2026-12-07 — 04 Morphing ASCII Shader / evolving-ascii-shader 1.0.1 V, MIT, upstream ec44898757086d74f42dea9b1a13436ad5af0ec9. Оригиналы и LICENSE в vendor/morphing-ascii-shader. EDT/SDF-атлас и магнитная интерполяция формы, экспоненциальная память ячеек и направленные контуры Sobel адаптированы к Three r160 без нового EffectComposer. MORPH использует два малых RGBA8 ping-pong RT (один тексель на ячейку), один update на кадр только в MORPH, финальный общий проход, локальный мягкий SDF-ореол; оригинальный 64-tap InkBleed не подключён. Сброс памяти при смене режима, размера/качества, drag и длинном разрыве. Проверены Chromium file:// в обеих ориентациях, смена пяти режимов, реальные меняющиеся данные памяти и ненулевая активность morph/контуров, движение маятника, семь проёмов и два твёрдых участка Rapier, ошибки WebGL/JS 0. Все прежние режимы, модели и анимации сохранены; FPS телефона и соответствие художественному эталону не подтверждены. V=13, U=51. Далее 05 ASCII-FX.
 
 2026-12-07 — 05 ASCII-FX V: @ascii-fx/core 0.11.0 (MIT, npm integrity закреплена), upstream d190bfd4caa76d9a842b769ea582fa9c9197d8b7. Оригинальный matchBand structural-v1 офлайн создал 768 записей LUT (512 бинарных паттернов 3×3, развёрнутых в 8×8, и 256 уровней яркости). 25 глифов Geist Mono из upstream профиля, лицензия OFL приложена. STRUCT на GPU использует приближённый 3×3 matcher, стабильный dithering плоских зон и общий cell-resolution RT с MORPH; это не точный structural-v1 для произвольных живых кадров. Без CPU readback в runtime, без нового composer. Chromium file://: все 25 глифов реально используются, недопустимых индексов 0, данные кадров меняются, обе ориентации и 6 режимов проверены, ошибок JS/WebGL 0; маятник движется и 7 проёмов Rapier сохранены. Мобильный FPS не измерен, художественный эталон не достигнут. V=14, U=50. Далее 06 AuraASCII.
+
+2026-12-08 — 06 AuraASCII 0.1.0 V, MIT, upstream ece8e1be3326a82908f212b0aeed1bdd5b778a41. Исходные GLSL и LICENSE сохранены в vendor/auraascii. Оригинальные Sobel и luminance-edge blend адаптированы к общему cell-resolution RT и SDF-атласу, без дополнительного Three.js или React. Режим AURA: направление контуров, мелкие детали, непрерывное смешение соседних глифов. Chromium file://: 390×844/844×390, семь режимов, ненулевые изменяющиеся данные границ, ошибки JS/WebGL 0, внешние HTTP-запросы 0, физика и семь отверстий сохранены. FPS телефона не измерен. V=15, U=49. Далее 07 Asciify.
+
+Обязательная выдача: не использовать raw.githubusercontent.com как пользовательскую ссылку на HTML. При каждом выпуске предоставлять скачиваемый самостоятельный .html как вложение релиза либо файл чата, а не страницу исходного кода. Для релизов использовать отдельный тег living-ink-preview-vNNN, prerelease, не изменять основную ветку. Проверять наличие вложения и совпадение его байтов со сборкой.

@@ -5,12 +5,34 @@ uniform vec2 uGridSize, uCellPx, uBufferPx;
 uniform float uDt, uRate;
 uniform bool uReset; uniform float uFxMode; uniform sampler2D fxLut;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
+float auraLum(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
 float tone(vec2 uv){return pow(max(luma(texture2D(uScene,clamp(uv,0.,1.)).rgb),0.),.57);}
 void main(){
  vec2 cellIndex=floor(vUv*uGridSize);
  vec2 q=(cellIndex+.5)*uCellPx/uBufferPx,stepPx=uCellPx/uBufferPx;
  
- if(uFxMode>.5){
+ if(uFxMode>1.5){vec2 pixel=max(vec2(1.0),uCellPx*.27)/uBufferPx;
+  float tl = auraLum(texture2D(uScene, q + pixel * vec2(-1.0, -1.0)).rgb);
+  float tc = auraLum(texture2D(uScene, q + pixel * vec2( 0.0, -1.0)).rgb);
+  float tr = auraLum(texture2D(uScene, q + pixel * vec2( 1.0, -1.0)).rgb);
+  float ml = auraLum(texture2D(uScene, q + pixel * vec2(-1.0,  0.0)).rgb);
+  float mr = auraLum(texture2D(uScene, q + pixel * vec2( 1.0,  0.0)).rgb);
+  float bl = auraLum(texture2D(uScene, q + pixel * vec2(-1.0,  1.0)).rgb);
+  float bc = auraLum(texture2D(uScene, q + pixel * vec2( 0.0,  1.0)).rgb);
+  float br = auraLum(texture2D(uScene, q + pixel * vec2( 1.0,  1.0)).rgb);
+
+  float gx = -tl - 2.0*ml - bl + tr + 2.0*mr + br;
+  float gy = -tl - 2.0*tc - tr + bl + 2.0*bc + br;
+
+  float magnitude = clamp(sqrt(gx*gx + gy*gy) * 2.0, 0.0, 1.0);
+
+  float angle = magnitude > .001 ? atan(gy, gx) * 0.15915494309 + 0.5 : .5;
+
+  float centerLum = auraLum(texture2D(uScene, q).rgb);
+
+ gl_FragColor=vec4(magnitude,angle,centerLum,1.);return;
+}
+if(uFxMode>.5){
   float values[9];float mn=1.,mx=0.,sum=0.;
   for(int j=0;j<9;j++){
    float x=mod(float(j),3.)-1.,y=1.-floor(float(j)/3.);
