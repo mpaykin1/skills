@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {progressClock,compareInventory,validateBaseline} from './guards.mjs';
+const state=(p)=>({progress:p,goal:'exit',level:1,done:false});
+let c=progressClock(0);c.observe(state(0),0);c.observe(state(1),60001);assert.equal(c.result().max,60001);console.log('late recovery after >60s: caught');
+c=progressClock(0);c.observe(state(0),0);c.observe(state(0),60000);assert.equal(c.result().max,60000);c.observe(state(0),60001);assert.equal(c.result().max,60001);console.log('60s boundary: correct');
+c=progressClock(0);c.observe(state(0),0);c.observe(null,1);assert.equal(c.result().missing,true);console.log('missing semantic state: caught');
+assert.equal(compareInventory({items:['door','fake']},['door','hidden']).status,'FAIL');console.log('equal-count asset replacement: caught');
+assert.equal(compareInventory({items:['door','door']},['door','hidden']).status,'РУЧНАЯ');console.log('duplicate inventory ID: cannot pass');
+assert.equal(compareInventory({items:['door','hidden','new']},['door','hidden']).status,'РУЧНАЯ');console.log('additive inventory: no loss, manual coverage remains');
+const b={schema:1,fixture:true,source:'original.html',sha256:'a'.repeat(64),profiles:{desktop:{}}};assert.throws(()=>validateBaseline(b,'a'.repeat(64),true));assert.throws(()=>validateBaseline(b,'b'.repeat(64),false));assert.equal(validateBaseline(b,'b'.repeat(64),true),b);console.log('same-file baseline and fixture substitution: blocked');
