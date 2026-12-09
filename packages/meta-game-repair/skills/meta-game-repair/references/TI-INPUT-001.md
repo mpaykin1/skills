@@ -1,0 +1,7 @@
+# TI-INPUT-001 — Twilight Isle: stop walking after the stick loses capture
+
+This is Twilight Isle, not Twilight Isle Classic or Twilight Isles. Owner source is meta6-lab / ashen-sumerek/index.html, SHA-256 07f492e005b63b797e3aabd1214702006cd97164f80acdfbcb7710ddfa3c9814. It preserves the dusk island, icy fjord and Ashen Path. 8423 exact shared lines out of its 8706-line game module, versus the October deployment's 8798 lines; we did not use the hosted runtime as a source.
+
+Real Chromium touchscreen regression: capture a thumb-stick pointer, drag to move, explicitly release capture and move the still-down pointer again. The owner baseline leaves the stick visible/active; the candidate clears it. Normal camera release still carries inertia, canceled or lost camera capture does not. Portrait action and landscape transition tested in Chromium; not tested on a physical iPhone.
+
+The independently implemented Playgama Bridge adapter keeps the existing flat isle_save keys and won't write after unsuccessful initial load. Browser test triggers a controlled victory to verify new best time, reloads through the SDK, selects the fjord and Ashen Path through real buttons and starts gameplay. It is not a complete run through all three levels or an authenticated hosted-storage test. Run triage/test-twilight.cjs from the reproduction workspace to compare original and candidate. It expects owner/index.html and the candidate HTTP root.

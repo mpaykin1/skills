@@ -1,0 +1,58 @@
+# Карта взаимного усиления (проверенные имена установленных скиллов на момент создания)
+При каждом запуске сверяй с актуальным skills__list. Формат URI: skills://plugins/<строка>/skill.md. Если модуль недоступен, не выдумывай его работу; используй имеющийся совместимый путь. Это маршрутизация к существующим инструментам, а не копия их бинарников.
+
+| Маршрут | Роль и уже применяемые OSS |
+|---|---|
+| skill-synergy-manager/skill-synergy-manager; skill-synergy-manager/nexus-project-operator; skill-synergy-manager/nexus-progress-guard | Управление полномочиями, каталог, интеграционные блокеры, один реальный шаг |
+| meta-game-fusion/meta-game-fusion; meta-game-fusion/sprite-stacking-primary | Tree-sitter: поиск механик; Qdrant: поиск разрешённых ресурсов; ScanCode: права; Rete.js: связи; inkjs: сценарий; Rapier: физика; Recast: путь; YUKA: steering; XState: состояния; Three.js: визуал; BVH: пространственные запросы; Quarks/Howler: реакция |
+| hero-animator/hero-animator; hero-animator/anti-jerk-animation | Ремонт существующего HTML, ввод, оригинальные RGBA позы; MaxRects упаковка; rembg по назначению; не интерполировать героя через RIFE |
+| animation-quality/animation-quality; blender-model-animation-enhancer/blender-model-animation-enhancer | GIF/APNG/GLB, Blender, Rigify, glTF Validator, качество движения; не заменять позы |
+| monster-anatomy-3d/monster-anatomy-3d; sprite-stacking-grunge/sprite-stacking-grunge; living-image-animator/sprite-stacking-3d | Настоящий объём, единый риг, срезы, живые объекты |
+| cinematic-scene-director/cinematic-scene-director | Композиция и постановочный свет, Blender |
+| game-style-forge/game-style-forge; game-style-forge/webgl-lint-bridge; game-style-forge/spector-webgl-bridge; game-style-forge/glslang-shader-bridge; game-style-forge/mesa-cpu-render-bridge; game-style-forge/renderdoc-gpu-bridge | Диагностика и ремонт шейдеров/WebGL; WebGL Lint, Spector.js, glslang, Mesa, RenderDoc (native при наличии GPU) |
+| casual-game-studio/casual-game-studio | Tween.js, Three.js, Quarks, postprocessing, Blockbench, Rapier, glTF-Transform, KTX2; брать только отдельную подходящую механику, не менять игру на шаблон |
+| game-development-studio/game-visual-debugging; game-development-studio/game-performance-optimization; game-development-studio/game-asset-vendoring | game-dev CLI: локальная диагностика, метрики, проверка прав/ассетов. Соблюдать отдельные требуемые разрешения на команды, запись, запуск/GPU, не обходить их |
+| godot-game-to-html/godot-game-to-html; godot-game-to-html/visual-parity-guard; godot-game-to-html/browser-parity-capture | Godot/Unity исходники, Playwright и Pixelmatch, Khronos validator, glTF-Transform, meshoptimizer, KTX2/Basis, оригинальный playable build |
+| music-skill/music | Оригинальная музыка, Tonal.js, Tone.js, Music21, FluidSynth; адаптивные события, не менять утверждённый саундтрек |
+| meta-games-catalog-updater/meta-games-catalog-updater | Только при отдельной задаче публикации каталога |
+
+Общий поток: входные файлы → диагностика и поиск причины → существующий repair-модуль → единые игровые события → согласованные движение/физика/AI/звук/FX → фактический playable результат. Один хозяин каждой системы, не устанавливать дубликаты. При использовании META Fusion XState управляет переходами NPC, YUKA steering, Recast путём, Rapier позицией, анимация следует состоянию, не определяет коллизии. Rete и inkjs могут задавать квесты и ветвления, если уже совместимы; отладчик не остаётся в релизе. Не добавлять зависимости только ради количества. При несовместимости использовать существующий runtime, а не массовый upgrade.
+
+## fast-check v4.11.0 (дополнительный диагностический слой)
+Tree-sitter обнаруживает входы и переходы → независимая модель правил XState/Ink → fast-check генерирует цепочки → Playwright вызывает настоящие игровые действия → снимок состояния/ошибок → минимизация и seed/path → маршрутизация в Hero Animator (ввод), Rapier (физика), Recast/YUKA (маршрут), XState (состояния), Rete/inkjs (прогресс), Game Style Forge (рендер) → исправленный runtime → повтор контрпримера + независимый META BOT. Не дублировать физику или state machine и не добавлять диагностику в релиз. См. fast-check.md.
+
+## Dependency Cruiser 16.10.4
+Dependency Cruiser строит статический граф импортов → Tree-sitter локализует реальные символы/обработчики → Skill Nexus определяет владельца исправления → fast-check и Playwright воспроизводят действия в затронутых модулях → независимая проверка META BOT и uninstrumented runtime. Rapier/Recast/YUKA/XState сохраняют единственных владельцев состояния; граф помогает выявить нежелательные обратные связи, но не доказывает корректность поведения. Для графики маршрутизируй реальные runtime ошибки в WebGL Lint/Spector; для загрузки ассетов — в Fusion и vendoring; для Ink/Rete — в прогрессию. Не допускай новых циклов или пропавших импортов без подтверждённого объяснения.
+
+## jscodeshift 17.3.0 (AST-ремонт)
+Dependency Cruiser → подтверждённое ребро графа и потребители → Tree-sitter → локализация → jscodeshift/Recast → один исходный hash и один AST-кандидат → review/diff → повтор Dependency Cruiser → fast-check seed/path + реальный Playwright → META BOT → существующие анимация/физика/графика. Для ошибок UI/физики/сюжета адаптеры Hero Animator, Rapier/Recast/YUKA, XState, Ink/Rete остаются владельцами правил, AST только меняет конкретный подтверждённый участок. Результат — исправленная игра, а не диагностический файл. См. jscodeshift.md.
+
+## Vitest 4.1.12 (быстрый контур логики)
+Dependency Cruiser → затронутые импортеры → Tree-sitter → реальные символы и связанные проверки → fast-check seed/path → воспроизводимый дефект → jscodeshift → один кандидат → Vitest до/после (независимые XState/Ink правила и реальные игровые функции) → повтор графа/fast-check → Playwright/META BOT → исходные визуальные и производительные проверки. Rapier/Recast/YUKA, Hero Animator, Three.js, звук и FX не подменять моками: проверять реальную игру. Skill Nexus маршрутизирует причины, не добавляет новый runtime. См. vitest.md.
+
+## iv4xr Core / aplib 1.5.4 (целевое исследование)
+Общий fast-check/Playwright адаптер → реальные наблюдения → Java TestAgent с goal/tactic/oracle → исследование доступных действий → точная последовательность → replay/fast-check → Dependency Cruiser/Tree-sitter → jscodeshift → Vitest → повтор agent/replay → Playwright/META BOT. Игровые роли сохраняются: Rapier физика, Recast путь, YUKA steering, XState переходы, Ink/Rete задания, Hero Animator ввод и позы, Game Style Forge визуал. Skill Nexus координирует. Нет дублирующего движка и нового runtime. См. iv4xr.md.
+
+## StrykerJS 10.0.0 (mutation diagnostics)
+Dependency Cruiser + Tree-sitter → точный набор реальных модулей → Vitest baseline → StrykerJS временные мутации → Survived/NoCoverage как гипотезы → независимые правила XState/Ink и fast-check свойства → iv4xr/Playwright реальные действия → только воспроизведённая ошибка → jscodeshift/профильный ремонт → Vitest + replay + META BOT. Hero Animator, Rapier/Recast/YUKA, Sprite Stacking, GLSL, звук и FX продолжают пользоваться исходными событиями и движком. Skill Nexus выбирает один причинный ремонт, не меняя защиты. См. stryker.md.
+
+## Optuna 4.8.0 (CPU balance tuning)
+Dependency Cruiser → граф потребителей конфигурации → Tree-sitter → допустимые параметры → независимые fast-check/Vitest guards → существующий iv4xr/Playwright адаптер и реальные игровые измерения → Optuna TPE на train seeds → один кандидат → paired holdout → точечный конфиг/jscodeshift → повтор Vitest/fast-check/Stryker (при применимости)/iv4xr/Playwright/META BOT. Rapier, Recast, YUKA, XState, Ink/Rete остаются владельцами правил; Hero Animator, GLSL, Sprite Stacking и звук сохраняют согласованность с событиями. Skill Nexus не допускает оптимизации вместо FINISH или подмены интересности числом. См. optuna.md.
+
+## Mechflow 0.1.0 — модели механик и экономики
+Tree-sitter + Dependency Cruiser + XState/Ink/Rete → YAML модель Mechflow → граф связей и симуляция ресурсов → реальные игровые наблюдения iv4xr/Playwright → Optuna по реальным метрикам через optuna_bridge.py → fast-check воспроизводит ошибки → точечный ремонт jscodeshift → Vitest/Stryker → META BOT. Mechflow не заменяет физику, AI, сюжетный runtime или существующую проверку. Model advisory отдельно от игровых метрик; только одобренная откалиброванная модель может усилить hard guard. См. mechflow.md.
+
+## MiniSearch 7.2.0 — локальный индекс авторского каталога
+Dependency Cruiser + Tree-sitter + fast-check/iv4xr → поисковый запрос по реальным сломанным API/событиям → MiniSearch (лексика) + Qdrant (существующий поиск) → единые исходные catalogRef и SHA → ScanCode/Rete/проверки совместимости и ассетов → профильный repair/jscodeshift → Vitest/Stryker/fast-check → Playwright/META BOT. Mechflow и Optuna уточняют нужные взаимодействия и параметры, не разрешают автоматическую замену. Один каталог, один оригинальный runtime, никакого нового движка. См. minisearch.md.
+
+## ESLint 9.39.1 — ранняя диагностика JS
+Tree-sitter + Dependency Cruiser + фактические ошибки Playwright/fast-check/iv4xr → ESLint (точные rule/location/source hash, изолированный read-only анализ) → MiniSearch/Qdrant + ScanCode/Rete (разрешённые API/компоненты) → jscodeshift/профильный repair или отдельный узкий кандидат ESLint → тот же ESLint и граф → Vitest/fast-check/Stryker → реальный iv4xr/Playwright/META BOT → живой мир/графика/звук. Mechflow/Optuna получают только проверенные параметры и фактические игровые метрики. Skill Nexus координирует одну причинную правку, исходные правила и движок остаются. См. eslint.md.
+
+## ts-morph 27.0.0 — семантическая карта исходников
+ESLint + Tree-sitter + Dependency Cruiser → ts-morph (типы, определения, ссылки и диагностика с source SHA) → fast-check/iv4xr реальный контрпример → MiniSearch/Qdrant + ScanCode/Rete → jscodeshift/профильный ремонт → штатный TS + ESLint/граф + Vitest/Stryker/replay → Playwright/META BOT. Mechflow/Optuna получают подтверждённые связи и параметры, исходные Rapier/Recast/YUKA/XState/Ink и графика/звук сохраняются. Skill Nexus координирует одну правку; никаких новых runtime или ослабления защиты. См. ts-morph.md.
+
+## esbuild 0.25.12 — сборка и анализ байтов
+ESLint + Tree-sitter + ts-morph + Dependency Cruiser → jscodeshift/профильный ремонт → esbuild baseline/candidate и metafile → MiniSearch/Qdrant находят разрешённые альтернативы тяжёлым компонентам, ScanCode/Rete подтверждают права и совместимость → Vitest/fast-check/Stryker → iv4xr/Playwright/META BOT → визуальный и мобильный контроль. Mechflow/Optuna используют только реальную игровую конфигурацию/метрики, не размер bundle как меру интересности. glTF-Transform/meshoptimizer/KTX2 оптимизируют отдельные assets, Rapier/Recast/YUKA/XState/Ink/Three.js и их события остаются владельцами состояния. Skill Nexus выбирает один причинный шаг. Существующий сборщик сохраняется; никаких дубликатов runtime. См. esbuild.md.
+
+## Lighthouse 12.8.2 — навигационная производительность
+Lighthouse (повторные замеры, одинаковые условия) → esbuild metafile + Dependency Cruiser + ts-morph/Tree-sitter (причина байтов и CPU) → MiniSearch/Qdrant + ScanCode/Rete (разрешённые альтернативы) → jscodeshift/профильная оптимизация + glTF-Transform/meshoptimizer/KTX2 → повтор Lighthouse → Vitest/fast-check/Stryker → iv4xr/Playwright/META BOT и измерение реального FPS, визуальной идентичности и офлайн-запуска. Mechflow/Optuna используют подтверждённые игровые данные, не веб-оценку как прокси интересности. Skill Nexus координирует один шаг. Rapier/Recast/YUKA/XState/Ink/Three.js остаются владельцами runtime; Lighthouse не встраивается в игру и не заменяет другие проверки. См. lighthouse.md.
