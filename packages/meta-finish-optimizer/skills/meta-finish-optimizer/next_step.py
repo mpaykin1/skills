@@ -6,6 +6,7 @@ from pathlib import Path
 from preflight import discover, load, preview
 from reconcile import digest, plan
 from gate import validate
+from independent import prepare_candidates
 
 
 def decide(ledger, imports, prior=None, observed_current_version_number=None, now=None):
@@ -24,7 +25,8 @@ def decide(ledger, imports, prior=None, observed_current_version_number=None, no
     # Fresh scan remains available to META FINISH; avoid producing another large
     # immutable candidate when the same external prerequisite is still missing.
     if not storage:
-        return dict(result, action='wait_for_storage_cas', blocker='storage_current_version_number_unavailable')
+        return dict(result, action='wait_for_storage_cas', blocker='storage_current_version_number_unavailable',
+                    independent_preparation=prepare_candidates(ledger, imports, scan))
     if prior is not None and not stale:
         gate = validate(ledger, imports, prior, observed_current_version_number)
         if not any(r in gate['reasons'] for r in ('invalid_proposal','invalid_append_records','proposal_content_mismatch','malformed_proposal','invalid_projection')):
