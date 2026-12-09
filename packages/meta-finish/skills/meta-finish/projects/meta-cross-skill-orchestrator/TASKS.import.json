@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "project": "meta-cross-skill-orchestrator",
+  "tasks": [
+    {
+      "id": "cross-skill-C01",
+      "project": "meta-cross-skill-orchestrator",
+      "title": "Расширить реальное исполнение",
+      "source": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator",
+      "goal": "Подключить один следующий профильный адаптер из действующего авторского скилла; подготовить повторяемую очередь оставшихся адаптеров с точными версиями и зависимостями.",
+      "acceptance": [
+        "Реестр актуальных авторских скиллов сверён, для каждого указан реальный вход или точный блокер.",
+        "Четвёртый адаптер реально выполнен на разрешённом исходнике и его результат сохранён; первые три не регрессировали."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator; /META ASSETS/meta-cross-skill-orchestrator/candidates/broken-city-http-v019/state.json",
+      "dependencies": [],
+      "blocker": "Требуется сверка актуального checkpoint и разрешённого исполнителя",
+      "nextAction": "Прочитать актуальный релиз и существующий конвейер; выбрать готовый исполняемый компонент с наблюдаемым результатом, закрепить хеш, запустить на копии проекта и сохранить результат.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-03T09:44:00Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:44:00Z",
+          "status": "discovered",
+          "note": "Добавлено по запросу владельца; не считать выполненным или зарегистрированным в каноническом реестре до guarded reconciliation."
+        }
+      ]
+    },
+    {
+      "id": "cross-skill-C02",
+      "project": "meta-cross-skill-orchestrator",
+      "title": "Подключить авторизованный MCP-клиент",
+      "source": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator",
+      "goal": "Активировать существующий защищённый MCP-мост в разрешённой рабочей среде без открытия приватного исполнителя публичному интернету.",
+      "acceptance": [
+        "Из реального авторизованного клиента выполнены discovery/list/call с сохранением артефактов.",
+        "Отклоняются неавторизованные запросы; публичный World_server и оригиналы не изменены."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator; /META ASSETS/meta-cross-skill-orchestrator/candidates/broken-city-http-v019/state.json",
+      "dependencies": [],
+      "blocker": "Требуется сверка актуального checkpoint и разрешённого исполнителя",
+      "nextAction": "Проверить доступные локальные клиенты и существующий HTTP/stdio мост, выбрать разрешённый способ подключения; не разворачивать новый сервер без разрешения.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-03T09:44:00Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:44:00Z",
+          "status": "discovered",
+          "note": "Добавлено по запросу владельца; не считать выполненным или зарегистрированным в каноническом реестре до guarded reconciliation."
+        }
+      ]
+    },
+    {
+      "id": "cross-skill-C03",
+      "project": "meta-cross-skill-orchestrator",
+      "title": "Довести покрытие авторских скиллов",
+      "source": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator",
+      "goal": "Обеспечить единое перекрёстное исполнение: все текущие авторские скиллы оценивают вклад, применимые реально выполняются, неприменимые не запускаются.",
+      "acceptance": [
+        "На зафиксированном актуальном реестре каждый скилл имеет проверенный путь оценки и исполнения применимой работы.",
+        "Нет имитации запусков, рекурсивного fan-out, конфликтующих правок и дублирования задач. Блокеры не считаются выполнением."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator; /META ASSETS/meta-cross-skill-orchestrator/candidates/broken-city-http-v019/state.json",
+      "dependencies": [
+        "cross-skill-C01",
+        "cross-skill-C02"
+      ],
+      "blocker": "Ожидает: cross-skill-C01, cross-skill-C02",
+      "nextAction": "Продолжать очередь C01 по одному полезному адаптеру за цикл; проверять actual outputs, зависимости, хеши, восстановление и отсутствие повторов.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-03T09:44:00Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:44:00Z",
+          "status": "discovered",
+          "note": "Добавлено по запросу владельца; не считать выполненным или зарегистрированным в каноническом реестре до guarded reconciliation."
+        }
+      ]
+    },
+    {
+      "id": "cross-skill-C04",
+      "project": "meta-cross-skill-orchestrator",
+      "title": "Проверить совместную работу на реальной игре",
+      "source": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator",
+      "goal": "На одной разрешённой рабочей копии игры интегрировать полезный код и ассеты от нескольких профильных скиллов.",
+      "acceptance": [
+        "Есть видимый или игровой результат, а не только архив и статическая проверка.",
+        "Сохранены утверждённые модели, анимации, управление и механики; профильные проверки и браузерный запуск подтверждены."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator; /META ASSETS/meta-cross-skill-orchestrator/candidates/broken-city-http-v019/state.json",
+      "dependencies": [
+        "cross-skill-C03"
+      ],
+      "blocker": "Ожидает: cross-skill-C03",
+      "nextAction": "Выбрать согласованную игру из текущего проекта, восстановить checkpoint и выполнить ближайшее полезное улучшение совместным конвейером.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-03T09:44:00Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:44:00Z",
+          "status": "discovered",
+          "note": "Добавлено по запросу владельца; не считать выполненным или зарегистрированным в каноническом реестре до guarded reconciliation."
+        }
+      ]
+    },
+    {
+      "id": "cross-skill-C05",
+      "project": "meta-cross-skill-orchestrator",
+      "title": "Завершить и синхронизировать релиз",
+      "source": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator",
+      "goal": "Выпустить согласованный оркестратор с полной доступной реализацией, источниками, презентацией и проверяемым демонстрационным результатом.",
+      "acceptance": [
+        "Действующий релиз, разрешённый GitHub и META ASSETS совпадают по фактическому содержимому; ссылки проверены.",
+        "Приёмка C01–C04 подтверждена; незакрытые обязательные блокеры не скрыты."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-public-20261203/meta-assets/projects/meta-cross-skill-orchestrator; /META ASSETS/meta-cross-skill-orchestrator/candidates/broken-city-http-v019/state.json",
+      "dependencies": [
+        "cross-skill-C04"
+      ],
+      "blocker": "Ожидает: cross-skill-C04",
+      "nextAction": "Сверить фактические артефакты и версии, принять результат и остановить цикл улучшений.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-03T09:44:00Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:44:00Z",
+          "status": "discovered",
+          "note": "Добавлено по запросу владельца; не считать выполненным или зарегистрированным в каноническом реестре до guarded reconciliation."
+        }
+      ]
+    }
+  ]
+}

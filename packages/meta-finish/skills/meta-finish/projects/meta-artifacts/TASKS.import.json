@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "project": "meta-artifacts",
+  "tasks": [
+    {
+      "id": "artifacts-M01",
+      "project": "meta-artifacts",
+      "title": "Инвентаризация и точная очередь",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m01",
+      "goal": "Сверить актуальный CAS, все страницы доступной Library, file_id, revision, SHA-256; отделить оболочки каталогов, служебные HTML, чужие проекты и копии.",
+      "acceptance": [
+        "У каждой доступной HTML-записи есть фактический хеш или документированный блокер; одинаковые размеры не считаются дублями.",
+        "Очередь уникальных необработанных HTML, aliases, доступность и точный знаменатель сохранены."
+      ],
+      "priority": 2,
+      "status": "ready",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Перечитать CAS v6 и более свежие индексы; обработать все страницы списка, начать с новых 3D Pixel Worlds и неучтённых старых HTML.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "ready",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META ARTIFACTS 1.2.1",
+        "Skill Nexus 1.11.7 / meta-assets-library",
+        "META CHECKPOINT GUARD"
+      ]
+    },
+    {
+      "id": "artifacts-M02",
+      "project": "meta-artifacts",
+      "title": "Извлечение оставшихся ассетов и исходников",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m02",
+      "goal": "Пакетно извлечь уникальные ресурсы и код из очереди M01; сохранять оригиналы и provenance, не повторять уже сохранённые объекты.",
+      "acceptance": [
+        "Все доступные уникальные исходники из фиксированного снимка очереди обработаны; SHA-256 каждого объекта и диапазон исходника подтверждены.",
+        "Внешние и динамические ресурсы и зависимости либо сохранены, либо явно отмечены как недоступные; CAS-локаторы разрешаются, приватные bytes сохранены."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M01"
+      ],
+      "blocker": "Ожидает зависимости: M01",
+      "nextAction": "Обрабатывать небольшие партии, после каждой — upload, readback, индекс и checkpoint; не выполнять непроверенный код.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META ARTIFACTS / extract.py",
+        "Skill Nexus / meta-artifacts-ingest",
+        "META ASSETS",
+        "META CHECKPOINT GUARD"
+      ]
+    },
+    {
+      "id": "artifacts-M03",
+      "project": "meta-artifacts",
+      "title": "Проверка и выделение полезного кода",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m03",
+      "goal": "Разделить сохранённые исходники и реально пригодные повторно используемые модули; восстановить лицензии, зависимости и интерфейсы.",
+      "acceptance": [
+        "Синтаксис, зависимости, лицензии, изолированный запуск и профильные функциональные проверки зафиксированы на уровне модуля.",
+        "Проверенные модули отделены от candidate/runtime-unverified; неподтверждённый код не используется как verified."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M02"
+      ],
+      "blocker": "Ожидает зависимости: M02",
+      "nextAction": "Начать с малых автономных сцен; выполнить offline browser smoke, затем реальные сценарии; GPU/CPU проверки не подменяют друг друга.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META Game Repair 1.14.13",
+        "Skill Nexus / WebGL Lint / Spector.js",
+        "META Game Fusion 2.4.29",
+        "Game Style Forge 1.16.6",
+        "Animation Quality 0.21.15",
+        "META ASSETS"
+      ]
+    },
+    {
+      "id": "artifacts-M04",
+      "project": "meta-artifacts",
+      "title": "Объединение версий без потери функций",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m04",
+      "goal": "Одна каноническая версия на проект. Сопоставить ассеты, сцены, механики, звук, анимации и runtime; переносить уникальные возможности в новейшую подтверждённую базу.",
+      "acceptance": [
+        "Все подтверждённые уникальные нужные ассеты и функции интегрированы в реально работающие сцены; оригиналы сохранены; отличающиеся проекты не сливаются.",
+        "Нет регрессий согласованной графики, анимаций, контактов, управления и механик; конфликтующие версии/блокеры явно зарегистрированы."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M02"
+      ],
+      "blocker": "Ожидает зависимости: M02",
+      "nextAction": "Сначала инвентаризировать различия NOCTURNE, Адажио, Bullet Car, BLOCKWILD, ASH VEIL и остальные группы; работать по одному проекту.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META Game Fusion 2.4.29",
+        "META Game Repair 1.14.13",
+        "Animation Quality 0.21.15",
+        "Hero Animator 0.20.3",
+        "Blender Model Animation Enhancer 1.10.7",
+        "Sprite Stacking Asset Forge 0.9.2",
+        "Music Skill 0.31.2"
+      ]
+    },
+    {
+      "id": "artifacts-M05",
+      "project": "meta-artifacts",
+      "title": "Подключение всех авторских скиллов",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m05",
+      "goal": "Инвентаризировать актуальные собственные плагины; внедрить обязательное извлечение, сохранение, дедупликацию и обновление каталога после каждого полезного результата.",
+      "acceptance": [
+        "Каждый применимый авторский пакет имеет проверенный release с маршрутом и фактической проверкой передачи; новые пакеты наследуют стандарт.",
+        "Сохранены прежние возможности; неподключённые и неприменимые пакеты явно учтены; запись в каталоге сама по себе не считается подключением."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M01"
+      ],
+      "blocker": "Ожидает зависимости: M01",
+      "nextAction": "Сверить живой inventory; исправлять по одному пакету, readback релиза и публично-безопасного GitHub; не менять чужие плагины.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "Skill Nexus 1.11.7 / meta-assets-release-sync",
+        "META ARTIFACTS 1.2.1",
+        "META CHECKPOINT GUARD",
+        "META ASSETS"
+      ]
+    },
+    {
+      "id": "artifacts-M06",
+      "project": "meta-artifacts",
+      "title": "Единый актуальный каталог",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m06",
+      "goal": "Собрать актуальные проверенные автономные HTML в едином меню, один проект — одна карточка; указать фактических авторов-скиллов и версии.",
+      "acceptance": [
+        "Карточки содержат project ID, каноническую версию, происхождение, проверенную ссылку запуска и скачивания; неизвестное происхождение явно указано.",
+        "Нет повторных активных карточек; старые версии доступны в приватном архиве; актуальные игры запускаются без скачивания там, где доступен проверенный hosting."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M03",
+        "artifacts-M04"
+      ],
+      "blocker": "Ожидает зависимости: M03, M04",
+      "nextAction": "Восстановить последнюю версию каталога, обновлять после каждой подтверждённой интеграции; не выдавать локальную ссылку за веб-публикацию.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META ARTIFACTS 1.2.1",
+        "Skill Nexus",
+        "META Games Catalog Updater 1.2.1"
+      ]
+    },
+    {
+      "id": "artifacts-M07",
+      "project": "meta-artifacts",
+      "title": "Постоянный доступ к каталогу",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m07",
+      "goal": "Получить постоянную рабочую веб-ссылку на каталог через существующий бесплатный контур, не публикуя приватные файлы.",
+      "acceptance": [
+        "Проверена фактическая доступность каталога и launch/download на смартфоне; приватные игры доступны только разрешённым способом.",
+        "Не изменены main/meta6, права и серверы без отдельного разрешения; если существующий контур не позволяет безопасно разместить приватные HTML, статус blocked и точная причина."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M06"
+      ],
+      "blocker": "Ожидает зависимости: M06",
+      "nextAction": "Проверить существующий GitHub Pages/разрешённый хостинг; использовать только публично разрешённые материалы; приватный каталог оставить в Library до безопасного решения.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META ARTIFACTS",
+        "META Games Catalog Updater",
+        "Skill Nexus",
+        "META Game Repair"
+      ]
+    },
+    {
+      "id": "artifacts-M08",
+      "project": "meta-artifacts",
+      "title": "Финальная приёмка и восстановление",
+      "source": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md#m08",
+      "goal": "Подтвердить завершённость всей задачи по фактическим данным, а не по плану или числу файлов.",
+      "acceptance": [
+        "Вся зафиксированная очередь обработана, unresolved=0 или исключения явно согласованы; подтверждена работоспособность канонических проектов и маршрутов сохранения.",
+        "Пройдены проверка полноты, восстановление из checkpoint, сверка CAS и каталога, проверка ссылок; ledger и Library синхронизированы."
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "dependencies": [
+        "artifacts-M02",
+        "artifacts-M03",
+        "artifacts-M04",
+        "artifacts-M05",
+        "artifacts-M06",
+        "artifacts-M07"
+      ],
+      "blocker": "Ожидает зависимости: M02, M03, M04, M05, M06, M07",
+      "nextAction": "Сверить все критерии, повторно проверить текущие релизы, сохранить финальный checkpoint и дать ссылку; не закрывать при блокерах.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-01T11:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-01T11:05:00Z",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу пользователя; выполнение этапа не начато."
+        }
+      ],
+      "skills": [
+        "META FINISH",
+        "Skill Nexus",
+        "META CHECKPOINT GUARD",
+        "META ARTIFACTS",
+        "META Game Repair"
+      ]
+    }
+  ],
+  "projects": {
+    "meta-artifacts": {
+      "taskNumber": 4,
+      "priority": 2,
+      "title": "META ARTIFACTS — полное завершение каталога и библиотеки",
+      "sourcePlan": "/META ASSETS/meta-finish/META_ARTIFACTS_FINISH.md",
+      "sourceCheckpoint": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+      "nextTask": "artifacts-M01",
+      "totalStages": 8,
+      "completedStages": [],
+      "baseline": {
+        "source": "/META ASSETS/meta-artifacts/extracted/META-ASSETS-CAS-index-v6.json",
+        "uniqueHtml": 75,
+        "uniqueAssets": 1595,
+        "sourceBlocks": 149,
+        "unresolvedObjectLocators": 0,
+        "remaining": "151 разных размеров отсутствуют в v6; 96 записей совпадающих размеров нуждаются в SHA-сверке. Исторический снимок; пересчитать."
+      },
+      "updatedAt": "2026-12-01T11:05:00Z"
+    }
+  },
+  "merge_policy": "Append missing stable IDs to fresh canonical ledger; preserve existing records, statuses, histories and all projects; guarded writer only."
+}
