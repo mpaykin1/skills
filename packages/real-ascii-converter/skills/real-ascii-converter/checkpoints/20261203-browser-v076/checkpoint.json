@@ -1,0 +1,136 @@
+{
+  "version": "0.7.6",
+  "stage": "Chromium visual, map and parity verified; game publication blocked by remaining acceptance criteria",
+  "updated": "2026-12-03",
+  "previous_plugin_release": "pluginrel_6b10dc91ed38819193deb034e8facd41",
+  "previous_checkpoint": "checkpoints/20261203-map-v076/checkpoint.json",
+  "source": {
+    "path": "meta-assets/projects/experiment07/stage18/source-original.html",
+    "sha256": "955397a5965bc7e451e4b1972eb4fb5bc498c446ed3618c63201b566a1786d96"
+  },
+  "last_known_good": {
+    "version": "0.6.3",
+    "pages_commit": "ba79defe6ca9b29656000eaca31e703b8e28e9c6",
+    "play_url": "https://mpaykin1.github.io/skills/real-ascii-converter/"
+  },
+  "steps": {
+    "P7": "Chromium passed the matched-scene hue, contrast and luminance gate in both orientations. Screenshots inspected.",
+    "P8": "Hero visually confirmed in both orientations. Combat and enemy close-ups pending.",
+    "P9": "candidate: test default color, monochrome and round trips",
+    "A-F": "previous candidates; actual runtime/coverage pending",
+    "G": "SwiftShader timing recorded with only two frames per viewport under concurrent load; hardware/device FPS still pending.",
+    "H": "Built dual and ASCII-only locally; ASCII-only saves 6600 bytes",
+    "I": "Chromium map test passed in both orientations in original and ASCII, 8 marks per scene and no rectangular markers. Main quest fixture unlocks the map through the first kill.",
+    "J": "whole-game primitive remediation pending",
+    "K": "visual/color and parity diagnostic changes; runtime pending; primitive diagnostic pending",
+    "global_rule": "Verified all 194 main SKILL.md files contain the requested five clauses. Inventoried 52 personal packages with 253 skill entrypoints; rollout pending game acceptance.",
+    "syntax": "four changed JavaScript files syntax checked locally",
+    "publication": "unchanged; no unvalidated replacement",
+    "physical_iphone": "pending",
+    "meta_assets": "Private Library upload/readback unavailable in this session.",
+    "P2/P9": "Chromium passed on 844x390 and 390x844: default color, monochrome, original round trip, touch joystick and jump.",
+    "P4": "Open: the look run listed 31 ShaderMaterial instances without a supported adapter."
+  },
+  "primitive_replacements": [],
+  "next": "Finish shader adapters, check enemy readability and replace primitive HUD/game visuals with artwork; repeat full browser and hardware checks before Pages and rule rollout.",
+  "checkpoint": "checkpoints/20261203-browser-v076/checkpoint.json",
+  "files": {
+    "isle-render-fix.mjs": {
+      "bytes": 4243,
+      "sha256": "b5cbebbd13b2919a4d20f1bbc9e0b548c4d92d893a0dc73d4978ab46ead40629"
+    },
+    "three-ascii.mjs": {
+      "bytes": 12737,
+      "sha256": "3846dd6491f76a43d79beaf2492bf4813a2c57ff6bf21135508895a1ed6bc12a"
+    },
+    "SKILL.md": {
+      "bytes": 13441,
+      "sha256": "5088349d225c96f51209d14a8e8720d8ffdfe69da9a8b8f8eb1008b2e9c8f5f2"
+    },
+    "diagnostics/check-isle.cjs": {
+      "bytes": 7026,
+      "sha256": "d8dd1c8baca276c719354d22468f3468274d68d955985b843603658119e697df"
+    },
+    "diagnostics/check-ascii-look.cjs": {
+      "bytes": 7922,
+      "sha256": "fd5ecfb058be5de9700f901c4ff70721ed9c8a6d18c8da9d52ebc854e50ede1a"
+    },
+    "examples/hero-before-after.png": {
+      "bytes": 1183612,
+      "sha256": "5242e06f82efbf73fbca1ec9044a150818cd099ac8e641af7db352689d1afe6d"
+    },
+    "map-icons.mjs": {
+      "bytes": 7253,
+      "sha256": "928967f3dacd60f6acd035d010bb60901f4a3dcff0a226ee1ca2b654ff00cd4f"
+    },
+    "diagnostics/check-map-icons.cjs": {
+      "bytes": 2920,
+      "sha256": "7d8e4f960b4be36aeae881ec61296581b6671c6bf652631d68491639851fd893"
+    }
+  },
+  "builds": {
+    "Twilight.html": {
+      "bytes": 1311813,
+      "sha256": "472b56d32e90f26247a8fd7be0e4d22d4781da5d762ff18fbeb88d74bf76b9c6"
+    },
+    "TwilightASCII.html": {
+      "bytes": 1305213,
+      "sha256": "a9e1163cfa74c2cbfeb9afc229de310447c79933827caa8ce81658190ebe54ad"
+    }
+  },
+  "browser_evidence": {
+    "visual_source": "0f82645 map code before embedded version string update; no rendering difference",
+    "parity_source": "8e2a54f hero render",
+    "map_source": "0f82645",
+    "files": {
+      "390x844-ascii-map.png": {
+        "bytes": 420272,
+        "sha256": "9c6e7ec79b029f54d2300a7051842139cf957b72c41d4878776c4c04129b2995"
+      },
+      "390x844-ascii.png": {
+        "bytes": 259477,
+        "sha256": "1e50e8842eeb5b9df145de63c0fef332efaff7cfb18458bdc916c09f369ea8f4"
+      },
+      "390x844-original-map.png": {
+        "bytes": 391629,
+        "sha256": "af88d725c0511035da55deaa7502556f1d03ffcbc4a7fff655ab75531ec7af88"
+      },
+      "390x844-original.png": {
+        "bytes": 399852,
+        "sha256": "bfd8a33f3ee0a0540098f86ce5a0e93190f5d0db3577e7d4130a397fa34b3189"
+      },
+      "844x390-ascii-map.png": {
+        "bytes": 437144,
+        "sha256": "101353bcf743dce7efbdd2916387c3d3cbf227ae3c46c73d308bcd63c1cdf42e"
+      },
+      "844x390-ascii.png": {
+        "bytes": 275733,
+        "sha256": "33af911c5b14fac606a0fb42395ed0eec2e2e7908c2f6da94b98def10458f148"
+      },
+      "844x390-original-map.png": {
+        "bytes": 390115,
+        "sha256": "754da302461cb62155f9cda138b9da5e48a925d946e036c007d6d753cec077d7"
+      },
+      "844x390-original.png": {
+        "bytes": 404099,
+        "sha256": "6d38f248835e5dd3a94d754ee7e8732c5f39c40c0cf3705f6039e88424e676dd"
+      },
+      "hero-detail.png": {
+        "bytes": 20858,
+        "sha256": "01fc85f61941ec2be2e7c5085c8075901e94018815d39e59e06efca8eb3ef084"
+      },
+      "map-final.jsonl": {
+        "bytes": 202,
+        "sha256": "c6e774c48a7438a542be9298b1b7aceb6fbd9f6b97d4c212d6c9a750982975d1"
+      },
+      "metrics.json": {
+        "bytes": 21261,
+        "sha256": "749d5fb33c9ac2bf60feaad1d09cfcddbd46a74073038a9b87bebf2a3b9a384c"
+      },
+      "parity.jsonl": {
+        "bytes": 526,
+        "sha256": "63ff1ac58fc391832525cb4b0ee84922e7b4a35f51ae7589430f82663e2ca471"
+      }
+    }
+  }
+}

@@ -1,16 +1,6 @@
 ---
 name: nanovdb-fire
-description: NanoVDB native volume extraction and lossless per-frame browser fire transport. Role depends on the host package (producer, consumer, or quality).
+description: NanoVDB native volume extraction and lossless per-frame browser fire transport. Role: consumer.
 ---
-# NanoVDB fire
-
-Host-specific role (do not change the original assignment):
-- animation-quality: quality.
-- blender-model-animation-enhancer: producer.
-- game-style-forge and meta-game-fusion: consumer.
-
-Apply the matching role in the shared integration guide.
+# NanoVDB fire — consumer
 Read `references/integration.md`. Preserve existing OpenVDB/Mantaflow and Black Screen Guard. Never claim native execution or improved FPS until measured.
-
-## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
-1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта. Полный текст: https://github.com/mpaykin1/meta6/blob/main/rules/01-stil-i-grafika/BEZ_PRIMITIVOV.md

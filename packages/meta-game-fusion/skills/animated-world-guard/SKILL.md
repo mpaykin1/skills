@@ -3,10 +3,6 @@ name: animated-world-guard
 description: Required animated living-scene quality gate for game creation and mobile responsive gameplay. Trigger together with any playable HTML5 game, sprite/NPC motion, environment animation, or screen rotation request.
 ---
 
-
-## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
-При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
-
 # ANIMATED WORLD GUARD — MANDATORY FOR GAMES
 
 Every time this plugin creates or modifies a PLAYABLE GAME, apply this contract. If character animation assets are missing, mark the game an incomplete preview, never silently ship a static scene. Preserve all source files and character identities.
@@ -20,7 +16,6 @@ Every time this plugin creates or modifies a PLAYABLE GAME, apply this contract.
 5. Вертикальный телефонный экран полностью заполняется игрой (100dvh, safe-area), без чёрных полей и крохотного горизонтального окна. Поворот сразу перестраивает вид и управление в горизонтальную композицию; обзор пальцем, камера с сопровождением, кнопки доступного размера.
 6. Перед выпуском игры запускайте браузер, наблюдайте несколько секунд и сравнивайте отдельные кадры внутри каждой комнаты: движения персонажей должны быть реально видны. Проверять портретную 390×844 и альбомную 844×390 ориентации. При отсутствии подтверждённых анимаций — блокировать релиз, не выдавать статический макет за живую игру.
 7. HTML без внешних fetch/import/CDN при требовании автономной работы; запуск из file://. Нельзя заявлять о деплое без реального URL.
-
 
 ## Release gate
 - All non-player characters are visibly active continuously: animated breathing, head, hands, interactions or looping physical motion. Moving an entire still image by one pixel is not enough.
@@ -41,13 +36,5 @@ Every time this plugin creates or modifies a PLAYABLE GAME, apply this contract.
 ## Animated fire — Mantaflow bridge
 For burning scenes use the mantaflow-fire skill and verify actual changing flame frames in both rendering paths. Never use a still flame photograph. Preserve Black Screen Guard and approved art.
 
-## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
-1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта. Полный текст: https://github.com/mpaykin1/meta6/blob/main/rules/01-stil-i-grafika/BEZ_PRIMITIVOV.md
-
-## Hero Animator — additional release requirements
-- Include a game in the ZIP only when **every on-screen character** has a visible looping action animation (or deliberate player-input-only state if the player character is standing still). NPCs: independent walk, idle, gesture, interaction clips; environment: lights, steam, wind/rain, details, reactions.
-- For all static inhabitants in a provided reference picture, use cutouts/inpaint or recreate **approved** sprites preserving identity; NEVER leave characters frozen inside a flattened background.
-- Confirm the animation loop is running before user action and continues during dialogue/idle; visible movement across repeated frames must be perceptible.
-- Layout fills `100dvw × 100dvh` (respect CSS safe areas) in phone portrait; landscape adapts on rotation and stays playable. Camera crop must be navigable by touch pan or overview controls. Controls must remain reachable and keyboard must still work.
-- When browser verification is available, verify UI in portrait `390×844` and landscape `844×390`, observe movement across multiple animation frames and no JS errors. If unverified, mark preview honestly, never PASS.
-- No artist asset substitutes or self-triggered hero actions. Preserve preceding code, source, physics, identity and modules.
+## META LIVE HTML STANDARD v1.0.0 — mandatory companion
+Before every applicable production cycle and HTML presentation read and apply `../meta-live-html-standard/SKILL.md` as an additional mandatory gate. A presentation is a separate automatic fullscreen living scene with no visible UI, not a replacement for playable controls. Preserve all preceding source, animation, collision and black-screen checks; do not weaken final release criteria.
