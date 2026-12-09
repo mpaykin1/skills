@@ -3,14 +3,13 @@ name: meta-game-fusion
 description: Create sprite-stacking-first Three.js games with real multilayer RGBA volume slices and complete character poses; retain Rapier, Recast, BVH, YUKA/XState, Quarks and Howler, original asset identity and permissions.
 ---
 
-## Обязательный стандарт оптимизации ASCII — 30 правил (06.12.2026)
-При создании, конвертации, проверке и улучшении ASCII-игры или её ассетов обязательно применять [ASCII_OPTIMIZATION_RULES.md](https://github.com/mpaykin1/skills/blob/main/ASCII_OPTIMIZATION_RULES.md): GPU-first runtime, стабильные мировые глифы, полный кадр без ряби, сохранение моделей/анимаций/логики, кэш, LOD, 16-bit модели и гейт «ТЕЛЕФОН БЕЗ ТОРМОЗОВ». Для офлайн подготовки не заменять необходимый CPU-инструмент; для игрового runtime применять все 30 относящихся к нему правил. Цели размера и FPS проверять измерениями.
+## META CROSS-SKILL ORCHESTRATOR v0.1.2 — project entry
+Before any authorized game-project work, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub and verify readback. When no executor is available, mark blocked; do not fabricate invocation. This hook applies only to authorized game-project work and does not grant permission for unrelated operations, publishing, paid tools, or background tasks.
 
 
+## Mandatory META CHECKPOINT GUARD v1.2
+Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
 
-
-## Обязательный стандарт META GAMES — первый забег и прогрессия (06.12.2026)
-При любой работе над игрой прочитать и применять [GAME_IMPROVEMENT_RULES.md](https://github.com/mpaykin1/skills/blob/main/GAME_IMPROVEMENT_RULES.md): мгновенный геймплей, визуальный туториал (максимум 3 механики за порцию), доступная демоверсия и очень плавная сложность, полезная смерть с мета-прогрессией за игровые ресурсы, лестница достижений с открытиями уже в первом забеге, измеримая воронка достижений и устранение точек оттока. Проверять применимые пункты на реальной игре, не имитировать аналитику и не ухудшать графику или управление. Для отдельного ассета сохранять эти свойства игрового цикла при интеграции.
 
 # META GAME FUSION v2.4 — Tree-sitter × Assimp × glTF-Transform × Qdrant × Rete.js × inkjs × Rapier × Recast × Postprocessing
 
@@ -272,7 +271,7 @@ source references, image/ktx2 signatures and SHA-256, producing a separate
 `ktx2-manifest.json` in the generated project. It is an auditor, not a
 texture encoder. When `KTX2Loader` is required in a browser, stage its
 `basis_transcoder.js/.wasm` from the installed, pinned Three.js 0.186.1 npm
-package using `templates/rapier-world/scripts/stage-ktx2.mjs` (called by `prebuild` / `predev`).
+package using `scripts/stage-ktx2.mjs` (called by `prebuild` / `predev`).
 The loader checks the exact approved GLB SHA-256 before any texture decode.
 `src/meshopt-loader.js` composes the Basis transcoder and MeshoptDecoder;
 visual compression cannot modify Rapier collision, Recast navmesh, MeshBVH
@@ -292,7 +291,7 @@ python skills/meta-game-fusion/scripts/fusion_builder.py build --library /scratc
 
 ## Khronos glTF-Validator full GLB quality gate (v1.8.0)
 
-`references/gltf-validator-integration.md` describes the official `gltf-validator@2.0.0-dev.3.10` npm source. `fusion_builder.py` generates a project with `templates/rapier-world/scripts/validate-assets.mjs`; `npm run dev`/`npm run build` run that validator **after** staging locally installed Basis/KTX2 WASM and compiling Ink, before Vite. Only previously ScanCode-approved, SHA-256-pinned GLBs are eligible. Any glTF spec error, stale hash, external URI, invalid validator report, version mismatch or absent package **blocks model loading/build**. Warnings are retained in internal validation metadata, not hidden; successful validation cannot substitute for visual/motion or mobile browser confirmation. The runtime loader refuses a model missing its SHA-pinned Khronos validation approval and still checks the actual bytes. No validation is claimed in this environment while npm packages are unavailable. Source games remain immutable; Rapier physics / Recast navigation are authoritative and are not changed by this read-only gate. For a generated project, `npm run validate:assets` runs the same gate without launching the game. No reports are delivered unless explicitly requested.
+`references/gltf-validator-integration.md` describes the official `gltf-validator@2.0.0-dev.3.10` npm source. `fusion_builder.py` generates a project with `scripts/validate-assets.mjs`; `npm run dev`/`npm run build` run that validator **after** staging locally installed Basis/KTX2 WASM and compiling Ink, before Vite. Only previously ScanCode-approved, SHA-256-pinned GLBs are eligible. Any glTF spec error, stale hash, external URI, invalid validator report, version mismatch or absent package **blocks model loading/build**. Warnings are retained in internal validation metadata, not hidden; successful validation cannot substitute for visual/motion or mobile browser confirmation. The runtime loader refuses a model missing its SHA-pinned Khronos validation approval and still checks the actual bytes. No validation is claimed in this environment while npm packages are unavailable. Source games remain immutable; Rapier physics / Recast navigation are authoritative and are not changed by this read-only gate. For a generated project, `npm run validate:assets` runs the same gate without launching the game. No reports are delivered unless explicitly requested.
 
 
 ## three.quarks@0.18.0 — living atmosphere, bounded particles
@@ -321,7 +320,7 @@ Read `references/howler-integration.md`. Add the pinned `howler@2.2.4` package t
 
 **Ownership contract:** Recast routes NPCs, YUKA decides their steering intent, Rapier determines actual NPC/player positions, Howler alone plays sound with spatial coordinates, Postprocessing/Quarks remain visual, and Ink/Rete remain the only story source. 3D footsteps depend on actual resolved Rapier displacement and grounded state, never guessed from keys or autonomously applied to the player. Scenes crossfade ambient wind/machinery, dialogues duck, interactions ring the original rune cue. On desktop and mobile the explicit Sound button or M key is needed before any audio playback; mute stops all channels.
 
-`src/spatial-audio.js` does not fetch remote sources. `templates/rapier-world/scripts/verify-audio.mjs` is a mandatory predev/prebuild **fail-closed SHA-256 gate** for the packed OGG/MP3 sources. The 8 files are small, locally synthesized, and retain `public/audio/SOURCE.txt`. `scripts/audio_synthesis.py` can reproduce them on CPU + ffmpeg. `Qdrant` indexes the adapter source hash. All previous playable-world requirements, animated NPC requirements, mobile orientation/viewport and GLB rights hashes remain mandatory.
+`src/spatial-audio.js` does not fetch remote sources. `scripts/verify-audio.mjs` is a mandatory predev/prebuild **fail-closed SHA-256 gate** for the packed OGG/MP3 sources. The 8 files are small, locally synthesized, and retain `public/audio/SOURCE.txt`. `scripts/audio_synthesis.py` can reproduce them on CPU + ffmpeg. `Qdrant` indexes the adapter source hash. All previous playable-world requirements, animated NPC requirements, mobile orientation/viewport and GLB rights hashes remain mandatory.
 
 `npm install` is necessary to run the generated Vite game; the Howler runtime is not bundled. No actual browser audio success or deployed URL may be claimed without execution. Don't create reports/tests/handoffs as delivered artifacts unless explicitly requested.
 
@@ -347,5 +346,18 @@ access and comply with notices when distributing minified executable bundles.
 The npm package is NOT bundled and must not be represented as installed.
 No browser PASS without actual browser execution in portrait and landscape.
 
-## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, правило владельца 02.12.2026)
-1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта. Полный текст: https://github.com/mpaykin1/meta6/blob/main/rules/01-stil-i-grafika/BEZ_PRIMITIVOV.md
+# ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ (обязательно, все игры и все скиллы, 02.12.2026)
+
+Решение владельца 02.12.2026 (ASCII-версия «Острова сумерек»): «Когда включается карта, объекты обозначены примитивными квадратиками. Такого быть никогда не должно. Нельзя использовать примитивы. Объекты на карте нужно обозначать похожими на эти объекты значками». И в тот же день: «Нужно, чтобы промпт искал примитивные решения в игре и заменял на классные, интересные, графичные».
+
+## Правило
+
+1. **Запрещены примитивы** вместо настоящих объектов — в мире, на карте, на мини-карте и в интерфейсе. Это квадраты, прямоугольники, кубы-, круги- и шары-заглушки, плоские одноцветные полоски (здоровье, комбо, прогресс), простые кнопки и рамки без рисунка, плоские вспышки и эффекты, одноцветные частицы, пустые фоны, резкие появления без анимации.
+2. **Карта и мини-карта:** каждый объект (герой, враги, дома, деревья, сундуки, предметы, цели, порталы, вода) обозначается **узнаваемым значком, похожим на сам объект**: силуэтом или маленькой пиктограммой из ассетов игры. В ASCII-версиях значок — узнаваемый символ объекта, а не квадрат.
+3. **Сам ищи примитивы.** При каждой работе с игрой пройди все экраны (старт, игра, бой, карта, меню, финал) и составь список примитивных решений. Каждое замени на классное, интересное, графичное решение в стиле этой игры: рисованные значки и пиктограммы, полоски из рисованных элементов (сердца, руны, звенья), живые анимированные эффекты со свечением и частицами, кнопки с рисунком и откликом на нажатие.
+4. **Только из своего.** Замены собираются из ассетов и кода, которые уже есть в игре (правило переиспользования из AGENTS.md). Эталон не ломать: замена кладётся слоем поверх (правило НЕ ЛОМАТЬ РАБОЧЕЕ), лишняя нагрузка на телефон запрещена (ТЕЛЕФОН БЕЗ ТОРМОЗОВ).
+5. **Бот-проверка перед выдачей:** бот открывает все экраны и карту и ищет одноцветные квадраты, прямоугольники, круги и плоские полоски без рисунка, а также меши-заглушки (BoxGeometry, PlaneGeometry, SphereGeometry одного цвета без текстуры) на месте настоящих объектов. Найден хоть один — исправь сам, потом выдавай. «Нашёл примитив» без исправления — не отчёт.
+6. **Список «было → стало»** сохраняется в прогрессе проекта (PROGRESS.json или журнал игры). Владельцу показываются картинки «было → стало».
+7. **Скиллы:** это правило дословно входит в инструкции каждого скилла владельца (ChatGPT и mpaykin1/skills).
+
+ЗАКРЕПЛЁННЫЙ ЭКРАН. На телефоне страница, canvas, HUD и кнопки игры жёстко неподвижны: ничего не тянется, не прокручивается, не прыгает, не масштабируется, нет резинового отскока и белых полос — ни от джойстика, ни от двух пальцев, ни от поворота телефона. 3D-камера при этом плавно сопровождает героя; джойстик двигает только героя. Перед выдачей бот 20+ секунд двигает джойстик на iPhone (WebKit) и Android (Chromium) эмуляторах и проверяет: scrollX=scrollY=0, размер и положение canvas и кнопок не изменились ни на пиксель, нет залипших касаний. Провал — исправь сам, потом выдавай. Полный текст: https://github.com/mpaykin1/meta6/blob/main/fix.md (камера — по graf.md §26).
