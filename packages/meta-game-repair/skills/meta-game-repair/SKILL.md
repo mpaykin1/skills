@@ -3,6 +3,10 @@ name: meta-game-repair
 description: "Ремонтируй, доделывай и улучшай существующие сломанные, скучные или незавершённые игры. Восстанавливай управление, уровни, сюжет, NPC, графику, анимации, звук, FPS и автономный HTML через уже существующие META-скиллы и их OSS."
 ---
 
+## META CROSS-SKILL ORCHESTRATOR v0.1.2 — project entry
+Before any authorized game-project work, use the installed `meta-cross-skill-orchestrator` skill; if unavailable, read https://github.com/mpaykin1/skills/blob/09d541a9d9b1352fcabb8e12a0c30d73698228e5/meta-assets/projects/meta-cross-skill-orchestrator/SKILL.md. Reuse the project/stage run_id and checkpoint. Assess every current owner-authored skill, execute applicable tasks in dependency order with real available tools, deduplicate target ownership, and never fan out from a child invocation. Preserve original assets, models, animations, protected branches and authorized scope. Save validated actual code/assets through META ASSETS and sandbox GitHub and verify readback. When no executor is available, mark blocked; do not fabricate invocation. This hook applies only to authorized game-project work and does not grant permission for unrelated operations, publishing, paid tools, or background tasks.
+
+
 ## Mandatory META CHECKPOINT GUARD v1.2
 Before any project work, before risky operations, after every completed stage and before ending this turn, execute the sibling `../meta-checkpoint-guard/SKILL.md` contract. Restore and maintain one stable project `START_HERE.md` and `PROGRESS.json` on the authorized GitHub working branch, save real source/assets to `/META ASSETS/<project_id>/`, update META ARTIFACTS for changed HTML, and verify both durable stores before claiming a stage is saved. Never overwrite original assets or lose previous checkpoints. If a store is unavailable, preserve available bytes and mark the exact pending sync blocker. This gate is mandatory for every project, including partial work and new chats; it does not replace existing quality or runtime gates.
 
@@ -93,3 +97,70 @@ For difficulty/progression/attachment complaints apply references/difficulty-pla
 ## Mandatory two-sided balance acceptance
 Difficulty and playability changes must also pass scripts/balance_gate.py with a real normal-play report. An upper population cap alone can approve an empty, offscreen or immortal-slot game. Require observed approaches, actual attack contacts, multiple enemy types and defeated enemies freeing slots. Test both easy tiers, driver and gunner/partner behavior, and compare all five difficulty profiles and their actual admission. See references/difficulty-playability.md for updated universal invariants. Use scripts/bullet_car_balance_qa.cjs GAME.html for the current Bullet Car adapter; the older easy adapter applies only to the earlier __easyMode diagnostic API.
 
+
+
+## SC-INPUT-001 — обязательная проверка отмены сенсорного жеста
+Для игр с touch/Pointer Events перед релизом повторить на исходнике и кандидате: нормальный тап, начало движения → `pointercancel`, начало движения → `lostpointercapture`, второй палец, повторное касание. `pointercancel` и `lostpointercapture` только очищают состояние своего `pointerId` (вектор/удержание/индикатор), не активируют выбор, атаку или смену режима. Дубли очистки безопасны. Проверять реальный ввод и видимый результат; синтетический тест примера сам по себе не даёт PASS игры. Если нативное событие не проверено, отметить UNVERIFIED. Кейс, переносимый пример и условия проверки: [SC-INPUT-001](references/pointer-lifecycle.md).
+
+После подтверждённого ремонта обнови профильное правило и тест, а в META ASSETS сохрани идентификатор ошибки, причину, правку, версию, исходный и исправленный результат, воспроизводимые тесты и границы подтверждения. Не записывай кандидата как исправленный без проверки.
+
+## META FEATURE FIRST v1.0.0 — работа над конкретными возможностями
+
+Обязательное правило для всех существующих и будущих авторских META SKILLS, дополняющее PROJECT FINISH GUARD, META CHECKPOINT GUARD и META ASSETS. Применять при производственной работе над скиллом, игрой, ассетом, инструментом или интеграцией; не создавать лишнюю работу при консультации.
+
+1. Один производственный цикл = одна приоритетная, конкретная, наблюдаемая возможность или исправление, доведённое до использования в целевом проекте; допустимо несколько тесно связанных улучшений, если не страдает завершение главного. В начале восстановить последнюю рабочую версию и определить feature_id, точное ожидаемое поведение, вход/выход, границы, критерии приёмки и место интеграции. Пример: не «улучшить физику», а «лодка причаливает, герой выходит на берег и снова садится». Выбирать по пользе для завершения проекта, а не по простоте отчёта.
+2. Найти в META ASSETS совместимый проверенный код/ассеты, переиспользовать без замены оригиналов, реализовать недостающее в реальном исходнике. Интегрировать в текущий потребитель, сохранив ранее работающие возможности, управление, модели, стиль и анимации. Не считать план, документацию, наличие зависимости, увеличение версии, тест сам по себе или декларацию новой возможности реализацией. При блокере искать бесплатный совместимый путь: восстановление источника, локальный адаптер, CPU, минимальный законченный вертикальный срез, другой доступный профильный скилл. Не обходить разрешения и критерии качества.
+3. ПЕРЕД помещением результата в библиотеку пригодного к повторному использованию кода и ассетов обязательно вызвать применимые профильные проверяющие/исправляющие скиллы: META Game Repair и Precision Guard (при фактической доступности) для кода/логики/физики; Animation Quality, Solid Motion Guard и Animated World Guard для движения/коллизий; Game Style Forge, Asset Forge и профильные валидаторы для графики/форматов; соответствующие аудио, сетевые и иные проверки для остальных результатов. Выбирать по типу, не вызывать неприменимые скиллы. Запустить их фактические проверки на изменённых исходниках и в реальном потребителе, исправить дефекты, повторно проверить поведение и регрессии. Название скилла или статический анализ не доказывает запуск. Если средство недоступно, использовать совместимую независимую проверку в пределах доступных средств и отметить непроверенное. Не выдавать непроверенное за готовое.
+4. Только после успешных применимых проверок принять результат как verified reusable candidate (approved лишь при необходимом явном утверждении). Положить реальные модульные исходники, шейдеры, модели, текстуры, анимации, звук, зависимости, метаданные и пример интеграции, если они созданы, в единую /META ASSETS/<project_id>/ по существующему meta-code-assets-v1 с SHA-256, версиями, происхождением и правами. Предварительно непроверенные/сломанные материалы сохранять отдельно в приватном checkpoint как candidate/blocked, НЕ в каталоге проверенных активов. Не публиковать приватные материалы в публичном GitHub. Дедуплицировать по хешам; не заменять оригиналы; не класть отчёты/заглушки вместо кода и ассетов. Сохранить и проверить GitHub в разрешённой рабочей ветке, обновить META ARTIFACTS при изменении HTML; старые версии сохранять.
+5. Завершение цикла: продемонстрировать конкретное поведение в текущем проекте/демо (при игровом изменении — живой автономный HTML, если применимо, без технического текста); измерить реальный прогресс по фиксированному списку возможностей. Разделять реализовано, проверено, интегрировано, принято и сохранено; не завышать статус и проценты. При невозможности завершить записать точный блокер и следующий исполнимый шаг; не останавливаться на одном аудите, если доступна полезная правка. Служебные отчёты показывать только по запросу.
+6. META FINISH выбирает ближайшую незавершённую полезную возможность; Skill Nexus и META Cross-Skill Orchestrator подключают конкретные исполнители, проверяющие скиллы и библиотеку, сверяют реальные релизы при обновлении каждого владельческого пакета. Наследовать этот контракт при создании новых скиллов. Никаких изменений чужих плагинов, main/meta6, расписаний или новых платных ресурсов без отдельного разрешения. Главная цель — закончить проект, не бесконечно совершенствовать инструменты.
+
+### TW-INPUT-001
+Если canvas обрабатывает несколько жестов сразу, добавь к SC-INPUT-001 проверку на два владельца: потеря пальца камеры без сброса джойстика, затем потеря джойстика со снижением фактической скорости до покоя. Проверяй повторное касание и отсутствие переноса инерции отменённого вращения. См. [регрессию TW-INPUT-001](references/pointer-lifecycle.md#tw-input-001--раздельный-захват-джойстика-и-камеры).
+
+
+## Дополнительная обязательная регрессия AIF-INPUT-001
+Для одиночного прицела или удерживаемого действия зафиксируй владельца pointerId: второе касание не меняет прицел и не прекращает действие. В реальном браузере докажи последовательность: первое нажатие → второе нажатие/движение/отпускание → первое удержание продолжается → первое честно прекращается по up/cancel/lost. Отдельно исключи залипание при blur/hidden. Используй `scripts/archer-pointer-regression.cjs` и см. `references/AIF-INPUT-001.md`.
+
+## ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ
+ЗНАЧКИ, НЕ КВАДРАТИКИ — НИКАКИХ ПРИМИТИВОВ. 1) Никогда не используй примитивы (квадраты, прямоугольники, кубы-заглушки, круги-заглушки, плоские одноцветные полоски, простые кнопки без рисунка, плоские эффекты) вместо настоящих объектов — ни в мире, ни на карте, ни на мини-карте, ни в интерфейсе. 2) Каждый объект на карте обозначается узнаваемым значком, похожим на сам объект, нарисованным из ассетов игры. 3) При каждой работе с игрой сам ищи в ней примитивные решения на всех экранах и заменяй их на классные, интересные, графичные решения в стиле этой игры: рисованные значки и пиктограммы, живые анимированные эффекты со свечением и частицами, рисованные полоски и кнопки с откликом. Используй только ассеты и код, которые уже есть в игре. 4) Перед выдачей бот проверяет все экраны и карту: если найден хоть один примитив — исправь сам, потом выдавай. 5) Список «было → стало» сохраняй в прогрессе проекта.
+
+
+## Регрессия BC-INPUT-001 — не завершай свайп отменой
+При pointercancel и lostpointercapture сбрасывай исключительно состояние владельца pointerId, включая инерцию отменённой камеры и индикатор стика. Условие совершения действия по жесту — только штатный pointerup. Реальным браузерным вводом проверь независимых владельцев камеры/стика и одинаковый короткий свайп с двумя терминальными событиями: cancel не действует, up действует. См. references/BC-INPUT-001.md и scripts/broken-city-{pointer,runner}-regression.cjs.
+
+
+## Регрессия EV-INPUT-001 — карта указателей и отключённый стик
+Удаляй из карты активных указателей каждый потерявший захват pointerId. По реальному вводу докажи одновременно, что индикатор погас, координаты перестали меняться, а короткий незавершённый атакующий свайп не выполняется. Обычный pointerup должен выполнить приём, повторное касание должно работать. Если восстанавливаешь согласованную сборку SDK вокруг исходника, защищай установленные ключи сохранений и проверяй реальный запуск и чтение контрольного сохранения без заглушек. См. references/EV-INPUT-001.md и scripts/endless-pointer-regression.cjs.
+
+
+## Регрессия RR-INPUT-001 — у руля один владелец
+Для единственного плавающего сенсорного руля второе нажатие не может заменить ID владельца, как и отпускание чужого пальца не может его очистить. Потеря своего захвата возвращает руление к нейтрали; новый указатель после завершения принимается. При смене режима, паузе и потере видимости сбрасывай незаконченный ввод. Доказательство: два разных нативных pointerId, до/после, мультитач в портретном и альбомном режиме, проверка обычного следующего жеста. См. references/RR-INPUT-001.md и scripts/rainbow-pointer-regression.cjs.
+
+
+## Регрессия RR-BRIDGE-001 — готовность не зависит от паузы
+При восстановлении SDK отделяй реальный первый кадр от дальнейшей логики паузы/видимости. Не теряй game_ready при медленной инициализации; проверяй кадр в скрытой вкладке и затем официальный PASS для точного ZIP. Не перезаписывай сейв, если начальное чтение вернуло ошибку/таймаут. См. references/RR-BRIDGE-001.md и scripts/rainbow-bridge-{ready,storage}-regression.cjs.
+
+
+## Регрессия KOA-INPUT-001 — составной жест не переживает потерю участника
+Потеря любого pointerId в двухпальцевом жесте помечает всю последовательность отменённой. Остальные пальцы отслеживай до завершения без частичного действия; не оставляй удерживаемую стойку или блок. В нативном браузере проверь потерю захвата при удержании, потерю второго касания и отсутствие приёма при отпускании первого, затем обычный новый жест. См. references/KOA-INPUT-001.md и scripts/king-of-ash-pointer-regression.cjs.
+
+
+## Регрессия FA-INPUT-001 — Touch Events требуют touchcancel
+Если стик использует Touch Events, а не Pointer Events, touchcancel удаляет того же владельца из changedTouches, что и touchend, и обнуляет движение и индикатор. Не передавай владельца второму касанию; камеру освобождай отдельно. В настоящем браузере проверь нативную отмену, независимое отпускание второго контакта и новый обычный жест. См. references/FA-INPUT-001.md и scripts/foggy-pointer-regression.cjs.
+
+
+## ABYSS GLOW: the controlling touch must stay the same (AG-INPUT-001)
+When a touch directly steers a character, acquire one pointer ID for that action. Secondary fingers must not update the target, suppress the first gesture, or end it. Release only from the owning pointer or global interruption (blur, hidden, platform pause/ad); clear on lost capture. Preserve independent mouse hover and test the exact old/new game with native IDs. Read `references/AG-INPUT-001.md` and use `scripts/abyss-touch-regression.cjs`. A failed first platform save read must not permit a write of defaults over existing progress.
+
+
+## Under and Above: lost input capture (UAA-INPUT-001)
+A moving touch stick must stop when it loses capture, not only on pointerup/cancel. Clear the correct axis and UI ownership. Lost camera capture must not turn into an intentional flick; a normal release retains camera inertia. For a game with multiple biomes, test native controls and SDK save, reload and return through the actual portal, with HP, equipped item, ammo and relics preserved. See `references/UAA-INPUT-001.md` and `scripts/under-and-above-regression.cjs`.
+
+
+## Twilight Isle: joystick capture and Ashen Path parity (TI-INPUT-001)
+Do not confuse Twilight Isle with Classic, Isles, or Under and Above. Restore Twilight Isle from the owner Ashen lineage; require all three biomes and preserve the flat `isle_save` Bridge settings and records. Lost stick capture clears movement and hides the stick; an interrupted camera contact must not acquire fling inertia. Check real touch, gameplay start, biome choices and saved best-time reload. See `references/TI-INPUT-001.md` and `scripts/twilight-isle-regression.cjs`.
+
+
+## Playgama startup gate: <2 s first picture, <4 s real control (PG-START-001)
+For every applicable Playgama update, use three cold starts with a stated mobile profile and separately measure the portal edge. Do not upload after a failed or unavailable required gate. A visible tutorial can count as first painted content but not gameplay control. Prove native input changes the main game, rule out interception, and never announce ready before the playable frame and correct Bridge init. See `references/PG-START-001.md`.
