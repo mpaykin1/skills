@@ -243,9 +243,14 @@
         "A01"
       ],
       "accept": "Деформация ткани в нескольких независимых точках, нет прохода ткани сквозь тело.",
-      "status": "todo",
+      "status": "in_progress",
       "candidate": null,
-      "accepted": null
+      "accepted": null,
+      "implementation": {
+        "html": "art-demo.html",
+        "visibleChange": "135 original translucent ribbons use fixed-step Verlet/PBD, 2970 simulation vertices, 9315 distance/shear/bend constraints, 8370 rendered vertices, 80 animated mesh-derived ellipsoid capsule proxies and spatial grid. Original base robe and five layered cloth panels remain analytically skinned.",
+        "verification": "Chromium sampled six scenes, portrait/landscape figure, no JS/WebGL or external requests. Sampled free nodes and render vertices outside approximate body proxies after final projection. Actual triangle-level contact, self collision, long-cycle stability and phone performance not verified. Some local edges stretch substantially; B02 remains in_progress."
+      }
     },
     {
       "id": "B03",
