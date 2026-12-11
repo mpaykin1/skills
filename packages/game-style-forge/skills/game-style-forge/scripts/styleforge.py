@@ -755,6 +755,8 @@ def build(args):
         else: (src / name).write_text(content, 'utf-8')
     mainjs = src / 'main.js'
     js = mainjs.read_text('utf-8').replace('/*POSTFX_LOADER*/ null', "() => import('./postfx.js')" if 'postprocessing' in active else 'null').replace('/*RAPIER_LOADER*/ null', "() => import('./physics.js')" if 'rapier' in active else 'null').replace('/*DEPTH_LOADER*/ null', "() => import('./depth.js')" if depth_ready else 'null').replace('/*ASSET_LOADER*/ null', "() => import('./assets.js')" if 'gltf-transform' in active and load_json(workspace/'assets/models.json', {'models':[]}).get('models') else 'null').replace('/*SPATIAL_LOADER*/ null', "() => import('./spatial.js')" if 'three-mesh-bvh' in active else 'null').replace('/*CSG_LOADER*/ null', "() => import('./csg.js')" if 'three-bvh-csg' in active else 'null').replace('/*NAV_LOADER*/ null', "() => import('./navigation.js')" if 'recast-navigation-js' in active else 'null')
+    if not (src/'custom/hero.png').is_file():
+        js = js.replace("heroImage.src=new URL('./custom/hero.png',import.meta.url).href;", '')
     mainjs.write_text(js, 'utf-8')
     (src/'noise.js').write_text('export default \"\";\n','utf-8')
     (src/'noise3D.js').write_text('export default \"\";\n','utf-8')
