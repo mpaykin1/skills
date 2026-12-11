@@ -44,7 +44,7 @@ const ground=new T.Mesh(groundGeo,new T.ShaderMaterial({uniforms:{time:clock},ve
 varying vec3 w,n;uniform float time;void main(){vec2 p=w.xz;float r=length(p-cameraPosition.xz);float fog=1.-exp(-r*.045-r*r*.0008);
 float broad=fb(p*.55),sand=fb(vec2(p.x*.9+p.y*.35,p.y*4.7)),grit=metaNoise(p*34.);float cracks=pow(max(0.,1.-abs(metaNoise(p*2.4)-.5)*19.),4.);
 float v=.76+(broad-.5)*.26+(sand-.5)*.22+(grit-.5)*.09-cracks*.055;
-float foot=exp(-dot(p*vec2(1.4,3.),p*vec2(1.4,3.)));float longShadow=exp(-pow((p.x+.45*p.y)*1.8,2.)-pow(p.y*.65,2.));v-=foot*.31+longShadow*.075;
+float foot=exp(-dot(p*vec2(1.4,3.),p*vec2(1.4,3.)));float longShadow=exp(-pow((p.x+.45*p.y)*1.8,2.)-pow(p.y*.65,2.));v-=foot*.31+longShadow*.075;vec2 tp=p-vec2(12.,-1.8);v-=.33*exp(-dot(tp*vec2(2.,3.4),tp*vec2(2.,3.4)));
 v=mix(v,.88,fog);gl_FragColor=vec4(vec3(v),1.);
 }`}));scene.add(ground);
 const fiberGLSL=common+String.raw`
@@ -75,6 +75,55 @@ const ribbons=new T.Mesh(rg,new T.ShaderMaterial({side:T.DoubleSide,transparent:
 for(let i=0;i<19;i++){let x=(rnd()-.5)*36,z=-7-rnd()*35,h=.8+rnd()*2.3;let pts=[new T.Vector3(x,0,z),new T.Vector3(x+.1,h*.35,z),new T.Vector3(x-.15,h*.7,z+.09),new T.Vector3(x-.4,h,z+.16)],curve=new T.CatmullRomCurve3(pts);let g=new T.TubeGeometry(curve,12,.021,5,false);let shade=.47+.24*(-z/42);scene.add(new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(shade,shade,shade),transparent:true,opacity:.38})));}
 const pCount=850,pArr=new Float32Array(pCount*3),phase=new Float32Array(pCount);for(let i=0;i<pCount;i++){pArr[i*3]=(rnd()-.5)*11;pArr[i*3+1]=rnd()*4;pArr[i*3+2]=(rnd()-.5)*8;phase[i]=rnd()*6.283;}
 const dustGeo=new T.BufferGeometry();dustGeo.setAttribute('position',new T.BufferAttribute(pArr,3));dustGeo.setAttribute('phase',new T.BufferAttribute(phase,1));const dust=new T.Points(dustGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:clock},vertexShader:common+'uniform float time;attribute float phase;varying float a;void main(){vec3 p=position;vec3 w=flow(p,time);p.x+=sin(time*.18+phase)*1.5+w.x*.2;p.y+=sin(time*.4+phase)*.25;p.z+=w.z;vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(5./-v.z,1.,2.2);a=.12+.14*sin(phase+time*.35)*sin(phase+time*.35);}',fragmentShader:'varying float a;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.09),a*(1.-smoothstep(.12,.5,r)));}'}));scene.add(dust);
+
+// A04: authored crooked tree, with continuous parent/child branch geometry.
+const treeX=12,treeZ=-1.8,treeGroup=new T.Group();treeGroup.position.set(treeX,0,treeZ);scene.add(treeGroup);
+let treeSeed=98217;function tr(){treeSeed=(Math.imul(treeSeed,1664525)+1013904223)>>>0;return treeSeed/4294967296;}
+const tv=[],tn=[],ti=[],stiff=[],branchPaths=[],emitters=[];
+function tubeTree(pts,r0,r1,depth,root=false){
+ const curve=new T.CatmullRomCurve3(pts),segments=depth===0?25:depth===1?15:depth===2?10:6,sides=depth===0?18:depth===1?11:depth===2?8:5,frames=curve.computeFrenetFrames(segments,false),base=tv.length/3;
+ for(let j=0;j<=segments;j++){
+  let t=j/segments,c=curve.getPointAt(t),radius=r1+(r0-r1)*Math.pow(1-t,.8);
+  for(let k=0;k<sides;k++){let a=k/sides*Math.PI*2,rough=1+.16*Math.sin(a*5+t*9)+.08*Math.cos(a*9-t*17),n=frames.normals[j].clone().multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[j],Math.sin(a));let p=c.clone().addScaledVector(n,radius*rough);tv.push(p.x,p.y,p.z);tn.push(n.x,n.y,n.z);stiff.push(Math.max(0,Math.min(1,c.y/3.6)));}
+ }
+ for(let j=0;j<segments;j++)for(let k=0;k<sides;k++){let a=base+j*sides+k,b=base+j*sides+(k+1)%sides;ti.push(a,b,a+sides,b,b+sides,a+sides);}
+ branchPaths.push({depth,length:curve.getLength()});
+ return curve;
+}
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const trunk=tubeTree([V(.03,-.13,0),V(.06,.38,.015),V(-.14,.83,.08),V(-.53,1.36,.08),V(-.72,1.83,-.04),V(-.55,2.24,-.04),V(-.34,2.72,.07),V(-.43,3.23,.10),V(-.18,3.86,.02)],.19,.010,0);
+function branch(start,dir,len,r,depth){
+ const points=[start.clone()];let d=dir.clone().normalize();
+ for(let j=1;j<=6;j++){d.add(V((tr()-.5)*.50,(tr()-.42)*.36,(tr()-.5)*.42)).normalize();points.push(points[j-1].clone().addScaledVector(d,len/6));}
+ const curve=tubeTree(points,r,Math.max(.0017,r*.045),depth);
+ if(depth<=2)emitters.push(curve.getPointAt(.65));
+ if(depth<4){const n=depth===1?5:depth===2?3:2;for(let k=0;k<n;k++){let t=.28+(k+.4+tr()*.45)/n*.68,origin=curve.getPointAt(t),tan=curve.getTangentAt(t),a=tr()*6.283;let b=tan.clone().multiplyScalar(.53).add(V(Math.cos(a)*.78,.32+tr()*.50,Math.sin(a)*.78));branch(origin,b,len*(.41+tr()*.20),r*(.31+tr()*.15),depth+1);}}
+}
+const main=[ [.31,-1,.37,.13,1.55,.10],[.42,1,.25,-.18,1.43,.085],[.51,-1,.77,.24,1.28,.071],[.58,1,.70,.13,1.82,.080],[.69,-.6,.92,-.38,1.12,.052],[.76,.8,.75,.27,1.31,.050],[.86,-.42,.92,.12,.81,.027],[.93,.6,.88,-.24,.69,.019] ];
+for(const [t,x,y,z,len,r] of main)branch(trunk.getPointAt(t),V(x,y,z),len,r,1);
+for(let i=0;i<8;i++){let a=i/8*6.283+(tr()-.5)*.4,r=.42+tr()*.55;tubeTree([V(0,.12,0),V(Math.cos(a)*r*.43,.065,Math.sin(a)*r*.43),V(Math.cos(a)*r,-.035,Math.sin(a)*r)],.10,.006,2,true);}
+const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tv,3));tg.setAttribute('normal',new T.Float32BufferAttribute(tn,3));tg.setAttribute('flex',new T.Float32BufferAttribute(stiff,1));tg.setIndex(ti);tg.computeBoundingSphere();
+const treeMotion=common+String.raw`
+vec3 bendTree(vec3 p,float t){
+ float h=max(0.,p.y),w=pow(clamp(h/4.,0.,1.2),1.7);vec3 wind=flow(p+vec3(12.,0.,-1.8),t);
+ p.x+=w*(wind.x*.13+.11*sin(p.y*2.7+p.x*2.0+t*.85)+.045*sin(p.z*6.+p.x*5.+t*1.71));
+ p.z+=w*(wind.z*.24+.075*sin(p.y*3.1-p.x*2.3+t*1.2));
+ p.y+=w*.027*sin(p.x*4.7+p.z*3.1+t*.76);return p;
+}`;
+const tree=new T.Mesh(tg,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:clock},vertexShader:treeMotion+'uniform float time;varying vec3 vP,vN;void main(){vP=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(bendTree(position,time),1.);}',fragmentShader:common+String.raw`
+varying vec3 vP,vN;void main(){float a=atan(vP.z,vP.x),b=fb(vec2(a*10.+vP.y*.5,vP.y*8.)),grain=metaNoise(vP.xz*90.+vP.y*4.);float light=max(0.,dot(normalize(vN),normalize(vec3(-.6,.8,.5))));float c=.019+.047*light+.086*pow(b,3.)+.017*grain;gl_FragColor=vec4(vec3(c),1.);}
+`}));tree.name='Crooked black tree';treeGroup.add(tree);
+// Wisps advect coherently from real branch junctions. This is a local VFX precursor, not a fluid solver.
+const tp=[],ts=[],ta=[],tc=[];const P=4400;
+for(let i=0;i<P;i++){const e=emitters[Math.floor(tr()*emitters.length)],life=tr(),spread=.08+tr()*.38;tp.push(e.x,e.y,e.z);ts.push(life,tr()*6.283,spread,.28+tr()*.85);ta.push(.03+Math.pow(tr(),2)*.24);tc.push(tr());}
+const tpg=new T.BufferGeometry();tpg.setAttribute('position',new T.Float32BufferAttribute(tp,3));tpg.setAttribute('spec',new T.Float32BufferAttribute(ts,4));tpg.setAttribute('opacity',new T.Float32BufferAttribute(ta,1));tpg.setAttribute('spark',new T.Float32BufferAttribute(tc,1));
+const treeMist=new T.Points(tpg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:clock},vertexShader:treeMotion+String.raw`
+attribute vec4 spec;attribute float opacity,spark;uniform float time;varying float alpha,vSpark;
+void main(){float a=fract(spec.x+time*(.11+spec.w*.07)),p=spec.y;vec3 r=bendTree(position,time);vec3 w=flow(r+vec3(12.,0.,-1.8),time);float spread=spec.z*(.25+a);
+vec3 q=r+vec3(-a*(.8+spec.w*.9)+sin(p+a*8.+time*.4)*spread,a*(.35+spec.w*.7)+cos(p+a*7.)*spread,sin(p+a*10.+time*.6)*spread)+w*a*.25;
+vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;vSpark=step(.987,spark);gl_PointSize=clamp(mix((12.+30.*a)*spec.w,3.,vSpark)/max(.5,-mv.z)*5.,1.,30.);alpha=opacity*.73*sin(a*3.14159)*mix(1.,3.1,vSpark);}
+`,fragmentShader:'varying float alpha,vSpark;void main(){float r=length(gl_PointCoord-.5);float a=pow(max(0.,1.-r*2.),2.);gl_FragColor=vec4(vec3(mix(.025,.94,vSpark)),alpha*a);}'}));treeMist.frustumCulled=false;treeGroup.add(treeMist);
+
 const glyphs=' .,:;-=+*#%@|/\\';const ac=document.createElement('canvas');ac.width=glyphs.length*24;ac.height=36;const ag=ac.getContext('2d');ag.fillStyle='#000';ag.fillRect(0,0,ac.width,36);ag.fillStyle='#fff';ag.font='28px monospace';ag.textAlign='center';ag.textBaseline='middle';Array.from(glyphs).forEach((c,i)=>ag.fillText(c,i*24+12,18));const atlas=new T.CanvasTexture(ac);atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.generateMipmaps=false;
 const target=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true});const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
 const uniforms={image:{value:target.texture},glyphAtlas:{value:atlas},count:{value:glyphs.length},size:{value:new T.Vector2(1,1)},cell:{value:new T.Vector2(3,4.4)},inkAmount:{value:1}};
@@ -97,5 +146,5 @@ function resize(){renderer.setPixelRatio(q.dpr());renderer.setSize(innerWidth,in
 window.addEventListener('resize',resize);resize();
 cvs.addEventListener('pointerdown',e=>{drag=e.clientX;cvs.setPointerCapture(e.pointerId)});cvs.addEventListener('pointermove',e=>{if(drag!==null){desired=T.MathUtils.clamp(desired+(e.clientX-drag)*.003,-.6,.6);drag=e.clientX;}});for(const e of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(e,()=>drag=null);
 cvs.addEventListener('dblclick',()=>{uniforms.inkAmount.value=1-uniforms.inkAmount.value});
-const loop=new M.FrameLoop({quality:q,simulate(dt){sim+=dt;offset+=(desired-offset)*Math.min(1,dt*4);},render(){if(rev!==q.revision)resize();clock.value=sim;const a=.13+.16*Math.sin(sim*.15)+offset;let r=innerWidth<innerHeight?4.82:4.65;cam.position.set(Math.sin(a)*r,1.18+.11*Math.sin(sim*.15),Math.cos(a)*r);cam.lookAt(-.24,1.24,0);renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,ortho);frame++;}});loop.start();
-window.livingInkArt={renderer,scene,hero,fibers,ribbons,asset,loop,quality:q,get frames(){return frame},get time(){return sim},fiberCount:N};
+const loop=new M.FrameLoop({quality:q,simulate(dt){sim+=dt;offset+=(desired-offset)*Math.min(1,dt*4);},render(){if(rev!==q.revision)resize();clock.value=sim;const phase=sim%26;const smooth=(x)=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};const blend=phase<7?0:phase<11?smooth((phase-7)/4):phase<21?1:1-smooth((phase-21)/5);const a=.13+.16*Math.sin(sim*.15)+offset;const portrait=innerWidth<innerHeight;const r=T.MathUtils.lerp(portrait?4.82:4.65,portrait?11.0:9.5,blend);const tx=T.MathUtils.lerp(-.24,treeX-.44,blend),tz=treeZ*blend,ty=T.MathUtils.lerp(1.24,2.13,blend);cam.position.set(tx+Math.sin(a)*r,T.MathUtils.lerp(1.18+.11*Math.sin(sim*.15),1.78,blend),tz+Math.cos(a)*r);cam.lookAt(tx,ty,tz);renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,ortho);frame++;}});loop.start();
+window.livingInkArt={renderer,scene,hero,fibers,ribbons,asset,loop,quality:q,get frames(){return frame},get time(){return sim},fiberCount:N,tree,treeMist,branchCount:branchPaths.length,treeVertexCount:tv.length/3,treeTriangleCount:ti.length/3};
