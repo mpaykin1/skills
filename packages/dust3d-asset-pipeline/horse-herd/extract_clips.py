@@ -2,7 +2,8 @@ import pathlib,sys,json,struct,base64,hashlib
 from mathutils import Matrix
 P=pathlib.Path(sys.argv[sys.argv.index("--")+1]).resolve()
 # Reuse original sculpt/rig rest-pose code, without re-exporting the source GLB.
-rig=P.parent/"rig_horses_v1.py"
+rig=pathlib.Path(__file__).with_name("rig_horses.py")
+if not rig.exists():rig=P.parent/"rig_horses_v1.py"
 exec(rig.read_text().split("rest=pose(0);")[0])
 rest=pose(0)
 raw=(P/"horse-rig.glb").read_bytes(); n=struct.unpack_from("<I",raw,12)[0];g=json.loads(raw[20:20+n]); buf=raw[28+n:]
@@ -21,7 +22,7 @@ for i,n in enumerate(nodes):
 for j,i in enumerate(skin["joints"]):
  name=nodes[i]["name"]
  if name not in rest:continue
- key,m=rest[name]; B=Matrix([inv[j][c*4+r] for c in range(4)] for r in range(4))@m
+ key,m=rest[name]; B=Matrix([[inv[j][c*4+r] for c in range(4)] for r in range(4)])@m
  out["parts"].append([i,key,name,flatten(B)])
 for a in g["animations"]:
  clip={"duration":0,"channels":[],"times":[]};timeids={}
