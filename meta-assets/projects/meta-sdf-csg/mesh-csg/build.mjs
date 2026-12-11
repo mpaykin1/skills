@@ -23,6 +23,12 @@ html=html.replace("a.download=['sanctuary','organism','astrolabe'][data.mode]+'.
 html=html.replace('Непроверенная топология: ','Открытые/неоднозначные рёбра CSG: ');
 const licenses=['three','three-mesh-bvh','three-bvh-csg'].map(p=>fs.readFileSync('node_modules/'+p+'/LICENSE','utf8')).join('\n\n');
 html=html.replace('</head>','<!-- Third-party MIT licenses:\n'+licenses.replaceAll('--','—')+'\n-->\n</head>');
+html=html.replaceAll("zoom*(c.clientWidth<c.clientHeight?1.33:1)","zoom*Math.max(1,.85*c.clientHeight/c.clientWidth)");
+html=html.replace('in vec3 world;uniform int mode;out vec4 frag;void main(){','in vec3 world;uniform int mode;uniform sampler2D atlas;out vec4 frag;float sg(vec2 p){vec2 g=p/vec2(.075,.10875);float i=floor(fract(sin(dot(floor(g),vec2(127.1,311.7))+float(mode)*7.)*43758.5453)*8.);return texture(atlas,vec2((i+fract(g.x))/8.,fract(g.y))).r;}void main(){');
+html=html.replace('frag=vec4(pow(col*light*(.92+.16*grain),vec3(.83)),1);','vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);float ink=w.x*sg(world.yz)+w.y*sg(world.xz)+w.z*sg(world.xy);frag=vec4(pow(col*light*(.92+.16*grain)*(.88+.24*ink),vec3(.83)),1);');
+html=html.replace("['res','time','yaw','pitch','zoom','mode'])ml[name]","['res','time','yaw','pitch','zoom','mode','atlas'])ml[name]");
+html=html.replace('gl.uniform1i(ml.mode,mode);gl.drawElements','gl.uniform1i(ml.mode,mode);gl.uniform1i(ml.atlas,0);gl.drawElements');
+
 fs.writeFileSync('meta-sdf-csg-v030.html',html);
 fs.writeFileSync('worker-bundle.js',code);
 console.log(JSON.stringify({bytes:Buffer.byteLength(html),bundle:Buffer.byteLength(code),messages:html.match(/polyOp/g)?.length}));
