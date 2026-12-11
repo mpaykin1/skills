@@ -26,9 +26,15 @@ for name in ["Run","Walk","Idle"]:E.SubElement(ans,"animation",id=uid(name),name
 xml=out/"native-horse.xml";E.ElementTree(root).write(xml,encoding="utf-8",xml_declaration=True)
 ds=out/"native-horse.ds3";obj=out/"native-horse.obj";glb=out/"native-horse.glb"
 def run(args):subprocess.run([str(a.exe.resolve()),*map(str,args)],check=True,timeout=150)
-run(["-paste-xml",xml,"-output",ds,"-output",obj])
-# Opening DS3 as document (rather than clipboard paste) restores document rig and animation settings.
-run([ds,"-output",glb])
+# DS3 v1.0 is an XML archive: 10-digit absolute payload offset, then
+# a manifest referencing the model.xml payload. Clipboard paste drops rigType
+# and animations (Document::addFromSnapshot), so open as a document directly.
+model=xml.read_bytes()
+manifest=('<?xml version="1.0" encoding="UTF-8"?>\n<ds3>\n    <model name="model.xml" offset="0" size="%d"/>\n</ds3>\n'%len(model)).encode("utf-8")
+prefix=b"\xd3=DUST3D 1.0 xml "
+offset=len(prefix)+10+2+len(manifest)
+ds.write_bytes(prefix+str(offset).zfill(10).encode()+b"\r\n"+manifest+model)
+run([ds,"-output",obj,"-output",glb])
 b=glb.read_bytes();n=struct.unpack_from("<I",b,12)[0];g=json.loads(b[20:20+n])
 skin=g.get("skins",[]); clips=[(x.get("name"),len(x.get("channels",[]))) for x in g.get("animations",[])]
 print("NATIVE",len(b),"skins",len(skin),"joints",[len(s["joints"]) for s in skin],"clips",clips,"sha256",hashlib.sha256(b).hexdigest(),flush=True)
