@@ -1,0 +1,7 @@
+{
+  "three": "0.160.0",
+  "esbuild": "0.25.12",
+  "entry": "native-entry.mjs",
+  "command": "esbuild native-entry.mjs --bundle --format=esm --minify --legal-comments=inline --alias:three=./node_modules/three/src/Three.js --outfile=native-runtime.mjs",
+  "note": "Run with pinned dependencies; prepend LICENSE.three-r160.txt as JS comment, then python build_compact.py. --three-renderer retains the original backend. Dedicated renderer is authored for this project, inspired by Atlas/Lithium architecture, not a verbatim upstream port."
+}

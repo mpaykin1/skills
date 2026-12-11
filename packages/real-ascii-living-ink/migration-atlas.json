@@ -1,9 +1,9 @@
 {
   "version": 1,
   "baseline": "living-ink-art-v005",
-  "release": "living-ink-art-v006",
+  "release": "living-ink-art-v007",
   "bytesBefore": 2228255,
-  "bytesAfter": 265277,
+  "bytesAfter": 101977,
   "tasks": [
     {
       "id": "M01",
@@ -18,17 +18,22 @@
     {
       "id": "M03",
       "name": "Native Atlas/Lithium WebGL2 mesh/material and camera backend",
-      "status": "todo"
+      "status": "done",
+      "verification": "Five matched frames per orientation, native backend rendered all five animated scenes offline; sample parity, not exhaustive."
     },
     {
       "id": "M04",
       "name": "Native instancing, reflection, volumetric and ASCII passes with all animation parity",
-      "status": "todo"
+      "status": "done",
+      "verification": "Five matched frames per orientation, native backend rendered all five animated scenes offline; sample parity, not exhaustive."
     },
     {
       "id": "M05",
       "name": "Native backend size, full scene parity and mobile performance verification",
-      "status": "todo"
+      "status": "in_progress",
+      "remaining": "Real iPhone FPS, full transition loop, context recovery, exhaustive animation parity."
     }
-  ]
+  ],
+  "previousReleaseBytes": 265277,
+  "backend": "Dedicated WebGL2 renderer; retained Three r160 geometry/math/scene classes only; original shader and animation source unchanged"
 }
