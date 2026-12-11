@@ -25,7 +25,7 @@ vec3 deform(vec3 p,float kind,float t){
 `;
 let seed=112109;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 function bytes(b64){let b=atob(b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;}
-const asset=JSON.parse(document.getElementById('mourner-data').textContent),hero=new T.Group();scene.add(hero);
+const asset=generateMourner(T,JSON.parse(document.getElementById('mourner-topology').textContent)),hero=new T.Group();scene.add(hero);
 function mat(kind){return new T.ShaderMaterial({uniforms:{time:clock,kind:{value:kind}},side:T.DoubleSide,vertexShader:common+' uniform float time,kind;varying vec3 vP,vN,vBase;void main(){vBase=position;vec3 p=deform(position,kind,time);vP=p;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:common+String.raw`
 varying vec3 vP,vN,vBase;uniform float time,kind;
 void main(){vec3 N=normalize(vN);float rim=pow(1.-abs(dot(N,normalize(cameraPosition-vP))),2.0);float top=max(0.,dot(N,normalize(vec3(-.4,.9,.3))));
@@ -34,7 +34,7 @@ float c=.013+top*.035+rim*.060+pow(fold,2.)*.10+grain*.015;
 if(kind>.5&&kind<1.5)c*=.66;
 gl_FragColor=vec4(vec3(c),1.);
 }`});}
-for(const p of asset.parts){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(p.positions)),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(bytes(p.normals)),3));g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(p.indices)),1));g.computeBoundingSphere();const m=new T.Mesh(g,mat(p.kind));m.name=p.name;hero.add(m);}
+for(const p of asset.parts){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p.positions,3));g.setAttribute('normal',new T.BufferAttribute(p.normals,3));g.setIndex(new T.BufferAttribute(p.indices,1));g.computeBoundingSphere();const m=new T.Mesh(g,mat(p.kind));m.name=p.name;hero.add(m);}
 const sky=new T.Mesh(new T.SphereGeometry(100,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:clock},vertexShader:'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:common+String.raw`
 varying vec3 w;uniform float time;void main(){vec3 dir=normalize(w-cameraPosition);vec2 p=dir.xy*4.;float n=fb(p+vec2(time*.014,0.));float cloud=fb(p*2.7+vec2(3.,-time*.01));float horizon=exp(-abs(dir.y)*8.);float gray=.93+.045*n-.085*pow(cloud,1.7)-.035*max(dir.y,0.);gray=mix(gray,.88,horizon*.36);float night=smoothstep(17.,26.,cameraPosition.x)*(1.-smoothstep(36.,44.,cameraPosition.x));float darkSky=mix(.89,.035,smoothstep(.015,.49,dir.y));gray=mix(gray,darkSky+(n-.5)*.09,night);float cocoonSky=smoothstep(57.,64.,cameraPosition.x);gray=mix(gray,mix(.71+.16*n-.10*cloud,.735,horizon*.95),cocoonSky);gl_FragColor=vec4(vec3(gray),1.);}`}));sky.renderOrder=-10;scene.add(sky);
 const groundGeo=new T.PlaneGeometry(320,320,240,240);groundGeo.rotateX(-Math.PI/2);const gp=groundGeo.attributes.position;
