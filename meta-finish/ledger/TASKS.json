@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 12,
+  "revision": 13,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -4905,6 +4905,302 @@
         "META Live HTML Standard",
         "META Checkpoint Guard"
       ]
+    },
+    {
+      "id": "lost-worlds-LW01",
+      "project": "lost-worlds",
+      "title": "Восстановить V9 и установить честный исходный счётчик",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Восстановить рабочий автономный HTML V9; извлечь полный инвентарь анимаций Atlas, всех 55 элементов карты и реальные маршруты рендера, определить пробелы.",
+      "acceptance": [
+        "SHA-256 обоих сохранённых HTML совпадает с checkpoint; прежняя геометрия, материалы и управление сохранены.",
+        "Стабильные semantic animation ID, раздельные числа типов, экземпляров, реализованных и подтверждённых; не считать 17/17 локальных GPU-проб полной проверкой.",
+        "Неблокирующий META ANIMATION EXECUTION GUARD подключён к фактическим draw calls; при отсутствии GPU честно фиксировать unknown, не останавливать игру."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Открыть сохранённый V9 и Atlas, построить полный инвентарь, измерить реальные анимации по доступным численным GPU-пробам.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW02",
+      "project": "lost-worlds",
+      "title": "Массовые живые поля и леса",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Разноцветная трава, цветы, папоротники, камыши, грибы, пальмы, лесные кроны, лианы и подводные водоросли — целые поля, а не одиночные объекты.",
+      "acceptance": [
+        "Согласованные волны raWind/raBend, крепления неподвижны, движение заметно на штатном масштабе.",
+        "Биомное размещение, большие неоднородные массивы, сохранение движения во всех используемых LOD и при неподвижной камере.",
+        "Подтверждение численными пробами и сохранение ранее подтверждённых ID."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW01"
+      ],
+      "blocker": null,
+      "nextAction": "Доработать наиболее заметные поля в V9; добавить недостающие леса, грибы и водоросли.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW03",
+      "project": "lost-worlds",
+      "title": "Стаи и косяки",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Стаи птиц, косяки рыб, бабочки и другие уместные группы живых существ; наземные стада как расширение после переноса всех Atlas-анимаций.",
+      "acceptance": [
+        "Согласованное групповое движение, индивидуальные фазы и узнаваемые модели, не отдельные случайно разбросанные особи.",
+        "Рыбы действительно видны под водой с корректной глубиной и ограничениями водоёма, без подмены только поверхностными значками.",
+        "Движение проверено на фактических инстансах; ранее внедрённые стаи сохранены."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW01"
+      ],
+      "blocker": null,
+      "nextAction": "Исправить видимость рыб и когерентность стай на штатном масштабе.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW04",
+      "project": "lost-worlds",
+      "title": "Вода, лёд и лава в масштабе мира",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Каскады, водопады, озёра, реки, дельты, морские волны, каустика, пена, рябь, отражения, кильватер, льдины, лавовые реки.",
+      "acceptance": [
+        "Living Surfaces из Atlas, движение геометрии и пространственных полей, направление потока по рельефу, непрерывность чанков.",
+        "Видимые каскады и поля льдин, корректные отражения и подводные эффекты; гидродинамика не заявляется полной без проверки.",
+        "Численная проверка перемещения фаз и геометрии, а не только яркости."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW01"
+      ],
+      "blocker": null,
+      "nextAction": "Доработать массивы водопадов и льдин, затем непрерывную гидродинамику без регрессий.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW05",
+      "project": "lost-worlds",
+      "title": "Массовая атмосфера и частицы",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Облака, туман, снег, позёмка, песчаные потоки, дождь, дым, искры, огонь, пыльца, светлячки, листопад и лепестки.",
+      "acceptance": [
+        "Пространственные поля и группы с самостоятельными фазами, видимым движением и правильной привязкой к биомам.",
+        "Различимые плотные массивы вместо одиночных микрочастиц; бюджет ограничен, основные эффекты не замораживаются."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW01"
+      ],
+      "blocker": null,
+      "nextAction": "Восстановить полный набор атмосферных и огненных эффектов из Atlas, расширить в соответствующих биомах.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW06",
+      "project": "lost-worlds",
+      "title": "Живая архитектура и механика",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Флотилии, паруса, флаги, мельницы, шестерни, ворота, поршни, кольца, фонари, подвесные мосты, канаты, паутина, руны и порталы.",
+      "acceptance": [
+        "Исходные формы и жёсткость механизмов сохранены; ткань и подвесы имеют правильные крепления.",
+        "Анимации архитектурных групп, материалов и деталей остаются активными при LOD и кэшировании."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW01"
+      ],
+      "blocker": null,
+      "nextAction": "Добавить недостающие массовые архитектурные профили Atlas в существующую карту.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW07",
+      "project": "lost-worlds",
+      "title": "Полное покрытие всех анимаций Atlas и 55 элементов",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Довести реестр по точному исходному Atlas до полного семантического покрытия без дублирования и формального подсчёта.",
+      "acceptance": [
+        "Каждая применимая исходная анимация имеет реальный потребитель и стабильный ID; причины неприменимости явно обоснованы, отсутствующие эффекты не исключаются искусственно.",
+        "Все первоначальные 55 элементов карты присутствуют в соответствующей форме; не отождествлять количество моделей с количеством элементов.",
+        "Неблокирующая проверка фиксирует новые, потерянные, непроверенные ID и прирост; устранены найденные потери."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW02",
+        "lost-worlds-LW03",
+        "lost-worlds-LW04",
+        "lost-worlds-LW05",
+        "lost-worlds-LW06"
+      ],
+      "blocker": null,
+      "nextAction": "Сверить полный инвентарь Atlas по исходным веткам и закрыть оставшиеся пропуски.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW08",
+      "project": "lost-worlds",
+      "title": "Оптимизация и реальная приёмка",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Завершить применимые 30 правил оптимизации владельца, бесконечные чанки, mobile WebGL2 и видимость движения.",
+      "acceptance": [
+        "GPU-first, инстансинг, общие атласы и время, LOD/culling, управляемая память, отсутствие заморозки анимации при оптимизации; сохранить стиль и все модели.",
+        "Проверка портретной и альбомной ориентации, обычного и дальнего масштаба, неподвижной камеры, перезагрузки чанков, реального FPS на слабом iPhone; неподтверждённое явно отмечено.",
+        "Полноценный автономный HTML без CDN; стабильная камера и управление."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW07"
+      ],
+      "blocker": null,
+      "nextAction": "Измерить реальные узкие места, выполнить оставшиеся правила, не жертвуя живым движением.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
+    },
+    {
+      "id": "lost-worlds-LW09",
+      "project": "lost-worlds",
+      "title": "Сохранить и опубликовать принятую карту",
+      "source": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "goal": "Сохранить финальный HTML, исходники и переиспользуемые компоненты в META ASSETS и авторизованной ветке meta6-lab, обновить META ARTIFACTS.",
+      "acceptance": [
+        "Проверяемые ссылки на actual bytes, точные хеши, readback GitHub и META ASSETS; не менять meta6/main.",
+        "Пользователь получает готовый автономный HTML и ссылку на проверенную сборку; закрытие только после выполнения применимых критериев."
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "dependencies": [
+        "lost-worlds-LW08"
+      ],
+      "blocker": null,
+      "nextAction": "Опубликовать принятую версию в песочнице, сохранив историю и прежние кандидаты.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-11",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "status": "discovered",
+          "note": "Зарегистрировано по запросу владельца. V9 — кандидат, существующие заявления о прогрессе требуют сверки. Задача не захвачена и не выполнена."
+        }
+      ]
     }
   ],
   "projects": {
@@ -4991,6 +5287,33 @@
         "META CHECKPOINT GUARD 1.2, GitHub, META ASSETS и META ARTIFACTS."
       ],
       "updatedAt": "2026-12-01T11:05:00Z"
+    },
+    "lost-worlds": {
+      "title": "Lost Worlds / Organic ASCII Terrain — бесконечный живой HYBRID ASCII-мир",
+      "priority": 1,
+      "sourcePlan": "Owner project Lost Worlds / Organic ASCII Terrain, conversation requirements through 2026-12-08; https://github.com/mpaykin1/meta6-lab/commit/0440c1935f1c3d5e442f0ac5cf08539a1f9d2780; saved candidate and exact reference in META ASSETS",
+      "sourceCheckpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
+      "reference": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/AtlasLivingWorlds-reference.html",
+      "checkpointSha256": "0c1607b3072878c6e2e584c343e58be3911886cc687fad24060f39c8bd62b7f5",
+      "referenceSha256": "0c4c14530276d67a2eb28ce5b69e5c166f9ea851089edce847c9f39c216cbebc",
+      "baseline": {
+        "version": "V9 Living Fields",
+        "status": "candidate",
+        "bytes": 4830058,
+        "previousReported": "59 исходных семейств; 17 массовых профилей с локальным численным движением по прежнему ответу; полная проверка production renderer и всех Atlas-анимаций не пройдена.",
+        "libraryReadback": "Both files listed, sizes matched; SHA values computed from conversation originals. Library bytes not independently rehashed."
+      },
+      "totalStages": 9,
+      "completedStages": [],
+      "nextTask": "lost-worlds-LW01",
+      "constraints": [
+        "Сохранять предыдущую геометрию, модели, анимации, управление и биомы; не начинать заново.",
+        "Все 55 исходных элементов и все применимые анимации точного Atlas, массовые поля и стаи.",
+        "HYBRID, Living Motion, Living Surfaces, META Animation Execution Guard (неблокирующая диагностика, не подменять проверку художественной приёмкой).",
+        "Один проход — одно наблюдаемое улучшение, с автономным HTML. Не считать регистрацию завершением.",
+        "Все 30 применимых оптимизаций, мобильный FPS, без main/meta6 и изменений расписаний."
+      ],
+      "updatedAt": "2026-12-11"
     }
   },
   "storage": {
