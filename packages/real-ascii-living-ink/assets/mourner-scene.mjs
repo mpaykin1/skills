@@ -36,10 +36,10 @@ gl_FragColor=vec4(vec3(c),1.);
 }`});}
 for(const p of asset.parts){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(bytes(p.positions)),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(bytes(p.normals)),3));g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(p.indices)),1));g.computeBoundingSphere();const m=new T.Mesh(g,mat(p.kind));m.name=p.name;hero.add(m);}
 const sky=new T.Mesh(new T.SphereGeometry(100,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:clock},vertexShader:'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:common+String.raw`
-varying vec3 w;uniform float time;void main(){vec3 dir=normalize(w-cameraPosition);vec2 p=dir.xy*4.;float n=fb(p+vec2(time*.014,0.));float cloud=fb(p*2.7+vec2(3.,-time*.01));float horizon=exp(-abs(dir.y)*8.);float gray=.93+.045*n-.085*pow(cloud,1.7)-.035*max(dir.y,0.);gray=mix(gray,.88,horizon*.36);gl_FragColor=vec4(vec3(gray),1.);}`}));sky.renderOrder=-10;scene.add(sky);
+varying vec3 w;uniform float time;void main(){vec3 dir=normalize(w-cameraPosition);vec2 p=dir.xy*4.;float n=fb(p+vec2(time*.014,0.));float cloud=fb(p*2.7+vec2(3.,-time*.01));float horizon=exp(-abs(dir.y)*8.);float gray=.93+.045*n-.085*pow(cloud,1.7)-.035*max(dir.y,0.);gray=mix(gray,.88,horizon*.36);float night=smoothstep(17.,26.,cameraPosition.x);float darkSky=mix(.89,.035,smoothstep(.015,.49,dir.y));gray=mix(gray,darkSky+(n-.5)*.09,night);gl_FragColor=vec4(vec3(gray),1.);}`}));sky.renderOrder=-10;scene.add(sky);
 const groundGeo=new T.PlaneGeometry(150,150,180,180);groundGeo.rotateX(-Math.PI/2);const gp=groundGeo.attributes.position;
 for(let i=0;i<gp.count;i++){let x=gp.getX(i),z=gp.getZ(i),r=Math.hypot(x,z);gp.setY(i,(M.noise2(x*.3,z*.3,17)-.5)*.35*Math.min(1,r/5));}
-groundGeo.computeVertexNormals();
+for(let i=0;i<gp.count;i++){let x=gp.getX(i),z=gp.getZ(i);let a=Math.max(Math.abs(x-28),Math.abs(z+3.2));let k=1-T.MathUtils.smoothstep(a,13,14);gp.setY(i,T.MathUtils.lerp(gp.getY(i),-.24,k));}gp.needsUpdate=true;groundGeo.computeVertexNormals();
 const ground=new T.Mesh(groundGeo,new T.ShaderMaterial({uniforms:{time:clock},vertexShader:'varying vec3 w,n;void main(){w=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:common+String.raw`
 varying vec3 w,n;uniform float time;void main(){vec2 p=w.xz;float r=length(p-cameraPosition.xz);float fog=1.-exp(-r*.045-r*r*.0008);
 float broad=fb(p*.55),sand=fb(vec2(p.x*.9+p.y*.35,p.y*4.7)),grit=metaNoise(p*34.);float cracks=pow(max(0.,1.-abs(metaNoise(p*2.4)-.5)*19.),4.);
@@ -124,6 +124,331 @@ vec3 q=r+vec3(-a*(.8+spec.w*.9)+sin(p+a*8.+time*.4)*spread,a*(.35+spec.w*.7)+cos
 vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;vSpark=step(.987,spark);gl_PointSize=clamp(mix((12.+30.*a)*spec.w,3.,vSpark)/max(.5,-mv.z)*5.,1.,30.);alpha=opacity*.73*sin(a*3.14159)*mix(1.,3.1,vSpark);}
 `,fragmentShader:'varying float alpha,vSpark;void main(){float r=length(gl_PointCoord-.5);float a=pow(max(0.,1.-r*2.),2.);gl_FragColor=vec4(vec3(mix(.025,.94,vSpark)),alpha*a);}'}));treeMist.frustumCulled=false;treeGroup.add(treeMist);
 
+{
+const {
+	Color,
+	Matrix4,
+	Mesh,
+	PerspectiveCamera,
+	Plane,
+	ShaderMaterial,
+	UniformsUtils,
+	Vector3,
+	Vector4,
+	WebGLRenderTarget,
+	HalfFloatType
+}=T;
+
+class Reflector extends Mesh {
+
+	constructor( geometry, options = {} ) {
+
+		super( geometry );
+
+		this.isReflector = true;
+
+		this.type = 'Reflector';
+		this.camera = new PerspectiveCamera();
+
+		const scope = this;
+
+		const color = ( options.color !== undefined ) ? new Color( options.color ) : new Color( 0x7F7F7F );
+		const textureWidth = options.textureWidth || 512;
+		const textureHeight = options.textureHeight || 512;
+		const clipBias = options.clipBias || 0;
+		const shader = options.shader || Reflector.ReflectorShader;
+		const multisample = ( options.multisample !== undefined ) ? options.multisample : 4;
+
+		//
+
+		const reflectorPlane = new Plane();
+		const normal = new Vector3();
+		const reflectorWorldPosition = new Vector3();
+		const cameraWorldPosition = new Vector3();
+		const rotationMatrix = new Matrix4();
+		const lookAtPosition = new Vector3( 0, 0, - 1 );
+		const clipPlane = new Vector4();
+
+		const view = new Vector3();
+		const target = new Vector3();
+		const q = new Vector4();
+
+		const textureMatrix = new Matrix4();
+		const virtualCamera = this.camera;
+
+		const renderTarget = new WebGLRenderTarget( textureWidth, textureHeight, { samples: multisample, type: HalfFloatType } );
+
+		const material = new ShaderMaterial( {
+			name: ( shader.name !== undefined ) ? shader.name : 'unspecified',
+			uniforms: UniformsUtils.clone( shader.uniforms ),
+			fragmentShader: shader.fragmentShader,
+			vertexShader: shader.vertexShader
+		} );
+
+		material.uniforms[ 'tDiffuse' ].value = renderTarget.texture;
+		material.uniforms[ 'color' ].value = color;
+		material.uniforms[ 'textureMatrix' ].value = textureMatrix;
+
+		this.material = material;
+
+		this.onBeforeRender = function ( renderer, scene, camera ) {
+
+			reflectorWorldPosition.setFromMatrixPosition( scope.matrixWorld );
+			cameraWorldPosition.setFromMatrixPosition( camera.matrixWorld );
+
+			rotationMatrix.extractRotation( scope.matrixWorld );
+
+			normal.set( 0, 0, 1 );
+			normal.applyMatrix4( rotationMatrix );
+
+			view.subVectors( reflectorWorldPosition, cameraWorldPosition );
+
+			// Avoid rendering when reflector is facing away
+
+			if ( view.dot( normal ) > 0 ) return;
+
+			view.reflect( normal ).negate();
+			view.add( reflectorWorldPosition );
+
+			rotationMatrix.extractRotation( camera.matrixWorld );
+
+			lookAtPosition.set( 0, 0, - 1 );
+			lookAtPosition.applyMatrix4( rotationMatrix );
+			lookAtPosition.add( cameraWorldPosition );
+
+			target.subVectors( reflectorWorldPosition, lookAtPosition );
+			target.reflect( normal ).negate();
+			target.add( reflectorWorldPosition );
+
+			virtualCamera.position.copy( view );
+			virtualCamera.up.set( 0, 1, 0 );
+			virtualCamera.up.applyMatrix4( rotationMatrix );
+			virtualCamera.up.reflect( normal );
+			virtualCamera.lookAt( target );
+
+			virtualCamera.far = camera.far; // Used in WebGLBackground
+
+			virtualCamera.updateMatrixWorld();
+			virtualCamera.projectionMatrix.copy( camera.projectionMatrix );
+
+			// Update the texture matrix
+			textureMatrix.set(
+				0.5, 0.0, 0.0, 0.5,
+				0.0, 0.5, 0.0, 0.5,
+				0.0, 0.0, 0.5, 0.5,
+				0.0, 0.0, 0.0, 1.0
+			);
+			textureMatrix.multiply( virtualCamera.projectionMatrix );
+			textureMatrix.multiply( virtualCamera.matrixWorldInverse );
+			textureMatrix.multiply( scope.matrixWorld );
+
+			// Now update projection matrix with new clip plane, implementing code from: http://www.terathon.com/code/oblique.html
+			// Paper explaining this technique: http://www.terathon.com/lengyel/Lengyel-Oblique.pdf
+			reflectorPlane.setFromNormalAndCoplanarPoint( normal, reflectorWorldPosition );
+			reflectorPlane.applyMatrix4( virtualCamera.matrixWorldInverse );
+
+			clipPlane.set( reflectorPlane.normal.x, reflectorPlane.normal.y, reflectorPlane.normal.z, reflectorPlane.constant );
+
+			const projectionMatrix = virtualCamera.projectionMatrix;
+
+			q.x = ( Math.sign( clipPlane.x ) + projectionMatrix.elements[ 8 ] ) / projectionMatrix.elements[ 0 ];
+			q.y = ( Math.sign( clipPlane.y ) + projectionMatrix.elements[ 9 ] ) / projectionMatrix.elements[ 5 ];
+			q.z = - 1.0;
+			q.w = ( 1.0 + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ];
+
+			// Calculate the scaled plane vector
+			clipPlane.multiplyScalar( 2.0 / clipPlane.dot( q ) );
+
+			// Replacing the third row of the projection matrix
+			projectionMatrix.elements[ 2 ] = clipPlane.x;
+			projectionMatrix.elements[ 6 ] = clipPlane.y;
+			projectionMatrix.elements[ 10 ] = clipPlane.z + 1.0 - clipBias;
+			projectionMatrix.elements[ 14 ] = clipPlane.w;
+
+			// Render
+			scope.visible = false;
+
+			const currentRenderTarget = renderer.getRenderTarget();
+
+			const currentXrEnabled = renderer.xr.enabled;
+			const currentShadowAutoUpdate = renderer.shadowMap.autoUpdate;
+
+			renderer.xr.enabled = false; // Avoid camera modification
+			renderer.shadowMap.autoUpdate = false; // Avoid re-computing shadows
+
+			renderer.setRenderTarget( renderTarget );
+
+			renderer.state.buffers.depth.setMask( true ); // make sure the depth buffer is writable so it can be properly cleared, see #18897
+
+			if ( renderer.autoClear === false ) renderer.clear();
+			renderer.render( scene, virtualCamera );
+
+			renderer.xr.enabled = currentXrEnabled;
+			renderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
+
+			renderer.setRenderTarget( currentRenderTarget );
+
+			// Restore viewport
+
+			const viewport = camera.viewport;
+
+			if ( viewport !== undefined ) {
+
+				renderer.state.viewport( viewport );
+
+			}
+
+			scope.visible = true;
+
+		};
+
+		this.getRenderTarget = function () {
+
+			return renderTarget;
+
+		};
+
+		this.dispose = function () {
+
+			renderTarget.dispose();
+			scope.material.dispose();
+
+		};
+
+	}
+
+}
+
+Reflector.ReflectorShader = {
+
+	name: 'ReflectorShader',
+
+	uniforms: {
+
+		'color': {
+			value: null
+		},
+
+		'tDiffuse': {
+			value: null
+		},
+
+		'textureMatrix': {
+			value: null
+		}
+
+	},
+
+	vertexShader: /* glsl */`
+		uniform mat4 textureMatrix;
+		varying vec4 vUv;
+
+		#include <common>
+		#include <logdepthbuf_pars_vertex>
+
+		void main() {
+
+			vUv = textureMatrix * vec4( position, 1.0 );
+
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+			#include <logdepthbuf_vertex>
+
+		}`,
+
+	fragmentShader: /* glsl */`
+		uniform vec3 color;
+		uniform sampler2D tDiffuse;
+		varying vec4 vUv;
+
+		#include <logdepthbuf_pars_fragment>
+
+		float blendOverlay( float base, float blend ) {
+
+			return( base < 0.5 ? ( 2.0 * base * blend ) : ( 1.0 - 2.0 * ( 1.0 - base ) * ( 1.0 - blend ) ) );
+
+		}
+
+		vec3 blendOverlay( vec3 base, vec3 blend ) {
+
+			return vec3( blendOverlay( base.r, blend.r ), blendOverlay( base.g, blend.g ), blendOverlay( base.b, blend.b ) );
+
+		}
+
+		void main() {
+
+			#include <logdepthbuf_fragment>
+
+			vec4 base = texture2DProj( tDiffuse, vUv );
+			gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );
+
+			#include <tonemapping_fragment>
+			#include <colorspace_fragment>
+
+		}`
+};
+
+
+
+ globalThis.__inkReflector=Reflector;
+}
+const Reflector=globalThis.__inkReflector;delete globalThis.__inkReflector;
+
+
+// A05 — The Black Pyramid. The monument is deliberately a geometric form in the reference.
+const pyramidX=28,pyramidZ=-3.2,pyGroup=new T.Group();pyGroup.position.set(pyramidX,0,pyramidZ);scene.add(pyGroup);
+const pyramidHeight=1.27,pyramidRadius=1.40;
+const pyGeo=new T.ConeGeometry(pyramidRadius,pyramidHeight,4,24,false);pyGeo.rotateY(Math.PI/4);pyGeo.translate(0,pyramidHeight*.5,0);
+const pyramid=new T.Mesh(pyGeo,new T.ShaderMaterial({vertexShader:'varying vec3 p,n;void main(){p=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:common+String.raw`
+varying vec3 p,n;void main(){float grit=fb(p.xz*18.+p.y*7.);float wear=metaNoise(p.xz*125.+p.y*91.);float side=max(0.,dot(normalize(n),normalize(vec3(-.8,.5,.3))));
+float seams=pow(max(0.,1.-abs(fract(p.y*11.+.02*grit)-.5)*25.),4.);
+float c=.017+side*.045+grit*.022+wear*.016-seams*.009;
+float apex=exp(-dot(p-vec3(0.,1.27,0.),p-vec3(0.,1.27,0.))*350.);
+gl_FragColor=vec4(vec3(c+apex*.35),1.);}`}));pyramid.name='Obsidian pyramid';pyGroup.add(pyramid);
+// A spatial density integral around a twisting, branching plume above the apex.
+// Analytic evolving noise field: not a Navier–Stokes solver.
+const volumeUniforms={time:clock,center:{value:new T.Vector3(pyramidX,3.62,pyramidZ)},extent:{value:new T.Vector3(2.6,2.35,2.2)}};
+const plume=new T.Mesh(new T.BoxGeometry(5.2,4.7,4.4),new T.ShaderMaterial({side:T.FrontSide,transparent:true,depthWrite:false,uniforms:volumeUniforms,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:common+String.raw`
+varying vec3 w;uniform float time;uniform vec3 center,extent;
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 h=i.xy+vec2(17.,43.)*i.z;float a=mix(mix(metaHash(h),metaHash(h+vec2(1,0)),f.x),mix(metaHash(h+vec2(0,1)),metaHash(h+vec2(1,1)),f.x),f.y);h+=vec2(17.,43.);float b=mix(mix(metaHash(h),metaHash(h+vec2(1,0)),f.x),mix(metaHash(h+vec2(0,1)),metaHash(h+vec2(1,1)),f.x),f.y);return mix(a,b,f.z);}
+float density(vec3 p){float h=clamp((p.y+2.35)/4.7,0.,1.);float t=time*.36;
+ float spiral=h*10.-t;vec2 axis=vec2(sin(spiral)*(.08+.7*h),cos(spiral*.88)*(.08+.38*h));axis.x-=h*h*.9;
+ vec2 q=p.xz-axis;float r=.10+.68*pow(h,1.5);
+ float noise=n3(p*3.8+vec3(t*.22,-t,0.))*.6+n3(p*8.3+vec3(-t*.15,-t*2.2,0.))*.28+n3(p*17.2+vec3(0.,-t*3.,t*.3))*.12;
+ float core=exp(-dot(q,q)/(r*r));float side=exp(-dot(q-vec2(-.65*h,.24*h),q-vec2(-.65*h,.24*h))/(r*r*.85))*.46;
+ float shape=(core+side)*smoothstep(0.,.05,h)*(1.-smoothstep(.72,1.,h));
+ return max(0.,shape*(noise-.28)*3.2-.045);}
+void main(){vec3 ro=cameraPosition-center,rd=normalize(w-cameraPosition);
+ vec3 safe=mix(vec3(-1.),vec3(1.),step(vec3(0.),rd))*max(abs(rd),vec3(.00001));
+ vec3 a=(-extent-ro)/safe,b=(extent-ro)/safe;vec3 mn=min(a,b),mx=max(a,b);float lo=max(0.,max(mn.x,max(mn.y,mn.z))),hi=min(mx.x,min(mx.y,mx.z));if(hi<=lo)discard;
+ float ds=(hi-lo)/28.;float opacity=0.;float j=metaHash(floor(gl_FragCoord.xy))*.75+.125;
+ for(int k=0;k<28;k++){vec3 p=ro+rd*(lo+(float(k)+j)*ds);float a=1.-exp(-density(p)*ds*2.6);opacity+=(1.-opacity)*a;if(opacity>.97)break;}
+ gl_FragColor=vec4(vec3(.015),opacity*.94);
+}`}));plume.position.copy(volumeUniforms.center.value);plume.name='Evolving volumetric ink precursor';pyGroup.attach(plume);
+// Fine grains, sparks and drifting dust use the same plume axis, independent ages.
+const pyP=5200,pyPos=new Float32Array(pyP*3),pySpec=new Float32Array(pyP*4);
+for(let i=0;i<pyP;i++){let j=i*3,k=i*4;pyPos[j]=tr()-.5;pyPos[j+1]=tr();pyPos[j+2]=tr()-.5;pySpec[k]=tr()*6.283;pySpec[k+1]=.35+tr()*1.4;pySpec[k+2]=tr();pySpec[k+3]=tr();}
+const pyPg=new T.BufferGeometry();pyPg.setAttribute('position',new T.BufferAttribute(pyPos,3));pyPg.setAttribute('spec',new T.BufferAttribute(pySpec,4));
+const pyDust=new T.Points(pyPg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:clock},vertexShader:common+String.raw`
+attribute vec4 spec;uniform float time;varying float alpha,light;
+void main(){float h=fract(position.y+time*(.055+spec.y*.022));float a=spec.x+h*9.-time*.36;float r=pow(h,.86)*spec.y;
+vec3 p=vec3(sin(a)*r-h*h*.9,1.27+h*5.1,cos(a)*r*.64);
+p.x+=position.x*h*2.1;p.z+=position.z*h*1.9;vec4 mv=modelViewMatrix*vec4(p,1.);
+gl_Position=projectionMatrix*mv;light=step(.988,spec.z);gl_PointSize=clamp((1.+light*2.+spec.w*.9)*11./max(1.,-mv.z),1.,4.);alpha=sin(h*3.14159)*(.08+spec.w*.40)*mix(1.,2.2,light);}
+`,fragmentShader:'varying float alpha,light;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(mix(.035,.98,light)),alpha*(1.-smoothstep(.12,.5,r)));}'}));pyDust.frustumCulled=false;pyGroup.add(pyDust);
+// Thin celestial bodies above the ink, in world space, not UI.
+const orbitGroup=new T.Group();pyGroup.add(orbitGroup);
+for(let i=0;i<3;i++){const r=.14-i*.023,ob=new T.Mesh(new T.SphereGeometry(r,32,20),new T.ShaderMaterial({vertexShader:'varying vec3 n;void main(){n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){float c=.045+.78*pow(max(0.,dot(normalize(n),normalize(vec3(-.8,.35,.4)))),.9);gl_FragColor=vec4(vec3(c),1.);}'}));ob.position.set(-.38+i*.13,6.1+i*.64,-.04);orbitGroup.add(ob);}
+const poolShader={name:'Ink mirror',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0}},vertexShader:'uniform mat4 textureMatrix;varying vec4 vProj;varying vec3 wp;void main(){vProj=textureMatrix*vec4(position,1.);wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:common+String.raw`
+uniform sampler2D tDiffuse;uniform float time;varying vec4 vProj;varying vec3 wp;
+void main(){vec2 p=vProj.xy/vProj.w;vec2 q=wp.xz-vec2(28.,-3.2);float wave=sin(q.y*15.+q.x*2.-time*.68)*.55+sin(q.y*32.-q.x*5.+time*.92)*.28;vec2 offset=vec2(wave*.0075,sin(q.x*8.+q.y*4.+time*.8)*.003);
+float reflected=texture2D(tDiffuse,clamp(p+offset,0.,1.)).r;float ghost=texture2D(tDiffuse,clamp(p+offset*1.75+vec2(.002,0.),0.,1.)).r;reflected=mix(reflected,ghost,.28);
+float grit=fb(q*vec2(.8,4.5));float fade=1.-smoothstep(.75,1.,length(q/vec2(13.,13.)));
+float base=.84+(grit-.5)*.17;float surface=metaNoise(q*vec2(14.,38.));float c=mix(base,mix(base,reflected,.67+.16*grit),fade);c+=wave*.022+(surface-.5)*.055;gl_FragColor=vec4(vec3(c),1.);}
+`};
+const mirror=new Reflector(new T.PlaneGeometry(26,26),{textureWidth:640,textureHeight:640,clipBias:.002,multisample:0,shader:poolShader});mirror.rotation.x=-Math.PI/2;mirror.position.set(pyramidX,.008,pyramidZ);mirror.material.uniforms.time=clock;scene.add(mirror);mirror.visible=false;
+let mirrorFrames=0;const originalReflect=mirror.onBeforeRender;mirror.onBeforeRender=function(...args){mirrorFrames++;return originalReflect.apply(this,args);};
+
 const glyphs=' .,:;-=+*#%@|/\\';const ac=document.createElement('canvas');ac.width=glyphs.length*24;ac.height=36;const ag=ac.getContext('2d');ag.fillStyle='#000';ag.fillRect(0,0,ac.width,36);ag.fillStyle='#fff';ag.font='28px monospace';ag.textAlign='center';ag.textBaseline='middle';Array.from(glyphs).forEach((c,i)=>ag.fillText(c,i*24+12,18));const atlas=new T.CanvasTexture(ac);atlas.minFilter=atlas.magFilter=T.LinearFilter;atlas.generateMipmaps=false;
 const target=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true});const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
 const uniforms={image:{value:target.texture},glyphAtlas:{value:atlas},count:{value:glyphs.length},size:{value:new T.Vector2(1,1)},cell:{value:new T.Vector2(3,4.4)},inkAmount:{value:1}};
@@ -146,5 +471,12 @@ function resize(){renderer.setPixelRatio(q.dpr());renderer.setSize(innerWidth,in
 window.addEventListener('resize',resize);resize();
 cvs.addEventListener('pointerdown',e=>{drag=e.clientX;cvs.setPointerCapture(e.pointerId)});cvs.addEventListener('pointermove',e=>{if(drag!==null){desired=T.MathUtils.clamp(desired+(e.clientX-drag)*.003,-.6,.6);drag=e.clientX;}});for(const e of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(e,()=>drag=null);
 cvs.addEventListener('dblclick',()=>{uniforms.inkAmount.value=1-uniforms.inkAmount.value});
-const loop=new M.FrameLoop({quality:q,simulate(dt){sim+=dt;offset+=(desired-offset)*Math.min(1,dt*4);},render(){if(rev!==q.revision)resize();clock.value=sim;const phase=sim%26;const smooth=(x)=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};const blend=phase<7?0:phase<11?smooth((phase-7)/4):phase<21?1:1-smooth((phase-21)/5);const a=.13+.16*Math.sin(sim*.15)+offset;const portrait=innerWidth<innerHeight;const r=T.MathUtils.lerp(portrait?4.82:4.65,portrait?11.0:9.5,blend);const tx=T.MathUtils.lerp(-.24,treeX-.44,blend),tz=treeZ*blend,ty=T.MathUtils.lerp(1.24,2.13,blend);cam.position.set(tx+Math.sin(a)*r,T.MathUtils.lerp(1.18+.11*Math.sin(sim*.15),1.78,blend),tz+Math.cos(a)*r);cam.lookAt(tx,ty,tz);renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,ortho);frame++;}});loop.start();
-window.livingInkArt={renderer,scene,hero,fibers,ribbons,asset,loop,quality:q,get frames(){return frame},get time(){return sim},fiberCount:N,tree,treeMist,branchCount:branchPaths.length,treeVertexCount:tv.length/3,treeTriangleCount:ti.length/3};
+const loop=new M.FrameLoop({quality:q,simulate(dt){sim+=dt;offset+=(desired-offset)*Math.min(1,dt*4);},render(){if(rev!==q.revision)resize();clock.value=sim;const phase=sim%43;const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};let shot=0,next=0,k=0;
+if(phase<7){shot=next=0;}else if(phase<11){shot=0;next=1;k=smooth((phase-7)/4);}else if(phase<20){shot=next=1;}else if(phase<25){shot=1;next=2;k=smooth((phase-20)/5);}else if(phase<36){shot=next=2;}else{shot=2;next=0;k=smooth((phase-36)/7);}
+const a=.13+.16*Math.sin(sim*.15)+offset,portrait=innerWidth<innerHeight;
+const views=[[-.24,0,1.24,portrait?4.82:4.65,1.18+.11*Math.sin(sim*.15)],[treeX-.44,treeZ,2.13,portrait?11.0:9.5,1.78],[pyramidX-.12,pyramidZ,portrait?2.77:2.83,portrait?15.3:13.9,1.18]];
+const va=views[shot],vb=views[next],mix=i=>T.MathUtils.lerp(va[i],vb[i],k),tx=mix(0),tz=mix(1),ty=mix(2),r=mix(3);
+cam.position.set(tx+Math.sin(a)*r,mix(4),tz+Math.cos(a)*r);cam.lookAt(tx,ty,tz);
+mirror.visible=shot===2||next===2;pyGroup.visible=mirror.visible||tx>18;
+renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(post,ortho);frame++;}});loop.start();
+window.livingInkArt={renderer,scene,hero,fibers,ribbons,asset,loop,quality:q,get frames(){return frame},get time(){return sim},fiberCount:N,tree,treeMist,branchCount:branchPaths.length,treeVertexCount:tv.length/3,treeTriangleCount:ti.length/3,pyramid,plume,pyDust,mirror,get mirrorFrames(){return mirrorFrames}};
