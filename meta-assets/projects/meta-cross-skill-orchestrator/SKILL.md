@@ -21,3 +21,7 @@ description: "Обязательный перекрёстный запуск а�
 Local dispatcher.py supports real host-supplied adapters, lock, checkpoints and hash-deduplicated local storage. It does not provide an AI executor, automatically start ChatGPT plugins, deploy MCP, or publish to GitHub. The ChatGPT host executes available skills explicitly in the current turn. If no executor exists, preserve blocked states.
 
 Source: https://github.com/mpaykin1/skills/tree/lab/meta-cross-skill-orchestrator-v010/meta-assets/projects/meta-cross-skill-orchestrator
+
+
+## Mandatory META FRAME & LOCOMOTION GUARD v1.0.0
+Before any character/NPC animation authoring, sprite extraction, repair, packing or game integration, apply `references/meta-frame-locomotion-guard.md` and execute `python scripts/frame_locomotion_guard.py MANIFEST.json` for applicable 2D frames. A failed or missing check blocks final actor release; do not count reference cuts or static translations as completed animation. Keep existing Animation Quality and Solid Motion Guard, and require actual runtime review. This gate also applies to downstream authoring and consuming skills.
