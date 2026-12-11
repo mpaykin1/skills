@@ -1,8 +1,10 @@
 import os, uuid, subprocess, json, pathlib, math, concurrent.futures, hashlib, base64, struct
 from xml.etree import ElementTree as E
-P=pathlib.Path.home()/'Documents/META_ASSETS/DUST3D/horse-herd-v1'
+import argparse
+ap=argparse.ArgumentParser();ap.add_argument('--out',required=True,type=pathlib.Path);ap.add_argument('--exe',type=pathlib.Path,default=pathlib.Path(os.environ.get('LOCALAPPDATA','.'))/'META-Tools/Dust3D/1.1.6/dust3d.exe');a=ap.parse_args()
+P=a.out.resolve()
 P.mkdir(parents=True,exist_ok=False)
-exe=pathlib.Path(os.environ['LOCALAPPDATA'])/'META-Tools/Dust3D/1.1.6/dust3d.exe'
+exe=a.exe.resolve()
 assert exe.is_file()
 # Coordinates: lateral, height, longitudinal; positive longitudinal = horse forward.
 # All contours are explicitly sculpted as tapered node chains.
