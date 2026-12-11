@@ -1,0 +1,17 @@
+# META FRAME & LOCOMOTION GUARD v1.0.0
+
+Mandatory for every META character/NPC/creature asset import, animation creation, repair, atlas build and game integration. Applies to Hero Animator, Living Image Animator, Animation Quality, Sprite Stacking and game consumers. Never weaken existing quality thresholds.
+
+## Frame identity
+- Reference sheets/GIF are source sketches, never runtime animations. Use individual authored full-body PNG poses or approved original rig. No GIF in runtime where prohibited.
+- Extract with source-space instance ownership mask (one identified actor, not simply a rectangular crop or largest component). Preserve disconnected intended accessories only through explicit ownership. If subjects touch or mask is uncertain, manually redraw/segment and hold release.
+- Inspect raw source and extracted frame before padding. No clipped silhouette, neighbouring head/limb, duplicate subject or background debris. Require source coordinates, mask and review for every frame. Preserve body proportions, scale, root and foot pivots; do not normalize each pose to its own height.
+- Store separately isolated RGBA frames with transparent margins, zero RGB for zero alpha, and hashes. For atlas use safe gutters and bounded UVs; no sampling across cells/mips. For pixel art nearest filtering and consistent pixel grid. Compare decoded atlas region to isolated source byte-for-byte. Cache decoded frames once if using Canvas2D. Recheck all exported frames. Connected component check is a diagnostic, not proof of semantic identity.
+- Missing/ambiguous art: redraw authentic full-body poses, never invent approval. Block final release of affected actor.
+
+## Locomotion
+- For a human walk, independently author complete poses: L contact, down, passing, up, R contact, down, passing, up; add breakdowns to meet existing >=12 complete frames / >=8 unique poses per active clip. Two distinct feet, alternating support; moving knee, ankle, hip, opposite arm swing, controlled pelvis weight shift. No rigid sprite translation, cutout limb warps, bobbing or duplicated frames as walking.
+- Record actual ankle/foot contact points and left/right identity on every image in shared pixel coordinates, world root, frame duration and contact state. Verify pose metrics and actual runtime capture; annotations alone are not proof. For grounded walk at least one foot supports at every sample; stance foot remains stationary in world coordinates, swing foot moves relative to pelvis; no unsupported jumps in walk. Run uses its own aerial phases. Existing solid-motion-guard thresholds remain mandatory.
+- Use distance-driven phase: phase = (phase + actualGroundDistance / measuredStrideLength) mod 1. Physics owns root movement. Match stride length to authored stance-foot movement. When stopped play idle; no legs frozen while root moves, no foot skating. Validate both directions, start/stop, collision, speed and variable refresh. For 3D use world-space foot lock IK with approved rig; for 2D use complete independent drawings and matched root timing.
+- Run frame isolation and locomotion checks before packaging and on decoded game asset. Reject missing mask/landmarks/contacts, identity uncertainty, frozen feet, unsafe atlas or mismatched stride. Do not mark current hero fixed until actual new poses and visual/runtime review exist.
+- Mathematical gate complements, never replaces, visual comparison and existing Animation Quality/solid-motion-guard. Regressions must be fixed at source and all affected exports rebuilt.
