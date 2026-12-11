@@ -1,0 +1,17 @@
+---
+name: meta-sdf-architecture
+description: Обязательный архитектурный companion HYBRID и REAL ASCII. Применять при создании арок, ворот, порталов, сводов, храмов, мостов, скальных городов и монументальной архитектуры в стиле утверждённой Carved Sanctuary; SDF, CSG, JSDF, Meshoptimizer, пространственные каменные глифы и коллизии.
+---
+# META SDF ARCHITECTURE v0.1.0
+Эталон — утверждённая пользователем арка Carved Sanctuary в Atlas v0.7.0. Не заменять её примитивами или текстурой. Исходная сборка: https://github.com/mpaykin1/skills/releases/download/meta-sdf-v0.7.0-download/atlas-sdf-v070.html . Канонический исходник: https://github.com/mpaykin1/skills/tree/lab/meta-sdf-csg-v010/meta-assets/projects/meta-sdf-csg .
+
+## Обязательная маршрутизация
+Для каждого нового архитектурного объекта HYBRID/REAL ASCII до генерации вызвать `routeArchitecture` из `architecture.mjs` с ролью, тегами, флагами protected, existingApproved, character, physicsDriven. `sdf-csg` — использовать SDF-пайплайн, `preserve` — не заменять исходник, `existing` — сохранить текущий метод. При запросе арки как на утверждённом изображении использовать `buildCarvedSanctuary()`; не заменять этот путь вручную созданным тором. Для вариаций использовать `bakeArchitecture` (width,height,depth,resolution,cut) и `carveMesh` (center,radius,operation). Параметры width/height/depth — масштаб координат, не точный евклидов SDF при неоднородном масштабировании. Архитектурные роли различаются семантически; новый тип требует отдельной формы и конструктивного смысла, не просто растянутой арки.
+
+## Исполняемый код
+`geometry.mjs` — оригинальная CPU-геометрия v0.2.0 с JSDF Surface Nets и tetra fallback (MIT notices встроены); `architecture.mjs` — маршрутизация, SDF bake, Three BVH CSG, Meshoptimizer, GLB и коллизионные данные. `package.json` закрепляет версии. На доступном Node-исполнителе установить зависимости офлайн-кэшем или из npm, затем вызвать `buildCarvedSanctuary()` в build-time; не загружать npm/CDN в игре. Геометрия и коллайдер используют один результат. В HYBRID подключить индексированные позиции/нормали к существующему GPU-буферу и каменной материальной ветке; в REAL ASCII проецировать эти же XYZ-треугольники через существующий depth/material pipeline. Не использовать экранный постфильтр. Для физики подключить реальные треугольники к существующему движку; коллизионные массивы сами по себе не означают работающую физику. Сохранять исходные модели и общий clock. Для анимированных SDF использовать оригинальный Shader Park pipeline v0.5–0.7, не заменять утверждённый статический камень анимацией.
+
+## Проверка и выдача
+Применить glsl-precision-guard, ascii-microglyph-guard, elven-visual-quality-guard, solid-motion-guard и META CHECKPOINT GUARD. Проверить открытый проём, silhouette, world/rest глифы, реальные контакты и мобильные кадры. Не засчитывать наличие файла как интеграцию в игру. Сохранять исходники, GLB и рабочий HTML; выдавать фактический HTML-вложение или проверенный прямой HTTPS attachment, никогда GitHub blob/raw. Canonical: https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/META-CHECKPOINT-GUARD.md .
+
+Ограничения: новый модуль имеет реальные алгоритмы SDF/JSDF; CSG и simplifier требуют закреплённых зависимостей. Не утверждать полный ProcSDF или Shader Park editor, универсальный rigid-body или проверенный iPhone FPS. Эталонная демонстрация v0.7.0 сохранена, не изменена.
