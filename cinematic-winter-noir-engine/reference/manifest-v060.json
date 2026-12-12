@@ -1,98 +1,373 @@
 {
   "project": "CINEMATIC WINTER NOIR ENGINE",
   "target_version": "0.6",
-  "source_task": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797069083962309",
-  "source_release": "pluginrel_6b1cf70db71c8191b993faff85772a9a",
-  "current_step": 1,
-  "status": "blocked_pending_original_image_bytes",
-  "protected": [
-    "NOIR SOFT OPTICS",
-    "N015R2",
-    "noirViews",
-    "all existing objects"
-  ],
-  "targets": {
-    "pitch_deg": [
-      35,
-      60
+  "step1": "complete_in_plugin_v0.5.2",
+  "step2": "integrated_candidate_runtime_unverified",
+  "source": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797069083962309",
+  "correction": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070477350529",
+  "metrics_method": "Native JPEG RGB, Rec.709 display-referred luma; dark < .08, bright > .6, blue/red sums over luma < .12. Camera unknown values not invented.",
+  "global_limits": {
+    "median": [
+      0.09,
+      0.16
     ],
-    "fov_deg": [
-      25,
-      35
+    "p5": [
+      0.055,
+      0.085
     ],
-    "object_frame_fraction": [
-      0.05,
-      0.2
-    ],
-    "median_luma": [
+    "dark": [
       0.08,
-      0.13
-    ],
-    "fraction_below_008": [
-      0.25,
       0.45
     ],
-    "fraction_above_06": [
-      0.003,
-      0.025
+    "bright": [
+      0,
+      0.04
     ],
-    "p5_min": 0.05,
-    "blue_red_ratio": [
-      1.1,
-      1.2
+    "blueShift": [
+      1.05,
+      1.16
     ]
   },
+  "global_rounding": "Round median,dark,blueShift to 2 decimal places, p5 and bright use full precision; match unrounded scene delta: median <= .03 and dark <= .10.",
   "references": [
     {
-      "source": "skills/cinematic-winter-noir-engine/references/NOIR_REFERENCE_01.jpeg",
-      "bytes": 62210,
-      "role": "primary owner reference",
-      "actual_measurements": null,
-      "camera_estimate": null,
-      "objects": null,
-      "jpg_copied": false
+      "id": "01",
+      "file": "01_doroga_fonar_mashina.jpg",
+      "group": "road",
+      "objects": "дорога, фонарь, машина, стопы, снег, остановка",
+      "camera": {
+        "pitch_estimate_deg": 50,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 32925,
+      "sha256": "3834733a13e46334ea3c41302993fa975e29d1ac509c1d8e33cfc3f4f71f36eb",
+      "slack_file_id": "F0CRX0EFNHL",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070466006089",
+      "reported": {
+        "median": 0.11,
+        "p5": 0.08,
+        "p95": 0.56,
+        "dark": 0.1,
+        "bright": 0.039,
+        "blueShift": 1.08
+      },
+      "measured": {
+        "median": 0.113206,
+        "p5": 0.077027,
+        "p95": 0.558267,
+        "dark": 0.101742,
+        "bright": 0.039354,
+        "blueShift": 1.075832
+      }
     },
     {
-      "source": "skills/cinematic-winter-noir-engine/references/NOIR_REFERENCE_02_CONTACT.jpg",
-      "bytes": 34368,
-      "role": "contact sheet; split before measurement",
-      "actual_measurements": null,
-      "camera_estimate": null,
-      "objects": null,
-      "jpg_copied": false
+      "id": "02",
+      "file": "02_veer_far_znak_mashiny.jpg",
+      "group": "road",
+      "objects": "веер фар, знак, машины, фонарь",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 27415,
+      "sha256": "5deb5d1193597c89f96d1c04f88ce8f54868dc6b2ebf590fc30591be4a83464d",
+      "slack_file_id": "F0CS2KZBNLC",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070466469659",
+      "reported": {
+        "median": 0.12,
+        "p5": 0.08,
+        "p95": 0.42,
+        "dark": 0.14,
+        "bright": 0.011,
+        "blueShift": 1.06
+      },
+      "measured": {
+        "median": 0.117128,
+        "p5": 0.075071,
+        "p95": 0.422597,
+        "dark": 0.143765,
+        "bright": 0.011498,
+        "blueShift": 1.064603
+      }
     },
     {
-      "source": "skills/cinematic-winter-noir-engine/references/NOIR_REFERENCE_03.jpeg",
-      "bytes": 65053,
-      "role": "NOIR SOFT OPTICS",
-      "actual_measurements": null,
-      "camera_estimate": null,
-      "objects": null,
-      "jpg_copied": false
+      "id": "03",
+      "file": "03_dom_okna_fonar.jpg",
+      "group": "house",
+      "objects": "пятиэтажка, окна, подъезд, фонарь, заснеженная машина",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 28871,
+      "sha256": "01d8d0b10d7f0a8798720991424f6c293e8a232a1336147022d62aeb7916bb5e",
+      "slack_file_id": "F0CRHHHDCR5",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070466855359",
+      "reported": {
+        "median": 0.1,
+        "p5": 0.08,
+        "p95": 0.42,
+        "dark": 0.15,
+        "bright": 0.002,
+        "blueShift": 1.12
+      },
+      "measured": {
+        "median": 0.098338,
+        "p5": 0.075076,
+        "p95": 0.419089,
+        "dark": 0.146551,
+        "bright": 0.002189,
+        "blueShift": 1.120426
+      }
     },
     {
-      "source": "skills/cinematic-winter-noir-engine/references/NOIR_REFERENCE_04_HOUSE.jpeg",
-      "bytes": 55177,
-      "role": "house reference",
-      "actual_measurements": null,
-      "camera_estimate": null,
-      "objects": null,
-      "jpg_copied": false
+      "id": "04",
+      "file": "04_dom_okna_blizhe.jpg",
+      "group": "house",
+      "objects": "пятиэтажка ближе, круглое окно, ниши, тёплые и голубые окна",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 26094,
+      "sha256": "6c9caba12bfc428ea78d66c6f531348642d856329a633e5a48685bf3dbefa64b",
+      "slack_file_id": "F0CSTADE1BJ",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070467227509",
+      "reported": {
+        "median": 0.1,
+        "p5": 0.08,
+        "p95": 0.43,
+        "dark": 0.12,
+        "bright": 0.003,
+        "blueShift": 1.14
+      },
+      "measured": {
+        "median": 0.100289,
+        "p5": 0.076759,
+        "p95": 0.429204,
+        "dark": 0.115271,
+        "bright": 0.003163,
+        "blueShift": 1.139536
+      }
+    },
+    {
+      "id": "05",
+      "file": "05_dom_kruglye_okna.jpg",
+      "group": "house",
+      "objects": "фасад, иллюминаторы, рамы, балконы, ёлочные огни",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 996,
+      "bytes": 37529,
+      "sha256": "3eb1a4ef65522367ae7f1af286ef44d894ef81bc565ebbb7083525d8b57cde32",
+      "slack_file_id": "F0CRSN7JW0K",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070467682849",
+      "reported": {
+        "median": 0.1,
+        "p5": 0.07,
+        "p95": 0.22,
+        "dark": 0.16,
+        "bright": 0.003,
+        "blueShift": 1.13
+      },
+      "measured": {
+        "median": 0.096635,
+        "p5": 0.072539,
+        "p95": 0.223309,
+        "dark": 0.165809,
+        "bright": 0.002514,
+        "blueShift": 1.125895
+      }
+    },
+    {
+      "id": "06",
+      "file": "06_doroga_mashiny_pod_snegom.jpg",
+      "group": "road",
+      "objects": "мокрая дорога, машины под снегом, отражения, забор",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 44105,
+      "sha256": "bed497657a4515c18b874a3df9537a810efd3d17cb4ccc49d0d84d9ff008c25a",
+      "slack_file_id": "F0CS2KZEQUC",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070468113169",
+      "reported": {
+        "median": 0.16,
+        "p5": 0.08,
+        "p95": 0.55,
+        "dark": 0.08,
+        "bright": 0.037,
+        "blueShift": 1.16
+      },
+      "measured": {
+        "median": 0.164753,
+        "p5": 0.077027,
+        "p95": 0.547934,
+        "dark": 0.078782,
+        "bright": 0.037174,
+        "blueShift": 1.163153
+      }
+    },
+    {
+      "id": "07",
+      "file": "07_veer_far_staraya_mashina.jpg",
+      "group": "road",
+      "objects": "старый седан, веер фар, стопы, дымка",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1086,
+      "bytes": 29860,
+      "sha256": "e0d4532fbf01c7da69a148768725b0584fcfc749d357a141c49f07c5ad86e477",
+      "slack_file_id": "F0CS0RHUS49",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070468569269",
+      "reported": {
+        "median": 0.12,
+        "p5": 0.08,
+        "p95": 0.44,
+        "dark": 0.1,
+        "bright": 0.009,
+        "blueShift": 1.07
+      },
+      "measured": {
+        "median": 0.115991,
+        "p5": 0.077027,
+        "p95": 0.442724,
+        "dark": 0.097667,
+        "bright": 0.009439,
+        "blueShift": 1.067526
+      }
+    },
+    {
+      "id": "08",
+      "file": "08_parkovka_veer_far.jpg",
+      "group": "parking",
+      "objects": "тёмная парковка, снежные машины, длинные тени",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1066,
+      "bytes": 22255,
+      "sha256": "99a4128e4c1be89b124fe2f278b016445365e2dd7675d6ea3920da8be28c1718",
+      "slack_file_id": "F0CRHHKB363",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070468955409",
+      "reported": {
+        "median": 0.09,
+        "p5": 0.06,
+        "p95": 0.21,
+        "dark": 0.44,
+        "bright": 0,
+        "blueShift": 1.14
+      },
+      "measured": {
+        "median": 0.086573,
+        "p5": 0.060774,
+        "p95": 0.211466,
+        "dark": 0.435204,
+        "bright": 0.000086,
+        "blueShift": 1.139943
+      }
+    },
+    {
+      "id": "09",
+      "file": "09_parkovka_fonari_teni.jpg",
+      "group": "parking",
+      "objects": "парковка с фонарями, круги света и тени, снег",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1066,
+      "bytes": 37296,
+      "sha256": "426f2246da6e773d2ecab18c17d2947fbbbe62d2fa3776501b2dbc995413ef96",
+      "slack_file_id": "F0CS2KZGL6Q",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070470113099",
+      "reported": {
+        "median": 0.14,
+        "p5": 0.07,
+        "p95": 0.51,
+        "dark": 0.14,
+        "bright": 0.021,
+        "blueShift": 1.14
+      },
+      "measured": {
+        "median": 0.13952,
+        "p5": 0.067233,
+        "p95": 0.509536,
+        "dark": 0.141412,
+        "bright": 0.020844,
+        "blueShift": 1.141164
+      }
+    },
+    {
+      "id": "10",
+      "file": "10_most_ferma_mashina.jpg",
+      "group": "bridge",
+      "objects": "мост-ферма, связи, веер фар, тени, пустота",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 1092,
+      "bytes": 35358,
+      "sha256": "cfbae648be981454ebd3074a6122485a7e74268b62c2b41ba2ad6e6a6830d763",
+      "slack_file_id": "F0CRHHKC86B",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070470560409",
+      "reported": {
+        "median": 0.11,
+        "p5": 0.06,
+        "p95": 0.44,
+        "dark": 0.26,
+        "bright": 0.022,
+        "blueShift": 1.15
+      },
+      "measured": {
+        "median": 0.108147,
+        "p5": 0.064696,
+        "p95": 0.442571,
+        "dark": 0.262527,
+        "bright": 0.022325,
+        "blueShift": 1.145012
+      }
     }
   ],
-  "excluded": [
-    "NOIR_REJECTED_N015R.jpeg"
+  "plugin_release": "pluginrel_6b1d1f80eef88191be94312ac15cd33c",
+  "protected": [
+    "NOIR SOFT OPTICS",
+    "N015R2 geometry",
+    "noirViews",
+    "existing objects"
   ],
+  "github_binary_status": "Original JPEGs are in the installed plugin and the linked Slack messages; not copied to GitHub in this commit.",
   "steps": [
     {
       "id": 1,
-      "state": "partial",
-      "remaining": "Extract original JPEGs; inspect and measure individual frames; preserve originals and populate cards."
+      "state": "complete_in_plugin"
     },
     {
       "id": 2,
-      "name": "nightFilm + nightCheck",
-      "state": "pending"
+      "state": "candidate",
+      "remaining": "Runtime WebGL2 render, exposure calibration on matching reference, verify semantic color accents and WebKit/mobile performance."
     },
     {
       "id": 3,
