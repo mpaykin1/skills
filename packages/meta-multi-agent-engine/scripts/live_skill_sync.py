@@ -4,16 +4,29 @@ import argparse
 import json
 import re
 import subprocess
+import uuid
 from pathlib import PurePosixPath
 
 UPSTREAM = "https://github.com/mpaykin1/skills.git"
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
 
+
 def resolve(repo, name):
-    # Fetch into FETCH_HEAD only, no checkout, merge, or working tree edits.
-    git(repo, "fetch", "--no-tags", UPSTREAM, "refs/heads/main")
-    sha = git(repo, "rev-parse", "--verify", "FETCH_HEAD^{commit}")
+    # FETCH_HEAD is shared by all processes in a checkout. Pin this run under
+    # its own ref without updating FETCH_HEAD, remote tracking refs or the index.
+    ref = "refs/meta-live-skill-sync/" + uuid.uuid4().hex
+    sha = None
+    try:
+        git(repo, "fetch", "--no-tags", "--no-write-fetch-head",
+            "--no-recurse-submodules", UPSTREAM, "refs/heads/main:" + ref)
+        sha = git(repo, "rev-parse", "--verify", ref + "^{commit}")
+        return resolve_at(repo, name, sha)
+    finally:
+        if sha is not None:
+            git(repo, "update-ref", "-d", ref, sha)
+
+def resolve_at(repo, name, sha):
     if not re.fullmatch(r"[0-9a-f]{40,64}", sha):
         raise ValueError("invalid commit SHA")
     catalog = json.loads(git(repo, "show", sha + ":catalog.json"))
