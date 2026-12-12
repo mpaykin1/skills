@@ -1,0 +1,83 @@
+name: IVW lifts
+
+on:
+  pull_request:
+    paths:
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/play.html'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/voyage.js'
+      - '.github/workflows/ivw-lifts.yml'
+  push:
+    branches: ['work/ivw/M-engine']
+    paths:
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts/**'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/play.html'
+      - 'packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/voyage.js'
+      - '.github/workflows/ivw-lifts.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lifts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LIFTS: packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node "$LIFTS/transport.test.mjs"
+      - run: node "$LIFTS/water-lift.test.mjs"
+      - run: node --test "$LIFTS/stairs-contract.test.mjs" "$LIFTS/stairs-cargo-profile.test.mjs" "$LIFTS/stairs-cargo.test.mjs"
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium webkit
+      - run: node "$LIFTS/check-lifts.mjs"
+      - run: node "$LIFTS/check-pier.mjs"
+        env:
+          IVW_SCREENSHOTS: ivw-screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivw-lift-cargo
+          path: ivw-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-transport.html --transport
+          cmp /tmp/cascades-transport.html "$LIFTS/cascades-transport.html"
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-transport.html
+      - run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-piloted-lift.html --manual
+          cmp /tmp/cascades-piloted-lift.html "$LIFTS/cascades-piloted-lift.html"
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-piloted-lift.html
+
+  water-lift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      LIFTS: packages/infinite-vertical-worlds/skills/infinite-vertical-worlds/lifts
+      IVW_SCREENSHOTS: ivw-water-screenshots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium webkit
+      - name: Build and check the water lift in both browsers
+        run: |
+          python3 "$LIFTS/apply_liftkit.py" "$LIFTS/cascades-base.html" /tmp/cascades-water-lift.html --water
+          node "$LIFTS/check-lifts.mjs" /tmp/cascades-water-lift.html --water --inline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ivw-water-lift
+          path: ivw-water-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 7
