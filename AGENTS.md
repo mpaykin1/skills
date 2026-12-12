@@ -20,6 +20,7 @@
 3. **Как сохранять:** отдельная ветка и PR в `mpaykin1/skills`. `catalog.json` руками не правят — раздел `index` пересчитывают `tools/fix_catalog.py` → `tools/catalog_index.py` (на main сам, каждые 10 минут, board.yml).
 4. **Проверка:** `python3 tools/catalog_index.py --check` (R1–R6: шапка, имя, битые пути, дубли имён, забытые скилы) идёт в каждом PR в «Skill package check». Красная — исправь сам и только потом сообщай.
 4а. **TASK LOCK (os-02):** один файл — один активный PR. Если в «Skill package check» шаг TASK LOCK красный, тот же файл уже правит более ранний открытый PR с коммитом за последний час: дождись его слияния и влей main, либо возьми другую задачу. Брошенный PR (нет коммитов 60+ минут) файлы не держит; catalog.json и доски не в счёт.
+4б. **СВЕРКА ВЕРСИЙ (ma-06):** версии внутри репозитория сверяет «Skill package check» (S2). Плагины ChatGPT сверяются со списком `inventory/gpt_plugins.json`, который выгружает ChatGPT (задача ma-06-gpt): `python3 tools/version_sync.py --write` пишет `inventory/VERSION_SYNC.md` — совпали, разные версии, только у ChatGPT, только на GitHub. Расхождение исправляют в самом пакете, не в catalog.json.
 5. Действует для всех исполнителей: Claude (claude.ai, Claude Code, Claude Duet), ChatGPT (чаты и автозадачи), Codex. Промпт для ChatGPT: https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/OBSHCHIE_SKILY_GPT.md
 
 ## SLACK — LOOP GUARD: ссылки, а не переписка (os-03, владелец, 12.12.2026)

@@ -1,8 +1,8 @@
-# Доска задач ремонта скилов — 2026-12-12 20:26 UTC
+# Доска задач ремонта скилов — 2026-12-12 20:31 UTC
 
 Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-БРОШЕНА: 10 · СВОБОДНА: 78 · В РАБОТЕ: 1 · СДАНА: 1 · ГОТОВО: 28
+БРОШЕНА: 10 · СВОБОДНА: 77 · В РАБОТЕ: 1 · СДАНА: 1 · ГОТОВО: 29
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
@@ -70,7 +70,6 @@
 | `run-sprite-stacking-grunge` | СВОБОДНА | sprite-stacking-grunge | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/sprite-stacking-grunge/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-atmosphere-engine` | СВОБОДНА | voxel-atmosphere-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-atmosphere-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-game-creator` | СВОБОДНА | voxel-game-creator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `shared-architecture-runtime-parity` | СВОБОДНА | META architecture / motion / hybrid | После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников. | — |
 | `shared-crystal-mosaic-source` | СВОБОДНА | crystal-mosaic-engine | Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR. | — |
 | `s4-casual-game-studio-skills-casual-game-studio-templates` | СВОБОДНА | casual-game-studio | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-game-style-forge-skills-game-style-forge-templates` | СВОБОДНА | game-style-forge | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
@@ -101,6 +100,7 @@
 | `os-03` | ГОТОВО | (общие скилы и Slack) | LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест. | — |
 | `os-04` | ГОТОВО | (общие скилы и Slack) | Перенести очередь из PR #217 (packages/meta-multi-agent-engine/queue.json) на эту доску без дублей: MA-01 сделано, MA-02 заменён разделом index (PR #218), MA-03 = os-01, MA-05 = os-02, MA-04 (MCP) владелец не просил; остальные MA-06…MA-10 — отдельные строки ma-06…ma-10. Вторую очередь в репозитории не заводить. | — |
 | `shared-architecture-catalog` | ГОТОВО | META architecture / motion / hybrid | Перенести проверенные исходники пяти скиллов в main через PR: SDF/Infinite — c73ae67305a2ff4dd2c5a8f5f95bb75ffb52de47; Living — 5d3724a6e05ed34dd9fcc2736f446e0b16b55bff; Solid Motion и Hybrid — 1cccdd72524c7eaab7f1b7ebd28a7b31116bdf16, NOCTURNE snapshot — meta6-lab 0f39c90955b469b6b7ddfca26286725f0abfa748. Проверить зелёный PR и автоматический index. | — |
+| `shared-architecture-runtime-parity` | ГОТОВО | META architecture / motion / hybrid | После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников. | work/shared-architecture-runtime-parity |
 | `s3-godot-game-to-html` | ГОТОВО | godot-game-to-html | исправить шапку SKILL.md (name, description до 1024 знаков, без < >) | work/s3-godot-game-to-html PR #166 |
 | `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
 | `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
@@ -319,9 +319,6 @@ voxel-atmosphere-engine: Проверить реальный запуск: ка�
 
 ### `run-voxel-game-creator` — СВОБОДНА
 voxel-game-creator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
-
-### `shared-architecture-runtime-parity` — СВОБОДНА
-META architecture / motion / hybrid: После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников.
 
 ### `shared-crystal-mosaic-source` — СВОБОДНА
 crystal-mosaic-engine: Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR.
