@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {VIEWPORTS} from './look-capture.mjs';
 import {collectObserverCandidates} from './look-observer-candidates.mjs';
+import {measureObserverContribution} from './look-observer-contribution.mjs';
 
 // A visual pair from one live scene. No FPS verdict can be inferred from these
 // frozen captures; performance sampling remains a separate requirement.
@@ -72,7 +73,9 @@ export async function captureObserverVisualPair({browser, html, viewport}) {
     const original = await take(false), ascii = await take(true);
     if (!isDeepStrictEqual(original.state, ascii.state)) throw Error('Frozen original/ASCII scene signatures differ');
     const semanticCandidates = await page.evaluate(collectObserverCandidates, viewport);
+    const gpuContribution = await page.evaluate(measureObserverContribution, {candidates: semanticCandidates, viewport});
+    if (errors.length) throw Error('GPU contribution probe errors: ' + errors.join('; '));
     if (!isDeepStrictEqual(original.state, await state())) throw Error('Candidate sampling changed the frozen scene');
-    return {status: 'CAPTURED', sampling: 'frozen-visual-only', original, ascii, semanticCandidates};
+    return {status: 'CAPTURED', sampling: 'frozen-visual-only', original, ascii, semanticCandidates, gpuContribution};
   } finally { await context.close(); }
 }

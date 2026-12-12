@@ -57,6 +57,11 @@ test('pinned Observer counts completed frames and all composer passes in both mo
   assert.equal(pair.semanticCandidates.status, 'INCOMPLETE');
   assert.equal(pair.semanticCandidates.visibility, 'GPU_UNVERIFIED');
   assert.ok(pair.semanticCandidates.rays > 0);
+  assert.equal(pair.gpuContribution.status, 'DIAGNOSTIC_ONLY');
+  assert.equal(pair.gpuContribution.stable, true);
+  assert.equal(pair.gpuContribution.gpuVisible, null);
+  console.log('Source GPU contribution changes', Object.fromEntries(Object.entries(pair.gpuContribution.regions)
+    .map(([region, probes]) => [region, probes.filter(probe => probe.contributionChanged).length])));
   for (const probes of Object.values(pair.semanticCandidates.regions)) {
     assert.ok(probes.length <= 64);
     assert.ok(probes.every(probe => probe.gpuVisible === null));
