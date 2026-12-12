@@ -1,0 +1,120 @@
+{
+  "schema": "meta-multi-agent-queue/v1",
+  "revision": 1,
+  "project": "META MULTI-AGENT ENGINE",
+  "canonical_branch": "lab/meta-multi-agent-engine-v010",
+  "task_statuses": [
+    "pending",
+    "claimed",
+    "blocked",
+    "done"
+  ],
+  "tasks": [
+    {
+      "id": "MA-01",
+      "title": "Slack channels",
+      "dependencies": [],
+      "status": "done",
+      "acceptance": "Nine named channels created in owner workspace",
+      "result": "9 channel creations returned success",
+      "scope": "Slack only"
+    },
+    {
+      "id": "MA-02",
+      "title": "Portable skill and catalog entry",
+      "dependencies": [
+        "MA-01"
+      ],
+      "status": "pending",
+      "acceptance": "Skill and catalog entry readable at same GitHub revision, with current catalog resolution",
+      "scope": "mpaykin1/skills integration branch"
+    },
+    {
+      "id": "MA-03",
+      "title": "Claude authorized access and round trip",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Claude reads canonical skill at pinned SHA and independently claims/completes a harmless shared task",
+      "scope": "Slack and authorized GitHub access"
+    },
+    {
+      "id": "MA-04",
+      "title": "MCP common skill access",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Existing MCP service safely lists/resolves public skills and both clients read same revision",
+      "scope": "existing authorized MCP sandbox"
+    },
+    {
+      "id": "MA-05",
+      "title": "META FINISH shared queue and duplication guard",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Two clients demonstrate CAS conflict protection and resume same project without duplicate writes",
+      "scope": "integration queue only"
+    },
+    {
+      "id": "MA-06",
+      "title": "Skill Nexus version and status sync",
+      "dependencies": [
+        "MA-02",
+        "MA-05"
+      ],
+      "status": "pending",
+      "acceptance": "Verified current inventory reconciliation with Slack links and no false native release claims",
+      "scope": "skills and Slack"
+    },
+    {
+      "id": "MA-07",
+      "title": "Task router and quality guard",
+      "dependencies": [
+        "MA-03",
+        "MA-05"
+      ],
+      "status": "pending",
+      "acceptance": "Owner-approved cross-agent handoff and independent review completed",
+      "scope": "integration sandbox"
+    },
+    {
+      "id": "MA-08",
+      "title": "Open source and game delivery",
+      "dependencies": [
+        "MA-06"
+      ],
+      "status": "pending",
+      "acceptance": "One licensed pinned OSS improvement verified and a real playable artifact linked in Slack",
+      "scope": "authorized sandbox only"
+    },
+    {
+      "id": "MA-09",
+      "title": "Automation engine",
+      "dependencies": [
+        "MA-03",
+        "MA-04",
+        "MA-07"
+      ],
+      "status": "pending",
+      "acceptance": "Authorized recurring or event-triggered bounded task runs successfully without duplicate work or paid APIs",
+      "scope": "new automation only"
+    },
+    {
+      "id": "MA-10",
+      "title": "Shared architecture decisions and release",
+      "dependencies": [
+        "MA-06",
+        "MA-07",
+        "MA-08",
+        "MA-09"
+      ],
+      "status": "pending",
+      "acceptance": "Both agents resolve shared decisions and owner-approved release; no changes to meta6",
+      "scope": "skills integration"
+    }
+  ]
+}
