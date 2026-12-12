@@ -40,19 +40,26 @@ def resolve_at(repo, name, sha):
     entry = matches[0]
     primary = entry["path"]
     parts = PurePosixPath(primary).parts
-    if (len(parts) < 5 or parts[0] != "packages" or ".." in parts
-            or parts[2] != "skills" or parts[-1] != "SKILL.md"
-            or parts[-2] != name):
+    if (len(parts) == 5 and parts[0] == "packages"
+            and parts[2] == "skills" and parts[-2:] == (name, "SKILL.md")):
+        package = parts[1]
+        root = "/".join(parts[:2])
+        packages = [p for p in catalog["packages"] if p["name"] == package]
+        if len(packages) != 1:
+            raise ValueError("indexed package absent or ambiguous")
+        p = packages[0]
+        paths = sorted(set([primary, p["skill"]] + p.get("skills", []) + p.get("additional_skills", [])))
+    elif (len(parts) == 6 and parts[:2] == ("meta-assets", "projects")
+            and parts[3] == "skills" and parts[-2:] == (name, "SKILL.md")):
+        # catalog_index.owner_of currently labels all project entries "projects".
+        package = parts[2]
+        root = "/".join(parts[:3])
+        p = {}
+        paths = [primary]
+    else:
         raise ValueError("unexpected indexed skill path")
-    package = parts[1]
-    if entry.get("package", package) != package:
-        raise ValueError("index package mismatch")
-    root = "packages/" + package
-    packages = [p for p in catalog["packages"] if p["name"] == package]
-    if len(packages) != 1:
-        raise ValueError("indexed package absent or ambiguous")
-    p = packages[0]
-    paths = sorted(set([primary, p["skill"]] + p.get("skills", []) + p.get("additional_skills", [])))
+    if ".." in parts or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", package):
+        raise ValueError("unsafe source path")
     for path in paths:
         parts = PurePosixPath(path).parts
         if ".." in parts or not path.startswith(root + "/") or not path.endswith("/SKILL.md"):
@@ -62,7 +69,7 @@ def resolve_at(repo, name, sha):
     if git(repo, "cat-file", "-t", sha + ":" + root) != "tree":
         raise ValueError("missing package tree")
     return {"name": name, "package": package, "description": entry["description"],
-            "path": primary, "version": p["version"], "commit": sha,
+            "path": primary, "version": p.get("version"), "commit": sha,
             "tree": git(repo, "rev-parse", sha + ":" + root),
             "root": root, "skills": paths, "copies": entry.get("copies", []),
             "url": "https://github.com/mpaykin1/skills/tree/" + sha + "/" + root,
