@@ -2,7 +2,7 @@
 name: meta-sdf-architecture
 description: Обязательный архитектурный companion HYBRID и REAL ASCII. Применять при создании арок, ворот, порталов, сводов, храмов, мостов, скальных городов и монументальной архитектуры в стиле утверждённой Carved Sanctuary; SDF, CSG, JSDF, Meshoptimizer, пространственные каменные глифы и коллизии.
 ---
-# META SDF ARCHITECTURE v0.1.0
+# META SDF ARCHITECTURE v0.2.0
 Эталон — утверждённая пользователем арка Carved Sanctuary в Atlas v0.7.0. Не заменять её примитивами или текстурой. Исходная сборка: https://github.com/mpaykin1/skills/releases/download/meta-sdf-v0.7.0-download/atlas-sdf-v070.html . Канонический исходник: https://github.com/mpaykin1/skills/tree/lab/meta-sdf-csg-v010/meta-assets/projects/meta-sdf-csg .
 
 ## Обязательная маршрутизация
@@ -15,3 +15,6 @@ description: Обязательный архитектурный companion HYBRI
 Применить glsl-precision-guard, ascii-microglyph-guard, elven-visual-quality-guard, solid-motion-guard и META CHECKPOINT GUARD. Проверить открытый проём, silhouette, world/rest глифы, реальные контакты и мобильные кадры. Не засчитывать наличие файла как интеграцию в игру. Сохранять исходники, GLB и рабочий HTML; выдавать фактический HTML-вложение или проверенный прямой HTTPS attachment, никогда GitHub blob/raw. Canonical: https://github.com/mpaykin1/skills/blob/meta-assets-code-library-v1/meta-assets/META-CHECKPOINT-GUARD.md .
 
 Ограничения: новый модуль имеет реальные алгоритмы SDF/JSDF; CSG и simplifier требуют закреплённых зависимостей. Не утверждать полный ProcSDF или Shader Park editor, универсальный rigid-body или проверенный iPhone FPS. Эталонная демонстрация v0.7.0 сохранена, не изменена.
+
+## v0.2.0 — пять самостоятельных архитектурных грамматик
+`grammars.mjs` добавляет `selectArchitecture`, `architectureField`, `bakeGrammar`, `buildArchitecture`, `grammarGLB`. Роли bridge/aqueduct → viaduct (три проёма и парапет); temple → sun-temple (лестничный цоколь, колоннада, ступенчатая крыша); palace → terraced-palace (ярусы, башни, купола); city/rock-carved → cliff-city (скальный массив, вырезанные помещения, террасы); statue/monument → guardian-statue (монумент в капюшоне с посохом). Для новой архитектуры сначала `selectArchitecture(descriptor)`; сохранять protected/existingApproved/character/physicsDriven, неизвестные роли не подменять аркой. `buildArchitecture(descriptor)` возвращает реальные индексированные меши, нормали, исходник, stone materialRole и тот же массив коллизионной геометрии. Для approved arch сохраняется прежний неизменённый `buildCarvedSanctuary`. `build-grammars.mjs` создаёт пять GLB и пакет моделей; запуск `node build-grammars.mjs generated`. Для новых грамматик опционально `{optimize:true}` подключает прежний Meshoptimizer при наличии зависимости; не считать его выполненным по умолчанию. Все пять моделей сгенерированы в Node, проверена edge-incidence=0; это не доказательство отсутствия самопересечений. Встраивать в host renderer/collider через существующий pipeline. Не считать каталог новой игрой. Старый orchestrator v0.1.15 остаётся закреплён на точном рецепте арки; расширение адаптера на пять новых рецептов отдельно.
