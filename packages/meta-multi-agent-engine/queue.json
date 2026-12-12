@@ -1,6 +1,6 @@
 {
   "schema": "meta-multi-agent-queue/v1",
-  "revision": 4,
+  "revision": 5,
   "project": "META MULTI-AGENT ENGINE",
   "canonical_branch": "lab/meta-multi-agent-engine-v010",
   "task_statuses": [
@@ -59,11 +59,10 @@
       "dependencies": [
         "MA-02"
       ],
-      "status": "claimed",
+      "status": "pending",
       "acceptance": "Two clients demonstrate CAS conflict protection and resume same project without duplicate writes",
       "scope": "integration queue only",
-      "owner": "chatgpt-sync-20261212T0930Z",
-      "lease_until": "2026-12-12T09:38:00Z"
+      "result": "Local conflict test: the previous skill resolver read a different source when an unrelated Git fetch replaced FETCH_HEAD. The candidate at c04fc4c270f840ba52703952e1666cd8057fb877 reads its own pinned commit, leaves FETCH_HEAD unchanged, and removes the temporary ref even when the package is absent. Independent live Claude/GitHub queue acceptance remains pending."
     },
     {
       "id": "MA-06",
