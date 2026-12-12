@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 
 // Isolated direct-scene diagnostic, not the game's camera/compositor or FPS.
-export async function captureTargetPair(page, prefix, targetKind = 'shader') {
+export async function captureTargetPair(page, prefix, targetKind = 'shader', compareSkin = false) {
   assert.ok(prefix, 'A screenshot prefix is required for the target pair');
   assert.ok(['shader', 'hero'].includes(targetKind));
+  assert.ok(!compareSkin || targetKind === 'hero', 'Skin comparison requires the source-bound hero');
   await page.evaluate(targetKind => {
     const game = window.__isle, T = game.THREE;
     const candidates = [];
@@ -55,7 +56,17 @@ export async function captureTargetPair(page, prefix, targetKind = 'shader') {
     game.canvas.dataset.c02TargetCanvas = '';
     style.textContent = 'body * { visibility:hidden !important } canvas[data-c02-target-canvas] { visibility:visible !important }';
     document.head.append(style);
-    window.__c02Pair = {target, camera, visibility, raf, now, signature, style, targetKind, initial: null};
+    const profile = Object.getOwnPropertyDescriptor(target.userData, 'asciiMaterial');
+    const sourceMaterial = target.material;
+    const restoreProfile = () => {
+      if (profile) Object.defineProperty(target.userData, 'asciiMaterial', profile);
+      else delete target.userData.asciiMaterial;
+      const restored = Object.getOwnPropertyDescriptor(target.userData, 'asciiMaterial');
+      if (profile ? !restored || Object.keys(profile).some(key => restored[key] !== profile[key]) : restored) {
+        throw Error('Hero profile descriptor was not restored');
+      }
+    };
+    window.__c02Pair = {target, camera, visibility, raf, now, signature, style, targetKind, restoreProfile, sourceMaterial, skinMaterial: null, initial: null};
   }, targetKind);
   // A previously scheduled callback may run once. Wait for it to drain before
   // taking the reference signature; no game RAF can schedule another callback.
@@ -63,11 +74,19 @@ export async function captureTargetPair(page, prefix, targetKind = 'shader') {
   await page.evaluate(() => { window.__c02Pair.initial = window.__c02Pair.signature(); });
   try {
     const frames = [];
-    for (const mode of ['original', 'ascii']) {
+    for (const mode of compareSkin ? ['original', 'ascii', 'skin'] : ['original', 'ascii']) {
       const encoded = await page.evaluate(mode => {
         const pair = window.__c02Pair, game = window.__isle;
         const toggle = document.querySelector('[data-real-ascii-toggle]');
-        if ((toggle.getAttribute('aria-pressed') === 'true') !== (mode === 'ascii')) toggle.click();
+        if (mode === 'skin') {
+          pair.target.userData.asciiMaterial = 'skin';
+          // scan() retains each object's original/converted pair. A fresh
+          // diagnostic source material forces classification without editing
+          // the universal converter or reusing its cached default binding.
+          pair.skinMaterial ||= pair.sourceMaterial.clone();
+          pair.target.material = pair.skinMaterial;
+        } else { pair.restoreProfile(); pair.target.material = pair.sourceMaterial; }
+        if ((toggle.getAttribute('aria-pressed') === 'true') !== (mode !== 'original')) toggle.click();
         game.renderer.setRenderTarget(null);
         game.renderer.render(game.scene, pair.camera);
         if (pair.signature() !== pair.initial) throw Error('Target pose changed during pair');
@@ -82,13 +101,18 @@ export async function captureTargetPair(page, prefix, targetKind = 'shader') {
       assert.equal(await page.evaluate(() => window.__c02Pair.signature() === window.__c02Pair.initial), true);
     }
     assert.notDeepEqual(frames[0], frames[1], 'Native original/ASCII target frames must differ');
-    return await page.evaluate(() => ({sampling: 'isolated-frozen-direct-scene',
+    if (compareSkin) assert.notDeepEqual(frames[1], frames[2], 'Skin experiment must differ from the source profile');
+    return await page.evaluate(compareSkin => ({sampling: 'isolated-frozen-direct-scene',
       target: window.__c02Pair.target.uuid, samePose: true, fps: null,
+      modes: compareSkin ? ['original', 'ascii', 'skin-experiment'] : ['original', 'ascii'],
       capture: 'same-task-native-webgl-canvas', width: window.__isle.canvas.width, height: window.__isle.canvas.height,
-      identity: window.__c02Pair.targetKind === 'hero' ? 'source heroGeo + heroTex' : 'exact shader-anchor mesh; not identified as player/character'}));
+      identity: window.__c02Pair.targetKind === 'hero' ? 'source heroGeo + heroTex' : 'exact shader-anchor mesh; not identified as player/character'}), compareSkin);
   } finally {
     await page.evaluate(() => {
       const pair = window.__c02Pair;
+      pair.restoreProfile();
+      pair.target.material = pair.sourceMaterial;
+      pair.skinMaterial?.dispose();
       for (const [object, visible] of pair.visibility) object.visible = visible;
       window.requestAnimationFrame = pair.raf; performance.now = pair.now;
       pair.style.remove();

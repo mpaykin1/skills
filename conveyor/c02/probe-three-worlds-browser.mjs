@@ -10,6 +10,10 @@ const {chromium, webkit} = requireTool('playwright-core');
 const [input, screenshotPrefix] = process.argv.slice(2);
 if (!input) throw Error('Usage: node probe-three-worlds-browser.mjs DIAGNOSTIC.html [SCREENSHOT_PREFIX]');
 const html = await readFile(input);
+if (process.env.C02_COMPARE_HERO_SKIN === '1') {
+  assert.equal(process.env.C02_TARGET_PAIR, '1', 'Skin comparison requires frozen capture');
+  assert.equal(process.env.C02_TARGET_KIND, 'hero', 'Skin comparison requires source-bound hero');
+}
 if (process.env.C02_TARGET_PAIR === '1') assert.ok([
   'a518d58c4e8e7697fd03ccba5fa99ffc11ab6cde468f8b1ecf5fd827ecd7ca87',
   '1bef7f32a0ca568d029c037ec59329449f36642a50533f6f30cb3a87d3391004',
@@ -81,7 +85,7 @@ try {
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
   const targetPair = process.env.C02_TARGET_PAIR === '1'
-    ? await captureTargetPair(page, screenshotPrefix, targetKind) : null;
+    ? await captureTargetPair(page, screenshotPrefix, targetKind, process.env.C02_COMPARE_HERO_SKIN === '1') : null;
   assert.deepEqual(errors, []);
   const characterDraws = await drawProbe.evaluate(probe => probe.snapshot());
   if (targetKind === 'hero') {
@@ -89,6 +93,8 @@ try {
     const programs = Object.entries(characterDraws[0].gpuPrograms);
     assert.ok(programs.some(([mode, program]) => mode.startsWith('ascii/') && program.glyphAtlas), 'Hero has no actual glyph-program draw');
     assert.ok(programs.some(([mode, program]) => mode.startsWith('original/') && !program.glyphAtlas), 'Hero original program was not restored');
+    if (process.env.C02_COMPARE_HERO_SKIN === '1') assert.ok(programs.some(([mode, program]) =>
+      mode.startsWith('ascii/') && program.glyphAtlas && program.characterProfileAtFirstDraw === 1), 'Hero skin experiment has no actual GPU program draw');
   }
   if (process.env.C02_REQUIRE_CHARACTER_SHADER === '1') {
     assert.ok(characterDraws.some(entry => Object.entries(entry.gpuPrograms).some(([key, program]) =>
