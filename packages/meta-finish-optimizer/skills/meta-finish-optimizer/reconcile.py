@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from collections import Counter
 from datetime import datetime, timezone
-from preflight import discover, load, preview
+from preflight import discover, load, preview, metadata_review
 from optimizer import analyze
 
 
@@ -41,10 +41,8 @@ def plan(ledger, imports, now):
             t['updatedAt']=now
             added[i]=t
         patches.extend({'source':name,'patch':copy.deepcopy(p)} for p in doc.get('patch_existing',[]))
-        for k,v in (doc.get('projects') or {}).items():
-            metadata.setdefault(k,[]).append({'source':name,'value':v})
-        if doc.get('projectMetadata'):
-            metadata.setdefault(doc['project'],[]).append({'source':name,'value':doc['projectMetadata']})
+        for project,value in metadata_review(ledger, doc):
+            metadata.setdefault(project,[]).append({'source':name,'value':copy.deepcopy(value)})
     # Candidate only; do not silently merge patches, metadata or same-goal records.
     projection=copy.deepcopy(ledger)
     projection['tasks'].extend(added.values())

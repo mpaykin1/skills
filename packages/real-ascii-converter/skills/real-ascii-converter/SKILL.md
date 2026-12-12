@@ -2,7 +2,7 @@
 name: real-ascii-converter
 description: Convert a finished game into genuine 3D ASCII using its existing geometry, camera, materials, animation and gameplay; never a screen ASCII postfilter. HTML5 Three.js, other engines via explicit adapters.
 ---
-# Real ASCII Converter v0.1.1
+# Real ASCII Converter v0.6.1
 Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, gameplay, physics, collision shapes, camera, levels, dialogue, audio, saves and controls. Work on a copy; never overwrite the original. Apply META CHECKPOINT GUARD, Animated World Guard, Black Screen Guard and META LIVE HTML STANDARD before production.
 
 ## Workflow
@@ -15,8 +15,10 @@ Independent from Real ASCII. Preserve the approved art, geometry, rigs, clips, g
 7. Save actual source, original/converted assets, reusable adapter, autonomous HTML and recovery checkpoint to META ASSETS, META ARTIFACTS and authorized GitHub branch (never main/meta6). See META CHECKPOINT GUARD. Update demo.html with each verified improvement.
 
 ## Included now
-- `three-ascii.mjs` provides reversible WebGL2 surface materials with stable rest-space sampling and distance filtering. Use `onUnsupported` to inventory materials without an applicable rule.
+- `checkpoints/real-ascii-v06.zip` is the unmodified v0.6 input checkpoint. The resumed implementation keeps the existing game shader anchors and renderer.
+- `three-ascii.mjs` provides reversible WebGL2 surface materials with rest-space sampling, distance filtering and clock-driven surface flow for water, fire and smoke. `update(seconds)` uses the game clock and `setMonochrome(enabled)` optionally converts material RGB while retaining alpha. Use `onUnsupported` to inventory materials without an applicable rule.
 - `build-isle.mjs` bundles the exact preserved «Остров сумерек» source into one offline HTML with embedded fonts and engine. `isle-ascii.mjs` adapts the original voxel meshes, terrain, water and selected particles. The source game's animated billboards and special effects without a reviewed anchor keep their approved rendering.
+- `postprocess.mjs` adds an optional final grayscale pass to the game’s existing composer. It preserves alpha and follows the scene’s surface glyph renderer. The island uses this pass when the player selects monochrome ASCII.
 - `optimize-glb.mjs`, `static-bvh.mjs` and `diagnostics/` offer optional offline tools. ACL and Ozz are independent alternatives.
 - Load the original Real ASCII and apply the compatible material and legibility rules. Use META Game Fusion for geometry reuse, Animation Quality for evidence on animated assets, Solid Motion Guard and Animated World Guard for runtime checks, Blender Model Animation Enhancer for source-model preparation, Game Style Forge for shader diagnostics, and META Game Precision Guard for game parity. Checkpoint Guard, META Artifacts and META Finish maintain actual outputs and unresolved acceptance criteria.
 - `START_HERE.md` identifies the build entry and `PROGRESS.json` records current coverage.

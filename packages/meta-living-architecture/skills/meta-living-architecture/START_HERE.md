@@ -1,3 +1,3 @@
-# META Living Architecture
-Версия 0.1.0, новая разработка. Начать с SKILL.md, затем runtime/construction.js, runtime/glass-anchor.js и references/synergy.json. demo.html — автономная приватная производная существующей сцены 3D Pixel Worlds; исходный проект не изменён.
-Следующий шаг: получить и проверить три ZIP MengTo, добавить разрешённые модули и проверить совместимость с живыми скиллами. Затем подключить физический CSG/Rapier адаптер, обновить Skill Nexus, проверить UI в управляемой игре.
+# META Living Architecture v0.2.0
+Начать с SKILL.md, references/upstream/ (оригинальные MIT-инструкции), runtime/construction.js, runtime/site.js и runtime/glass-anchor.js. demo.html — сохранённая приватная производная 3D Pixel Worlds.
+Следующий шаг: реальная транзакция Rapier/CSG с проходом и навигацией; подключение живых версий смежных скиллов, проверка HUD. ZIP-архивы недоступны, SKILL.md получены отдельно.

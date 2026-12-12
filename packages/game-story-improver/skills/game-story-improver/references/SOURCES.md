@@ -10,3 +10,5 @@
 - https://github.com/mpaykin1/skills/tree/meta-assets-code-library-v1/meta-assets
 
 Канонический PRAVILA 1.0, blob SHA `36ba152798d97934180b6a547a5f1318500dc742`; точная копия в `mpaykin1/skills`, ветка `lab/uluchshatel`, путь `packages/game-story-improver/skills/game-story-improver/references/PRAVILA.md`. Для новой версии правил требуется сверить новую каноническую версию и обновить pin.
+
+Автосинхронизация: `node scripts/sync-rules.mjs`; проверка локальной копии без сети: `node scripts/sync-rules.mjs --check`. При недоступной сети читать канон через GitHub connector, не заявлять что файл встроен.

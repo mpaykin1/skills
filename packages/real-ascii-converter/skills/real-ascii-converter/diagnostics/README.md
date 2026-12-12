@@ -35,3 +35,7 @@ basis_universal-2_50/bin/basisu -validate -file candidate.ktx2
 ```
 
 The [Material Maker 1.8 Linux release](https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_linux.tar.gz) was unpacked and its executable returned a version. Production ASCII material export remains open.
+
+## Island jump and save parity
+
+Build `original.html` with the `baseline` mode of `build-isle.mjs` and place the published ASCII demo beside it as `converted.html`. Serve the pair locally with `python -m http.server 4193 --bind 127.0.0.1 --directory /path/to/pair` and run `node diagnostics/check-isle-parity.cjs` from the skill directory. The script uses installed Chromium with software WebGL, exercises jump and landing, verifies a game-created save survives a reload, then seeds a marker into the save to check that the running quest reads it. Browser requests to external origins are blocked during the check.

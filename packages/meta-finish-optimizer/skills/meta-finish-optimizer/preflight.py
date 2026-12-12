@@ -42,12 +42,38 @@ def load(path):
     return data
 
 
+def metadata_review(ledger, doc):
+    """Return explicit project metadata requiring review; never modify either input.
+
+    Compare supplied top-level fields using strict JSON equality. Extra canonical
+    fields are preserved. Nested values are compared whole, not silently merged.
+    Missing or divergent values require review, including metadata-only imports.
+    """
+    current = ledger.get('projects', {})
+    projects = doc.get('projects', {})
+    if not isinstance(current, dict) or not isinstance(projects, dict):
+        raise ValueError('invalid project metadata mapping')
+    items = list(projects.items())
+    if 'projectMetadata' in doc:
+        items.append((doc.get('project'), doc['projectMetadata']))
+    pending = []
+    def exact(a, b):
+        return json.dumps(a, sort_keys=True, ensure_ascii=False, allow_nan=False) == json.dumps(b, sort_keys=True, ensure_ascii=False, allow_nan=False)
+    for project, value in items:
+        if not isinstance(project, str) or not project.strip() or not isinstance(value, dict):
+            raise ValueError('invalid project metadata record')
+        existing = current.get(project)
+        if not isinstance(existing, dict) or any(k not in existing or not exact(existing[k], v) for k, v in value.items()):
+            pending.append((project, value))
+    return pending
+
+
 def preview(ledger, imports):
     current = analyze(ledger)
     if not current['valid']:
         return {'status': 'invalid_ledger', 'canonical': current, 'write_performed': False}
     canonical = {t['id']: t for t in ledger['tasks']}
-    incoming, patches, conflicts, sources = {}, [], [], []
+    incoming, patches, conflicts, sources, pending_metadata = {}, [], [], [], []
     for name, doc in imports:
         errors = list(Draft202012Validator(SCHEMA).iter_errors({'schema': doc.get('schema'), 'revision': 0, 'tasks': doc.get('tasks')}))
         if errors:
@@ -72,6 +98,10 @@ def preview(ledger, imports):
             if not isinstance(patch, dict) or not isinstance(patch.get('id'), str):
                 conflicts.append({'file': name, 'reason': 'invalid_patch'}); continue
             patches.append((name, patch))
+        try:
+            pending_metadata.extend({'source': name, 'project': project} for project, _ in metadata_review(ledger, doc))
+        except (ValueError, TypeError):
+            conflicts.append({'file': name, 'reason': 'invalid_project_metadata'})
         sources.append({'file': name, 'records': len(doc['tasks']), 'new_unique': added})
     combined = copy.deepcopy(ledger)
     for task in incoming.values():
@@ -100,7 +130,7 @@ def preview(ledger, imports):
             if t['status'] == 'done':
                 conflicts.append({'file': name, 'id': p['id'], 'reason': 'patch_to_done_requires_regression_evidence'})
     projected = analyze(combined)
-    return {'status': 'review_required' if conflicts or incoming or pending_patches or not projected['valid'] else 'reconciled', 'write_performed': False, 'canonical_revision': ledger['revision'], 'canonical_tasks': len(canonical), 'canonical_ready_candidates': len(current['ranking']), 'import_sources': sources, 'unregistered_unique': len(incoming), 'unregistered_ids': sorted(incoming), 'pending_patches': pending_patches, 'conflicts': conflicts, 'projected_total': len(by), 'projected_missing_dependencies': projected.get('missing_dependencies', []), 'projected_cycles': projected.get('cycles', []), 'projected_valid': projected['valid'], 'next_action': 'Reconcile with current sources using META FINISH single authorized writer; no automatic merge or claim.'}
+    return {'status': 'review_required' if conflicts or incoming or pending_patches or pending_metadata or not projected['valid'] else 'reconciled', 'write_performed': False, 'canonical_revision': ledger['revision'], 'canonical_tasks': len(canonical), 'canonical_ready_candidates': len(current['ranking']), 'import_sources': sources, 'unregistered_unique': len(incoming), 'unregistered_ids': sorted(incoming), 'pending_patches': pending_patches, 'pending_metadata': pending_metadata, 'conflicts': conflicts, 'projected_total': len(by), 'projected_missing_dependencies': projected.get('missing_dependencies', []), 'projected_cycles': projected.get('cycles', []), 'projected_valid': projected['valid'], 'next_action': 'Reconcile with current sources using META FINISH single authorized writer; no automatic merge or claim.'}
 
 
 def main():

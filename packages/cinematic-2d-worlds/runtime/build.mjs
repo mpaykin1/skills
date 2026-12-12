@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 import { importLdtk } from "./scene-spec.mjs";
+import { loadTerracePayload, wireTerracePreview } from "./terrace-wiring.mjs";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 const scene = importLdtk(JSON.parse(await read("./street.ldtk.json")));
@@ -11,7 +12,8 @@ const textures = Object.fromEntries(await Promise.all(
     return [name, `data:image/png;base64,${bytes.toString("base64")}`];
   })
 ));
-const fallback = await read(`${skill}environment-preview.html`);
+const fallback = await read("../skills/terrace-architecture/demo.html");
+const terrace = await loadTerracePayload(scene);
 const result = await build({
   absWorkingDir: new URL(".", import.meta.url).pathname,
   entryPoints: ["preview.mjs"],
@@ -21,9 +23,11 @@ const result = await build({
   platform: "browser",
   target: "es2022",
   format: "iife",
+  plugins:[{name:'meta-terrace-wiring',setup(api){api.onLoad({filter:/[\\/]runtime[\\/]preview\.mjs$/},async args=>({contents:wireTerracePreview(await readFile(args.path,'utf8')),loader:'js'}));}}],
   define: {
     CINEMATIC_SCENE: JSON.stringify(scene),
     CINEMATIC_TEXTURES: JSON.stringify(textures),
+    CINEMATIC_TERRACE: JSON.stringify(terrace),
     CINEMATIC_FALLBACK: JSON.stringify(fallback)
   },
   write: false

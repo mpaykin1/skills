@@ -1,10 +1,7 @@
-# CINEMATIC 2.5D WORLDS
+# CINEMATIC 2.5D WORLDS — 0.3.2
 
-Текущий кандидат v0.3.0 объединяет исходный проект с четырьмя PNG-кандидатами из ветки окружения. Готовые файлы — [cinematic.html](../../cinematic.html) и [demo.html](demo.html). Стрелки, A/D, перетаскивание или экранные пиктограммы двигают боковую камеру. Верхние пиктограммы переключают проекцию и качество. При отсутствии WebGL2 открывается встроенный Canvas-просмотр окружения.
+Основной сохранённый runtime и готовый `../../cinematic.html` — v0.3.0 Codex. Не подменять готовую WebGL-сборку неподтверждённой. Дополнение 0.3.2: [Terrace Architecture](../terrace-architecture/START_HERE.md), [автономный Canvas-кандидат](../terrace-architecture/demo.html), `../../runtime/terrace-wiring.mjs`, `../../runtime/terrace-placement.mjs`.
 
-Из корня пакета выполните `npm ci --ignore-scripts`, `npm test`, `npm run build` под Node.js 22+. Если стандартный кэш npm недоступен, задайте `npm_config_cache=/tmp/cinematic-npm`. HTML содержит движок, текстуры, сцены и лицензионные уведомления. Для повторной сборки отдельного Canvas-просмотра используйте `python3 skills/cinematic-2d-worlds/environment/build.py`.
+`npm ci --ignore-scripts`, затем `npm run build` под Node 22+. Build теперь встраивает GLB и 64 среза в существующий Three.js pipeline, обновляет листву в его render loop, использует новый Canvas fallback. npm и WebGL2 в текущем сеансе недоступны: интегрированную сборку пока не получали. `python3 skills/terrace-architecture/build_preview.py` воспроизводит проверенный Canvas.
 
-- [Контрольная точка v0.3.0](../../checkpoints/20261202-runtime-03/checkpoint.json).
-- [Предыдущая контрольная точка окружения](checkpoint.json).
-- [Текущий статус и продолжение](PROGRESS.json).
-- [Исходные версии и статус опенсорсов](opensource.json).
+Предыдущий checkpoint: `../../checkpoints/20261202-runtime-03/checkpoint.json`. Текущий: `../../checkpoints/20261202-terrace-wiring-032/checkpoint.json`. Статус: `PROGRESS.json`; `opensource.json` сохраняет реестр Codex.

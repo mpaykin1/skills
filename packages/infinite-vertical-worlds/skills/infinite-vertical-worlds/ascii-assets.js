@@ -22,5 +22,12 @@ mesh=heroMesh;ell(-1.0,.53,0,.20,.31,.17,'hero');ell(-.99,.92,0,.143,.18,.135,'s
 
 function modelHouse(w,d,h){staticMesh=[];mesh=staticMesh;house(0,0,w,d,h);return staticMesh;}
 function modelTree(h){trees=[];tree(0,0,h);return trees[0].mesh;}
-g.ASCIIAssets={P,M,names,boat:boatMesh,sail:sailMesh,seated:heroMesh,house:modelHouse,tree:modelTree};
+// Candidate standing derivative: exact original torso/head mesh, same limb proportions.
+// Feet use a stance/swing gait; approval and independent IK verification remain pending.
+function standing(phase=0,amount=0,ride=false){let out=[];mesh=out;const stride=.46*amount,hip=.65;
+ // Preserve the seated source's torso, head and hair triangles, translated as rigid parts.
+ for(const t of heroMesh.slice(0,366)){out.push({m:t.m,n:t.n,v:t.v.map(p=>[p[0]+1,p[1]+.40,p[2]])});}
+ for(let side of [-1,1]){let u=((phase+(side===1?.5:0))%1+1)%1,stance=u<.6,fx=stance?stride*(.5-u/.6):stride*(-.5+(u-.6)/.4),fy=stance?0:.16*amount*Math.sin(Math.PI*(u-.6)/.4),z=side*.11;let ankle=[fx,.08+fy,z],knee=[fx*.46+.09,.35+fy*.40,z],h=[0,hip,z];limb(h,knee,.105,.075,'hero');limb(knee,ankle,.074,.055,'hero');ell(fx+.06,fy+.07,z,.13,.065,.085,'shadow');let swing=-fx*.76,shoulder=[0,1.08,side*.15],elbow=[swing*.5,.86,side*.23],hand=[swing,.70,side*.17];limb(shoulder,elbow,.073,.056,'hero');limb(elbow,hand,.056,.047,'skin');}
+ mesh=staticMesh;return out;}
+g.ASCIIAssets={P,M,names,boat:boatMesh,sail:sailMesh,seated:heroMesh,house:modelHouse,tree:modelTree,standing};
 })(globalThis);
