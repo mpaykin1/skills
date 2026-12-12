@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {installCharacterDrawProbe} from './character-draw-probe.mjs';
 import {captureTargetPair} from './target-visual-pair.mjs';
+import {sampleSourceFrames} from './source-frame-sample.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -10,6 +11,11 @@ const {chromium, webkit} = requireTool('playwright-core');
 const [input, screenshotPrefix] = process.argv.slice(2);
 if (!input) throw Error('Usage: node probe-three-worlds-browser.mjs DIAGNOSTIC.html [SCREENSHOT_PREFIX]');
 const html = await readFile(input);
+if (process.env.C02_FRAME_SAMPLE_MS) {
+  assert.notEqual(process.env.C02_TARGET_PAIR, '1', 'Live timing must not run in frozen capture');
+  assert.equal(createHash('sha256').update(html).digest('hex'),
+    '4acd2eac6c46a84fc9f968fcae7d1cbe32890c75e3b5d77f872bf6740faff55a', 'Unexpected live frame fixture');
+}
 if (process.env.C02_COMPARE_HERO_SKIN === '1') {
   assert.equal(process.env.C02_TARGET_PAIR, '1', 'Skin comparison requires frozen capture');
   assert.equal(process.env.C02_TARGET_KIND, 'hero', 'Skin comparison requires source-bound hero');
@@ -107,5 +113,7 @@ try {
   }
   await drawProbe.evaluate(probe => probe.restore());
   await drawProbe.dispose();
-  console.log(JSON.stringify({targetKind, targetPair, characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
+  const frameSample = process.env.C02_FRAME_SAMPLE_MS ? await sampleSourceFrames(page, Number(process.env.C02_FRAME_SAMPLE_MS)) : null;
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({frameSample, targetKind, targetPair, characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
 } finally { await browser.close(); }

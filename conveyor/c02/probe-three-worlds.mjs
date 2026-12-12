@@ -11,10 +11,11 @@ const sourceHash = '2aafc5360d33a7a57ea52b5fbdfa48cd312bd79273df130d7431db36763a
 const runtime = fileURLToPath(new URL('./three-worlds-probe-runtime.mjs', import.meta.url));
 
 const [input, output, option] = process.argv.slice(2);
-if (option && !['--character-shader', '--compositor'].includes(option)) throw Error('Unknown diagnostic option');
+if (option && !['--character-shader', '--compositor', '--frame-probe'].includes(option)) throw Error('Unknown diagnostic option');
 const characterShader = option === '--character-shader';
 const compositor = option === '--compositor';
-if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html [--character-shader|--compositor]');
+const frameProbe = option === '--frame-probe';
+if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html [--character-shader|--compositor|--frame-probe]');
 const bytes = await readFile(input);
 if (createHash('sha256').update(bytes).digest('hex') !== sourceHash) throw Error('Unexpected Three Worlds source SHA-256');
 const html = bytes.toString('utf8');
@@ -34,6 +35,11 @@ if (compositor) {
   const frame = 'Di.render(f), ob(f);';
   if (patched.split(frame).length !== 2) throw Error('Pinned compositor seam changed');
   patched = patched.replace(frame, 'globalThis.__c02RenderCompositor ||= () => Di.render(0);' + frame);
+}
+if (frameProbe) {
+  const frame = 'Di.render(f), ob(f);';
+  if (patched.split(frame).length !== 2) throw Error('Pinned source-frame seam changed');
+  patched = patched.replace(frame, 'Di.render(f);globalThis.__c02FrameProbeReady=true;globalThis.__c02FrameCounters?.completed();ob(f);');
 }
 // Parse and compact the modified source before producing the temporary page.
 const compact = (await transform(patched, {minify: true})).code;
@@ -56,4 +62,4 @@ const replacement = `<script>${bundled.outputFiles[0].text}</script><script>${co
 const candidate = html.slice(0, script.index) + replacement + html.slice(script.index + script[0].length);
 await writeFile(output, candidate, {flag: 'wx'});
 console.log(JSON.stringify({sourceSha256: sourceHash, sourceBytes: bytes.length,
-  candidateBytes: Buffer.byteLength(candidate), candidateSha256: createHash('sha256').update(candidate).digest('hex'), characterShader, compositor, diagnosticOnly: true}));
+  candidateBytes: Buffer.byteLength(candidate), candidateSha256: createHash('sha256').update(candidate).digest('hex'), characterShader, compositor, frameProbe, diagnosticOnly: true}));

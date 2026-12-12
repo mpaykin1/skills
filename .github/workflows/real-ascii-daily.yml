@@ -172,11 +172,26 @@ jobs:
           C02_TARGET_VIEW: game
           C02_PROBE_BROWSER: webkit
         run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-compositor.html" "$RUNNER_TEMP/three-worlds-gameview-webkit"
+      - name: Measure live compositor submissions in Chromium
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_FRAME_SAMPLE_MS: '3000'
+        run: |
+          node conveyor/c02/probe-three-worlds.mjs "$RUNNER_TEMP/three-worlds-source.html" "$RUNNER_TEMP/three-worlds-frame-probe.html" --frame-probe
+          node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-frame-probe.html" > "$RUNNER_TEMP/three-worlds-submissions-chromium.json"
+      - name: Measure live compositor submissions in WebKit
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_FRAME_SAMPLE_MS: '3000'
+          C02_PROBE_BROWSER: webkit
+        run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-frame-probe.html" > "$RUNNER_TEMP/three-worlds-submissions-webkit.json"
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         with:
           name: c02-three-worlds-diagnostic-frames
-          path: ${{ runner.temp }}/three-worlds-*.png
+          path: |
+            ${{ runner.temp }}/three-worlds-*.png
+            ${{ runner.temp }}/three-worlds-submissions-*.json
       - name: Build conveyor inbox candidates
         run: node conveyor/bots/ascii-inbox.mjs conveyor "$RUNNER_TEMP/conveyor"
       - name: Show per-game result in the run summary
