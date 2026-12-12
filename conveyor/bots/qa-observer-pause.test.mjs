@@ -6,10 +6,11 @@ import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {prepareGameplayPlan} from './qa-contracts.mjs';
 import {probeChromiumJoystick} from './qa-observer-joystick.mjs';
+import {probeObserverJump} from './qa-observer-jump.mjs';
 import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 
 // A real input regression only; this does not constitute full C06 coverage.
-test('pinned Observer moves with keyboard and holds position through touch pause', {timeout: 90_000}, async context => {
+test('pinned Observer jumps, moves and pauses through real controls', {timeout: 90_000}, async context => {
   assert.ok(process.env.OBSERVER_HTML, 'OBSERVER_HTML is required');
   const html = await readFile(process.env.OBSERVER_HTML);
   assert.equal(createHash('sha256').update(html).digest('hex'),
@@ -46,6 +47,9 @@ test('pinned Observer moves with keyboard and holds position through touch pause
   await blockExternalWebSockets(page, errors);
   await page.goto(url);
   await page.waitForFunction(() => window.__isle?.G.state === 'play', null, {timeout: 45_000});
+  const jumpPlan = await prepareGameplayPlan({path: fileURLToPath(new URL('../contracts/observer-jump.json', import.meta.url)),
+    game: 'observer-world-en-v7', revision: 'c9fcd646e7bd35fc02dba4d234345610aa2db87d', candidateSha256}, candidateSha256);
+  console.log('jump scoped contract', await probeObserverJump(page, jumpPlan));
   const initial = await page.evaluate(() => window.__isle.player.pos.toArray());
   await page.keyboard.down('KeyW');
   try {

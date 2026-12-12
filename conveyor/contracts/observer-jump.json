@@ -1,0 +1,162 @@
+{
+  "version": "1",
+  "game": "observer-world-en-v7",
+  "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
+  "designSource": "Pinned onJumpPress/onJumpRelease and updatePlayer jumpBuf/coyote physics, initial spawn on stable ground",
+  "scope": [
+    {
+      "category": "physics",
+      "applicable": true,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "animation",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "environment",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "rendering",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "camera",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "audio",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "npc",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "ui",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "world",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "diversity",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "optimization",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    },
+    {
+      "category": "typography",
+      "applicable": false,
+      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+    }
+  ],
+  "observations": [
+    {
+      "id": "trusted-space",
+      "source": "window keydown/keyup Space and player.jumpHeld",
+      "unit": "trusted keyboard events",
+      "method": "Observe actual Playwright keyboard input and the source handler flags without assigning game controls"
+    },
+    {
+      "id": "vertical-motion",
+      "source": "window.__isle.player.pos/vel/onGround",
+      "unit": "world height and vertical speed",
+      "method": "Read grounded start, positive airborne ascent and return to the initial ground height"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "jump-and-land",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "grounded player body",
+      "classification": "actor",
+      "allowed": true,
+      "preconditions": [
+        "Initial spawn in play state",
+        "Player is grounded and horizontal input is neutral"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-space",
+        "vertical-motion"
+      ],
+      "outcomes": [
+        {
+          "id": "airborne",
+          "description": "Space causes positive upward speed and measurable height gain",
+          "observations": [
+            "trusted-space",
+            "vertical-motion"
+          ]
+        },
+        {
+          "id": "released",
+          "description": "Key release clears the jump-held flag",
+          "observations": [
+            "trusted-space"
+          ]
+        },
+        {
+          "id": "landed",
+          "description": "Player returns to the same ground height in play state",
+          "observations": [
+            "vertical-motion"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "jump-release-land",
+          "condition": "normal",
+          "description": "Jump from the unchanged initial ground, release Space, and land",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "jump",
+              "command": "press-space",
+              "parameters": {
+                "minimumRise": 0.15
+              }
+            },
+            {
+              "id": "release",
+              "command": "release-space",
+              "parameters": {}
+            },
+            {
+              "id": "land",
+              "command": "observe-landing",
+              "parameters": {
+                "heightTolerance": 0.05
+              }
+            }
+          ],
+          "expects": [
+            "airborne",
+            "released",
+            "landed"
+          ]
+        }
+      ]
+    }
+  ]
+}
