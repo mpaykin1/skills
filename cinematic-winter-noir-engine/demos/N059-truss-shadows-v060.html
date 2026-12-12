@@ -1,0 +1,867 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Winter Noir v0.6 · N059 steel truss shadow candidate · · NOIR SOFT OPTICS · N001–N007 · N015R2 · N029 · N030 · N031 · N036 · N037 · N038 · N040 · N042 · N044 · N045 · N046 · N055 · N058</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080a0e;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}button{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));width:54px;height:54px;border:1px solid #ffffff25;border-radius:50%;background:#101418a8;color:#c4c6c5;font-size:23px;touch-action:manipulation}#error{position:fixed;inset:0;display:none;place-items:center;color:#ddd;font:15px system-ui;text-align:center;padding:24px}#sceneName{position:fixed;left:84px;bottom:max(32px,calc(env(safe-area-inset-bottom) + 14px));font:12px system-ui;color:#b7bac1;max-width:calc(100vw - 162px);pointer-events:none;text-shadow:0 1px 5px #000;opacity:.88}#scene,#light{bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));}</style><canvas data-noir-world id="world"></canvas><button id="light" aria-label="Ближний свет; нажать для переключения" title="Ближний свет">◉</button><button id="scene" style="left:18px;right:auto" aria-label="Следующий объект" title="Следующий объект">↔</button><div id="sceneName" aria-live="polite"></div><div id="error"></div><script>
+'use strict';(()=>{const canvas=document.getElementById('world'),gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:true});const fail=e=>{let d=document.getElementById('error');d.style.display='grid';d.textContent='WebGL2: '+e;};if(!gl){fail('не поддерживается');return}try{
+const V=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aM;layout(location=3)in vec3 iX;layout(location=4)in vec3 iY;layout(location=5)in vec3 iZ;layout(location=6)in vec3 iP;uniform bool trussInstanced;uniform mat4 vp;uniform vec3 traffic;uniform float wheelPhase,trafficYaw,frontSteer;out vec3 P,N;flat out int M;void main(){P=aP;N=aN;M=int(aM+.5);
+// Moving car uses original car-local vertices. Rotate real wheels around their axles.
+if(M>=30&&M<80){int tag=M-30;bool wheel=tag>=20;if(wheel)tag-=20;if(wheel){float wz=P.z<0.?-1.38:1.38;vec2 q=vec2(P.y-.36,P.z-wz);float c=cos(wheelPhase),s=sin(wheelPhase);mat2 spin=mat2(c,s,-s,c);q=spin*q;P.y=q.x+.36;P.z=q.y+wz;N.yz=spin*N.yz;if(wz>0.){float wx=P.x<0.?-.85:.85;float cs=cos(frontSteer),sn=sin(frontSteer);mat2 steer=mat2(cs,sn,-sn,cs);P.xz=steer*(P.xz-vec2(wx,wz))+vec2(wx,wz);N.xz=steer*N.xz;}}P=vec3(-P.x*.94,P.y,-P.z);N=normalize(vec3(-N.x/.94,N.y,-N.z));float cy=cos(trafficYaw),sy=sin(trafficYaw);mat2 turn=mat2(cy,sy,-sy,cy);P.xz=turn*P.xz;N.xz=turn*N.xz;P+=traffic;M=tag==1?21:tag==2?22:tag==6?23:tag==7?24:tag==8?25:tag;}
+if(trussInstanced){P=iP+iX*aP.x+iY*aP.y+iZ*aP.z;N=normalize(iX*aN.x/dot(iX,iX)+iY*aN.y/dot(iY,iY)+iZ*aN.z/dot(iZ,iZ));}
+gl_Position=vp*vec4(P,1.);}`;
+const shared=`
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return .52*noise(p)+.25*noise(p*2.03+7.)+.13*noise(p*4.17+19.)+.07*noise(p*8.3)+.03*noise(p*16.1);}vec3 lamp=vec3(-3.95,3.65,3.85);vec3 lamp2=vec3(-3.75,3.65,12.35);uniform vec3 eye,traffic;uniform float on,time,trafficYaw,brakeLevel,signalSide,signalPulse,highBeam;float snowMask(vec2 p){float e=abs(p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y)))+(fb(p*.7)-.5)*1.85;float sm=smoothstep(2.7,3.8,e);return max(sm,.45*smoothstep(.60,.77,fb(p*1.1+12.))*(1.-smoothstep(.1,1.1,abs(abs(p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y)))-.9))));}
+// N006: one world-space photometric approximation for material light, reflections and volume.
+float noirHeadProfile(vec3 v,float high){
+ float z=v.z;if(z<=0.||z>mix(23.,39.,high))return 0.;
+ float aim=mix(.13,.047,high),w=.17+z*mix(.23,.18,high);
+ float q=length(vec2(v.x*.95,(v.y+z*aim)*1.7));
+ float cone=1.-smoothstep(.36,1.13,q/w);
+ float cutoff=mix(1.-smoothstep(.05,.27,v.y+z*.035),1.,high);
+ // Low beam cuts the upper lobe softly, leaving scattering close to the lamp.
+ return cone*mix(.72,1.,cutoff)*exp(-z*mix(.12,.071,high))*smoothstep(0.,.17,z)*mix(1.,1.18,high);
+}
+// N004 headlights point in the opposite direction; analytic occlusion by nearby body volumes.
+float bodyBlock(vec3 a,vec3 b,vec2 center){vec3 d=b-a;vec3 safe=vec3(abs(d.x)<.0001?.0001:d.x,abs(d.y)<.0001?.0001:d.y,abs(d.z)<.0001?.0001:d.z);vec3 lo=vec3(center.x-.90,.06,center.y-2.05),hi=vec3(center.x+.90,1.35,center.y+2.05);vec3 t0=(lo-a)/safe,t1=(hi-a)/safe;vec3 mn=min(t0,t1),mx=max(t0,t1);float enter=max(max(mn.x,mn.y),mn.z),exit=min(min(mx.x,mx.y),mx.z);return step(max(enter,.008),min(exit,.992));}
+vec2 trafficRotate(vec2 v){float c=cos(trafficYaw),s=sin(trafficYaw);return mat2(c,s,-s,c)*v;}
+vec3 trafficLocal(vec3 p){vec3 v=p-traffic;float c=cos(trafficYaw),s=sin(trafficYaw);v.xz=mat2(c,-s,s,c)*v.xz;return v;}
+vec3 trafficWorld(vec3 p){p.xz=trafficRotate(p.xz);return p+traffic;}
+// Occlusion tests use actual vehicle transforms. The broad boxes approximate coachwork;
+// visibility is softened only at the boundary, not by disabling depth.
+float headParkedBlock(vec3 l,vec3 p){return max(max(bodyBlock(l,p,vec2(-4.65,-2.55)),bodyBlock(l,p,vec2(4.8,3.7))),max(bodyBlock(l,p,vec2(5.1,9.5)),bodyBlock(l,p,vec2(4.8,15.2))));}
+float beam(vec3 p,vec3 l){float b=noirHeadProfile(p-l,highBeam);if(b<.0005)return 0.;float block=max(headParkedBlock(l,p),bodyBlock(trafficLocal(l),trafficLocal(p),vec2(0.)));return b*(1.-block);}
+// Bridge-only mesh shadow maps. Two static portal lamps and two moving headlamps.
+uniform sampler2D bridgeShadow0,bridgeShadow1,bridgeShadow2,bridgeShadow3;
+uniform mat4 bridgeVP0,bridgeVP1,bridgeVP2,bridgeVP3;
+uniform vec3 bridgeLamp0,bridgeLamp1;
+uniform int bridgeMovingActive;
+float bridgeShadowPCF(sampler2D tex,mat4 vp,vec3 p){
+ vec4 clip=vp*vec4(p,1.);if(clip.w<=0.)return 1.;vec3 uv=clip.xyz/clip.w*.5+.5;
+ if(any(lessThan(uv,vec3(0.)))||any(greaterThan(uv,vec3(1.))))return 1.;
+ vec2 px=1./vec2(textureSize(tex,0));float vis=0.;
+ for(int x=0;x<2;x++)for(int y=0;y<2;y++)vis+=step(uv.z-.0013,texture(tex,uv.xy+(vec2(float(x),float(y))-.5)*px).r);
+ return vis*.25;
+}
+float bridgeHeadVisibility(vec3 p,float x){if(bridgeMovingActive==0||p.z<27.||p.z>62.)return 1.;return x<0.?bridgeShadowPCF(bridgeShadow2,bridgeVP2,p):bridgeShadowPCF(bridgeShadow3,bridgeVP3,p);}
+float bridgeLampVisibility(vec3 p,int i){return i==0?bridgeShadowPCF(bridgeShadow0,bridgeVP0,p):bridgeShadowPCF(bridgeShadow1,bridgeVP1,p);}
+float bridgeLampFog(vec3 p,int i){vec3 d=(i==0?bridgeLamp0:bridgeLamp1)-p;if(d.y<=0.||d.y>8.)return 0.;float r=length(d.xz);return (1.-smoothstep(.25+d.y*.58,.5+d.y*.94,r))*exp(-d.y*.10)*bridgeLampVisibility(p,i);}
+
+float trafficHead(vec3 p,float x){vec3 l=trafficWorld(vec3(x,.59,-2.25));vec3 v=trafficLocal(p)-vec3(x,.59,-2.25);v.z=-v.z;float b=noirHeadProfile(v,0.);if(b<.0005)return 0.;float block=max(bodyBlock(l,p,vec2(0.)),headParkedBlock(l,p));return b*(1.-block)*bridgeHeadVisibility(p,x);}
+float trafficBeams(vec3 p){return trafficHead(p,-.611)+trafficHead(p,.611);}
+// N005: both tail emitters, wet-road projection and fog use one vehicle-local frame.
+float tailIntensity(){return .55+1.65*brakeLevel;}
+float tailLobe(vec3 q,float side){float dz=q.z-2.22;if(dz<0.||dz>8.)return 0.;float w=.22+dz*.24;float shape=exp(-pow((q.x-side*.639)/w,2.)-pow((q.y-.61+dz*.12)/(.40+dz*.13),2.));return shape*exp(-dz*.46)*smoothstep(0.,.16,dz);}
+float tailPair(vec3 p){vec3 q=trafficLocal(p);return tailLobe(q,-1.)+tailLobe(q,1.);}
+float amberLobe(vec3 p){vec3 q=trafficLocal(p);return abs(signalSide)*signalPulse*tailLobe(q,signalSide*1.23);}
+vec3 trafficTailLight(vec3 p){return vec3(1.,.021,.009)*tailIntensity()*tailPair(p)+vec3(.95,.27,.025)*amberLobe(p)*1.05;}
+float carAO(vec2 p,vec2 center){vec2 d=abs(p-center);return mix(.075,1.,smoothstep(0.,.9,length(max(d-vec2(.87,2.05),0.))));}
+float shadowCar(vec2 p){return min(carAO(trafficLocal(vec3(p.x,0.,p.y)).xz,vec2(0.)),min(carAO(p,vec2(-4.65,-2.55)),min(carAO(p,vec2(0)),min(carAO(p,vec2(4.8,3.7)),min(carAO(p,vec2(5.1,9.5)),carAO(p,vec2(4.8,15.2)))))));}
+vec3 localLamp(vec3 p,vec3 n,vec3 lp){vec3 ll=lp-p;float d=length(ll);float pool=exp(-dot(ll.xz,ll.xz)*.24);return vec3(.79,.81,.80)*2.3*pool*max(.025,dot(n,ll/max(d,.01)));}
+
+vec3 bridgePool(vec3 p,vec3 n){if(p.z<29.||p.z>60.)return vec3(0.);vec3 sum=vec3(0.);for(int i=0;i<2;i++){vec3 lp=i==0?bridgeLamp0:bridgeLamp1;vec3 d=lp-p;float radius=length(d.xz);float fall=(1.-smoothstep(2.8,5.1,radius))*max(0.,dot(n,normalize(d)));sum+=vec3(1.,.95,.87)*5.4*fall*bridgeLampVisibility(p,i);}return sum;}
+vec3 lights(vec3 p,vec3 n){vec3 c=localLamp(p,n,lamp)+localLamp(p,n,lamp2)*.80+bridgePool(p,n);float b=beam(p,vec3(-.65,.59,2.22))+beam(p,vec3(.65,.59,2.22));return c+on*vec3(1.,.96,.85)*1.65*b*max(.08,dot(n,normalize(vec3(0.,.7,-.9))))+vec3(.94,.96,1.)*1.55*trafficBeams(p)*max(.08,dot(n,normalize(vec3(0.,.7,.9))));}
+vec3 env(vec3 r){float y=max(0.,r.y);float sky=pow(y,.65);float streak=exp(-pow((r.x+.33*r.z-.4)*3.,2.))*smoothstep(-.1,.7,r.y);return mix(vec3(.006,.007,.009),vec3(.043,.051,.064),sky)*.62+vec3(.027,.033,.041)*streak;}
+vec3 tone(vec3 c){c=max(c,0.);c=c/(1.+c);return pow(c,vec3(.49));}
+`;
+const F=`#version 300 es
+precision highp float;in vec3 P,N;flat in int M;out vec4 outColor;${shared}
+// N042 — road material now includes a visible T-intersection crossing the winding road.
+vec3 noirRoadSurface(vec2 p){
+ float mainX=p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y));
+ float mainCore=1.-smoothstep(2.68,3.20,abs(mainX));
+ float ma=exp(-pow((mainX+.88)/.25,2.));float mb=exp(-pow((mainX-.88)/.25,2.));
+ float md=exp(-pow((mainX-1.50)/.26,2.));float me=exp(-pow((mainX-3.02)/.26,2.));
+ float mainTracks=max(max(ma,mb),max(md,me));
+ float branchSpan=smoothstep(-8.3,-7.0,p.x)*(1.-smoothstep(-.6,.4,p.x));
+ float branchZ=p.y-1.60;
+ float branchCore=(1.-smoothstep(1.05,1.55,abs(branchZ)))*branchSpan;
+ float ba=exp(-pow((branchZ+.55)/.20,2.));float bb=exp(-pow((branchZ-.55)/.20,2.));
+ float branchTracks=max(ba,bb)*branchSpan;
+ float core=max(mainCore,branchCore);
+ float tracks=max(mainTracks,branchTracks);
+ float wet=smoothstep(.32,.68,fb(p*vec2(2.1,.40)+vec2(8.,19.))+.19*tracks+.08*branchCore);
+ float repair=smoothstep(.48,.75,fb(p*vec2(.95,.24)+41.));
+ return vec3(core,tracks,wet)*(vec3(1.,1.,.79+.21*repair));
+}
+// N037 — packed roadside snow, darker salt/slush at the ploughed inner edge.
+float noirShoulderCover(vec2 p){
+ float side=p.x<0.?-1.:1.;float u=abs(p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y)));
+ float center=3.62+.14*sin(p.y*.62+side*1.8)+.13*(noise(vec2(p.y*.48,side*7.))-.5);
+ float width=.70+.16*noise(vec2(p.y*.35+9.,side*4.));
+ float q=(u-center)/width;
+ float mound=pow(max(0.,1.-q*q),1.7)*smoothstep(2.87,3.23,u);
+ float access=1.;
+ if(side>0.){access*=mix(.12,1.,smoothstep(.75,2.,abs(p.y-3.7)));access*=mix(.12,1.,smoothstep(.75,2.,abs(p.y-9.5)));access*=mix(.12,1.,smoothstep(.75,2.,abs(p.y-15.2)));}
+ else{access*=mix(.12,1.,smoothstep(.75,2.,abs(p.y-1.6)));access*=mix(.12,1.,smoothstep(.75,2.,abs(p.y+2.55)));}
+ return smoothstep(.03,.45,mound*access);
+}
+
+// N038 — packed footpaths, powder snow and blue-gray irregular courtyard surface.
+vec2 noirCourtyard(vec2 p){
+ float area=smoothstep(-18.,-16.5,p.x)*(1.-smoothstep(-7.55,-6.7,p.x))*smoothstep(-12.,-10.5,p.y)*(1.-smoothstep(3.8,4.6,p.y));
+ float main=exp(-pow((p.y-1.6-.48*sin((p.x+7.)*.5))/.64,2.));
+ float branch=exp(-pow((p.x+10.25+.38*sin(p.y*.57))/.61,2.))*smoothstep(-10.,-8.,p.y);
+ return vec2(area,max(main,branch));
+}
+
+// N045 — compressed snow between parked vehicles, muddy tire channels and faded bay edges.
+vec3 noirParking(vec2 p){
+ float a=smoothstep(2.85,3.45,p.x)*(1.-smoothstep(7.23,7.60,p.x))*smoothstep(1.65,2.35,p.y)*(1.-smoothstep(18.20,19.05,p.y));
+ float t=max(max(exp(-pow((p.x-4.02)/.39,2.)),exp(-pow((p.x-5.68)/.39,2.))),.72*exp(-pow((p.x-6.86)/.42,2.)));
+ float sep=max(max(exp(-pow((p.y-6.55)/.46,2.)),exp(-pow((p.y-12.32)/.46,2.))),exp(-pow((p.y-18.12)/.46,2.)))*exp(-pow((p.x-5.0)/1.25,2.));
+ float worn=fb(p*vec2(2.8,.60)+vec2(13.,7.));
+ float snow=clamp(.20+.31*worn-.31*t+.70*sep,0.,1.);
+ return vec3(a,snow,t);
+}
+
+// N046 — compacted gray bases and pale irregular crests of snow heaps.
+float noirHeap(vec2 p,vec2 center,vec2 radii,float height,float a){
+ vec2 d=p-center;float c=cos(a),s=sin(a);vec2 uv=vec2(c*d.x+s*d.y,-s*d.x+c*d.y)/radii;
+ float q=dot(uv,uv)*(.83+.32*noise(p*1.1+vec2(11.,0.)));
+ float mass=pow(max(0.,1.-q),1.65);
+ float ridge=.79+.19*noise(p*vec2(1.8,1.5)+vec2(0.,9.))+.14*noise(p*vec2(3.1,2.8));
+ return max(0.,height*mass*ridge*(1.+.20*uv.x));
+}
+float noirSnowHeaps(vec2 p){float h=0.;
+ h=max(h,noirHeap(p,vec2(-8.5,-5.6),vec2(1.45,2.2),1.05,0.45));
+ h=max(h,noirHeap(p,vec2(-12.8,-6.7),vec2(2.3,1.7),1.36,-0.35));
+ h=max(h,noirHeap(p,vec2(-14.0,-2.4),vec2(1.9,1.55),0.88,0.9));
+ h=max(h,noirHeap(p,vec2(-8.3,-10.1),vec2(1.15,1.6),0.84,-0.8));
+ h=max(h,noirHeap(p,vec2(7.9,19.65),vec2(2.0,1.25),1.18,0.2));
+ return h;
+}
+
+void main(){vec3 n=normalize(N),v=normalize(eye-P),base=vec3(.04),c;float rough=.5,metal=0.;if(M==0){vec2 p=P.xz;float sm=snowMask(p);float r=.60*fb(p*2.6)+.40*fb(p*vec2(2.4,.38)+5.),micro=noise(p*58.),grain=noise(p*118.);float tire=exp(-pow((abs(p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y)))-.86)*8.,2.));sm*=1.-.85*tire;vec3 road=noirRoadSurface(p);sm*=1.-road.x*(.46+.47*road.y);float shoulder=noirShoulderCover(p);sm=max(sm,shoulder*.98);vec2 court=noirCourtyard(p);sm=mix(sm,mix(.99,.32,court.y),court.x);float branchMask=smoothstep(-8.3,-7.0,p.x)*(1.-smoothstep(-.6,.4,p.x))*(1.-smoothstep(1.05,1.55,abs(p.y-1.60)));sm=mix(sm,.04+.10*r,branchMask);vec3 park=noirParking(p);sm=mix(sm,park.y,park.x);float heap=noirSnowHeaps(p);float heapMask=smoothstep(.025,.26,heap);sm=mix(sm,.97,heapMask);float ice=mix(smoothstep(.42,.68,fb(p*1.45+8.)),road.z,road.x)*(1.-sm);ice=mix(ice,(.26+.55*park.z)*(1.-sm),park.x);float h1=fb((p+vec2(.035,0))*3.8)-fb((p-vec2(.035,0))*3.8),h2=fb((p+vec2(0,.035))*3.8)-fb((p-vec2(0,.035))*3.8);n=normalize(n+vec3(h1,0.,h2)*mix(mix(.11,.055,road.x*ice),.72,sm));base=mix(vec3(.009,.010,.012)*(.74+.42*r+.15*micro),vec3(.24,.26,.29)*(.28+1.05*r+.12*micro),sm);base*=.89+.23*grain;float bayline=max(max(exp(-pow((p.y-6.55)/.065,2.)),exp(-pow((p.y-12.32)/.065,2.))),exp(-pow((p.y-18.12)/.065,2.)))*smoothstep(4.,4.3,p.x)*(1.-smoothstep(5.8,6.1,p.x));base=mix(base,vec3(.16,.16,.14),park.x*bayline*(1.-sm)*.44);base=mix(base,base*mix(vec3(1.45,1.56,1.70),vec3(.57,.61,.64),court.y)*(.87+.26*fb(p*.76+32.)),court.x);base*=mix(1.,.73+.30*r+.15*smoothstep(3.10,3.70,abs(p.x-(.18*sin(p.y*.17+.5)+.92*smoothstep(-18.,-7.,p.y)-1.36*smoothstep(-2.,8.,p.y)+.76*smoothstep(12.,22.,p.y)))),shoulder);base*=mix(1.,(.92+.18*r)*(1.-.18*road.y),road.x);base=mix(base,vec3(.48,.51,.55)*(.66+.34*r)*mix(.60,1.13,smoothstep(.06,.60,heap)),heapMask);rough=mix(.78-.49*ice,.82,sm);float ao=shadowCar(p);c=base*(vec3(.055,.064,.081)+lights(P,n))*ao;vec3 refl=reflect(-v,n);float lspec=pow(max(0.,dot(refl,normalize(lamp-P))),mix(10.,90.,ice));float ls2=pow(max(0.,dot(refl,normalize(lamp2-P))),mix(9.,65.,ice));c+=vec3(.50,.53,.55)*(lspec+ls2*.8)*(.10+.60*ice)*(1.-sm);float head=beam(P,vec3(-.65,.59,2.22))+beam(P,vec3(.65,.59,2.22));c+=on*vec3(.36,.34,.29)*head*(.58+.42*ice)*(.65+.5*r);c+=vec3(.33,.34,.35)*trafficBeams(P)*(.58+.42*ice)*(.65+.5*r);float red=exp(-pow((abs(p.x)-.66)*3.,2.)-pow((p.y+2.8)*.8,2.));c+=vec3(.15,.004,.002)*red*(.3+.7*ice);
+// Preserve asphalt roughness: elongated broken-up reflection, not a solid decal.
+vec3 tq=trafficLocal(P);float dz=tq.z-2.22;float spread=.16+max(dz,0.)*.18;float wet=.19+.81*ice;float streak=(.40+.60*fb(p*vec2(6.,.72)+13.));float trail=smoothstep(-.15,.18,dz)*exp(-max(dz,0.)*.47);float two=exp(-pow((tq.x-.639)/spread,2.))+exp(-pow((tq.x+.639)/spread,2.));c+=vec3(.22,.004,.0016)*tailIntensity()*two*trail*wet*streak*ao;float amb=exp(-pow((tq.x-signalSide*.81)/spread,2.))*abs(signalSide)*signalPulse;c+=vec3(.21,.061,.005)*amb*trail*wet*streak*ao;c+=env(refl)*(.06+.18*ice)*(1.-sm);outColor=vec4(c,1.);return;}
+if(M==1){base=vec3(.008,.009,.011);rough=.39;metal=.80;}if(M==2){base=vec3(.006,.008,.011);rough=.33;metal=.65;}if(M==3){base=vec3(.011,.013,.016);rough=.91;}if(M==4){base=vec3(.020,.023,.026);rough=.58;metal=.9;}if(M==5){base=vec3(.022,.025,.029);rough=.66;}if(M==6){outColor=vec4(mix(vec3(.12,.13,.14),vec3(1.9,1.8,1.52)*mix(1.,1.22,highBeam),on),1.);return;}if(M==7){outColor=vec4(.72,.008,.003,1.);return;}if(M==8){base=vec3(.055,.064,.071);rough=.65;metal=.3;}if(M==9){outColor=vec4(2.2,2.4,2.5,1.);return;}if(M==10){base=vec3(.30,.34,.38);rough=.87;}if(M==11){base=vec3(.18,.19,.20);rough=.93;}if(M==12){base=vec3(.10,.12,.14);rough=.6;}
+if(M==13){base=vec3(.13,.15,.17);rough=.34;metal=.65;}if(M==14){base=vec3(.011,.014,.017);rough=.3;metal=.7;}if(M==15){base=vec3(.018,.019,.020);rough=.4;metal=.35;}
+// N002: dirty ivory paint and actual thin snow deposits, in the same linear-light material path.
+if(M==16){base=vec3(.51,.53,.54)*(.78+.30*fb(P.xz*6.7));rough=.94;metal=0.;}
+if(M==17){float dirt=smoothstep(.35,.85,P.y);base=mix(vec3(.075,.078,.079),vec3(.28,.29,.285),dirt);base*=.86+.23*fb(P.xz*3.4);rough=.59;metal=.29;}
+// N003: weathered graphite, muted glass and dark trim; no active lighting on a parked vehicle.
+if(M==18){base=vec3(.010,.012,.014)*(.87+.19*fb(P.xz*3.1));rough=.72;metal=.38;}
+if(M==19){base=vec3(.009,.011,.014);rough=.47;metal=.36;}
+if(M==20){base=vec3(.013,.014,.016);rough=.78;metal=.23;}
+if(M==21){base=vec3(.014,.017,.020);rough=.52;metal=.56;}if(M==22){base=vec3(.008,.010,.014);rough=.39;metal=.47;}if(M==23){outColor=vec4(1.65,1.74,1.78,1.);return;}if(M==24){outColor=vec4(vec3(1.,.013,.006)*tailIntensity(),1.);return;}if(M==25){float side=sign(trafficLocal(P).x);float pulse=step(.5,side*signalSide)*signalPulse;outColor=vec4(mix(vec3(.029,.014,.006),vec3(1.3,.37,.023),pulse),1.);return;}
+// N029 materials: weathered concrete, corrugated painted steel, dark trim, packed roof snow.
+if(M==26){float stains=fb(P.xz*.8+vec2(P.y*.4,P.y*1.7));base=vec3(.105,.115,.120)*(.65+.60*stains)*mix(.48,1.,smoothstep(.35,1.25,P.y));rough=.88;}
+if(M==27){float rust=smoothstep(.57,.77,fb(P.zy*3.4+5.));float ribs=.87+.13*cos(P.z*64.);base=mix(vec3(.045,.057,.058),vec3(.090,.043,.024),rust*.48)*ribs;rough=.72;metal=.35;}
+if(M==28){base=vec3(.021,.023,.024)*(.8+.36*fb(P.zy*2.));rough=.78;metal=.35;}
+if(M==29){base=vec3(.30,.32,.34)*(.58+.55*fb(P.xz*3.8));rough=.96;}
+// N044 material: large weathered concrete slabs, dark wet central path and irregular snow at edges.
+if(M==80){float u=abs(P.x-(-5.55+.12*sin(P.z*.23)));float edge=smoothstep(.26,.61,u+(fb(P.xz*2.8)-.5)*.23);float snow=clamp(edge*.95+.15*smoothstep(.52,.72,fb(P.xz*2.1+21.)),0.,1.);float joint=1.-smoothstep(.012,.045,abs(fract(P.z*.82)-.5));base=mix(vec3(.18,.195,.21)*(1.-joint*.35),vec3(.43,.45,.47),snow)*(.78+.40*fb(P.xz*3.));rough=mix(.67,.94,snow);}
+if(M==81){base=vec3(.26,.28,.30)*(.70+.50*fb(P.xz*4.2+P.y));rough=.91;}
+// N055 materials: weathered galvanized steel, settled snow, dark supports, passive reflectors.
+if(M==82){float zinc=fb(P.xz*3.1+P.y*2.7);float oxidation=smoothstep(.52,.76,fb(P.zy*1.6+14.));base=mix(vec3(.31,.33,.35)*(.76+.44*zinc),vec3(.12,.085,.055),oxidation*.38);rough=.64;metal=.63;}
+if(M==83){base=vec3(.56,.59,.62)*(.75+.38*fb(P.xz*5.2));rough=.94;}
+if(M==84){base=vec3(.070,.080,.086)*(.72+.38*fb(P.zy*2.5));rough=.78;metal=.5;}
+if(M==85){base=vec3(.30,.14,.038);rough=.52;metal=.08;}
+
+// N058 — restrained dark asphalt, weathered concrete, steel and settled snow.
+if(M==86){float z=P.z;float cx=.18*sin(z*.17+.5)+.92*smoothstep(-18.,-7.,z)-1.36*smoothstep(-2.,8.,z)+.76*smoothstep(12.,22.,z);float r=fb(P.xz*vec2(2.0,.48));float edge=smoothstep(2.8,3.38,abs(P.x-cx)+.18*(r-.5));base=mix(vec3(.027,.030,.034),vec3(.22,.25,.28),edge)*(.73+.56*r);rough=.32+.35*r;metal=.12;float wet=smoothstep(.26,.71,r);c=base*(vec3(.085,.095,.115)+lights(P,n));c+=bridgePool(P,n)*mix(.20,.28,edge);c+=trafficBeams(P)*vec3(.30,.32,.34)*(.48+.52*wet)*(1.-edge);c+=trafficTailLight(P)*(.10+.12*wet)*(1.-edge);c+=env(reflect(-v,n))*.15*wet;outColor=vec4(c,1.);return;}
+if(M==87){base=vec3(.11,.12,.135)*(.69+.57*fb(P.xz*.8+P.y*1.6));rough=.87;}
+if(M==88){float r=fb(P.xz*2.8);base=mix(vec3(.14,.16,.18),vec3(.40,.44,.48),smoothstep(.22,.74,r));rough=.92;}
+if(M==89){base=vec3(.10,.115,.13)*(.72+.45*fb(P.xz*1.8+P.y));rough=.69;metal=.58;}
+if(M==90){base=vec3(.46,.49,.53)*(.71+.40*fb(P.xz*4.));rough=.93;}
+if(M==92){outColor=vec4(vec3(3.4,3.1,2.7),1.);return;}
+if(M==91){base=vec3(.007,.009,.014)*(.8+.35*fb(P.xz*.5));rough=.47;metal=.28;}
+
+// N015R2 — material roles for residential architecture; no change to NOIR VEIL or optical PSF.
+if(M==100){float t=fb(vec2(P.z+P.x*.57,P.y)*.61);float streak=fb(vec2((P.z+P.x)*3.,P.y*.32));base=mix(vec3(.085,.090,.094),vec3(.20,.185,.163),t)*(.76+.36*streak);rough=.94;}
+if(M==101){base=vec3(.12,.132,.145)*(.74+.44*fb(P.xz*.7+P.y*.81));rough=.89;}
+if(M==102){base=vec3(.032,.036,.043)*(.85+.23*fb(P.xz*2.+P.y));rough=.80;}
+if(M==103){base=vec3(.24,.23,.20)*(.77+.35*fb(P.xz*3.+P.y));rough=.74;}
+if(M==104){base=vec3(.041,.049,.057);rough=.42;metal=.2;}
+if(M==105){base=vec3(.022,.024,.028);rough=.93;}
+if(M==106){base=vec3(.34,.37,.40)*(.67+.48*fb(P.xz*3.2));rough=.96;}
+if(M==107){base=vec3(.031,.029,.023);rough=.87;}
+if(M>=110&&M<=116){float f=fb(vec2((P.x+P.z)*1.8,P.y*2.1));float h=fb(vec2((P.x+P.z)*5.,P.y*.7));vec3 glow=M==110?vec3(.74,.50,.26):M==111?vec3(.48,.39,.25):M==112?vec3(.27,.43,.68):M==113?vec3(.31,.21,.115):M==114?vec3(.67,.56,.36):M==115?vec3(.17,.22,.29):vec3(.48,.31,.15);float grain=.64+.31*f+.20*h;outColor=vec4(glow*grain,1.);return;}
+if(M>=120&&M<=122){float folds=.55+.45*pow(.5+.5*cos((P.x+P.z)*43.+sin(P.y*2.3)*.55),1.2);vec3 tint=M==120?vec3(.34,.21,.10):M==121?vec3(.27,.31,.40):vec3(.13,.10,.07);outColor=vec4(tint*folds*(.78+.22*fb(P.zy*2.)),1.);return;}
+
+float detail=noise(P.xz*37.+P.y*17.);base*=.95+.09*detail;vec3 ref=reflect(-v,n);float fres=pow(1.-max(0.,dot(v,n)),5.);vec3 direct=lights(P,n);c=base*(vec3(.085,.095,.115)+direct)*(1.-metal*.38);c+=env(ref)*mix(.035,.65,metal)*(.38+.62*fres)*(1.-rough*.72);vec3 l=normalize(lamp-P);float sp=pow(max(0.,dot(ref,l)),mix(55.,5.,rough));c+=vec3(.52,.55,.59)*sp*(.09+metal*.31);if(M==1||M==2||M==13||M==14)c+=env(ref)*(.045+.15*fres);outColor=vec4(c,1.);}`;
+const PV=`#version 300 es
+out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const VF=`#version 300 es
+precision highp float;in vec2 uv;out vec4 col;uniform sampler2D depth;uniform mat4 inv;${shared}
+// WebGL2 GLSL ES 3.00 include; inputs linear HDR, distance in meters.
+// Caller supplies world-space density, light visibility, depth-limited ray and incident radiance.
+const float NOIR_PI = 3.141592653589793;
+float noirPhaseHG(float cosTheta,float g) {
+  g=clamp(g,-0.85,0.85);
+  float d=max(1.0+g*g-2.0*g*clamp(cosTheta,-1.0,1.0),1e-4);
+  return (1.0-g*g)/(4.0*NOIR_PI*d*sqrt(d));
+}
+float noirDensity(float heightAboveGround,float heightScale,float stableNoise,float amount) {
+  return exp(-max(heightAboveGround,0.0)/max(heightScale,0.01))*
+      mix(1.0,clamp(stableNoise,0.0,1.0)*2.0,clamp(amount,0.0,1.0));
+}
+// incident already includes phase, cone, inverse-square/falloff and shadow visibility.
+void noirIntegrateStep(inout vec3 scatter,inout float T,vec3 incident,float sigmaT,float sigmaS,float ds) {
+  sigmaT=max(sigmaT,0.0); sigmaS=clamp(sigmaS,0.0,sigmaT); ds=max(ds,0.0);
+  float stepT=exp(-sigmaT*ds);
+  float integral=sigmaT>1e-5?(1.0-stepT)/sigmaT:ds;
+  scatter+=T*max(incident,vec3(0.0))*sigmaS*integral;
+  T*=stepT;
+}
+vec3 noirComposite(vec3 surfaceHDR,vec3 scatter,float T){return surfaceHDR*clamp(T,0.0,1.0)+scatter;}
+// Bilateral weight for upsampling volume; normals optional but depth in meters required.
+float noirDepthWeight(float referenceDepth,float sampleDepth,float sigmaMeters){
+  float d=abs(referenceDepth-sampleDepth)/max(sigmaMeters,0.001);
+  return exp(-0.5*d*d);
+}
+
+vec3 unproject(vec2 q,float d){vec4 p=inv*vec4(q*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+void main(){vec3 hit=unproject(uv,texture(depth,uv).r),ray=normalize(hit-eye);float len=min(length(hit-eye),55.);vec3 scatter=vec3(0.);float T=1.;for(int i=0;i<36;i++){float u0=float(i)/36.,u1=float(i+1)/36.;float d0=len*(1.-pow(1.-u0,1.65)),d1=len*(1.-pow(1.-u1,1.65));float ds=d1-d0;vec3 p=eye+ray*((d0+d1)*.5);float cloud=.65*noise(p.xz*.44+vec2(time*.018,0.))+.35*noise(p.xz*1.12+vec2(0.,time*.012));float den=noirDensity(p.y,3.3,cloud,.29);float st=.006+.047*den;float ss=st*.82;float h=beam(p,vec3(-.65,.59,2.22))+beam(p,vec3(.65,.59,2.22));float g=noirPhaseHG(dot(ray,normalize(vec3(0.,-mix(.13,.047,highBeam),1.))),.22)*12.566;float a=exp(-dot((p-lamp)*vec3(1.,.72,1.),(p-lamp)*vec3(1.,.72,1.))*.23),b=exp(-dot((p-lamp2)*vec3(1.,.72,1.),(p-lamp2)*vec3(1.,.72,1.))*.23);vec2 trafficForward=trafficRotate(vec2(0.,-1.));float incomingPhase=noirPhaseHG(dot(ray,normalize(vec3(trafficForward.x,-.13,trafficForward.y))),.22)*12.566;vec3 L=vec3(.004,.005,.008)+on*vec3(.90,.86,.73)*h*3.1*g+vec3(.83,.87,.91)*trafficBeams(p)*2.75*incomingPhase+vec3(.34,.36,.38)*(a+b*.8)*.54+trafficTailLight(p)*.58+vec3(.72,.68,.59)*.34*(bridgeLampFog(p,0)+bridgeLampFog(p,1));noirIntegrateStep(scatter,T,L,st,ss,ds);}col=vec4(scatter,T);}`;
+const PF=`#version 300 es
+precision highp float;in vec2 uv;out vec4 col;uniform sampler2D image,depth,volume;uniform mat4 inv;uniform vec2 res,vres;${shared}
+vec3 unproject(vec2 q,float d){vec4 p=inv*vec4(q*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+float distanceAt(vec2 p){return length(unproject(p,texture(depth,p).r)-eye);}
+vec4 fogAt(vec2 p){float d=distanceAt(p);vec2 a=p*vres-.5,base=floor(a),f=fract(a);vec4 sum=vec4(0.);float w=0.;for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 i=vec2(x,y),q=(base+i+.5)/vres;float b=mix(1.-f.x,f.x,i.x)*mix(1.-f.y,f.y,i.y);float dd=abs(distanceAt(q)-d);b*=exp(-dd*dd*.72);sum+=texture(volume,q)*b;w+=b;}return w>.0001?sum/w:texture(volume,p);}
+// NIGHT FILM — before unchanged NOIR SOFT OPTICS, not an extra pass.
+vec3 nightFilm(vec3 c,vec2 uv,float t){
+ c=max(c,vec3(0.)); c=c/(1.+c);
+ float l=dot(c,vec3(.2126,.7152,.0722));
+ vec3 mono=mix(c,vec3(l),.75);
+ mono*=mix(vec3(.90,.93,1.08),vec3(1.),smoothstep(.05,.35,l));
+ // Preserve strongly colored light accents; not a semantic emissive mask yet.
+ float chroma=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
+ float accent=smoothstep(.10,.25,chroma)*smoothstep(.10,.25,l);
+ mono+=.75*accent*(c-vec3(l));
+ mono=.065+mono*.935;
+ // Spatially fixed grain: no temporally flickering surface detail.
+ float grain=fract(sin(dot(floor(uv*res),vec2(12.9,78.2)))*43758.5)-.5;
+ return clamp(mono+grain*.018,0.,1.);
+}
+vec3 sampleScene(vec2 p){vec4 fog=fogAt(p);return texture(image,p).rgb*fog.a+fog.rgb;}
+void main(){vec2 px=1./res;vec3 c=sampleScene(uv);vec3 s=vec3(0.);s+=texture(image,uv+vec2(1.35,0.)*px).rgb;s+=texture(image,uv-vec2(1.35,0.)*px).rgb;s+=texture(image,uv+vec2(0.,1.35)*px).rgb;s+=texture(image,uv-vec2(0.,1.35)*px).rgb;vec4 f=fogAt(uv);c=mix(c,s*.25*f.a+f.rgb,.55);vec3 bloom=vec3(0.);for(int j=0;j<8;j++){float a=float(j)*.785398;vec3 v=texture(image,uv+vec2(cos(a),sin(a))*5.8*px).rgb;bloom+=max(v-vec3(.30),0.);}c+=bloom*.036*f.a;vec2 q=uv-.5;c*=1.-.28*dot(q,q);col=vec4(nightFilm(c,uv,time),1.);}`;
+const OF=`#version 300 es
+precision highp float;in vec2 uv;out vec4 col;uniform sampler2D image,original;uniform vec2 stepUV;uniform float finalPass;
+// NOIR SOFT OPTICS: display-referred separable optical PSF. CSS-pixel units, not world distance.
+// Render world and depth-aware atmosphere first; do NOT reject silhouette taps by depth.
+vec3 noirPSF(sampler2D source, vec2 uv, vec2 stepUV) {
+    vec3 c=texture(source,uv).rgb*.2041637;
+    c+=(texture(source,uv+stepUV).rgb+texture(source,uv-stepUV).rgb)*.1801738;
+    c+=(texture(source,uv+stepUV*2.).rgb+texture(source,uv-stepUV*2.).rgb)*.1238315;
+    c+=(texture(source,uv+stepUV*3.).rgb+texture(source,uv-stepUV*3.).rgb)*.0662822;
+    c+=(texture(source,uv+stepUV*4.).rgb+texture(source,uv-stepUV*4.).rgb)*.0276306;
+    return c;
+}
+vec3 noirOpticalFinish(vec3 original,vec3 lowpass){
+    float l=dot(original,vec3(.2126,.7152,.0722));
+    // Shadows and material transitions are intentionally softer than light cores.
+    float k=mix(.97,.78,smoothstep(.26,.75,l));
+    return mix(original,lowpass,k);
+}
+
+void main(){vec3 low=noirPSF(image,uv,stepUV);vec3 c=finalPass>.5?noirOpticalFinish(texture(original,uv).rgb,low):low;col=vec4(c,1.);}`;
+function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(a);return a}function program(v,f){let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p}const prog=program(V,F),volprog=program(PV,VF),post=program(PV,PF),opt=program(PV,OF);
+let verts=[];const add=(p,n,m)=>verts.push(...p,...n,m),sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)},dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);function tri(a,b,c,m,na,nb,nc){let n=norm(cross(sub(b,a),sub(c,a)));add(a,na||n,m);add(b,nb||n,m);add(c,nc||n,m)}function quad(a,b,c,d,m){tri(a,b,c,m);tri(a,c,d,m)}
+function box(x0,y0,z0,x1,y1,z1,m){quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],m);quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],m);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],m);quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],m);quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],m);quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],m)}
+const fract=x=>x-Math.floor(x),hash=(x,z)=>fract(Math.sin(x*127.1+z*311.7)*43758.5453),mix=(a,b,t)=>a+(b-a)*t;function ns(x,z){let i=Math.floor(x),j=Math.floor(z),u=fract(x),v=fract(z);u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v)}function fb(x,z){return .52*ns(x,z)+.25*ns(x*2.03+7,z*2.03+7)+.13*ns(x*4.17+19,z*4.17+19)+.07*ns(x*8.3,z*8.3)+.03*ns(x*16.1,z*16.1)}function smooth(a,b,x){let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}// N040 — winding road: broad S-curve with three large bends, keeping the road a dominant read in the yard.
+function roadCenter(z){
+ const a=.18*Math.sin(z*.17+0.5);
+ const b=.92*smooth(-18,-7,z);
+ const c=1.36*smooth(-2,8,z);
+ const d=.76*smooth(12,22,z);
+ return a+b-c+d;
+}
+// N042 — T-intersection road branch entering the winding road from the left.
+function roadBranch(x,z){
+ const span=smooth(-8.3,-7.0,x)*(1-smooth(-.6,.4,x));
+ const cz=z-1.60, edge=1-smooth(1.1,1.55,Math.abs(cz));
+ const r1=Math.exp(-Math.pow((cz+.56)/.21,2)), r2=Math.exp(-Math.pow((cz-.56)/.21,2));
+ const tracks=Math.max(r1,r2)*span;
+ const crown=.020*(1-Math.pow(Math.min(1,Math.abs(cz)/1.75),2));
+ const worn=.007*(fb(x*1.8,z*.7)-.5)-.015*tracks*(.55+.45*ns(x*1.3,z*.9));
+ return span*edge*(crown+worn-.004);
+}
+// N036 + N040 + N042 — continuous road surface with winding centerline and branch intersection.
+function roadCross(x,z){
+ const c=x-roadCenter(z), edge=1-smooth(2.8,3.28,Math.abs(c));
+ const rut=(a)=>Math.exp(-Math.pow((c-a)/.26,2));
+ const tracks=Math.max(rut(-.92),rut(.92),rut(1.55),rut(3.06));
+ const crown=.034*(1-Math.pow(Math.min(1,Math.abs(c)/3.28),2));
+ const worn=.010*(fb(x*2.3,z*.48)-.5)-.024*tracks*(.65+.35*ns(x*2,z*.6));
+ const sag=-.020*Math.max(0,1-Math.pow((z-5.4)/3.3,2))*Math.exp(-Math.pow((c-.75)/1.35,2));
+ return edge*(crown+worn+sag)+roadBranch(x,z);
+}
+
+// N037 — ploughed roadside snow banks, following the same winding road profile.
+function shoulderShape(x,z){
+ const side=x<0?-1:1, u=Math.abs(x-roadCenter(z));
+ const center=3.62+.14*Math.sin(z*.62+side*1.8)+.13*(ns(z*.48,side*7)-.5);
+ const width=.70+.16*ns(z*.35+9,side*4);
+ const q=(u-center)/width;
+ const mound=Math.pow(Math.max(0,1-q*q),1.7)*smooth(2.87,3.23,u);
+ let access=1;
+ for(const gap of (side>0?[3.7,9.5,15.2]:[1.6,-2.55]))access*=mix(.12,1,smooth(.75,2.0,Math.abs(z-gap)));
+ const drift=.24+.46*fb(z*.38+side*9,side*3)+.16*ns(z*1.23,side*8);
+ return mound*access*drift;
+}
+
+// N038 — residential courtyard: continuous packed-snow terrain, not a decal.
+function courtyardProfile(x,z){
+ const u=smooth(-18,-16.5,x)*(1-smooth(-7.55,-6.7,x))*smooth(-12,-10.5,z)*(1-smooth(3.8,4.6,z));
+ const main=Math.exp(-Math.pow((z-1.6-.48*Math.sin((x+7)*.5))/.64,2));
+ const branch=Math.exp(-Math.pow((x+10.25+.38*Math.sin(z*.57))/.61,2))*smooth(-10,-8,z);
+ const path=Math.max(main,branch);
+ const broad=.17+.21*fb(x*.36+22,z*.37)+.12*fb(x*1.25,z*1.25+6);
+ const banks=.24*Math.pow(Math.max(0,fb(x*.48+17,z*.52)-.34)/.66,1.6);
+ const compaction=.19*path;
+ return [u,Math.max(.05,broad+banks-compaction)];
+}
+
+// N045 — one continuous parking lay-by, connected to the road and garage apron.
+function parkingProfile(x,z){
+ const area=smooth(2.85,3.45,x)*(1-smooth(7.23,7.60,x))*smooth(1.65,2.35,z)*(1-smooth(18.20,19.05,z));
+ const track=Math.max(Math.exp(-Math.pow((x-4.02)/.39,2)),Math.exp(-Math.pow((x-5.68)/.39,2)),.72*Math.exp(-Math.pow((x-6.86)/.42,2)));
+ const snow=Math.max(...[6.55,12.32,18.12].map(q=>Math.exp(-Math.pow((z-q)/.46,2)-Math.pow((x-5.0)/1.25,2))));
+ const level=.035+.035*fb(x*.86,z*.65)-.018*track+.15*snow;
+ return [area,level];
+}
+
+// N046 — irregular ploughed snow heaps, continuous with the terrain.
+const snowHeapSites=[[-8.5, -5.6, 1.45, 2.2, 1.05, 0.45], [-12.8, -6.7, 2.3, 1.7, 1.36, -0.35], [-14.0, -2.4, 1.9, 1.55, 0.88, 0.9], [-8.3, -10.1, 1.15, 1.6, 0.84, -0.8], [7.9, 19.65, 2.0, 1.25, 1.18, 0.2]];
+function snowHeapHeight(x,z){
+ let out=0;
+ for(const [cx,cz,rx,rz,h,a] of snowHeapSites){
+  const dx=x-cx,dz=z-cz;if(Math.abs(dx)>4||Math.abs(dz)>4)continue;
+  const c=Math.cos(a),sn=Math.sin(a),u=(c*dx+sn*dz)/rx,v=(-sn*dx+c*dz)/rz;
+  const q=u*u+v*v,shape=q*(.83+.32*ns(x*1.1+11,z*1.1));
+  const mass=Math.pow(Math.max(0,1-shape),1.65);
+  const ridge=.79+.19*ns(x*1.8,z*1.5+9)+.14*ns(x*3.1,z*2.8);
+  out=Math.max(out,h*mass*ridge*(1+.20*u));
+ }
+ return out;
+}
+
+// N058 — bridge span over an interim channel; final river and banks remain separate tasks.
+function bridgeDeckY(z){const u=Math.max(0,Math.min(1,(z-29)/31));return .10+.25*Math.sin(Math.PI*u);}
+function bridgeChannel(z){return smooth(29,34,z)*(1-smooth(55,60,z));}
+function bridgeGround(x,z,old){const channel=bridgeChannel(z+.38*Math.sin(x*.18));const bank=old*(1-channel)+(-4.5+.23*fb(x*.48,z*.45))*channel;const approach=(1-smooth(3.2,4.5,Math.abs(x-roadCenter(z))))*Math.max(smooth(26,29,z)*(1-smooth(29,31,z)),smooth(58,60,z)*(1-smooth(63,66,z)));return mix(bank,bridgeDeckY(z)-.06,approach);}
+function bridgeDriveHeight(x,z){return z>=29&&z<=60&&Math.abs(x-roadCenter(z))<3.6?bridgeDeckY(z):height(x,z);}
+function height(x,z){let s=smooth(2.75,3.65,Math.abs(x-roadCenter(z))+(fb(x*.8,z*.8)-.5)*1.25);const previous=s*(.10+.74*Math.pow(fb(x*.65,z*.65),2)+.20*fb(x*2.4,z*2.4))+.018*(fb(x*2,z*2)-.5)+roadCross(x,z)+shoulderShape(x,z);const court=courtyardProfile(x,z);const branch=smooth(-8.3,-7.0,x)*(1-smooth(-.6,.4,x))*(1-smooth(1.1,1.55,Math.abs(z-1.60)));const old=mix(mix(previous,court[1],court[0]),.015+roadBranch(x,z),branch);const park=parkingProfile(x,z);return bridgeGround(x,z,mix(old,park[1],park[0])+snowHeapHeight(x,z))}function gp(x,z){return [x,height(x,z),z]}function gn(x,z){return norm([height(x-.05,z)-height(x+.05,z),.1,height(x,z-.05)-height(x,z+.05)])}for(let z=-24;z<68;z+=.28)for(let x=-23;x<23;x+=.28){let a=gp(x,z),b=gp(x,z+.28),c=gp(x+.28,z+.28),d=gp(x+.28,z);let na=gn(x,z),nb=gn(x,z+.28),nc=gn(x+.28,z+.28),nd=gn(x+.28,z);tri(a,b,c,0,na,nb,nc);tri(a,c,d,0,na,nc,nd)}
+// Cross-section loft: smoothly curved coachwork, with a real cutout at each wheel arch.
+function loft(rings,m,center=[0,0,0]){let k=32;function pt(r,i){let a=i/k*Math.PI*2;let [z,w,bot,top]=r;let x=w*Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.60),y=(top+bot)*.5+(top-bot)*.5*Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.60);return [x+center[0],y+center[1],z+center[2]]}let pts=rings.map(r=>Array.from({length:k},(_,i)=>pt(r,i)));function nn(j,i){let a=pts[j][(i+1)%k],b=pts[j][(i+k-1)%k],c=pts[Math.min(j+1,pts.length-1)][i],d=pts[Math.max(j-1,0)][i];return norm(cross(sub(a,b),sub(c,d)))}for(let j=0;j<pts.length-1;j++)for(let i=0;i<k;i++){let t=(i+1)%k;tri(pts[j][i],pts[j][t],pts[j+1][t],m,nn(j,i),nn(j,t),nn(j+1,t));tri(pts[j][i],pts[j+1][t],pts[j+1][i],m,nn(j,i),nn(j+1,t),nn(j+1,i))}for(let j of [0,pts.length-1])for(let i=0;i<k;i++){let r=rings[j],p=[center[0],center[1]+(r[2]+r[3])*.5,center[2]+r[0]],a=pts[j][i],b=pts[j][(i+1)%k];if(j===0)tri(p,b,a,m);else tri(p,a,b,m)}}
+function tube(a,b,r1,r2,m,k=16){let dir=norm(sub(b,a)),u=norm(cross(dir,Math.abs(dir[1])>.9?[1,0,0]:[0,1,0])),w=cross(dir,u);let point=(p,r,i)=>p.map((x,j)=>x+r*(u[j]*Math.cos(i*2*Math.PI/k)+w[j]*Math.sin(i*2*Math.PI/k)));for(let i=0;i<k;i++){let A=point(a,r1,i),B=point(a,r1,i+1),C=point(b,r2,i+1),D=point(b,r2,i);let n1=norm(sub(A,a)),n2=norm(sub(B,a));tri(A,B,C,m,n1,n2,n2);tri(A,C,D,m,n1,n2,n1);tri(a,B,A,m);tri(b,D,C,m)}}
+function ell(p,s,m,k=20,l=12){let pt=(i,j)=>{let a=i*2*Math.PI/k,b=j*Math.PI/l;return [p[0]+s[0]*Math.cos(a)*Math.sin(b),p[1]+s[1]*Math.cos(b),p[2]+s[2]*Math.sin(a)*Math.sin(b)]},nn=q=>norm(q.map((x,i)=>(x-p[i])/(s[i]*s[i])));for(let j=0;j<l;j++)for(let i=0;i<k;i++){let a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1);tri(a,b,c,m,nn(a),nn(b),nn(c));tri(a,c,d,m,nn(a),nn(c),nn(d))}}
+function wheel(x,z){let side=Math.sign(x),cx=x,cy=.36,k=36,prof=[[-.14,.21],[-.16,.29],[-.12,.345],[-.065,.365],[.065,.365],[.12,.345],[.16,.29],[.14,.21]];let p=(j,i)=>[cx+prof[j][0],cy+Math.cos(i/k*2*Math.PI)*prof[j][1],z+Math.sin(i/k*2*Math.PI)*prof[j][1]];for(let j=0;j<prof.length-1;j++)for(let i=0;i<k;i++){let a=p(j,i),b=p(j,i+1),c=p(j+1,i+1),d=p(j+1,i);let n=q=>norm([0,q[1]-cy,q[2]-z]);tri(a,b,c,3,n(a),n(b),n(c));tri(a,c,d,3,n(a),n(c),n(d))}let xx=cx+side*.147;tube([xx-side*.05,cy,z],[xx,cy,z],.235,.235,4,32);tube([xx,cy,z],[xx+side*.008,cy,z],.199,.199,5,32);for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let pp=[xx+side*.014,cy+.176*Math.cos(a),z+.176*Math.sin(a)];tube([xx+side*.018,cy,z],pp,.032,.024,4,8)}tube([xx,cy,z],[xx+side*.026,cy,z],.069,.069,4,18)}
+// N007 reusable winter wheel. Same outer dimensions as the approved vehicle.
+function winterWheel(x,z){
+ const side=Math.sign(x),cy=.36,k=64;
+ // Closed radial cross section: inner bead, sidewall, shoulder, tread channels.
+ const prof=[[-.145,.210],[-.154,.246],[-.160,.290],[-.145,.326],[-.113,.350],[-.081,.365],[-.062,.365],[-.057,.354],[-.045,.354],[-.040,.365],[-.010,.365],[-.006,.352],[.006,.352],[.010,.365],[.040,.365],[.045,.354],[.057,.354],[.062,.365],[.081,.365],[.113,.350],[.145,.326],[.160,.290],[.154,.246],[.145,.210]];
+ function p(j,i){let [ax,r]=prof[j],a=i/k*Math.PI*2;let tread=Math.abs(ax)<.083&&r>.36;let cuts=tread?.008*Math.pow(Math.max(0,Math.cos(a*32+ax*18)),10):0;r-=cuts;return [x+ax,cy+r*Math.cos(a),z+r*Math.sin(a)];}
+ function n(j,i){let prev=prof[(j+prof.length-1)%prof.length],next=prof[(j+1)%prof.length],a=i/k*Math.PI*2;let dx=next[0]-prev[0],dr=next[1]-prev[1];return norm([-dr,dx*Math.cos(a),dx*Math.sin(a)]);}
+ for(let j=0;j<prof.length;j++){let l=(j+1)%prof.length;for(let i=0;i<k;i++){let a=p(j,i),b=p(j,i+1),c=p(l,i+1),d=p(l,i);tri(a,b,c,3,n(j,i),n(j,i+1),n(l,i+1));tri(a,c,d,3,n(j,i),n(l,i+1),n(l,i));}}
+ // Annular rim rather than a solid cap; holes reveal recessed brake rotor.
+ const xx=x+side*.145;
+ function polar(ax,r,a){return [xx+side*ax,cy+r*Math.cos(a),z+r*Math.sin(a)];}
+ function ring(ax1,r1,ax2,r2,m){for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;let p=polar(ax1,r1,a),q=polar(ax1,r1,b),r=polar(ax2,r2,b),t=polar(ax2,r2,a);tri(p,q,r,m);tri(p,r,t,m);}}
+ ring(-.012,.232,.010,.235,4);ring(.010,.235,.014,.210,4);ring(.014,.210,-.055,.201,4);ring(-.055,.201,-.063,.232,5);
+ tube([xx-side*.095,cy,z],[xx-side*.073,cy,z],.169,.169,5,36);
+ for(let i=0;i<5;i++){let a=i*Math.PI*2/5;const A=polar(.012,.061,a-.28),B=polar(.012,.061,a+.28),C=polar(.009,.208,a+.115),D=polar(.009,.208,a-.115);const E=polar(-.018,.061,a-.28),F=polar(-.018,.061,a+.28),G=polar(-.023,.208,a+.115),H=polar(-.023,.208,a-.115);quad(A,B,C,D,4);quad(E,H,G,F,5);quad(A,E,F,B,4);quad(B,F,G,C,4);quad(C,G,H,D,4);quad(D,H,E,A,4);}
+ tube([xx-side*.025,cy,z],[xx+side*.018,cy,z],.072,.072,4,24);
+ for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let q=polar(.018,.045,a);tube(q,[q[0]+side*.007,q[1],q[2]],.009,.009,5,8);}
+}
+// Detailed 4.5 m sedan with body-side wheel openings defined in the longitudinal profile.
+const carStart=verts.length;let rings=[];for(let i=0;i<=94;i++){let z=-2.25+4.5*i/94;let w=.92-.15*Math.pow(Math.abs(z)/2.25,7);let top=.90+.06*Math.exp(-Math.pow((z-.45)/1.15,2))-.18*Math.pow(Math.abs(z)/2.25,6);let arch=0;for(let wz of [-1.38,1.38]){let dz=(z-wz)/.44;if(Math.abs(dz)<1)arch=Math.max(arch,.36+.39*Math.sqrt(1-dz*dz))}let bot=Math.max(.34,arch);rings.push([z,w,Math.min(bot,top-.08),top])}loft(rings,1);loft([[-2.28,.76,.39,.59],[-2.21,.89,.35,.65],[-2.10,.9,.35,.66]],5);loft([[2.09,.89,.34,.62],[2.22,.82,.35,.62],[2.28,.73,.39,.57]],5);const wheelStart=verts.length-carStart;for(let z of [-1.38,1.38])for(let x of [-.85,.85])wheel(x,z);const wheelEnd=verts.length-carStart;
+// Cabin formed by curved cross-sections: slanted windshield and rear screen, opaque roof and pillars.
+let cab=[[-1.52,.68,.88,.96],[-1.18,.73,.89,1.13],[-.78,.73,.90,1.42],[-.53,.72,.91,1.51],[.39,.72,.91,1.51],[.64,.71,.91,1.45],[1.06,.72,.92,1.11],[1.30,.73,.92,.97]];function smoothRings(r){let out=[];for(let i=0;i<r.length-1;i++){let a=r[Math.max(0,i-1)],b=r[i],c=r[i+1],d=r[Math.min(r.length-1,i+2)];for(let k=0;k<6;k++){let t=k/6;out.push(b.map((v,j)=>j===0?mix(v,c[j],t):.5*((2*v)+(-a[j]+c[j])*t+(2*a[j]-5*v+4*c[j]-d[j])*t*t+(-a[j]+3*v-3*c[j]+d[j])*t*t*t)));}}out.push(r.at(-1));return out;}loft(smoothRings(cab),2);loft(smoothRings([[-.78,.64,1.40,1.43],[-.57,.68,1.45,1.53],[-.25,.69,1.46,1.55],[.32,.69,1.46,1.55],[.59,.65,1.42,1.51],[.70,.62,1.40,1.45]]),1);for(let s of [-1,1]){for(let z of [-.86,.12,.82]){let y=z<-.7?1.36:z>.6?1.36:1.49;tube([s*.73,.96,z+(z>.6?.34:z<-.7?-.33:0)],[s*.61,y,z],.026,.032,1,8)}tube([s*.76,.94,-1.42],[s*.77,.96,1.21],.017,.017,4,8);ell([s*1.0,1.06,.75],[.14,.075,.13],1);tube([s*.76,1.01,.72],[s*.98,1.05,.75],.035,.03,5,8);for(let z of [-.77,.43])ell([s*.922,.83,z],[.022,.024,.105],4,12,8);for(let z of [-1.38,1.38]){for(let i=0;i<20;i++){let a=i*Math.PI/20,b=(i+1)*Math.PI/20;tube([s*.925,.36+.415*Math.sin(a),z+.445*Math.cos(a)],[s*.925,.36+.415*Math.sin(b),z+.445*Math.cos(b)],.018,.018,1,6)}}ell([s*.65,.60,2.20],[.205,.085,.046],6,24,12);ell([s*.68,.61,-2.20],[.19,.067,.043],7,22,10)}for(let y of [.48,.53,.58])tube([-.40,y,2.263],[.40,y,2.263],.012,.012,4,8);quad([-.20,.39,-2.285],[.20,.39,-2.285],[.20,.52,-2.285],[-.20,.52,-2.285],11);tube([-.75,.39,-2.16],[.75,.39,-2.16],.025,.025,4,12);
+// Same detailed coachwork reused for parked contextual vehicles, no active headlights.
+const carGeo=verts.slice(carStart);
+const n007Start=verts.length;for(const z of [-1.38,1.38])for(const x of [-.85,.85])winterWheel(x,z);
+const n007WheelGeo=verts.slice(n007Start);verts.length=n007Start;
+const n007CarGeo=carGeo.slice(0,wheelStart).concat(n007WheelGeo,carGeo.slice(wheelEnd));
+const n007WheelEnd=wheelStart+n007WheelGeo.length;
+// Snow accumulation follows the real coachwork surface; clipped irregular islands, no floating overlay.
+// The protected N001 vertices remain byte-for-byte unchanged.
+function snowField(v){let [x,y,z,nx,ny,nz]=v;const roof=(y>1.35),hood=(z>1.32&&y>.73),trunk=(z< -1.50&&y>.70);if(!(roof||hood||trunk))return -1.;let width=roof?.60:.73, zc=roof?-.04:hood?1.75:-1.87, zl=roof?.67:hood?.43:.36;let q=Math.max(Math.abs(x)/width,Math.abs(z-zc)/zl);return Math.min((1-q)+.20*(fb(x*7+8,z*6)-.5), (ny-.55)*1.8);}
+const snowGeo=[];
+for(let i=0;i<carGeo.length;i+=21){let a=carGeo.slice(i,i+7),b=carGeo.slice(i+7,i+14),c=carGeo.slice(i+14,i+21);if(a[6]!==1)continue;let poly=[a,b,c],out=[];for(let j=0;j<3;j++){let p=poly[j],q=poly[(j+1)%3],fp=snowField(p),fq=snowField(q);if(fp>=0)out.push(p);if((fp>=0)!==(fq>=0)){let t=fp/(fp-fq);out.push(p.map((v,k)=>mix(v,q[k],t)));}}for(let j=1;j+1<out.length;j++)for(let v of [out[0],out[j],out[j+1]]){let [x,y,z,nx,ny,nz]=v;let n=norm([nx,ny,nz]);let depth=.008+.045*smooth(0.,.38,snowField(v))*(.55+.45*fb(x*11,z*10));snowGeo.push(x+n[0]*depth,y+n[1]*depth,z+n[2]*depth,...n,16);}}
+function appendParked(geo,cx,cz,angle,paint,hy){let c=Math.cos(angle),sn=Math.sin(angle);for(let i=0;i<geo.length;i+=7){let [x,y,z,nx,ny,nz,m]=geo.slice(i,i+7);if(m===1)m=paint;if(m===6||m===7)m=15;add([cx+c*x+sn*z,y+hy,cz-sn*x+c*z],[c*nx+sn*nz,ny,-sn*nx+c*nz],m)}}
+for(const [cx,cz,angle,paint] of [[4.8,3.7,Math.PI,17],[5.1,9.5,0.08,13],[4.8,15.2,Math.PI+.03,14]]){let hy=([[-.85,-1.38],[.85,-1.38],[-.85,1.38],[.85,1.38]].reduce((a,[x,z])=>a+height(cx+Math.cos(angle)*x+Math.sin(angle)*z,cz-Math.sin(angle)*x+Math.cos(angle)*z),0)/4)+.005;appendParked(carGeo,cx,cz,angle,paint,hy);if(paint===17)appendParked(snowGeo,cx,cz,angle,paint,hy);}
+
+// N003: a separate, lower and slightly wider graphite sedan, parked by the near snowbank.
+// Reuses the approved coachwork topology with a coherent inverse-transpose normal transform.
+// Wheels, wheel arches and contact height stay aligned; no emissive lamps or motion.
+{
+ const cx=-4.65,cz=-2.55,angle=.025,co=Math.cos(angle),si=Math.sin(angle),sx=1.045,sy=.96,sz=.955;
+ const ground=([[-.85,-1.38],[.85,-1.38],[-.85,1.38],[.85,1.38]]).reduce((a,[x,z])=>a+height(cx+co*x*sx+si*z*sz,cz-si*x*sx+co*z*sz),0)/4;
+ // Original meshes preserved, independently remapped dark paint, glass and trim.
+ for(let i=0;i<n007CarGeo.length;i+=7){let [x,y,z,nx,ny,nz,m]=n007CarGeo.slice(i,i+7);x*=sx;y*=sy;z*=sz;
+ const n=norm([nx/sx,ny/sy,nz/sz]);
+ m=m===1?18:m===2?19:(m===4||m===5||m===6||m===7)?20:m;
+ add([cx+co*x+si*z,ground+y+.003,cz-si*x+co*z],[co*n[0]+si*n[2],n[1],-si*n[0]+co*n[2]],m);
+ }
+}
+function fixture(lx,lz){let lh=height(lx,lz);tube([lx,lh,lz],[lx,3.45,lz],.045,.027,8,12);tube([lx,3.40,lz],[lx-.36,3.67,lz],.025,.024,8);ell([lx-.40,3.67,lz],[.24,.055,.10],8);ell([lx-.40,3.61,lz],[.18,.021,.078],9);}
+fixture(-3.55,3.85);fixture(-3.35,12.35);
+// Bare winter shrubs, snow on branches and irregular rocks.
+let seed=12;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(let i=0;i<34;i++){let x=(rand()<.5?-1:1)*(4.0+rand()*6.5),z=-12+rand()*29,y=height(x,z);let s=.14+rand()*.42;if(i%3===0)ell([x,y-.065,z],[s*.75,.07+rand()*.10,s*.64],10,14,8);else rand();if(i%3===0){for(let j=0;j<5;j++){let a=rand()*6.28,h=.28+rand()*.45,tx=x+Math.cos(a)*h*.54,tz=z+Math.sin(a)*h*.54;tube([x,y,z],[tx,y+h,tz],.012,.004,8,5);tube([mix(x,tx,.6),y+h*.6,mix(z,tz,.6)],[tx+.13,y+h*.84,tz-.12],.007,.002,8,5)}}}
+// N004 uses the original full sedan with local coordinates; no CPU mesh upload per frame.
+for(let i=0;i<n007CarGeo.length;i+=7){const [x,y,z,nx,ny,nz,m]=n007CarGeo.slice(i,i+7);add([x,y,z],[nx,ny,nz],30+m+(i>=wheelStart&&i<n007WheelEnd?20:0));}
+// Separate amber lenses on both rear corners of the moving car, same body transform.
+for(const side of [-1,1])ell([side*.865,.615,-2.175],[.052,.041,.047],38,16,8);
+
+// N015R2 — four-storey residential block. Metric apertures with physical wall voids.
+// Local facade: u horizontal, v up, d depth inward. Adapter maps local boxes to actual mesh.
+// Wall segments occupy only the complement of the opening; no opaque box covers the glass.
+function buildRecessedOpening(emit,{width=1.45,height=1.35,wallWidth=2.5,wallHeight=2.85,sill=.85,depth=.24,frame=.065,materials,lit=true,mullion=true,curtainSide=0}={}){
+ if(typeof emit!=='function'||!materials||![width,height,wallWidth,wallHeight,sill,depth,frame].every(Number.isFinite)||width<=3*frame||height<=3*frame||frame<=0||wallWidth<=width||sill<=0||sill+height>=wallHeight||depth<=.08)throw Error('Invalid aperture dimensions');
+ const x=width/2, w=wallWidth/2, top=sill+height;
+ const b=(role,u0,v0,d0,u1,v1,d1,mat)=>emit({role,min:[u0,v0,d0],max:[u1,v1,d1],material:materials[mat]});
+ b('wall-left',-w,0,0,-x,wallHeight,depth,'wall');b('wall-right',x,0,0,w,wallHeight,depth,'wall');
+ b('wall-sill',-x,0,0,x,sill,depth,'wall');b('wall-lintel',-x,top,0,x,wallHeight,depth,'wall');
+ const a=depth*.48,e=a+.045;
+ b('frame-left',-x,sill,a,-x+frame,top,e,'frame');b('frame-right',x-frame,sill,a,x,top,e,'frame');
+ b('frame-bottom',-x+frame,sill,a,x-frame,sill+frame,e,'frame');b('frame-top',-x+frame,top-frame,a,x-frame,top,e,'frame');
+ if(mullion)b('mullion',-frame/2,sill+frame,a,frame/2,top-frame,e,'frame');
+ b('sill',-x-.035,sill-.045,-.08,x+.035,sill,depth,'sill');
+ // Glass is explicitly translucent or omitted by adapter; never an opaque cover in front of the interior.
+ b('glass',-x+frame,sill+frame,depth-.025,x-frame,top-frame,depth-.02,'glass');
+ if(curtainSide){const c=curtainSide<0?-x+frame:x-frame-width*.18;b('curtain',c,sill+frame,depth+.035,c+width*.18,top-frame,depth+.07,'curtain');}
+ b('interior-back',-x+frame,sill+frame,depth+.33,x-frame,top-frame,depth+.36,lit?'interiorLit':'interiorDark');
+}
+
+function residentialHouse(){
+ const x0=-13.2,x1=-7.65,z0=4.8,z1=19.8,L=z1-z0,W=x1-x0,H=2.76;
+ const floor=Math.max(height(x0,z0),height(x0,z1),height(x1,z0),height(x1,z1))+.12;
+ const roof=floor+4*H,mid=(z0+z1)/2;
+ const B=(a,b,c,d,e,f,m)=>box(a,b,c,d,e,f,m);
+ B(x0,Math.min(height(x0,z0),height(x1,z1))-.2,z0,x1,floor,z1,102);
+ // Interior floor slabs terminate behind the face; no solid mass occupies an aperture.
+ for(let k=0;k<=4;k++)B(x0+.31,floor+k*H-.11,z0+.31,x1-.31,floor+k*H+.075,z1-.31,101);
+ // Structural core set back from the window chambers on every facade.
+ B(x0+.85,floor+.08,z0+.85,x1-.85,roof-.1,z1-.85,100);
+ const facade=(side,origin,baseY,opts)=>{
+  const point=(u,v,d)=>side===0?[x1-d,baseY+v,origin+u]:side===1?[x0+d,baseY+v,origin-u]:side===2?[origin+u,baseY+v,z0+d]:[origin-u,baseY+v,z1-d];
+  const emit=o=>{if(o.role==='glass')return; // opaque renderer: open optical path, glass suggestion on jambs only.
+   let a=point(...o.min),b=point(...o.max);B(...a.map((v,i)=>Math.min(v,b[i])),...a.map((v,i)=>Math.max(v,b[i])),o.material);
+  };
+  const {width=1.48,wh=1.28,sill=.84,cell=3,lit=105,balcony=false,door=false,curtain=0}=opts;
+  buildRecessedOpening(emit,{width,height:wh,wallWidth:cell,wallHeight:H,sill,depth:.24,frame:.070,lit:lit!==105,curtainSide:curtain,mullion:true,materials:{wall:100,frame:102,sill:103,glass:104,curtain:lit===112?121:lit===105?107:120,interiorLit:lit,interiorDark:105}});
+  // Side and ceiling returns beyond the construction opening establish actual room depth.
+  const part=(role,u0,v0,d0,u1,v1,d1,mat)=>emit({role,min:[u0,v0,d0],max:[u1,v1,d1],material:mat});
+  const a=width/2,top=sill+wh;
+  part('jamb-left',-a-.04,sill,.24,-a+.01,top,.56,101);part('jamb-right',a-.01,sill,.24,a+.04,top,.56,101);
+  part('ceiling',-a,top-.02,.24,a,top+.035,.56,102);part('floor',-a,sill-.03,.24,a,sill+.012,.56,103);
+  if(!door&&wh>1.15&&sill>.5)part('transom',-a+.07,top-.28,.115,a-.07,top-.225,.17,102);
+  // Curtains, furniture silhouettes and window reveals are intentionally asymmetric, not flat white rectangles.
+  if(lit!==105&&!door&&sill>.5){
+   let q=curtain<0?-.12:.19;
+   part('furniture',q,sill+.07,.42,q+.21,sill+.24,.49,107);
+   if(lit===114){part('plant-stem',-.26,sill+.09,.39,-.23,sill+.39,.44,107);part('plant-leaves',-.36,sill+.26,.39,-.14,sill+.46,.44,107);}
+  }
+  if(door){part('door-lower',-a+.07,sill+.05,.18,a-.07,sill+1.17,.23,102);part('door-rail',-a+.04,sill+1.18,.12,a-.04,sill+1.24,.20,103);part('handle',a*.45,sill+.95,.09,a*.45+.15,sill+1.01,.15,103);}
+  if(balcony){
+   part('balcony-floor',-1.15,.02,-.83,1.15,.18,.03,101);
+   part('front-parapet',-1.15,.18,-.83,1.15,.76,-.75,102);
+   for(const u of [-1.15,1.08])part('side-parapet',u,.18,-.80,u+.07,.89,.0,101);
+   part('handrail',-1.15,.99,-.85,1.15,1.05,-.73,102);
+   for(let j=0;j<7;j++){let u=-1.03+j*.343;part('rail',u,.76,-.80,u+.045,.99,-.75,102);}
+   part('snow-dust',-1.13,.18,-.71,1.13,.21,-.48,106);
+  }
+ };
+ // Stable, deliberately non-periodic pattern of warm, cool, dim and unlit rooms.
+ const windows=[[105,111,105,110,105],[110,105,113,105,112],[105,114,105,111,105],[110,105,112,105,113]];
+ const back=[[105,110,105,105,113],[112,105,110,105,105],[105,111,105,114,105],[113,105,105,105,110]];
+ for(let k=0;k<4;k++)for(let i=0;i<5;i++){
+  let z=z0+(i+.5)*3,y=floor+k*H,door=k===0&&i===2,balcony=k>0&&(i===0||i===4),lit=door?113:windows[k][i];
+  facade(0,z,y,{width:door?1.40:balcony?1.62:i===2?1.10:1.52,wh:door?2.18:balcony?2.04:1.29,sill:door?.09:balcony?.17:.87,cell:3,lit,curtain:lit===105||door?0:(i+k)%3-1,balcony,door});
+  facade(1,z,y,{width:i===2?1.1:1.48,lit:back[k][i],curtain:(i+k)%3-1,cell:3});
+ }
+ for(let k=0;k<4;k++)for(let i=0;i<2;i++)for(const side of [2,3])facade(side,x0+(i+.5)*W/2,floor+k*H,{width:1.25,cell:W/2,lit:(k+i+side)%4===1?111:105,curtain:1});
+ // Panel seams, shallow pilasters, base cornice, roof parapet and drainpipes.
+ for(let k=1;k<4;k++){let y=floor+k*H;B(x1-.01,y-.043,z0,x1+.035,y+.043,z1,101);B(x0-.035,y-.043,z0,x0+.01,y+.043,z1,101);}
+ for(const z of [z0+.12,z0+6,z0+9,z1-.12])B(x1-.01,floor+.10,z-.065,x1+.085,roof-.12,z+.065,101);
+ for(const z of [z0+.17,z1-.17]){tube([x1+.11,floor+.20,z],[x1+.11,roof-.14,z],.038,.038,102,10);for(let k=0;k<4;k++)B(x1+.055,floor+.75+k*H,z-.065,x1+.15,floor+.82+k*H,z+.065,103);}
+ // Entrance canopy physically attached; front stoop below the door and no conflict with preserved fence.
+ const z=mid;B(x1-.015,floor+2.35,z-1.08,x1+.88,floor+2.49,z+1.08,101);
+ B(x1-.02,floor+2.49,z-1.05,x1+.84,floor+2.56,z+1.05,106);
+ for(const v of [-.91,.91])tube([x1+.05,floor+1.82,z+v],[x1+.70,floor+2.34,z+v],.036,.036,102,8);
+ const stepBase=height(x1+.62,z);B(x1,stepBase-.05,z-1.02,x1+.80,floor-.045,z+1.02,101);
+ B(x1,floor-.055,z-.98,x1+.54,floor+.04,z+.98,101);
+ // Roof: thin coping, uneven snow on membrane, chimney and recessed service enclosure.
+ B(x0-.07,roof-.10,z0-.07,x1+.07,roof+.08,z1+.07,102);
+ for(const x of [x0,x1-.14])B(x,roof+.06,z0,x+.14,roof+.31,z1,101);
+ for(const z of [z0,z1-.14])B(x0+.14,roof+.06,z,x1-.14,roof+.31,z+.14,101);
+ const snow=(x,z)=>roof+.087+.10*fb(x*1.15,z*1.18)+.045*fb(x*3.1,z*3.2);
+ const pt=(x,z)=>[x,snow(x,z),z],normal=(x,z)=>norm([snow(x-.035,z)-snow(x+.035,z),.07,snow(x,z-.035)-snow(x,z+.035)]);
+ for(let i=0;i<18;i++)for(let j=0;j<45;j++){let a=mix(x0+.14,x1-.14,i/18),b=mix(x0+.14,x1-.14,(i+1)/18),c=mix(z0+.14,z1-.14,j/45),d=mix(z0+.14,z1-.14,(j+1)/45);tri(pt(a,c),pt(a,d),pt(b,d),106,normal(a,c),normal(a,d),normal(b,d));tri(pt(a,c),pt(b,d),pt(b,c),106,normal(a,c),normal(b,d),normal(b,c));}
+ B(x0+.6,roof+.07,mid-.72,x0+1.9,roof+.91,mid+.72,100);B(x0+.54,roof+.91,mid-.78,x0+1.96,roof+1.03,mid+.78,102);B(x0+.57,roof+1.03,mid-.75,x0+1.93,roof+1.08,mid+.75,106);
+ for(const z of [z0+2.1,z1-2.6]){B(x0+1.4,roof+.08,z,x0+1.87,roof+.64,z+.58,101);B(x0+1.34,roof+.64,z-.05,x0+1.93,roof+.73,z+.63,102);}
+}
+residentialHouse();
+
+// N029 — a row of four independent masonry garages, weathered doors and irregular snow caps.
+function garageRow(){
+ const front=7.65,back=12.75,first=.2,bay=2.86;
+ for(let i=0;i<4;i++){
+  const z0=first+i*bay,z1=z0+bay-.055;
+  const g=Math.min(height(front,z0),height(front,z1),height(back,z0),height(back,z1))-.045;
+  const floor=Math.max(height(front,z0+.3),height(front,z1-.3))+.025;
+  const roof=floor+2.48+(i===2?.16:0),rear=roof-.29;
+  // Real facade opening, side and rear masonry, lintel and front pillars.
+  box(front,g,z0,back,roof,z0+.19,26);box(front,g,z1-.19,back,roof,z1,26);
+  box(back-.22,g,z0+.19,back,rear,z1-.19,26);
+  box(front,g,z0+.19,front+.22,roof,z0+.42,26);
+  box(front,g,z1-.42,front+.22,roof,z1-.19,26);
+  box(front,floor+2.06,z0+.42,front+.22,roof,z1-.42,26);
+  box(front-.055,floor-.07,z0+.36,front+.32,floor+.035,z1-.36,26);
+  // Recessed two-leaf doors and substantial metal frames.
+  let za=z0+.42,zb=z1-.42,mid=(za+zb)/2;
+  for(const [a,b] of [[za+.025,mid-.018],[mid+.018,zb-.025]]){
+   box(front+.09,floor+.03,a,front+.17,floor+2.04,b,27);
+   for(let j=0;j<13;j++){let z=a+(b-a)*(j+.5)/13;box(front+.073,floor+.075,z-.017,front+.10,floor+1.99,z+.017,27);}
+   box(front+.058,floor+.12,a,front+.095,floor+.18,b,28);
+   box(front+.058,floor+1.88,a,front+.095,floor+1.94,b,28);
+  }
+  box(front+.025,floor+.02,mid-.023,front+.10,floor+2.07,mid+.023,28);
+  box(front-.015,floor+.96,mid-.13,front+.065,floor+1.025,mid+.12,28);
+  for(const zz of [za+.035,zb-.055])for(const yy of [floor+.28,floor+1.66])tube([front+.035,yy,zz],[front+.035,yy+.13,zz],.028,.028,28,10);
+  // Pitched roof slab, fascia, and continuous irregular snow relief attached to the roof.
+  const xa=front-.16,xb=back+.14,aa=z0-.06,bb=z1+.06;
+  const ry=x=>mix(roof,rear,(x-front)/(back-front));
+  quad([xa,ry(xa),aa],[xa,ry(xa),bb],[xb,ry(xb),bb],[xb,ry(xb),aa],28);
+  for(const z of [aa,bb])quad([xa,ry(xa)-.13,z],[xb,ry(xb)-.13,z],[xb,ry(xb),z],[xa,ry(xa),z],28);
+  quad([xa,ry(xa)-.13,aa],[xa,ry(xa),aa],[xa,ry(xa),bb],[xa,ry(xa)-.13,bb],28);
+  const snow=(x,z)=>{let d=Math.min(x-xa,xb-x,z-aa,bb-z);return ry(x)+.012+smooth(0,.22,d)*(.055+.19*fb(x*1.3+i*3,z*1.8));};
+  const point=(x,z)=>[x,snow(x,z),z];const normal=(x,z)=>norm([snow(x-.035,z)-snow(x+.035,z),.07,snow(x,z-.035)-snow(x,z+.035)]);
+  for(let ix=0;ix<24;ix++)for(let iz=0;iz<14;iz++){let x=mix(xa,xb,ix/24),xx=mix(xa,xb,(ix+1)/24),z=mix(aa,bb,iz/14),zz=mix(aa,bb,(iz+1)/14);let a=point(x,z),b=point(x,zz),c=point(xx,zz),d=point(xx,z);tri(a,b,c,29,normal(x,z),normal(x,zz),normal(xx,zz));tri(a,c,d,29,normal(x,z),normal(xx,zz),normal(xx,z));}
+ }
+}
+garageRow();
+
+// N030 — courtyard transformer substation, a separate masonry building.
+function transformerSubstation(){
+ const x0=4.15,x1=6.75,z0=-.80,z1=1.42;
+ const g=Math.min(height(x0,z0),height(x0,z1),height(x1,z0),height(x1,z1))-.10;
+ const floor=Math.max(height(x0,z0),height(x0,z1),height(x1,z0),height(x1,z1))+.02;
+ const roof=floor+2.7;
+ // Raised foundation, masonry side wings and recessed front equipment access.
+ box(x0-.10,g,z0-.10,x1+.10,floor+.12,z1+.10,28);
+ box(x0,floor,z0,x1,roof,z0+.23,26);
+ box(x0,floor,z1-.23,x1,roof,z1,26);
+ box(x1-.24,floor,z0+.23,x1,roof,z1-.23,26);
+ box(x0,floor,z0+.23,x0+.23,roof,z0+.43,26);
+ box(x0,floor,z1-.43,x0+.23,roof,z1-.23,26);
+ box(x0,floor+2.04,z0+.43,x0+.25,roof,z1-.43,26);
+ let mid=(z0+z1)/2;
+ for(const [a,b] of [[z0+.43,mid-.025],[mid+.025,z1-.43]]){
+   box(x0+.09,floor+.12,a,x0+.18,floor+2.02,b,27);
+   box(x0+.05,floor+.13,a,x0+.12,floor+.20,b,28);
+   box(x0+.05,floor+1.94,a,x0+.12,floor+2.02,b,28);
+   for(let j=0;j<8;j++){let y=floor+1.33+j*.061;box(x0+.045,y,a+.13,x0+.095,y+.025,b-.13,28);}
+   const zz=a===z0+.43?b-.15:a+.15;
+   tube([x0+.015,floor+.88,zz],[x0+.015,floor+1.08,zz],.023,.023,28,10);
+ }
+ // Distinctive raised side ventilation housing and louver grille.
+ box(x0+.74,floor+.88,z0-.075,x1-.46,floor+1.94,z0+.035,28);
+ for(let j=0;j<11;j++){let y=floor+.98+j*.079;box(x0+.83,y,z0-.105,x1-.55,y+.035,z0-.05,27);}
+ // Low pitched roof, heavy eaves, irregular snow thickness.
+ const xa=x0-.16,xb=x1+.16,za=z0-.13,zb=z1+.13;
+ const ry=x=>roof+.10-.24*(x-xa)/(xb-xa);
+ quad([xa,ry(xa),za],[xa,ry(xa),zb],[xb,ry(xb),zb],[xb,ry(xb),za],28);
+ for(const z of [za,zb])quad([xa,ry(xa)-.13,z],[xb,ry(xb)-.13,z],[xb,ry(xb),z],[xa,ry(xa),z],28);
+ for(const x of [xa,xb])quad([x,ry(x)-.13,za],[x,ry(x),za],[x,ry(x),zb],[x,ry(x)-.13,zb],28);
+ const sn=(x,z)=>ry(x)+.012+smooth(0,.22,Math.min(x-xa,xb-x,z-za,zb-z))*(.07+.16*fb(x*1.8+11,z*1.6));
+ const pt=(x,z)=>[x,sn(x,z),z],nn=(x,z)=>norm([sn(x-.035,z)-sn(x+.035,z),.07,sn(x,z-.035)-sn(x,z+.035)]);
+ for(let i=0;i<20;i++)for(let j=0;j<18;j++){let x=mix(xa,xb,i/20),xx=mix(xa,xb,(i+1)/20),z=mix(za,zb,j/18),zz=mix(za,zb,(j+1)/18);let a=pt(x,z),b=pt(x,zz),c=pt(xx,zz),d=pt(xx,z);tri(a,b,c,29,nn(x,z),nn(x,zz),nn(xx,zz));tri(a,c,d,29,nn(x,z),nn(xx,zz),nn(xx,z));}
+ // Roof exhaust hood and two rain-protected vents identify the service building.
+ box(x1-.72,ry(x1-.55),z0+.35,x1-.30,roof+.53,z0+.95,26);
+ box(x1-.79,roof+.49,z0+.29,x1-.23,roof+.58,z0+1.01,28);
+ box(x1-.72,roof+.58,z0+.34,x1-.30,roof+.65,z0+.96,29);
+ // Muted warning plate and embossed triangular electrical marking.
+ let sy=floor+1.16,sz=mid-.40;
+ box(x0+.025,sy-.15,sz-.17,x0+.048,sy+.15,sz+.17,28);
+ tri([x0+.023,sy+.115,sz],[x0+.023,sy-.10,sz-.12],[x0+.023,sy-.10,sz+.12],11,[-1,0,0],[-1,0,0],[-1,0,0]);
+}
+transformerSubstation();
+
+// N031 — long courtyard fence, masonry piers and dark steel, with an open pedestrian entrance.
+function courtyardFence(){
+ const x=-6.38;
+ // The entrance is a real gap, not a painted gate. Posts sit on the actual terrain.
+ const stretches=[[-9.2,-6.1,-3.0,.1],[3.25,6.35,9.45,12.55,15.65]];
+ for(const zs of stretches){
+  const tops=zs.map(z=>height(x,z)+1.88);
+  for(let i=0;i<zs.length;i++){
+   const z=zs[i],g=height(x,z),t=tops[i];
+   box(x-.24,g-.15,z-.24,x+.24,t-.12,z+.24,26);
+   box(x-.29,t-.18,z-.29,x+.29,t-.06,z+.29,28);
+   // Sloped, slightly irregular packed snow on a stone pier cap.
+   const a=[x-.26,t-.048,z-.26],b=[x-.26,t-.04,z+.26],c=[x+.26,t-.035,z+.26],d=[x+.26,t-.05,z-.26],e=[x,t+.035+fb(x,z)*.035,z];
+   tri(a,b,e,29);tri(b,c,e,29);tri(c,d,e,29);tri(d,a,e,29);
+  }
+  for(let i=0;i<zs.length-1;i++){
+   const za=zs[i]+.24,zb=zs[i+1]-.24,topA=tops[i]-.23,topB=tops[i+1]-.23;
+   const y=z=>mix(topA,topB,(z-za)/(zb-za));
+   // Continuous solid low plinth follows the slope in short segments.
+   const parts=12;
+   for(let j=0;j<parts;j++){
+    let a=mix(za,zb,j/parts),b=mix(za,zb,(j+1)/parts),g=Math.min(height(x,a),height(x,b))-.06;
+    let ya=y(a)-1.17,yb=y(b)-1.17;
+    quad([x-.14,g,a],[x-.14,g,b],[x-.14,yb,b],[x-.14,ya,a],26);
+    quad([x+.14,g,b],[x+.14,g,a],[x+.14,ya,a],[x+.14,yb,b],26);
+    quad([x-.14,ya,a],[x-.14,yb,b],[x+.14,yb,b],[x+.14,ya,a],29);
+    if(j===0)quad([x+.14,g,a],[x-.14,g,a],[x-.14,ya,a],[x+.14,ya,a],26);
+    if(j===parts-1)quad([x-.14,g,b],[x+.14,g,b],[x+.14,yb,b],[x-.14,yb,b],26);
+   }
+   // Thick rails and spaced vertical bars; silhouettes are robust under optical softness.
+   for(const d of [.17,.98])tube([x,y(za)-d,za],[x,y(zb)-d,zb],.046,.046,28,8);
+   for(let j=0;j<12;j++){
+    let z=mix(za,zb,(j+.5)/12),t=y(z),b=t-1.18;
+    box(x-.032,b,z-.038,x+.032,t-.05,z+.038,28);
+    // Small flattened spear cap formed by real triangles.
+    const p=[x,t+.065,z];const a=[x-.044,t-.07,z-.052],b0=[x-.044,t-.07,z+.052],c=[x+.044,t-.07,z+.052],d=[x+.044,t-.07,z-.052];
+    tri(a,b0,p,28);tri(b0,c,p,28);tri(c,d,p,28);tri(d,a,p,28);
+   }
+  }
+ }
+}
+courtyardFence();
+
+// N044: continuous raised concrete footway, two stretches separated by real access gaps.
+function winterSidewalk(){
+ const center=z=>-5.55+.12*Math.sin(z*.23);
+ const half=.66;
+ const stretches=[[-18,-5.4],[4.0,16.8]];
+ const top=z=>.82+.035*Math.sin(z*.40)+.025*fb(z*.5,12);
+ function point(u,z){return [center(z)+u,top(z)+.015*(u/half)+.012*fb(z*1.5,u*5),z];}
+ function surface(u,z){let p=point(u,z);return p;}
+ for(const [a,b] of stretches){
+  const n=Math.ceil((b-a)/.38);
+  for(let j=0;j<n;j++){
+   const z=mix(a,b,j/n),zz=mix(a,b,(j+1)/n);
+   for(let k=0;k<6;k++){
+    const u=mix(-half,half,k/6),v=mix(-half,half,(k+1)/6);
+    const A=surface(u,z),B=surface(u,zz),C=surface(v,zz),D=surface(v,z);
+    tri(A,B,C,80,[0,1,0],[0,1,0],[0,1,0]);tri(A,C,D,80,[0,1,0],[0,1,0],[0,1,0]);
+   }
+   for(const side of [-1,1]){
+    const A=point(side*half,z),B=point(side*half,zz),C=[B[0],height(B[0],B[2])-.06,B[2]],D=[A[0],height(A[0],A[2])-.06,A[2]];
+    if(side>0)quad(A,D,C,B,81);else quad(B,C,D,A,81);
+    // Separate stone curb with bevel and a narrow packed snow edge.
+    const inner=side*(half-.13),P=point(inner,z),Q=point(inner,zz);
+    P[1]+=.055;Q[1]+=.055;const R=[B[0],B[1]+.045,B[2]],S=[A[0],A[1]+.045,A[2]];
+    tri(P,Q,R,81,[0,1,0],[0,1,0],[0,1,0]);tri(P,R,S,81,[0,1,0],[0,1,0],[0,1,0]);
+    if(side>0)quad(S,A,B,R,81);else quad(R,B,A,S,81);
+   }
+  }
+  // End ramps slope into existing snowy ground, leave the driveway clear.
+  for(const sign of [-1,1]){const z=sign<0?a:b,zz=z+sign*.85;for(let k=0;k<6;k++){
+   let u=mix(-half,half,k/6),v=mix(-half,half,(k+1)/6),A=point(u,z),B=point(v,z),C=[center(zz)+v,height(center(zz)+v,zz)+.012,zz],D=[center(zz)+u,height(center(zz)+u,zz)+.012,zz];
+   if(sign>0)quad(A,D,C,B,80);else quad(B,C,D,A,80);
+  }}
+ }
+}
+winterSidewalk();
+
+// N055: galvanized W-beam road barriers with swept corrugated profile, terminal caps and posts.
+function winterRoadBarriers(){
+ const stretches=[{side:1,a:-16.4,b:-1.1},{side:-1,a:5.6,b:18.4}];
+ const profile=[[-.016,-.205],[.030,-.190],[.082,-.115],[.088,-.061],[.018,0],[.088,.061],[.082,.115],[.030,.190],[-.016,.205]];
+ for(const {side,a,b} of stretches){
+  const x=z=>roadCenter(z)+side*3.60;
+  const centerY=z=>height(x(z),z)+.77;
+  // End terminals turn outward and descend, outside the carriageway.
+  const end=z=>smooth(0,1.5,Math.min(z-a,b-z));
+  function point(z,i,back=0){const [d,y]=profile[i],t=end(z),slope=(x(z+.05)-x(z-.05))/.1,normal=norm([1,0,-slope]),offset=side*(.37*(1-t)-d+back);return [x(z)+normal[0]*offset,centerY(z)+y-.36*(1-t),z+normal[2]*offset];}
+  const n=Math.ceil((b-a)/.24);
+  for(let j=0;j<n;j++){
+   const z=mix(a,b,j/n),zz=mix(a,b,(j+1)/n);
+   for(let k=0;k<profile.length-1;k++){
+    const A=point(z,k),B=point(zz,k),C=point(zz,k+1),D=point(z,k+1);
+    if(side>0)quad(A,B,C,D,82);else quad(D,C,B,A,82);
+    const E=point(z,k,.018),F=point(zz,k,.018),G=point(zz,k+1,.018),H=point(z,k+1,.018);
+    if(side>0)quad(H,G,F,E,82);else quad(E,F,G,H,82);
+   }
+   for(const k of [0,profile.length-1])quad(point(z,k),point(z,k,.018),point(zz,k,.018),point(zz,k),82);
+   // A narrow irregular cap of settled snow follows the upper folded edge.
+   const p=point(z,8),q=point(zz,8),r=point(zz,8,.10),s=point(z,8,.10);p[1]+=.018;q[1]+=.018;r[1]+=.035+.02*fb(zz*2,side);s[1]+=.035+.02*fb(z*2,side);tri(p,q,r,83,[0,1,0],[0,1,0],[0,1,0]);tri(p,r,s,83,[0,1,0],[0,1,0],[0,1,0]);
+  }
+  for(const z of [a,b])for(let k=0;k<profile.length-1;k++)quad(point(z,k),point(z,k+1),point(z,k+1,.018),point(z,k,.018),82);
+  // Repeated I-section supports with real ground contact and mounting blocks.
+  for(let z=a+.7;z<b-.25;z+=1.72){
+   const px=x(z)+side*(.13+.37*(1-end(z))),g=height(px,z),top=centerY(z)-.36*(1-end(z))+.13;
+   box(px-.055,g-.13,z-.095,px+.055,top,z+.095,84);
+   for(const dz of [-.086,.086])box(px-.105,g-.13,z+dz-.018,px+.105,top,z+dz+.018,84);
+   box(px-.14,top-.22,z-.12,px+.14,top-.08,z+.12,84);
+   // Bolts and occasional restrained amber reflectors, part of the physical barrier.
+   const f=point(z,4);ell([f[0]-side*.012,f[1],f[2]],[.018,.031,.031],84,10,6);
+   if(Math.round((z-a)/1.72)%3===1){const q=point(z,6);box(q[0]-.022,q[1]-.045,q[2]-.075,q[0]+.022,q[1]+.045,q[2]+.075,85);}
+  }
+ }
+}
+winterRoadBarriers();
+
+// N058 — continuous 31 m steel/concrete road bridge, real deck, haunches, girders and parapets.
+function winterBridge(){
+ const a=29,b=60,sections=124;
+ const p=(z,u,dy)=>[roadCenter(z)+u,bridgeDeckY(z)+dy,z];
+ // A closed, chamfered structural cross-section: asphalt, raised sidewalks, fascia and underside.
+ const section=[[-4.40,-.16],[-4.32,.07],[-3.55,.12],[-3.40,0],[3.40,0],[3.55,.12],[4.32,.07],[4.40,-.16],[3.95,-.52],[-3.95,-.52]];
+ const mats=[87,88,88,86,88,88,87,87,87,87];
+ for(let i=0;i<sections;i++){
+  const z=mix(a,b,i/sections),zz=mix(a,b,(i+1)/sections);
+  for(let j=0;j<section.length;j++){const k=(j+1)%section.length;quad(p(z,...section[j]),p(zz,...section[j]),p(zz,...section[k]),p(z,...section[k]),mats[j]);}
+  // Two longitudinal I-girders with actual webs and bottom/top flanges.
+  for(const u of [-2.62,0,2.62])for(const [l,r,y0,y1] of [[-.30,.30,-.57,-.49],[-.075,.075,-1.14,-.57],[-.31,.31,-1.23,-1.14]]){
+   quad(p(z,u+l,y0),p(zz,u+l,y0),p(zz,u+l,y1),p(z,u+l,y1),89);
+   quad(p(z,u+r,y1),p(zz,u+r,y1),p(zz,u+r,y0),p(z,u+r,y0),89);
+   quad(p(z,u+l,y1),p(zz,u+l,y1),p(zz,u+r,y1),p(z,u+r,y1),89);
+   quad(p(z,u+r,y0),p(zz,u+r,y0),p(zz,u+l,y0),p(z,u+l,y0),89);
+  }
+  for(const side of [-1,1]){
+   const u=side*4.27;const w=.10;const dz=.03+.04*fb(z*1.3,side*5);
+   quad(p(z,u-w,.12),p(zz,u-w,.12),p(zz,u+w,.12+dz),p(z,u+w,.12+dz),90);
+  }
+ }
+ // Low railings make the bridge silhouette legible without duplicating the future truss model.
+ for(const side of [-1,1]){const u=side*4.18;
+  for(let z=a;z<b;z+=.75){const zz=Math.min(b,z+.75);for(const dy of [.42,.91])tube(p(z,u,dy),p(zz,u,dy),.045,.045,89,6);}
+  for(let z=a+.35;z<b;z+=1.55){tube(p(z,u,.08),p(z,u,.94),.065,.051,89,6);}
+ }
+ // Expansion joints, cross-bracing diaphragms and abutments; massive piers are a future object.
+ for(const z of [29.1,39.35,49.65,59.9]){const y=bridgeDeckY(z),x=roadCenter(z);box(x-3.38,y+.001,z-.037,x+3.38,y+.013,z+.037,89);box(x-3.94,y-1.15,z-.16,x+3.94,y-.51,z+.16,89);}
+ for(const z of [30.3,58.7]){const x=roadCenter(z),y=bridgeDeckY(z);box(x-4.25,-4.65,z-.65,x+4.25,y-.55,z+.65,87);box(x-4.52,y-.61,z-.92,x+4.52,y-.35,z+.92,87);}
+ // Temporary intermediate structural supports; not counted as the separate N066 asset.
+ for(const z of [39.35,49.65]){const x=roadCenter(z),y=bridgeDeckY(z);for(const u of [-2.5,2.5])box(x+u-.40,-4.6,z-.48,x+u+.40,y-1.18,z+.48,87);box(x-3.8,y-1.52,z-.65,x+3.8,y-1.17,z+.65,87);}
+ // Interim water plane establishes the span's height. Full water simulation is N062.
+ quad([-23,-3.22,29],[ -23,-3.22,60],[23,-3.22,60],[23,-3.22,29],91);
+}
+winterBridge();
+// N059: low profile luminaire housings attached underneath the steel portal beams.
+for(const z of [36.75,52.25]){const x=roadCenter(z),y=bridgeDeckY(z)+4.87;box(x-.28,y,z-.14,x+.28,y+.11,z+.14,89);box(x-.22,y-.025,z-.10,x+.22,y,z+.10,92);}
+// N059 — through-truss superstructure, attached to the existing N058 deck.
+function buildNoirTruss(roadCenter,bridgeDeckY){
+ const rows=[];const bays=8,a=29,b=60,side=3.96;
+ const pos=(z,u,y)=>[roadCenter(z)+u,bridgeDeckY(z)+y,z];
+ const beam=(a,b,w,h,kind=0)=>{const d=b.map((v,i)=>v-a[i]),L=Math.hypot(...d);if(L<1e-5)return;const z=d.map(v=>v/L);const ref=Math.abs(z[1])>.95?[1,0,0]:[0,1,0];const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const x=cross(ref,z),n=Math.hypot(...x);for(let i=0;i<3;i++)x[i]/=n;const y=cross(z,x);rows.push({kind,data:[...x.map(v=>v*w),...y.map(v=>v*h),...z.map(v=>v*L),...a]});};
+ const zs=Array.from({length:bays+1},(_,i)=>a+(b-a)*i/bays);
+ const top=i=>i===0||i===bays?1.02:5.05;
+ for(const sign of [-1,1]){const u=sign*side;
+  for(let i=0;i<bays;i++){const z=zs[i],zz=zs[i+1];const lo=pos(z,u,.34),lo2=pos(zz,u,.34),hi=pos(z,u,top(i)),hi2=pos(zz,u,top(i+1));
+   beam(lo,lo2,.27,.34);beam(hi,hi2,.23,.30);
+   if(i>0&&i<bays-1)beam(i%2?lo:hi,i%2?hi2:lo2,.17,.22);
+   if(i>0)beam(lo,hi,.19,.23);
+   // Gusset plates at structural nodes; non-identical dimensions by position.
+   beam(pos(z,u,.19),pos(z,u,.63),.37,.33,1);
+   if(i>0)beam(pos(z,u,top(i)-.24),pos(z,u,top(i)+.11),.31,.31,1);
+   // Lower diagonal lattice, snow is restricted to outward top ledges.
+   beam(pos(z,u,.58),pos(zz,u,.94),.055,.075,1);
+  }
+ }
+ for(let i=1;i<bays;i++){let z=zs[i];beam(pos(z,-side,5.05),pos(z,side,5.05),.24,.32);if(i<bays-1){let zz=zs[i+1];beam(pos(z,-side,5.14),pos(zz,side,5.14),.09,.12,1);beam(pos(z,side,5.14),pos(zz,-side,5.14),.09,.12,1);}}
+ return rows;
+}
+function makeNoirTrussVAOs(gl,rows){
+ // Unit profile consists of web and two flanges, not a solid box. Local Z spans 0..1.
+ const chunks=[];
+ function solid(x0,y0,x1,y1){const v=[[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0],[x0,y0,1],[x1,y0,1],[x1,y1,1],[x0,y1,1]];const fs=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];const ns=[[0,0,-1],[0,0,1],[-1,0,0],[1,0,0],[0,-1,0],[0,1,0]];const out=[];fs.forEach((f,i)=>{for(const j of [0,1,2,0,2,3])out.push(...v[f[j]],...ns[i],89)});return out;}
+ for(let kind=0;kind<2;kind++){const geometry=kind===0?[...solid(-.5,-.5,.5,-.31),...solid(-.13,-.31,.13,.31),...solid(-.5,.31,.5,.5)]:solid(-.5,-.5,.5,.5);const data=rows.filter(r=>r.kind===kind).flatMap(r=>r.data);const vao=gl.createVertexArray();gl.bindVertexArray(vao);const mesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geometry),gl.STATIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,[0,12,24][i]);}const ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);for(let i=0;i<4;i++){gl.enableVertexAttribArray(3+i);gl.vertexAttribPointer(3+i,3,gl.FLOAT,false,48,i*12);gl.vertexAttribDivisor(3+i,1);}chunks.push({vao,vertices:geometry.length/7,instances:data.length/12});}gl.bindVertexArray(null);return chunks;
+}
+
+
+const vao=gl.createVertexArray();gl.bindVertexArray(vao);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,[0,12,24][i])}const count=verts.length/7;verts=null;const empty=gl.createVertexArray();const trussDraws=makeNoirTrussVAOs(gl,buildNoirTruss(roadCenter,bridgeDeckY));
+function matmul(a,b){let c=new Float32Array(16);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c}function view(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}function persp(f,a,n,far){let q=1/Math.tan(f/2);return new Float32Array([q/a,0,0,0,0,q,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0])}function invert(a){let m=Array.from({length:4},(_,i)=>Array.from({length:8},(_,j)=>j<4?a[j*4+i]:+(j-4===i)));for(let i=0;i<4;i++){let k=i;for(let j=i+1;j<4;j++)if(Math.abs(m[j][i])>Math.abs(m[k][i]))k=j;[m[i],m[k]]=[m[k],m[i]];let q=m[i][i];for(let j=0;j<8;j++)m[i][j]/=q;for(let r=0;r<4;r++)if(r!==i){q=m[r][i];for(let j=0;j<8;j++)m[r][j]-=q*m[i][j]}}return new Float32Array(Array.from({length:16},(_,i)=>m[i%4][4+(i>>2)]))}
+// N059 depth maps: cache static portal lights, render moving headlights only near bridge.
+function createBridgeShadowSystem(gl,V,program,draws,roadCenter,bridgeDeckY,matmul,persp,view){
+ const size=512,depthProgram=program(V,`#version 300 es
+ precision highp float;void main(){}`);
+ const u=n=>gl.getUniformLocation(depthProgram,n),targets=[];
+ for(let i=0;i<4;i++){
+  const tex=gl.createTexture(),fbo=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);
+  gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('bridge shadow framebuffer '+i);
+  targets.push({tex,fbo,vp:new Float32Array(16)});
+ }
+ const lamps=[36.75,52.25].map(z=>[roadCenter(z),bridgeDeckY(z)+4.80,z]);
+ let baked=false,active=false,staticPasses=0,dynamicPasses=0;
+ const draw=(i,eye,to,fov,far)=>{
+  const t=targets[i];t.vp=matmul(persp(fov,1,.15,far),view(eye,to));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.viewport(0,0,size,size);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+  gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depthProgram);gl.uniformMatrix4fv(u('vp'),false,t.vp);
+  gl.uniform1i(u('trussInstanced'),1);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.1,1.5);
+  for(const d of draws){gl.bindVertexArray(d.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,d.vertices,d.instances);}
+  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindVertexArray(null);
+ };
+ function update(traffic,yaw){
+  if(!baked){for(let i=0;i<2;i++){const l=lamps[i];draw(i,l,[l[0],l[1]-5,l[2]+.04],1.76,17);staticPasses++;}baked=true;}
+  active=traffic[2]>=26&&traffic[2]<=92;
+  if(active){const c=Math.cos(yaw),sn=Math.sin(yaw);for(let i=0;i<2;i++){const x=i===0?-.611:.611,z=-2.25;
+   const l=[traffic[0]+c*x-sn*z,traffic[1]+.59,traffic[2]+sn*x+c*z];
+   draw(i+2,l,[l[0]+sn*8,l[1]-1.04,l[2]-c*8],.97,30);dynamicPasses++;
+  }}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ }
+ function bind(p){for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+3+i);gl.bindTexture(gl.TEXTURE_2D,targets[i].tex);gl.uniform1i(gl.getUniformLocation(p,'bridgeShadow'+i),3+i);gl.uniformMatrix4fv(gl.getUniformLocation(p,'bridgeVP'+i),false,targets[i].vp);}
+  gl.uniform3fv(gl.getUniformLocation(p,'bridgeLamp0'),lamps[0]);gl.uniform3fv(gl.getUniformLocation(p,'bridgeLamp1'),lamps[1]);gl.uniform1i(gl.getUniformLocation(p,'bridgeMovingActive'),+active);gl.activeTexture(gl.TEXTURE0);
+ }
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {update,bind,stats:()=>({staticPasses,dynamicPasses,active,mapSize:size,casters:'actual instanced steel truss geometry'})};
+}
+
+const bridgeShadows=createBridgeShadowSystem(gl,V,program,trussDraws,roadCenter,bridgeDeckY,matmul,persp,view);
+const fbObj=gl.createFramebuffer(),ct=gl.createTexture(),dt=gl.createTexture();const vfbo=gl.createFramebuffer(),vt=gl.createTexture();const ofbo=gl.createFramebuffer(),ot=gl.createTexture(),hfbo=gl.createFramebuffer(),ht=gl.createTexture();let vw=0,vh=0;let w=0,h=0;function resize(){let d=Math.min(devicePixelRatio||1,1.6,Math.sqrt(1050000/(innerWidth*innerHeight)));let nw=Math.max(1,Math.round(innerWidth*d)),nh=Math.max(1,Math.round(innerHeight*d));if(nw===w&&nh===h)return;w=canvas.width=nw;h=canvas.height=nh;gl.bindFramebuffer(gl.FRAMEBUFFER,fbObj);gl.bindTexture(gl.TEXTURE_2D,ct);let float=!!gl.getExtension('EXT_color_buffer_float');gl.texImage2D(gl.TEXTURE_2D,0,float?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,float?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ct,0);gl.bindTexture(gl.TEXTURE_2D,dt);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dt,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw 'framebuffer';vw=Math.ceil(w/2);vh=Math.ceil(h/2);gl.bindFramebuffer(gl.FRAMEBUFFER,vfbo);gl.bindTexture(gl.TEXTURE_2D,vt);gl.texImage2D(gl.TEXTURE_2D,0,float?gl.RGBA16F:gl.RGBA8,vw,vh,0,gl.RGBA,float?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);for(let k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,vt,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw 'volume framebuffer';for(const [f,t] of [[ofbo,ot],[hfbo,ht]]){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw 'optical framebuffer';}gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+// Each catalog object gets a deliberate framing; moving vehicle views track its actual transform.
+const noirViews=[
+ ['N015','Жилой дом',[-9.8,4.0,12.3],1.02,.58,25.8,14.8],
+ ['N001','Тёмный автомобиль',[0,.75,0],1.05,.74,8.9,4.8],
+ ['N002','Заснеженный автомобиль',[4.8,.82,3.7],-1.07,.72,8.9,4.8],
+ ['N003','Припаркованный автомобиль',[-4.65,.95,-2.55],1.03,.73,8.9,4.8],
+ ['N004','Встречный автомобиль',null,1.20,.72,9.7,4.8,'moving'],
+ ['N005','Задние фонари',null,1.03,.40,7.5,3.7,'tail'],
+ ['N006','Передние фары',[0,.50,2.8],1.04,.65,12,7.8],
+ ['N007','Зимние колёса',null,1.57,.24,5.4,3.2,'wheel'],
+ ['N029','Гаражный комплекс',[9.3,1.5,5.9],-1.12,.58,20,12.8],
+ ['N030','Подстанция',[5.5,1.4,.3],-1.10,.58,9,4.4],
+ ['N031','Ограждение двора',[-6.38,1.1,7.8],1.40,.61,28,15.6],
+ ['N036','Мокрая дорога',[0,.12,-5],.42,1.07,24,14.8],
+ ['N037','Заснеженные обочины',[-1.0,.3,4.9],.65,1.16,24,15.4],
+ ['N038','Заснеженный двор',[-12.1,.3,-4.5],.73,1.22,23,15.8],
+ ['N040','Извилистая дорога',[0,.15,-1.5],.05,1.32,37,22.0],
+ ['N042','Перекрёсток',[-3.7,.2,1.6],.42,1.21,19,11.3],
+ ['N044','Тротуары',[-5.55,.82,-10.5],1.07,1.03,20,12.8],
+ ['N045','Парковка',[5.0,.6,9.5],-1.13,1.06,23,13.8],
+ ['N046','Большие сугробы',[-11.0,.65,-6.0],1.04,.95,15,9.5],
+ ['N055','Дорожные барьеры',[3.7,.9,-8.8],-1.13,.75,23,13.8],
+ ['N058','Мост — стальная ферма',[.3,1.7,44.5],-.72,.87,37,23.5]
+];
+let viewIndex=0,yaw=noirViews[0][3],pitch=noirViews[0][4],dist=noirViews[0][5],on=1,highBeam=0,lightMode=1,drag=null;
+const sceneButton=document.getElementById('scene'),sceneName=document.getElementById('sceneName');
+function updateViewLabel(){const v=noirViews[viewIndex];sceneName.textContent=(viewIndex+1)+' / '+noirViews.length+' · '+v[1];sceneButton.title='Следующий объект: '+noirViews[(viewIndex+1)%noirViews.length][1];sceneButton.setAttribute('aria-label',sceneButton.title);}
+function selectView(i){viewIndex=(i+noirViews.length)%noirViews.length;const v=noirViews[viewIndex];yaw=v[3];pitch=v[4];dist=v[5];updateViewLabel();}
+function viewTarget(){let v=noirViews[viewIndex];if(v[2])return v[2];let a=trafficYaw;let dz=v[7]==='tail'?1.6:0;return [traffic[0]+Math.sin(a)*dz,traffic[1]+(v[7]==='wheel'?.42:.75),traffic[2]+Math.cos(a)*dz];}
+function viewFov(){let aspect=w/h;return Math.max(.78,Math.min(1.49,2*Math.atan(Math.tan(.68/2)/Math.max(.23,aspect))));}
+function viewDistance(){let v=noirViews[viewIndex],f=viewFov(),aspect=w/h;const minFit=v[6]/(2*Math.tan(f/2)*Math.min(1,aspect))*.99;return Math.max(v[5],minFit)*dist/v[5];}
+updateViewLabel();
+const u=(p,n)=>gl.getUniformLocation(p,n);let locations=new Map();function loc(p,n){let key=(p===prog?'a':p===volprog?'v':p===post?'b':'o')+n;if(!locations.has(key))locations.set(key,u(p,n));return locations.get(key)}// One kinematic traffic state drives coachwork, tire rotation, light, fog and contact shadow.
+let traffic=new Float32Array(3),travel=0,lastTrafficTime=null,trafficVelocity=4.1,brakeLevel=0,trafficYaw=0,frontSteer=0,signalSide=0,signalPulse=0;const trafficSpeed=4.1,trafficLength=88,trafficX=2.28;
+function laneOffset(z){return roadCenter(z);}
+function advanceTraffic(ms){if(lastTrafficTime===null)lastTrafficTime=ms;const dt=Math.max(0,Math.min(.1,(ms-lastTrafficTime)*.001));lastTrafficTime=ms;const oldZ=64-((18+travel)%trafficLength);const targetSpeed=trafficSpeed-2.6*smooth(0,3,oldZ)*(1-smooth(5,9,oldZ));const dv=Math.max(-2.1*dt,Math.min(1.5*dt,targetSpeed-trafficVelocity));let oldV=trafficVelocity;trafficVelocity+=dv;const decel=dt>0?Math.max(0,-dv/dt):0;brakeLevel+=(Math.min(1,decel/1.15)-brakeLevel)*(1-Math.exp(-dt*12));travel+=(oldV+trafficVelocity)*.5*dt;const z=64-((18+travel)%trafficLength);const derivative=(laneOffset(z+.05)-laneOffset(z-.05))/.1;trafficYaw=Math.atan(-derivative);const curvature=(laneOffset(z+.05)-2*laneOffset(z)+laneOffset(z-.05))/.0025/Math.pow(1+derivative*derivative,1.5);frontSteer=Math.max(-.32,Math.min(.32,Math.atan(2.76*curvature)));traffic[0]=trafficX+laneOffset(z);traffic[2]=z;signalSide=z>2&&z<10?1:z>-10&&z<-.3?-1:0;signalPulse=(Math.floor(ms/440)%2===0)?1:0;let cs=Math.cos(trafficYaw),sn=Math.sin(trafficYaw);traffic[1]=.005+([[-.85,-1.38],[.85,-1.38],[-.85,1.38],[.85,1.38]].reduce((a,[x,dz])=>a+bridgeDriveHeight(traffic[0]-x*.94*cs+dz*sn,z-x*.94*sn-dz*cs),0)/4);}
+// Call on the final canvas only, on demand, never each frame.
+const nightReferenceCards = [{"id":"01","group":"road","median":0.113206,"dark":0.101742},{"id":"02","group":"road","median":0.117128,"dark":0.143765},{"id":"03","group":"house","median":0.098338,"dark":0.146551},{"id":"04","group":"house","median":0.100289,"dark":0.115271},{"id":"05","group":"house","median":0.096635,"dark":0.165809},{"id":"06","group":"road","median":0.164753,"dark":0.078782},{"id":"07","group":"road","median":0.115991,"dark":0.097667},{"id":"08","group":"parking","median":0.086573,"dark":0.435204},{"id":"09","group":"parking","median":0.13952,"dark":0.141412},{"id":"10","group":"bridge","median":0.108147,"dark":0.262527},{"id":"11","group":"coastal","median":0.079013,"dark":0.523534},{"id":"12","group":"coastal","median":0.07873,"dark":0.55661}];
+function nightCheck(canvas,referenceId){
+ const ref=nightReferenceCards.find(r=>r.id===String(referenceId).padStart(2,'0'));
+ if(!ref)throw Error('Explicit same-scene reference ID required');
+ const g=document.createElement('canvas');g.width=160;g.height=90;
+ const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,g.width,g.height);
+ const d=x.getImageData(0,0,g.width,g.height).data,L=[];let b=0,r=0;
+ for(let i=0;i<d.length;i+=4){const l=(d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722)/255;L.push(l);if(l<.12){b+=d[i+2];r+=d[i];}}
+ L.sort((a,b)=>a-b);const q=p=>L[Math.floor(p*(L.length-1))], round=v=>Math.round(v*100)/100;
+ const res={reference:ref.id,median:q(.5),p5:q(.05),p95:q(.95),p995:q(.995),dark:L.filter(v=>v<.08).length/L.length,bright:L.filter(v=>v>.6).length/L.length,blueShift:r?b/r:null};
+ res.globalOK=round(res.median)>=.09&&round(res.median)<=.16&&res.p5>=.055&&res.p5<=.085&&res.p95>=.20&&res.p995>=.40&&round(res.dark)>=.08&&round(res.dark)<=.45&&res.bright<=.04&&res.blueShift!==null&&round(res.blueShift)>=1.05&&round(res.blueShift)<=1.16;
+ // Coastal refs 11/12 are darker than urban refs; separate reference-derived gate.
+ if(ref.group==='coastal')res.globalOK=res.median>=.065&&res.median<=.095&&res.p5>=.055&&res.p5<=.085&&res.p95>=.14&&res.p995>=.40&&res.dark>=.48&&res.dark<=.60&&res.bright<=.04&&res.blueShift!==null&&res.blueShift>=1.20&&res.blueShift<=1.32;
+ res.delta={median:Math.abs(res.median-ref.median),dark:Math.abs(res.dark-ref.dark)};
+ res.sceneOK=res.delta.median<=.03&&res.delta.dark<=.10;
+ res.ok=res.globalOK&&res.sceneOK;return res;
+}
+window.__noirSelectView=selectView;window.__noirViewCount=noirViews.length;window.__noirTriangleCount=count/3+trussDraws.reduce((n,d)=>n+d.vertices*d.instances/3,0);window.__noirNightCheck=(referenceId)=>{if(!window.__noirFrame)throw Error('No rendered frame');return nightCheck(canvas,referenceId);};
+function uniform(p,e,t){gl.uniform3fv(loc(p,'eye'),e);gl.uniform1f(loc(p,'on'),on);gl.uniform1f(loc(p,'highBeam'),highBeam);gl.uniform1f(loc(p,'time'),t);gl.uniform3fv(loc(p,'traffic'),traffic);gl.uniform1f(loc(p,'trafficYaw'),trafficYaw);gl.uniform1f(loc(p,'brakeLevel'),brakeLevel);gl.uniform1f(loc(p,'signalSide'),signalSide);gl.uniform1f(loc(p,'signalPulse'),signalPulse);if(p===prog){gl.uniform1f(loc(p,'wheelPhase'),travel/.365);gl.uniform1f(loc(p,'frontSteer'),frontSteer);}}function frame(ms){resize();advanceTraffic(ms);bridgeShadows.update(traffic,trafficYaw);let framing=smooth(8,25,dist);let target=viewTarget(),actualDist=viewDistance();let e=[target[0]+Math.sin(yaw)*Math.cos(pitch)*actualDist,target[1]+Math.sin(pitch)*actualDist,target[2]-Math.cos(yaw)*Math.cos(pitch)*actualDist];let vp=matmul(persp(viewFov(),w/h,.1,150),view(e,target));let inverse=invert(vp);gl.viewport(0,0,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbObj);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(.008,.011,.016,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);uniform(prog,e,ms/1000);bridgeShadows.bind(prog);gl.uniformMatrix4fv(loc(prog,'vp'),false,vp);gl.uniform1i(loc(prog,"trussInstanced"),0);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,count);gl.uniform1i(loc(prog,"trussInstanced"),1);for(const d of trussDraws){gl.bindVertexArray(d.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,d.vertices,d.instances);}gl.uniform1i(loc(prog,"trussInstanced"),0);gl.bindFramebuffer(gl.FRAMEBUFFER,vfbo);gl.viewport(0,0,vw,vh);gl.disable(gl.DEPTH_TEST);gl.useProgram(volprog);uniform(volprog,e,ms/1000);bridgeShadows.bind(volprog);gl.uniformMatrix4fv(loc(volprog,'inv'),false,inverse);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dt);gl.uniform1i(loc(volprog,'depth'),1);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,ofbo);gl.viewport(0,0,w,h);gl.useProgram(post);uniform(post,e,ms/1000);gl.uniformMatrix4fv(loc(post,'inv'),false,inverse);gl.uniform2f(loc(post,'res'),w,h);gl.uniform2f(loc(post,'vres'),vw,vh);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,vt);gl.uniform1i(loc(post,'volume'),2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ct);gl.uniform1i(loc(post,'image'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dt);gl.uniform1i(loc(post,'depth'),1);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);// Optical PSF in CSS pixels: 1.48 step, stronger than v3; full detail remains available at close inspection.
+const step=1.48*(.72+.28*framing);gl.useProgram(opt);gl.bindFramebuffer(gl.FRAMEBUFFER,hfbo);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ot);gl.uniform1i(loc(opt,'image'),0);gl.uniform1i(loc(opt,'original'),0);gl.uniform1f(loc(opt,'finalPass'),0);gl.uniform2f(loc(opt,'stepUV'),step/innerWidth,0);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ht);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ot);gl.uniform1i(loc(opt,'original'),1);gl.uniform1f(loc(opt,'finalPass'),1);gl.uniform2f(loc(opt,'stepUV'),0,step/innerHeight);gl.drawArrays(gl.TRIANGLES,0,3);window.__noirBridgeShadows=bridgeShadows.stats();window.__noirFrame=(window.__noirFrame||0)+1;window.__noirTraffic={x:traffic[0],z:traffic[2],ground:traffic[1],travel,wheelPhase:travel/.365,speed:trafficVelocity,brakeLevel,trafficYaw,frontSteer,signalSide,signalPulse};window.__noirHeadlights={mode:lightMode,on,highBeam};requestAnimationFrame(safeFrame)}
+sceneButton.onclick=()=>selectView(viewIndex+1);let pointers=new Map(),lastPinch=0;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){let a=[...pointers.values()];lastPinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}};canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let p=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){yaw-=(e.clientX-p[0])*.007;pitch=Math.max(.27,Math.min(1.39,pitch+(e.clientY-p[1])*.005))}else if(pointers.size===2){let a=[...pointers.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(lastPinch>0)dist=Math.max(5.8,Math.min(Math.max(35,noirViews[viewIndex][5]*1.9),dist*lastPinch/d));lastPinch=d}};canvas.onpointerup=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);lastPinch=0};canvas.onwheel=e=>{e.preventDefault();dist=Math.max(5.8,Math.min(Math.max(35,noirViews[viewIndex][5]*1.9),dist*Math.exp(e.deltaY*.001)))};function toggle(){lightMode=(lightMode+1)%3;on=lightMode===0?0:1;highBeam=lightMode===2?1:0;let b=document.getElementById('light');b.style.opacity=on?1:.5;b.textContent=['○','◉','☀'][lightMode];b.title=['Фары выключены','Ближний свет','Дальний свет'][lightMode];b.setAttribute('aria-label',b.title+'; нажать для переключения');}document.getElementById('light').onclick=toggle;window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();toggle()}else if(e.code==='ArrowRight'){selectView(viewIndex+1)}else if(e.code==='ArrowLeft'){selectView(viewIndex-1)}};function safeFrame(ms){try{frame(ms)}catch(e){fail(e)}}requestAnimationFrame(safeFrame);
+}catch(e){fail(e)}})();</script></html>
