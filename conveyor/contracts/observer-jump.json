@@ -2,67 +2,67 @@
   "version": "1",
   "game": "observer-world-en-v7",
   "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
-  "designSource": "Pinned onJumpPress/onJumpRelease and updatePlayer jumpBuf/coyote physics, initial spawn on stable ground",
+  "designSource": "Pinned onJumpPress/onJumpRelease, updatePlayer jumpBuf/coyote physics, and original v7Action -> mobileCombo touch handler",
   "scope": [
     {
       "category": "physics",
       "applicable": true,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "animation",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "environment",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "rendering",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "camera",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "audio",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "npc",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "ui",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "world",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "diversity",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "optimization",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     },
     {
       "category": "typography",
       "applicable": false,
-      "basis": "One independent keyboard jump/landing contract only; all other gameplay and full physics coverage remain pending"
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
     }
   ],
   "observations": [
@@ -76,13 +76,19 @@
       "id": "vertical-motion",
       "source": "window.__isle.player.pos/vel/onGround",
       "unit": "world height and vertical speed",
-      "method": "Read grounded start, positive airborne ascent and return to the initial ground height"
+      "method": "Read height, speed and ground contact; the keyboard case additionally checks positive ascent and return to the initial height"
     },
     {
       "id": "paused-jump-state",
       "source": "window.__isle.G.state/G.time and player.pos/jumpBuf/jumpHeld",
       "unit": "state, world distance and jump request",
       "method": "Observe continuing render clock during a real paused interval; input must not alter position or queue a jump"
+    },
+    {
+      "id": "trusted-action-touch",
+      "source": "v7Action pointerdown/up and native jumpHeld/input.src.touch",
+      "unit": "trusted touch events and source flags",
+      "method": "Tap actual mobile action button; observe the original combined jump/attack handler and release without calling mobileCombo"
     }
   ],
   "contracts": [
@@ -229,6 +235,77 @@
           "expects": [
             "blocked",
             "not-queued"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch-jump-and-land",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "grounded player through v7Action",
+      "classification": "actor",
+      "allowed": true,
+      "preconditions": [
+        "Grounded initial run in play",
+        "Actual v7Action mobile overlay is visible"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-action-touch",
+        "vertical-motion"
+      ],
+      "outcomes": [
+        {
+          "id": "touch-activated",
+          "description": "Trusted touch activates then releases native combined action flags",
+          "observations": [
+            "trusted-action-touch"
+          ]
+        },
+        {
+          "id": "touch-airborne",
+          "description": "Tap causes an actual airborne rise",
+          "observations": [
+            "vertical-motion"
+          ]
+        },
+        {
+          "id": "touch-landed",
+          "description": "Player lands in play with action flags released",
+          "observations": [
+            "trusted-action-touch",
+            "vertical-motion"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "tap-action-jump-land",
+          "condition": "normal",
+          "description": "Tap the original combined jump/attack button and observe body movement",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "tap",
+              "command": "tap-v7-action",
+              "parameters": {
+                "minimumRise": 0.15
+              }
+            },
+            {
+              "id": "land",
+              "command": "observe-touch-landing",
+              "parameters": {}
+            }
+          ],
+          "expects": [
+            "touch-activated",
+            "touch-airborne",
+            "touch-landed"
           ]
         }
       ]

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function probeObserverJump(page, plan) {
-  assert.equal(plan.cases.length, 2);
+  assert.equal(plan.cases.length, 3);
   const scenario = plan.cases[0];
   assert.equal(scenario.scenarioId, 'jump-release-land');
   assert.deepEqual(scenario.actions.map(action => action.command), ['press-space', 'release-space', 'observe-landing']);
@@ -38,7 +38,7 @@ export async function probeObserverJump(page, plan) {
 }
 
 export async function probePausedJump(page, plan) {
-  assert.equal(plan.cases.length, 2);
+  assert.equal(plan.cases.length, 3);
   const scenario = plan.cases[1];
   assert.equal(scenario.scenarioId, 'paused-space-denied');
   assert.deepEqual(scenario.actions.map(action => action.command), ['press-space-while-paused', 'release-space', 'observe-no-queued-jump']);
@@ -71,5 +71,42 @@ export async function probePausedJump(page, plan) {
     return {driver: 'trusted-keyboard', blocked: true, jumpNotQueued: true};
   } finally {
     await page.evaluate(() => { window.__qaPausedJumpObserver.abort(); delete window.__qaPausedJumpObserver; delete window.__qaPausedJumpTrusted; });
+  }
+}
+
+export async function probeTouchJump(page, plan) {
+  assert.equal(plan.cases.length, 3);
+  const scenario = plan.cases[2];
+  assert.equal(scenario.scenarioId, 'tap-action-jump-land');
+  assert.deepEqual(scenario.actions.map(action => action.command), ['tap-v7-action', 'observe-touch-landing']);
+  assert.deepEqual(scenario.actions.map(action => action.parameters), [{minimumRise: .15}, {}]);
+  assert.deepEqual(scenario.expected.map(outcome => outcome.id), ['touch-activated', 'touch-airborne', 'touch-landed']);
+  await page.waitForFunction(() => window.__isle.G.state === 'play' && window.__isle.player.onGround, null, {timeout: 15_000});
+  const height = await page.evaluate(() => window.__isle.player.pos.y);
+  const button = page.locator('#v7Action'); assert.equal(await button.isVisible(), true);
+  await button.evaluate(element => {
+    window.__qaTouchJumpObserver = new AbortController(); window.__qaTouchJumpEvents = [];
+    for (const type of ['pointerdown', 'pointerup']) element.addEventListener(type, event => {
+      window.__qaTouchJumpEvents.push({type, trusted: event.isTrusted, pointerType: event.pointerType,
+        held: window.__isle.player.jumpHeld, attacking: window.__isle.input.src.touch});
+    }, {signal: window.__qaTouchJumpObserver.signal});
+  });
+  try {
+    await button.tap();
+    const events = await page.evaluate(() => window.__qaTouchJumpEvents);
+    assert.deepEqual(events, [
+      {type: 'pointerdown', trusted: true, pointerType: 'touch', held: true, attacking: true},
+      {type: 'pointerup', trusted: true, pointerType: 'touch', held: false, attacking: false}]);
+    await page.waitForFunction(height => {
+      const game = window.__isle, player = game.player;
+      return game.G.state === 'play' && !player.onGround && player.pos.y > height + .15;
+    }, height, {timeout: 15_000});
+    await page.waitForFunction(() => {
+      const game = window.__isle;
+      return game.G.state === 'play' && game.player.onGround && !game.player.jumpHeld && !game.input.src.touch;
+    }, null, {timeout: 15_000});
+    return {driver: 'trusted-touch-tap', airborne: true, released: true, landed: true};
+  } finally {
+    await page.evaluate(() => { window.__qaTouchJumpObserver.abort(); delete window.__qaTouchJumpObserver; delete window.__qaTouchJumpEvents; });
   }
 }
