@@ -1,13 +1,90 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "baseline": "Sand_Throne_Atlas_v11.html",
-  "assetPolicy": {"preserveAllFamilies": true, "expectedBaselineFamilies": 45, "expectedBaselineInstances": 114, "identity": "runtime ID + source name", "preserveRigAndContacts": true},
-  "profiles": ["atlas-original", "engraving"],
-  "landscapeComposition": {"coordinateSpace": "normalized viewport, top-left origin; art-direction targets, not rigid collision bounds", "throneAndPharaoh": [0.04, 0.34, 0.37, 0.84], "pyramid": [0.68, 0.08, 0.99, 0.60], "sun": [0.47, 0.08, 0.62, 0.25], "constructionDiagonal": [[0.43, 0.73], [0.83, 0.35]], "portrait": "recompose depth and camera, never crop a landscape screenshot"},
-  "layers": ["sky", "monument", "construction", "foreground-power"],
-  "materialPalette": {"paper":"#100B07", "deepShadow":"#372116", "midInk":"#9C6236", "goldInk":"#E6AD70", "highlight":"#F3CB98"},
-  "glyph": {"space":"material-local", "screenGridDefault":false, "targetCssPx":[1,2], "preserveGeometryEdges":true, "antialias":"fwidth"},
-  "motion": {"clock":"shared", "crowd":"same rig and identity, phase offset", "seat":"geometry-derived socket", "footContact":true, "gripContact":true},
-  "ui": {"preview":"minimal", "game":"resources, menu, map, construction and events only from live state", "touchMinCssPx":44},
-  "status": "architecture-contract; new engraving runtime not yet integrated"
+  "assetPolicy": {
+    "preserveAllFamilies": true,
+    "expectedBaselineFamilies": 45,
+    "expectedBaselineInstances": 114,
+    "identity": "runtime ID + source name",
+    "preserveRigAndContacts": true
+  },
+  "profiles": [
+    "atlas-original",
+    "engraving"
+  ],
+  "landscapeComposition": {
+    "coordinateSpace": "normalized viewport, top-left origin; art-direction targets, not rigid collision bounds",
+    "throneAndPharaoh": [
+      0.04,
+      0.34,
+      0.37,
+      0.84
+    ],
+    "pyramid": [
+      0.68,
+      0.08,
+      0.99,
+      0.6
+    ],
+    "sun": [
+      0.47,
+      0.08,
+      0.62,
+      0.25
+    ],
+    "constructionDiagonal": [
+      [
+        0.43,
+        0.73
+      ],
+      [
+        0.83,
+        0.35
+      ]
+    ],
+    "portrait": "recompose depth and camera, never crop a landscape screenshot"
+  },
+  "layers": [
+    "sky",
+    "monument",
+    "construction",
+    "foreground-power"
+  ],
+  "materialPalette": {
+    "paper": "#100B07",
+    "deepShadow": "#372116",
+    "midInk": "#9C6236",
+    "goldInk": "#E6AD70",
+    "highlight": "#F3CB98"
+  },
+  "glyph": {
+    "space": "material-local",
+    "screenGridDefault": false,
+    "targetCssPx": [
+      1,
+      2
+    ],
+    "preserveGeometryEdges": true,
+    "antialias": "fwidth"
+  },
+  "motion": {
+    "clock": "shared",
+    "crowd": "same rig and identity, phase offset",
+    "seat": "geometry-derived socket",
+    "footContact": true,
+    "gripContact": true
+  },
+  "ui": {
+    "preview": "minimal",
+    "game": "resources, menu, map, construction and events only from live state",
+    "touchMinCssPx": 44
+  },
+  "status": "runtime-candidate-v12; final visual and contact verification pending",
+  "runtime": {
+    "builder": "../scripts/build_egyptian_engraving_v12.py",
+    "expectedFamilies": 45,
+    "expectedInstances": 130,
+    "extraWorkers": 16,
+    "preserveBaseline": true
+  }
 }

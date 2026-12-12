@@ -3,7 +3,7 @@ name: egyptian-ascii-worlds
 description: Создание и доработка монументальных египетских игровых миров, SAND THRONE, черно-золотой ASCII-гравюры и строительства с сохранением исходных объектов и анимаций HYBRID × ATLAS × LITHIUM.
 ---
 
-# EGYPTIAN ASCII WORLDS v1.0.0
+# EGYPTIAN ASCII WORLDS v1.1.0
 
 ## Маршрутизация и неизменяемые исходники
 Применять при запросах на египетский мир, пирамиды, трон, пустыню, Нил, строительство, SAND THRONE или египетский эскиз. При продолжении проекта сначала открыть последнюю рабочую сборку и реестр, а не начинать сцену заново. Эталонный исходник: `references/Sand_Throne_Atlas_v11.html` в репозитории пакета; если не включен в локальную копию, взять тот же файл из [релиза](https://github.com/mpaykin1/meta6-lab/releases/download/sand-throne-preview-20261211/Sand_Throne_Atlas_v11.html) или с подключенного ПК `C:\Users\user\Documents\META_ASSETS\SAND_THRONE\Sand_Throne_Atlas_v11.html`. Исходники Blender, GLB и ASSET_PLAN.json на том же ПК сохранять без изменений. Проверять реальные файлы и идентификаторы; не придумывать отсутствующий ассет. Базовая версия v11 содержит 45 семейств, 114 экземпляров по предыдущей проверке; считать актуальное количество из текущей сборки, а не из обещаний. ID плана и ID префикса GLB могут различаться: сопоставлять по имени и runtime ID, а не по порядку строк.
@@ -30,3 +30,6 @@ description: Создание и доработка монументальных
 
 ## Выдача
 Сохранить исходную и предыдущую рабочую версию. Автономный HTML с внутренними ресурсами без CDN/fetch, реальное вложение или проверенный GitHub Release attachment, никогда Raw/blob как запуск. Игровая HTTPS-ссылка только после реального запуска. Честно различать созданные инструкции, интегрированные модули и непроверенное качество. Отчёт только по запросу пользователя.
+
+## Runtime v12
+Run scripts/build_egyptian_engraving_v12.py against references/Sand_Throne_Atlas_v11.html, writing a separate output. Candidate: references/Sand_Throne_Engraving_v12.html. Four implemented modules: profile switch, engraving shader, graphic lighting, material dispatch. Composition, layers, crowd routes, contact and UI remain partial; visual parity is not established. 45 families, 130 instances, including 16 extra workers. Preserve baseline and all original assets.
