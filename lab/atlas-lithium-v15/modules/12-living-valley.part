@@ -1,0 +1,35 @@
+// 13 — The living valley: articulated migratory deer and a monumental moving stone sentinel.
+function createLivingValley(){
+ const ov=verts,os=seed;verts=[];seed=13131;
+ const take=()=>{let m=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=[];return m;};
+ function oval(c,r,m,N=16,K=8){function p(i,j){let a=PI*i/K,b=TAU*j/N;return [c[0]+r[0]*Math.cos(a),c[1]+r[1]*Math.sin(a)*Math.cos(b),c[2]+r[2]*Math.sin(a)*Math.sin(b)];}for(let i=0;i<K;i++)for(let j=0;j<N;j++)quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),m);}
+ const C=[1,51],S=[14,-52],B=globalHeight(...S),P=[S[0],B,S[1]];
+ // Sculpted body with separate neck, muzzle, ears, antlers, rump, chest and tail.
+ oval([-.12,0,0],[.73,.32,.24],24);oval([.34,.03,0],[.38,.35,.25],24);oval([-.51,-.015,0],[.37,.33,.26],8);tube([.36,.04,0],[.76,.59,0],.22,.115,24,12);oval([.88,.62,0],[.27,.17,.135],24);oval([1.08,.57,0],[.15,.105,.10],8);for(let side of [-1,1]){oval([.87,.68,side*.122],[.048,.042,.02],12,8,4);tube([.72,.72,side*.085],[.59,.89,side*.25],.08,.012,24,7);let pts=[[.76,.74,side*.09],[.67,1.0,side*.15],[.53,1.21,side*.26],[.36,1.39,side*.34]];for(let j=0;j<3;j++){tube(pts[j],pts[j+1],.035-j*.007,.028-j*.007,29,7);if(j>0)tube(pts[j],add(pts[j],[.18,.18,side*.05]),.021,.006,29,6);}}tube([-.77,.12,0],[-.96,.0,0],.105,.035,8,8);const deer=take();
+ tube([0,0,0],[0,1,0],.10,.065,24,10);oval([0,.04,0],[.105,.10,.105],24,10,5);const thigh=take();tube([0,0,0],[0,1,0],.058,.035,8,8);const shin=take();oval([0,.07,0],[.12,.085,.075],12,10,5);const hoof=take();
+ // Sentinel: rock plinth, fitted armor, face with nose and brow, helmet ribs, independently hinged shoulder and elbow.
+ for(let j=0;j<4;j++){let r=3.0-j*.36;for(let i=0;i<20;i++){let a=TAU*i/20,b=TAU*(i+1)/20,y=B+j*.34;let A=[S[0]+r*Math.cos(a),y,S[1]+r*Math.sin(a)],D=[S[0]+r*Math.cos(b),y,S[1]+r*Math.sin(b)];quad(A,D,add(D,[0,.34,0]),add(A,[0,.34,0]),j%2?28:29);tri([S[0],y+.34,S[1]],add(A,[0,.34,0]),add(D,[0,.34,0]),28);}}
+ for(let side of [-1,1]){let x=S[0]+side*.85;rock(x,B+1.25,S[1]+.27,.67,.55,.95,28,12);tube([x,B+1.55,S[1]],[x,B+4.25,S[1]],.53,.68,28,12);for(let y of [B+2.0,B+3.5])tube([x,y,S[1]],[x,y+.18,S[1]],.64,.64,29,12);}
+ tube([S[0],B+3.7,S[1]],[S[0],B+6.8,S[1]],1.27,1.55,28,12);for(let j=0;j<7;j++){let y=B+4.1+j*.36;tube([S[0]-1.05,y,S[1]+.89],[S[0]+1.05,y+.1,S[1]+.89],.115,.115,29,8);}tube([S[0],B+6.6,S[1]],[S[0],B+7.2,S[1]],.60,.58,29,12);rune(S[0],B+5.5,S[1]+1.35,1.2);const stone=take();
+ oval([0,.70,0],[.71,.87,.61],28,16,10);oval([0,.53,.49],[.35,.34,.25],28);tube([0,.75,.52],[0,.44,.76],.14,.07,29,7);for(let s of [-1,1]){tube([s*.10,.93,.56],[s*.52,.84,.50],.105,.12,29,8);crystal(s*.29,.72,.56,.12,.085,31,0);tube([s*.61,.57,0],[s*.64,1.28,0],.16,.09,29,8);}for(let j=0;j<9;j++){let a=PI*j/8; tube([.73*Math.cos(a),.80+.82*Math.sin(a),-.17],[.75*Math.cos(a),.80+.84*Math.sin(a),.17],.07,.07,29,6);}const head=take();
+ tube([0,0,0],[0,1,0],.33,.28,28,12);for(let j=0;j<3;j++)tube([0,.15+j*.29,0],[0,.23+j*.29,0],.36,.36,29,10);const arm=take();oval([0,0,0],[.44,.43,.43],29,12,8);const joint=take();oval([0,0,0],[.31,.38,.28],28,12,8);for(let j=0;j<4;j++)tube([-.22+j*.145,-.16,.07],[-.22+j*.145,-.46,.09],.065,.05,29,7);const hand=take();
+ const moving=prog(vs.replace('out vec3 w,rest,norm;','uniform mat3 mechRotation;uniform vec3 mechPivot;out vec3 w,rest,norm;').replace('vec3 q=p;','vec3 q=mechRotation*p+mechPivot;').replace('norm=n;gl_Position','norm=mechRotation*n;gl_Position'),fs);verts=ov;seed=os;
+ const yaw=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)];const ID=yaw(0);
+ function move(m,p,R=ID){gl.uniformMatrix3fv(loc(moving,'mechRotation'),false,R);gl.uniform3fv(loc(moving,'mechPivot'),p);drawMesh(m);}
+ function segment(m,a,b){let d=sub(b,a),u=norm(d),x=norm(cross(u,Math.abs(u[2])>.94?[1,0,0]:[0,0,1])),z=cross(x,u);move(m,a,[...x,...d,...z]);}
+ function path(t,i){let a=t*.12-i*.105,rx=6.8+(i%3)*.9,rz=4.8+(i%4)*.65;let x=C[0]+rx*Math.cos(a),z=C[1]+rz*Math.sin(a);let angle=-Math.atan2(rz*Math.cos(a),-rx*Math.sin(a));return {x,z,angle};}
+ function draw(E,F,R,U,lens){let deerNear=Math.hypot(E[0]-C[0],E[2]-C[1])<48,stoneNear=Math.hypot(E[0]-S[0],E[2]-S[1])<100;if(stoneNear){uniforms(world,0,E,F,R,U,lens);drawMesh(stone);}uniforms(moving,0,E,F,R,U,lens);if(deerNear)for(let i=0;i<12;i++){let a=path(time,i),y=globalHeight(a.x,a.z),ph=time*4.8-i*.71,M=yaw(a.angle),root=[a.x,y+.94+.035*Math.cos(ph*2),a.z];const at=(x,h,z)=>add(root,[M[0]*x+M[6]*z,h,M[2]*x+M[8]*z]);move(deer,root,M);for(let k=0;k<4;k++){let fore=k<2,side=k%2?-1:1,x=fore?.35:-.56,z=side*.16,p=ph+(k===0||k===3?0:PI),stride=.20*Math.sin(p);let hip=at(x,-.12,z),foot=at(x+stride,0,z);foot[1]=globalHeight(foot[0],foot[2])+.025+.13*Math.max(0,Math.cos(p));let knee=at(x+(fore?.08:-.12)+stride*.45,-.48,z);segment(thigh,hip,knee);segment(shin,knee,foot);move(hoof,foot,M);}}
+ if(stoneNear){let dist=Math.hypot(E[0]-S[0],E[2]-S[1]),active=1-smooth(12,32,dist),phase=time*.7;move(head,[S[0],B+7.0,S[1]],yaw(.32*active*Math.sin(phase)));for(let s of [-1,1]){let shoulder=add(P,[s*1.55,6.35,0]),elbow=add(shoulder,[s*(.65+.65*active*Math.sin(phase+s)),-1.45+.32*active*Math.cos(phase+s),.15+.55*active]),wrist=add(elbow,[s*.2,-1.25+.48*active*Math.sin(phase+s),.36+.84*active]);move(joint,shoulder);segment(arm,shoulder,elbow);move(joint,elbow);segment(arm,elbow,wrist);move(hand,wrist);}}}
+ function view(id){if(id===26){let a=path(time,3),y=globalHeight(a.x,a.z);return {E:[a.x+5.0,y+3.4,a.z+9.0],target:[a.x,y+1.0,a.z]};}return {E:[S[0]+9,B+8.5,S[1]+15],target:[S[0],B+4.8,S[1]]};}
+ function spawn(id){let [x,z]=id===26?C:[S[0],S[1]+4];return [x,globalHeight(x,z)+1.52,z];}
+ return {center:C,sentinel:S,draw,view,spawn};
+}
+const livingValley=createLivingValley();
+
+
+
+
+
+
+
+

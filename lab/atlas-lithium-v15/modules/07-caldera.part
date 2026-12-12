@@ -1,0 +1,31 @@
+// Caldera: procedural volcanic topography, pressure-cycled geysers, ballistic ejecta and butterfly flock.
+function createCaldera(){
+ const oldV=verts,oldD=dust,oldS=seed;verts=[];dust=[];seed=40983;
+ const X=-51,Z=24,R=7.5,H=9.8,Y=globalHeight(X,Z),V=[X,Y,Z],G=[-40,34],F=[26,39];
+ const take=()=>{let b=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=[];return b};
+ function P(a,r){let k=1+.075*Math.sin(a*5)+.038*Math.sin(a*11),x=X+r*k*Math.cos(a),z=Z+r*k*Math.sin(a),u=r/R,ground=globalHeight(x,z);let h=u<.20?H*(.76+.21*u/.20):H*Math.pow(Math.max(0,1-(u-.20)/.80),1.28);return [x,ground+h*(1+.052*Math.sin(a*7)*Math.sin(u*PI)),z];}
+ const N=80,NR=28;
+ for(let j=0;j<NR;j++)for(let k=0;k<N;k++){let a=k*TAU/N,b=(k+1)*TAU/N,r=R*j/NR,q=R*(j+1)/NR;quad(P(a,r),P(b,r),P(b,q),P(a,q),j<6?2:(k%8===0?30:2));}
+ // Lava lake at crater base, matching the emissive moving lava material.
+ const lavaY=Y+H*.80;
+ for(let j=0;j<64;j++){let a=j*TAU/64,b=(j+1)*TAU/64;tri([X,lavaY,Z],[X+1.16*Math.cos(a),lavaY,Z+1.16*Math.sin(a)],[X+1.16*Math.cos(b),lavaY,Z+1.16*Math.sin(b)],4);}
+ // Branching molten channels lie along the actual slope, not floating billboards.
+ for(let branch=0;branch<4;branch++){let angle=.36+branch*TAU/4;for(let j=0;j<44;j++){let f=j/44,g=(j+1)/44;let C=(u,k)=>{let r=mix(R*.20,R*.89,u),a=angle+.12*Math.sin(u*8+branch)+k*(.035+.035*u);let p=P(a,r);p[1]+=.10;return p};quad(C(f,-1),C(f,1),C(g,1),C(g,-1),4);}}
+ for(let j=0;j<240;j++)particle(X,lavaY+.18,Z,9,.65);
+ for(let j=0;j<120;j++)particle(X,lavaY+.30,Z,10,.65);
+ const vents=[];
+ for(let j=0;j<9;j++){let a=j*2.39996,r=j===0?0:1.6+Math.sqrt(j)*1.6,x=G[0]+r*Math.cos(a),z=G[1]+r*Math.sin(a),y=globalHeight(x,z)+.17,rad=rand(.56,.95),phase=j*1.87;vents.push([x,y,z]);for(let k=0;k<32;k++){let a=k*TAU/32,b=(k+1)*TAU/32;let p=(v,r,h)=>[x+Math.cos(v)*r,y+h,z+Math.sin(v)*r];quad(p(a,rad*1.5,-.14),p(b,rad*1.5,-.14),p(b,rad*.88,.18),p(a,rad*.88,.18),28);quad(p(a,rad*.88,.18),p(b,rad*.88,.18),p(b,rad*.64,-.025),p(a,rad*.64,-.025),25);tri([x,y+.025,z],p(a,rad*.68,.025),p(b,rad*.68,.025),1,[.7,.22],[.04,.22],[.04,.22]);}for(let k=0;k<95;k++)particle(x,y+.09,z,8,phase);for(let k=0;k<10;k++){let b=rand(0,TAU),rr=rand(rad*1.5,rad*2.4),xx=x+rr*Math.cos(b),zz=z+rr*Math.sin(b);rock(xx,globalHeight(xx,zz)-.02,zz,.17,.21,.22,25,5);}}
+ const terrainMesh=take(),points=buffer(dust,6,[[0,3,0],[1,3,3]]);
+ // Wing silhouette: two lobes on each side; mesh remains attached to the central thorax.
+ const wing=[],body=[];const vert=(x,y,z)=>[x,y,z,0];function face(arr,a,b,c){arr.push(...a,...b,...c)}
+ for(let side of [-1,1]){let root=vert(0,0,0),outline=[[.04,-.15],[.19,-.21],[.38,-.23],[.44,-.11],[.40,.01],[.25,.06],[.29,.17],[.22,.26],[.10,.25],[.035,.09]];for(let i=0;i<outline.length-1;i++){let a=outline[i],b=outline[i+1];face(wing,root,vert(side*a[0],.015,a[1]),vert(side*b[0],.015,b[1]));}face(body,vert(0,.018,-.22),vert(side*.032,.012,-.10),vert(side*.024,.012,.17));face(body,vert(0,.018,-.22),vert(side*.024,.012,.17),vert(0,.025,.21));face(body,vert(0,.02,.12),vert(side*.01,.035,.18),vert(side*.09,.05,.25));}
+ let groups=[[],[]];for(let j=0;j<96;j++){let a=j*2.39996,r=1.0+6*Math.sqrt(j/96),x=F[0]+r*Math.cos(a),z=F[1]+r*Math.sin(a),y=globalHeight(x,z);if(y<-.5)continue;groups[j%2].push([x,y+rand(.65,1.45),z,rand(.46,.82),0,Rand(),1,1]);}function Rand(){return rand(0,1)}
+ function batch(v,inst,m){let vao=gl.createVertexArray();gl.bindVertexArray(vao);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(inst.flat()),gl.STATIC_DRAW);for(let j=1;j<=2;j++){gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,4,gl.FLOAT,false,32,(j-1)*16);gl.vertexAttribDivisor(j,1);}return {vao,n:v.length/4,count:inst.length,m};}
+ let butterflies=[batch(wing,groups[0],22),batch(wing,groups[1],23),batch(body,groups.flat(),24)];verts=oldV;dust=oldD;seed=oldS;
+ function draw(E,D,Rt,U,lens){uniforms(world,1,E,D,Rt,U,lens);drawMesh(terrainMesh);}
+ function drawButterflies(E,D,Rt,U,lens){uniforms(windP,0,E,D,Rt,U,lens);gl.uniform2f(loc(windP,'touch'),0,0);gl.uniform1f(loc(windP,'touchPower'),0);gl.uniform1i(loc(windP,'mode'),20);for(let b of butterflies){gl.uniform1i(loc(windP,'matId'),b.m);gl.bindVertexArray(b.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,b.n,b.count);}}
+ function surface(x,z){let a=Math.atan2(z-Z,x-X),r=Math.hypot(x-X,z-Z)/(1+.075*Math.sin(a*5)+.038*Math.sin(a*11));return r<R?P(a,r)[1]:-1e4;}
+ return {center:[-46,29],volcano:V,geyser:G,flowers:F,points,draw,drawButterflies,surface,spawn:()=>[G[0],globalHeight(...G)+1.52,G[1]+2.4]};
+}
+const caldera=createCaldera();
+

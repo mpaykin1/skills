@@ -1,0 +1,9 @@
+// bounded session capture of camera and actual voxel changes; NOT deterministic native replay.
+function createSession15(io){let state='idle',take=null,play=null;const MAX_FRAMES=301,MAX_CHANGES=180000;
+ function start(){if(state!=='idle')return false;take={grid:io.captureGrid(),frames:[],changes:0,start:null};io.record(true);state='record';return true;}
+ function stop(){if(state==='record'){io.record(false);state='idle';return !!take.frames.length;}if(state==='play'){io.applyReplayGrid(play.liveGrid);io.play(false);let t=play.liveTime;play=null;state='idle';return t;}return false;}
+ function sample(t,E,target,view,storm){if(state!=='record')return;let f=take.frames.at(-1);if(f&&t-f.t<.10)return;let cells=io.drainJournal();if(take.changes+cells.length/2>MAX_CHANGES||take.frames.length>=MAX_FRAMES){stop();return;}take.changes+=cells.length/2;take.frames.push({t,E:E.slice(),target:target.slice(),view,storm,cells});}
+ function begin(t){if(state==='record')stop();if(state!=='idle'||!take?.frames.length)return false;play={liveGrid:io.captureGrid(),liveTime:t,elapsed:0,index:-1};io.play(true);io.applyReplayGrid(take.grid);state='play';return true;}
+ function advance(dt){if(state!=='play')return null;let frames=take.frames,at=frames[0].t+play.elapsed;while(play.index+1<frames.length&&frames[play.index+1].t<=at){io.applyReplayCells(frames[++play.index].cells);}let a=frames[Math.max(0,play.index)],b=frames[Math.min(frames.length-1,play.index+1)],f=b.t>a.t?Math.max(0,Math.min(1,(at-a.t)/(b.t-a.t))):0;let L=(x,y)=>x.map((v,i)=>v+(y[i]-v)*f);let result={t:Math.min(at,frames.at(-1).t),E:L(a.E,b.E),target:L(a.target,b.target),view:a.view,storm:a.storm,done:at>=frames.at(-1).t};play.elapsed+=dt;return result;}
+ return {start,stop,begin,advance,sample,get status(){return state;},get info(){return {status:state,frames:take?.frames.length||0,changes:take?.changes||0};}};
+}

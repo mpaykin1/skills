@@ -1,0 +1,37 @@
+// ICE & SAND: shared Atlas clock, analytic surface support and distance-based terrain meshes.
+function createIceSand(){
+ const ov=verts,od=dust,os=seed;verts=[];dust=[];seed=73431;
+ const ice=[-37,-62],sand=[-58,-20],IX=ice[0],IZ=ice[1],SX=sand[0],SZ=sand[1];
+ const take=()=>{let b=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=[];return b;};
+ const glacierY=globalHeight(IX,IZ)+.65;
+ function iceTop(x,z){let u=(x-IX)/7.4,v=(z-IZ)/9.;let h=Math.max(0,1-u*u);return glacierY+Math.max(0,4.5-2.8*v)*Math.pow(h,.64)+.22*Math.sin(x*2.2+z*.9);}
+ function edge(z,j){return IX-7.4+14.8*j/9+.25*Math.sin(z*.8+j*2.7)+.12*Math.sin(z*2.4+j);}
+ // Nine ice shelves separated by real open crevasses, each with exposed blue walls.
+ for(let j=0;j<9;j++){let phase=j*1.8;for(let k=0;k<32;k++){
+  const z=IZ-9+18*k/32,Z=IZ-9+18*(k+1)/32;
+  const P=(zz,i)=>{let x=edge(zz,j+i)+(i?-.09:.09);return [x,iceTop(x,zz),zz];};
+  const A=P(z,0),B=P(Z,0),C=P(Z,1),D=P(z,1),a=[1,phase];
+  quad(A,B,C,D,40,a);for(let [U,V] of [[A,B],[C,D]])quad(U,V,[V[0],glacierY-.6,V[2]],[U[0],glacierY-.6,U[2]],38,a);
+  if(k===31)quad(B,C,[C[0],glacierY-.6,C[2]],[B[0],glacierY-.6,B[2]],38,a);
+ }}
+ for(let i=0;i<30;i++){let x=IX+rand(-6.6,6.6),z=IZ+rand(-8,7),h=iceTop(x,z);crystal(x,h-.1,z,rand(.3,1.6),rand(.13,.37),5,.15);}
+ // Detached angular seracs: phase-coherent rigid translation down the glacier tongue.
+ for(let j=0;j<15;j++){let x=IX+rand(-5,5),z=IZ+8.4+rand(-.4,.4),y=iceTop(x,z),r=rand(.18,.65),start=verts.length;rock(x,y,z,r,r*1.8,r*.78,39,6);let drop=Math.max(.25,y-globalHeight(x,z+5.5)-.25);for(let k=start;k<verts.length;k+=9){verts[k+7]=drop;verts[k+8]=j*.81;}}
+ const iceMesh=take();
+ // Dunes use exactly the same displacement equation in CPU collision and vertex shader.
+ function lift(x,z,t){let u=x-SX,v=z-SZ,env=1-smooth(8,14,Math.hypot(u,v)),ridge=Math.pow(.5+.5*Math.sin(u*.64+v*.29-t*.32+.9*Math.sin(v*.41)),3),pile=Math.exp(-((u-2)**2+(v-1)**2)*.13);return env*(.18+1.85*ridge+4.15*pile*smooth(0,32,t));}
+ const duneMeshes=[];for(let step of [.35,.7,1.4]){let n=Math.round(28/step);for(let i=0;i<n;i++)for(let j=0;j<n;j++){let x=SX-14+i*28/n,z=SZ-14+j*28/n,X=x+28/n,Z=z+28/n;let P=(a,b)=>[a,globalHeight(a,b)+.065,b];quad(P(x,z),P(x,Z),P(X,Z),P(X,z),37);}duneMeshes.push(take());}
+ // A ruined gate gradually buried by the accumulating leeward sand mound.
+ let y=globalHeight(SX+2,SZ+1);for(let sign of [-1,1]){let x=SX+2+sign*1.25;tube([x,y-.12,SZ+1],[x,y+2.8,SZ+1],.32,.23,28,10);tube([x,y+2.55,SZ+1],[x,y+2.76,SZ+1],.43,.43,29,10);}
+ for(let j=0;j<24;j++){let a=j*PI/24,b=(j+1)*PI/24;let P=v=>[SX+2+Math.cos(v)*1.25,y+2.6+Math.sin(v)*1.25,SZ+1];tube(P(a),P(b),.22,.22,28,7);}
+ const ruin=take();
+ for(let j=0;j<1300;j++){let x=SX+rand(-13,4),z=SZ+rand(-12,12),y=globalHeight(x,z)+rand(1.0,3.8);particle(x,y,z,11,rand(.15,.4));}
+ for(let j=0;j<260;j++)particle(IX+rand(-7,7),iceTop(IX,IZ)+rand(0,6),IZ+rand(-8,8),2,rand(.08,.2));
+ const points=buffer(dust,6,[[0,3,0],[1,3,3]]);verts=ov;dust=od;seed=os;
+ function surface(x,z,t){let d=Math.hypot(x-SX,z-SZ);if(d<14)return globalHeight(x,z)+.065+lift(x,z,t);if(Math.abs(x-IX)<7.2&&Math.abs(z-IZ)<9){for(let j=1;j<9;j++)if(Math.abs(x-edge(z,j))<.09)return -1e4;return iceTop(x,z);}return -1e4;}
+ function drawIce(E,F,R,U,lens){uniforms(world,2,E,F,R,U,lens);drawMesh(iceMesh);}
+ function drawSand(E,F,R,U,lens){uniforms(world,3,E,F,R,U,lens);let d=Math.hypot(E[0]-SX,E[2]-SZ);drawMesh(duneMeshes[d<32?0:d<75?1:2]);drawMesh(ruin);}
+ return {ice,sand,points,surface,drawIce,drawSand,spawn:(id,t)=>{let [x,z]=id===15?ice:sand;z+=id===15?11:10;return [x,Math.max(globalHeight(x,z),surface(x,z,t))+1.52,z];}};
+}
+const iceSand=createIceSand();
+
