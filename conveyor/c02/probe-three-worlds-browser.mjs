@@ -17,6 +17,7 @@ if (process.env.C02_COMPARE_HERO_SKIN === '1') {
 if (process.env.C02_TARGET_PAIR === '1') assert.ok([
   'a518d58c4e8e7697fd03ccba5fa99ffc11ab6cde468f8b1ecf5fd827ecd7ca87',
   '1bef7f32a0ca568d029c037ec59329449f36642a50533f6f30cb3a87d3391004',
+  'c056fec4f17059f5dd7da2b68bae6e42ab905e5a2c6784c17c3897f5ca049806',
 ].includes(createHash('sha256').update(html).digest('hex')), 'Unexpected pinned fixture for visual pair');
 const engine = process.env.C02_PROBE_BROWSER || 'chromium';
 if (!['chromium', 'webkit'].includes(engine)) throw Error('Unknown diagnostic browser');
@@ -85,7 +86,7 @@ try {
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
   const targetPair = process.env.C02_TARGET_PAIR === '1'
-    ? await captureTargetPair(page, screenshotPrefix, targetKind, process.env.C02_COMPARE_HERO_SKIN === '1') : null;
+    ? await captureTargetPair(page, screenshotPrefix, targetKind, process.env.C02_COMPARE_HERO_SKIN === '1', process.env.C02_TARGET_VIEW || 'isolated') : null;
   assert.deepEqual(errors, []);
   const characterDraws = await drawProbe.evaluate(probe => probe.snapshot());
   if (targetKind === 'hero') {

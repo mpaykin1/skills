@@ -153,6 +153,25 @@ jobs:
           C02_COMPARE_HERO_SKIN: '1'
           C02_PROBE_BROWSER: webkit
         run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-diagnostic.html" "$RUNNER_TEMP/three-worlds-hero-webkit"
+      - name: Compare hero profiles through the source compositor in Chromium
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_TARGET_KIND: hero
+          C02_TARGET_PAIR: '1'
+          C02_COMPARE_HERO_SKIN: '1'
+          C02_TARGET_VIEW: game
+        run: |
+          node conveyor/c02/probe-three-worlds.mjs "$RUNNER_TEMP/three-worlds-source.html" "$RUNNER_TEMP/three-worlds-compositor.html" --compositor
+          node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-compositor.html" "$RUNNER_TEMP/three-worlds-gameview-chromium"
+      - name: Compare hero profiles through the source compositor in WebKit
+        if: github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
+        env:
+          C02_TARGET_KIND: hero
+          C02_TARGET_PAIR: '1'
+          C02_COMPARE_HERO_SKIN: '1'
+          C02_TARGET_VIEW: game
+          C02_PROBE_BROWSER: webkit
+        run: node conveyor/c02/probe-three-worlds-browser.mjs "$RUNNER_TEMP/three-worlds-compositor.html" "$RUNNER_TEMP/three-worlds-gameview-webkit"
       - uses: actions/upload-artifact@v4
         if: always() && github.ref_name == 'work/conveyor/C02-ascii-from-inbox'
         with:

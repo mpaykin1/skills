@@ -11,9 +11,10 @@ const sourceHash = '2aafc5360d33a7a57ea52b5fbdfa48cd312bd79273df130d7431db36763a
 const runtime = fileURLToPath(new URL('./three-worlds-probe-runtime.mjs', import.meta.url));
 
 const [input, output, option] = process.argv.slice(2);
-if (option && option !== '--character-shader') throw Error('Unknown diagnostic option');
+if (option && !['--character-shader', '--compositor'].includes(option)) throw Error('Unknown diagnostic option');
 const characterShader = option === '--character-shader';
-if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html [--character-shader]');
+const compositor = option === '--compositor';
+if (!input || !output) throw Error('Usage: node probe-three-worlds.mjs PINNED_SOURCE.html NEW_DIAGNOSTIC.html [--character-shader|--compositor]');
 const bytes = await readFile(input);
 if (createHash('sha256').update(bytes).digest('hex') !== sourceHash) throw Error('Unexpected Three Worlds source SHA-256');
 const html = bytes.toString('utf8');
@@ -28,7 +29,12 @@ if (begin < 0 || end < 0 || pretty.indexOf(anchor, begin + 1) !== -1) throw Erro
 const bindings = 'CanvasTexture:Em,ClampToEdgeWrapping:Fn,LinearFilter:dn,LinearMipmapLinearFilter:Ms,ShaderChunk:Bt,ShaderMaterial:sn,Vector2:Ue';
 const body = pretty.slice(begin + anchor.length, end);
 const wrapper = `${anchor}if(q===globalThis.__isle?.scene)globalThis.__c02Scene=q;return C02AsciiProbe.renderWithAscii({${bindings}},q,()=>c02OriginalRender.call(this,q,ye));};function c02OriginalRender(q,ye){${body}\n        };`;
-const patched = pretty.slice(0, begin) + wrapper + pretty.slice(end + '\n        };'.length);
+let patched = pretty.slice(0, begin) + wrapper + pretty.slice(end + '\n        };'.length);
+if (compositor) {
+  const frame = 'Di.render(f), ob(f);';
+  if (patched.split(frame).length !== 2) throw Error('Pinned compositor seam changed');
+  patched = patched.replace(frame, 'globalThis.__c02RenderCompositor ||= () => Di.render(0);' + frame);
+}
 // Parse and compact the modified source before producing the temporary page.
 const compact = (await transform(patched, {minify: true})).code;
 const characterModule = fileURLToPath(new URL('./three-worlds-character-shader.mjs', import.meta.url)).replaceAll('\\', '/');
@@ -50,4 +56,4 @@ const replacement = `<script>${bundled.outputFiles[0].text}</script><script>${co
 const candidate = html.slice(0, script.index) + replacement + html.slice(script.index + script[0].length);
 await writeFile(output, candidate, {flag: 'wx'});
 console.log(JSON.stringify({sourceSha256: sourceHash, sourceBytes: bytes.length,
-  candidateBytes: Buffer.byteLength(candidate), characterShader, diagnosticOnly: true}));
+  candidateBytes: Buffer.byteLength(candidate), candidateSha256: createHash('sha256').update(candidate).digest('hex'), characterShader, compositor, diagnosticOnly: true}));
