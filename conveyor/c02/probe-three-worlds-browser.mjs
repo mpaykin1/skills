@@ -1,13 +1,17 @@
 // Diagnostic replay only; unsupported shaders intentionally prevent acceptance.
 import assert from 'node:assert/strict';
 import {installCharacterDrawProbe} from './character-draw-probe.mjs';
+import {captureTargetPair} from './target-visual-pair.mjs';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const requireTool = createRequire(new URL('../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/package.json', import.meta.url));
 const {chromium, webkit} = requireTool('playwright-core');
 const [input, screenshotPrefix] = process.argv.slice(2);
 if (!input) throw Error('Usage: node probe-three-worlds-browser.mjs DIAGNOSTIC.html [SCREENSHOT_PREFIX]');
 const html = await readFile(input);
+if (process.env.C02_TARGET_PAIR === '1') assert.equal(createHash('sha256').update(html).digest('hex'),
+  '1bef7f32a0ca568d029c037ec59329449f36642a50533f6f30cb3a87d3391004', 'Unexpected opt-in fixture for visual pair');
 const engine = process.env.C02_PROBE_BROWSER || 'chromium';
 if (!['chromium', 'webkit'].includes(engine)) throw Error('Unknown diagnostic browser');
 const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -73,6 +77,9 @@ try {
   assert.deepEqual(errors, []);
   if (engine === 'webkit') assert.deepEqual(await page.evaluate(() =>
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
+  const targetPair = process.env.C02_TARGET_PAIR === '1'
+    ? await captureTargetPair(page, screenshotPrefix) : null;
+  assert.deepEqual(errors, []);
   const characterDraws = await drawProbe.evaluate(probe => probe.snapshot());
   if (process.env.C02_REQUIRE_CHARACTER_SHADER === '1') {
     assert.ok(characterDraws.some(entry => Object.entries(entry.gpuPrograms).some(([key, program]) =>
@@ -84,5 +91,5 @@ try {
   }
   await drawProbe.evaluate(probe => probe.restore());
   await drawProbe.dispose();
-  console.log(JSON.stringify({characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
+  console.log(JSON.stringify({targetPair, characterDraws, diagnosticOnly: true, engine, ...inventory, movement: true, geometryRestored: true, errors}));
 } finally { await browser.close(); }
