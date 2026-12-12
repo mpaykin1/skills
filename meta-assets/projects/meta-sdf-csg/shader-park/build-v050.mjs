@@ -1,0 +1,24 @@
+import fs from 'node:fs';import {build} from 'esbuild';
+const read=p=>fs.readFileSync(p,'utf8');let html=read('meta-sdf-csg-v040.html'),worker=read('worker-v040-entry.mjs');
+function req(s,a,b){if(!s.includes(a))throw Error('Missing patch '+a.slice(0,100));return s.replace(a,b)}
+worker=req(worker,'polyOp=0,graph=null}=e.data;let m=graph?bakeProc(graph,72):bake(mode,time,cut,polyOp?56:72);','polyOp=0,graph=null,volume=null}=e.data;let m=volume?bakeVolume(volume):graph?bakeProc(graph,72):bake(mode,time,cut,polyOp?56:72);');
+worker+='\nfunction bakeVolume(vol){let m=indexMesh(surfaceNetVolume(vol));m.algorithm="GPU Shader Park/Surface Nets";if(edgeIssues(m)){m=indexMesh(polygonizeVolume(vol));m.algorithm="GPU Shader Park/tetra"}if(!m.indices.length)throw Error("Empty GPU SDF");m.edgeIssues=edgeIssues(m);return m;}';
+fs.writeFileSync('worker-v050-entry.mjs',worker);
+let result=await build({entryPoints:['worker-v050-entry.mjs'],bundle:true,format:'iife',platform:'browser',target:'es2020',minify:true,legalComments:'inline',write:false});
+let code=result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const marker='<script id="mesh-worker" type="text/plain">',a=html.indexOf(marker)+marker.length,b=html.indexOf('</script>',a);html=html.slice(0,a)+code+html.slice(b);
+html=req(html,'SDF Foundry 0.4.0','SDF Foundry 0.5.0');
+html=req(html,'</head>','<style>#sp{top:max(18px,env(safe-area-inset-top));bottom:auto;left:158px}@media(max-width:300px){#sp{left:145px}#load{left:81px}}</style></head>');
+html=req(html,'<button id="poly"','<button id="sp" title="Shader Park" aria-label="Сцены Shader Park">✺</button><button id="poly"');
+html=req(html,'if(!gl){polyButton.onclick','if(!gl){document.getElementById("sp").disabled=true;polyButton.onclick');
+let runtime=read('precision.js')+'\n'+read('sp-runtime.js').replace('SP_DATA',read('sp-compiled.json').replace(/<\/script/gi,'<\\/script'));
+html=req(html,'function releaseMesh(){',runtime+'\nfunction releaseMesh(){');
+html=req(html,'worker.postMessage({job:++job,mode,time:t,cut,polyOp,graph:graphDoc});','try{let volume=spIndex>=0?spSample():null;worker.postMessage({job:++job,mode,time:t,cut,polyOp,graph:graphDoc,volume},volume?[volume.values.buffer]:[])}catch(e){busy=false;meshButton.disabled=!mp;saveButton.disabled=false;err.textContent=e.message}');
+html=req(html,"a.download=(graphDoc?graphName:['sanctuary','organism','astrolabe'][data.mode])", "a.download=(spIndex>=0?spData.presets[spIndex].name:graphDoc?graphName:['sanctuary','organism','astrolabe'][data.mode])");
+html=req(html,'gb.onclick=()=>{if(busy)return;leavePreview();graphNext();','spButton.onclick=()=>{if(busy)return;leavePreview();graphClear();try{spSelect((spIndex+1)%3)}catch(e){spIndex=-1;err.textContent=e.message}};gb.onclick=()=>{if(busy)return;leavePreview();spSelect(-1);graphNext();');
+html=req(html,'leavePreview();graphSelect(d,f.name','leavePreview();spSelect(-1);graphSelect(d,f.name');
+html=req(html,'if(polyOp||graphDoc)requestMesh(false)','if(polyOp||graphDoc||spIndex>=0)requestMesh(false)');
+html=req(html,'leavePreview();graphClear();mode=(mode+1)%3','leavePreview();graphClear();spSelect(-1);mode=(mode+1)%3');
+html=req(html,'}else{gl.useProgram(program);gl.bindVertexArray(screenVAO);gl.uniform1f(loc.time,t);','}else if(spIndex>=0&&spProgram){spUniforms(false);gl.drawArrays(gl.TRIANGLES,0,3);}else{gl.useProgram(program);gl.bindVertexArray(screenVAO);gl.uniform1f(loc.time,t);');
+const licensePath='node_modules/shader-park-core/LICENSE';let notice=fs.existsSync(licensePath)?read(licensePath):read('SP-LICENSE.txt');html=req(html,'</head>','<!-- Shader Park 0.2.8 license:\n'+notice.replaceAll('--','—')+'\n--></head>');
+fs.writeFileSync('meta-sdf-csg-v050.html',html);console.log('bytes',Buffer.byteLength(html));
