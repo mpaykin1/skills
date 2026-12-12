@@ -54,6 +54,15 @@ test('pinned Observer counts completed frames and all composer passes in both mo
   assert.deepEqual(pair.original.errors, []);
   assert.deepEqual(pair.ascii.errors, []);
   assert.equal(pair.ascii.renderFps, null);
+  assert.equal(pair.semanticCandidates.status, 'INCOMPLETE');
+  assert.equal(pair.semanticCandidates.visibility, 'GPU_UNVERIFIED');
+  assert.ok(pair.semanticCandidates.rays > 0);
+  for (const probes of Object.values(pair.semanticCandidates.regions)) {
+    assert.ok(probes.length <= 64);
+    assert.ok(probes.every(probe => probe.gpuVisible === null));
+  }
+  console.log('Unverified semantic candidates', Object.fromEntries(Object.entries(pair.semanticCandidates.regions)
+    .map(([region, probes]) => [region, {count: probes.length, foreground: probes.filter(probe => probe.foreground.length).length}])));
   assert.notDeepEqual(pair.original.png, pair.ascii.png);
   if (process.env.OBSERVER_FRAMES) {
     await mkdir(process.env.OBSERVER_FRAMES, {recursive: true});
