@@ -368,11 +368,11 @@
       "legacyId": "N059",
       "features": "31 м, фермы 4–6 м, треугольники, верхние связи, перила, полосы теней",
       "status": "ЧЕРНОВИК",
-      "commit": "https://github.com/mpaykin1/skills/commit/49681ef1095a170dae5b95d01807d799500c0e11",
-      "addedKB": 4.884,
-      "candidate": "demos/N059-truss-v060.html",
+      "commit": "https://github.com/mpaykin1/skills/commit/5608f40c47c01765607b9446a91881fe21137d91",
+      "addedKB": 9.481,
+      "candidate": "demos/N059-truss-shadows-v060.html",
       "module": "assets/N059-through-truss.js",
-      "verification": "JS syntax checked; WebGL2 unavailable in local Chromium. Actual steel shadows, reference image comparison, all-view regression and FPS pending. Existing triangle budget already exceeded; do not promote.",
+      "verification": "Mesh-based bridge-only 512px depth maps integrated: static portal lamps cached, two moving headlights, shared surface/volume visibility. Runtime WebGL2, visual match, all-view regressions and mobile budget still pending. Caster coverage restricted to truss; other scene shadow approximations unchanged. Native Mesa GLES3.2: all 5 shader programs compiled and linked; not a WebGL2 frame test.",
       "geometry": {
         "span_m": 31,
         "truss_height_m": 5.05,
@@ -381,6 +381,14 @@
         "baseline_plus_housings_triangles": 320011,
         "submitted_triangles_total": 323047,
         "budget_pass": false
+      },
+      "shadowMaps": {
+        "static": 2,
+        "dynamic": 2,
+        "resolution": 512,
+        "caster": "actual truss instancing",
+        "runtimeVerified": false,
+        "nativeShaderCompile": true
       }
     },
     {
