@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "game": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coverage_limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_status": {
+            "enum": [
+              "observed",
+              "inferred",
+              "proposed",
+              "unknown"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "timecodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scene_layer": {
+            "type": "string"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "size_world": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "resolution_px": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "pivot_axes": {
+            "type": "string"
+          },
+          "render_method": {
+            "enum": [
+              "rgba_stack",
+              "volume",
+              "particles",
+              "shader",
+              "2d",
+              "hybrid"
+            ]
+          },
+          "slice_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "slice_step_world": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "directions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collision": {
+            "type": "string"
+          },
+          "sockets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "static_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clip_id": {
+                  "type": "string"
+                },
+                "from_state": {
+                  "type": "string"
+                },
+                "to_state": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "type": "string"
+                },
+                "interruptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "playback": {
+                  "enum": [
+                    "loop",
+                    "once",
+                    "hold"
+                  ]
+                },
+                "frame_count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "fps": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "duration_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "parameter_origin": {
+                  "enum": [
+                    "measured",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "phases": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "start_frame": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "end_frame": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "motion": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "start_frame",
+                      "end_frame",
+                      "motion"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "root_motion": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "frame": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "event": {
+                        "type": "string"
+                      },
+                      "socket": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "target_asset": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "frame",
+                      "event",
+                      "socket",
+                      "target_asset"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "entry_exit_pose": {
+                  "type": "string"
+                },
+                "collision_reaction": {
+                  "type": "string"
+                },
+                "lod_fallback": {
+                  "type": "string"
+                },
+                "visual_result": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "clip_id",
+                "from_state",
+                "to_state",
+                "trigger",
+                "interruptions",
+                "playback",
+                "frame_count",
+                "fps",
+                "duration_s",
+                "parameter_origin",
+                "phases",
+                "root_motion",
+                "events",
+                "entry_exit_pose",
+                "collision_reaction",
+                "lod_fallback",
+                "visual_result"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "source",
+          "source_status",
+          "confidence",
+          "timecodes",
+          "scene_layer",
+          "appearance",
+          "parts",
+          "size_world",
+          "resolution_px",
+          "pivot_axes",
+          "render_method",
+          "slice_count",
+          "slice_step_world",
+          "directions",
+          "variants",
+          "collision",
+          "sockets",
+          "priority",
+          "static_reason",
+          "clips"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "event_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_asset": {
+            "type": "string"
+          },
+          "source_clip": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "target_asset": {
+            "type": "string"
+          },
+          "target_clip": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_asset",
+          "source_clip",
+          "event",
+          "target_asset",
+          "target_clip"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "game",
+    "sources",
+    "coverage_limits",
+    "assets",
+    "event_links",
+    "gaps"
+  ],
+  "additionalProperties": false
+}
