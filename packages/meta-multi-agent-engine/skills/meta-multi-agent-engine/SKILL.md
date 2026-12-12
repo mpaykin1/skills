@@ -2,7 +2,7 @@
 name: meta-multi-agent-engine
 description: Coordinate ChatGPT and Claude through the same META SKILLS catalog, Slack workspace and versioned GitHub task state. Use on cross-agent requests and continuation of shared development.
 ---
-# META MULTI-AGENT ENGINE v0.1.0
+# META MULTI-AGENT ENGINE v0.1.1
 
 ## Start
 1. Read https://github.com/mpaykin1/skills/blob/main/README.md and the current META FINISH FAST SKILL.md at packages/meta-finish-fast/skills/meta-finish-fast/SKILL.md. Apply its PLAN GATE and existing project rules. Read Skill Nexus at packages/skill-synergy-manager/skills/nexus-project-operator/SKILL.md for inventory and ownership.
@@ -26,7 +26,11 @@ Prefer the existing truly shared authorized Beads store when present. For this i
 - Work on separate authorized branches. Check actual source, apply the original skill, preserve last known working build, run relevant checks. Publish exact commit/PR/artifact links only when available.
 - Finish using a fresh CAS, matching owner and revision; set done only if acceptance is met, record result and clear lease. Otherwise set blocked with specific reason, preserve artifact and clear lease. Never claim verification by another agent unless it actually reviewed the result.
 - For agent handoff, post canonical task ID/link, commit SHA, approved source skill path, one next action and blocker to #multi-agent; do not auto-trigger another agent merely because a message exists.
-- Sync updates by reading current catalog each cycle and using Skill Nexus's inventory procedure. Native plugin releases require separate authorized publication. No unattended dispatch until event handling and agent access are verified. No paid APIs by default.
+- Sync updates by reading current catalog each cycle and using Skill Nexus's inventory procedure. Native plugin releases require separate authorized publication. Use scheduled polling; verify each agent's own access before dispatch, and never assume a Slack post starts another agent. No paid APIs by default.
 
 ## Limits
 This package is a portable instruction and coordination layer, not a running MCP service, native Claude installation, Slack bot, or autonomous agent runtime. Claude must be connected to the owner's Slack and authorized GitHub or a compatible MCP server. Actual cross-agent execution, automated dispatch, and private connector access require separate verification.
+
+
+## META LIVE SKILL SYNC — mandatory shared-source gate
+For every owner-authorized skill change, apply [META LIVE SKILL SYNC](https://github.com/mpaykin1/skills/blob/lab/meta-multi-agent-engine-v010/packages/meta-multi-agent-engine/LIVE_SKILL_SYNC.md). Read current GitHub main at a pinned commit before work. After verified changes, immediately mirror authorized complete source, scripts, shaders and required dependencies through the existing guarded GitHub PR workflow; do not wait for the hourly fallback. Update the catalog only after actual source readback. Record any release drift or publication blocker in the existing canonical queue. Notify #skill-updates once per verified package/commit, respecting Slack send permissions. The hourly inventory cycle repairs missing mirrors and checks reverse Claude-to-ChatGPT updates; it does not replace immediate publishing. This gate does not waive the existing quality, ownership, licensing or merge rules.
