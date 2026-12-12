@@ -1,0 +1,41 @@
+name: Shared skills sync (ma-09)
+# Ежечасная бесплатная проверка общей библиотеки Claude + ChatGPT + Codex.
+# Только читает репозиторий: каталог index, список ChatGPT, лицензии открытого кода, чтение скила по SHA,
+# следующая задача с доски для каждого исполнителя. Один прогон за раз (concurrency), без платных API.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shared-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Library index (R1–R6)
+        run: python3 tools/catalog_index.py --check
+      - name: ChatGPT ↔ GitHub versions (ma-06)
+        run: |
+          if [ -f tools/version_sync.py ]; then python3 tools/version_sync.py --check && python3 tools/version_sync.py; fi
+      - name: Open-source pins and licenses (ma-08)
+        run: python3 tools/oss_check.py --check
+      - name: Same skill at the same SHA (os-01)
+        run: python3 tools/skill_at_sha.py . meta-finish-fast | tee /tmp/sha.json
+      - name: Next task from the board (ma-07)
+        run: |
+          {
+            echo '## Общая библиотека — прогон'
+            echo "main: \`$(git rev-parse HEAD)\`"
+            echo '```'
+            python3 -c "import json;d=json.load(open('/tmp/sha.json'));print(d['name'],d['version'],d['commit'])"
+            for who in claude chatgpt codex; do echo "--- $who"; python3 tools/next_task.py --me "$who" --pkg "общие"; done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
