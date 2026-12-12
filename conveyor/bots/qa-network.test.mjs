@@ -4,10 +4,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {createServer} from 'node:http';
-import {chromium} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
+import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 import {preflight} from './qa.mjs';
 
-test('QA rejects WebSocket attempts without connecting to the external server', {timeout: 30_000}, async context => {
+for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
+test(name + ': QA rejects WebSocket attempts without connecting to the external server', {timeout: 30_000}, async context => {
   const root = await mkdtemp(join(tmpdir(), 'qa-network-'));
   context.after(() => rm(root, {recursive: true, force: true}));
   const baseline = join(root, 'baseline.html'), candidate = join(root, 'candidate.html');
@@ -21,8 +22,8 @@ test('QA rejects WebSocket attempts without connecting to the external server', 
   const socketURL = origin.replace('http:', 'ws:') + '/game';
   // Positive control: the listener is reachable by the same browser engine.
   // A rejected handshake is sufficient to observe an actual upgrade attempt.
-  const browser = await chromium.launch({executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+  const browser = await engine.launch(engine === chromium ? {executablePath: process.env.CONVEYOR_CHROMIUM || undefined,
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']} : {});
   try {
     const page = await browser.newPage();
     await page.goto(origin);
@@ -34,7 +35,7 @@ test('QA rejects WebSocket attempts without connecting to the external server', 
   } finally { await browser.close(); }
   await writeFile(baseline, prefix + '<!--' + ' '.repeat(500) + '-->');
   await writeFile(candidate, prefix + '<script>new WebSocket(' + JSON.stringify(socketURL) + ');</script>');
-  const selectedProfiles = [{name: 'chromium-390x844', engine: chromium,
+  const selectedProfiles = [{name: name + '-390x844', engine,
     options: {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}}];
   const clean = await preflight({baseline, candidate: baseline, selectedProfiles});
   assert.equal(clean.status, 'pending', JSON.stringify(clean));
@@ -44,3 +45,4 @@ test('QA rejects WebSocket attempts without connecting to the external server', 
   assert.ok(broken.checks[0].errors.some(error => error.includes('Внешний WebSocket: ' + socketURL)));
   assert.equal(upgrades, 1, 'Guarded preflight must not make another server connection');
 });
+}
