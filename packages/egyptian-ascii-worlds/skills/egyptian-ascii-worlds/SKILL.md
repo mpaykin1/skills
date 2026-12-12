@@ -3,7 +3,7 @@ name: egyptian-ascii-worlds
 description: Создание и доработка монументальных египетских игровых миров, SAND THRONE, черно-золотой ASCII-гравюры и строительства с сохранением исходных объектов и анимаций HYBRID × ATLAS × LITHIUM.
 ---
 
-# EGYPTIAN ASCII WORLDS v1.1.0
+# EGYPTIAN ASCII WORLDS v1.2.0
 
 ## Маршрутизация и неизменяемые исходники
 Применять при запросах на египетский мир, пирамиды, трон, пустыню, Нил, строительство, SAND THRONE или египетский эскиз. При продолжении проекта сначала открыть последнюю рабочую сборку и реестр, а не начинать сцену заново. Эталонный исходник: `references/Sand_Throne_Atlas_v11.html` в репозитории пакета; если не включен в локальную копию, взять тот же файл из [релиза](https://github.com/mpaykin1/meta6-lab/releases/download/sand-throne-preview-20261211/Sand_Throne_Atlas_v11.html) или с подключенного ПК `C:\Users\user\Documents\META_ASSETS\SAND_THRONE\Sand_Throne_Atlas_v11.html`. Исходники Blender, GLB и ASSET_PLAN.json на том же ПК сохранять без изменений. Проверять реальные файлы и идентификаторы; не придумывать отсутствующий ассет. Базовая версия v11 содержит 45 семейств, 114 экземпляров по предыдущей проверке; считать актуальное количество из текущей сборки, а не из обещаний. ID плана и ID префикса GLB могут различаться: сопоставлять по имени и runtime ID, а не по порядку строк.
@@ -33,3 +33,11 @@ description: Создание и доработка монументальных
 
 ## Runtime v12
 Run scripts/build_egyptian_engraving_v12.py against references/Sand_Throne_Atlas_v11.html, writing a separate output. Candidate: references/Sand_Throne_Engraving_v12.html. Four implemented modules: profile switch, engraving shader, graphic lighting, material dispatch. Composition, layers, crowd routes, contact and UI remain partial; visual parity is not established. 45 families, 130 instances, including 16 extra workers. Preserve baseline and all original assets.
+
+## Runtime v13 — compositional scene and supported crowd routes
+After generating v12, run scripts/build_egyptian_tableau_v13.py with the v12 file as the first argument and a new v13 file as the second. The patch is deliberately version-specific and fails on missing or ambiguous anchors. Preserve original model recipes byte-for-byte; keep the source and last verified build.
+- Layout: preserve all actors; relocate columns and obelisks to open the construction axis; throne and seated actor retain the same transform. Separate portrait and landscape cameras, avoid a frontal throne close-up. The v13 camera is a first compositional implementation, not a universal automatic composition solver.
+- Surface contact: extract the actual ramp wedge vertices from the protected asset packet; derive slope and support height from them. Share its world transform with 16 independently phased workers. Adjust ankle targets and foot pitch before fixed-length IK. Record post-skin joint continuity and stance ankle error; these are diagnostics, not proof of sole mesh or cargo contact. No claim of collision-free loaded hauling without verification.
+- Material grammar: local-space ankh incisions and frieze bands on selected stone architecture; original Atlas mode retains its materials. No replacement of meshes.
+- UI: use only live pyramid block count and progress, no fictional economy. Larger strategic HUD, map, trade, and events remain deferred until actual mechanics exist.
+- Runtime verification: preserve 45 asset families and 130 actor instances in this baseline. Compare actual frames, contact diagnostics, portrait/landscape, offline start and controls. Exact reference parity, full cargo contacts, other guard checks and physical iPhone remain unverified.
