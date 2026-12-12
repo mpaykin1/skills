@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function probeObserverJump(page, plan) {
-  assert.equal(plan.cases.length, 1);
+  assert.equal(plan.cases.length, 2);
   const scenario = plan.cases[0];
   assert.equal(scenario.scenarioId, 'jump-release-land');
   assert.deepEqual(scenario.actions.map(action => action.command), ['press-space', 'release-space', 'observe-landing']);
@@ -34,5 +34,42 @@ export async function probeObserverJump(page, plan) {
     return {driver: 'trusted-keyboard', airborne: true, released: true, landed: true};
   } finally {
     await page.evaluate(() => { window.__qaJumpObserver.abort(); delete window.__qaJumpObserver; delete window.__qaJumpEvents; });
+  }
+}
+
+export async function probePausedJump(page, plan) {
+  assert.equal(plan.cases.length, 2);
+  const scenario = plan.cases[1];
+  assert.equal(scenario.scenarioId, 'paused-space-denied');
+  assert.deepEqual(scenario.actions.map(action => action.command), ['press-space-while-paused', 'release-space', 'observe-no-queued-jump']);
+  assert.deepEqual(scenario.actions.map(action => action.parameters), [{clockInterval: .3, maxDrift: .01}, {}, {}]);
+  assert.deepEqual(scenario.expected.map(outcome => outcome.id), ['blocked', 'not-queued']);
+  const read = () => page.evaluate(() => ({state: window.__isle.G.state, time: window.__isle.G.time,
+    position: window.__isle.player.pos.toArray(), held: window.__isle.player.jumpHeld, queued: window.__isle.player.jumpBuf}));
+  const before = await read();
+  assert.equal(before.state, 'paused'); assert.equal(before.held, false);
+  await page.evaluate(() => {
+    window.__qaPausedJumpObserver = new AbortController(); window.__qaPausedJumpTrusted = false;
+    addEventListener('keydown', event => {
+      if (event.code === 'Space' && event.isTrusted) window.__qaPausedJumpTrusted = true;
+    }, {signal: window.__qaPausedJumpObserver.signal});
+  });
+  try {
+    await page.keyboard.down('Space');
+    let during;
+    try {
+      await page.waitForFunction(time => window.__isle.G.time > time + .3, before.time, {timeout: 15_000});
+      during = await read();
+    } finally { await page.keyboard.up('Space'); }
+    const after = await read();
+    assert.equal(await page.evaluate(() => window.__qaPausedJumpTrusted), true);
+    for (const sample of [during, after]) {
+      assert.equal(sample.state, 'paused'); assert.equal(sample.held, false);
+      assert.equal(sample.queued, before.queued, 'Paused input must not create a future jump request');
+      assert.ok(Math.hypot(...sample.position.map((value, i) => value - before.position[i])) < .01);
+    }
+    return {driver: 'trusted-keyboard', blocked: true, jumpNotQueued: true};
+  } finally {
+    await page.evaluate(() => { window.__qaPausedJumpObserver.abort(); delete window.__qaPausedJumpObserver; delete window.__qaPausedJumpTrusted; });
   }
 }

@@ -77,6 +77,12 @@
       "source": "window.__isle.player.pos/vel/onGround",
       "unit": "world height and vertical speed",
       "method": "Read grounded start, positive airborne ascent and return to the initial ground height"
+    },
+    {
+      "id": "paused-jump-state",
+      "source": "window.__isle.G.state/G.time and player.pos/jumpBuf/jumpHeld",
+      "unit": "state, world distance and jump request",
+      "method": "Observe continuing render clock during a real paused interval; input must not alter position or queue a jump"
     }
   ],
   "contracts": [
@@ -154,6 +160,75 @@
             "airborne",
             "released",
             "landed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paused-jump-denied",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "paused player body",
+      "classification": "actor",
+      "allowed": false,
+      "preconditions": [
+        "Run paused through its original menu",
+        "Prior jump released and no jump-held flag"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-space",
+        "paused-jump-state"
+      ],
+      "outcomes": [
+        {
+          "id": "blocked",
+          "description": "Paused Space cannot move the player",
+          "observations": [
+            "trusted-space",
+            "paused-jump-state"
+          ]
+        },
+        {
+          "id": "not-queued",
+          "description": "Paused input does not queue a later jump or leave jumpHeld set",
+          "observations": [
+            "paused-jump-state"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "paused-space-denied",
+          "condition": "denied",
+          "description": "Hold actual Space while paused, release, and verify no movement/request",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "press",
+              "command": "press-space-while-paused",
+              "parameters": {
+                "clockInterval": 0.3,
+                "maxDrift": 0.01
+              }
+            },
+            {
+              "id": "release",
+              "command": "release-space",
+              "parameters": {}
+            },
+            {
+              "id": "observe",
+              "command": "observe-no-queued-jump",
+              "parameters": {}
+            }
+          ],
+          "expects": [
+            "blocked",
+            "not-queued"
           ]
         }
       ]

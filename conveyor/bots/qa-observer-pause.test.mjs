@@ -6,7 +6,7 @@ import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {prepareGameplayPlan} from './qa-contracts.mjs';
 import {probeChromiumJoystick} from './qa-observer-joystick.mjs';
-import {probeObserverJump} from './qa-observer-jump.mjs';
+import {probeObserverJump, probePausedJump} from './qa-observer-jump.mjs';
 import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 
 // A real input regression only; this does not constitute full C06 coverage.
@@ -62,6 +62,7 @@ test('pinned Observer jumps, moves and pauses through real controls', {timeout: 
   await page.locator('#v5Pause').tap();
   await page.waitForFunction(() => window.__isle.G.state === 'paused');
   assert.equal(await page.locator('#v5Pause').isVisible(), true);
+  console.log('paused jump scoped contract', await probePausedJump(page, jumpPlan));
   const position = await page.evaluate(() => window.__isle.player.pos.toArray());
   const pausedTime = await page.evaluate(() => window.__isle.G.time);
   await page.keyboard.down('KeyW');
