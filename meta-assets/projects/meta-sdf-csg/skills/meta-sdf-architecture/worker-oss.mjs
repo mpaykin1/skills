@@ -1,0 +1,1 @@
+import {createVariant} from './infinite-oss.mjs';self.onmessage=e=>{let {id,family,seed,history}=e.data;try{let m=createVariant(family,seed,history,72);self.postMessage({id,model:m},[m.qp.buffer,m.qn.buffer,m.i.buffer,m.fingerprint.buffer])}catch(error){self.postMessage({id,error:error.message})}};
