@@ -62,3 +62,7 @@ description: Обязательный универсальный протоко�
 
 ## 7. Совместимость
 META FINISH FAST — сквозной диспетчер порядка работ, не замена профильным скилам. Сохраняй их требования качества, лицензий, сохранности, мобильной производительности, анимаций и авторского стиля. Не применяй непроверенные зависимости без необходимости. Не дублируй механизмы существующих скилов. Переиспользуй их результаты для кратчайшего пути к готовому продукту.
+
+
+## META LIVE SKILL SYNC — mandatory shared-source gate
+For every owner-authorized skill change, apply [META LIVE SKILL SYNC](https://github.com/mpaykin1/skills/blob/lab/meta-multi-agent-engine-v010/packages/meta-multi-agent-engine/LIVE_SKILL_SYNC.md). Read current GitHub main at a pinned commit before work. After verified changes, immediately mirror authorized complete source, scripts, shaders and required dependencies through the existing guarded GitHub PR workflow; do not wait for the hourly fallback. Update the catalog only after actual source readback. Record any release drift or publication blocker in the existing canonical queue. Notify #skill-updates once per verified package/commit, respecting Slack send permissions. The hourly inventory cycle repairs missing mirrors and checks reverse Claude-to-ChatGPT updates; it does not replace immediate publishing. This gate does not waive the existing quality, ownership, licensing or merge rules.

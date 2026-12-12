@@ -1,0 +1,126 @@
+{
+  "schema": "meta-multi-agent-queue/v1",
+  "revision": 5,
+  "project": "META MULTI-AGENT ENGINE",
+  "canonical_branch": "lab/meta-multi-agent-engine-v010",
+  "task_statuses": [
+    "pending",
+    "claimed",
+    "blocked",
+    "done"
+  ],
+  "tasks": [
+    {
+      "id": "MA-01",
+      "title": "Slack channels",
+      "dependencies": [],
+      "status": "done",
+      "acceptance": "Nine named channels created in owner workspace",
+      "result": "9 channel creations returned success",
+      "scope": "Slack only"
+    },
+    {
+      "id": "MA-02",
+      "title": "Portable skill and catalog entry",
+      "dependencies": [
+        "MA-01"
+      ],
+      "status": "done",
+      "acceptance": "Skill and catalog entry readable at same GitHub revision, with current catalog resolution",
+      "scope": "mpaykin1/skills integration branch",
+      "result": "Skill and catalog entry read back from integration branch; 36 catalog packages; no runtime claim."
+    },
+    {
+      "id": "MA-03",
+      "title": "Claude authorized access and round trip",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Claude reads canonical skill at pinned SHA and independently claims/completes a harmless shared task",
+      "scope": "Slack and authorized GitHub access",
+      "blocker": "Claude connection and authorized access not verified"
+    },
+    {
+      "id": "MA-04",
+      "title": "MCP common skill access",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Existing MCP service safely lists/resolves public skills and both clients read same revision",
+      "scope": "existing authorized MCP sandbox",
+      "optional": true,
+      "note": "Owner approved direct GitHub + Slack; MCP is optional and not on critical path."
+    },
+    {
+      "id": "MA-05",
+      "title": "META FINISH shared queue and duplication guard",
+      "dependencies": [
+        "MA-02"
+      ],
+      "status": "pending",
+      "acceptance": "Two clients demonstrate CAS conflict protection and resume same project without duplicate writes",
+      "scope": "integration queue only",
+      "result": "Local conflict test: the previous skill resolver read a different source when an unrelated Git fetch replaced FETCH_HEAD. The candidate at c04fc4c270f840ba52703952e1666cd8057fb877 reads its own pinned commit, leaves FETCH_HEAD unchanged, and removes the temporary ref even when the package is absent. Independent live Claude/GitHub queue acceptance remains pending."
+    },
+    {
+      "id": "MA-06",
+      "title": "Skill Nexus version and status sync",
+      "dependencies": [
+        "MA-02",
+        "MA-05"
+      ],
+      "status": "pending",
+      "acceptance": "Both clients resolve current public skill source at identical immutable SHA; complete paginated owner inventory reconciled to verified source files and versions including aliases and exclusions; immediate publication gate and deduplicated Slack notices verified, no false native-release claims.",
+      "scope": "skills and Slack",
+      "note": "Live sync contract and resolver committed; actual reconciliation and Claude independent readback remain pending. Baseline: 55 owned plugins, 35 main catalog entries, 33 exact-name version differences, 22 unmatched names (aliases not yet checked)."
+    },
+    {
+      "id": "MA-07",
+      "title": "Task router and quality guard",
+      "dependencies": [
+        "MA-03",
+        "MA-05"
+      ],
+      "status": "pending",
+      "acceptance": "Owner-approved cross-agent handoff and independent review completed",
+      "scope": "integration sandbox"
+    },
+    {
+      "id": "MA-08",
+      "title": "Open source and game delivery",
+      "dependencies": [
+        "MA-06"
+      ],
+      "status": "pending",
+      "acceptance": "One licensed pinned OSS improvement verified and a real playable artifact linked in Slack",
+      "scope": "authorized sandbox only"
+    },
+    {
+      "id": "MA-09",
+      "title": "Automation engine",
+      "dependencies": [
+        "MA-03",
+        "MA-07"
+      ],
+      "status": "pending",
+      "acceptance": "Authorized recurring or event-triggered bounded task runs successfully without duplicate work or paid APIs",
+      "scope": "new automation only",
+      "blocker": "Five hourly ChatGPT automations updated and verified; first successful scheduled cross-agent execution and Claude polling not yet verified."
+    },
+    {
+      "id": "MA-10",
+      "title": "Shared architecture decisions and release",
+      "dependencies": [
+        "MA-06",
+        "MA-07",
+        "MA-08",
+        "MA-09"
+      ],
+      "status": "pending",
+      "acceptance": "Both agents resolve shared decisions and owner-approved release; no changes to meta6",
+      "scope": "skills integration"
+    }
+  ]
+}
