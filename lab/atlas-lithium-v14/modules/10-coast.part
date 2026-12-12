@@ -1,0 +1,52 @@
+// TIDAL COAST: shared tide clock, articulated fauna, revealed ancient causeway.
+function tide11(s){return -1.15+.72*Math.sin(s*.23);}
+function createTidalCoast(){
+ const C=[72,-29], W=[86,10], old=verts, oldSeed=seed;verts=[];seed=80119;
+ // Intertidal ruins: segmented causeway, arches, carved columns and tidal pools.
+ function block(x,y,z,w,h,d,m){let a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],A=add(a,[0,h,0]),B=add(b,[0,h,0]),D=add(c,[0,h,0]),E=add(e,[0,h,0]);quad(A,E,D,B,m);quad(a,b,B,A,m);quad(b,c,D,B,m);quad(c,e,E,D,m);quad(e,a,A,E,m);}
+ for(let j=0;j<12;j++){let x=C[0]-4+j*.76,z=C[1]+.35*Math.sin(j*.4);for(let k=-1;k<=1;k++)block(x,-2.02,z+k*.72,.71,.53+.025*Math.sin(j+k),.66,42);if(j%3===0)for(let k of [-1,1]){let p=[x,-1.65,z+k*1.32];tube(p,add(p,[0,.83,0]),.16,.12,42,9);tube(add(p,[0,.75,0]),add(p,[0,.87,0]),.22,.19,43,9);}}
+ for(let j=0;j<5;j++){let x=C[0]-2+j*1.65,z=C[1]-3;let prev;for(let k=0;k<=20;k++){let a=PI*k/20,p=[x+.7*Math.cos(a),-1.55+.68*Math.sin(a),z];if(prev)tube(prev,p,.095,.095,42,7);prev=p;}for(let k of [-1,1])tube([x+k*.7,-2.3,z],[x+k*.7,-1.55,z],.14,.095,42,8);}
+ const ruins=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=old;seed=oldSeed;
+ const vsrc=`#version 300 es
+ ${common}
+ layout(location=0)in vec3 p;layout(location=1)in vec3 part;
+ uniform vec4 actor;uniform vec3 pose;uniform int species;out vec3 wp,rp;flat out int pigment;
+ mat2 R(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+ vec3 limb(vec3 A,vec3 B,vec3 q){vec3 d=normalize(B-A),u=normalize(cross(d,abs(d.y)>.9?vec3(1,0,0):vec3(0,1,0))),v=cross(d,u);return mix(A,B,q.x)+u*q.y+v*q.z;}
+ void main(){vec3 q=p;rp=p;int k=int(part.x+.5);pigment=int(part.z+.5);float ph=pose.z;
+ if(species==0){float tail=smoothstep(.1,2.75,-p.x);q.y+=tail*tail*.48*sin(t*2.5+p.x*.95+ph);if(k==1){float s=sign(p.z);q.y+=abs(p.z)*.23*sin(t*2.5+ph+s*.4);}q.xy=R(pose.y)*q.xy;}
+ else {if(k>=1&&k<=3){float side=part.y,leg=float(k-1),a=(leg-1.)*.32;float f=fract(t*2.05+ph*.159+leg*.5+(side>0.?0.:.5));float swing=sin(f*6.2831853),lift=max(0.,swing);vec3 A=vec3(a,.04,side*.34),B=vec3(a+.13+.10*swing,.12+lift*.06,side*.59),D=vec3(a-.13+.23*cos(f*6.2831853),-.22+lift*.18,side*(.86-.04*lift));q=limb(A,B,p);if(pigment==4)q=limb(B,D,p);}
+ else if(k==4){float side=part.y;float a=side*.14*sin(t*2.7+ph);q.xz=R(a)*vec2(q.x-.32,q.z-side*.35)+vec2(.32,side*.35);}
+ else if(k==5){float side=part.y;q.xz=R(side*(.12+.18*sin(t*2.7+ph)))*vec2(q.x-.77,q.z-side*.42)+vec2(.77,side*.42);}}
+ q*=actor.w;q.xz=R(pose.x)*q.xz;wp=q+actor.xyz;gl_Position=project(wp);}`;
+ const fsrc=`#version 300 es
+ ${common}
+ in vec3 wp,rp;flat in int pigment;uniform int species;uniform sampler2D glyphs;out vec4 frag;
+ void main(){vec3 N=normalize(cross(dFdx(wp),dFdy(wp)));if(dot(N,eye-wp)<0.)N=-N;vec3 V=normalize(eye-wp);float d=length(eye-wp),l=.48+.52*max(0.,dot(N,sunDir()));vec3 c;
+ if(species==0){c=mix(vec3(.095,.19,.23),vec3(.55,.66,.65),1.-smoothstep(-.55,-.15,rp.y));if(pigment==2)c=vec3(.025,.035,.03);if(pigment==3)c=vec3(.30,.41,.43);c*=.85+.25*fb(rp.xz*8.);}
+ else{c=pigment==2?vec3(.025,.02,.015):mix(vec3(.28,.09,.035),vec3(.83,.39,.15),smoothstep(-.22,.26,rp.y));c*=.80+.28*fb(rp.xz*14.);}
+ float cell=max(.035,d*.003);vec2 g=rp.xz/cell;float ink=texture(glyphs,vec2((3.+floor(rnd(floor(g))*3.)+fract(g.x))/12.,fract(g.y))).r;c*=l*(.83+.34*ink);c+=vec3(.40,.51,.49)*pow(max(0.,dot(reflect(-sunDir(),N),V)),24.)*.32;c=mix(c,haze(),(1.-exp(-d*.0055))*.85);if(underwater()>.5)c=seaFog(c,wp);frag=vec4(c,1.);}`;
+ const P=prog(vsrc,fsrc);let mesh=[];
+ function tr(a,b,c,k=0,s=0,m=0){for(let p of [a,b,c])mesh.push(...p,k,s,m);}
+ function qu(a,b,c,d,k=0,s=0,m=0){tr(a,b,c,k,s,m);tr(a,c,d,k,s,m);}
+ function ell(x,y,z,rx,ry,rz,k=0,s=0,m=0,n=14,r=8){const pos=(i,j)=>{let a=PI*i/r,b=TAU*j/n;return [x+rx*Math.cos(a),y+ry*Math.sin(a)*Math.cos(b),z+rz*Math.sin(a)*Math.sin(b)]};for(let i=0;i<r;i++)for(let j=0;j<n;j++)qu(pos(i,j),pos(i+1,j),pos(i+1,j+1),pos(i,j+1),k,s,m);}
+ const profile=[[-2.85,.045,.14],[-2.4,.15,.16],[-1.75,.25,.32],[-1.05,.48,.57],[-.2,.64,.72],[.65,.66,.65],[1.35,.51,.53],[1.78,.30,.38],[1.96,.15,.21],[2.02,.03,.03]];
+ for(let i=0;i<profile.length-1;i++)for(let j=0;j<22;j++){let p=(k,l)=>{let [x,y,z]=profile[k],a=TAU*l/22;return [x,y*Math.cos(a),z*Math.sin(a)]};qu(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1));}
+ // Tail flukes, pectoral fins and dorsal fin are solid tapered surfaces.
+ function fin(points,k,m){let mid=points.reduce((a,b)=>add(a,b),[0,0,0]).map(x=>x/points.length);for(let j=0;j<points.length;j++){let a=points[j],b=points[(j+1)%points.length];tr(a,b,add(mid,[0,.065,0]),k,0,m);tr(b,a,add(mid,[0,-.065,0]),k,0,m);}}
+ for(let s of [-1,1]){fin([[-2.52,0,0],[-2.78,.03,s*.68],[-3.27,.015,s*1.28],[-3.12,-.01,s*.52],[-2.83,-.03,0]],0,3);fin([[.67,-.2,s*.48],[.23,-.36,s*1.2],[-.45,-.44,s*1.52],[-.36,-.23,s*.70]],1,3);ell(1.32,.13,s*.47,.085,.055,.055,0,0,2,8,5);}
+ fin([[-.72,.52,0],[-1.05,.91,0],[-1.34,.66,0],[-1.63,.29,0]],0,3);const whale=buffer(mesh,6,[[0,3,0],[1,3,3]]);mesh=[];
+ ell(0,0,0,.43,.23,.49,0,0,0,16,8);for(let s of [-1,1]){ell(.36,.16,s*.22,.07,.095,.065,0,s,0);ell(.40,.23,s*.22,.055,.055,.055,0,s,2,8,5);ell(.61,.03,s*.39,.26,.115,.13,4,s,0);ell(.88,.02,s*.48,.20,.075,.075,5,s,0);ell(.86,-.04,s*.36,.20,.055,.066,4,s,0);for(let leg=1;leg<=3;leg++)for(let seg=0;seg<2;seg++){let r=seg?.040:.055;for(let j=0;j<7;j++){let point=(f,a)=>[f,r*(1-.4*f)*Math.cos(a),r*(1-.4*f)*Math.sin(a)];let a=j*TAU/7,b=(j+1)*TAU/7;qu(point(0,a),point(0,b),point(1,b),point(1,a),leg,s,seg?4:3);}}}
+ const crab=buffer(mesh,6,[[0,3,0],[1,3,3]]);
+ // Arc-length-smooth looping breach; vertical speed determines body pitch.
+ function whalePose(i,s){let a=s*.13+i*2.094,ph=i*3.7,u=((s+i*6)%18+18)%18;let rise=u>3&&u<9?Math.sin((u-3)*PI/6)**2:0;let dRise=u>3&&u<9?PI/6*Math.sin((u-3)*PI/3):0;return {pos:[W[0]+6*Math.cos(a),tide11(s)-1.65+4.8*rise,W[1]+5.5*Math.sin(a)],yaw:Math.atan2(5.5*Math.cos(a),-6*Math.sin(a)),pitch:Math.atan2(dRise*4.8,.78)*.65,ph};}
+ function crabPose(i,s){let a=i*2.39996+s*(.10+.014*(i%3)),r=1.4+3.6*Math.sqrt((i+.5)/24),x=C[0]+Math.cos(a)*r,z=C[1]+4.8+Math.sin(a)*r*.61;let retreat=6.2*smooth(-1.45,-.43,tide11(s));z+=retreat;let y=globalHeight(x,z)+.24;return {pos:[x,y,z],yaw:a,ph:i*1.73};}
+ function draw(E,F,Rt,U,lens){uniforms(world,0,E,F,Rt,U,lens);if(Math.hypot(E[0]-C[0],E[2]-C[1])<65)drawMesh(ruins);uniforms(P,0,E,F,Rt,U,lens);
+ const actor=(m,id,a,size)=>{gl.uniform1i(loc(P,'species'),id);gl.uniform4f(loc(P,'actor'),...a.pos,size);gl.uniform3f(loc(P,'pose'),a.yaw,a.pitch||0,a.ph);drawMesh(m);};
+ if(Math.hypot(E[0]-W[0],E[2]-W[1])<70)for(let i=0;i<3;i++)actor(whale,0,whalePose(i,time),1.25+i*.12);
+ if(Math.hypot(E[0]-C[0],E[2]-C[1])<45)for(let i=0;i<24;i++){let a=crabPose(i,time);actor(crab,1,a,.66+.12*(i%3));}}
+ function view(id){return id===20?{E:[W[0]-13,6,W[1]+12],target:[W[0],.4,W[1]]}:id===21?{E:[C[0]-6,4,C[1]+11],target:[C[0],-1.3,C[1]+4]}:{E:[C[0]+4,5,C[1]+8],target:[C[0],-1.3,C[1]]};}
+ return {center:C,whales:W,draw,view};
+}
+const coast11=createTidalCoast();
+// 12: Viaducts, connected railway loops and cyclic hydraulic lock. Same Atlas clock and depth buffer.

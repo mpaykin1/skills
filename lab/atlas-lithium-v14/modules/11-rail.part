@@ -1,0 +1,47 @@
+function createRailWorks(){
+ const old=verts,os=seed;verts=[];seed=120411;
+ const take=()=>{const b=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=[];return b;};
+ function block(x,y,z,w,h,d,m){const A=[x-w/2,y,z-d/2],B=[x+w/2,y,z-d/2],C=[x+w/2,y,z+d/2],D=[x-w/2,y,z+d/2],a=add(A,[0,h,0]),b=add(B,[0,h,0]),c=add(C,[0,h,0]),e=add(D,[0,h,0]);quad(a,e,c,b,m);quad(A,B,b,a,m);quad(B,C,c,b,m);quad(C,D,e,c,m);quad(D,A,a,e,m);quad(A,D,C,B,m);}
+ const C=[53,-16],r=7.1;let Y=-1e3;
+ function path(k,a,off=0){let s=k===0?-1:1;return [C[0]+s*r*(1-Math.cos(a))+s*off*Math.cos(a),Y,C[1]+(r-off)*Math.sin(a)];}
+ for(let k=0;k<2;k++)for(let j=0;j<96;j++){let p=path(k,j*TAU/96);Y=Math.max(Y,globalHeight(p[0],p[2])+1.25);}
+ // Track is a connected pair of loops; both meet at the switching point with a common tangent.
+ for(let k=0;k<2;k++)for(let j=0;j<96;j++){let a=j*TAU/96,b=(j+1)*TAU/96,P=path(k,a),Q=path(k,b);let p=(ang,off,h)=>add(path(k,ang,off),[0,h,0]);quad(p(a,-.72,-.11),p(b,-.72,-.11),p(b,.72,-.11),p(a,.72,-.11),28);for(let s of [-1,1]){tube(p(a,s*.43,.035),p(b,s*.43,.035),.045,.045,12,6);tube(p(a,s*.70,-.20),p(b,s*.70,-.20),.10,.10,29,6);}if(j%2===0)tube(p(a,-.65,-.035),p(a,.65,-.035),.065,.065,8,4);if(j%8===0){let g=globalHeight(P[0],P[2]);tube([P[0],g-.3,P[2]],add(P,[0,-.2,0]),.34,.23,28,8);tube(add(P,[0,-.55,0]),add(P,[0,-.16,0]),.43,.43,29,8);}}
+ // Lanterns and junction signal at shared turnout.
+ for(let j=0;j<2;j++){let p=[C[0]+(j?1.2:-1.2),Y,C[1]-1.2];tube(p,add(p,[0,1.4,0]),.055,.045,12,7);crystal(p[0],p[1]+1.35,p[2],.24,.12,31,0);}
+ const rail=take();
+ // Detailed compact steam locomotive: boiler, smokebox, cab, pilot, rods and flanged wheels.
+ block(0,.34,0,2.9,.22,1.18,12);tube([-1.10,.98,0],[.89,.98,0],.49,.49,12,20);tube([.89,.98,0],[1.06,.98,0],.44,.38,29,20);for(let x of [-.8,-.2,.43])tube([x-.04,.98,0],[x+.04,.98,0],.52,.52,29,18);tube([.67,1.38,0],[.67,1.93,0],.14,.21,12,14);tube([.67,1.88,0],[.67,2,0],.26,.21,29,14);tube([-.05,1.4,0],[-.05,1.62,0],.17,.13,29,14);block(-1.03,.53,0,1.06,.22,1.28,8);for(let x of [-1.5,-.55])for(let z of [-.58,.58])tube([x,.75,z],[x,1.88,z],.07,.07,29,6);block(-1.03,1.88,0,1.21,.13,1.42,8);block(-1.48,.70,0,.11,.81,1.22,8);for(let z of [-.5,.5])tube([1.1,.51,z],[1.49,.22,z],.07,.05,29,6);crystal(1.11,1.01,0,.25,.14,31,0);const engine=take();
+ block(0,.40,0,2.0,.20,1.13,12);block(0,.60,0,1.95,.75,1.13,8);for(let x of [-.78,-.26,.26,.78])for(let z of [-.59,.59]){block(x,.84,z,.34,.32,.025,31);tube([x-.18,.61,z],[x-.18,1.37,z],.03,.03,29,5);}block(0,1.36,0,2.17,.12,1.25,29);const wagon=take();
+ // wheel local axis Z, rotates with distance, flanges and spokes are solid geometry.
+ tube([0,0,-.07],[0,0,.07],.29,.29,12,18);tube([0,0,-.09],[0,0,-.055],.33,.33,29,18);for(let j=0;j<8;j++){let a=j*TAU/8;tube([0,0,.09],[.25*Math.cos(a),.25*Math.sin(a),.09],.025,.023,29,5);}tube([0,0,-.1],[0,0,.12],.075,.075,29,9);const wheel=take();
+ // Aqueduct with true open arch spans and a continuous running water channel.
+ const A=[48,16],L=21;let H=-1e3;for(let x=A[0]-L/2;x<=A[0]+L/2;x+=.5)H=Math.max(H,globalHeight(x,A[1])+3.1);const deckY=H;
+ for(let j=0;j<=7;j++){let x=A[0]-L/2+j*3,g=globalHeight(x,A[1]);block(x,g-.15,A[1],.62,H-g-1.05,1.7,28);block(x,H-1.27,A[1],.91,.22,1.95,29);}
+ for(let j=0;j<7;j++){let x=A[0]-L/2+(j+.5)*3;for(let k=0;k<18;k++){let a=PI*k/18,b=PI*(k+1)/18;let p=(t,r,z)=>[x+Math.cos(t)*r,H-1.25+Math.sin(t)*r,A[1]+z];quad(p(a,1.18,-.74),p(b,1.18,-.74),p(b,1.50,-.74),p(a,1.50,-.74),k%3===0?29:28);quad(p(a,1.18,.74),p(b,1.18,.74),p(b,1.50,.74),p(a,1.50,.74),28);quad(p(a,1.18,-.74),p(b,1.18,-.74),p(b,1.18,.74),p(a,1.18,.74),28);}}
+ for(let j=0;j<42;j++){let x=A[0]-L/2+.25+j*.5;block(x,H-.15,A[1],.51,.22,1.85,28);for(let s of [-1,1])block(x,H+.07,A[1]+s*.81,.49,.49,.27,29);let a=[x-.25,H+.20,A[1]-.66],b=[x+.25,H+.20,A[1]-.66],c=[x+.25,H+.20,A[1]+.66],d=[x-.25,H+.20,A[1]+.66];quad(a,b,c,d,1,[.35,.35]);}
+ // Ruined last section spills over the edge, animated by original Atlas waterfall material.
+ let end=A[0]+L/2,g=globalHeight(end,A[1]);for(let j=0;j<12;j++){let z=A[1]-.65+j*.108;quad([end,H+.19,z],[end,H+.19,z+.108],[end+.42,g+.15,z+.108],[end+.42,g+.15,z],22);}
+ const aqua=take();
+ // Hydraulic lock: the chamber, two independently sliding gates and a rigid boat.
+ const K=[41,8];let B=globalHeight(K[0],K[1]);const low=B+.20,high=B+1.95;
+ for(let j=0;j<20;j++){let x=K[0]-5+.25+j*.5;block(x,B-.15,K[1],.51,.18,3.8,28);for(let s of [-1,1]){block(x,B-.15,K[1]+s*1.85,.5,2.65,.42,28);block(x,B+2.45,K[1]+s*1.85,.49,.16,.63,29);}}
+ for(let s of [-1,1]){let x=K[0]+s*3.4;for(let z of [-1.65,1.65]){tube([x,B,K[1]+z],[x,B+3.7,K[1]+z],.16,.13,12,9);tube([x,B+3.7,K[1]+z],[x,B+3.7,K[1]],.09,.09,29,8);}}
+ const lock=take();
+ for(let j=0;j<12;j++){let z=-1.5+j*.25;block(0,0,z,.18,2.55,.25,8);if(j%3===0)block(.09,.1,z,.07,2.3,.035,12);}for(let y of [.26,1.26,2.27])block(0,y,0,.25,.11,3.24,29);const gate=take();
+ for(let j=0;j<24;j++){let x=-3.4+(j+.5)*6.8/24;quad([x-6.8/48,0,-1.62],[x+6.8/48,0,-1.62],[x+6.8/48,0,1.62],[x-6.8/48,0,1.62],1,[.45,.42]);}const water=take();
+ // Canal boat with pointed, tapered hull, railing and cabin.
+ let rings=[];for(let j=0;j<3;j++){let f=j/2;rings.push(Array.from({length:24},(_,i)=>{let a=i*TAU/24;return [1.1*Math.cos(a),-.27+f*.48,.63*(.4+.6*f)*Math.sin(a)];}));}for(let j=0;j<2;j++)for(let i=0;i<24;i++)quad(rings[j][i],rings[j][(i+1)%24],rings[j+1][(i+1)%24],rings[j+1][i],j?29:8);for(let i=0;i<24;i++)tri([0,.19,0],rings[2][i],rings[2][(i+1)%24],8);block(-.23,.20,0,.89,.58,.80,8);for(let s of [-1,1])block(-.23,.45,s*.405,.52,.21,.02,31);block(-.23,.78,0,1.07,.12,.94,29);const barge=take();
+ const moving=prog(vs.replace('out vec3 w,rest,norm;','uniform mat3 mechRotation;uniform vec3 mechPivot;out vec3 w,rest,norm;').replace('vec3 q=p;','vec3 q=mechRotation*p+mechPivot;').replace('norm=n;gl_Position','norm=mechRotation*n;gl_Position'),fs);verts=old;seed=os;
+ const yaw=a=>[Math.cos(a),0,-Math.sin(a),0,1,0,Math.sin(a),0,Math.cos(a)],roll=a=>[Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1];const mult=(a,b)=>Array.from({length:9},(_,i)=>{let r=i%3,c=i-r;return a[r]*b[c]+a[r+3]*b[c+1]+a[r+6]*b[c+2]});const ID=yaw(0);
+ function move(m,p,R=ID){gl.uniformMatrix3fv(loc(moving,'mechRotation'),false,R);gl.uniform3fv(loc(moving,'mechPivot'),p);drawMesh(m);}
+ // Loop arc length determines position, carriage heading and wheel angle (no slipping).
+ function train(d){let lap=Math.floor(d/(TAU*r)),a=((d/r)%TAU+TAU)%TAU,k=((lap%2)+2)%2;let p=path(k,a),s=k===0?-1:1;let angle=-Math.atan2(Math.cos(a),s*Math.sin(a));return {p,R:yaw(angle)};}
+ function lockState(s){let f=(s%24+24)%24;let h=f<4?low:f<11?mix(low,high,smooth(4,11,f)):f<16?high:f<23?mix(high,low,smooth(16,23,f)):low;return {h,west:1-smooth(1,4,f),east:smooth(11,13,f)*(1-smooth(14,16,f)),x:K[0]+.35*Math.sin(f*TAU/24)};}
+ function draw(E,F,R,U,lens){let railNear=Math.hypot(E[0]-C[0],E[2]-C[1])<88,aquaNear=Math.hypot(E[0]-A[0],E[2]-A[1])<75,lockNear=Math.hypot(E[0]-K[0],E[2]-K[1])<58;uniforms(world,0,E,F,R,U,lens);if(railNear)drawMesh(rail);if(aquaNear)drawMesh(aqua);if(lockNear)drawMesh(lock);uniforms(moving,0,E,F,R,U,lens);if(railNear){for(let j=0;j<3;j++){let d=time*2.7-j*2.75,o=train(d);move(j? wagon:engine,add(o.p,[0,.37,0]),o.R);for(let x of (j?[-.63,.63]:[-.93,0,.93]))for(let z of [-.43,.43]){let p=add(o.p,[o.R[0]*x+o.R[6]*z,.35,o.R[2]*x+o.R[8]*z]);move(wheel,p,mult(o.R,roll(-d/.30)));}}}if(lockNear){let s=lockState(time);move(water,[K[0],s.h,K[1]]);move(gate,[K[0]-3.4,B+2.5*s.west,K[1]]);move(gate,[K[0]+3.4,B+2.5*s.east,K[1]]);move(barge,[s.x,s.h+.02,K[1]]);}}
+ function view(id){if(id===23){let q=train(time*2.7).p;return {E:add(q,[5,4.8,8]),target:add(q,[0,.7,0])};}if(id===24)return {E:[A[0]+5,H+5,A[1]+13],target:[A[0],H-1,A[1]]};return {E:[K[0]+3,B+5.6,K[1]+8],target:[K[0],B+1,K[1]]};}
+ function spawn(id){if(id===23)return [C[0],Y+1.52,C[1]];if(id===24)return [A[0],H+1.72,A[1]];return [K[0],B+4.1,K[1]+1.85];}
+ function support(x,z,near){let h=-1e4;for(let k of [-1,1])if(Math.abs(Math.hypot(x-(C[0]+k*r),z-C[1])-r)<.68&&near>Y-.35)h=Math.max(h,Y-.1);if(Math.abs(x-A[0])<L/2&&Math.abs(z-A[1])<.94&&near>H-.35)h=Math.max(h,H+.07);if(Math.abs(x-K[0])<5&&Math.abs(Math.abs(z-K[1])-1.85)<.35&&near>B+2.1)h=Math.max(h,B+2.61);return h;}
+ return {center:C,aqua:A,lock:K,draw,view,spawn,support};
+}
+const railWorks=createRailWorks();

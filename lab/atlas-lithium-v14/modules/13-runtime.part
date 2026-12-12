@@ -1,0 +1,298 @@
+const mapMesh=landMap(),linkMesh=riverLink(),ocean=oceanMesh();
+let lithium;try{lithium=createLithiumLayer()}catch(e){fail("Lithium: "+e.message);return;}
+const worlds=Array.from({length:5},(_,i)=>makeScene(i));verts=[];dust=[];
+let time=0,last=0,drag=false,px=0,py=0,az=0,tilt=0,raf=0,scale=1,ema=16,frameCount=0,overview=false,manual=0,zoom=1,focus=true,editMode=false,autoIntro=true,flight=false,flightPos=[0,18,20],flightYaw=-.2,flightSpeed=12,travelMode=0,walkPos=[0,2.3,7],walkYaw=0,walkPitch=-.06,verticalSpeed=0,stickX=0,stickY=0,karstView=26;const held=new Set();
+const empty=gl.createVertexArray();
+function resize(){let d=Math.min(devicePixelRatio||1,1.4)*scale;canvas.width=Math.max(1,Math.round(canvas.clientWidth*d));canvas.height=Math.max(1,Math.round(canvas.clientHeight*d));gl.viewport(0,0,canvas.width,canvas.height)}resize();addEventListener('resize',resize);
+let downAt=0,moved=false,lastTap=0;canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;downAt=performance.now();moved=false;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){let dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(travelMode){walkYaw+=dx*.006;walkPitch=Math.max(-.7,Math.min(.7,walkPitch-dy*.004));}else if(flight)flightYaw+=dx*.006;else az+=dx*.006;tilt=Math.max(-6,Math.min(18,tilt+dy*.04));px=e.clientX;py=e.clientY}});canvas.addEventListener('pointerup',()=>{drag=false;if(!moved&&performance.now()-downAt<350){if(editMode){(editMode===3?lithium.cutThrow:editMode===2?lithium.build:lithium.dig)(px,py);return;}let n=performance.now();if(n-lastTap<330){overview=!overview;focus=false;karstView=0;lastTap=0}else lastTap=n}});canvas.addEventListener('pointercancel',()=>drag=false);
+canvas.addEventListener('wheel',e=>{zoom=Math.max(.65,Math.min(2.8,zoom*Math.exp(e.deltaY*.001)));e.preventDefault()},{passive:false});
+addEventListener('keyup',e=>held.delete(e.code));addEventListener('blur',()=>held.clear());addEventListener('keydown',e=>{held.add(e.code);if((flight||travelMode)&&['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','ShiftLeft'].includes(e.code)){e.preventDefault();return;}if(e.code==='Space'||e.code==='KeyM'){karstView=0;focus=false;overview=!overview;e.preventDefault()}if(e.code==='ArrowRight'){karstView=0;manual+=1;overview=false;focus=false;}if(e.code==='ArrowLeft'){karstView=0;manual-=1;overview=false;focus=false;}});
+function loc(o,k){return k in o.u?o.u[k]:(o.u[k]=gl.getUniformLocation(o.p,k))}
+function uniforms(o,s,eye,fw,rt,up,lens,org=[0,0]){gl.useProgram(o.p);gl.uniform1f(loc(o,'t'),time);gl.uniform1i(loc(o,'scene'),s);gl.uniform2f(loc(o,'res'),canvas.width,canvas.height);gl.uniform1f(loc(o,'lens'),lens);gl.uniform1f(loc(o,'fade'),0);gl.uniform2fv(loc(o,'origin'),org);gl.uniform3fv(loc(o,'eye'),eye);gl.uniform3fv(loc(o,'fw'),fw);gl.uniform3fv(loc(o,'rt'),rt);gl.uniform3fv(loc(o,'up'),up);gl.uniform1i(loc(o,'uCausticAtlas'),0);gl.uniform1i(loc(o,'glyphs'),1);gl.uniform1i(loc(o,'windGlyphs'),2);}
+const shots=[
+ [[0,145,105],[0,0,0]],[[14,11,15],[0,1.7,0]],[[5,5,10],[3,1.2,4]],[[10,6,7],[7,1.0,0]],[[25,11,14],[25,0,0]],
+ ...centers.slice(0,1).flatMap(([x,z])=>[[[x+8,9,z+12],[x,.8,z]],[[x-7,5.5,z+9],[x,.6,z-1]]]),
+ ...centers.slice(1,4).flatMap(([x,z])=>[[[x+18,16,z+17],[x,.8,z]],[[x+7,6.5,z+10],[x,.8,z-1]]]),
+ ...centers.slice(4).flatMap(([x,z])=>[[[x+11,10,z+13],[x,.8,z]],[[x+5,4.5,z+8],[x,1.4,z-2]]]),
+ [[18,karst.B[1]+15,-5],[0,karst.B[1]+10,-37]],[[8,globalHeight(1,51)+7,63],[1,globalHeight(1,51)+1,51]],[[23,globalHeight(14,-52)+9,-37],[14,globalHeight(14,-52)+4,-52]],[[0,145,105],[0,0,0]]];
+function drawMesh(m){gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+function render(now){let stepTime=0;if(last){let dt=(now-last)/1000;stepTime=Math.min(.1,dt);time+=Math.min(.1,dt);ema=ema*.97+dt*1000*.03;}last=now;if(++frameCount%120===0){if(ema>32&&scale>.6){scale=Math.max(.6,scale*.87);resize()}else if(ema<18&&scale<1){scale=Math.min(1,scale*1.04);resize()}}let portrait=canvas.width<canvas.height;let u=Math.max(0,time-4)/10+manual;let k=((Math.floor(u)%(shots.length-1))+(shots.length-1))%(shots.length-1),f=u-Math.floor(u);f=f*f*(3-2*f);let lerp=(a,b)=>a.map((v,i)=>mix(v,b[i],f));let E=lerp(shots[k][0],shots[k+1][0]),target=lerp(shots[k][1],shots[k+1][1]);let travel=Math.hypot(shots[k+1][1][0]-shots[k][1][0],shots[k+1][1][2]-shots[k][1][2]);if(travel>25)E[1]+=Math.sin(f*Math.PI)*Math.min(25,travel*.32);if(autoIntro&&time>12&&!karstView){autoIntro=false;focus=false;manual=1-Math.max(0,time-4)/10;}if(focus){E=[-3,8.8,2.5];target=[-14.3,4.7,-12.3]}if(overview){E=[0,145,105];target=[0,0,0]}if(karstView>=26){let v=livingValley.view(karstView);E=v.E;target=v.target;}else if(karstView>=23){let v=railWorks.view(karstView);E=v.E;target=v.target;}else if(karstView>=20){let v=coast11.view(karstView);E=v.E;target=v.target;}else if(karstView>=17){let v=abyss.view(karstView);E=v.E;target=v.target;}else if(karstView===15){E=[-23,globalHeight(-37,-62)+12,-43];target=[-37,globalHeight(-37,-62)+3,-62]}else if(karstView===16){E=[-44,globalHeight(-58,-20)+8,-1];target=[-58,globalHeight(-58,-20)+1.8,-20]}else if(karstView===11){E=[-34,caldera.volcano[1]+12,47];target=[-49,caldera.volcano[1]+5,26]}else if(karstView===12){E=[-31,globalHeight(-40,34)+5.6,43];target=[-40,globalHeight(-40,34)+1.5,34]}else if(karstView===13){E=[-15,globalHeight(-29,19)+4,27];target=[-40,globalHeight(-29,19)+7,7]}else if(karstView===14){E=[27,globalHeight(26,39)+2.5,44];target=[26,globalHeight(26,39)+1,38]}else if(karstView===8){E=[-6,citadel.y+10,-4];target=[-24,citadel.y,-23]}else if(karstView===9){E=add(citadel.gondola(),[5,1.2,8]);target=add(citadel.gondola(),[0,-1.1,0])}else if(karstView===10){E=add(citadel.T,[11,13,12]);target=add(citadel.T,[0,8,0])}else if(karstView===5){E=[-17,globalHeight(-29,19)+6,32];target=[-29,globalHeight(-29,19)+2.3,19]}else if(karstView===6){E=[46,twilight.bridgeY+6,11];target=[33,twilight.bridgeY+.8,0]}else if(karstView===7){E=[-8.7,karst.B[1]+2.6,-43.4];target=[-8.7,karst.B[1]+2.0,-45.7]}else if(karstView===3){E=[46,18,62];target=[28,10,28]}else if(karstView===4){E=[26,5.6,52];target=[25,3.0,34]}else if(karstView===1){E=[18,karst.B[1]+15,-5];target=[0,karst.B[1]+10,-37]}else if(karstView===2){E=[0,karst.B[1]+2.2,-33];target=[.2,karst.B[1]+2.6,-41]}
+let delta=sub(E,target),dist=Math.hypot(...delta);if(portrait){let fac=dist>60?1.55:1.23;delta=mul(delta,fac);}delta=mul(delta,zoom);let x=delta[0],z=delta[2];delta[0]=x*Math.cos(az)+z*Math.sin(az);delta[2]=z*Math.cos(az)-x*Math.sin(az);delta[1]=karstView>=17&&karstView<=19?Math.min(tide11(time)-.30-target[1],Math.max(-9.5-target[1],delta[1]+tilt*.22)):Math.max(2.2,delta[1]+tilt);E=karstView===7?[-8.7,karst.B[1]+2.6,-43.4]:karstView===2?[0,karst.B[1]+2.2,-33]:add(target,delta);if(karstView===7)target=add(E,[Math.sin(az)*4,-.45-tilt*.15,-Math.cos(az)*4]);if(karstView===2)target=add(E,[Math.sin(az)*8,.4-tilt*.30,-Math.cos(az)*8]);if(flight){flightYaw+=(Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft')))*stepTime*1.4;let speed=held.has('KeyS')||held.has('ArrowDown')?-flightSpeed:held.has('ShiftLeft')?flightSpeed*2.4:flightSpeed;flightPos[0]+=Math.sin(flightYaw)*speed*stepTime;flightPos[2]-=Math.cos(flightYaw)*speed*stepTime;flightPos[1]=Math.max(5,flightPos[1]+(Number(held.has('Space'))-Number(held.has('KeyS'))*.3)*stepTime*7);if(Math.hypot(flightPos[0],flightPos[2])>140)flightPos[1]=Math.max(flightPos[1],stream.h(flightPos[0],flightPos[2])+6);E=flightPos.slice();target=[E[0]+Math.sin(flightYaw)*30,E[1]-8+tilt*.5,E[2]-Math.cos(flightYaw)*30];}if(travelMode){let dt=stepTime;let forward=Number(held.has('KeyW')||held.has('ArrowUp'))-Number(held.has('KeyS')||held.has('ArrowDown'))-stickY,side=Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'))+stickX;let floorAt=(x,z)=>Math.hypot(x,z)>125?stream.h(x,z):Math.max(globalHeight(x,z),caldera.surface(x,z),iceSand.surface(x,z,time));let waterAt=(x,z)=>Math.hypot(x,z)>68?tide11(time):Math.abs(x)<25&&Math.abs(z)<bankW(x)?riverW(x):Math.hypot(x-44,z)<4?0:-1e4;let floor=floorAt(walkPos[0],walkPos[2]),water=waterAt(walkPos[0],walkPos[2]);let swimming=water>floor+.15&&walkPos[1]<water+1.25;let speed=travelMode===2?9:swimming?2.2:3.4;let amount=Math.max(1,Math.hypot(forward,side));forward/=amount;side/=amount;if(travelMode===2)forward=Math.max(.65,forward);let dx=(Math.sin(walkYaw)*forward+Math.cos(walkYaw)*side)*speed*dt,dz=(-Math.cos(walkYaw)*forward+Math.sin(walkYaw)*side)*speed*dt;for(let axis of [0,2]){let q=walkPos.slice();q[axis]+=axis===0?dx:dz;let f=floorAt(q[0],q[2]);if((travelMode===2||f<walkPos[1]-1.0)&&!lithium.blocked(q[0],q[1],q[2])&&!lithium.blocked(q[0],q[1]-.8,q[2])&&!karst.blocked(q[0],q[1],q[2])&&!karst.blocked(q[0],q[1]-.8,q[2]))walkPos=q;}
+ floor=floorAt(walkPos[0],walkPos[2]);water=waterAt(walkPos[0],walkPos[2]);let support=Math.max(floor,lithium.surfaceAt(walkPos[0],walkPos[2],walkPos[1]-1.1),karst.surfaceAt(walkPos[0],walkPos[2],walkPos[1]-1.1),skyGardens.support(walkPos[0],walkPos[2],walkPos[1]-1.1),twilight.support(walkPos[0],walkPos[2],walkPos[1]-1.1),citadel.support(walkPos[0],walkPos[2],walkPos[1]-1.1),railWorks.support(walkPos[0],walkPos[2],walkPos[1]-1.1));let targetY=Math.max(support+1.52,water>floor+.15?water+.28+.06*Math.sin(time*2): -1e4);if(travelMode===2){verticalSpeed=-1.35+Math.sin(walkPitch)*1.1;if(held.has('Space'))verticalSpeed=.45;walkPos[1]+=verticalSpeed*dt;if(walkPos[1]<=targetY+.05){travelMode=1;travelBtn.textContent='♟';}}if(travelMode===1){walkPos[1]+=Math.max(-4*dt,Math.min(3*dt,(targetY-walkPos[1])*.25));}E=walkPos.slice();target=add(E,[Math.sin(walkYaw)*Math.cos(walkPitch),Math.sin(walkPitch),-Math.cos(walkYaw)*Math.cos(walkPitch)]);}let F=norm(sub(target,E)),Rt=norm(cross(F,[0,1,0])),Up=cross(Rt,F),lens=portrait?1.05:1.55;let high=E[1]>48;
+ gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(.1,.2,.3,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);uniforms(skyP,(karstView===5||karstView===13)?4:0,E,F,Rt,Up,lens);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ uniforms(world,0,E,F,Rt,Up,lens);if(Math.hypot(E[0],E[2])<290){drawMesh(mapMesh);drawMesh(ocean);drawMesh(linkMesh);}if(flight||Math.hypot(E[0],E[2])>100)stream.draw(E,F,Rt,Up,lens);
+ // draw all map regions with a single shared depth buffer; cull only beyond view.
+ const visible=(c,r)=>{let d=sub([c[0],1,c[1]],E);let dep=dot3(d,F),side=Math.abs(dot3(d,Rt));return dep+r>0&&side<Math.max(0,dep)*canvas.width/canvas.height/lens+r;};
+ function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+ for(let i=0;i<5;i++)if(visible(centers[i],21)){uniforms(world,i,E,F,Rt,Up,lens,centers[i]);drawMesh(worlds[i].mesh)}
+ if(visible(karst.center,24)&&Math.hypot(E[0],E[2]+38)<1000){uniforms(world,0,E,F,Rt,Up,lens);karst.draw(E);}
+ if(visible(abyss.center,22)&&Math.hypot(E[0]-86,E[2]-35)<70)abyss.draw(E,F,Rt,Up,lens);
+ if(visible(livingValley.center,15)||visible(livingValley.sentinel,14))livingValley.draw(E,F,Rt,Up,lens);
+ if(visible(railWorks.center,25)||visible(railWorks.aqua,18)||visible(railWorks.lock,9))railWorks.draw(E,F,Rt,Up,lens);
+ if(visible(coast11.center,16)||visible(coast11.whales,14))coast11.draw(E,F,Rt,Up,lens);
+ if(visible(iceSand.ice,20))iceSand.drawIce(E,F,Rt,Up,lens);if(visible(iceSand.sand,22))iceSand.drawSand(E,F,Rt,Up,lens);
+ if(visible(caldera.center,24))caldera.draw(E,F,Rt,Up,lens);if(visible(caldera.flowers,12)&&Math.hypot(E[0]-26,E[2]-39)<65)caldera.drawButterflies(E,F,Rt,Up,lens);
+ if(visible(citadel.center,28))citadel.draw(E,F,Rt,Up,lens);twilight.advance();if(visible(twilight.center,17))twilight.drawForest(E,F,Rt,Up,lens);if(visible(twilight.bridgeCenter,10))twilight.drawBridge(E,F,Rt,Up,lens);
+ if(visible(skyGardens.center,24)&&Math.hypot(E[0]-29,E[2]-29)<220)skyGardens.draw(E,F,Rt,Up,lens);
+ if(visible([0,0],37)){uniforms(windP,0,E,F,Rt,Up,lens);gl.uniform2f(loc(windP,'touch'),3,7);gl.uniform1f(loc(windP,'touchPower'),drag?.8:0);for(const b of windBatches){gl.uniform1i(loc(windP,'matId'),b.m);gl.uniform1i(loc(windP,'mode'),b.mode);gl.bindVertexArray(b.vao);let cnt=b.count;if(b.mode===1&&cnt>1000)cnt=Math.floor(cnt*(high?.20:scale<.8?.65:1));gl.drawArraysInstanced(gl.TRIANGLES,0,b.n,cnt)}}
+ if(Math.hypot(E[0]+14,E[2]+12)<190)lithium.draw(E,F,Rt,Up,lens,scale);updateAudio(E,F,Up);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let i=0;i<5;i++)if(visible(centers[i],22)){uniforms(particles,i,E,F,Rt,Up,lens,centers[i]);let obj=worlds[i].points;gl.bindVertexArray(obj.vao);gl.drawArrays(gl.POINTS,0,obj.n)}if(visible(karst.center,25)&&Math.hypot(E[0],E[2]+38)<105){uniforms(particles,0,E,F,Rt,Up,lens);gl.bindVertexArray(karst.points.vao);gl.drawArrays(gl.POINTS,0,karst.points.n);}if(visible(skyGardens.center,24)&&Math.hypot(E[0]-29,E[2]-29)<100){uniforms(particles,0,E,F,Rt,Up,lens);gl.bindVertexArray(skyGardens.points.vao);gl.drawArrays(gl.POINTS,0,skyGardens.points.n);}if(visible(twilight.center,17)&&Math.hypot(E[0]+29,E[2]-19)<90){uniforms(particles,4,E,F,Rt,Up,lens);gl.bindVertexArray(twilight.points.vao);gl.drawArrays(gl.POINTS,0,twilight.points.n);}if(visible(caldera.center,25)&&Math.hypot(E[0]+46,E[2]-29)<120){uniforms(particles,1,E,F,Rt,Up,lens);gl.bindVertexArray(caldera.points.vao);gl.drawArrays(gl.POINTS,0,caldera.points.n);}if((visible(iceSand.ice,22)||visible(iceSand.sand,24))&&Math.hypot(E[0]+45,E[2]+40)<110){uniforms(particles,2,E,F,Rt,Up,lens);gl.bindVertexArray(iceSand.points.vao);gl.drawArrays(gl.POINTS,0,iceSand.points.n);}if(visible(abyss.center,22)&&Math.hypot(E[0]-86,E[2]-35)<45){uniforms(particles,0,E,F,Rt,Up,lens);gl.bindVertexArray(abyss.points.vao);gl.drawArrays(gl.POINTS,0,abyss.points.n);}gl.depthMask(true);raf=requestAnimationFrame(render);
+}
+const controls=document.createElement('div');controls.id='controls';controls.innerHTML=`<button title="Храм Lithium" aria-label="Храм Lithium">♜</button><button title="Облёт всех миров Atlas" aria-label="Облёт всех миров Atlas">◈</button><button title="Карта" aria-label="Карта">⌖</button><button title="Разрушение: коснитесь храма" aria-label="Разрушение">⛏</button><button title="Открыть плотину" aria-label="Открыть плотину">≈</button><button title="Поджечь дерево" aria-label="Поджечь дерево">♨</button><button title="Восстановить" aria-label="Восстановить">↺</button><button title="Строить: коснитесь объекта" aria-label="Строить">✚</button><button title="Форма кисти" aria-label="Форма кисти">◉</button><button title="Отменить" aria-label="Отменить">↶</button><button title="Повторить" aria-label="Повторить">↷</button><button title="Сохранить мир" aria-label="Сохранить мир">↓</button><button title="Загрузить мир" aria-label="Загрузить мир">↑</button><button title="Звук" aria-label="Звук">♫</button><button title="Полёт над бесконечными островами (вращение пальцем)" aria-label="Полёт">➶</button><button title="Тепловые реакции: лава, лёд, вода" aria-label="Тепловые реакции">♨︎</button><button title="Временно-пространственное сглаживание света" aria-label="Сглаживание света">◐</button><button title="Отделить и бросить фрагмент" aria-label="Бросить фрагмент">✦</button><button title="Ходьба, плавание, планирование" aria-label="Передвижение">♟</button><button title="Карстовый город / пещера" aria-label="Карстовый город / пещера" style="order:-1">⛰</button><button title="Парящие сады / цветочная долина" aria-label="Парящие сады" style="order:-2">✿</button><button title="Светящийся лес / разводной мост / подземный храм" aria-label="Новый район" style="order:-3">♧</button><button title="Поднять или опустить мост" aria-label="Мост">⇅</button><button title="Висячий город / канатная дорога / вращающаяся башня" aria-label="Висячий город" style="order:-4">♜</button><button title="Вулкан / гейзеры / сияние / бабочки" aria-label="Вулкан и новые районы" style="order:-5">☄</button><button title="Ледник / песчаные дюны" aria-label="Ледник и дюны" style="order:-6">❄</button><button title="Затопленный дворец / риф / медузы" aria-label="Подводный мир" style="order:-7">♒</button><button title="Киты / крабы / приливные руины" aria-label="Морское побережье" style="order:-8">♋</button><button title="Железная дорога / акведук / шлюз" aria-label="Железная дорога и шлюзы" style="order:-9">🚂</button><button title="Стадо / каменный страж" aria-label="Стадо и каменный страж" style="order:-10">♞</button>`;document.body.appendChild(controls);const buttons=[...controls.children],travelBtn=buttons[18];const stick=document.createElement('div');stick.id='travelStick';stick.style.cssText='display:none;position:fixed;left:12px;bottom:145px;width:88px;height:88px;border:1px solid #aec2b67a;border-radius:50%;background:#14252296;z-index:3;touch-action:none';let nub=document.createElement('div');nub.style.cssText='position:absolute;left:28px;top:28px;width:30px;height:30px;border-radius:50%;background:#c4c9a9aa;pointer-events:none';stick.appendChild(nub);document.body.appendChild(stick);function joy(e){let b=stick.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/32,y=(e.clientY-b.top-b.height/2)/32,l=Math.max(1,Math.hypot(x,y));stickX=x/l;stickY=y/l;nub.style.transform=`translate(${stickX*28}px,${stickY*28}px)`;}let joyID=null;stick.addEventListener('pointerdown',e=>{joyID=e.pointerId;stick.setPointerCapture(joyID);joy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===joyID)joy(e)});function releaseJoy(){joyID=null;stickX=stickY=0;nub.style.transform='';}stick.addEventListener('pointerup',releaseJoy);stick.addEventListener('pointercancel',releaseJoy);function stopTravel(){travelMode=0;stick.style.display='none';travelBtn.classList.remove('active');travelBtn.textContent='♟';releaseJoy();}travelBtn.onclick=()=>{if(!travelMode){flight=false;buttons[14].classList.remove('active');focus=overview=autoIntro=false;editMode=0;walkPos=karstView>=26?livingValley.spawn(karstView):karstView>=23?railWorks.spawn(karstView):karstView>=20?[72,globalHeight(72,-23)+1.52,-23]:karstView>=17?[86,-.87,44]:karstView>=15?iceSand.spawn(karstView,time):karstView>=11?caldera.spawn():karstView>=8?citadel.spawn():karstView===5?[-22,globalHeight(-22,23)+1.52,23]:karstView===6?[33,globalHeight(33,6)+1.52,6]:karstView===7?[-8.7,karst.B[1]+2.6,-43.4]:karstView>=3?[26,globalHeight(26,48)+1.52,48]:karstView?[0,karst.B[1]+2.2,-32.6]:[0,globalHeight(0,7)+1.52,7];karstView=0;walkYaw=0;walkPitch=-.06;travelMode=1;stick.style.display='block';travelBtn.classList.add('active');travelBtn.textContent='♟';}else if(travelMode===1){travelMode=2;walkPos[1]+=15;travelBtn.textContent='➴';}else stopTravel();};const frameFocus=()=>{karstView=0;stopTravel();flight=false;buttons[14].classList.remove('active');autoIntro=false;focus=true;overview=false;az=0;tilt=0;zoom=1;};buttons[0].onclick=()=>{frameFocus();editMode=false;};buttons[1].onclick=()=>{karstView=0;stopTravel();flight=false;buttons[14].classList.remove('active');autoIntro=false;focus=false;overview=false;editMode=false;manual=1-time/10;az=0;tilt=0;zoom=1;};buttons[2].onclick=()=>{karstView=0;stopTravel();flight=false;buttons[14].classList.remove('active');autoIntro=false;focus=false;overview=!overview;editMode=false;};buttons[3].onclick=()=>{frameFocus();editMode=editMode===1?0:1;buttons[3].classList.toggle('active',editMode===1);buttons[7].classList.remove('active');};buttons[4].onclick=()=>{frameFocus();lithium.release();};buttons[5].onclick=()=>{frameFocus();lithium.ignite();};buttons[6].onclick=()=>{lithium.reset();editMode=false;buttons[3].classList.remove('active');};
+buttons[7].onclick=()=>{frameFocus();editMode=editMode===2?0:2;buttons[7].classList.toggle('active',editMode===2);buttons[3].classList.remove('active');};buttons[8].onclick=()=>buttons[8].textContent=lithium.cycleBrush();buttons[9].onclick=()=>lithium.back();buttons[10].onclick=()=>lithium.forward();
+ function flash(b,ok){let old=b.textContent;b.textContent=ok?'✓':'×';setTimeout(()=>b.textContent=old,600);}buttons[11].onclick=()=>flash(buttons[11],lithium.save());buttons[12].onclick=()=>flash(buttons[12],lithium.load());
+ // Procedural positional ambience: wind, river, crackling fire; no downloaded audio.
+ let audio=null;function audioStart(){if(audio){audio.ctx.state==='running'?audio.ctx.suspend():audio.ctx.resume();return;}let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let ctx=new C(),buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=buf.getChannelData(0),r=6317;for(let i=0;i<d.length;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;d[i]=r/2147483648-1;}let out=ctx.createGain();out.gain.value=.32;out.connect(ctx.destination);let voices=[];for(let [pos,f,g] of [[[0,4,0],300,.09],[[-19,3,-13],1100,.22],[[-20,3,-10],2400,.045],[[11.7,karst.B[1]+5,-31],1600,.30],[[caldera.volcano[0],caldera.volcano[1]+8,caldera.volcano[2]],220,.29],[[caldera.geyser[0],globalHeight(...caldera.geyser)+1,caldera.geyser[1]],1800,.22]]){let src=ctx.createBufferSource(),fil=ctx.createBiquadFilter(),gain=ctx.createGain(),pan=ctx.createPanner();src.buffer=buf;src.loop=true;fil.type='lowpass';fil.frequency.value=f;gain.gain.value=g;pan.distanceModel='inverse';pan.refDistance=5;pan.rolloffFactor=.8;pan.setPosition(...pos);src.connect(fil).connect(gain).connect(pan).connect(out);src.start();let early=ctx.createDelay(.3),eg=ctx.createGain();eg.gain.value=0;gain.connect(early).connect(eg).connect(pan);voices.push({gain,fil,pos,g,f,early,eg});}let wet=[];for(let T of [.3,.8,1.8,4]){let ir=ctx.createBuffer(2,Math.ceil(ctx.sampleRate*T),ctx.sampleRate);for(let ch=0;ch<2;ch++){let d=ir.getChannelData(ch);for(let i=0;i<d.length;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;d[i]=(r/2147483648-1)*Math.exp(-6.91*i/d.length)*Math.min(1,i/(ctx.sampleRate*.012));}}let con=ctx.createConvolver(),g=ctx.createGain();con.buffer=ir;g.gain.value=0;for(let v of voices)v.gain.connect(con);con.connect(g).connect(out);wet.push(g);}audio={ctx,voices,wet,nextRoom:0};ctx.resume();}
+ buttons[17].onclick=()=>{frameFocus();editMode=editMode===3?0:3;buttons[17].classList.toggle("active",editMode===3);buttons[3].classList.remove("active");buttons[7].classList.remove("active");};buttons[16].classList.add("active");buttons[16].onclick=()=>buttons[16].classList.toggle("active",lithium.toggleFilter());buttons[15].onclick=()=>{frameFocus();lithium.thermal();};buttons[14].onclick=()=>{karstView=0;stopTravel();flight=!flight;autoIntro=false;focus=false;overview=false;editMode=false;tilt=0;buttons[14].classList.toggle('active',flight);};buttons[13].onclick=()=>{audioStart();buttons[13].classList.toggle('active');};function updateAudio(E,F,U){if(!audio||audio.ctx.state!=='running')return;let l=audio.ctx.listener;l.setPosition(...E);l.setOrientation(...F,...U);if(audio.ctx.currentTime>=audio.nextRoom){audio.nextRoom=audio.ctx.currentTime+.25;let hits=0,dist=0;for(let j=0;j<18;j++){let y=1-2*(j+.5)/18,a=j*2.39996,r=Math.sqrt(1-y*y),D=[r*Math.cos(a),y,r*Math.sin(a)];for(let k=.6;k<=18;k+=.6){let p=E.map((v,i)=>v+D[i]*k);if(karst.blocked(...p)||lithium.blocked(...p)||p[1]<globalHeight(p[0],p[2])){hits++;dist+=k;break;}}}let enclosure=hits/18,T=Math.min(4,.3+3.7*enclosure*enclosure*Math.min(1,(dist/Math.max(1,hits))/5)),slots=[.3,.8,1.8,4],weights=[0,0,0,0];if(T>=4)weights[3]=1;else{let j=slots.findIndex(v=>v>T)-1;j=Math.max(0,j);let f=Math.log(T/slots[j])/Math.log(slots[j+1]/slots[j]);weights[j]=1-f;weights[j+1]=f;}audio.wet.forEach((g,i)=>g.gain.setTargetAtTime(weights[i]*enclosure*.18,audio.ctx.currentTime,.22));let delay=Math.min(.16,Math.max(.008,2*(dist/Math.max(1,hits))/343));for(let v of audio.voices){v.early.delayTime.setTargetAtTime(delay,audio.ctx.currentTime,.14);v.eg.gain.setTargetAtTime(enclosure*.16,audio.ctx.currentTime,.16);}}for(let v of audio.voices){let hit=0;for(let j=1;j<18;j++){let p=E.map((x,i)=>mix(x,v.pos[i],j/18));if(karst.blocked(...p)||lithium.blocked(...p))hit++;}let k=Math.min(1,hit/5);v.fil.frequency.setTargetAtTime(mix(v.f,Math.min(420,v.f),k),audio.ctx.currentTime,.12);v.gain.gain.setTargetAtTime(v.g*(1-.64*k),audio.ctx.currentTime,.12);}}
+ buttons[19].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView===1?2:1;az=tilt=0;zoom=1;};
+ buttons[20].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView===3?4:3;az=tilt=0;zoom=1;};
+ buttons[21].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=5&&karstView<7?karstView+1:5;az=tilt=0;zoom=1;};buttons[22].onclick=()=>{twilight.toggle();stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=6;az=tilt=0;zoom=1;};
+ buttons[23].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=8&&karstView<10?karstView+1:8;az=tilt=0;zoom=1;};
+ buttons[24].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=11&&karstView<14?karstView+1:11;az=tilt=0;zoom=1;};
+ buttons[25].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView===15?16:15;az=tilt=0;zoom=1;};
+ buttons[28].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=23&&karstView<25?karstView+1:23;az=tilt=0;zoom=1;};
+ buttons[27].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=20&&karstView<22?karstView+1:20;az=tilt=0;zoom=1;};
+ buttons[26].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView>=17&&karstView<19?karstView+1:17;az=tilt=0;zoom=1;};
+ buttons[29].onclick=()=>{stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=karstView===26?27:26;az=tilt=0;zoom=1;};
+ // Public scene registry for reusable builds; existing input and simulation remain authoritative.
+ const atlasViews=Object.freeze({atlas:0,karst:1,cave:2,skyGarden:3,flowers:4,twilight:5,bridge:6,temple:7,citadel:8,cableCar:9,tower:10,volcano:11,geysers:12,aurora:13,butterflies:14,glacier:15,dunes:16,palace:17,reef:18,jellyfish:19,whales:20,crabs:21,tide:22,rail:23,aqueduct:24,lock:25,deer:26,sentinel:27});
+ function selectAtlasView(id){let n=typeof id==='string'?atlasViews[id]:id;if(!Number.isInteger(n)||n<0||n>27)return false;stopTravel();flight=false;autoIntro=false;focus=overview=false;editMode=0;karstView=n;az=tilt=0;zoom=1;if(n===0){autoIntro=true;focus=true;}return true;}
+ window.AtlasLithium=Object.freeze({views:atlasViews,selectView:selectAtlasView,getState:()=>({view:karstView,time,scale,frameCount}),actions:Object.freeze({release:lithium.release,ignite:lithium.ignite,thermal:lithium.thermal,reset:lithium.reset,undo:lithium.back,redo:lithium.forward,save:lithium.save,load:lithium.load})});
+ if(typeof __ATLAS_START_VIEW__!=='undefined')selectAtlasView(__ATLAS_START_VIEW__);
+ function resume(){cancelAnimationFrame(raf);last=0;if(!document.hidden)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',resume);canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);fail('WebGL context lost')});canvas.addEventListener('webglcontextrestored',()=>location.reload());resume();
+})();</script>
+<!-- Lithium attribution and license (browser adaptation; original native engine not bundled):
+Lithium
+Copyright 2026 Sam Berkebile
+
+This product includes software developed by Sam Berkebile
+(https://github.com/BerkZerker).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Any
+redistribution, in source or binary form, must carry this NOTICE file,
+as section 4(d) of the License requires.
+
+Third-party components
+———————————
+
+AMD FidelityFX Super Resolution (FSR 1 and FSR 3)
+  The fsr*.wgsl shaders in crates/lithium-render/shaders are WGSL ports of
+  shaders from the AMD FidelityFX SDK.
+  Copyright (c) Advanced Micro Devices, Inc. Licensed under the MIT License;
+  the full notice is in crates/lithium-render/shaders/fsr1.wgsl.
+
+Silkscreen font
+  Copyright 2001 The Silkscreen Project Authors.
+  Licensed under the SIL Open Font License 1.1;
+  see crates/lithium-content/pack/fonts/.
+
+Chakra Petch font
+  Copyright 2018 The Chakra Petch Project Authors.
+  Licensed under the SIL Open Font License 1.1;
+  see crates/lithium-content/pack/fonts/.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "{}"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+-->
+</html>

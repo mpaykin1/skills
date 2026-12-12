@@ -1,0 +1,75 @@
+// NORTHERN KARST: local voxel volume, greedy surfaces and hierarchical LOD.
+// Karst profile adapted from Lithium terrain/landforms/karst.rs (Apache-2.0).
+// Cavities and architectural carving are original Atlas implementation.
+function createKarstCity(){
+ const S=.32,N=[112,80,80],B=[-17.92,globalHeight(0,-38)+.1,-54],V=new Uint8Array(N[0]*N[1]*N[2]);
+ const hash=(x,y,z)=>{let a=Math.imul(x+73,73856093)^Math.imul(y+41,19349663)^Math.imul(z+17,83492791);a=Math.imul(a^(a>>>13),1274126177);return ((a^(a>>>16))>>>0)/4294967296;};
+ const index=(x,y,z,d=N)=>x+d[0]*(y+d[1]*z),inBounds=(x,y,z,d=N)=>x>=0&&y>=0&&z>=0&&x<d[0]&&y<d[1]&&z<d[2];
+ const get=(x,y,z)=>inBounds(x,y,z)?V[index(x,y,z)]:0;
+ const front=(x,y)=>{let k=y<5.4?8.1:y<10.4?5.7:y<15.4?3.4:1.2;return k+.42*Math.sin(x*.56)+.22*Math.sin(x*1.8);};
+ const tower=(x,z,cx,cz,r,h)=>{let dx=x-cx,dz=z-cz,a=Math.atan2(dz,dx),q=Math.hypot(dx,dz)/(r*(1+.11*Math.sin(a*5)+.07*Math.cos(a*9)));return q>=1?0:h*Math.pow(1-q*q*q*q,.375);};
+ const opening=(x,y,z)=>{ // two connected hollow chambers, a river-carved tunnel and arched mouth
+  let chamber=(x/6.4)**2+((y-3.15)/3.0)**2+((z+1.0)/6.7)**2;
+  let chamber2=((x-7.2)/3.5)**2+((y-3.4)/2.65)**2+((z+2.0)/3.7)**2;
+  let tunnel=Math.abs(x-1.1*Math.sin(z*.38))<2.7&&y>.58&&y<4.9-.19*Math.abs(x)&&z>-2;
+  let passage=y>.75&&y<3.4&&x>2.2&&x<8.2&&Math.abs(z+1.4)<1.4;
+  let tx=x+8.7,tz=z+7.7,rr=Math.hypot(tx,tz),phase=(Math.atan2(tz,tx)+TAU)%TAU;
+  let temple=rr<3.2&&y>1.05&&y<12.25,level=Math.floor((y-1.05)/3.7),ly=y-1.05-level*3.7;
+  let stairH=1.05+3.7*phase/TAU,stair=rr>2.13&&rr<3.0&&Math.abs(ly+1.05-stairH)<.24;
+  let floor=ly<.30&&rr<2.15;let access=y>1.15&&y<3.6&&x>-8.8&&x<-3.0&&Math.abs(z+5.0)<1.0;
+  if(temple)return !stair&&!floor;return chamber<1||chamber2<1||tunnel||passage||access;
+ };
+ for(let z=0;z<N[2];z++)for(let x=0;x<N[0];x++){
+  let X=B[0]+(x+.5)*S,Z=B[2]+(z+.5)*S+38;
+  let h=Math.max(tower(X,Z,-9,-5.8,8.7,21.1),tower(X,Z,8.6,-6.3,8.5,24.6),tower(X,Z,.1,-4.9,13.2,17.8));
+  let cap=1-Math.pow(Math.abs(X)/17.2,5),back=-14.8+1.1*Math.cos(X*.39);let ridge=1.35*Math.sin(X*.66)+.65*Math.cos(X*1.4+Z*.8);
+  for(let y=0;y<N[1];y++){
+   let Y=(y+.5)*S,F=front(X,Y),solid=(Y<h+.38*ridge&&Z<F+.7&&Z>back)||(cap>0&&Y<Math.max(0,15.8*cap+ridge)&&Z>back&&Z<F);
+   if(!solid)continue;
+   let m=27,near=Z>F-1.9,level=Y<5.4?0:Y<10.4?1:Y<15.4?2:3,localY=Y-[0,5.4,10.4,15.4][level];
+   if(near&&level<3&&Math.abs(X)<13.0&&Y>1.0){let cell=((X+20.3+level*.82)%3.3+3.3)%3.3-1.65,arch=localY>.9&&localY<3.0+Math.sqrt(Math.max(0,1.0-cell*cell))*1.0&&Math.abs(cell)<.94;
+    if(arch&&Z>F-2.8){solid=false;}else{m=28;if(localY<1.05||localY>4.5||Math.abs(cell)>1.42)m=29;}}
+   if(opening(X,Y,Z)&&Y>.55){solid=false;}
+   if(solid){if(m===27&&hash(x>>1,y>>1,z>>1)>.84)m=30;V[index(x,y,z)]=m;}
+  }
+ }
+ // Warm lamps set in the back of the galleries; balcony rails and cornices.
+ function boxV(x0,x1,y0,y1,z0,z1,m){for(let z=Math.max(0,Math.floor((z0-38-B[2])/S));z<Math.min(N[2],Math.ceil((z1-38-B[2])/S));z++)for(let y=Math.max(0,Math.floor(y0/S));y<Math.min(N[1],Math.ceil(y1/S));y++)for(let x=Math.max(0,Math.floor((x0-B[0])/S));x<Math.min(N[0],Math.ceil((x1-B[0])/S));x++){if(m===0||V[index(x,y,z)]===0)V[index(x,y,z)]=m;}}
+ for(let l=0;l<3;l++){
+  let Y=[.65,5.4,10.4][l];for(let X=-11.6;X<12;X+=.64){let F=front(X,Y+.3);if(l===0&&Math.abs(X)<3.8)continue;boxV(X,X+.62,Y,Y+.34,F-.4,F+.9,28);if(l>0&&Math.round((X+11.6)/.64)%3===0)boxV(X,X+.24,Y+.32,Y+1.0,F+.65,F+.9,29);}
+  for(let X=-11.5;X<12;X+=3.3){if(l===0&&Math.abs(X)<4.2)continue;let F=front(X,Y+2);boxV(X-.16,X+.16,Y+1.7,Y+2.35,F-1.45,F-1.05,31);}
+ }
+ // Cave path connects the front terrace to a raised dry floor; luminescent niches.
+ for(let X of [-4.3,4.6,7.2])boxV(X-.32,X+.32,1.0,1.8,-2.4,-1.8,31);
+ // Build coarse levels from children (Lithium any-solid / dominant material rule).
+ const grids=[{a:V,d:N,s:S}],meshes=[];
+ for(let level=1;level<8;level++){let p=grids[level-1],d=p.d.map(n=>Math.ceil(n/2)),a=new Uint8Array(d[0]*d[1]*d[2]),count=new Uint8Array(32);for(let z=0;z<d[2];z++)for(let y=0;y<d[1];y++)for(let x=0;x<d[0];x++){count.fill(0);let best=0;for(let k=0;k<2;k++)for(let j=0;j<2;j++)for(let i=0;i<2;i++){let q=[x*2+i,y*2+j,z*2+k],m=inBounds(...q,p.d)?p.a[index(...q,p.d)]:0;if(m&&++count[m]>count[best])best=m;}a[index(x,y,z,d)]=best;}grids.push({a,d,s:p.s*2});}
+ function meshLevel(l){let {a,d,s}=grids[l],old=verts;verts=[];let sample=(p)=>inBounds(...p,d)?a[index(...p,d)]:0;
+  // Greedy merge only coplanar equal-material faces. All cave surfaces are retained.
+  for(let ax=0;ax<3;ax++){let u=(ax+1)%3,v=(ax+2)%3,mask=new Int16Array(d[u]*d[v]);for(let slice=-1;slice<d[ax];slice++){
+   for(let j=0;j<d[v];j++)for(let i=0;i<d[u];i++){let p=[0,0,0];p[ax]=slice;p[u]=i;p[v]=j;let m=sample(p);p[ax]++;let n=sample(p);mask[i+j*d[u]]=m&&!n?m:n&&!m?-n:0;}
+   for(let j=0;j<d[v];j++)for(let i=0;i<d[u];){let m=mask[i+j*d[u]];if(!m){i++;continue;}let w=1,h=1;while(i+w<d[u]&&mask[i+w+j*d[u]]===m)w++;outer:while(j+h<d[v]){for(let k=0;k<w;k++)if(mask[i+k+(j+h)*d[u]]!==m)break outer;h++;}
+    const P=(U,V)=>{let p=[0,0,0];p[ax]=slice+1;p[u]=U;p[v]=V;return p.map((x,k)=>B[k]+Math.min(x*s,N[k]*S));};let A=P(i,j),C=P(i+w,j+h),Q=P(i+w,j),D=P(i,j+h);if(m>0)quad(A,Q,C,D,m);else quad(A,D,C,Q,-m);for(let b=0;b<h;b++)for(let k=0;k<w;k++)mask[i+k+(j+b)*d[u]]=0;i+=w;
+   }
+  }}let out=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=old;return out;}
+ // Build coarse levels on demand, never stall every frame; near level retains all carving.
+ meshes[0]=meshLevel(0);
+ let old=verts,od=dust,os=seed;verts=[];dust=[];seed=38217;
+ // Suspended foliage and stalactites, crystal gardens, and three-tier waterfall ribbons.
+ for(let x=-14;x<=14;x+=.65){for(let l=0;l<3;l++){let y=[5.4,10.4,15.4][l];if(Math.abs(x)>13-l*1.2||R()>.47)continue;let z=front(x,y-.1)+.2-38;for(let j=0;j<4;j++)blade(x+rand(-.2,.2),B[1]+y,z+rand(-.12,.2),rand(.22,.75),rand(.03,.08),rand(0,TAU),17);}}
+ for(let i=0;i<50;i++){let a=rand(0,TAU),r=rand(2.7,5.2),x=Math.cos(a)*r,z=-39+Math.sin(a)*r*.9,y=B[1]+.85;crystal(x,y,z,rand(.3,1.2),rand(.08,.26),6,.18);if(i%2===0){let q=[x,B[1]+4.7,z];tube(q,[x+.13,q[1]-rand(.7,1.6),z-.11],rand(.12,.32),.015,30,7);}if(i%3===0)particle(x,y+.3,z,4,rand(.08,.18));}
+ for(let sign of [-1,1]){let x=sign*(sign<0?11.7:10.9),width=sign<0?1.8:1.15;let levels=[15.6,10.6,5.6,.65];for(let l=0;l<3;l++){let top=levels[l],bottom=levels[l+1],z0=[4.8,7.3,9.6][l],z1=z0+.40;for(let k=0;k<10;k++){let f=k/10,g=(k+1)/10,src=l===0?1.7:[4.8,7.3,9.6][l-1]+.38;let P=(u,v)=>[x+(u-.5)*width,B[1]+top+.02,-38+mix(src,z0,v)];quad(P(0,f),P(1,f),P(1,g),P(0,g),1,[.1,.3]);}for(let i=0;i<14;i++)for(let j=0;j<18;j++){let P=(u,v)=>[x+(u-.5)*width*(1+.22*v)+.13*Math.sin(v*5+l),B[1]+mix(top,bottom,v),-38+mix(z0,z1,v)+.16*Math.sin(u*7+v*11)];quad(P(i/14,j/18),P((i+1)/14,j/18),P((i+1)/14,(j+1)/18),P(i/14,(j+1)/18),22);}
+  for(let i=0;i<34;i++)particle(x+rand(-width*.65,width*.65),B[1]+bottom-.08,-38+z1+rand(-.3,.65),5,rand(.25,.55));
+  // Horizontal catch pool / spray apron at each landing.
+  for(let i=0;i<20;i++){let a=TAU*i/20,b=TAU*(i+1)/20;let C=[x,B[1]+bottom+.03,-38+z1+.25];tri(C,[C[0]+Math.cos(a)*width*.8,C[1],C[2]+Math.sin(a)*.85],[C[0]+Math.cos(b)*width*.8,C[1],C[2]+Math.sin(b)*.85],1,[.25,.3]);}
+ }}
+ // Three underground temple storeys, each with pillars, shrine and emissive glyphs.
+ for(let l=0;l<3;l++){let Y=B[1]+1.35+l*3.7,X=-8.7,Z=-45.7;for(let j=0;j<6;j++){let a=j*TAU/6,xx=X+1.52*Math.cos(a),zz=Z+1.52*Math.sin(a);tube([xx,Y,zz],[xx,Y+2.9,zz],.15,.11,28,8);tube([xx,Y,zz],[xx,Y+.19,zz],.27,.21,29,8);tube([xx,Y+2.75,zz],[xx,Y+2.95,zz],.21,.27,29,8);if(j%2===0)crystal(xx,Y+1.6,zz,.3,.09,31,0);}rock(X,Y,Z,.67,.38,.67,28,10);crystal(X,Y+.38,Z,.82,.18,6,0);rune(X,Y+1.35,Z+.45,.65);}
+ let details=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]),points=buffer(dust,6,[[0,3,0],[1,3,3]]);verts=old;dust=od;seed=os;
+ function blocked(x,y,z){return !!get(Math.floor((x-B[0])/S),Math.floor((y-B[1])/S),Math.floor((z-B[2])/S));}
+ function surfaceAt(x,z,near){let X=Math.floor((x-B[0])/S),Z=Math.floor((z-B[2])/S);if(X<0||X>=N[0]||Z<0||Z>=N[2])return -1e4;for(let y=Math.min(N[1]-1,Math.floor((near-B[1])/S));y>=0;y--)if(get(X,y,Z))return B[1]+(y+1)*S;return -1e4;}
+ function draw(E){let d=Math.hypot(E[0],E[1]-B[1]-7,E[2]+38),l=d<55?0:d<100?1:d<175?2:d<230?3:d<360?4:d<540?5:d<810?6:7;if(!meshes[l])meshes[l]=meshLevel(l);drawMesh(meshes[l]);if(d<120)drawMesh(details);}
+ return {draw,points,blocked,surfaceAt,B,center:[0,-38]};
+}
+
+const karst=createKarstCity();
