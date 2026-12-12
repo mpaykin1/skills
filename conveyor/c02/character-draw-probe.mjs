@@ -1,5 +1,6 @@
 // Browser-side diagnostic, not a shader adapter or an acceptance verdict.
-export function installCharacterDrawProbe() {
+export function installCharacterDrawProbe(targetKind = 'shader') {
+  if (!['shader', 'hero'].includes(targetKind)) throw Error('Unknown draw probe target');
   const entries = [], hooks = [], stack = [];
   const gl = window.__isle.renderer.getContext();
   let active = null;
@@ -37,7 +38,9 @@ export function installCharacterDrawProbe() {
   }
   window.__isle.scene.traverse(object => {
     const materials = Array.isArray(object.material) ? object.material : [object.material];
-    const targets = materials.filter(material => material?.isShaderMaterial
+    const targets = materials.filter(material => targetKind === 'hero'
+      ? object.geometry === window.__isle.heroGeo && material?.map === window.__isle.heroTex
+      : material?.isShaderMaterial
       && material.vertexShader.includes('vC=aCol; vE=aEm; vA=aAo; gl_Position=projectionMatrix*viewMatrix*wp;')
       && material.fragmentShader.includes('gl_FragColor=vec4(applyFog(lit,em,vW),1.);'));
     if (!object.isMesh || !targets.length) return;

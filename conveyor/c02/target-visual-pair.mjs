@@ -1,22 +1,27 @@
 import assert from 'node:assert/strict';
 
 // Isolated direct-scene diagnostic, not the game's camera/compositor or FPS.
-export async function captureTargetPair(page, prefix) {
+export async function captureTargetPair(page, prefix, targetKind = 'shader') {
   assert.ok(prefix, 'A screenshot prefix is required for the target pair');
-  await page.evaluate(() => {
+  assert.ok(['shader', 'hero'].includes(targetKind));
+  await page.evaluate(targetKind => {
     const game = window.__isle, T = game.THREE;
     const candidates = [];
     game.scene.traverse(object => {
       const material = object.material;
-      if (object.isMesh && material?.isShaderMaterial && object.visible
-        && material.vertexShader.includes('vC=aCol; vE=aEm; vA=aAo; gl_Position=projectionMatrix*viewMatrix*wp;')
-        && material.fragmentShader.includes('gl_FragColor=vec4(applyFog(lit,em,vW),1.);')) {
+      const matches = targetKind === 'hero'
+        ? object.geometry === game.heroGeo && material?.map === game.heroTex
+        : material?.isShaderMaterial
+          && material.vertexShader.includes('vC=aCol; vE=aEm; vA=aAo; gl_Position=projectionMatrix*viewMatrix*wp;')
+          && material.fragmentShader.includes('gl_FragColor=vec4(applyFog(lit,em,vW),1.);');
+      if (object.isMesh && matches && object.visible) {
         let visible = true;
         for (let parent = object.parent; parent; parent = parent.parent) visible &&= parent.visible;
         if (visible) candidates.push(object);
       }
     });
     if (!candidates.length) throw Error('No visible target shader mesh');
+    if (targetKind === 'hero' && candidates.length !== 1) throw Error('Hero binding is not unique');
     game.scene.updateMatrixWorld(true);
     const target = candidates[0], box = new T.Box3().setFromObject(target);
     const center = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3());
@@ -25,7 +30,7 @@ export async function captureTargetPair(page, prefix) {
     const angle = Math.min(camera.fov * Math.PI / 360,
       Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
     const distance = radius / Math.sin(angle) * 1.15;
-    camera.position.copy(center).add(new T.Vector3(0, .15, 1).normalize().multiplyScalar(distance));
+    camera.position.copy(center).add(game.camera.position.clone().sub(center).normalize().multiplyScalar(distance));
     camera.near = Math.max(.001, distance - radius * 2);
     camera.far = distance + radius * 4;
     camera.lookAt(center); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
@@ -44,12 +49,13 @@ export async function captureTargetPair(page, prefix) {
     const signature = () => JSON.stringify({matrix: target.matrixWorld.elements,
       positions: Array.from(target.geometry.attributes.position.array),
       time: game.G.time, player: game.player.pos.toArray(),
-      uniforms: Object.entries(target.material.uniforms).filter(([,u]) => typeof u.value === 'number')});
+      uniforms: Object.entries(target.material.uniforms || {}).filter(([,u]) => typeof u.value === 'number')});
     const style = document.createElement('style');
-    style.textContent = 'body * { visibility:hidden !important } canvas { visibility:visible !important }';
+    game.canvas.dataset.c02TargetCanvas = '';
+    style.textContent = 'body * { visibility:hidden !important } canvas[data-c02-target-canvas] { visibility:visible !important }';
     document.head.append(style);
-    window.__c02Pair = {target, camera, visibility, raf, now, signature, style, initial: null};
-  });
+    window.__c02Pair = {target, camera, visibility, raf, now, signature, style, targetKind, initial: null};
+  }, targetKind);
   // A previously scheduled callback may run once. Wait for it to drain before
   // taking the reference signature; no game RAF can schedule another callback.
   await page.waitForTimeout(100);
@@ -69,13 +75,14 @@ export async function captureTargetPair(page, prefix) {
     }
     return await page.evaluate(() => ({sampling: 'isolated-frozen-direct-scene',
       target: window.__c02Pair.target.uuid, samePose: true, fps: null,
-      identity: 'exact shader-anchor mesh; not identified as player/character'}));
+      identity: window.__c02Pair.targetKind === 'hero' ? 'source heroGeo + heroTex' : 'exact shader-anchor mesh; not identified as player/character'}));
   } finally {
     await page.evaluate(() => {
       const pair = window.__c02Pair;
       for (const [object, visible] of pair.visibility) object.visible = visible;
       window.requestAnimationFrame = pair.raf; performance.now = pair.now;
       pair.style.remove();
+      delete window.__isle.canvas.dataset.c02TargetCanvas;
       delete window.__c02Pair;
     });
   }
