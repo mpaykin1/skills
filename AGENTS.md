@@ -6,7 +6,7 @@
 
 Библиотека одна — этот репозиторий. Каталог один — [catalog.json](catalog.json), раздел `index`: одна строка на скил — `name`, `description` (когда использовать), `path` (главная копия), `copies`. Параллельных библиотек, реестров и копий не заводить. Slack и MCP для этого не нужны, всё бесплатно.
 
-1. **В начале работы** прочитай `index` в https://github.com/mpaykin1/skills/blob/main/catalog.json (сырой: https://raw.githubusercontent.com/mpaykin1/skills/main/catalog.json). Выбери строки, чей `description` подходит к задаче, открой SKILL.md по `path` и выполняй его вместе с файлами рядом. Подходящих нет — работай как обычно.
+1. **В начале работы** прочитай `index` в https://github.com/mpaykin1/skills/blob/main/catalog.json (сырой: https://raw.githubusercontent.com/mpaykin1/skills/main/catalog.json). Выбери строки, чей `description` подходит к задаче, открой SKILL.md по `path` и выполняй его вместе с файлами рядом. Подходящих нет — работай как обычно. Чтобы читать скил по одному коммиту (и написать в отчёт SHA): `python3 tools/skill_at_sha.py . <имя>` — печатает SHA main, путь и версию.
 2. **Научился новому, что пригодится в других задачах** (рабочий приём, исправление, правило) — запиши в библиотеку:
    - есть подходящий скил → дополни его SKILL.md по `path` (подними `version` в шапке, если она есть);
    - нет → новый `packages/<имя>/skills/<имя>/SKILL.md`, шапка:
@@ -19,6 +19,7 @@
    Перед новым скилом поищи похожий в `index` по смыслу — дубли запрещены. Копию скила в другой пакет не делать: сошлись на его `path`.
 3. **Как сохранять:** отдельная ветка и PR в `mpaykin1/skills`. `catalog.json` руками не правят — раздел `index` пересчитывают `tools/fix_catalog.py` → `tools/catalog_index.py` (на main сам, каждые 10 минут, board.yml).
 4. **Проверка:** `python3 tools/catalog_index.py --check` (R1–R6: шапка, имя, битые пути, дубли имён, забытые скилы) идёт в каждом PR в «Skill package check». Красная — исправь сам и только потом сообщай.
+4а. **TASK LOCK (os-02):** один файл — один активный PR. Если в «Skill package check» шаг TASK LOCK красный, тот же файл уже правит более ранний открытый PR с коммитом за последний час: дождись его слияния и влей main, либо возьми другую задачу. Брошенный PR (нет коммитов 60+ минут) файлы не держит; catalog.json и доски не в счёт.
 5. Действует для всех исполнителей: Claude (claude.ai, Claude Code, Claude Duet), ChatGPT (чаты и автозадачи), Codex. Промпт для ChatGPT: https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/OBSHCHIE_SKILY_GPT.md
 
 ## SLACK — LOOP GUARD: ссылки, а не переписка (os-03, владелец, 12.12.2026)

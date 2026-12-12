@@ -1,11 +1,12 @@
-# Доска задач ремонта скилов — 2026-12-04 12:00 UTC
+# Доска задач ремонта скилов — 2026-12-12 20:13 UTC
 
 Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-БРОШЕНА: 10 · СВОБОДНА: 72 · В РАБОТЕ: 0 · СДАНА: 1 · ГОТОВО: 23
+БРОШЕНА: 11 · СВОБОДНА: 77 · В РАБОТЕ: 1 · СДАНА: 1 · ГОТОВО: 25
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
+| `os-03` | БРОШЕНА | (общие скилы и Slack) | LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест. |  PR #224 |
 | `run-blockwild-evolution` | БРОШЕНА | blockwild-evolution | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-evolution PR #173 |
 | `run-blockwild-visual-benchmark` | БРОШЕНА | blockwild-visual-benchmark | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-visual-benchmark PR #170 |
 | `run-casual-game-studio` | БРОШЕНА | casual-game-studio | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-casual-game-studio PR #175 |
@@ -16,6 +17,11 @@
 | `run-grange` | БРОШЕНА | grange | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-grange PR #169 |
 | `run-hand-drawn-cartoon-engine` | БРОШЕНА | hand-drawn-cartoon-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-hand-drawn-cartoon-engine PR #172 |
 | `s5-voxel-game-creator-skills-voxel-game-creator` | БРОШЕНА | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
+| `ma-06` | СВОБОДНА | (общие скилы и Slack) | СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M. | — |
+| `ma-07` | СВОБОДНА | (общие скилы и Slack) | РАЗДАЧА ЗАДАЧ И ПРОВЕРКА (MA-07 из PR #217): задачи Claude и GPT берут только с этой доски; работу одного проверяет другой — ревью PR со ссылкой. Зависит от os-01 и os-02. | — |
+| `ma-08` | СВОБОДНА | (общие скилы и Slack) | ОТКРЫТЫЙ КОД И ИГРА (MA-08 из PR #217): одно бесплатное улучшение из открытого кода с проверенной лицензией и закреплённой версией, плюс ссылка на настоящую играбельную сборку в Slack. Зависит от ma-06. | — |
+| `ma-09` | СВОБОДНА | (общие скилы и Slack) | АВТОЗАПУСК (MA-09 из PR #217): одна регулярная задача Claude и GPT проходит без дублей и без платных API; доказательство — два успешных прогона подряд и PR. Зависит от os-01 и ma-07. | — |
+| `ma-10` | СВОБОДНА | (общие скилы и Slack) | ОБЩИЕ РЕШЕНИЯ И ВЫПУСК (MA-10 из PR #217): общие решения Claude и GPT записаны в AGENTS.md, выпуск — только с одобрения владельца; meta6 не трогать. Зависит от ma-06…ma-09. | — |
 | `cin-balcony-people` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной. | — |
 | `cin-bloom` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/bloom.mjs (+ свои ассеты в runtime/look/bloom/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'bloom' в LOOK=[…], коллаж в PR. Ореолы только у источников: selective bloom по emissive (высокий порог), не общее свечение кадра. Через ctx.addPass, разрешение 0.5 на телефоне. | — |
 | `cin-camera` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/camera.mjs (+ свои ассеты в runtime/look/camera/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'camera' в LOOK=[…], коллаж в PR. Кинокамера через ctx.look.cameraOverride: медленный боковой dolly вдоль балконов, иногда плавный наезд из комнаты (shared.interior) через окно на улицу, лёгкое «дыхание» камеры. Управление игрока (стрелки, свайп) остаётся главным: автопроезд только когда игрок ничего не трогает 6 с. Без рывков, сквозь стены не проходит. | — |
@@ -88,7 +94,10 @@
 | `s9-rigify-hybrid` | СВОБОДНА | (общий подскил) | свести общий подскил «rigify-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
+| `os-02` | В РАБОТЕ | (общие скилы и Slack) | TASK LOCK — защита от одновременной правки одних файлов: tools/task_lock.py в skill-check.yml валит PR, если тот же файл уже правит более ранний открытый PR в ту же базу с коммитом за последние 60 минут. Файлы робота (catalog.json, tools/DOSKA.md, tools/doska.json) не считаются. В сообщении — номер PR и файл. Тест на временных данных. |  PR #223 |
 | `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | СДАНА | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
+| `os-01` | ГОТОВО | (общие скилы и Slack) | РЕЗОЛВЕР ПО SHA (задача MA-03 из PR #217): перенести в main как есть резолвер ChatGPT live_skill_sync.py из ветки lab/meta-multi-agent-engine-v010 в tools/skill_at_sha.py, добавить тест и шаг в skill-check.yml. Доказательство: Claude и GPT читают один скил по одному SHA main и пишут этот SHA в отчёт. | — |
+| `os-04` | ГОТОВО | (общие скилы и Slack) | Перенести очередь из PR #217 (packages/meta-multi-agent-engine/queue.json) на эту доску без дублей: MA-01 сделано, MA-02 заменён разделом index (PR #218), MA-03 = os-01, MA-05 = os-02, MA-04 (MCP) владелец не просил; остальные MA-06…MA-10 — отдельные строки ma-06…ma-10. Вторую очередь в репозитории не заводить. | — |
 | `s3-godot-game-to-html` | ГОТОВО | godot-game-to-html | исправить шапку SKILL.md (name, description до 1024 знаков, без < >) | work/s3-godot-game-to-html PR #166 |
 | `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
 | `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
@@ -114,6 +123,9 @@
 | `s9-ocio-cpu` | ГОТОВО | (общий подскил) | свести общий подскил «ocio-cpu» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | work/s9-ocio-cpu PR #160 |
 
 ## Подробности открытых задач
+
+### `os-03` — БРОШЕНА
+(общие скилы и Slack): LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест.
 
 ### `run-blockwild-evolution` — БРОШЕНА
 blockwild-evolution: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон.
@@ -145,6 +157,21 @@ hand-drawn-cartoon-engine: Проверить реальный запуск: к�
 ### `s5-voxel-game-creator-skills-voxel-game-creator` — БРОШЕНА
 voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
 - skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
+
+### `ma-06` — СВОБОДНА
+(общие скилы и Slack): СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M.
+
+### `ma-07` — СВОБОДНА
+(общие скилы и Slack): РАЗДАЧА ЗАДАЧ И ПРОВЕРКА (MA-07 из PR #217): задачи Claude и GPT берут только с этой доски; работу одного проверяет другой — ревью PR со ссылкой. Зависит от os-01 и os-02.
+
+### `ma-08` — СВОБОДНА
+(общие скилы и Slack): ОТКРЫТЫЙ КОД И ИГРА (MA-08 из PR #217): одно бесплатное улучшение из открытого кода с проверенной лицензией и закреплённой версией, плюс ссылка на настоящую играбельную сборку в Slack. Зависит от ma-06.
+
+### `ma-09` — СВОБОДНА
+(общие скилы и Slack): АВТОЗАПУСК (MA-09 из PR #217): одна регулярная задача Claude и GPT проходит без дублей и без платных API; доказательство — два успешных прогона подряд и PR. Зависит от os-01 и ma-07.
+
+### `ma-10` — СВОБОДНА
+(общие скилы и Slack): ОБЩИЕ РЕШЕНИЯ И ВЫПУСК (MA-10 из PR #217): общие решения Claude и GPT записаны в AGENTS.md, выпуск — только с одобрения владельца; meta6 не трогать. Зависит от ma-06…ma-09.
 
 ### `cin-balcony-people` — СВОБОДНА
 cinematic-2d-worlds: БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной.
@@ -434,6 +461,9 @@ living-image-animator: выложить файлы, которые называ�
 (общий подскил): свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
 - godot-game-to-html/skills/sprite-stacking-priority/SKILL.md
 - living-image-animator/skills/sprite-stacking-priority/SKILL.md
+
+### `os-02` — В РАБОТЕ
+(общие скилы и Slack): TASK LOCK — защита от одновременной правки одних файлов: tools/task_lock.py в skill-check.yml валит PR, если тот же файл уже правит более ранний открытый PR в ту же базу с коммитом за последние 60 минут. Файлы робота (catalog.json, tools/DOSKA.md, tools/doska.json) не считаются. В сообщении — номер PR и файл. Тест на временных данных.
 
 ### `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` — СДАНА
 voxel-atmosphere-engine: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
