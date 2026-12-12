@@ -1,0 +1,219 @@
+{
+  "version": "1",
+  "game": "observer-world-en-v7",
+  "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
+  "designSource": "Pinned ObserverMobileControls v7Stick source and owner rule IGROK_NE_ZASTREVAET: movement responds and releases without sticking",
+  "scope": [
+    {
+      "category": "physics",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "animation",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "environment",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "rendering",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "camera",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "audio",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "npc",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "ui",
+      "applicable": true,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "world",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "diversity",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "optimization",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    },
+    {
+      "category": "typography",
+      "applicable": false,
+      "basis": "Independent joystick UI contract only; whole-game coverage remains pending"
+    }
+  ],
+  "observations": [
+    {
+      "id": "drag-input",
+      "source": "v7Stick pointerdown/move/up/cancel",
+      "unit": "trusted touch events",
+      "method": "Observe real Chromium CDP touch events, never assign game controls"
+    },
+    {
+      "id": "horizontal-motion",
+      "source": "window.__isle.player.pos and player.vel",
+      "unit": "world distance and speed",
+      "method": "Read horizontal movement, settling speed and drift across continuing play frames"
+    },
+    {
+      "id": "knob-release",
+      "source": "v7Knob.style.transform",
+      "unit": "UI transform",
+      "method": "Read reset after real touchEnd"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "joystick-release",
+      "category": "ui",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "v7Stick joystick",
+      "classification": "interface",
+      "allowed": true,
+      "preconditions": [
+        "A live run is in play state",
+        "The original menu is closed",
+        "Chromium CDP touch driver is available"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "drag-input",
+        "horizontal-motion",
+        "knob-release"
+      ],
+      "outcomes": [
+        {
+          "id": "moved",
+          "description": "Trusted touch drag moves the player horizontally",
+          "observations": [
+            "drag-input",
+            "horizontal-motion"
+          ]
+        },
+        {
+          "id": "released",
+          "description": "Touch release resets the joystick knob",
+          "observations": [
+            "drag-input",
+            "knob-release"
+          ]
+        },
+        {
+          "id": "stopped",
+          "description": "Horizontal velocity settles and player no longer drifts",
+          "observations": [
+            "horizontal-motion"
+          ]
+        },
+        {
+          "id": "cancelled",
+          "description": "Touch cancellation resets the joystick knob and stops movement",
+          "observations": [
+            "drag-input",
+            "knob-release",
+            "horizontal-motion"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "drag-and-release",
+          "condition": "normal",
+          "description": "Drag the actual joystick, release and observe the live player stop",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "drag",
+              "command": "drag-v7-stick",
+              "parameters": {
+                "offsetFraction": 0.28,
+                "minimumDistance": 0.3
+              }
+            },
+            {
+              "id": "release",
+              "command": "release-v7-stick",
+              "parameters": {}
+            },
+            {
+              "id": "stop",
+              "command": "observe-player-stop",
+              "parameters": {
+                "maxSpeed": 0.02,
+                "maxDrift": 0.02,
+                "clockInterval": 0.3
+              }
+            }
+          ],
+          "expects": [
+            "moved",
+            "released",
+            "stopped"
+          ]
+        },
+        {
+          "id": "drag-and-cancel",
+          "condition": "normal",
+          "description": "Drag the actual joystick, cancel the touch and observe the live player stop",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "drag",
+              "command": "drag-v7-stick",
+              "parameters": {
+                "offsetFraction": 0.28,
+                "minimumDistance": 0.3
+              }
+            },
+            {
+              "id": "cancel",
+              "command": "cancel-v7-stick",
+              "parameters": {}
+            },
+            {
+              "id": "stop",
+              "command": "observe-player-stop",
+              "parameters": {
+                "maxSpeed": 0.02,
+                "maxDrift": 0.02,
+                "clockInterval": 0.3
+              }
+            }
+          ],
+          "expects": [
+            "moved",
+            "cancelled",
+            "stopped"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "version": "1",
+  "game": "observer-world-en-v7",
+  "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
+  "designSource": "Pinned Observer menu label Pause / resume and owner rule IGROK_NE_ZASTREVAET: pause returns to the same location",
+  "scope": [
+    {
+      "category": "physics",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "animation",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "environment",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "rendering",
+      "applicable": false,
+      "basis": "Outside this pause contract; separate visible-world check is required"
+    },
+    {
+      "category": "camera",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "audio",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "npc",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "ui",
+      "applicable": true,
+      "basis": "The visible Pause / resume menu control must pause and resume the same run"
+    },
+    {
+      "category": "world",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "diversity",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    },
+    {
+      "category": "optimization",
+      "applicable": false,
+      "basis": "Outside this pause contract; no FPS or hardware claim"
+    },
+    {
+      "category": "typography",
+      "applicable": false,
+      "basis": "Outside this pause contract; whole-game coverage remains pending"
+    }
+  ],
+  "observations": [
+    {
+      "id": "paused-state",
+      "source": "window.__isle.G.state",
+      "unit": "state",
+      "method": "Read after tapping the visible Pause / resume control"
+    },
+    {
+      "id": "resumed-state",
+      "source": "window.__isle.G.state",
+      "unit": "state",
+      "method": "Read after tapping the same visible control again"
+    },
+    {
+      "id": "player-location",
+      "source": "window.__isle.player.pos",
+      "unit": "world position",
+      "method": "Compare observed position before and immediately after resume; never assign game state"
+    },
+    {
+      "id": "paused-simulation",
+      "source": "window.__isle.G.time and player.pos",
+      "unit": "render clock and world position",
+      "method": "Observe position over 750 ms while the source render clock advances; G.time intentionally advances while paused (source frame loop), so it is not a simulation clock"
+    },
+    {
+      "id": "movement-control",
+      "source": "window.__isle.player.pos",
+      "unit": "world distance",
+      "method": "Hold the source KeyW control until horizontal displacement exceeds 0.3, then release; never assign position"
+    },
+    {
+      "id": "v7-stick-release",
+      "source": "pinned embedded ObserverMobileControls v7Stick/v7Knob and __OBSERVER_WORLD_V7__.mobile.counters",
+      "unit": "trusted pointer sequence, move count and knob transform",
+      "method": "Tap the actual v7Stick off centre; observe source handler feedback on down and reset on up. This proves tap/release only, not sustained drag"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "pause-resume",
+      "category": "ui",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "Pause / resume menu control",
+      "classification": "interface",
+      "allowed": true,
+      "preconditions": [
+        "A live run is in play state",
+        "The original menu is initially closed"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "paused-state",
+        "resumed-state",
+        "player-location",
+        "paused-simulation",
+        "movement-control",
+        "v7-stick-release"
+      ],
+      "outcomes": [
+        {
+          "id": "paused",
+          "description": "The live run enters paused state",
+          "observations": [
+            "paused-state"
+          ]
+        },
+        {
+          "id": "resumed",
+          "description": "The same run returns to play state",
+          "observations": [
+            "resumed-state"
+          ]
+        },
+        {
+          "id": "location-preserved",
+          "description": "Resume preserves the player location",
+          "observations": [
+            "player-location"
+          ]
+        },
+        {
+          "id": "pause-holds",
+          "description": "Player position stays fixed while paused across continuing render frames",
+          "observations": [
+            "paused-simulation"
+          ]
+        },
+        {
+          "id": "movement-responds",
+          "description": "Ordinary keyboard movement responds before the pause test",
+          "observations": [
+            "movement-control"
+          ]
+        },
+        {
+          "id": "movement-resumes",
+          "description": "Keyboard movement works again after resume and menu closure",
+          "observations": [
+            "movement-control"
+          ]
+        },
+        {
+          "id": "stick-released",
+          "description": "The real v7 joystick accepts touch and resets after release",
+          "observations": [
+            "v7-stick-release"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "pause-resume-through-menu",
+          "condition": "normal",
+          "description": "Move with the source keyboard control, pause through the visible menu, verify held movement cannot move the paused player, then resume",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "move-before-pause",
+              "command": "move-with-keyboard",
+              "parameters": {
+                "code": "KeyW",
+                "minimumDistance": 0.3
+              }
+            },
+            {
+              "id": "open-menu",
+              "command": "open-game-menu",
+              "parameters": {}
+            },
+            {
+              "id": "pause",
+              "command": "toggle-pause",
+              "parameters": {}
+            },
+            {
+              "id": "hold-pause",
+              "command": "observe-paused-interval",
+              "parameters": {
+                "milliseconds": 750,
+                "code": "KeyW"
+              }
+            },
+            {
+              "id": "resume",
+              "command": "toggle-pause",
+              "parameters": {}
+            },
+            {
+              "id": "close-menu",
+              "command": "close-game-menu",
+              "parameters": {}
+            },
+            {
+              "id": "move-after-resume",
+              "command": "move-with-keyboard",
+              "parameters": {
+                "code": "KeyW",
+                "minimumDistance": 0.3
+              }
+            },
+            {
+              "id": "release-stick",
+              "command": "tap-v7-stick",
+              "parameters": {
+                "xFraction": 0.75,
+                "yFraction": 0.5
+              }
+            }
+          ],
+          "expects": [
+            "paused",
+            "resumed",
+            "location-preserved",
+            "pause-holds",
+            "movement-responds",
+            "movement-resumes",
+            "stick-released"
+          ]
+        }
+      ]
+    }
+  ]
+}

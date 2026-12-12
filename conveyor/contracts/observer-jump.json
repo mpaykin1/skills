@@ -1,0 +1,337 @@
+{
+  "version": "1",
+  "game": "observer-world-en-v7",
+  "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
+  "designSource": "Pinned onJumpPress/onJumpRelease, updatePlayer jumpBuf/coyote physics, and original v7Action -> mobileCombo touch handler; source startMelee/advanceMelee state progression and active window",
+  "scope": [
+    {
+      "category": "physics",
+      "applicable": true,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "animation",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "environment",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "rendering",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "camera",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "audio",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "npc",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "ui",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "world",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "diversity",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "optimization",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    },
+    {
+      "category": "typography",
+      "applicable": false,
+      "basis": "Independent jump/action-input cases only; full physics and all other gameplay coverage remain pending"
+    }
+  ],
+  "observations": [
+    {
+      "id": "trusted-space",
+      "source": "window keydown/keyup Space and player.jumpHeld",
+      "unit": "trusted keyboard events",
+      "method": "Observe actual Playwright keyboard input and the source handler flags without assigning game controls"
+    },
+    {
+      "id": "vertical-motion",
+      "source": "window.__isle.player.pos/vel/onGround",
+      "unit": "world height and vertical speed",
+      "method": "Read height, speed and ground contact; the keyboard case additionally checks positive ascent and return to the initial height"
+    },
+    {
+      "id": "paused-jump-state",
+      "source": "window.__isle.G.state/G.time and player.pos/jumpBuf/jumpHeld",
+      "unit": "state, world distance and jump request",
+      "method": "Observe continuing render clock during a real paused interval; input must not alter position or queue a jump"
+    },
+    {
+      "id": "trusted-action-touch",
+      "source": "v7Action pointerdown/up and native jumpHeld/input.src.touch",
+      "unit": "trusted touch events and source flags",
+      "method": "Tap actual mobile action button; observe the original combined jump/attack handler and release without calling mobileCombo"
+    },
+    {
+      "id": "melee-cycle",
+      "source": "window.__isle.combat.atk.w.id/t/pose.active",
+      "unit": "weapon, normalized phase and active window",
+      "method": "Read source melee state on real RAF frames after trusted tap; observe entry, active phase, progression and exit without invoking attack"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "jump-and-land",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "grounded player body",
+      "classification": "actor",
+      "allowed": true,
+      "preconditions": [
+        "Initial spawn in play state",
+        "Player is grounded and horizontal input is neutral"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-space",
+        "vertical-motion"
+      ],
+      "outcomes": [
+        {
+          "id": "airborne",
+          "description": "Space causes positive upward speed and measurable height gain",
+          "observations": [
+            "trusted-space",
+            "vertical-motion"
+          ]
+        },
+        {
+          "id": "released",
+          "description": "Key release clears the jump-held flag",
+          "observations": [
+            "trusted-space"
+          ]
+        },
+        {
+          "id": "landed",
+          "description": "Player returns to the same ground height in play state",
+          "observations": [
+            "vertical-motion"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "jump-release-land",
+          "condition": "normal",
+          "description": "Jump from the unchanged initial ground, release Space, and land",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "jump",
+              "command": "press-space",
+              "parameters": {
+                "minimumRise": 0.15
+              }
+            },
+            {
+              "id": "release",
+              "command": "release-space",
+              "parameters": {}
+            },
+            {
+              "id": "land",
+              "command": "observe-landing",
+              "parameters": {
+                "heightTolerance": 0.05
+              }
+            }
+          ],
+          "expects": [
+            "airborne",
+            "released",
+            "landed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paused-jump-denied",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "paused player body",
+      "classification": "actor",
+      "allowed": false,
+      "preconditions": [
+        "Run paused through its original menu",
+        "Prior jump released and no jump-held flag"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-space",
+        "paused-jump-state"
+      ],
+      "outcomes": [
+        {
+          "id": "blocked",
+          "description": "Paused Space cannot move the player",
+          "observations": [
+            "trusted-space",
+            "paused-jump-state"
+          ]
+        },
+        {
+          "id": "not-queued",
+          "description": "Paused input does not queue a later jump or leave jumpHeld set",
+          "observations": [
+            "paused-jump-state"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "paused-space-denied",
+          "condition": "denied",
+          "description": "Hold actual Space while paused, release, and verify no movement/request",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "press",
+              "command": "press-space-while-paused",
+              "parameters": {
+                "clockInterval": 0.3,
+                "maxDrift": 0.01
+              }
+            },
+            {
+              "id": "release",
+              "command": "release-space",
+              "parameters": {}
+            },
+            {
+              "id": "observe",
+              "command": "observe-no-queued-jump",
+              "parameters": {}
+            }
+          ],
+          "expects": [
+            "blocked",
+            "not-queued"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch-jump-and-land",
+      "category": "physics",
+      "source": "https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+      "actor": "player",
+      "object": "grounded player through v7Action",
+      "classification": "actor",
+      "allowed": true,
+      "preconditions": [
+        "Grounded initial run in play",
+        "Actual v7Action mobile overlay is visible",
+        "Unmodified initial fists weapon, no attack already active"
+      ],
+      "routePolicy": "not-applicable",
+      "thresholds": [],
+      "observations": [
+        "trusted-action-touch",
+        "vertical-motion",
+        "melee-cycle"
+      ],
+      "outcomes": [
+        {
+          "id": "touch-activated",
+          "description": "Trusted touch activates then releases native combined action flags",
+          "observations": [
+            "trusted-action-touch"
+          ]
+        },
+        {
+          "id": "touch-airborne",
+          "description": "Tap causes an actual airborne rise",
+          "observations": [
+            "vertical-motion"
+          ]
+        },
+        {
+          "id": "touch-landed",
+          "description": "Player lands in play with action flags released",
+          "observations": [
+            "trusted-action-touch",
+            "vertical-motion"
+          ]
+        },
+        {
+          "id": "melee-cycle",
+          "description": "Source fists attack progresses through an active phase and finishes",
+          "observations": [
+            "melee-cycle"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "tap-action-jump-land",
+          "condition": "normal",
+          "description": "Tap the original combined jump/attack button and observe body movement",
+          "routeBranch": "not-applicable",
+          "samples": [],
+          "actions": [
+            {
+              "id": "tap",
+              "command": "tap-v7-action",
+              "parameters": {
+                "minimumRise": 0.15
+              }
+            },
+            {
+              "id": "land",
+              "command": "observe-touch-landing",
+              "parameters": {}
+            },
+            {
+              "id": "melee",
+              "command": "observe-melee-cycle",
+              "parameters": {
+                "weapon": "fists"
+              }
+            }
+          ],
+          "expects": [
+            "touch-activated",
+            "touch-airborne",
+            "touch-landed",
+            "melee-cycle"
+          ]
+        }
+      ]
+    }
+  ]
+}
