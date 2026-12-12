@@ -1,10 +1,11 @@
 {
- "updated": "2026-12-12 20:18 UTC",
+ "updated": "2026-12-12 20:24 UTC",
  "counts": {
   "БРОШЕНА": 10,
-  "СВОБОДНА": 77,
+  "СВОБОДНА": 78,
+  "В РАБОТЕ": 1,
   "СДАНА": 1,
-  "ГОТОВО": 27
+  "ГОТОВО": 28
  },
  "tasks": [
   {
@@ -148,18 +149,6 @@
     "work/s5-voxel-game-creator-skills-voxel-game-creator"
    ],
    "pr": 161
-  },
-  {
-   "id": "ma-06",
-   "code": "O",
-   "pkg": "(общие скилы и Slack)",
-   "what": "СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M.",
-   "source": "extra",
-   "more": 0,
-   "details": [],
-   "status": "СВОБОДНА",
-   "branches": [],
-   "pr": null
   },
   {
    "id": "ma-07",
@@ -810,6 +799,30 @@
    "pr": null
   },
   {
+   "id": "shared-architecture-runtime-parity",
+   "code": "R",
+   "pkg": "META architecture / motion / hybrid",
+   "what": "После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "СВОБОДНА",
+   "branches": [],
+   "pr": null
+  },
+  {
+   "id": "shared-crystal-mosaic-source",
+   "code": "R",
+   "pkg": "crystal-mosaic-engine",
+   "what": "Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "СВОБОДНА",
+   "branches": [],
+   "pr": null
+  },
+  {
    "id": "s4-casual-game-studio-skills-casual-game-studio-templates",
    "pkg": "casual-game-studio",
    "code": "S4",
@@ -1169,6 +1182,18 @@
    "pr": null
   },
   {
+   "id": "ma-06",
+   "code": "O",
+   "pkg": "(общие скилы и Slack)",
+   "what": "СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "В РАБОТЕ",
+   "branches": [],
+   "pr": 229
+  },
+  {
    "id": "s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te",
    "pkg": "voxel-atmosphere-engine",
    "code": "S4",
@@ -1232,6 +1257,18 @@
    "code": "O",
    "pkg": "(общие скилы и Slack)",
    "what": "Перенести очередь из PR #217 (packages/meta-multi-agent-engine/queue.json) на эту доску без дублей: MA-01 сделано, MA-02 заменён разделом index (PR #218), MA-03 = os-01, MA-05 = os-02, MA-04 (MCP) владелец не просил; остальные MA-06…MA-10 — отдельные строки ma-06…ma-10. Вторую очередь в репозитории не заводить.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "ГОТОВО",
+   "branches": [],
+   "pr": null
+  },
+  {
+   "id": "shared-architecture-catalog",
+   "code": "R",
+   "pkg": "META architecture / motion / hybrid",
+   "what": "Перенести проверенные исходники пяти скиллов в main через PR: SDF/Infinite — c73ae67305a2ff4dd2c5a8f5f95bb75ffb52de47; Living — 5d3724a6e05ed34dd9fcc2736f446e0b16b55bff; Solid Motion и Hybrid — 1cccdd72524c7eaab7f1b7ebd28a7b31116bdf16, NOCTURNE snapshot — meta6-lab 0f39c90955b469b6b7ddfca26286725f0abfa748. Проверить зелёный PR и автоматический index.",
    "source": "extra",
    "more": 0,
    "details": [],
