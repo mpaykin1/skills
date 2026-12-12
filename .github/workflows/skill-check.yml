@@ -13,6 +13,7 @@ on:
         default: ''
 permissions:
   contents: read
+  pull-requests: read  # TASK LOCK (os-02) читает открытые PR
 concurrency:
   group: skill-check-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -64,3 +65,11 @@ jobs:
           cat /tmp/out.txt
           { echo '## Проверка скилов'; echo '```'; head -c 60000 /tmp/out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code
+      - name: TASK LOCK (os-02) — один файл, один активный PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 tools/test_task_lock.py
+          python3 tools/task_lock.py

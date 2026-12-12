@@ -19,5 +19,6 @@
    Перед новым скилом поищи похожий в `index` по смыслу — дубли запрещены. Копию скила в другой пакет не делать: сошлись на его `path`.
 3. **Как сохранять:** отдельная ветка и PR в `mpaykin1/skills`. `catalog.json` руками не правят — раздел `index` пересчитывают `tools/fix_catalog.py` → `tools/catalog_index.py` (на main сам, каждые 10 минут, board.yml).
 4. **Проверка:** `python3 tools/catalog_index.py --check` (R1–R6: шапка, имя, битые пути, дубли имён, забытые скилы) идёт в каждом PR в «Skill package check». Красная — исправь сам и только потом сообщай.
+4а. **TASK LOCK (os-02):** один файл — один активный PR. Если в «Skill package check» шаг TASK LOCK красный, тот же файл уже правит более ранний открытый PR с коммитом за последний час: дождись его слияния и влей main, либо возьми другую задачу. Брошенный PR (нет коммитов 60+ минут) файлы не держит; catalog.json и доски не в счёт.
 5. Действует для всех исполнителей: Claude (claude.ai, Claude Code, Claude Duet), ChatGPT (чаты и автозадачи), Codex. Промпт для ChatGPT: https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/OBSHCHIE_SKILY_GPT.md
 
