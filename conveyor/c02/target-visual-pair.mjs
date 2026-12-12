@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
 
 // Isolated direct-scene diagnostic, not the game's camera/compositor or FPS.
 export async function captureTargetPair(page, prefix, targetKind = 'shader') {
@@ -61,20 +62,29 @@ export async function captureTargetPair(page, prefix, targetKind = 'shader') {
   await page.waitForTimeout(100);
   await page.evaluate(() => { window.__c02Pair.initial = window.__c02Pair.signature(); });
   try {
+    const frames = [];
     for (const mode of ['original', 'ascii']) {
-      await page.evaluate(mode => {
+      const encoded = await page.evaluate(mode => {
         const pair = window.__c02Pair, game = window.__isle;
         const toggle = document.querySelector('[data-real-ascii-toggle]');
         if ((toggle.getAttribute('aria-pressed') === 'true') !== (mode === 'ascii')) toggle.click();
         game.renderer.setRenderTarget(null);
         game.renderer.render(game.scene, pair.camera);
         if (pair.signature() !== pair.initial) throw Error('Target pose changed during pair');
+        // Export in the same task as the actual draw. A page screenshot can
+        // capture WebKit's preceding compositor frame even after GPU finish.
+        game.renderer.getContext().finish();
+        return game.canvas.toDataURL('image/png');
       }, mode);
-      await page.locator('canvas').first().screenshot({path: prefix + '-target-' + mode + '.png'});
+      assert.ok(encoded.startsWith('data:image/png;base64,'));
+      const png = Buffer.from(encoded.split(',')[1], 'base64'); frames.push(png);
+      await writeFile(prefix + '-target-' + mode + '.png', png);
       assert.equal(await page.evaluate(() => window.__c02Pair.signature() === window.__c02Pair.initial), true);
     }
+    assert.notDeepEqual(frames[0], frames[1], 'Native original/ASCII target frames must differ');
     return await page.evaluate(() => ({sampling: 'isolated-frozen-direct-scene',
       target: window.__c02Pair.target.uuid, samePose: true, fps: null,
+      capture: 'same-task-native-webgl-canvas', width: window.__isle.canvas.width, height: window.__isle.canvas.height,
       identity: window.__c02Pair.targetKind === 'hero' ? 'source heroGeo + heroTex' : 'exact shader-anchor mesh; not identified as player/character'}));
   } finally {
     await page.evaluate(() => {
