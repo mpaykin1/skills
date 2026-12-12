@@ -78,14 +78,26 @@ export async function probeTouchJump(page, plan) {
   assert.equal(plan.cases.length, 3);
   const scenario = plan.cases[2];
   assert.equal(scenario.scenarioId, 'tap-action-jump-land');
-  assert.deepEqual(scenario.actions.map(action => action.command), ['tap-v7-action', 'observe-touch-landing']);
-  assert.deepEqual(scenario.actions.map(action => action.parameters), [{minimumRise: .15}, {}]);
-  assert.deepEqual(scenario.expected.map(outcome => outcome.id), ['touch-activated', 'touch-airborne', 'touch-landed']);
+  assert.deepEqual(scenario.actions.map(action => action.command), ['tap-v7-action', 'observe-touch-landing', 'observe-melee-cycle']);
+  assert.deepEqual(scenario.actions.map(action => action.parameters), [{minimumRise: .15}, {}, {weapon: 'fists'}]);
+  assert.deepEqual(scenario.expected.map(outcome => outcome.id), ['touch-activated', 'touch-airborne', 'touch-landed', 'melee-cycle']);
   await page.waitForFunction(() => window.__isle.G.state === 'play' && window.__isle.player.onGround, null, {timeout: 15_000});
   const height = await page.evaluate(() => window.__isle.player.pos.y);
   const button = page.locator('#v7Action'); assert.equal(await button.isVisible(), true);
   await button.evaluate(element => {
+    if (window.__isle.combat.cur !== 'fists' || window.__isle.combat.atk) throw Error('Initial idle fists required');
     window.__qaTouchJumpObserver = new AbortController(); window.__qaTouchJumpEvents = [];
+    const signal = window.__qaTouchJumpObserver.signal;
+    const cycle = window.__qaTouchJumpCycle = {started: false, active: false, finished: false, weapon: null, phases: []};
+    let frame;
+    const readAttack = () => {
+      const attack = window.__isle.combat.atk;
+      if (attack) { cycle.started = true; cycle.weapon = attack.w.id; cycle.active ||= Boolean(attack.pose?.active); cycle.phases.push(attack.t); }
+      else if (cycle.started) cycle.finished = true;
+      if (!signal.aborted) frame = requestAnimationFrame(readAttack);
+    };
+    frame = requestAnimationFrame(readAttack);
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame), {once: true});
     for (const type of ['pointerdown', 'pointerup']) element.addEventListener(type, event => {
       window.__qaTouchJumpEvents.push({type, trusted: event.isTrusted, pointerType: event.pointerType,
         held: window.__isle.player.jumpHeld, attacking: window.__isle.input.src.touch});
@@ -105,8 +117,13 @@ export async function probeTouchJump(page, plan) {
       const game = window.__isle;
       return game.G.state === 'play' && game.player.onGround && !game.player.jumpHeld && !game.input.src.touch;
     }, null, {timeout: 15_000});
-    return {driver: 'trusted-touch-tap', airborne: true, released: true, landed: true};
+    await page.waitForFunction(() => window.__qaTouchJumpCycle.finished && !window.__isle.combat.atk, null, {timeout: 15_000});
+    const cycle = await page.evaluate(() => window.__qaTouchJumpCycle);
+    assert.equal(cycle.started, true); assert.equal(cycle.active, true); assert.equal(cycle.weapon, 'fists');
+    assert.ok(Math.max(...cycle.phases) > Math.min(...cycle.phases), 'Source attack phase must progress');
+    return {driver: 'trusted-touch-tap', airborne: true, released: true, landed: true,
+      melee: {weapon: cycle.weapon, started: true, active: true, finished: true}};
   } finally {
-    await page.evaluate(() => { window.__qaTouchJumpObserver.abort(); delete window.__qaTouchJumpObserver; delete window.__qaTouchJumpEvents; });
+    await page.evaluate(() => { window.__qaTouchJumpObserver.abort(); delete window.__qaTouchJumpObserver; delete window.__qaTouchJumpEvents; delete window.__qaTouchJumpCycle; });
   }
 }

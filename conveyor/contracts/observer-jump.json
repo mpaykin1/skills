@@ -2,7 +2,7 @@
   "version": "1",
   "game": "observer-world-en-v7",
   "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
-  "designSource": "Pinned onJumpPress/onJumpRelease, updatePlayer jumpBuf/coyote physics, and original v7Action -> mobileCombo touch handler",
+  "designSource": "Pinned onJumpPress/onJumpRelease, updatePlayer jumpBuf/coyote physics, and original v7Action -> mobileCombo touch handler; source startMelee/advanceMelee state progression and active window",
   "scope": [
     {
       "category": "physics",
@@ -89,6 +89,12 @@
       "source": "v7Action pointerdown/up and native jumpHeld/input.src.touch",
       "unit": "trusted touch events and source flags",
       "method": "Tap actual mobile action button; observe the original combined jump/attack handler and release without calling mobileCombo"
+    },
+    {
+      "id": "melee-cycle",
+      "source": "window.__isle.combat.atk.w.id/t/pose.active",
+      "unit": "weapon, normalized phase and active window",
+      "method": "Read source melee state on real RAF frames after trusted tap; observe entry, active phase, progression and exit without invoking attack"
     }
   ],
   "contracts": [
@@ -249,13 +255,15 @@
       "allowed": true,
       "preconditions": [
         "Grounded initial run in play",
-        "Actual v7Action mobile overlay is visible"
+        "Actual v7Action mobile overlay is visible",
+        "Unmodified initial fists weapon, no attack already active"
       ],
       "routePolicy": "not-applicable",
       "thresholds": [],
       "observations": [
         "trusted-action-touch",
-        "vertical-motion"
+        "vertical-motion",
+        "melee-cycle"
       ],
       "outcomes": [
         {
@@ -279,6 +287,13 @@
             "trusted-action-touch",
             "vertical-motion"
           ]
+        },
+        {
+          "id": "melee-cycle",
+          "description": "Source fists attack progresses through an active phase and finishes",
+          "observations": [
+            "melee-cycle"
+          ]
         }
       ],
       "scenarios": [
@@ -300,12 +315,20 @@
               "id": "land",
               "command": "observe-touch-landing",
               "parameters": {}
+            },
+            {
+              "id": "melee",
+              "command": "observe-melee-cycle",
+              "parameters": {
+                "weapon": "fists"
+              }
             }
           ],
           "expects": [
             "touch-activated",
             "touch-airborne",
-            "touch-landed"
+            "touch-landed",
+            "melee-cycle"
           ]
         }
       ]
