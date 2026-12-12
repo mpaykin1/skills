@@ -1,25 +1,13 @@
 {
- "updated": "2026-12-12 20:13 UTC",
+ "updated": "2026-12-12 20:15 UTC",
  "counts": {
-  "БРОШЕНА": 11,
+  "БРОШЕНА": 10,
   "СВОБОДНА": 77,
   "В РАБОТЕ": 1,
   "СДАНА": 1,
-  "ГОТОВО": 25
+  "ГОТОВО": 26
  },
  "tasks": [
-  {
-   "id": "os-03",
-   "code": "O",
-   "pkg": "(общие скилы и Slack)",
-   "what": "LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест.",
-   "source": "extra",
-   "more": 0,
-   "details": [],
-   "status": "БРОШЕНА",
-   "branches": [],
-   "pr": 224
-  },
   {
    "id": "run-blockwild-evolution",
    "code": "R",
@@ -1182,16 +1170,16 @@
    "pr": null
   },
   {
-   "id": "os-02",
+   "id": "os-03",
    "code": "O",
    "pkg": "(общие скилы и Slack)",
-   "what": "TASK LOCK — защита от одновременной правки одних файлов: tools/task_lock.py в skill-check.yml валит PR, если тот же файл уже правит более ранний открытый PR в ту же базу с коммитом за последние 60 минут. Файлы робота (catalog.json, tools/DOSKA.md, tools/doska.json) не считаются. В сообщении — номер PR и файл. Тест на временных данных.",
+   "what": "LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест.",
    "source": "extra",
    "more": 0,
    "details": [],
    "status": "В РАБОТЕ",
    "branches": [],
-   "pr": 223
+   "pr": 224
   },
   {
    "id": "s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te",
@@ -1221,6 +1209,18 @@
    "code": "O",
    "pkg": "(общие скилы и Slack)",
    "what": "РЕЗОЛВЕР ПО SHA (задача MA-03 из PR #217): перенести в main как есть резолвер ChatGPT live_skill_sync.py из ветки lab/meta-multi-agent-engine-v010 в tools/skill_at_sha.py, добавить тест и шаг в skill-check.yml. Доказательство: Claude и GPT читают один скил по одному SHA main и пишут этот SHA в отчёт.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "ГОТОВО",
+   "branches": [],
+   "pr": null
+  },
+  {
+   "id": "os-02",
+   "code": "O",
+   "pkg": "(общие скилы и Slack)",
+   "what": "TASK LOCK — защита от одновременной правки одних файлов: tools/task_lock.py в skill-check.yml валит PR, если тот же файл уже правит более ранний открытый PR в ту же базу с коммитом за последние 60 минут. Файлы робота (catalog.json, tools/DOSKA.md, tools/doska.json) не считаются. В сообщении — номер PR и файл. Тест на временных данных.",
    "source": "extra",
    "more": 0,
    "details": [],
