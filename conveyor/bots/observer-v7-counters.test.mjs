@@ -73,5 +73,7 @@ test('pinned Observer counts completed frames and all composer passes in both mo
     await mkdir(process.env.OBSERVER_FRAMES, {recursive: true});
     await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-original.png'), pair.original.png);
     await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-ascii.png'), pair.ascii.png);
+    await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-semantic-candidates.json'), JSON.stringify(pair.semanticCandidates, null, 2));
+    await writeFile(join(process.env.OBSERVER_FRAMES, 'observer-gpu-contribution.json'), JSON.stringify(pair.gpuContribution, null, 2));
   }
 });
