@@ -1,6 +1,6 @@
 {
   "schema": "meta-multi-agent-queue/v1",
-  "revision": 2,
+  "revision": 3,
   "project": "META MULTI-AGENT ENGINE",
   "canonical_branch": "lab/meta-multi-agent-engine-v010",
   "task_statuses": [
@@ -49,7 +49,9 @@
       ],
       "status": "pending",
       "acceptance": "Existing MCP service safely lists/resolves public skills and both clients read same revision",
-      "scope": "existing authorized MCP sandbox"
+      "scope": "existing authorized MCP sandbox",
+      "optional": true,
+      "note": "Owner approved direct GitHub + Slack; MCP is optional and not on critical path."
     },
     {
       "id": "MA-05",
@@ -69,8 +71,9 @@
         "MA-05"
       ],
       "status": "pending",
-      "acceptance": "Verified current inventory reconciliation with Slack links and no false native release claims",
-      "scope": "skills and Slack"
+      "acceptance": "Both clients resolve current public skill source at identical immutable SHA; complete paginated owner inventory reconciled to verified source files and versions including aliases and exclusions; immediate publication gate and deduplicated Slack notices verified, no false native-release claims.",
+      "scope": "skills and Slack",
+      "note": "Live sync contract and resolver committed; actual reconciliation and Claude independent readback remain pending. Baseline: 55 owned plugins, 35 main catalog entries, 33 exact-name version differences, 22 unmatched names (aliases not yet checked)."
     },
     {
       "id": "MA-07",
@@ -98,13 +101,12 @@
       "title": "Automation engine",
       "dependencies": [
         "MA-03",
-        "MA-04",
         "MA-07"
       ],
       "status": "pending",
       "acceptance": "Authorized recurring or event-triggered bounded task runs successfully without duplicate work or paid APIs",
       "scope": "new automation only",
-      "blocker": "Automation event-source discovery returned 404; unattended execution not configured"
+      "blocker": "Five hourly ChatGPT automations updated and verified; first successful scheduled cross-agent execution and Claude polling not yet verified."
     },
     {
       "id": "MA-10",
