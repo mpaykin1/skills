@@ -1,0 +1,23 @@
+name: Infinite architecture runtime
+on:
+  pull_request:
+    paths:
+      - 'meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture/**'
+      - '.github/workflows/infinite-architecture.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture/**'
+      - '.github/workflows/infinite-architecture.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture/test-infinite.mjs
