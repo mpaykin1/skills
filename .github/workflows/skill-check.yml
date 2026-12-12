@@ -32,17 +32,20 @@ jobs:
         run: |
           python3 tools/test_check_skills.py
           python3 tools/test_unpack_b64.py
+          python3 tools/test_catalog_index.py
       - name: Assemble binaries from base64 (*.b64 + *.sha256)
         run: python3 tools/unpack_b64.py
       - name: Catalog from real files (catalog.json is recomputed, chats never edit it)
         run: python3 tools/fix_catalog.py
+      - name: Shared library index (Claude + ChatGPT) — R1–R6
+        run: python3 tools/catalog_index.py --check
       - name: Baseline from main (same checker)
         if: github.event_name == 'pull_request' || inputs.base != ''
         env:
           BASE: ${{ github.event.pull_request.base.sha || inputs.base }}
         run: |
           git worktree add /tmp/base "$BASE"
-          mkdir -p /tmp/base/tools && cp tools/check_skills.py tools/fix_catalog.py /tmp/base/tools/
+          mkdir -p /tmp/base/tools && cp tools/check_skills.py tools/fix_catalog.py tools/catalog_index.py /tmp/base/tools/
           python3 /tmp/base/tools/fix_catalog.py
           python3 /tmp/base/tools/check_skills.py --json /tmp/base.json > /tmp/base.txt || true
           head -1 /tmp/base.txt

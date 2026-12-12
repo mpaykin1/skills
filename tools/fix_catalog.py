@@ -5,7 +5,8 @@
   files  = реальное число файлов (без node_modules, __pycache__, .git);
   skills = все SKILL.md пакета (главный skill остаётся первым);
   version = версия из plugin.json или .codex-plugin/plugin.json, если она есть;
-  пакета нет в каталоге — добавляется запись (status: "source snapshot").
+  пакета нет в каталоге — добавляется запись (status: "source snapshot");
+  index  = одна строка на скил (name, description, path) — общая библиотека Claude и ChatGPT (tools/catalog_index.py).
 Записи без папки НЕ удаляются: это пропавший пакет, его нужно выложить (ошибка S1 остаётся видна).
 Запуск: python3 tools/fix_catalog.py [--check]   (--check: только сказать, нужен ли пересчёт; код 1 — нужен)
 """
@@ -15,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_skills import PKGS, ROOT, files_of, frontmatter  # noqa: E402
+import catalog_index  # noqa: E402  раздел index — общая библиотека для Claude и ChatGPT
 
 
 def plugin_version(pkg):
@@ -55,6 +57,7 @@ def main(argv):
         v = plugin_version(pkg)
         if v:
             e['version'] = v
+    catalog_index.apply(cat, catalog_index.collect(ROOT)[0])
     after = json.dumps(cat, ensure_ascii=False, indent=2) + '\n'
     changed = after != before
     if '--check' in argv:
