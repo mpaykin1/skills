@@ -39,7 +39,14 @@ async function runJoystickGesture(page, endType) {
       return Math.hypot(current.x-initial[0], current.z-initial[2]) > .3;
     }, initial, {timeout: 30_000});
   } finally {
-    try { await session.send('Input.dispatchTouchEvent', {type: endType, touchPoints: []}); }
+    try {
+      await session.send('Input.dispatchTouchEvent', {type: endType, touchPoints: []});
+      // The protocol acknowledgement can precede DOM dispatch. Keep the input
+      // session alive until the actual trusted terminal event reaches the stick.
+      await page.waitForFunction(type => window.__qaDragEvents.some(event =>
+        event.type === type && event.trusted && event.pointerType === 'touch'),
+      endType === 'touchCancel' ? 'pointercancel' : 'pointerup', {timeout: 10_000});
+    }
     finally { await session.detach(); }
   }
   const events = await page.evaluate(() => { window.__qaDragObserver.abort(); return window.__qaDragEvents; });
