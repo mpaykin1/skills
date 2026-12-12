@@ -1,0 +1,56 @@
+{
+  "version": "1",
+  "game": "observer-world-en-v7",
+  "revision": "c9fcd646e7bd35fc02dba4d234345610aa2db87d",
+  "designSource": "Pinned ObserverMobileControls stopAction(pointercancel) invokes native.mobileCombo(false) and removes is-pressed; a following press must work",
+  "scope": [
+    {"category":"physics","applicable":false,"basis":"Only original action-input release and recovery; whole physics pending"},
+    {"category":"animation","applicable":false,"basis":"No animation acceptance"},
+    {"category":"environment","applicable":false,"basis":"No environment acceptance"},
+    {"category":"rendering","applicable":false,"basis":"No rendering acceptance"},
+    {"category":"camera","applicable":false,"basis":"No camera acceptance"},
+    {"category":"audio","applicable":false,"basis":"No audio acceptance"},
+    {"category":"npc","applicable":false,"basis":"No NPC acceptance"},
+    {"category":"ui","applicable":true,"basis":"Source touch action cancellation must release flags and allow the next real tap"},
+    {"category":"world","applicable":false,"basis":"No world acceptance"},
+    {"category":"diversity","applicable":false,"basis":"No diversity acceptance"},
+    {"category":"optimization","applicable":false,"basis":"No optimization acceptance"},
+    {"category":"typography","applicable":false,"basis":"No typography acceptance"}
+  ],
+  "observations": [
+    {"id":"trusted-action-cancel","source":"v7Action pointerdown/pointercancel","unit":"trusted touch events","method":"Real Chromium CDP touchStart/touchCancel; no dispatchEvent or source setters"},
+    {"id":"action-flags","source":"__isle.player.jumpHeld, input.src.touch, v7Action.is-pressed","unit":"boolean flags","method":"Read native flags and visual pressed state after source event handlers"},
+    {"id":"action-recovery","source":"v7Action counters and following pointerdown/up","unit":"press count and trusted events","method":"Read the next real tap and wait for grounded play after input release"}
+  ],
+  "contracts": [{
+    "id":"action-cancel-recovery",
+    "category":"ui",
+    "source":"https://github.com/mpaykin1/meta6/blob/c9fcd646e7bd35fc02dba4d234345610aa2db87d/observer-world-en-v7/index.html",
+    "actor":"player",
+    "object":"v7Action combined jump and attack button",
+    "classification":"interface",
+    "allowed":true,
+    "preconditions":["Live play with grounded idle player and menu closed","Chromium CDP real-touch driver"],
+    "routePolicy":"not-applicable",
+    "thresholds":[],
+    "observations":["trusted-action-cancel","action-flags","action-recovery"],
+    "outcomes":[
+      {"id":"held","description":"Trusted down enters native action flags and pressed UI","observations":["trusted-action-cancel","action-flags"]},
+      {"id":"cancelled","description":"Trusted cancel clears both held flags and pressed UI across continuing frames","observations":["trusted-action-cancel","action-flags"]},
+      {"id":"recovered","description":"Following real tap is accepted and releases without sticking","observations":["action-recovery","action-flags"]}
+    ],
+    "scenarios":[{
+      "id":"cancel-action-and-tap-again",
+      "condition":"normal",
+      "description":"Hold original action, cancel the OS touch stream, then tap it again",
+      "routeBranch":"not-applicable",
+      "samples":[],
+      "actions":[
+        {"id":"hold","command":"hold-v7-action","parameters":{}},
+        {"id":"cancel","command":"cancel-v7-action","parameters":{"clockInterval":0.3}},
+        {"id":"recover","command":"tap-v7-action-again","parameters":{}}
+      ],
+      "expects":["held","cancelled","recovered"]
+    }]
+  }]
+}
