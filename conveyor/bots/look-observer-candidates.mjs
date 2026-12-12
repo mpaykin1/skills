@@ -28,7 +28,7 @@ export function collectObserverCandidates({width, height}) {
           const tile = Math.floor((1 - hit.uv.y) * 3) * 4 + Math.floor(hit.uv.x * 4);
           if (tile === 2 || tile === 11) region = 'stone';
         }
-        if (region && regions[region].length < 64) {
+        if (region) {
           regions[region].push({screen: [x, y], world: hit.point.toArray(),
             object: object.uuid, distance: hit.distance, uv: hit.uv?.toArray() || null,
             foreground: [...foreground], gpuVisible: null});
@@ -41,7 +41,12 @@ export function collectObserverCandidates({width, height}) {
       }
     }
   }
+  // The first 64 hits can all lie near the top of the scan. Retain a spread
+  // across the complete ordered candidate set without preferring visible hits.
+  const candidateCounts = Object.fromEntries(Object.entries(regions).map(([region, probes]) => [region, probes.length]));
+  const sampled = Object.fromEntries(Object.entries(regions).map(([region, probes]) => [region,
+    probes.length <= 64 ? probes : Array.from({length: 64}, (_, i) => probes[Math.floor((i + .5) * probes.length / 64)])]));
   return {schema: 'observer-semantic-candidates/1', status: 'INCOMPLETE',
-    visibility: 'GPU_UNVERIFIED', rays, regions, unknownForeground,
+    visibility: 'GPU_UNVERIFIED', rays, regions: sampled, candidateCounts, unknownForeground,
     pending: ['GPU alpha/discard/depth at the same frozen frame', 'hero alpha test', 'water vertex displacement']};
 }
