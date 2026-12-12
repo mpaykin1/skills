@@ -422,7 +422,7 @@
     {
       "name": "animation-quality",
       "version": "0.13.0",
-      "files": 99,
+      "files": 100,
       "skill": "packages/animation-quality/skills/animation-quality/SKILL.md",
       "skills": [
         "packages/animation-quality/skills/animation-quality/SKILL.md",
@@ -454,7 +454,8 @@
         "packages/animation-quality/skills/pinocchio-motion-quality/SKILL.md",
         "packages/animation-quality/skills/priority-anatomy-guard/SKILL.md",
         "packages/animation-quality/skills/rigify-hybrid/SKILL.md",
-        "packages/animation-quality/skills/rokoko-retarget/SKILL.md"
+        "packages/animation-quality/skills/rokoko-retarget/SKILL.md",
+        "packages/animation-quality/skills/solid-motion-guard/SKILL.md"
       ],
       "excluded": [],
       "status": "Author source snapshot; external dependencies, binary resources and execution not verified"
@@ -563,6 +564,43 @@
       "skills": [
         "packages/meta-finish-fast/skills/meta-finish-fast/SKILL.md"
       ]
+    },
+    {
+      "name": "meta-hybrid-atlas-lithium",
+      "version": "0.0.0",
+      "files": 1,
+      "skill": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/SKILL.md",
+      "excluded": [],
+      "status": "source snapshot",
+      "skills": [
+        "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/SKILL.md"
+      ]
+    },
+    {
+      "name": "meta-living-architecture",
+      "version": "0.9.1",
+      "files": 62,
+      "skill": "packages/meta-living-architecture/skills/meta-living-architecture/SKILL.md",
+      "excluded": [],
+      "status": "source snapshot",
+      "skills": [
+        "packages/meta-living-architecture/skills/meta-living-architecture/SKILL.md",
+        "packages/meta-living-architecture/skills/architecture-dawn-light/SKILL.md",
+        "packages/meta-living-architecture/skills/architecture-interactive-hud/SKILL.md",
+        "packages/meta-living-architecture/skills/architecture-real-ascii/SKILL.md",
+        "packages/meta-living-architecture/skills/architecture-vertical-bridge/SKILL.md"
+      ]
+    },
+    {
+      "name": "make-the-game-cinematic-worlds",
+      "version": "1.0.0",
+      "files": 3,
+      "skill": "packages/make-the-game-cinematic-worlds/skills/make-the-game-cinematic-worlds/SKILL.md",
+      "excluded": [],
+      "status": "source snapshot",
+      "skills": [
+        "packages/make-the-game-cinematic-worlds/skills/make-the-game-cinematic-worlds/SKILL.md"
+      ]
     }
   ],
   "index_about": "Общая библиотека скилов для Claude, ChatGPT и Codex: одна строка на скил (name, description = когда использовать, path). Собирается tools/catalog_index.py из SKILL.md, вручную не править. Как пользоваться и добавлять — AGENTS.md.",
@@ -615,6 +653,30 @@
       "description": "Optional apngasm 3.x CPU-only animated transparent PNG export for the existing Living Image Animator, consuming exactly the already validated original full-body 2D/2.5D PNG cels. Keeps the GIF, source ZIP, Godot, Blender, PixiJS, Tiled, LDtk and all other OSS unchanged.",
       "path": "packages/living-image-animator/skills/apngasm-transparent-export/SKILL.md",
       "package": "living-image-animator"
+    },
+    {
+      "name": "architecture-dawn-light",
+      "description": "Поэтапное строительство исходной архитектуры с семантическим светом Dawn Geometry; используй для автономной живой презентации без HUD.",
+      "path": "packages/meta-living-architecture/skills/architecture-dawn-light/SKILL.md",
+      "package": "meta-living-architecture"
+    },
+    {
+      "name": "architecture-interactive-hud",
+      "description": "Управляемое строительство, повреждение и восстановление архитектуры через стеклянные пиктограммы, использует существующие геометрию, физический контроллер и строительные события META Living Architecture.",
+      "path": "packages/meta-living-architecture/skills/architecture-interactive-hud/SKILL.md",
+      "package": "meta-living-architecture"
+    },
+    {
+      "name": "architecture-real-ascii",
+      "description": "Поэтапное строительство оригинальной архитектуры непосредственно в семантическом пространственном рендерере Real ASCII; автономная презентация.",
+      "path": "packages/meta-living-architecture/skills/architecture-real-ascii/SKILL.md",
+      "package": "meta-living-architecture"
+    },
+    {
+      "name": "architecture-vertical-bridge",
+      "description": "Rebuild existing suspension bridges in Infinite Vertical Worlds using the actual META Living Architecture timeline and the host shore solver; keep all prior traversal mechanics.",
+      "path": "packages/meta-living-architecture/skills/architecture-vertical-bridge/SKILL.md",
+      "package": "meta-living-architecture"
     },
     {
       "name": "ascii-microglyph-guard",
@@ -862,6 +924,12 @@
       "package": "location-photo-to-3d"
     },
     {
+      "name": "make-the-game-cinematic-worlds",
+      "description": "Создание и улучшение интерактивных кинематографических игровых миров: причинные события, режиссура камеры, живое окружение, синхронная анимация, GLSL и звук в Three.js, Real ASCII, Sprite Stacking и других существующих движках. Используй при создании новых игр, глав, кат-сцен, переходов и эффектов.",
+      "path": "packages/make-the-game-cinematic-worlds/skills/make-the-game-cinematic-worlds/SKILL.md",
+      "package": "make-the-game-cinematic-worlds"
+    },
+    {
       "name": "manifold-sprite-geometry",
       "description": "Optional Manifold3D Apache-2.0 native mesh preflight and explicit static CSG union for genuine original Godot/Unity GLB sprite stacking. It checks/welds GLB texture-seam vertices on temporary topology copies, preserves authored UV/color from original meshes, cooperates with Open3D or trimesh occupancy, independent sprite scene parts, and existing WebGL2 volume HTML.",
       "path": "packages/godot-game-to-html/skills/manifold-sprite-geometry/SKILL.md",
@@ -946,16 +1014,52 @@
       "package": "meta-github-skill-repair"
     },
     {
+      "name": "meta-hybrid-atlas-lithium",
+      "description": "Mandatory procedural hybrid native WebGL2 architecture for game worlds and standalone HTML.",
+      "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/SKILL.md",
+      "package": "meta-hybrid-atlas-lithium"
+    },
+    {
+      "name": "meta-infinite-architecture",
+      "description": "Генерация детерминированных структурно различных вариантов SDF-архитектуры шести семейств с проверкой геометрии, коллизий и доступности игрового пути.",
+      "path": "meta-assets/projects/meta-sdf-csg/skills/meta-infinite-architecture/SKILL.md",
+      "package": "projects"
+    },
+    {
       "name": "meta-live-html-standard",
       "description": "MANDATORY companion for every game/asset creation or improvement, animated game presentation, standalone HTML, playable preview, game repair, renderer, physics, animation, scene or mobile task in this package. Apply before producing any working game/asset presentation and after every production cycle; preserve existing game controls and specialist quality gates.",
       "path": "packages/hand-drawn-cartoon-engine/skills/meta-live-html-standard/SKILL.md",
       "package": "hand-drawn-cartoon-engine"
     },
     {
+      "name": "meta-living-architecture",
+      "description": "Создавай и улучшай живую игровую архитектуру, поэтапное строительство, структурные взаимодействия, реконструкцию и стеклянный игровой HUD, используя общую библиотеку META ASSETS и совместимые игровые скиллы.",
+      "path": "packages/meta-living-architecture/skills/meta-living-architecture/SKILL.md",
+      "package": "meta-living-architecture"
+    },
+    {
       "name": "meta-multiplayer-nexus",
       "description": "Создаёт и улучшает мультиплеер META GAMES на GitHub Pages через Trystero 0.27.0, Colyseus 0.17, Rapier 0.19.3, Nakama, WebRTC, игровые комнаты, сетевые аватары, интерполяцию, мобильный кооператив и расширяемый транспорт. Используй при запросах мультиплеера, P2P, кооператива, синхронизации игроков и сетевых игр.",
       "path": "packages/meta-multiplayer-nexus/skills/meta-multiplayer-nexus/SKILL.md",
       "package": "meta-multiplayer-nexus"
+    },
+    {
+      "name": "meta-sdf-architecture",
+      "description": "Обязательный архитектурный companion HYBRID и REAL ASCII. Применять при создании арок, ворот, порталов, сводов, храмов, мостов, скальных городов и монументальной архитектуры в стиле утверждённой Carved Sanctuary; SDF, CSG, JSDF, Meshoptimizer, пространственные каменные глифы и коллизии.",
+      "path": "meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture/SKILL.md",
+      "package": "projects"
+    },
+    {
+      "name": "meta-sdf-architecture-route",
+      "description": "Обязательная маршрутизация новой каменной архитектуры HYBRID / REAL ASCII через META SDF ARCHITECTURE и общий диспетчер скиллов. Применять для арок, сводов, ворот, порталов и других вырезанных сооружений.",
+      "path": "meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture-route/SKILL.md",
+      "package": "projects"
+    },
+    {
+      "name": "meta-sdf-csg",
+      "description": "Procedural SDF modeling companion for HYBRID and REAL ASCII; use when adding organic shapes, carved architecture, topology changes or parametric sculpture. Candidate v0.7.0.",
+      "path": "meta-assets/projects/meta-sdf-csg/skills/meta-sdf-csg/SKILL.md",
+      "package": "projects"
     },
     {
       "name": "momentum-gait-cpu",
@@ -1329,6 +1433,12 @@
       "description": "Mandatory Hero Animator skill for user-uploaded static picture or sketch → living 2D pixel-art GIF, 40–60 second seamless day/night cycle, per-character independent animation, smooth motion only, ZIP with all source/cutout assets. Activate on GIF animation, живой пиксельный мир, анимируй эскиз, оживи изображение, flicker, jerk, плавность.",
       "path": "packages/hero-animator/skills/smooth-pixel-animation/SKILL.md",
       "package": "hero-animator"
+    },
+    {
+      "name": "solid-motion-guard",
+      "description": "Mandatory fail-closed gate for every game creation, repair, animation export, monster chase, vehicle, prop or collision change. All enemies must run, jump and attack convincingly; all solid visible objects must physically block or support movement.",
+      "path": "packages/animation-quality/skills/solid-motion-guard/SKILL.md",
+      "package": "animation-quality"
     },
     {
       "name": "sprite-in-the-round",

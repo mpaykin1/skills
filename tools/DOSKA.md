@@ -1,8 +1,8 @@
-# Доска задач ремонта скилов — 2026-12-12 20:18 UTC
+# Доска задач ремонта скилов — 2026-12-12 20:26 UTC
 
 Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-БРОШЕНА: 10 · СВОБОДНА: 77 · В РАБОТЕ: 0 · СДАНА: 1 · ГОТОВО: 27
+БРОШЕНА: 10 · СВОБОДНА: 78 · В РАБОТЕ: 1 · СДАНА: 1 · ГОТОВО: 28
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
@@ -16,7 +16,6 @@
 | `run-grange` | БРОШЕНА | grange | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-grange PR #169 |
 | `run-hand-drawn-cartoon-engine` | БРОШЕНА | hand-drawn-cartoon-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-hand-drawn-cartoon-engine PR #172 |
 | `s5-voxel-game-creator-skills-voxel-game-creator` | БРОШЕНА | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
-| `ma-06` | СВОБОДНА | (общие скилы и Slack) | СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M. | — |
 | `ma-07` | СВОБОДНА | (общие скилы и Slack) | РАЗДАЧА ЗАДАЧ И ПРОВЕРКА (MA-07 из PR #217): задачи Claude и GPT берут только с этой доски; работу одного проверяет другой — ревью PR со ссылкой. Зависит от os-01 и os-02. | — |
 | `ma-08` | СВОБОДНА | (общие скилы и Slack) | ОТКРЫТЫЙ КОД И ИГРА (MA-08 из PR #217): одно бесплатное улучшение из открытого кода с проверенной лицензией и закреплённой версией, плюс ссылка на настоящую играбельную сборку в Slack. Зависит от ma-06. | — |
 | `ma-09` | СВОБОДНА | (общие скилы и Slack) | АВТОЗАПУСК (MA-09 из PR #217): одна регулярная задача Claude и GPT проходит без дублей и без платных API; доказательство — два успешных прогона подряд и PR. Зависит от os-01 и ma-07. | — |
@@ -71,6 +70,8 @@
 | `run-sprite-stacking-grunge` | СВОБОДНА | sprite-stacking-grunge | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/sprite-stacking-grunge/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-atmosphere-engine` | СВОБОДНА | voxel-atmosphere-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-atmosphere-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-game-creator` | СВОБОДНА | voxel-game-creator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
+| `shared-architecture-runtime-parity` | СВОБОДНА | META architecture / motion / hybrid | После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников. | — |
+| `shared-crystal-mosaic-source` | СВОБОДНА | crystal-mosaic-engine | Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR. | — |
 | `s4-casual-game-studio-skills-casual-game-studio-templates` | СВОБОДНА | casual-game-studio | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-game-style-forge-skills-game-style-forge-templates` | СВОБОДНА | game-style-forge | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-hero-animator-skills-hero-animator-runtime` | СВОБОДНА | hero-animator | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
@@ -93,11 +94,13 @@
 | `s9-rigify-hybrid` | СВОБОДНА | (общий подскил) | свести общий подскил «rigify-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
+| `ma-06` | В РАБОТЕ | (общие скилы и Slack) | СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M. |  PR #229 |
 | `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | СДАНА | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
 | `os-01` | ГОТОВО | (общие скилы и Slack) | РЕЗОЛВЕР ПО SHA (задача MA-03 из PR #217): перенести в main как есть резолвер ChatGPT live_skill_sync.py из ветки lab/meta-multi-agent-engine-v010 в tools/skill_at_sha.py, добавить тест и шаг в skill-check.yml. Доказательство: Claude и GPT читают один скил по одному SHA main и пишут этот SHA в отчёт. | — |
 | `os-02` | ГОТОВО | (общие скилы и Slack) | TASK LOCK — защита от одновременной правки одних файлов: tools/task_lock.py в skill-check.yml валит PR, если тот же файл уже правит более ранний открытый PR в ту же базу с коммитом за последние 60 минут. Файлы робота (catalog.json, tools/DOSKA.md, tools/doska.json) не считаются. В сообщении — номер PR и файл. Тест на временных данных. | — |
 | `os-03` | ГОТОВО | (общие скилы и Slack) | LOOP GUARD — защита от бесконечной переписки Claude и GPT в Slack: правило в AGENTS.md (в Slack только ID задачи и ссылка; не отвечать на своё; не больше 3 сообщений на задачу за сутки; без нового SHA или ссылки — молчать; спасибо и «принято» запрещены) и tools/loop_guard.py: по списку сообщений канала отвечает МОЖНО / НЕЛЬЗЯ и почему. Тест. | — |
 | `os-04` | ГОТОВО | (общие скилы и Slack) | Перенести очередь из PR #217 (packages/meta-multi-agent-engine/queue.json) на эту доску без дублей: MA-01 сделано, MA-02 заменён разделом index (PR #218), MA-03 = os-01, MA-05 = os-02, MA-04 (MCP) владелец не просил; остальные MA-06…MA-10 — отдельные строки ma-06…ma-10. Вторую очередь в репозитории не заводить. | — |
+| `shared-architecture-catalog` | ГОТОВО | META architecture / motion / hybrid | Перенести проверенные исходники пяти скиллов в main через PR: SDF/Infinite — c73ae67305a2ff4dd2c5a8f5f95bb75ffb52de47; Living — 5d3724a6e05ed34dd9fcc2736f446e0b16b55bff; Solid Motion и Hybrid — 1cccdd72524c7eaab7f1b7ebd28a7b31116bdf16, NOCTURNE snapshot — meta6-lab 0f39c90955b469b6b7ddfca26286725f0abfa748. Проверить зелёный PR и автоматический index. | — |
 | `s3-godot-game-to-html` | ГОТОВО | godot-game-to-html | исправить шапку SKILL.md (name, description до 1024 знаков, без < >) | work/s3-godot-game-to-html PR #166 |
 | `s5-living-image-animator-skills-sprite-stacking-3d` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-3d PR #138 |
 | `s5-living-image-animator-skills-sprite-stacking-priority` | ГОТОВО | living-image-animator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-living-image-animator-skills-sprite-stacking-priority PR #140 |
@@ -154,9 +157,6 @@ hand-drawn-cartoon-engine: Проверить реальный запуск: к�
 ### `s5-voxel-game-creator-skills-voxel-game-creator` — БРОШЕНА
 voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
 - skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
-
-### `ma-06` — СВОБОДНА
-(общие скилы и Slack): СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M.
 
 ### `ma-07` — СВОБОДНА
 (общие скилы и Slack): РАЗДАЧА ЗАДАЧ И ПРОВЕРКА (MA-07 из PR #217): задачи Claude и GPT берут только с этой доски; работу одного проверяет другой — ревью PR со ссылкой. Зависит от os-01 и os-02.
@@ -320,6 +320,12 @@ voxel-atmosphere-engine: Проверить реальный запуск: ка�
 ### `run-voxel-game-creator` — СВОБОДНА
 voxel-game-creator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
+### `shared-architecture-runtime-parity` — СВОБОДНА
+META architecture / motion / hybrid: После слияния [shared-architecture-catalog] подтвердить появление пяти имён в автоматическом index и улучшить один из скиллов фактической runtime-проверкой; не повторять перенос уже зарегистрированных исходников.
+
+### `shared-crystal-mosaic-source` — СВОБОДНА
+crystal-mosaic-engine: Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR.
+
 ### `s4-casual-game-studio-skills-casual-game-studio-templates` — СВОБОДНА
 casual-game-studio: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
 - skills/casual-game-studio/templates/pastel-blocks/game.js → нет файла ./models/pastel-scout.vrm
@@ -458,6 +464,9 @@ living-image-animator: выложить файлы, которые называ�
 (общий подскил): свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
 - godot-game-to-html/skills/sprite-stacking-priority/SKILL.md
 - living-image-animator/skills/sprite-stacking-priority/SKILL.md
+
+### `ma-06` — В РАБОТЕ
+(общие скилы и Slack): СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M.
 
 ### `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` — СДАНА
 voxel-atmosphere-engine: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
