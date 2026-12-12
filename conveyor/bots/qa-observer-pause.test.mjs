@@ -1,12 +1,13 @@
 import {blockExternalWebSockets} from './qa-network-guard.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile, writeFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {prepareGameplayPlan} from './qa-contracts.mjs';
 import {probeChromiumJoystick} from './qa-observer-joystick.mjs';
 import {probeObserverJump, probePausedJump, probeTouchJump} from './qa-observer-jump.mjs';
+import {captureObserverFrame} from './qa-observer-frame.mjs';
 import {chromium, webkit} from '../../meta-assets/projects/real-ascii-converter/skills/real-ascii-converter/node_modules/playwright-core/index.mjs';
 
 // A real input regression only; this does not constitute full C06 coverage.
@@ -118,20 +119,27 @@ test('pinned Observer jumps, moves and pauses through real controls', {timeout: 
     ['t', 'P', 'g', 'W', 'H'].filter(name => window[name] !== Symbol.for(name))), []);
   if (process.env.QA_OBSERVER_SCREENSHOT || process.env.QA_REQUIRE_WORLD === '1') {
     await page.waitForFunction(() => window.__isle.G.time > 3, null, {timeout: 45_000});
+    const native = await captureObserverFrame(page);
+    console.log('native world capture', {completedScreenRenders: native.completedScreenRenders, renderMethodRestored: native.renderMethodRestored});
+    if (process.env.QA_OBSERVER_SCREENSHOT) await writeFile(process.env.QA_OBSERVER_SCREENSHOT.replace(/\.png$/i, '.native.png'), native.png);
     const png = await page.screenshot({path: process.env.QA_OBSERVER_SCREENSHOT || undefined});
     if (process.env.QA_REQUIRE_WORLD === '1') {
+      for (const [capture, bytes] of [['page', png], ['native', native.png]]) {
       const colors = await page.evaluate(async encoded => {
         const image = new Image(); image.src = 'data:image/png;base64,' + encoded; await image.decode();
         const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
         const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
-        const rgba = ctx.getImageData(40, 200, 240, 220).data, unique = new Set();
+        const sx = image.width / 390, sy = image.height / 844;
+        const rgba = ctx.getImageData(Math.floor(40 * sx), Math.floor(200 * sy), Math.max(1, Math.floor(240 * sx)), Math.max(1, Math.floor(220 * sy))).data, unique = new Set();
         for (let i = 0; i < rgba.length; i += 4) {
           unique.add(((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3));
           if (unique.size >= 8) break;
         }
         return unique.size;
-      }, png.toString('base64'));
-      assert.ok(colors >= 8, 'Observer world region is blank despite a responsive pause menu');
+      }, bytes.toString('base64'));
+      assert.ok(colors >= 8, 'Observer world region is blank in ' + capture + ' capture despite a responsive pause menu');
+      }
     }
+    assert.deepEqual(errors, []);
   }
 });
