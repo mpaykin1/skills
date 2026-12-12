@@ -3,7 +3,7 @@ name: egyptian-ascii-worlds
 description: Создание и доработка монументальных египетских игровых миров, SAND THRONE, черно-золотой ASCII-гравюры и строительства с сохранением исходных объектов и анимаций HYBRID × ATLAS × LITHIUM.
 ---
 
-# EGYPTIAN ASCII WORLDS v1.2.0
+# EGYPTIAN ASCII WORLDS v1.3.0
 
 ## Маршрутизация и неизменяемые исходники
 Применять при запросах на египетский мир, пирамиды, трон, пустыню, Нил, строительство, SAND THRONE или египетский эскиз. При продолжении проекта сначала открыть последнюю рабочую сборку и реестр, а не начинать сцену заново. Эталонный исходник: `references/Sand_Throne_Atlas_v11.html` в репозитории пакета; если не включен в локальную копию, взять тот же файл из [релиза](https://github.com/mpaykin1/meta6-lab/releases/download/sand-throne-preview-20261211/Sand_Throne_Atlas_v11.html) или с подключенного ПК `C:\Users\user\Documents\META_ASSETS\SAND_THRONE\Sand_Throne_Atlas_v11.html`. Исходники Blender, GLB и ASSET_PLAN.json на том же ПК сохранять без изменений. Проверять реальные файлы и идентификаторы; не придумывать отсутствующий ассет. Базовая версия v11 содержит 45 семейств, 114 экземпляров по предыдущей проверке; считать актуальное количество из текущей сборки, а не из обещаний. ID плана и ID префикса GLB могут различаться: сопоставлять по имени и runtime ID, а не по порядку строк.
@@ -41,3 +41,6 @@ After generating v12, run scripts/build_egyptian_tableau_v13.py with the v12 fil
 - Material grammar: local-space ankh incisions and frieze bands on selected stone architecture; original Atlas mode retains its materials. No replacement of meshes.
 - UI: use only live pyramid block count and progress, no fictional economy. Larger strategic HUD, map, trade, and events remain deferred until actual mechanics exist.
 - Runtime verification: preserve 45 asset families and 130 actor instances in this baseline. Compare actual frames, contact diagnostics, portrait/landscape, offline start and controls. Exact reference parity, full cargo contacts, other guard checks and physical iPhone remain unverified.
+
+## Runtime v14 — load contacts and arc-length crowd motion
+Run scripts/build_egyptian_hauling_v14.py against the v13 preview. Retain v13 and all protected models and recipes. Reuse the existing human geometry and bone lengths. Eight of sixteen ramp workers carry the same instanced stone geometry. Resolve hand sockets in stone space, solve both elbows to wrists, and compare actual skinned palm midpoints to the rendered stone sockets. Equal arc-length spacing on the existing ramp uses a sampled lookup table and constant world-planar speed; no teleport/reset at loop seam. The HUD shows actual worker and carrying counts. Coordinate checks are not a mesh penetration or full physics proof; verify frames, load clearance, actual foot sole contact, and complete interaction before release. Pickup, unloading, rope hauling and logistics are not implemented. No claims of full game or historical accuracy.
