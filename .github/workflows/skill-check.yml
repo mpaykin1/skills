@@ -30,6 +30,7 @@ jobs:
           node-version: '22'
       - name: Self-test of the checker
         run: |
+          python3 tools/test_loop_guard.py
           python3 tools/test_check_skills.py
           python3 tools/test_unpack_b64.py
           python3 tools/test_catalog_index.py
