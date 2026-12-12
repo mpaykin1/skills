@@ -1,6 +1,6 @@
 {
   "schema": "meta-multi-agent-queue/v1",
-  "revision": 1,
+  "revision": 2,
   "project": "META MULTI-AGENT ENGINE",
   "canonical_branch": "lab/meta-multi-agent-engine-v010",
   "task_statuses": [
@@ -25,9 +25,10 @@
       "dependencies": [
         "MA-01"
       ],
-      "status": "pending",
+      "status": "done",
       "acceptance": "Skill and catalog entry readable at same GitHub revision, with current catalog resolution",
-      "scope": "mpaykin1/skills integration branch"
+      "scope": "mpaykin1/skills integration branch",
+      "result": "Skill and catalog entry read back from integration branch; 36 catalog packages; no runtime claim."
     },
     {
       "id": "MA-03",
@@ -37,7 +38,8 @@
       ],
       "status": "pending",
       "acceptance": "Claude reads canonical skill at pinned SHA and independently claims/completes a harmless shared task",
-      "scope": "Slack and authorized GitHub access"
+      "scope": "Slack and authorized GitHub access",
+      "blocker": "Claude connection and authorized access not verified"
     },
     {
       "id": "MA-04",
@@ -101,7 +103,8 @@
       ],
       "status": "pending",
       "acceptance": "Authorized recurring or event-triggered bounded task runs successfully without duplicate work or paid APIs",
-      "scope": "new automation only"
+      "scope": "new automation only",
+      "blocker": "Automation event-source discovery returned 404; unattended execution not configured"
     },
     {
       "id": "MA-10",
