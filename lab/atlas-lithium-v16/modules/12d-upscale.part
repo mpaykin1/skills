@@ -1,0 +1,18 @@
+// Atlas 16: independent spatial edge-adaptive GPU upscale, not AMD FSR or temporal reconstruction.
+function createSpatialUpscale16(){
+ const p=prog(sv,`#version 300 es
+ precision highp float;precision highp int;
+ uniform sampler2D sceneColor;uniform vec2 sourceSize,outputSize;out vec4 frag;
+ float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+ void main(){vec2 uv=gl_FragCoord.xy/outputSize,px=1./sourceSize;
+ vec3 c=texture(sceneColor,uv).rgb,l=texture(sceneColor,uv-vec2(px.x,0)).rgb,r=texture(sceneColor,uv+vec2(px.x,0)).rgb,b=texture(sceneColor,uv-vec2(0,px.y)).rgb,a=texture(sceneColor,uv+vec2(0,px.y)).rgb;
+ vec2 g=vec2(lum(r)-lum(l),lum(a)-lum(b));float edge=length(g);vec2 tangent=vec2(-g.y,g.x)/max(edge,.0001);
+ vec3 along=.5*(texture(sceneColor,uv+tangent*px*.45).rgb+texture(sceneColor,uv-tangent*px*.45).rgb);
+ vec3 base=mix(c,along,smoothstep(.025,.22,edge)*.32);vec3 mn=min(c,min(min(l,r),min(a,b))),mx=max(c,max(max(l,r),max(a,b)));
+ frag=vec4(clamp(base+(base-.25*(l+r+a+b))*.18,mn,mx),1.);}`);
+ let target=null;const vao=gl.createVertexArray();let frames=0;
+ function dispose(){if(!target)return;gl.deleteFramebuffer(target.fb);gl.deleteTexture(target.tex);gl.deleteRenderbuffer(target.depth);target=null;}
+ function configure(w,h,ratio){if(ratio>=.999){dispose();return null;}if(target&&target.w===w&&target.h===h)return target.fb;dispose();let fb=gl.createFramebuffer(),tex=gl.createTexture(),depth=gl.createRenderbuffer();target={fb,tex,depth,w,h};gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);let ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(!ok){dispose();return null;}return fb;}
+ function present(){if(!target)return;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(p.p);gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,target.tex);gl.uniform1i(loc(p,'sceneColor'),12);gl.uniform2f(loc(p,'sourceSize'),target.w,target.h);gl.uniform2f(loc(p,'outputSize'),canvas.width,canvas.height);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3);frames++;}
+ return {configure,present,get frames(){return frames;}};
+}

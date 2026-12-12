@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const root=new URL('./',import.meta.url),manifest=JSON.parse(readFileSync(new URL('modules.json',root),'utf8'));
+const [dest='Atlas.html',view='deer',packPath]=process.argv.slice(2);
+const pack=packPath?JSON.parse(readFileSync(packPath,'utf8')):{name:'Living Worlds',startView:view,storm:false,rainDensity:.8,cameraZoom:1};
+if(!pack||typeof pack.name!=='string'||pack.name.length>80||!Object.hasOwn(manifest.views,pack.startView)||typeof pack.storm!=='boolean'||!Number.isFinite(pack.rainDensity)||pack.rainDensity<0||pack.rainDensity>1||!Number.isFinite(pack.cameraZoom)||pack.cameraZoom<.65||pack.cameraZoom>2.8)throw Error('Invalid Atlas content pack');
+let html=manifest.order.map(p=>readFileSync(new URL('modules/'+p,root),'utf8')).join('');
+html=html.replace('const __ATLAS_START_VIEW__=26;',`const __ATLAS_START_VIEW__=${manifest.views[pack.startView]};`);
+const payload=JSON.stringify({name:pack.name,storm:pack.storm,rainDensity:pack.rainDensity,cameraZoom:pack.cameraZoom}).replaceAll('<','\\u003c');
+html=html.replace(/const atlasPack=Object\.freeze\([^\n]+\);/,()=>`const atlasPack=Object.freeze(${payload});`);
+writeFileSync(dest,html);console.log(dest,Buffer.byteLength(html),'bytes');

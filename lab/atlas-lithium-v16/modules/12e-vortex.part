@@ -1,0 +1,12 @@
+// Atlas 16: world-space dust vortex; independent particle trajectories in a moving convergent funnel.
+function createVortex16(){const cx=-57,cz=-17,cy=globalHeight(cx,cz)+.35;
+ const vp=prog(`#version 300 es
+ ${common}
+ layout(location=0)in vec4 s;out float opacity;out float debris;out float angle;
+ void main(){float life=fract(s.x+t*(.085+.045*s.y));float h=life*22.;float radius=(.65+4.5*pow(life,1.65))*(.55+.65*s.y);float a=s.z*6.283+t*(3.1-1.65*life)+life*7.;float sway=sin(t*.12+life*2.);vec3 center=vec3(-57.+2.8*sin(t*.16)+life*2.4*sway,${cy.toFixed(5)}+h,-17.+2.2*cos(t*.13)+life*1.8*sin(t*.2+life));vec3 q=center+vec3(cos(a)*radius,0.,sin(a)*radius);debris=step(.93,s.w);if(debris>0.)q.y-=.35*sin(life*20.);vec4 clip=project(q);gl_Position=clip;gl_PointSize=clamp((debris>.5?.19:mix(.38,1.7,life))*res.y/max(1.,clip.w),1.,54.);opacity=sin(life*3.14159)*mix(.13,.8,debris)*(1.-.3*s.y);angle=a+s.y*9.;}`,
+ `#version 300 es
+ precision highp float;precision highp int;in float opacity,debris,angle;out vec4 frag;
+ void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;if(debris>.5){p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;if(abs(p.x)>.36||abs(p.y)>.12)discard;frag=vec4(.36,.25,.14,opacity);}else{float a=pow(max(0.,1.-d),2.)*opacity;frag=vec4(mix(vec3(.31,.22,.16),vec3(.78,.65,.46),1.-d*.5),a);}}`);
+ let n=4000,values=new Float32Array(n*4),r=82513;for(let i=0;i<values.length;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;values[i]=r/4294967296;}let buf=buffer(values,4,[[0,4,0]]);
+ return {draw(E,F,R,U,lens){if(Math.hypot(E[0]-cx,E[2]-cz)>90||E[1]<cy-2)return;uniforms(vp,3,E,F,R,U,lens);gl.bindVertexArray(buf.vao);gl.drawArrays(gl.POINTS,0,Math.floor(n*(scale<.75?.55:1)));},view(){return {E:[-40,cy+12,4],target:[cx,cy+8,cz]};},spawn(){return [-45,globalHeight(-45,-4)+1.52,-4];}};
+}

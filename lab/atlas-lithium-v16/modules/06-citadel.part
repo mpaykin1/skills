@@ -1,0 +1,41 @@
+// Suspended city: shared geometry and independent physical motion on the Atlas clock.
+function createCloudCitadel(){
+ const ov=verts,od=dust,os=seed;verts=[];dust=[];seed=93121;
+ const take=()=>{let b=buffer(verts,9,[[0,3,0],[1,3,3],[2,1,6],[3,2,7]]);verts=[];return b};
+ const X=-24,Z=-23,A=[X-8,globalHeight(X-8,Z)+10,Z],B=[X+8,globalHeight(X+8,Z)+10,Z-3];
+ const Y=Math.max(A[1],B[1]);A[1]=Y;B[1]=Y+.6;
+ function ring(C,r,m,width=.11,N=40){for(let j=0;j<N;j++){let a=j*TAU/N,b=(j+1)*TAU/N;tube(add(C,[r*Math.cos(a),0,r*Math.sin(a)]),add(C,[r*Math.cos(b),0,r*Math.sin(b)]),width,width,m,5);}}
+ function deck(C,r,m,N=24){let low=add(C,[0,-.28,0]);for(let j=0;j<N;j++){let a=j*TAU/N,b=(j+1)*TAU/N,P=[r*Math.cos(a),0,r*Math.sin(a)],Q=[r*Math.cos(b),0,r*Math.sin(b)];tri(C,add(C,P),add(C,Q),m);quad(add(C,P),add(low,P),add(low,Q),add(C,Q),29);}}
+ function roof(C,r,h,m){let N=16,rows=[];for(let k=0;k<=5;k++){let f=k/5,rad=r*(1-f)**.8+.018,yy=h*(.28*f+.72*f*f);rows.push(Array.from({length:N},(_,j)=>add(C,[rad*Math.cos(j*TAU/N),yy,rad*Math.sin(j*TAU/N)])));}for(let k=0;k<5;k++)for(let j=0;j<N;j++)quad(rows[k][j],rows[k][(j+1)%N],rows[k+1][(j+1)%N],rows[k+1][j],m);tube(add(C,[0,h,0]),add(C,[0,h+.48,0]),.06,.01,29,7);ring(C,r,29,.05);}
+ function pavilion(C,r,h){deck(C,r,28);for(let j=0;j<8;j++){let a=j*TAU/8,P=add(C,[r*.78*Math.cos(a),0,r*.78*Math.sin(a)]);tube(P,add(P,[0,h,0]),.10,.075,28,7);tube(P,add(P,[0,.13,0]),.18,.16,29,7);crystal(P[0],P[1]+h*.72,P[2],.28,.06,31,0);}roof(add(C,[0,h,0]),r*1.13,h*.62,8);}
+ // Eroded needle cliffs with inhabited-looking open galleries, suspended from rock anchorages.
+ const platforms=[];for(let j=0;j<2;j++){let C=[A,B][j],g=globalHeight(C[0],C[2]);rock(C[0],g-.3,C[2],3.9,C[1]-g-.75,3.6,2,13);let anchor=add(C,[0,3.6,0]);tube(add(C,[0,-.5,0]),anchor,.45,.21,28,12);for(let k=0;k<3;k++){let a=(j?-.6:2.3)+k*.92,r=4.1+k*.36,P=add(C,[Math.cos(a)*r,-1.8-k*.65,Math.sin(a)*r]);platforms.push({p:P,r:1.75});pavilion(P,1.75,1.75);for(let n=0;n<3;n++){let b=n*TAU/3;let end=add(P,[1.65*Math.cos(b),0,1.65*Math.sin(b)]);tube(anchor,end,.036,.028,12,5);}}}
+ // Cable car rails: catenary-like sag and tangent, stable curve shared by cabin and cables.
+ function cable(f,off=0){return [mix(A[0],B[0],f),mix(A[1],B[1],f)+2.9-2.2*4*f*(1-f),mix(A[2],B[2],f)+off];}
+ for(let off of [-.34,.34])for(let k=0;k<64;k++)tube(cable(k/64,off),cable((k+1)/64,off),.028,.028,12,5);
+ for(let C of [A,B]){pavilion(add(C,[0,0,0]),2.2,2.5);for(let side of [-1,1])tube(add(C,[0,0,side*.34]),add(C,[0,2.9,side*.34]),.08,.07,12,7);platforms.push({p:C,r:2.2});}
+ // Central tower: stationary spindle and three independently rotating open floor rings.
+ const T=[X+1,globalHeight(X+1,Z-9),Z-9];rock(T[0],T[1],T[2],2.5,2.1,2.5,28,10);tube(T,add(T,[0,13.8,0]),.64,.29,28,16);roof(add(T,[0,13.4,0]),1.5,2.4,8);
+ let fixed=take(),floors=[];
+ for(let k=0;k<3;k++){let r=2.4-k*.27,C=[0,0,0];pavilion(C,r,2.05);ring([0,.66,0],r*.96,29,.045);for(let j=0;j<12;j++){let a=j*TAU/12;let p=[r*.96*Math.cos(a),0,r*.96*Math.sin(a)];tube(p,add(p,[0,.66,0]),.035,.035,29,5);}floors.push({mesh:take(),pos:add(T,[0,3.4+k*3.35,0]),r});}
+ // Gondola: open arched cabin with a rigid hanger and two wheels on the sagging rope.
+ pavilion([0,-2.0,0],.85,1.22);tube([0,-.10,0],[0,-.78,0],.048,.048,12,6);for(let s of [-1,1]){tube([0,0,s*.34],[0,-.15,s*.34],.12,.12,12,9);tube([0,-.15,s*.34],[0,-.15,0],.04,.04,12,5);}let cabin=take();
+ // Airship: tapered ribbed envelope, gondola, fins, rigging and a separate propeller.
+ let N=32,R=20;function env(i,j){let a=Math.PI*i/R,b=TAU*j/N,r=Math.sin(a)*(1+.045*Math.cos(b*8));return [Math.cos(a)*3.25,1.85+r*1.14*Math.cos(b),r*1.14*Math.sin(b)];}
+ for(let i=0;i<R;i++)for(let j=0;j<N;j++)quad(env(i,j),env(i+1,j),env(i+1,(j+1)%N),env(i,(j+1)%N),(j%4===0?33:7));
+ for(let j=0;j<8;j++)for(let i=0;i<R;i++)tube(env(i,j*4),env(i+1,j*4),.018,.018,8,5);
+ // Boat-like gondola, tapered hull and suspension wires.
+ let rows=[];for(let k=0;k<3;k++){let f=k/2;rows.push(Array.from({length:24},(_,j)=>[1.3*Math.cos(j*TAU/24),-.36+f*.42,.49*(.45+f*.55)*Math.sin(j*TAU/24)]));}for(let k=0;k<2;k++)for(let j=0;j<24;j++)quad(rows[k][j],rows[k][(j+1)%24],rows[k+1][(j+1)%24],rows[k+1][j],8);for(let s of [-1,1])for(let t of [-1,1])tube([s*.95,.06,t*.35],[s*1.6,1.45,t*.72],.018,.018,12,5);
+ for(let j=0;j<4;j++){let a=j*TAU/4,d=[0,Math.cos(a),Math.sin(a)];tri([-2.25,1.85,0],add([-3.04,1.85,0],mul(d,1.4)),[-3.42,1.85,0],33);}
+ tube([-3.2,1.85,0],[-3.58,1.85,0],.12,.07,12,9);let ship=take();for(let j=0;j<3;j++){let a=j*TAU/3,P=[0,Math.cos(a)*.62,Math.sin(a)*.62],Q=[.06,Math.cos(a+.40)*.52,Math.sin(a+.40)*.52];tri([0,0,0],P,Q,29);}let prop=take();
+ let moving=prog(vs.replace('out vec3 w,rest,norm;','uniform mat3 mechRotation;uniform vec3 mechPivot;out vec3 w,rest,norm;').replace('vec3 q=p;','vec3 q=mechRotation*p+mechPivot;').replace('norm=n;gl_Position','norm=mechRotation*n;gl_Position'),fs);
+ verts=ov;dust=od;seed=os;
+ function yaw(a){let c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,1,0,s,0,c];}function roll(a){let c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,c,s,0,-s,c];}function mult(a,b){return Array.from({length:9},(_,i)=>{let r=i%3,c=i-r;return a[r]*b[c]+a[r+3]*b[c+1]+a[r+6]*b[c+2]});}
+ function move(m,P,R){gl.uniformMatrix3fv(loc(moving,'mechRotation'),false,new Float32Array(R));gl.uniform3fv(loc(moving,'mechPivot'),P);drawMesh(m);}
+ function gondola(){let f=.5-.5*Math.cos(time*.22);return cable(f);}
+ function draw(E,F,R,U,lens){uniforms(world,0,E,F,R,U,lens);drawMesh(fixed);uniforms(moving,0,E,F,R,U,lens);for(let k=0;k<3;k++){let o=floors[k];move(o.mesh,o.pos,yaw(time*(k%2?-1:1)*(.14+k*.06)));}let G=gondola();move(cabin,G,roll(.045*Math.sin(time*1.7)));let a=time*.12,P=[X+13*Math.cos(a),Y+5.0+.48*Math.sin(time*1.2),Z+13*Math.sin(a)],ang=-a-Math.PI/2,M=yaw(ang);move(ship,P,M);let Q=add(P,[-3.58*M[0],1.85,-3.58*M[2]]);move(prop,Q,mult(M,roll(time*18)));}
+ function support(x,z,near){let h=-1e4;for(let o of platforms.concat(floors.map(o=>({p:o.pos,r:o.r}))))if(Math.hypot(x-o.p[0],z-o.p[2])<o.r*.91&&near>=o.p[1]-.25)h=Math.max(h,o.p[1]);return h;}
+ return {center:[X,Z],y:Y,T,draw,support,spawn:()=>add(A,[0,1.52,0]),gondola};
+}
+const citadel=createCloudCitadel();
+
