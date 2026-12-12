@@ -1,8 +1,8 @@
 {
   "project": "CINEMATIC WINTER NOIR ENGINE",
   "target_version": "0.6",
-  "step1": "complete_in_plugin_v0.5.2",
-  "step2": "integrated_candidate_runtime_unverified",
+  "step1": "12_original_JPEGs_in_plugin_and_cards",
+  "step2": "candidate_unverified_all_views",
   "source": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797069083962309",
   "correction": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797070477350529",
   "metrics_method": "Native JPEG RGB, Rec.709 display-referred luma; dark < .08, bright > .6, blue/red sums over luma < .12. Camera unknown values not invented.",
@@ -282,7 +282,7 @@
         "p5": 0.060774,
         "p95": 0.211466,
         "dark": 0.435204,
-        "bright": 0.000086,
+        "bright": 8.6e-05,
         "blueShift": 1.139943
       }
     },
@@ -349,60 +349,85 @@
         "bright": 0.022325,
         "blueShift": 1.145012
       }
+    },
+    {
+      "id": "11",
+      "file": "11_trassa_led_korabl.jpg",
+      "group": "coastal",
+      "objects": "трасса над водой, отбойник, льдины, гора, тучи, молния",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 644,
+      "bytes": 19083,
+      "sha256": "eea6dd14dcf21ebb1ae20ad7931bf2058b2db0c71a6db3a911d9ef99c22fdfd1",
+      "slack_file_id": "F0CRSPSNP9R",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797071284766569",
+      "reported": null,
+      "measured": {
+        "median": 0.079013,
+        "p5": 0.05939,
+        "p95": 0.208425,
+        "p995": 0.493257,
+        "dark": 0.523534,
+        "bright": 0.000332,
+        "blueShift": 1.266086
+      }
+    },
+    {
+      "id": "12",
+      "file": "12_trassa_povorot_vstrechnaya.jpg",
+      "group": "coastal",
+      "objects": "поворот трассы, встречная машина, лёд, корабль с огнями",
+      "camera": {
+        "pitch_estimate_deg": null,
+        "fov_deg": null
+      },
+      "width": 828,
+      "height": 561,
+      "bytes": 22215,
+      "sha256": "4c41ec3b49cc46f42d2e732723ac00e5e8cbde12f79fa39efc52a11f479461f4",
+      "slack_file_id": "F0CS0T32A1X",
+      "slack_message": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797071285224309",
+      "reported": null,
+      "measured": {
+        "median": 0.07873,
+        "p5": 0.065262,
+        "p95": 0.143442,
+        "p995": 0.588802,
+        "dark": 0.55661,
+        "bright": 0.004904,
+        "blueShift": 1.279973
+      }
     }
   ],
-  "plugin_release": "pluginrel_6b1d1f80eef88191be94312ac15cd33c",
-  "protected": [
-    "NOIR SOFT OPTICS",
-    "N015R2 geometry",
-    "noirViews",
-    "existing objects"
-  ],
-  "github_binary_status": "Original JPEGs are in the installed plugin and the linked Slack messages; not copied to GitHub in this commit.",
-  "steps": [
-    {
-      "id": 1,
-      "state": "complete_in_plugin"
-    },
-    {
-      "id": 2,
-      "state": "candidate",
-      "remaining": "Runtime WebGL2 render, exposure calibration on matching reference, verify semantic color accents and WebKit/mobile performance."
-    },
-    {
-      "id": 3,
-      "name": "static lamp shadow maps",
-      "state": "pending"
-    },
-    {
-      "id": 4,
-      "name": "moving car headlight shadows and beam",
-      "state": "pending"
-    },
-    {
-      "id": 5,
-      "name": "clean screen",
-      "state": "pending"
-    },
-    {
-      "id": 6,
-      "name": "gameplay camera",
-      "state": "pending"
-    },
-    {
-      "id": 7,
-      "name": "catalog objects",
-      "state": "pending"
-    },
-    {
-      "id": 8,
-      "name": "data refactor",
-      "state": "pending"
-    },
-    {
-      "id": 9,
-      "name": "iterate reference mismatch",
-      "state": "pending"
-    }
-  ]
+  "latest_correction": "https://world-giz1156.slack.com/archives/C0CRH3N7ZTR/p1797071167167569",
+  "highlight_minimums": {
+    "p95": 0.2,
+    "p995": 0.4
+  },
+  "coastal_profile_candidate": {
+    "reason": "References 11 and 12 fail urban thresholds; isolated provisional profile based on measured original pixels, not a relaxation for urban scenes.",
+    "median": [
+      0.065,
+      0.095
+    ],
+    "p5": [
+      0.055,
+      0.085
+    ],
+    "p95_min": 0.14,
+    "p995_min": 0.4,
+    "dark": [
+      0.48,
+      0.6
+    ],
+    "bright_max": 0.04,
+    "blueShift": [
+      1.2,
+      1.32
+    ]
+  }
 }
