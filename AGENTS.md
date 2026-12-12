@@ -6,7 +6,7 @@
 
 Библиотека одна — этот репозиторий. Каталог один — [catalog.json](catalog.json), раздел `index`: одна строка на скил — `name`, `description` (когда использовать), `path` (главная копия), `copies`. Параллельных библиотек, реестров и копий не заводить. Slack и MCP для этого не нужны, всё бесплатно.
 
-1. **В начале работы** прочитай `index` в https://github.com/mpaykin1/skills/blob/main/catalog.json (сырой: https://raw.githubusercontent.com/mpaykin1/skills/main/catalog.json). Выбери строки, чей `description` подходит к задаче, открой SKILL.md по `path` и выполняй его вместе с файлами рядом. Подходящих нет — работай как обычно.
+1. **В начале работы** прочитай `index` в https://github.com/mpaykin1/skills/blob/main/catalog.json (сырой: https://raw.githubusercontent.com/mpaykin1/skills/main/catalog.json). Выбери строки, чей `description` подходит к задаче, открой SKILL.md по `path` и выполняй его вместе с файлами рядом. Подходящих нет — работай как обычно. Чтобы читать скил по одному коммиту (и написать в отчёт SHA): `python3 tools/skill_at_sha.py . <имя>` — печатает SHA main, путь и версию.
 2. **Научился новому, что пригодится в других задачах** (рабочий приём, исправление, правило) — запиши в библиотеку:
    - есть подходящий скил → дополни его SKILL.md по `path` (подними `version` в шапке, если она есть);
    - нет → новый `packages/<имя>/skills/<имя>/SKILL.md`, шапка:
