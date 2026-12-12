@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createStairsCargo } from './stairs-cargo.mjs';
+import { createStairsCargo, STAIRS_CARGO_TURN_RATE } from './stairs-cargo.mjs';
 import { stairsCargoPose } from './stairs-cargo-profile.mjs';
 const require = createRequire(import.meta.url), T = require('../traversal.js');
 
@@ -18,7 +18,8 @@ test('real stairs route carries the same cargo up and down and leaves it at the 
     const target = actor.tier + direction;
     for (let frame = 0; frame < 3000; frame++) {
       cargo.tick(direction, 1 / 60);
-      assert.deepEqual(cargo.snapshot().pose, stairsCargoPose(T.pose(actor)));
+      const carry = cargo.snapshot().pose;
+      assert.deepEqual(carry, stairsCargoPose({ ...T.pose(actor), yaw: carry.yaw }));
       if (actor.s > .01 && actor.s < T.LEN - .01) assert.equal(cargo.unload(), false);
       if (actor.tier === target && actor.s === 0) { arrived = true; break; }
     }
@@ -60,4 +61,24 @@ test('unloaded crate stays put when the actor returns without it', () => {
   assert.equal(actor.tier, 0);
   assert.deepEqual(cargo.snapshot(), parked);
   assert.equal(cargo.load(), false);
+});
+
+test('held cargo does not jump horizontally when real input reverses or crosses stair turns', () => {
+  const actor = T.create(0), cargo = createStairsCargo(T, actor);
+  assert.equal(cargo.load(), true);
+  let previous = cargo.snapshot().pose, maximum = 0;
+  for (const [direction, frames] of [[1, 480], [-1, 600]]) {
+    for (let frame = 0; frame < frames; frame++) {
+      cargo.tick(direction, 1 / 60);
+      const pose = cargo.snapshot().pose;
+      const angle = Math.atan2(Math.sin(pose.yaw - previous.yaw), Math.cos(pose.yaw - previous.yaw));
+      assert.ok(Math.abs(angle) <= STAIRS_CARGO_TURN_RATE / 60 + 1e-8);
+      maximum = Math.max(maximum, Math.hypot(pose.x - previous.x, pose.z - previous.z));
+      previous = pose;
+    }
+  }
+  assert.ok(maximum <= .1, `crate horizontal displacement ${maximum}m exceeds one guided frame`);
+  for (let frame = 0; frame < 60; frame++) cargo.tick(0, 1 / 60);
+  const delta = cargo.snapshot().pose.yaw - T.pose(actor).yaw;
+  assert.ok(Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) < 1e-8, 'cargo settles to actor heading');
 });
