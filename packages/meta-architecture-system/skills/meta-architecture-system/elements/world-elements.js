@@ -2,7 +2,8 @@
    bridges into a whole world, drawn after the crystal-world sketch.
    buildTerrace: a plaza on terraced, faceted dark-crystal cliffs that step down into the water, with a
    balustrade, lanterns, walkway arms toward each linked neighbour, an optional gargoyle-dragon on a pillar,
-   plus side data: waterfall sheets and instanced props (crystal plants, red banners).
+   plus side data: waterfall sheets with mist at the foot, and instanced props (crystal plants and blooms,
+   red banners, hanging crystal vines, lanterns hanging on chains from gold brackets and hook posts).
    Every primitive is wrapped with kit.wrap so Z-GUARD knows which part each face belongs to.
    Kinds: 0 stone/floor, 1 gold or wood trim, 2 stained glass, 3 lamp, 5 dark crystal. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.WorldElements=factory()})(typeof self!=='undefined'?self:this,function(){
@@ -24,8 +25,10 @@ function buildTerrace(o,kit){
   const lamp=kit.wrap((x,y,z,s)=>{const top=[x,y+s*2.1,z],bot=[x,y,z],m=[0,1,2,3,4,5].map(i=>[x+s*.62*Math.cos(TAU*i/6),y+s*.95,z+s*.62*Math.sin(TAU*i/6)]);for(let i=0;i<6;i++){tri(bot,m[i],m[(i+1)%6],3);tri(top,m[(i+1)%6],m[i],3)}
     const c=[0,1,2,3].map(i=>[x+s*.3*Math.cos(TAU*i/4+.78),y+s*2.1,z+s*.3*Math.sin(TAU*i/4+.78)]),tp=[x,y+s*2.75,z];for(let i=0;i<4;i++)tri(c[i],c[(i+1)%4],tp,1)});
   const props=[],falls=[];
-  const lanternPost=kit.wrap((x,z,hh,yaw,banner)=>{box(x,h,z,.34,.28,.34,1,yaw);box(x,h+.28,z,.2,hh,.2,1,yaw);lamp(x,h+.28+hh,z,.26);
-    if(banner)props.push(x,h+.28+hh-.35,z,1.05+.25*rnd(),yaw,rnd(),1,0)});
+  const lanternPost=kit.wrap((x,z,hh,yaw,banner,out)=>{box(x,h,z,.34,.28,.34,1,yaw);box(x,h+.28,z,.2,hh,.2,1,yaw);lamp(x,h+.28+hh,z,.26);
+    if(banner)props.push(x,h+.28+hh-.35,z,1.05+.25*rnd(),yaw,rnd(),1,0);
+    // a gold bracket reaching outward, a lantern hanging on a chain from its end (prop type 3)
+    if(out){const y=h+.28+hh-.14,e=[x+out[0]*.78,y,z+out[1]*.78];tube([x,y,z],e,.045,1);tube([x,y-.32,z],[x+out[0]*.4,y,z+out[1]*.4],.03,1);props.push(e[0],y-.02,e[2],.85+.2*rnd(),yaw,rnd(),3,0)}});
 
   // 1. cliff: rings stepping down and out (plaza lip, two ledges, foot under the water), faceted, dark crystal
   const n=16,ang=Array.from({length:n},(_,i)=>TAU*(i+.5)/n+(rnd()-.5)*.16),jit=ang.map(()=>.94+.12*rnd());
@@ -50,22 +53,33 @@ function buildTerrace(o,kit){
     const P=(s,w,y)=>[ux*s+vx*w,y,uz*s+vz*w];
     kit.wrap(()=>{quad(P(s0,-hw,h),P(s1,-hw,h),P(s1,hw,h),P(s0,hw,h),0);for(const w of [-hw,hw])quad(P(s0,w,h),P(s1,w,h),P(s1,w,h-.75),P(s0,w,h-.75),0);quad(P(s0,-hw,h-.75),P(s1,-hw,h-.75),P(s1,hw,h-.75),P(s0,hw,h-.75),0)})();
     for(const w of [-hw+.17,hw-.17]){const rail=kit.wrap(()=>{let prev=null;const m=Math.max(1,Math.round((s1-R-.3)/1.5));for(let i=0;i<=m;i++){const s=R+.3+(s1-R-.3)*i/m,p=P(s,w,h);box(p[0],h,p[2],.16,.95,.16,1,a);const q=[p[0],h+.98,p[2]];if(prev)tube(prev,q,.07,1);prev=q}});if(s1-R>1.2)rail()}
-    for(let s=R+7;s<s1-1.5;s+=7.5)for(const w of [-hw+.17,hw-.17]){const p=P(s,w,h);lanternPost(p[0],p[2],1.9,a,false)}
+    for(let s=R+7;s<s1-1.5;s+=7.5)for(const w of [-hw+.17,hw-.17]){const p=P(s,w,h),sg=Math.sign(w);lanternPost(p[0],p[2],1.9,a,false,[vx*sg,vz*sg])}
+    // crystal vines hang from the deck edges over the drop (prop type 2): air below, nothing on the walk
+    for(let s=R+1.6;s<s1-1;s+=1.7+rnd()*1.1)for(const w of [-hw-.07,hw+.07])if(rnd()<.75){const p=P(s,w,h-.05);props.push(p[0],p[1],p[2],1.1+.7*rnd(),a,rnd(),2,0)}
     for(let s=R+5.2;s<s1-.8;s+=6.5){const p=P(s,0,0);box(p[0],-1.4,p[2],1.1,h-.75+1.4+.08,1.1,5,a)}}
 
   // 5. gargoyle-dragon on a pillar at a landmark node, on the outer ledge between arms
-  if(o.gargoyle){let t=Math.PI/4;for(let i=0;i<8&&inGap(t);i++)t+=Math.PI/2;const rr=R+2.2,x=rr*Math.cos(t),z=rr*Math.sin(t),y0=h*.64-.3,ph=h-y0+3.2;
+  let gargT=null;if(o.gargoyle){let t=Math.PI/4;for(let i=0;i<8&&inGap(t);i++)t+=Math.PI/2;const rr=R+2.2,x=rr*Math.cos(t),z=rr*Math.sin(t),y0=h*.64-.3,ph=h-y0+3.2;
     kit.wrap(()=>{const nn=8,lv=[[0,1.05],[ph*.08,.9],[ph*.92,.78],[ph,.98],[ph+.35,1.05]];let pr=null;for(const [yy,r] of lv){const rg=Array.from({length:nn},(_,i)=>[x+r*Math.cos(TAU*i/nn),y0+yy,z+r*Math.sin(TAU*i/nn)]);if(pr)for(let i=0;i<nn;i++)quad(pr[i],pr[(i+1)%nn],rg[(i+1)%nn],rg[i],yy>ph*.9||yy<ph*.1?1:5);pr=rg}const c=[x,y0+ph+.35,z];for(let i=0;i<nn;i++)tri(pr[i],pr[(i+1)%nn],c,1)})();
-    dragon(kit,[x,y0+ph+.35,z],t+Math.PI,1.25,rnd,quad,tri)}
+    dragon(kit,[x,y0+ph+.35,z],t+Math.PI,1.25,rnd,quad,tri);gargT=t}
+
+  // 5b. two hook posts on the first ledge, each with a lantern hanging from its arm (as on the sketch's right ledge)
+  for(let i=0,tries=0;i<2&&tries<30;tries++){const t=rnd()*TAU;if(inGap(t)||(gargT!==null&&angDist(t,gargT)<.6))continue;i++;const r=R+2.3,ux=Math.cos(t),uz=Math.sin(t),x=r*ux,z=r*uz,y0=h*.64-.25,top=y0+2.7;
+    kit.wrap(()=>{tube([x,y0-.25,z],[x,top,z],.075,1,5);tube([x,top,z],[x+ux*.85,top,z+uz*.85],.045,1);tube([x,top-.4,z],[x+ux*.45,top,z+uz*.45],.03,1);lamp(x,top+.02,z,.12)})();
+    props.push(x+ux*.85,top-.02,z+uz*.85,.9+.2*rnd(),t,rnd(),3,0)}
 
   // 6. waterfalls from the rim over both ledges into the water (side data: x,y,z,u,v,len per vertex)
   const fallN=o.falls||0;for(let f=0,tries=0;f<fallN&&tries<20;tries++){const t=rnd()*TAU;if(inGap(t)||armAng.some(a=>angDist(a,t)<gap+.35))continue;f++;
     const w=1.4+rnd()*1.6,ux=Math.cos(t),uz=Math.sin(t),tx=-uz,tz=ux,sheets=[[R+.95,h-.4,h*.64-.25],[R+4.25,h*.64-.3,h*.34-.3],[R+7.65,h*.34-.35,-.05]];
     for(const [r,y0,y1] of sheets){const ww=w*(1+.25*(r-R)/7),L=y0-y1,p=(s,y)=>[ux*r+tx*s*ww/2,y,uz*r+tz*s*ww/2],A=p(-1,y0),B=p(1,y0),C=p(1,y1),D=p(-1,y1);
-      falls.push(...A,0,0,L,...B,1,0,L,...C,1,1,L,...A,0,0,L,...C,1,1,L,...D,0,1,L)}}
+      falls.push(...A,0,0,L,...B,1,0,L,...C,1,1,L,...A,0,0,L,...C,1,1,L,...D,0,1,L)}
+    // mist where the water lands: two crossed soft sheets (L=-1 marks mist for the shader)
+    const mr=R+8.05,mw=w*1.25+1.1,mc=[ux*mr,0,uz*mr];for(const [ax,az] of [[tx,tz],[ux,uz]]){const q=(s,y)=>[mc[0]+ax*s*mw/2,y,mc[2]+az*s*mw/2];
+      falls.push(...q(-1,1.9),0,0,-1,...q(1,1.9),1,0,-1,...q(1,-.1),1,1,-1,...q(-1,1.9),0,0,-1,...q(1,-.1),1,1,-1,...q(-1,-.1),0,1,-1)}}
 
-  // 7. crystal plants on the ledges and at the waterline (instanced: x,y,z,scale,yaw,seed,type,0)
-  const plants=(r0,r1,y,count)=>{for(let i=0,tries=0;i<count&&tries<40;tries++){const t=rnd()*TAU;if(inGap(t))continue;i++;const r=r0+(r1-r0)*rnd();props.push(r*Math.cos(t),y,r*Math.sin(t),.7+1.5*rnd(),rnd()*TAU,rnd(),0,0)}};
+  // 7. crystal plants and open crystal blooms on the ledges and at the waterline
+  //    (instanced, 8 floats: x,y,z,scale,yaw,seed,type,0; types 0 plant, 1 banner, 2 vine, 3 hanging lantern, 4 bloom)
+  const plants=(r0,r1,y,count)=>{for(let i=0,tries=0;i<count&&tries<40;tries++){const t=rnd()*TAU;if(inGap(t))continue;i++;const r=r0+(r1-r0)*rnd();const bl=rnd()<.35;props.push(r*Math.cos(t),y,r*Math.sin(t),bl?.8+.8*rnd():.7+1.5*rnd(),rnd()*TAU,rnd(),bl?4:0,0)}};
   plants(R+1.1,R+3.1,h*.64-.3,o.plants||7);plants(R+4.4,R+6.3,h*.34-.4,(o.plants||7)+2);plants(R+7.6,R+8.6,-.15,5);
   return {props:new Float32Array(props),falls:new Float32Array(falls)};
 }
