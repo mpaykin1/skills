@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-13 00:23 UTC",
+ "updated": "2026-12-13 07:51 UTC",
  "counts": {
   "БРОШЕНА": 11,
-  "СВОБОДНА": 72,
+  "СВОБОДНА": 73,
   "СДАНА": 2,
-  "ГОТОВО": 34
+  "ГОТОВО": 35
  },
  "tasks": [
   {
@@ -19,7 +19,7 @@
    "branches": [
     "work/ma-06-gpt"
    ],
-   "pr": null
+   "pr": 235
   },
   {
    "id": "run-blockwild-evolution",
@@ -162,6 +162,18 @@
     "work/s5-voxel-game-creator-skills-voxel-game-creator"
    ],
    "pr": 161
+  },
+  {
+   "id": "ma-11-gpt",
+   "code": "O",
+   "pkg": "(общие скилы и Slack)",
+   "what": "ChatGPT: для каждого своего скила записать sha256 полного текста SKILL.md в inventory/gpt_plugins.json (правило ma-11 в AGENTS.md); где отпечаток не совпал с main — выложить полный текст PR-ом. PR с [ma-11-gpt] в названии, по 3–5 скилов за прогон.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "СВОБОДНА",
+   "branches": [],
+   "pr": null
   },
   {
    "id": "cin-balcony-people",
@@ -1212,6 +1224,18 @@
    "code": "O",
    "pkg": "(общие скилы и Slack)",
    "what": "ОБЩИЕ РЕШЕНИЯ И ВЫПУСК (MA-10 из PR #217): общие решения Claude и GPT записаны в AGENTS.md, выпуск — только с одобрения владельца; meta6 не трогать. Зависит от ma-06…ma-09.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "ГОТОВО",
+   "branches": [],
+   "pr": null
+  },
+  {
+   "id": "ma-11",
+   "code": "O",
+   "pkg": "(общие скилы и Slack)",
+   "what": "Claude: отпечаток полного текста скила (sha256) в inventory/gpt_plugins.json и проверка --check-text в tools/version_sync.py: текст у ChatGPT = SKILL.md на GitHub; шаг TEXT SYNC в skill-check и в ежечасном shared-sync.",
    "source": "extra",
    "more": 0,
    "details": [],
