@@ -77,6 +77,14 @@ for(const [i,arms] of [[1,[{d:0,len:12},{d:2,len:10}]],[2,[{d:0,len:12},{d:1,len
   ok(sha(r.buf)===sha(GW.buildPiece({kind:'node',key:'n'+i,num:i*31,t}).buf),`terrace ${i}: deterministic`);
   const kit=A.createKit();WorldElements.buildTerrace(t,kit);A.zguard(kit,{eps:.012,snap:512});
   const h=A.corridorHits(kit,x=>x>(i===1?-19:-7.4)&&x<9+12?t.h:null,{halfW:.72,H:4.75,lift:.3});ok(h.length===0,`terrace ${i}: run across the plaza and onto the arm is clear`)}
+// sketch details (step 12): hanging vines, hanging lanterns and blooms exist, never over the walk; fall mist quads; spire-tip flares
+{const t={seed:62,R:9,h:D+6,arms:[{d:0,len:12},{d:2,len:11}],gargoyle:true,falls:2,plants:7},r=GW.buildPiece({kind:'node',key:'n9',num:62,t}),n=[0,0,0,0,0];let bad=0;
+  for(let i=0;i<r.props.length;i+=8){const x=r.props[i],y=r.props[i+1],z=r.props[i+2],k=r.props[i+6];n[k]++;if((k===2||k===3)&&Math.abs(z)<1.02&&y>t.h-.1&&y<t.h+4.75&&x>-20&&x<21)bad++}
+  ok(n[2]>0&&n[3]>0&&n[4]>0&&bad===0,`terrace: ${n[2]} vines, ${n[3]} hanging lanterns, ${n[4]} blooms, none over the walk`);
+  let mist=0;for(let i=5;i<r.falls.length;i+=6)if(r.falls[i]<0)mist++;ok(mist>0&&mist%6===0,`terrace: ${mist/6} mist quads at the foot of the falls`)}
+{reset();const {kit}=G.segmentKit({...cases[1],D,id:1}),t=A.tipPoints(kit,{kinds:[1,2]});let same=0;
+  for(let i=0;i<t.length;i+=4)for(let j=i+4;j<t.length;j+=4)if(Math.hypot(t[i]-t[j],t[i+2]-t[j+2])<.6)same++;
+  ok(t.length/4>=8&&t.length/4<=48&&same===0&&t[3]<0,`bridge: ${t.length/4} spire-tip flares, one per column, flagged by a negative seed`)}
 const html2=fs.readFileSync(path.join(root,'examples/crystal-world/scene.template.html'),'utf8');
 {const a=html2.indexOf('const DEER=(function(gl,fallback){'),b=html2.indexOf('})(gl,FAIL);',a);
 ok(a>0&&b>a&&crypto.createHash('sha256').update(html2.slice(a,b+12)).digest('hex')===REF.deer.sha256,'world scene: deer block byte-identical')}
