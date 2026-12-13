@@ -22,7 +22,8 @@ function segmentKit(d){const A=ArchSys,isBridge=d.type==='bridge'||d.type==='sid
 function buildSegment(d){const t0=Date.now(),A=ArchSys;const {kit,half,variant,dist}=segmentKit(d);
   const z=A.zguard(kit,{eps:.012,snap:512});
   const glow=A.glowPoints(kit,{seed:(d.id%997)*.618,rate:.028,lift:.04});
+  const panels=A.materialTags(kit,{from:1,to:4,thin:.7});
   rotY(kit.C,d.yaw||0,3);rotY(glow,d.yaw||0,4);
-  const r=A.pack(kit);r.glow=A.packPoints(glow);r.gn=glow.length/4;r.z=z;r.half=half;r.variant=variant;r.dist=+dist.toFixed(3);r.ms=Date.now()-t0;r.id=d.id;return r}
+  const r=A.pack(kit);r.glow=A.packPoints(glow);r.gn=glow.length/4;r.z=z;r.panels=panels;r.half=half;r.variant=variant;r.dist=+dist.toFixed(3);r.ms=Date.now()-t0;r.id=d.id;return r}
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof module==='undefined'){self.onmessage=e=>{const r=buildSegment(e.data);self.postMessage(r,[r.buf.buffer,r.glow.buffer])}}
 if(typeof module!=='undefined')module.exports={buildSegment,segmentKit,LV,RECENT};
