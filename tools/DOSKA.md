@@ -1,11 +1,12 @@
-# Доска задач ремонта скилов — 2026-12-12 20:43 UTC
+# Доска задач ремонта скилов — 2026-12-13 00:23 UTC
 
 Обновляется сама (сторож board.yml: каждые 10 минут и после каждого слияния; чаты всё равно проверяют ветки сами). Как брать задачу — промпт в [PROMPT_REMONT.md](PROMPT_REMONT.md).
 
-БРОШЕНА: 10 · СВОБОДНА: 74 · В РАБОТЕ: 0 · СДАНА: 1 · ГОТОВО: 34
+БРОШЕНА: 11 · СВОБОДНА: 72 · В РАБОТЕ: 0 · СДАНА: 2 · ГОТОВО: 34
 
 | ID | статус | пакет | что сделать | ветка / PR |
 |---|---|---|---|---|
+| `ma-06-gpt` | БРОШЕНА | (общие скилы и Slack) | ChatGPT: выгрузить ПОЛНЫЙ список своих плагинов (все страницы, ~55) в inventory/gpt_plugins.json по формату из tools/version_sync.py (name, version, aliases, excluded+reason), PR с [ma-06-gpt] в названии. Затем python3 tools/version_sync.py --write и положить inventory/VERSION_SYNC.md в тот же PR. Ключи и личные данные не выгружать. | work/ma-06-gpt |
 | `run-blockwild-evolution` | БРОШЕНА | blockwild-evolution | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-evolution PR #173 |
 | `run-blockwild-visual-benchmark` | БРОШЕНА | blockwild-visual-benchmark | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-visual-benchmark/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-blockwild-visual-benchmark PR #170 |
 | `run-casual-game-studio` | БРОШЕНА | casual-game-studio | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/casual-game-studio/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-casual-game-studio PR #175 |
@@ -16,7 +17,6 @@
 | `run-grange` | БРОШЕНА | grange | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/grange/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-grange PR #169 |
 | `run-hand-drawn-cartoon-engine` | БРОШЕНА | hand-drawn-cartoon-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/hand-drawn-cartoon-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | work/run-hand-drawn-cartoon-engine PR #172 |
 | `s5-voxel-game-creator-skills-voxel-game-creator` | БРОШЕНА | voxel-game-creator | выложить файлы, которые называет SKILL.md, или исправить ссылку на верную | work/s5-voxel-game-creator-skills-voxel-game-creator PR #161 |
-| `ma-06-gpt` | СВОБОДНА | (общие скилы и Slack) | ChatGPT: выгрузить ПОЛНЫЙ список своих плагинов (все страницы, ~55) в inventory/gpt_plugins.json по формату из tools/version_sync.py (name, version, aliases, excluded+reason), PR с [ma-06-gpt] в названии. Затем python3 tools/version_sync.py --write и положить inventory/VERSION_SYNC.md в тот же PR. Ключи и личные данные не выгружать. | — |
 | `cin-balcony-people` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной. | — |
 | `cin-bloom` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/bloom.mjs (+ свои ассеты в runtime/look/bloom/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'bloom' в LOOK=[…], коллаж в PR. Ореолы только у источников: selective bloom по emissive (высокий порог), не общее свечение кадра. Через ctx.addPass, разрешение 0.5 на телефоне. | — |
 | `cin-camera` | СВОБОДНА | cinematic-2d-worlds | БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/camera.mjs (+ свои ассеты в runtime/look/camera/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'camera' в LOOK=[…], коллаж в PR. Кинокамера через ctx.look.cameraOverride: медленный боковой dolly вдоль балконов, иногда плавный наезд из комнаты (shared.interior) через окно на улицу, лёгкое «дыхание» камеры. Управление игрока (стрелки, свайп) остаётся главным: автопроезд только когда игрок ничего не трогает 6 с. Без рывков, сквозь стены не проходит. | — |
@@ -67,7 +67,6 @@
 | `run-sprite-stacking-grunge` | СВОБОДНА | sprite-stacking-grunge | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/sprite-stacking-grunge/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-atmosphere-engine` | СВОБОДНА | voxel-atmosphere-engine | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-atmosphere-engine/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
 | `run-voxel-game-creator` | СВОБОДНА | voxel-game-creator | Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон. | — |
-| `shared-crystal-mosaic-source` | СВОБОДНА | crystal-mosaic-engine | Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR. | — |
 | `s4-casual-game-studio-skills-casual-game-studio-templates` | СВОБОДНА | casual-game-studio | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-game-style-forge-skills-game-style-forge-templates` | СВОБОДНА | game-style-forge | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
 | `s4-hero-animator-skills-hero-animator-runtime` | СВОБОДНА | hero-animator | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | — |
@@ -90,6 +89,7 @@
 | `s9-rigify-hybrid` | СВОБОДНА | (общий подскил) | свести общий подскил «rigify-hybrid» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-rokoko-retarget` | СВОБОДНА | (общий подскил) | свести общий подскил «rokoko-retarget» к одной версии во всех 4 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
 | `s9-sprite-stacking-priority` | СВОБОДНА | (общий подскил) | свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил) | — |
+| `shared-crystal-mosaic-source` | СДАНА | crystal-mosaic-engine | Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR. | work/shared-crystal-mosaic-source PR #233 |
 | `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` | СДАНА | voxel-atmosphere-engine | выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а) | work/s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te PR #147 |
 | `ma-06` | ГОТОВО | (общие скилы и Slack) | СВЕРКА ВЕРСИЙ СКИЛОВ (MA-06 из PR #217): Claude и GPT читают каталог по одному SHA main (tools/skill_at_sha.py, os-01); сверить все плагины владельца с catalog.json — версии, псевдонимы, исключения; расхождения исправлять только через fix_catalog.py, catalog.json руками не править. Отчёт — PR со списком: было N расхождений, осталось M. | — |
 | `ma-07` | ГОТОВО | (общие скилы и Slack) | РАЗДАЧА ЗАДАЧ И ПРОВЕРКА (MA-07 из PR #217): задачи Claude и GPT берут только с этой доски; работу одного проверяет другой — ревью PR со ссылкой. Зависит от os-01 и os-02. | — |
@@ -128,6 +128,9 @@
 
 ## Подробности открытых задач
 
+### `ma-06-gpt` — БРОШЕНА
+(общие скилы и Slack): ChatGPT: выгрузить ПОЛНЫЙ список своих плагинов (все страницы, ~55) в inventory/gpt_plugins.json по формату из tools/version_sync.py (name, version, aliases, excluded+reason), PR с [ma-06-gpt] в названии. Затем python3 tools/version_sync.py --write и положить inventory/VERSION_SYNC.md в тот же PR. Ключи и личные данные не выгружать.
+
 ### `run-blockwild-evolution` — БРОШЕНА
 blockwild-evolution: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/blockwild-evolution/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
@@ -158,9 +161,6 @@ hand-drawn-cartoon-engine: Проверить реальный запуск: к�
 ### `s5-voxel-game-creator-skills-voxel-game-creator` — БРОШЕНА
 voxel-game-creator: выложить файлы, которые называет SKILL.md, или исправить ссылку на верную
 - skills/voxel-game-creator/SKILL.md называет файл examples/blockbench-assets/voxel-lantern.glb, его нет
-
-### `ma-06-gpt` — СВОБОДНА
-(общие скилы и Slack): ChatGPT: выгрузить ПОЛНЫЙ список своих плагинов (все страницы, ~55) в inventory/gpt_plugins.json по формату из tools/version_sync.py (name, version, aliases, excluded+reason), PR с [ma-06-gpt] в названии. Затем python3 tools/version_sync.py --write и положить inventory/VERSION_SYNC.md в тот же PR. Ключи и личные данные не выгружать.
 
 ### `cin-balcony-people` — СВОБОДНА
 cinematic-2d-worlds: БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/balcony-people.mjs (+ свои ассеты в runtime/look/balcony-people/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'balcony-people' в LOOK=[…], коллаж в PR. 2–3 жителя на балконах с медленным idle (облокотился на перила, курит — огонёк сигареты, смотрит вниз). Дыхание и микродвижения, свет из окна за спиной.
@@ -312,9 +312,6 @@ voxel-atmosphere-engine: Проверить реальный запуск: ка�
 ### `run-voxel-game-creator` — СВОБОДНА
 voxel-game-creator: Проверить реальный запуск: каждое демо открывается в браузере без ошибок консоли и 404, каждый тест/скрипт пакета запускается. Найденное — исправить. Итог записать в packages/voxel-game-creator/STATUS.md: что проверено, команда, результат, ссылка на прогон.
 
-### `shared-crystal-mosaic-source` — СВОБОДНА
-crystal-mosaic-engine: Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR.
-
 ### `s4-casual-game-studio-skills-casual-game-studio-templates` — СВОБОДНА
 casual-game-studio: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
 - skills/casual-game-studio/templates/pastel-blocks/game.js → нет файла ./models/pastel-scout.vrm
@@ -453,6 +450,9 @@ living-image-animator: выложить файлы, которые называ�
 (общий подскил): свести общий подскил «sprite-stacking-priority» к одной версии во всех 2 копиях (взять самую новую и полную, авторские отличия не терять — если отличия нужны, переименовать подскил)
 - godot-game-to-html/skills/sprite-stacking-priority/SKILL.md
 - living-image-animator/skills/sprite-stacking-priority/SKILL.md
+
+### `shared-crystal-mosaic-source` — СДАНА
+crystal-mosaic-engine: Найти оригинальный CRYSTAL MOSAIC ENGINE: в проверенных main, именованных ветках, поиске кода и коммитов не найден. Не подменять выдуманным скиллом; при обнаружении перенести полный источник с SHA и PR.
 
 ### `s4-voxel-atmosphere-engine-skills-voxel-atmosphere-engine-te` — СДАНА
 voxel-atmosphere-engine: выложить файлы, на которые ссылается код (картинки и модели — через мост base64, П1а)
