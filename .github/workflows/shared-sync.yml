@@ -1,6 +1,6 @@
 name: Shared skills sync (ma-09)
 # Ежечасная бесплатная проверка общей библиотеки Claude + ChatGPT + Codex.
-# Только читает репозиторий: каталог index, список ChatGPT, лицензии открытого кода, чтение скила по SHA,
+# Только читает репозиторий: каталог index, список ChatGPT и отпечатки текста скилов (ma-11), лицензии открытого кода, чтение скила по SHA,
 # следующая задача с доски для каждого исполнителя. Один прогон за раз (concurrency), без платных API.
 on:
   schedule:
@@ -25,6 +25,10 @@ jobs:
       - name: ChatGPT ↔ GitHub versions (ma-06)
         run: |
           if [ -f tools/version_sync.py ]; then python3 tools/version_sync.py --check && python3 tools/version_sync.py; fi
+      - name: ChatGPT ↔ GitHub full text (ma-11)
+        run: |
+          # Красный прогон = у ChatGPT другой текст скила, чем на main: выложить полный текст или обновить копию в ChatGPT.
+          python3 tools/version_sync.py --check-text | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Open-source pins and licenses (ma-08)
         run: python3 tools/oss_check.py --check
       - name: Same skill at the same SHA (os-01)
