@@ -115,7 +115,12 @@ gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
 for (const [a, o] of [[1, 0], [2, 16]]) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(a, 1); }
 gl.drawArraysInstanced(gl.TRIANGLES, 0, MESH.shard.n, count);
 ```
-   - **LITHIUM: стример, 6 полос детализации, отсечение.** Куски в радиусе загрузки строятся в воркере ближние первыми, не больше 2 одновременно (бюджет), куски дорожки впереди идут без очереди; дальше радиуса выгрузки все буферы куска удаляются с GPU. Каждый кадр: полоса по расстоянию (28/50/75/105/140 м) и сфера куска против 6 плоскостей камеры. Полоса 0 — всё; 1 — половина огоньков; 2 — без мелких искр; 3 — дешёвые материалы, без флагов; 4 — без отражения, огоньков и растений; 5 — силуэт в тумане. Радиусы зависят от tier телефона.
+   - **LITHIUM: стример, 6 полос детализации, отсечение.** Куски в радиусе загрузки строятся в воркере ближние первыми, не больше 2 одновременно (бюджет), куски дорожки впереди идут без очереди; дальше радиуса выгрузки все буферы куска удаляются с GPU. Каждый кадр: полоса по расстоянию (28/50/75/105/140 м) и сфера куска против 6 плоскостей камеры. Полоса 0 — всё; 1 — половина огоньков; 2 — без мелких искр; 3 — дешёвые материалы, без флагов; 4 — без отражения, огоньков и растений; 5 — силуэт в тумане. Радиусы зависят от tier телефона. Бюджет загрузки на GPU: не больше 64 KB за кадр. Дальний кусок заливает буферы кусками по 56 KB за несколько кадров и рисуется только целым; ближние куски и первое кольцо идут сразу:
+     ```js
+     function vbo(data,P){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);if(!P||!warm){gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b}
+      gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.STATIC_DRAW);UPQ.push({b,u8:new Uint8Array(data.buffer,data.byteOffset,data.byteLength),o:0,P});P.wait++;return b}
+     // каждый кадр перед отсечением: pumpUploads() доливает очередь в пределах UP_BUDGET; кусок с P.wait>0 не рисуется (P.up=false)
+     ```
 ```js
 const STREAM = ArchWorld.createStreamer({ budget: 2, list: listPieces, loadR: () => [175,165,150,125][tier], freeR: () => [215,205,190,165][tier], request, free });
 STREAM.update(x, z, p => aheadKeys(s).has(p.key));       // раз в 0.25 с
