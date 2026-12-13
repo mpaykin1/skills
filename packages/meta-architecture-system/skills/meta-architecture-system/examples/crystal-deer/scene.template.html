@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Кристальный олень • Дворцы и мосты</title><meta name="claude:search" content="Endless animated 3D scene: a glowing crystal stag gallops across crystal bridges and through the open halls of crystal palaces at night. Drag to look around, pinch or scroll to zoom. Neon stained-glass style with fog, sparks and drifting dust, like a procedural VFX demo."><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}#gpu{z-index:1}#c{z-index:2;visibility:hidden}#hit{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none}</style><canvas id="gpu"></canvas><canvas id="c"></canvas><div id="hit"></div>
+<script type="text/plain" id="geo">
+/*@@ARCHSYS@@*/
+/*@@ELEMENTS@@*/
+/*@@GLUE@@*/
+</script>
+<script>(()=>{'use strict';
+const gpu=document.getElementById('gpu'),cpuc=document.getElementById('c'),hit=document.getElementById('hit'),ctx2=cpuc.getContext('2d',{alpha:false});
+let gl=null,glDead=false;try{gl=gpu.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'})}catch(e){gl=null}
+function FAIL(reason){if(glDead)return;glDead=true;console.warn('Canvas fallback:',reason);gl=null;gpu.style.visibility='hidden';cpuc.style.visibility='visible';}
+if(!gl)FAIL('no webgl2');gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();FAIL('context lost')});
+
+// ===== THE STAG: approved code, copied unchanged (geometry, rig, gallop, shader, sparks) =====
+const DEER=(function(gl,fallback){
+const TAU=Math.PI*2, mix=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=t=>t*t*(3-2*t), add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1));let seed=8191;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+const verts=[];let face=1;const vertex=(v,b,s,bc,kind)=>verts.push(...v.p,...bc,s,v.a,v.b,v.w,kind);function tri(a,b,c,kind=0){let s=face++;vertex(a,0,s,[1,0,0],kind);vertex(b,0,s,[0,1,0],kind);vertex(c,0,s,[0,0,1],kind)}function V(p,a=0,b=a,w=0){return {p,a,b,w}};
+// Irregular closed anatomical lofts. A common ring at each joint carries blended bone weights.
+function loft(sections,n=9,kind=0,jitter=.10){let rings=[];let ang=Array.from({length:n},(_,i)=>TAU*i/n+(rnd()-.5)*.25);for(let j=0;j<sections.length;j++){let [p,r1,r2,a=0,b=a,w=0]=sections[j],prev=sections[Math.max(j-1,0)][0],next=sections[Math.min(j+1,sections.length-1)][0],axis=norm(sub(next,prev)),ref=Math.abs(axis[2])>.89?[0,1,0]:[0,0,1],u=norm(cross(ref,axis)),v=norm(cross(axis,u));let ring=[];for(let k=0;k<n;k++){let th=ang[k]+(rnd()-.5)*.18+(j%2)*.20,rr=1+(rnd()-.5)*jitter;ring.push(V(add(p,add(mul(u,Math.cos(th)*r1*rr),mul(v,Math.sin(th)*r2*rr))),a,b,w))}rings.push(ring)}for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){let l=(k+1)%n,A=rings[j][k],B=rings[j][l],C=rings[j+1][k],D=rings[j+1][l];if(rnd()>.5){tri(A,B,C,kind);tri(B,D,C,kind)}else{tri(A,B,D,kind);tri(A,D,C,kind)}}for(let k=1;k<n-1;k++){tri(rings[0][0],rings[0][k+1],rings[0][k],kind);let r=rings[rings.length-1];tri(r[0],r[k],r[k+1],kind)}}
+// chest, barrel, rump; taper along the spine, broad muscular front, narrow waist.
+loft([[[-1.04,1.70,0],.08,.10],[[-.91,1.67,0],.39,.29],[[-.66,1.67,0],.49,.38],[[-.33,1.62,0],.41,.37],[[.06,1.60,0],.36,.34],[[.43,1.64,0],.34,.31],[[.76,1.62,0],.39,.36],[[1.01,1.60,0],.31,.28],[[1.14,1.61,0],.09,.12]],12);
+// long curved neck, cheek, tapered muzzle.
+loft([[[-.78,1.58,0],.28,.26],[[-.86,1.87,0],.37,.28],[[-.91,2.10,0],.31,.24],[[-.99,2.37,0],.22,.18],[[-1.08,2.63,0],.17,.14],[[-1.13,2.83,0],.20,.16],[[-1.18,2.94,0],.13,.14]],10);
+loft([[[-.98,2.88,0],.07,.10],[[-1.14,2.90,0],.22,.19],[[-1.34,2.88,0],.23,.19],[[-1.56,2.82,0],.15,.135],[[-1.76,2.79,0],.105,.105],[[-1.85,2.80,0],.077,.085]],10);
+// nose and eyes are intentionally dark polished crystal, not glowing beads.
+loft([[[-1.79,2.80,0],.08,.092],[[-1.88,2.80,0],.071,.079],[[-1.90,2.80,0],.045,.055]],7,1);
+for(const side of [-1,1]){let z=side*.172;loft([[[-1.32,2.95,z*.80],.065,.045],[[-1.40,2.95,z],.061,.039],[[-1.48,2.94,z*.87],.028,.024]],8,1);loft([[[-1.09,2.97,side*.12],.055,.05],[[-.91,3.06,side*.23],.10,.047],[[-.75,3.16,side*.36],.065,.027],[[-.65,3.24,side*.40],.006,.006]],6,2)}
+// Antlers: broad, bifurcated crown with many tapered asymmetrical crystal tines.
+for(const side of [-1,1]){let z=side;const path=[[-1.18,3.02,z*.11],[-1.12,3.24,z*.18],[-.92,3.43,z*.24],[-.64,3.58,z*.35],[-.33,3.81,z*.43],[-.08,4.05,z*.51],[.06,4.24,z*.55]];loft(path.map((p,i)=>[p,[.105,.092,.080,.066,.049,.028,.004][i],[.078,.069,.060,.050,.040,.024,.004][i]]),5,2);const branches=[[1,[-1.35,3.49,z*.28],[-1.42,3.73,z*.32]],[2,[-1.03,3.76,z*.34],[-.99,3.99,z*.36]],[3,[-.63,3.90,z*.42],[-.65,4.20,z*.44]],[4,[-.11,3.87,z*.54],[.12,3.96,z*.62]],[4,[-.36,4.12,z*.47],[-.42,4.37,z*.48]],[5,[.12,4.13,z*.60],[.28,4.22,z*.64]]];for(const [i,q,r] of branches)loft([[path[i],.069,.048],[q,.047,.034],[r,.003,.003]],5,2)}
+loft([[[.99,1.73,0],.10,.10],[[1.17,1.65,0],.105,.07],[[1.26,1.47,0],.035,.036],[[1.27,1.39,0],.005,.005]],7);
+// Four original articulated legs, each with independent hinge chain and hoof.
+const legs=[];for(let i=0;i<4;i++){let front=i<2,z=(i%2?-.25:.25),base=1+i*3;let p=front?[[-.76,1.56,z],[-.70,.83,z],[-.79,.18,z],[-.84,.055,z]]:[[.81,1.57,z],[.48,1.06,z],[.84,.61,z],[.65,.10,z]];legs.push({front,p,base,offset:[0,.11,.50,.61][i],last:-1});let [a,b,c,d]=p;
+if(front){loft([[a,.19,.15,base],[add(a,mul(sub(b,a),.23)),.165,.125,base],[add(a,mul(sub(b,a),.62)),.088,.073,base],[b,.068,.059,base,base+1,.5],[add(b,mul(sub(c,b),.37)),.052,.045,base+1],[add(b,mul(sub(c,b),.78)),.047,.042,base+1],[c,.06,.047,base+1,base+2,.55],[d,.052,.047,base+2]],8)}else{loft([[a,.235,.17,base],[add(a,mul(sub(b,a),.35)),.19,.135,base],[add(a,mul(sub(b,a),.78)),.104,.087,base],[b,.083,.068,base,base+1,.5],[add(b,mul(sub(c,b),.45)),.063,.055,base+1],[c,.064,.049,base+1,base+2,.5],[add(c,mul(sub(d,c),.55)),.043,.039,base+2],[d,.05,.046,base+2]],8)}let foot=front?d:[d[0]-.012,d[1]-.05,z];loft([[add(foot,[.035,.11,0]),.053,.049,base+2],[add(foot,[0,.055,0]),.065,.064,base+2],[add(foot,[-.055,-.020,0]),.053,.069,base+2]],6,2)}
+const data=new Float32Array(verts);const count=data.length/11;
+function shader(type,s){let q=gl.createShader(type);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}function prog(v,f){let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}const vs=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec4 aJ;uniform mat4 uVP;uniform mat4 uBones[13];out vec3 vP,vB;flat out float vS,vK;void main(){vec4 p=mix(uBones[int(aJ.x)]*vec4(aP,1.),uBones[int(aJ.y)]*vec4(aP,1.),aJ.z/255.);vP=p.xyz;int k=gl_VertexID%3;vB=vec3(k==0?1.:0.,k==1?1.:0.,k==2?1.:0.);vS=float(gl_VertexID/3+1);vK=aJ.w;gl_Position=uVP*p;}`;
+const fs=`#version 300 es
+precision highp float;in vec3 vP,vB;flat in float vS,vK;uniform float uT;uniform int uQuality;uniform vec3 uEye;out vec4 color;
+// GLSL ES 3.00 fragment helpers. Inputs: per-face stable seed (flat varying),
+// per-corner barycentric coordinates, normalized view-space normal and view vector.
+// All colors in linear space. Returns linear HDR RGB; tone map once in the host.
+float cmHash(float x) { return fract(sin(x*127.1+311.7)*43758.5453); }
+vec3 cmPalette(float h) {
+  if(h<.19) return vec3(1.,.48,.035);
+  if(h<.34) return vec3(1.,.035,.13);
+  if(h<.51) return vec3(.025,.68,1.);
+  if(h<.67) return vec3(.01,1.,.48);
+  if(h<.84) return vec3(.42,.045,1.);
+  return vec3(1.,.035,.68);
+}
+vec3 cmCrystal(vec3 bary, float seed, vec3 N, vec3 V, float t) {
+  vec3 c=cmPalette(cmHash(seed+3.));
+  float phase=cmHash(seed+7.)*6.2831853;
+  float speed=mix(.35,1.1,cmHash(seed+8.));
+  float pulse=.5+.5*sin(t*speed+phase);
+  float activation=smoothstep(.23,.68,pulse+mix(-.35,.20,cmHash(seed+9.)));
+  float dark=step(.27,cmHash(seed+1.));
+  float emission=activation*dark;
+  float ndv=clamp(abs(dot(normalize(N),normalize(V))),0.,1.);
+  float fresnel=pow(1.-ndv,3.);
+  vec3 w=max(fwidth(bary),vec3(.0001));
+  vec3 dist=bary/w;
+  float e=min(dist.x,min(dist.y,dist.z));
+  float seam=1.-smoothstep(.45,1.5,e);
+  float inner=exp(-.23*max(e-1.2,0.))*(1.-seam);
+  vec3 p=vec3(cmHash(seed+13.),cmHash(seed+14.),cmHash(seed+15.))+.16;
+  p/=p.x+p.y+p.z;
+  float spot=exp(-85.*dot(bary-p,bary-p));
+  float star=uQuality>0?pow(max(0.,sin(t*1.3+phase)),12.)*spot:0.;
+  vec3 base=vec3(.007,.009,.016)+c*(.025+.11*fresnel);
+  vec3 metal=mix(vec3(.13,.065,.028),vec3(.90,.59,.23),fresnel);
+  vec3 lit=base+c*(.65*emission+.47*inner*emission+2.8*spot*emission);
+  lit+=vec3(1.,.88,.65)*star*emission*.9;
+  return mix(lit,metal+c*.42*emission,seam);
+}
+
+void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vP);vec3 c=cmCrystal(vB,vS,N,V,uT);float r=abs(dot(N,normalize(vec3(-.7,.8,.6))));float rim=pow(1.-abs(dot(N,V)),3.);c*=.52+.65*r;float e=min(vB.x,min(vB.y,vB.z));vec3 h=cmPalette(cmHash(vS+3.));float spec=pow(max(0.,dot(reflect(-normalize(vec3(-.4,.8,.5)),N),V)),18.);c+=spec*.5*vec3(1.,.75,.40)+rim*.035*h;
+// Dark nose and eye; antler facets favor amber glints.
+if(vK>.5&&vK<1.5)c=c*.12+vec3(.014,.025,.029)+spec*vec3(.6,.9,1.);if(vK>1.5)c=mix(c,c*vec3(1.18,.83,.53)+vec3(.025,.012,.002),.27);c=1.-exp(-c*1.18);color=vec4(pow(clamp(c,0.,1.),vec3(.73)),1.);}`;
+const loc=(p,n)=>gl.getUniformLocation(p,n);let P,U,vao;if(gl)try{P=prog(vs,fs);U={vp:loc(P,'uVP'),bones:loc(P,'uBones[0]'),time:loc(P,'uT'),quality:loc(P,'uQuality'),eye:loc(P,'uEye')};vao=gl.createVertexArray();gl.bindVertexArray(vao);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);const packed=new ArrayBuffer(count*16),f32=new Float32Array(packed),u8=new Uint8Array(packed);for(let i=0;i<count;i++){let a=i*11,b=i*4,o=i*16;f32[b]=data[a];f32[b+1]=data[a+1];f32[b+2]=data[a+2];u8[o+12]=data[a+7];u8[o+13]=data[a+8];u8[o+14]=Math.round(data[a+9]*255);u8[o+15]=data[a+10];}gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12);gl.bindVertexArray(null);}catch(e){fallback(e.message)}
+// Per-bone rest-to-pose rigid transformations; blended ring weights maintain joints.
+const bones=new Float32Array(13*16);function matBone(id,ang,from,to){const c=Math.cos(ang),s=Math.sin(ang),o=id*16;bones.set([c,s,0,0,-s,c,0,0,0,0,1,0,to[0]-c*from[0]+s*from[1],to[1]-s*from[0]-c*from[1],to[2]-from[2],1],o)}const angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);function transform(p,a,h){let c=Math.cos(a),s=Math.sin(a);return [p[0]*c-(p[1]-1.6)*s,p[0]*s+(p[1]-1.6)*c+1.6+h,p[2]]}function ik(a,target,L,M,sign){let dx=target[0]-a[0],dy=target[1]-a[1],d=clamp(Math.hypot(dx,dy),.015,L+M-.001),theta=Math.atan2(dy,dx),alpha=Math.acos(clamp((L*L+d*d-M*M)/(2*L*d),-1,1));return [a[0]+L*Math.cos(theta+sign*alpha),a[1]+L*Math.sin(theta+sign*alpha),a[2]]}function len(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1])}
+// Particle pool; spark triangles in 3D, emitted only on contact and push-off.
+const max=160,particles=Array.from({length:max},()=>({p:[0,0,0],v:[0,0,0],life:0,born:-10,c:[0,0,0],s:0,spin:0})),pdata=new Float32Array(max*12);let sp,svao,sbuf,spvp,spt,spCap=0,particleHead=0,particleDirty=true,simTime=0,particleScale=1;
+if(gl)try{sp=prog(`#version 300 es
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 v0;layout(location=2)in vec4 colorSize;layout(location=3)in vec2 timing;uniform mat4 vp;uniform float uT;out vec4 v;void main(){float age=uT-timing.x,life=timing.y;if(age<0.||age>=life||life<=0.){gl_Position=vec4(2.,2.,2.,1.);v=vec4(0.);return;}float g=4.4;float hit=(v0.y+sqrt(v0.y*v0.y+2.*g*max(0.,p.y)))/g;float y=p.y+v0.y*age-.5*g*age*age;if(age>hit){float b=age-hit;y=max(0.,.27*(g*hit-v0.y)*b-.5*g*b*b);}vec3 pos=vec3(p.x+v0.x*age,y,p.z+v0.z*age);vec4 q=vp*vec4(pos,1.);float f=1.-age/life;float ang=float(gl_VertexID)*2.094395+timing.x*23.+float(gl_InstanceID)*2.399+age*6.;vec2 off=vec2(cos(ang),sin(ang))*colorSize.a*sqrt(f);gl_Position=q+vec4(off*q.w,0.,0.);v=vec4(colorSize.rgb,clamp(colorSize.a*sqrt(f)*95.,0.,1.));}`,`#version 300 es
+precision mediump float;in vec4 v;out vec4 c;void main(){c=v;}`);svao=gl.createVertexArray();sbuf=gl.createBuffer();gl.bindVertexArray(svao);gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);gl.bufferData(gl.ARRAY_BUFFER,pdata.byteLength,gl.DYNAMIC_DRAW);for(let [a,n,o] of [[0,3,0],[1,3,3],[2,4,6],[3,2,10]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,48,o*4);gl.vertexAttribDivisor(a,1)}gl.bindVertexArray(null);spvp=loc(sp,'vp');spt=loc(sp,'uT');}catch(e){fallback(e.message)}
+const palette=[[1,.53,.1],[.2,.8,1],[1,.13,.5],[.5,.18,1],[.1,1,.65],[1,.86,.45]];function burst(p,n){n=Math.max(1,Math.round(n*particleScale));for(let i=0;i<n;i++){let j=particleHead++%max,k=j*12,b=particles[j],c=palette[Math.floor(rnd()*palette.length)];b.p[0]=p[0];b.p[1]=p[1];b.p[2]=p[2];b.v[0]=.3+rnd()*1.7;b.v[1]=.4+rnd()*1.6;b.v[2]=(rnd()-.5)*1.5;b.life=.18+rnd()*.40;b.born=simTime;b.c=c;b.s=.004+rnd()*.016;b.spin=simTime*23+j*2.399;pdata[k]=b.p[0];pdata[k+1]=b.p[1];pdata[k+2]=b.p[2];pdata[k+3]=b.v[0];pdata[k+4]=b.v[1];pdata[k+5]=b.v[2];pdata[k+6]=c[0];pdata[k+7]=c[1];pdata[k+8]=c[2];pdata[k+9]=b.s;pdata[k+10]=b.born;pdata[k+11]=b.life;spCap=Math.min(max,Math.max(spCap,j+1));particleDirty=true;}}
+function sparkPosition(p,age){let g=4.4,hit=(p.v[1]+Math.sqrt(p.v[1]*p.v[1]+2*g*Math.max(0,p.p[1])))/g,y=p.p[1]+p.v[1]*age-.5*g*age*age;if(age>hit){let b=age-hit;y=Math.max(0,.27*(g*hit-p.v[1])*b-.5*g*b*b)}return [p.p[0]+p.v[0]*age,y,p.p[2]+p.v[2]*age]}
+let lastTime=0;function pose(t,dt){simTime=t;let cyc=t/1.03,ph=cyc%1;let pitch=.065*Math.sin(TAU*(ph+.04)),h=-.125+.027*Math.cos(TAU*(ph-.31)*2)+.10*Math.pow(Math.max(0,Math.sin(TAU*(ph-.34)/.50)),6)*((ph>.34&&ph<.39||ph>.84&&ph<.89)?1:0);matBone(0,pitch,[0,1.6,0],[0,1.6+h,0]);for(const l of legs){let phase=(cyc+l.offset)%1;let stance=.34,fwd=-.40,back=.43,swing=(phase-stance)/(1-stance);let x=phase<stance?mix(fwd,back,phase/stance):mix(back,fwd,sm(swing));let y=phase<stance?0:.40*Math.pow(Math.sin(Math.PI*swing),1.55);let [A,B,C,D]=l.p,aa=transform(A,pitch,h),bb,cc,dd;let ankle=[D[0]+x,D[1]+y,D[2]];
+if(l.front){cc=[ankle[0]+.05,ankle[1]+.125,ankle[2]];let L=len(A,B),M=len(B,C);let dir=sub(cc,aa),d=Math.hypot(dir[0],dir[1]);if(d>L+M-.005){cc=add(aa,mul(dir,(L+M-.005)/d));}bb=ik(aa,cc,L,M,1);dd=[cc[0]-.05,cc[1]-.125,cc[2]]}else{let L=len(A,B),M=len(B,C),K=len(C,D);let tilt=.26+(.38*(phase<stance?phase/stance:Math.sin(Math.PI*swing)));cc=[ankle[0]+K*Math.sin(tilt),ankle[1]+K*Math.cos(tilt),ankle[2]];let dir=sub(cc,aa),d=Math.hypot(dir[0],dir[1]);if(d>L+M-.005){cc=add(aa,mul(dir,(L+M-.005)/d));}bb=ik(aa,cc,L,M,-1);dd=[cc[0]-K*Math.sin(tilt),cc[1]-K*Math.cos(tilt),cc[2]]}
+matBone(l.base,angle(aa,bb)-angle(A,B),A,aa);matBone(l.base+1,angle(bb,cc)-angle(B,C),B,bb);matBone(l.base+2,angle(cc,dd)-angle(C,D),C,cc);if(l.last>=0&&(phase<l.last||l.last<stance&&phase>=stance))burst([dd[0]-.04,Math.max(.028,dd[1]-.055),dd[2]],phase<l.last?13:7);l.last=phase}
+}
+
+const H=x=>{let q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)},pal=[[255,133,17],[255,17,64],[17,172,255],[10,255,132],[121,23,255],[255,17,177]],faceParams=Array.from({length:count/3+1},(_,s)=>{let a=H(s+3);return [pal[Math.min(5,Math.floor(a*6))],H(s+8)*.75+.35,H(s+7)*TAU,H(s+9)*.55-.35,H(s+1)>=.27]});
+
+return {data,count,bones,pose,particles,pdata,faceParams,sparkPosition,
+ st:()=>({P,U,vao,sp,svao,sbuf,spvp,spt}),get head(){return particleHead},get cap(){return spCap},get dirty(){return particleDirty},clean(){particleDirty=false},touch(){particleDirty=true},setScale(s){particleScale=s}};
+})(gl,FAIL);
+
+// ===== small math =====
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},ease=(k,dt)=>1-Math.exp(-k*dt);
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vnorm=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+function hsh(x){let q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)}
+function srand(s){return ()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296}
+
+// ===== the route: a META ARCHITECTURE SYSTEM network built ahead in a worker and released behind =====
+// Main line runs toward -X through palaces and bridges on three levels (ramps, two-tier viaducts);
+// some palaces open a side branch: a side bridge and a turned palace, part of the same system.
+const Sp=2.6,Sb=2.4,D=4.34*Sb,SPEED=.83/(.34*1.03),PAL_HALF=5.25*Sp,LV=3.0,PAL_SIDE=6.15;
+function palaceParams(k){if(k===1)return {seed:17412,sx:1.32,Sp,D,tH:1,tH2:1,sK:1,lan:0,pet:12,nw:4,gal:3,arcA:1,arcN:9};const r=srand(k*7919+13);r();return {seed:(k*104729)%90001+11,sx:1.22+.2*r(),Sp,D,tH:.95+.4*r(),tH2:.9+.35*r(),sK:.8+.75*r(),lan:Math.floor(r()*3),pet:[12,14,16,18][Math.floor(r()*4)],nw:4+Math.floor(r()*2),gal:3+Math.floor(r()*2),arcA:.6+.6*r(),arcN:9+2*Math.floor(r()*3)}}
+function bridgeParams(k){if(k===0)return {seed:3,Sb,hw:.6,m:3,kS:1,arcE:.62,post:.35,ridgeE:1.4,tK:1,sK:1,lampN:1,crown:0};const r=srand(k*6151+7);r();const q=r();return {seed:(k*15485863)%70001+5,Sb,hw:.6,m:q<.4?3:q<.8?5:7,kS:.92+.22*r(),arcE:.52+.2*r(),post:.29+.08*r(),ridgeE:1.1+.6*r(),tK:.95+.35*r(),sK:.85+.5*r(),lampN:1+Math.floor(r()*2),crown:r()<.5?1:0}}
+function bridgeHalf(p){let t=0;for(let i=0;i<p.m;i++){let c=Math.abs(i-(p.m-1)/2);t+=(c===0?2.9:2.8*(1-.03*c))*p.kS}return (t/2+1.85+.7)*Sb}
+const segs=[];let segK=0,cursor=0,routeStarted=false,routeT=0,level=0,bridgesInRow=0,sideFlip=1;const recentSig={bridge:[],palace:[]};
+{const p=bridgeParams(0),h=bridgeHalf(p);cursor=.65*h;}
+const geoSrc=document.getElementById('geo').textContent;let worker=null,localGeo=null;const pending=new Map();
+function buildLocal(d){setTimeout(()=>{try{if(!localGeo)localGeo=new Function(geoSrc+';return {buildSegment};')();onGeo(localGeo.buildSegment(d))}catch(e){console.warn(e)}},0)}
+try{worker=new Worker(URL.createObjectURL(new Blob([geoSrc],{type:'text/javascript'})));worker.onmessage=e=>onGeo(e.data);worker.onerror=e=>{e.preventDefault&&e.preventDefault();worker=null;for(const d of pending.values())buildLocal(d)}}catch(e){worker=null}
+function request(s){const d={id:s.id,type:s.type,p:s.p,D,Lin:s.Lin,Lout:s.Lout,tier:s.tier,yaw:s.yaw||0,half:s.half,alt:/palace/.test(s.type)?[1,2,3].map(i=>palaceParams(s.id*3+1009*i+5)):null};pending.set(d.id,d);if(worker)worker.postMessage(d);else buildLocal(d)}
+// WFC-style grammar: palace -> bridge; bridge -> palace or (at most twice) bridge. Levels change only on bridges.
+// A new piece may not repeat the structural signature of the last 3 of its family (META INFINITE ARCHITECTURE rule).
+function addSegment(){const k=segK++,r=srand(k*92821+5);
+ let type=k===0?'bridge':k===1?'palace':segs.length&&segs[segs.length-1].type==='palace'?'bridge':(bridgesInRow<2&&r()<.3?'bridge':'palace');
+ let p,half,Lin=level,Lout=level,tier=0,sig,tries=0,kk=k;
+ do{if(type==='bridge'){p=bridgeParams(kk);half=bridgeHalf(p);if(k>0){const m=r();Lout=clamp(level+(m<.3?-1:m<.62?0:1),0,2)}tier=Math.min(Lin,Lout)>=1?.42:0;sig='b'+p.m+':'+(Lout-Lin)+':'+(tier?1:0)+':'+p.crown}
+  else{p=palaceParams(kk);half=PAL_HALF;sig='p'+p.lan+':'+p.nw+':'+p.gal+':'+level}kk+=1009;tries++}
+ while(k>1&&recentSig[type].includes(sig)&&tries<8);
+ recentSig[type].push(sig);if(recentSig[type].length>3)recentSig[type].shift();
+ const s={id:k,type,p,half,cx:cursor-half,cz:0,Lin,Lout,tier,ready:false,seedOff:(k*7919)%20011};cursor-=2*half;segs.push(s);request(s);
+ if(type==='bridge'){bridgesInRow++;level=Lout}else{bridgesInRow=0;
+  // side branch: a turned bridge from the podium edge and a turned palace at its end (scenery, same system)
+  if(k>2&&hsh(k*.731)<.55){sideFlip=-sideFlip;const bp=bridgeParams(k+50000),bh=bridgeHalf(bp),ze=PAL_SIDE*p.sx*Sp;
+   const sb={id:k+100000,type:'sidebridge',p:bp,half:bh,cx:s.cx,cz:sideFlip*(ze+bh),yaw:Math.PI/2,Lin:level,Lout:level,tier:level>=1?.42:0,side:true,parent:k,ready:false,seedOff:((k+3)*7919)%20011};
+   const pp=palaceParams(k+70000),sp={id:k+200000,type:'sidepalace',p:pp,half:PAL_HALF,cx:s.cx,cz:sideFlip*(ze+2*bh+PAL_HALF),yaw:Math.PI/2,Lin:level,Lout:level,side:true,parent:k,ready:false,seedOff:((k+5)*7919)%20011};
+   segs.push(sb,sp);request(sb);request(sp)}}}
+function onGeo(r){pending.delete(r.id);const s=segs.find(q=>q.id===r.id);if(!s)return;s.buf=r.buf;s.n=r.tris*3;s.tris=r.tris;s.gn=r.gn;s.glowBuf=r.glow;s.z=r.z;if(r.half)s.half=r.half;if(gl){try{s.vao=gl.createVertexArray();gl.bindVertexArray(s.vao);s.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.vbo);gl.bufferData(gl.ARRAY_BUFFER,r.buf,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,8,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.SHORT,false,8,6);
+  if(r.gn){s.gvao=gl.createVertexArray();gl.bindVertexArray(s.gvao);s.gvbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.gvbo);gl.bufferData(gl.ARRAY_BUFFER,r.glow,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.SHORT,false,8,0)}gl.bindVertexArray(null)}catch(e){FAIL(e.message)}}s.ready=true}
+function freeSeg(s){if(gl){if(s.vbo){gl.deleteBuffer(s.vbo);gl.deleteVertexArray(s.vao)}if(s.gvbo){gl.deleteBuffer(s.gvbo);gl.deleteVertexArray(s.gvao)}}pending.delete(s.id)}
+function manageRoute(dx){while(cursor>dx-195)addSegment();for(let i=segs.length-1;i>=0;i--){const s=segs[i];const ex=s.side?PAL_HALF+30:s.half;if(s.cx-ex>dx+85){freeSeg(s);segs.splice(i,1)}}}
+// ground under the hooves: bridge decks follow their ramp; palaces have stairs, plinth and nave floor (cathedral units) on their level
+function groundAt(x){for(const s of segs){if(s.side||Math.abs(x-s.cx)>s.half)continue;const xl=x-s.cx;if(s.type==='bridge'){const h=s.half;return D+LV*(s.Lout+(s.Lin-s.Lout)*sst(-.72*h,.72*h,xl))}const z=Math.abs(xl)/Sp;let h=z>5.045?0:z>3.6?(5.045-z)/1.445*1.05:z>3.45?1.05+(3.6-z)/.15*.12:1.17;if(z<4.36)h=Math.max(h,.75);if(z<3.81)h=1.17;return D+LV*s.Lin+h*.94*Sp}return D+LV*level}
+function palaceNear(x){let w=0;for(const s of segs)if(s.type==='palace')w=Math.max(w,1-sst(6,28,Math.abs(x-s.cx)-s.half));return w}
+
+// ===== GPU programs =====
+const CM=`// GLSL ES 3.00 fragment helpers. Inputs: per-face stable seed (flat varying),
+// per-corner barycentric coordinates, normalized view-space normal and view vector.
+// All colors in linear space. Returns linear HDR RGB; tone map once in the host.
+float cmHash(float x) { return fract(sin(x*127.1+311.7)*43758.5453); }
+vec3 cmPalette(float h) {
+  if(h<.19) return vec3(1.,.48,.035);
+  if(h<.34) return vec3(1.,.035,.13);
+  if(h<.51) return vec3(.025,.68,1.);
+  if(h<.67) return vec3(.01,1.,.48);
+  if(h<.84) return vec3(.42,.045,1.);
+  return vec3(1.,.035,.68);
+}
+vec3 cmCrystal(vec3 bary, float seed, vec3 N, vec3 V, float t) {
+  vec3 c=cmPalette(cmHash(seed+3.));
+  float phase=cmHash(seed+7.)*6.2831853;
+  float speed=mix(.35,1.1,cmHash(seed+8.));
+  float pulse=.5+.5*sin(t*speed+phase);
+  float activation=smoothstep(.23,.68,pulse+mix(-.35,.20,cmHash(seed+9.)));
+  float dark=step(.27,cmHash(seed+1.));
+  float emission=activation*dark;
+  float ndv=clamp(abs(dot(normalize(N),normalize(V))),0.,1.);
+  float fresnel=pow(1.-ndv,3.);
+  vec3 w=max(fwidth(bary),vec3(.0001));
+  vec3 dist=bary/w;
+  float e=min(dist.x,min(dist.y,dist.z));
+  float seam=1.-smoothstep(.45,1.5,e);
+  float inner=exp(-.23*max(e-1.2,0.))*(1.-seam);
+  vec3 p=vec3(cmHash(seed+13.),cmHash(seed+14.),cmHash(seed+15.))+.16;
+  p/=p.x+p.y+p.z;
+  float spot=exp(-85.*dot(bary-p,bary-p));
+  float star=uQuality>0?pow(max(0.,sin(t*1.3+phase)),12.)*spot:0.;
+  vec3 base=vec3(.007,.009,.016)+c*(.025+.11*fresnel);
+  vec3 metal=mix(vec3(.13,.065,.028),vec3(.90,.59,.23),fresnel);
+  vec3 lit=base+c*(.65*emission+.47*inner*emission+2.8*spot*emission);
+  lit+=vec3(1.,.88,.65)*star*emission*.9;
+  return mix(lit,metal+c*.42*emission,seam);
+}
+`;
+const ARCH_VS=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in float aK;uniform mat4 uVP;uniform float uReflect,uSeed;out vec3 vP,vB;flat out float vS,vK;void main(){vec3 p=aP/512.;vP=p;int k=gl_VertexID%3;vB=vec3(k==0?1.:0.,k==1?1.:0.,k==2?1.:0.);vS=float(gl_VertexID/3+1)+uSeed;vK=aK;if(uReflect>.5)p.y=-p.y*.64;gl_Position=uVP*vec4(p,1.);}`;
+const ARCH_FS=`#version 300 es
+precision highp float;in vec3 vP,vB;flat in float vS,vK;uniform float uT;uniform int uQuality;uniform vec3 uEye;out vec4 color;
+`+CM+`
+uniform float uReflect,uRK,uFogK,uLife;uniform vec3 uFogC;
+/*@@MICROGLOW@@*/
+void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vP);vec3 c=cmCrystal(vB,vS,N,V,uT);float r=abs(dot(N,normalize(vec3(-.7,.8,.6))));c*=.75+.48*r;vec3 hue=cmPalette(cmHash(vS+3.));float fres=pow(1.-abs(dot(N,V)),3.);float edge=min(vB.x,min(vB.y,vB.z));float sp=pow(max(0.,dot(reflect(-normalize(vec3(-.4,.8,.5)),N),V)),18.);if(vK>.5&&vK<1.5){c=vec3(.48,.17,.025)*(1.+r)+vec3(1.,.62,.15)*(sp*1.7+fres*.48);}else if(vK>2.5){c=c*.3+vec3(1.5,.52,.022)*(.4+.55*pow(1.-edge,2.))*(.85+.15*sin(uT*1.7+vS));}else if(vK>1.5){c+=hue*(.18+.15*sin(uT*.8+vS));}else{c*=.72;}if(uQuality>0&&uReflect<.5&&vK<2.5)c+=archMicroGlow(vB,vS,uT)*(vK>.5&&vK<1.5?.45:1.);c=1.-exp(-c*1.22);c=pow(clamp(c,0.,1.),vec3(.72));if(uReflect>.5)c*=.23*exp(-vP.y*uRK);c*=uLife;float d=length(vP-uEye);c=mix(c,uFogC,1.-exp(-d*d*uFogK));color=vec4(c,1.);}`;
+const DUST_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aS;uniform mat4 uPR;uniform vec3 uCamMod;uniform float uT,uH;out vec4 vC;
+void main(){vec3 B=vec3(70.,26.,70.);vec3 drift=vec3(-.32,.05,.10)*uT+vec3(sin(uT*.23+aS.w*40.)*.9,sin(uT*.31+aS.w*17.)*.4,cos(uT*.19+aS.w*23.)*.9);vec3 q=mod(aS.xyz*B+drift-uCamMod,B)-vec3(35.,9.,35.);vec4 cp=uPR*vec4(q,1.);gl_Position=cp;float dist=length(q);float h=fract(aS.w*13.);gl_PointSize=clamp(uH*(.045+.07*fract(aS.w*7.))/max(cp.w,.5),1.,16.);vec3 col=h<.4?vec3(1.,.56,.16):h<.75?vec3(.22,.75,1.):vec3(1.,.22,.62);float tw=.6+.4*sin(uT*(.35+fract(aS.w*3.))+aS.w*60.);vC=vec4(col,tw*(1.-smoothstep(9.,34.,dist))*smoothstep(.8,3.,dist)*.6);}`;
+const DUST_FS=`#version 300 es
+precision mediump float;in vec4 vC;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;o=vec4(vC.rgb*vC.a*exp(-r*3.5)*(1.-r*.2),1.);}`;
+const SKY_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aS;uniform mat4 uPR;uniform float uT,uH;out vec4 vC;
+void main(){vec3 dir;float sz;vec3 col;float a;if(aS.w<.97){dir=normalize(aS.xyz);sz=1.+2.2*fract(aS.w*31.);float h=fract(aS.w*53.);col=h<.6?vec3(.75,.85,1.):h<.85?vec3(1.,.78,.5):vec3(.8,.6,1.);a=(.35+.3*sin(uT*(.2+fract(aS.w*9.)*.4)+aS.w*90.))*smoothstep(.0,.25,dir.y);}else{float an=aS.x*6.2832+uT*.018*(1.+aS.z);dir=normalize(vec3(cos(an),.07+.05*sin(an*1.7+aS.y*9.),sin(an)));sz=3.5+3.*aS.y;col=mix(vec3(1.,.55,.18),vec3(.25,.8,1.),step(.5,aS.z));a=.55+.35*sin(uT*.9+aS.x*30.);}vec4 cp=uPR*vec4(dir*320.,1.);gl_Position=cp;gl_PointSize=sz*uH/900.;vC=vec4(col,a);}`;
+const GLOW_VS=`/*@@GLOWVS@@*/`,GLOW_FS=`/*@@GLOWFS@@*/`;
+const POST_VS=`#version 300 es
+out vec2 vUV;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUV=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const POST_FS=`#version 300 es
+precision highp float;uniform sampler2D uTex;uniform float uT,uCA,uGrain,uFade;uniform vec2 uRes;in vec2 vUV;out vec4 o;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 d=vUV-.5;float r2=dot(d,d);vec2 off=d*r2*uCA;vec3 c=vec3(texture(uTex,vUV+off).r,texture(uTex,vUV).g,texture(uTex,vUV-off).b);c*=1.-.5*smoothstep(.10,.60,r2*1.9);c+=(h(floor(vUV*uRes)+floor(uT*24.)*1.7)-.5)*uGrain;o=vec4(c*uFade,1.);}`;
+function mkShader(type,s){let q=gl.createShader(type);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}
+function mkProg(v,f){let p=gl.createProgram();gl.attachShader(p,mkShader(gl.VERTEX_SHADER,v));gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name)}return {p,u}}
+let AR,DU,SK,PO,GW,dustVao,skyVao,emptyVao,DUSTN=700,SKYN=520;
+if(gl)try{AR=mkProg(ARCH_VS,ARCH_FS);DU=mkProg(DUST_VS,DUST_FS);SK=mkProg(SKY_VS,DUST_FS);PO=mkProg(POST_VS,POST_FS);GW=mkProg(GLOW_VS,GLOW_FS);
+ const r=srand(4242),d=new Float32Array(DUSTN*4);for(let i=0;i<d.length;i++)d[i]=r();dustVao=gl.createVertexArray();gl.bindVertexArray(dustVao);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+ const s=new Float32Array(SKYN*4);for(let i=0;i<SKYN;i++){let u=r()*TAU,y=.02+r()*.98,q=Math.sqrt(1-y*y);s.set([Math.cos(u)*q,y,Math.sin(u)*q,r()*.965],i*4)}for(let i=SKYN-14;i<SKYN;i++)s.set([r(),r(),r(),.98],i*4);skyVao=gl.createVertexArray();gl.bindVertexArray(skyVao);b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,s,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+ emptyVao=gl.createVertexArray();gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);}catch(e){FAIL(e.message)}
+// offscreen target for the cinematic pass (multisampled where the phone allows)
+const T={ok:false,w:0,h:0};
+function freeTargets(){if(!gl)return;for(const k of ['fb','msFB'])if(T[k])gl.deleteFramebuffer(T[k]);for(const k of ['db','msRB','msDB'])if(T[k])gl.deleteRenderbuffer(T[k]);if(T.tex)gl.deleteTexture(T.tex);for(const k of ['fb','msFB','db','msRB','msDB','tex'])T[k]=null;T.ok=false}
+function makeTargets(w,h,samples){freeTargets();try{T.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);T.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T.tex,0);
+ if(samples>0){T.msFB=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,T.msFB);T.msRB=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.msRB);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,T.msRB);T.msDB=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.msDB);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.msDB);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('ms fbo')}
+ else{T.db=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.db);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.db)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('fbo');T.ok=true;T.w=w;T.h=h;T.samples=samples}catch(e){console.warn('post off:',e.message);freeTargets();if(samples>0)return makeTargets(w,h,0)}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);}
+
+// ===== camera: heavy, inertial, cinematic =====
+const cam={pos:null,tgt:null,yaw:.55,R:15.5,H:4.2,fov:.88,PR:new Float32Array(16),eye:[0,0,0]};let userYaw=0,goalUserYaw=0,userPitch=0,goalUserPitch=0,zoom=1,goalZoom=1,lastTouch=-99,pulse=0,blend=0;
+function buildPR(eye,tgt,aspect,fov){const f=vnorm(vsub(tgt,eye)),r=vnorm(vcross(f,[0,1,0])),u=vcross(r,f),t=1/Math.tan(fov/2),n=.5,F=420,a=t/aspect,b=t,c=(F+n)/(n-F),d=2*F*n/(n-F);const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,0,0,0,1],P=[a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],M=cam.PR;for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+j]*V[i*4+k];M[i*4+j]=s}return M}
+function rel(o,out){const M=cam.PR,t=[o[0]-cam.eye[0],o[1]-cam.eye[1],o[2]-cam.eye[2]];out.set(M);for(let j=0;j<4;j++)out[12+j]=M[j]*t[0]+M[4+j]*t[1]+M[8+j]*t[2]+M[12+j];return out}
+function updateCamera(dt,t,deerX,deerY,aspect){blend+=(palaceNear(deerX)-blend)*ease(1.6,dt);const w=sst(0,1,blend);
+ if(t-lastTouch>3.5){goalUserYaw*=Math.exp(-dt*.45);goalUserPitch*=Math.exp(-dt*.45);}const yl=mix(1.25,.22,w);goalUserYaw=clamp(goalUserYaw,-yl,yl);goalZoom=clamp(goalZoom,.62,mix(1.6,1.08,w));
+ userYaw+=(goalUserYaw-userYaw)*ease(5,dt);userPitch+=(goalUserPitch-userPitch)*ease(5,dt);zoom+=(goalZoom-zoom)*ease(4,dt);
+ const yaw=mix(.55,1.43,w)+userYaw+.07*Math.sin(t*.11)*(1-w),R=mix(15.5,7.2,w)*zoom*(1+.025*Math.sin(t*.17)),H=mix(4.3,2.1,w)+userPitch*mix(6,1.2,w)+.25*Math.sin(t*.13+1.3);
+ const tgt=[deerX-mix(1.8,2.6,w),deerY+2.2+.1*Math.sin(t*.37),.18*Math.sin(t*.09)*(1-w)],eye=[tgt[0]+R*Math.sin(yaw),tgt[1]+H,tgt[2]+R*Math.cos(yaw)];
+ if(!cam.pos){cam.pos=eye.slice();cam.tgt=tgt.slice()}const kp=ease(2.3,dt),kt=ease(4.2,dt);for(let i=0;i<3;i++){cam.pos[i]+=(eye[i]-cam.pos[i])*kp;cam.tgt[i]+=(tgt[i]-cam.tgt[i])*kt}
+ cam.pos[1]=Math.max(cam.pos[1],deerY+.8);cam.fov=mix(.84,.98,w);cam.eye=cam.pos.slice();if(VIEW){cam.eye=[deerX+VIEW[0],VIEW[1],VIEW[2]];cam.tgt=[deerX+VIEW[3],VIEW[4],VIEW[5]]}buildPR(cam.eye,cam.tgt,aspect,cam.fov)}
+
+// ===== input: drag to look around, pinch / wheel to zoom, a touch wakes the light =====
+const fingers=new Map();let pinch=0;const pdist=()=>{let a=[...fingers.values()];return a.length===2?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0};
+hit.addEventListener('pointerdown',e=>{e.preventDefault();fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=pdist();lastTouch=clock;pulse=1;try{hit.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
+hit.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;e.preventDefault();const p=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);lastTouch=clock;if(fingers.size===1){goalUserYaw+=(e.clientX-p[0])*.006;goalUserPitch=clamp(goalUserPitch+(e.clientY-p[1])*.004,-.5,.9)}else if(fingers.size===2){const d=pdist();if(pinch>0&&d>0)goalZoom*=pinch/d;pinch=d}},{passive:false});
+const up=e=>{fingers.delete(e.pointerId);pinch=pdist()};hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);hit.addEventListener('lostpointercapture',up);
+hit.addEventListener('wheel',e=>{goalZoom*=Math.exp(e.deltaY*.001);lastTouch=clock;e.preventDefault()},{passive:false});
+
+// ===== Canvas 2D painter, used only when WebGL2 is missing or fails =====
+const ARC_PAL=[[255,140,12],[255,28,60],[12,178,255],[22,130,255],[134,36,255],[255,16,188]];
+function drawCPU(t,deerX,deerY,sparkO){const w=cpuc.width,h=cpuc.height,M=cam.PR,e=cam.eye,c=ctx2;c.fillStyle='#010205';c.fillRect(0,0,w,h);const L=[],minA=tier<2?.7:1.6;
+ const proj=(x,y,z)=>{const cw=M[3]*x+M[7]*y+M[11]*z+M[15];if(cw<.3)return null;return [(M[0]*x+M[4]*y+M[8]*z+M[12])/cw,(M[1]*x+M[5]*y+M[9]*z+M[13])/cw,cw]};
+ for(const s of segs){if(!s.ready||Math.hypot(s.cx-e[0],s.cz-e[2])-s.half>110||(s.side&&tier>=2))continue;const b=s.buf,ox=s.cx-e[0],oy=-e[1],oz=s.cz-e[2];for(let i=0;i<s.tris;i++){const o=i*12,A=proj(b[o]/512+ox,b[o+1]/512+oy,b[o+2]/512+oz);if(!A)continue;const B=proj(b[o+4]/512+ox,b[o+5]/512+oy,b[o+6]/512+oz);if(!B)continue;const C=proj(b[o+8]/512+ox,b[o+9]/512+oy,b[o+10]/512+oz);if(!C)continue;
+  const ax=(A[0]+1)*w/2,ay=(1-A[1])*h/2,bx=(B[0]+1)*w/2,by=(1-B[1])*h/2,cx=(C[0]+1)*w/2,cy=(1-C[1])*h/2;if(Math.max(ax,bx,cx)<0||Math.min(ax,bx,cx)>w||Math.max(ay,by,cy)<0||Math.min(ay,by,cy)>h)continue;const ar=Math.abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax));if(ar<minA)continue;L.push([ax,ay,bx,by,cx,cy,(A[2]+B[2]+C[2])/3,b[o+3],i+1+s.seedOff,0,ar])}}
+ const Dd=DEER.data,bo=DEER.bones;const sk=i=>{let x=Dd[i],y=Dd[i+1],z=Dd[i+2],a=Dd[i+7]*16,b=Dd[i+8]*16,k=Dd[i+9];return [mix(bo[a]*x+bo[a+4]*y+bo[a+12],bo[b]*x+bo[b+4]*y+bo[b+12],k)+deerX-e[0],mix(bo[a+1]*x+bo[a+5]*y+bo[a+13],bo[b+1]*x+bo[b+5]*y+bo[b+13],k)+deerY-e[1],z-e[2]]};
+ for(let i=0;i<Dd.length;i+=33){const p=sk(i),q=sk(i+11),r=sk(i+22),A=proj(...p),B=proj(...q),C=proj(...r);if(!A||!B||!C)continue;const ax=(A[0]+1)*w/2,ay=(1-A[1])*h/2,bx=(B[0]+1)*w/2,by=(1-B[1])*h/2,cx=(C[0]+1)*w/2,cy=(1-C[1])*h/2;const n=vnorm(vcross(vsub(q,p),vsub(r,p)));L.push([ax,ay,bx,by,cx,cy,(A[2]+B[2]+C[2])/3,Dd[i+10],Dd[i+6],1,Math.abs(n[0]*-.5+n[1]*.65+n[2]*.55)])}
+ L.sort((a,b)=>b[6]-a[6]);const rgb=(r,g,b)=>`rgb(${Math.round(clamp(r,0,255))},${Math.round(clamp(g,0,255))},${Math.round(clamp(b,0,255))})`;
+ for(const q of L){const [ax,ay,bx,by,cx,cy,dep,k,sd,isDeer,lt]=q;const fog=1-Math.exp(-dep*dep*.00014);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx,cy);c.closePath();
+  if(isDeer){const a0=DEER.faceParams[sd],col=a0[0],v=.5+.5*Math.sin(t*a0[1]+a0[2]);let em=a0[4]?sst(0,1,(v-.23+a0[3])/.45):0;if(k===1)em=0;const sh=.55+.45*lt,f=(.035+em*.6)*sh;c.fillStyle=k===1?'#101b20':rgb(col[0]*f*1.6+7,col[1]*f*1.6+7,col[2]*f*1.6+7);c.fill();c.strokeStyle=`rgba(${Math.round(105+em*140)},${Math.round(62+em*95)},${Math.round(37+em*65)},${.45+em*.45})`;c.lineWidth=.8;c.stroke();continue}
+  const col=k===3||k===1?[255,154,25]:ARC_PAL[Math.min(5,Math.floor(hsh(sd+4)*6))],p=.5+.5*Math.sin(t*(.35+hsh(sd+9)*.75)+hsh(sd+8)*TAU);let em=hsh(sd+2)>.27?Math.max(0,(p-.15)/.85):0;if(k===2)em=.3+em*.9;if(k===3)em=.75+em*.7;let r,g,b;if(k===1){r=200;g=125;b=40}else{const f=.035+em*.57;r=7+col[0]*f;g=8+col[1]*f;b=15+col[2]*f}c.fillStyle=rgb(mix(r,2,fog),mix(g,3,fog),mix(b,6,fog));c.fill();if(k!==1&&lt>18&&fog<.6){c.strokeStyle=rgb((80+em*100)*(1-fog),(45+em*62)*(1-fog),(23+em*38)*(1-fog));c.lineWidth=.6;c.stroke()}}
+ for(const p of DEER.particles){const age=t-p.born;if(age<0||age>=p.life)continue;const sp=DEER.sparkPosition(p,age),a=proj(sp[0]+sparkO-e[0],sp[1]+deerY-e[1],sp[2]-e[2]);if(!a)continue;const x=(a[0]+1)*w/2,y=(1-a[1])*h/2,f=1-age/p.life,r=Math.max(1,p.s*w*.75*Math.sqrt(f)*9/a[2]);c.fillStyle=`rgba(${p.c.map(v=>Math.floor(Math.min(1,v*1.25)*255)).join(',')},${f})`;c.beginPath();for(let i=0;i<3;i++){let q=p.spin+age*6+i*TAU/3;c.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r)}c.closePath();c.fill()}
+ const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.hypot(w,h)*.55);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,0,w,h);if(fade<1){c.fillStyle=`rgba(0,0,0,${1-fade})`;c.fillRect(0,0,w,h)}}
+
+// ===== frame loop: adaptive resolution, GPU self-check, one renderer at a time =====
+const levels=[1,.85,.72,.6],particleLevels=[1,.8,.6,.45];let tier=0,raf=0,clock=0,last=0,ema=16.7,lastTune=0,slow=0,fast=0,nextProbe=0,okFrames=0,fade=0,deerY=D,sparkO=0;const probe=new Uint8Array(32*32*4),VPm=new Float32Array(16),FOG=[.006,.008,.016];
+// test hooks for bot checks only: #tier=0 locks quality, #skip=60 starts 60 s down the route
+const HASH=new URLSearchParams((location.hash||'').slice(1)),VIEW=HASH.has('view')?HASH.get('view').split(',').map(Number):null,LOCK=HASH.has('tier')?+HASH.get('tier'):-1;let SKIP=+(HASH.get('skip')||0);
+function adapt(ms,dt){if(dt<=0||LOCK>=0){if(LOCK>=0&&tier!==LOCK){tier=LOCK;DEER.setScale(particleLevels[tier]);T.w=0}return}ema=ema*.94+Math.min(dt,100)*.06;if(ms-lastTune<1100)return;lastTune=ms;if(ema>22){slow++;fast=0}else if(ema<17.8){fast++;slow=0}else slow=fast=0;let n=tier;if(slow>=2&&tier<3){n++;slow=0}else if(fast>=7&&tier>0){n--;fast=0}if(n!==tier){tier=n;DEER.setScale(particleLevels[tier]);T.w=0}}
+function size(){const d=Math.min(devicePixelRatio||1,gl?1.65:1.0)*levels[tier]*(gl?1:.8),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));const cv=gl?gpu:cpuc;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;T.w=0}if(gl&&(T.w!==w||T.h!==h)){makeTargets(w,h,tier<=1?Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0):0);T.w=w;T.h=h}return [w,h]}
+function checkGPU(sx,sy){const w=gpu.width,h=gpu.height,side=Math.min(32,w,h);for(const [px,py] of [[sx,sy],[w*.5,h*.5],[w*.5,h*.62],[w*.35,h*.45]]){const xx=clamp(Math.round(px)-(side>>1),0,w-side),yy=clamp(Math.round(py)-(side>>1),0,h-side);gl.readPixels(xx,yy,side,side,gl.RGBA,gl.UNSIGNED_BYTE,probe);let n=0;for(let i=0;i<side*side*4;i+=16)if(probe[i]+probe[i+1]+probe[i+2]>30)n++;if(n>6)return true}return false}
+function drawArch(t,reflect){gl.useProgram(AR.p);const u=AR.u;gl.uniform1f(u.uT,t);gl.uniform1i(u.uQuality,tier<3?1:0);gl.uniform1f(u.uReflect,reflect?1:0);gl.uniform1f(u.uRK,1.8/2.5);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform3fv(u.uFogC,FOG);gl.uniform1f(u.uLife,1+.05*Math.sin(t*.31)+.22*pulse);
+ for(const s of segs){if(!s.ready||!s.vao)continue;const dx=Math.hypot(s.cx-cam.eye[0],s.cz-cam.eye[2])-s.half;if(dx>175||(s.side&&tier>=3&&dx>60))continue;rel([s.cx,0,s.cz],VPm);gl.uniformMatrix4fv(u.uVP,false,VPm);gl.uniform3f(u.uEye,cam.eye[0]-s.cx,cam.eye[1],cam.eye[2]-s.cz);gl.uniform1f(u.uSeed,s.seedOff);gl.bindVertexArray(s.vao);gl.drawArrays(gl.TRIANGLES,0,s.n)}}
+// fine lights on the architecture (white core, coloured halo, four life tempos), additive, depth-tested
+function drawGlow(t,h){if(!GW)return;gl.useProgram(GW.p);const u=GW.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uH,h);gl.uniform1f(u.uLife,(1+.22*pulse)*(tier>=3?.7:1));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
+ for(const s of segs){if(!s.ready||!s.gvao)continue;const dx=Math.hypot(s.cx-cam.eye[0],s.cz-cam.eye[2])-s.half;if(dx>130)continue;rel([s.cx,0,s.cz],VPm);gl.uniformMatrix4fv(u.uVP,false,VPm);gl.uniform3f(u.uEye,cam.eye[0]-s.cx,cam.eye[1],cam.eye[2]-s.cz);gl.bindVertexArray(s.gvao);gl.drawArrays(gl.POINTS,0,tier>=2?s.gn>>1:s.gn)}
+ gl.depthMask(true);gl.disable(gl.BLEND)}
+function renderGPU(t,deerX,w,h){const S=DEER.st();const target=T.ok?(T.msFB||T.fb):null;gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,w,h);gl.clearColor(FOG[0],FOG[1],FOG[2],1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ // far sky: stars and slow wandering lights (additive, behind everything)
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.useProgram(SK.p);gl.uniformMatrix4fv(SK.u.uPR,false,rel(cam.eye,VPm));gl.uniform1f(SK.u.uT,t);gl.uniform1f(SK.u.uH,h);gl.bindVertexArray(skyVao);gl.drawArrays(gl.POINTS,0,SKYN);gl.disable(gl.BLEND);gl.depthMask(true);
+ if(tier<2)drawArch(t,true);drawArch(t,false);drawGlow(t,h);
+ // the stag, exactly as approved, carried along the route
+ gl.useProgram(S.P);rel([deerX,deerY,0],VPm);gl.uniformMatrix4fv(S.U.vp,false,VPm);gl.uniformMatrix4fv(S.U.bones,false,DEER.bones);gl.uniform1f(S.U.time,clock);gl.uniform1i(S.U.quality,tier<3?1:0);gl.uniform3f(S.U.eye,cam.eye[0]-deerX,cam.eye[1]-deerY,cam.eye[2]);gl.bindVertexArray(S.vao);gl.drawArrays(gl.TRIANGLES,0,DEER.count);
+ gl.useProgram(S.sp);rel([sparkO,deerY,0],VPm);gl.uniformMatrix4fv(S.spvp,false,VPm);gl.uniform1f(S.spt,clock);gl.bindVertexArray(S.svao);if(DEER.dirty){gl.bindBuffer(gl.ARRAY_BUFFER,S.sbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,DEER.pdata,0,DEER.cap*12);DEER.clean()}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLES,0,3,DEER.cap);
+ // drifting crystal dust around the camera
+ gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(DU.p);gl.uniformMatrix4fv(DU.u.uPR,false,rel(cam.eye,VPm));gl.uniform3f(DU.u.uCamMod,((cam.eye[0]%70)+70)%70,((cam.eye[1]%26)+26)%26,((cam.eye[2]%70)+70)%70);gl.uniform1f(DU.u.uT,t);gl.uniform1f(DU.u.uH,h);gl.bindVertexArray(dustVao);gl.drawArrays(gl.POINTS,0,Math.round(DUSTN*particleLevels[tier]));gl.depthMask(true);gl.disable(gl.BLEND);
+ if(T.ok){if(T.msFB){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.msFB);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST)}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.useProgram(PO.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.uniform1i(PO.u.uTex,0);gl.uniform1f(PO.u.uT,t);gl.uniform1f(PO.u.uCA,(.9+.25*Math.sin(t*.21)+1.4*pulse)*.035);gl.uniform1f(PO.u.uGrain,tier<2?.016:0);gl.uniform1f(PO.u.uFade,fade);gl.uniform2f(PO.u.uRes,w,h);gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
+ gl.bindVertexArray(null)}
+function frame(ms){const raw=last?ms-last:0;last=ms;adapt(ms,raw);const [w,h]=size();const dt=Math.min(.035,raw/1000);clock+=dt;
+ if(!routeStarted){manageRoute(0);if(segs.length>1&&segs[0].ready&&segs[1].ready){routeStarted=true;if(SKIP){routeT=SKIP;fade=1;SKIP=0;cam.pos=null}if(HASH.has('zoom')){goalZoom=zoom=+HASH.get('zoom');goalUserYaw=userYaw=+(HASH.get('yaw')||0);goalUserPitch=userPitch=+(HASH.get('pitch')||0);lastTouch=1e9}}}else routeT+=dt;
+ const deerX=-SPEED*routeT;if(routeStarted){manageRoute(deerX);fade=Math.min(1,fade+dt/2.4)}pulse*=Math.exp(-dt*1.8);
+ deerY+=(groundAt(deerX-.1)-deerY)*ease(9,dt);
+ // gallop (unchanged rig); sparks born this frame are pinned to the road under the hoof
+ const h0=DEER.head;DEER.pose(clock,dt);const h1=DEER.head;if(Math.abs(deerX-sparkO)>240){const s=deerX-sparkO;for(let j=0;j<160;j++){DEER.pdata[j*12]-=s;DEER.particles[j].p[0]-=s}sparkO=deerX;DEER.touch()}if(h1!==h0){const off=deerX-sparkO;for(let q=Math.max(h0,h1-160);q<h1;q++){const j=q%160;DEER.pdata[j*12]+=off;DEER.particles[j].p[0]+=off}}
+ updateCamera(dt,clock,deerX,deerY,w/h);
+ if(gl)try{renderGPU(clock,deerX,w,h);if(fade>=1&&(okFrames<2||ms>=nextProbe)){rel([deerX-.3,deerY+1.7,0],VPm);const cw=VPm[15];const sx=(VPm[12]/cw+1)*w/2,sy=(VPm[13]/cw+1)*h/2;if(gl.getError()!==gl.NO_ERROR||!checkGPU(sx,sy))throw Error('Empty or failed GPU frame');okFrames++;nextProbe=ms+6000}}catch(e){FAIL(e.message)}
+ if(!gl)drawCPU(clock,deerX,deerY,sparkO);
+ raf=requestAnimationFrame(frame)}
+function resume(){cancelAnimationFrame(raf);last=0;ema=16.7;slow=fast=0;if(!document.hidden){nextProbe=0;raf=requestAnimationFrame(frame)}}document.addEventListener('visibilitychange',resume);resume();
+window.crystalRoute=()=>({gpu:!!gl,tier,deerX:-SPEED*routeT,deerY,segments:segs.map(s=>({type:s.type,cx:+s.cx.toFixed(1),cz:+s.cz.toFixed(1),half:+s.half.toFixed(1),L:[s.Lin,s.Lout],tier:s.tier||0,ready:s.ready,tris:s.tris||0,glow:s.gn||0,zBefore:s.z?s.z.before:null,zAfter:s.z?s.z.after:null})),worker:!!worker,frameMS:+ema.toFixed(1),post:T.ok,samples:T.samples||0});
+})();</script></html>
