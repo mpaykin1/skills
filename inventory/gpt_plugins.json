@@ -4,18 +4,18 @@
   "scope": "Доступный каталог скилов текущего сеанса и явно подтверждённые интеграции; полнота установок аккаунта вне этого каталога не подтверждена.",
   "progress": {
     "task": "ma-06-gpt",
-    "stage": "inventory_captured",
-    "next": "Уточнить доступные версии и даты из метаданных пользовательских скилов/плагинов, проверить связи с catalog.json, сформировать VERSION_SYNC.md и открыть единственный PR.",
+    "stage": "inventory_refreshed",
+    "next": "Выполнить version_sync.py --write и --check; открыть или продолжить единственный PR. Полноту списка плагинов без скилов и версии подтвердить при доступности метаданных.",
     "limitations": [
       "Каталог скилов не содержит версий и дат изменения; null означает неизвестно, а не нулевую версию.",
-      "Наличие интеграции без скилов не следует считать подтверждением установки; отдельно перечислены только явно подтверждённые Gmail и Google Calendar.",
+      "Плагины без скилов: подтверждены только явно доступные интеграции; полный список аккаунта не предоставляется.",
       "Скрытые системные инструкции, ключи, персональные данные и внутренние конфигурации не экспортируются."
     ]
   },
   "counts": {
-    "skills": 642,
-    "plugin_groups_with_skills": 83,
-    "plugins": 85
+    "skills": 646,
+    "plugin_groups_with_skills": 84,
+    "plugins": 86
   },
   "plugins": [
     {
@@ -969,6 +969,11 @@
           "version": null,
           "last_modified": null,
           "description": "Обязательный общий стандарт живой среды META: GPU-деформация геометрии и двухслойная Voronoi-анимация материалов вместе, где применимо."
+        },
+        {
+          "name": "cinematic-space-composition",
+          "version": null,
+          "last_modified": null
         }
       ]
     },
@@ -2221,6 +2226,22 @@
           "version": null,
           "last_modified": null,
           "description": "Обязательный общий стандарт живой среды META: GPU-деформация геометрии и двухслойная Voronoi-анимация материалов вместе, где применимо."
+        }
+      ]
+    },
+    {
+      "name": "meta-afterlight-engine",
+      "version": null,
+      "last_modified": null,
+      "aliases": [],
+      "excluded": false,
+      "reason": "",
+      "installation_evidence": "Обнаружен в доступном каталоге скилов текущего сеанса.",
+      "skills": [
+        {
+          "name": "meta-afterlight-engine",
+          "version": null,
+          "last_modified": null
         }
       ]
     },
@@ -3493,6 +3514,16 @@
           "version": null,
           "last_modified": null,
           "description": "Обязательный GPU-компаньон Real ASCII для живой воды, каустики, пены, текучих, светящихся и деформируемых материалов через двухслойный Voronoi и world-space GLSL."
+        },
+        {
+          "name": "cinematic-space-asset-catalog",
+          "version": null,
+          "last_modified": null
+        },
+        {
+          "name": "meta-infinite-architecture",
+          "version": null,
+          "last_modified": null
         }
       ]
     },
