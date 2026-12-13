@@ -430,5 +430,17 @@
   "code": "O",
   "pkg": "(общие скилы и Slack)",
   "what": "ChatGPT: выгрузить ПОЛНЫЙ список своих плагинов (все страницы, ~55) в inventory/gpt_plugins.json по формату из tools/version_sync.py (name, version, aliases, excluded+reason), PR с [ma-06-gpt] в названии. Затем python3 tools/version_sync.py --write и положить inventory/VERSION_SYNC.md в тот же PR. Ключи и личные данные не выгружать."
+ },
+ {
+  "id": "ma-11",
+  "code": "O",
+  "pkg": "(общие скилы и Slack)",
+  "what": "Claude: отпечаток полного текста скила (sha256) в inventory/gpt_plugins.json и проверка --check-text в tools/version_sync.py: текст у ChatGPT = SKILL.md на GitHub; шаг TEXT SYNC в skill-check и в ежечасном shared-sync."
+ },
+ {
+  "id": "ma-11-gpt",
+  "code": "O",
+  "pkg": "(общие скилы и Slack)",
+  "what": "ChatGPT: для каждого своего скила записать sha256 полного текста SKILL.md в inventory/gpt_plugins.json (правило ma-11 в AGENTS.md); где отпечаток не совпал с main — выложить полный текст PR-ом. PR с [ma-11-gpt] в названии, по 3–5 скилов за прогон."
  }
 ]

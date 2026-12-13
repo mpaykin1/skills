@@ -42,5 +42,32 @@ with tempfile.TemporaryDirectory() as d:
     errs = vs.load_inventory(p)[1]
     check('повтор имени и excluded без reason', len(errs) == 2)
 
+# ma-11: отпечаток полного текста
+check('отпечаток не зависит от CRLF', vs.text_hash('a\r\nb') == vs.text_hash('a\nb') == vs.text_hash(b'a\nb'))
+check('отпечаток видит любую правку', vs.text_hash('a\nb') != vs.text_hash('a\nb '))
+with tempfile.TemporaryDirectory() as d:
+    root = Path(d)
+    for pkg, sk, txt in [('grange', 'grange', 'full text v1\n'), ('music-skill', 'beat', 'beat\n'),
+                         ('pkg-a', 'shared', 'one\n'), ('pkg-b', 'shared', 'two\n')]:
+        f = root / 'packages' / pkg / 'skills' / sk / 'SKILL.md'
+        f.parent.mkdir(parents=True)
+        f.write_text(txt, encoding='utf-8')
+    skills = vs.repo_skills(root)
+    inv = [{'name': 'Grange', 'skills': [{'name': 'grange', 'sha256': vs.text_hash('full text v1\n')}]},
+           {'name': 'Music Skill', 'skills': [{'name': 'beat', 'sha256': vs.text_hash('beat v2\n')},
+                                              {'name': 'new-one', 'sha256': vs.text_hash('x')},
+                                              {'name': 'old'}]}]
+    t = vs.compare_text(inv, CAT, skills)
+    check('текст совпал: grange', t['text_same'] == [('Grange', 'grange')])
+    check('текст разный: beat (правка у ChatGPT не выложена)', [x[:2] for x in t['text_diff']] == [('Music Skill', 'beat')])
+    check('нет на GitHub: new-one', t['missing'] == [('Music Skill', 'new-one')])
+    check('без отпечатка посчитан', t['no_hash'] == 1)
+    check('разошедшиеся копии одного скила', vs.drifted_copies(skills) == [
+        ('shared', ['packages/pkg-a/skills/shared/SKILL.md', 'packages/pkg-b/skills/shared/SKILL.md'])])
+    check('в отчёте числа', 'Текст разный: 1' in vs.render_text(t, []))
+    bad = root / 'bad.json'
+    bad.write_text(json.dumps({'plugins': [{'name': 'a', 'skills': [{'name': 'b', 'sha256': 'zz'}]}]}), encoding='utf-8')
+    check('кривой sha256 → ошибка формата', any('sha256' in e for e in vs.load_inventory(bad)[1]))
+
 print('ИТОГ:', 'PASS' if ok else 'FAIL')
 sys.exit(0 if ok else 1)
