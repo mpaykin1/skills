@@ -178,3 +178,95 @@ u.x+=g*(h(vec2(line,t))-.5)*.06*gl;vec2 c=u-.5;float r2=dot(c,c);vec2 o=c*r2*ab;
 vec3 col=vec3(texture2D(T,u+o).r,texture2D(T,u).g,texture2D(T,u-o).b);
 col*=1.-vig*r2*1.6;col=pow(max(col,0.),vec3(.4545));col+=(h(u*vec2(913.,577.)+t)-.5)*gr;gl_FragColor=vec4(col,1.);}`; // RT is linear → encode sRGB here
 export const POST_VS = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+
+// ---------- 10. RELIEF STACK: painted colour + painted HEIGHT → sprite stack with real depth ----------
+// Paint a part once in world units (y up) on two canvases: colour and height (grey = height/depth).
+// Slice i of n draws only the pixels whose height ≥ its level → pipes, rivets, gears stand out,
+// recesses sink, edges get dark sides at an angle. One draw call per part, light from the height
+// gradient in the shader (no real lights). Painting order = back to front (later shapes overwrite height).
+export const rgb = (a, s = 1, al = 1) => `rgba(${a[0] * s | 0},${a[1] * s | 0},${a[2] * s | 0},${al})`;
+export function reliefPainter(c, h, depth, rnd = Math.random) {
+  const gz = z => { const v = Math.round(clamp(z / depth, 0, 1) * 255); return `rgb(${v},${v},${v})`; };
+  const P = {
+    c, h, depth, gz, rnd,
+    // flat shape at height z (path = ctx => {...} builds the path in world units)
+    fill(path, col, z) { c.fillStyle = col; c.beginPath(); path(c); c.fill(); h.fillStyle = gz(z); h.beginPath(); path(h); h.fill(); },
+    // colour only (grime, paint, glints) — height untouched
+    tint(path, col) { c.fillStyle = col; c.beginPath(); path(c); c.fill(); },
+    rect(x, y, w, hh, col, z) { P.fill(k => k.rect(x, y, w, hh), col, z); },
+    // bevelled plate: darker rim at z-b, face at z
+    plate(x, y, w, hh, col, z, b = .06) { P.rect(x, y, w, hh, rgb(col, .45), z - b); P.rect(x + b * .6, y + b * .6, w - b * 1.2, hh - b * 1.2, rgb(col), z); },
+    // cylinder seen from the side (axis vertical or horizontal): shaded across, bulging height
+    cyl(x, y, w, hh, col, z0, z1, vertical = true) {
+      const gc = vertical ? c.createLinearGradient(x, 0, x + w, 0) : c.createLinearGradient(0, y, 0, y + hh);
+      const gh = vertical ? h.createLinearGradient(x, 0, x + w, 0) : h.createLinearGradient(0, y, 0, y + hh);
+      [[0, .25, 0], [.3, .95, .8], [.45, 1.25, 1], [.7, .75, .8], [1, .22, 0]].forEach(([s, l, k]) => { gc.addColorStop(s, rgb(col, l)); gh.addColorStop(s, gz(z0 + (z1 - z0) * Math.sin(k * Math.PI / 2))); });
+      c.fillStyle = gc; c.fillRect(x, y, w, hh); h.fillStyle = gh; h.fillRect(x, y, w, hh);
+    },
+    // dome / boss / rivet: height rises from z0 at the rim to z1 in the middle, lit from top-left
+    disc(x, y, r, col, z0, z1) {
+      const gc = c.createRadialGradient(x - r * .35, y + r * .35, r * .05, x, y, r);
+      gc.addColorStop(0, rgb(col, 1.5)); gc.addColorStop(.5, rgb(col)); gc.addColorStop(1, rgb(col, .35));
+      c.fillStyle = gc; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+      const gh = h.createRadialGradient(x, y, 0, x, y, r);
+      for (let k = 0; k <= 4; k++) gh.addColorStop(k / 4, gz(z0 + (z1 - z0) * Math.sqrt(1 - (k / 4) ** 2)));
+      h.fillStyle = gh; h.beginPath(); h.arc(x, y, r, 0, TAU); h.fill();
+    },
+    rivets(pts, r, z, col = [150, 110, 70]) { for (const [x, y] of pts) P.disc(x, y, r, col, z - .02, z + r * .8); },
+    // round tube along any path: concentric strokes give a semicircular height profile + shading
+    tube(path, r, col, z, hi = true) {
+      for (const k of [c, h]) { k.lineCap = 'round'; k.lineJoin = 'round'; }
+      for (const f of [1, .82, .62, .42, .22]) {
+        const e = Math.sqrt(1 - f * f) * .78 + .22;
+        c.strokeStyle = rgb(col, .3 + .9 * e); c.lineWidth = 2 * r * f; c.beginPath(); path(c); c.stroke();
+        h.strokeStyle = gz(z - r + r * Math.sqrt(1 - f * f) + r * .05); h.lineWidth = 2 * r * f; h.beginPath(); path(h); h.stroke();
+      }
+      if (hi) { c.strokeStyle = 'rgba(255,225,180,.35)'; c.lineWidth = r * .18; c.beginPath(); path(c); c.stroke(); }
+    },
+    // flange band across a tube at (x,y), angle a
+    band(x, y, r, a, col, z) { c.save(); h.save(); for (const k of [c, h]) { k.translate(x, y); k.rotate(a); } P.cyl(-r * .35, -r * 1.25, r * .7, r * 2.5, col, z - r, z + r * .15, true); c.restore(); h.restore(); },
+    // torus ring (gauge bezels, valve rims, pipe loops)
+    ring(x, y, R, r, col, z) { P.tube(k => k.arc(x, y, R, 0, TAU), r, col, z); },
+    // rust drips, dark streaks, verdigris — colour only
+    grime(x, y, w, hh, n = 40) {
+      for (let i = 0; i < n; i++) {
+        const gx = x + rnd() * w, gy = y + rnd() * hh, len = .1 + rnd() * hh * .4, kind = rnd();
+        c.fillStyle = kind < .5 ? `rgba(${60 + rnd() * 50 | 0},${22 + rnd() * 18 | 0},8,${.15 + rnd() * .3})` : kind < .85 ? `rgba(0,0,0,${.15 + rnd() * .3})` : `rgba(60,110,80,${.1 + rnd() * .15})`;
+        c.fillRect(gx, gy - len, .02 + rnd() * .05, len);
+      }
+    }
+  };
+  return P;
+}
+// Build the stack. light = shared uniforms {tint, fireC, fireP} so ONE update per frame relights every part.
+export const RELIEF_VS = `attribute float lv;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
+void main(){v=uv;l=lv;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;ax=normalize(mat3(modelMatrix)*vec3(1,0,0));ay=normalize(mat3(modelMatrix)*vec3(0,1,0));gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const RELIEF_FS = `uniform sampler2D C,H;uniform vec2 px;uniform float nk,st;uniform vec3 tint,fireC,fireP;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
+void main(){float h=texture2D(H,v).r;if(h<.004||h<l)discard;
+float hx=texture2D(H,v+vec2(px.x,0.)).r-texture2D(H,v-vec2(px.x,0.)).r,hy=texture2D(H,v+vec2(0.,px.y)).r-texture2D(H,v-vec2(0.,px.y)).r;
+vec3 q=normalize(vec3(-hx*nk,-hy*nk,1.));vec3 n=normalize(ax*q.x+ay*q.y+cross(ax,ay)*q.z);
+vec3 c=texture2D(C,v).rgb;float top=smoothstep(h-2.2*st,h-.4*st,l);
+float key=max(dot(n,vec3(-.45,.55,.7)),0.);vec3 fd=fireP-wp;float fk=max(dot(n,normalize(fd)),0.)/(1.+dot(fd,fd)*.05);
+vec3 col=c*(.3+.85*key)*mix(.38,1.,top)+c*fireC*fk*2.2+vec3(1.,.8,.55)*pow(key,14.)*.4*top*(c.r+c.g);
+col+=c*vec3(.06,.2,.16)*max(n.x,0.);gl_FragColor=vec4(col*tint,1.);}`;
+export function makeRelief(THREE, { w, h, ppu = 80, n = 12, depth = 1, paint, light, rnd }) {
+  const cw = Math.ceil(w * ppu), ch = Math.ceil(h * ppu), mk = () => { const k = document.createElement('canvas'); k.width = cw; k.height = ch; return k; };
+  const C = mk(), H = mk(), c = C.getContext('2d'), hc = H.getContext('2d');
+  for (const k of [c, hc]) k.setTransform(ppu, 0, 0, -ppu, cw / 2, ch / 2); // world units, origin at centre, y up
+  paint(reliefPainter(c, hc, depth, rnd));
+  const tc = new THREE.CanvasTexture(C); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = 2;
+  const th = new THREE.CanvasTexture(H); th.minFilter = THREE.LinearFilter; th.generateMipmaps = false;
+  const pos = [], uv = [], lv = [], idx = [];
+  for (let i = n - 1; i >= 0; i--) { // top slice first → early depth rejects the slices under it
+    const L = n > 1 ? i / (n - 1) : 0, z = L * depth, b = pos.length / 3;
+    pos.push(-w / 2, -h / 2, z, w / 2, -h / 2, z, w / 2, h / 2, z, -w / 2, h / 2, z); uv.push(0, 0, 1, 0, 1, 1, 0, 1); lv.push(L, L, L, L);
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('lv', new THREE.Float32BufferAttribute(lv, 1)); g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({ vertexShader: RELIEF_VS, fragmentShader: RELIEF_FS, uniforms: {
+    C: { value: tc }, H: { value: th }, px: { value: new THREE.Vector2(1 / cw, 1 / ch) }, nk: { value: depth * ppu / 2 }, st: { value: 1 / Math.max(1, n - 1) },
+    tint: light.tint, fireC: light.fireC, fireP: light.fireP } });
+  const mesh = new THREE.Mesh(g, m); mesh.userData.canvases = { C, H }; return mesh;
+}

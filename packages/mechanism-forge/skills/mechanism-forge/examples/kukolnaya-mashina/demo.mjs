@@ -1,6 +1,7 @@
 // «Кукольная машина» — demo of MECHANISM FORGE: 3D mechanism + sprite-stacked doll parts + 2.5D parallax world.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
 import * as K from '../../kit/mechanism-kit.mjs';
+import * as ART from './art.mjs';
 {
 const { TAU, clamp, damp } = K;
 const Q = { low: false };
@@ -26,19 +27,11 @@ function matcap(dark, mid, hi) {
     g = x.createRadialGradient(84, 96, 2, 84, 96, 40); g.addColorStop(0, 'rgba(90,200,170,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); // green bounce from the wall
   }));
 }
-function grime(base, n = 260) {
-  return tex(cnv(256, 256, (x, w) => {
-    x.fillStyle = base; x.fillRect(0, 0, w, w);
-    for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${40 + rnd() * 60 | 0},${20 + rnd() * 25 | 0},10,${rnd() * .25})`; x.fillRect(rnd() * w, rnd() * w, 2 + rnd() * 10, 6 + rnd() * 40); }
-    x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 2; for (let k = 0; k < 4; k++) { x.strokeRect(4 + k * 64, 4, 60, 248); }
-    x.fillStyle = 'rgba(255,220,170,.5)'; for (let k = 0; k < 4; k++) for (let j = 0; j < 8; j++) { x.beginPath(); x.arc(10 + k * 64, 14 + j * 31, 2.2, 0, TAU); x.fill(); }
-  }));
-}
-const MC = { cu: matcap('#3a1808', '#a8542a', '#ffd2a0'), br: matcap('#2e220c', '#9a7a3a', '#fff0b8'), fe: matcap('#0b0d0c', '#3c3a34', '#a8a090'), rd: matcap('#2a0404', '#8e1a12', '#ff8f70'), gl: matcap('#0a1612', '#3d5a50', '#e8fff4') };
+const MC = { cu: matcap('#3a1808', '#a8542a', '#ffd2a0'), br: matcap('#2e220c', '#9a7a3a', '#fff0b8'), fe: matcap('#0b0d0c', '#3c3a34', '#a8a090'), rd: matcap('#2a0404', '#8e1a12', '#ff8f70') };
 const lightTint = new THREE.Color(1, 1, 1);
 const mats = [];
 const M = (k, extra = {}) => { const m = new THREE.MeshMatcapMaterial({ matcap: MC[k], ...extra }); mats.push(m); return m; };
-const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd'), mPanel = M('fe', { map: grime('#7a6a58') }), mPanelCu = M('cu', { map: grime('#b49070', 180) });
+const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd');
 
 // ---------- helpers ----------
 const add = (o, x = 0, y = 0, z = 0, p = scene) => { o.position.set(x, y, z); p.add(o); return o; };
@@ -81,63 +74,67 @@ const fogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, 
 const fogs = [add(new THREE.Mesh(new THREE.PlaneGeometry(30, 7), fogMat), 0, 1.4, 3.2), add(new THREE.Mesh(new THREE.PlaneGeometry(36, 10), fogMat.clone()), 0, 6, -2.2)];
 fogs[1].material.uniforms.a.value = .18;
 
-// ---------- 3D MACHINE ----------
+// ---------- MACHINE: one big RELIEF STACK (painted colour + height) + moving relief/sprite stacks + thin 3D rods ----------
+// Every static part is painted once (ART.paintBody) and becomes ONE stack of slices; height carves pipes, rivets, recesses.
+// One shared light {tint, fireC, fireP} relights every relief part per frame: fire flicker, danger red.
 const mach = new THREE.Group(); scene.add(mach);
-cylY(3.4, 1.1, mFe, 0, .55, 0, mach, 28); cylY(3.6, .18, mBr, 0, 1.15, 0, mach, 28);
-box(6.4, 6.6, 2.4, mPanel, 0, 4.6, -.2, mach); box(4.6, 3.2, 2.2, mPanelCu, -.2, 9.2, -.3, mach);
-for (const x of [-3.25, 3.25]) box(.2, 7, .3, mBr, x, 4.6, 1.05, mach);
-// furnace
+const LIGHT = { tint: { value: new THREE.Color(1, 1, 1) }, fireC: { value: new THREE.Color(1, .5, .2) }, fireP: { value: new THREE.Vector3(-.15, 1.9, 1.3) } };
+const slices = n => Math.max(3, Math.round(n * (Q.low ? .6 : 1)));
+const relief = (o, x, y, z, p = mach) => add(K.makeRelief(THREE, { ppu: 80, ...o, n: slices(o.n), light: LIGHT, rnd }), x, y, z, p);
+const body = relief({ w: 10.4, h: 13.2, ppu: Q.low ? 56 : 72, n: 10, depth: 1.2, paint: P => { P.c.translate(0, -6.9); P.h.translate(0, -6.9); ART.paintBody(P); } }, 0, 6.9, 0);
+relief({ w: 12, h: 1.6, ppu: 40, n: 5, depth: .7, paint: P => ART.paintBeam(P, 12) }, 0, 13.45, -.8);
+// furnace: fire plane sits on the firebox floor, the painted grate bars stand in front of it
 const fireMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec2 v;uniform float t,k;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   void main(){float f=n(vec2(v.x*6.,v.y*3.-t*2.2))*.7+n(vec2(v.x*13.,v.y*6.-t*3.7))*.3;float fl=clamp((1.-v.y)*1.3*f*k,0.,1.);
   vec3 c=mix(vec3(.5,.05,0.),vec3(1.,.62,.18),fl);c=mix(c,vec3(1.,.95,.7),smoothstep(.75,1.,fl));gl_FragColor=vec4(c*fl*1.4,1.);}` });
-add(new THREE.Mesh(new THREE.PlaneGeometry(2, .9), fireMat), 0, 1.75, 1.22, mach);
-box(2.3, .1, .3, mBr, 0, 2.24, 1.25, mach); box(2.3, .1, .3, mBr, 0, 1.3, 1.25, mach);
-for (let i = 0; i < 7; i++) box(.07, .9, .1, mFe, -.9 + i * .3, 1.75, 1.33, mach);
-const fireHalo = add(halo(0xff7a26, 4), 0, 1.8, 1.6, mach); // additive glow instead of a real light (matcaps are tinted by the fire instead)
-
-// transmission tree (ONE master angle → everything)
-const MOD = .09;
-const C0 = { id: 'crank', teeth: 20, x: 0, y: 3.2 };
-const pos = (p, n, ang) => { const d = K.meshDistance(p.teeth, n, MOD); return [p.x + d * Math.cos(ang), p.y + d * Math.sin(ang)]; };
-const G2 = { id: 'g2', parent: 'crank', kind: 'gear', teeth: 14 }; [G2.x, G2.y] = pos(C0, 14, 2.36);
-const G1 = { id: 'g1', parent: 'g2', kind: 'gear', teeth: 28 }; [G1.x, G1.y] = pos(G2, 28, 1.75);
-const G3 = { id: 'g3', parent: 'g1', kind: 'gear', teeth: 18 }; [G3.x, G3.y] = pos(G1, 18, 2.62);
-const PUL = { id: 'pul', parent: 'crank', kind: 'shaft', x: 0, y: 3.2, radius: .38 };
-const FW = { id: 'fw', parent: 'pul', kind: 'belt', radius: 1.85, x: 2.75, y: 6.9 };
-const GEN = { id: 'gen', parent: 'g1', kind: 'shaft', x: G1.x, y: G1.y };
-const train = [C0, G2, G1, G3, PUL, FW, GEN];
+add(new THREE.Mesh(new THREE.PlaneGeometry(1.62, .76), fireMat), -.15, 1.89, .06, mach);
+const fireHalo = add(halo(0xff7a26, 3.2), -.15, 1.9, .9, mach);
+// transmission tree (ONE master angle → everything): the player spins the flywheel; a belt drives the pulley, gears follow
+const MOD = .075;
+const meet = (a, na, b, nb, n, s) => { // centre of a gear (n teeth) meshing both a and b, side s = ±1
+  const ra = K.meshDistance(na, n, MOD), rb = K.meshDistance(nb, n, MOD), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), q = (ra * ra - rb * rb + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, ra * ra - q * q));
+  return [a.x + (q * dx - s * hh * dy) / d, a.y + (q * dy + s * hh * dx) / d]; };
+const FW = { id: 'fw', radius: .45, x: 2.8, y: 8.6 };
+const PUL = { id: 'pul', parent: 'fw', kind: 'belt', radius: .32, x: -.35, y: 8.25 };
+const G0 = { id: 'g0', parent: 'pul', kind: 'shaft', teeth: 12, x: PUL.x, y: PUL.y };
+const GB = { id: 'gb', teeth: 22, x: -2.12, y: 8.97 };
+const GI = { id: 'gi', parent: 'g0', kind: 'gear', teeth: 14 }; [GI.x, GI.y] = meet(G0, 12, GB, 22, 14, 1);
+Object.assign(GB, { parent: 'gi', kind: 'gear' });
+const GC = { id: 'gc', parent: 'gb', kind: 'gear', teeth: 14 }; { const a = Math.atan2(7.64 - GB.y, -2.36 - GB.x), d = K.meshDistance(22, 14, MOD); GC.x = GB.x + d * Math.cos(a); GC.y = GB.y + d * Math.sin(a); }
+const CR = { id: 'crank', parent: 'fw', kind: 'shaft', x: -.4, y: 3.55 };
+const train = [FW, PUL, G0, GI, GB, GC, CR];
 const gearMesh = {};
-for (const [g, m, z, sp] of [[C0, mBr, 1.05, 5], [G2, mCu, 1.15, 0], [G1, mCu, 1.15, 6], [G3, mBr, 1.15, 5]]) {
-  const s = K.gearShape(THREE, g.teeth, MOD, { spokes: sp });
-  const mesh = add(new THREE.Mesh(new THREE.ExtrudeGeometry(s.shape, { depth: .22, bevelEnabled: true, bevelSize: .02, bevelThickness: .03, bevelSegments: 1, curveSegments: 6 }), m), g.x, g.y, z, mach);
-  cylZ(.12, .5, mFe, g.x, g.y, z + .1, mach, 10); gearMesh[g.id] = mesh;
+for (const [g, col, sp, z] of [[G0, ART.COL.brs, 0, .62], [GI, ART.COL.cop, 0, .55], [GB, ART.COL.cop, 5, .62], [GC, ART.COL.brs, 0, .55]]) {
+  const s = g.teeth * MOD + .4; gearMesh[g.id] = relief({ w: s, h: s, ppu: 90, n: 4, depth: .35, paint: P => ART.paintGear(P, g.teeth, MOD, col, sp) }, g.x, g.y, z);
 }
-// flywheel: rim + spokes + hub, belt from crank pulley
-const fw = add(new THREE.Group(), FW.x, FW.y, 1.42, mach);
-const fwHit = add(new THREE.Mesh(new THREE.CircleGeometry(2, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })), 0, 0, .1, fw); // big invisible touch target
-const rim = add(new THREE.Mesh(new THREE.TorusGeometry(1.75, .16, 8, 48), mFe), 0, 0, 0, fw);
-add(new THREE.Mesh(new THREE.TorusGeometry(1.86, .05, 6, 48), mCu), 0, 0, .05, fw);
-for (let i = 0; i < 6; i++) { const s = box(.14, 1.7, .1, mFe, 0, 0, 0, fw); s.rotation.z = i * TAU / 6; s.geometry.translate(0, .85, 0); }
-cylZ(.32, .4, mBr, 0, 0, .05, fw); const fwPin = cylZ(.1, .5, mRd, 0, .55, .2, fw, 8);
-cylZ(.38, .2, mBr, PUL.x, PUL.y, 1.42, mach); // crank pulley
-const beltPts = K.beltPath(PUL.x, PUL.y, .4, FW.x, FW.y, 1.9, 14).map(([x, y]) => new THREE.Vector3(x, y, 1.42));
+const pul = relief({ w: .8, h: .8, ppu: 90, n: 4, depth: .3, paint: P => ART.paintPulley(P, .34) }, PUL.x, PUL.y, .95);
+// flywheel: a relief stack (spokes, rim, rivets) + additive blur disc that fades in with speed
+const fw = add(new THREE.Group(), FW.x, FW.y, .3, mach);
+const fwHit = add(new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })), 0, 0, 1, fw); // big invisible touch target
+relief({ w: 3.1, h: 3.1, n: 8, depth: .9, paint: P => ART.paintFlywheel(P, 1.45) }, 0, 0, 0, fw);
+const ecc = relief({ w: .6, h: .6, ppu: 90, n: 3, depth: .25, paint: P => ART.paintEccentric(P, .26) }, 0, .55, .95, fw);
+const blur = add(new THREE.Mesh(new THREE.RingGeometry(.35, 1.5, 40), new THREE.MeshBasicMaterial({ color: 0x8a6040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0, 1.0, fw);
+const beltPts = K.beltPath(PUL.x, PUL.y, .34, FW.x, FW.y, .47, 14).map(([x, y]) => new THREE.Vector3(x, y, 1.22));
 const beltTex = tex(cnv(64, 8, (x) => { x.fillStyle = '#2a1a10'; x.fillRect(0, 0, 64, 8); x.fillStyle = '#5a3a22'; for (let j = 0; j < 8; j++) x.fillRect(j * 8, 0, 3, 8); }));
-beltTex.wrapS = beltTex.wrapT = THREE.RepeatWrapping; beltTex.repeat.set(30, 1);
-const belt = add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beltPts, true), 120, .06, 5, true), new THREE.MeshMatcapMaterial({ matcap: MC.fe, map: beltTex })), 0, 0, 0, mach);
-// boxer engine: crank disc + two horizontal pistons (crank-slider)
-const crankDisc = cylZ(.5, .16, mFe, 0, 3.2, 1.62, mach, 16);
-const crankPin = cylZ(.07, .4, mBr, 0, 0, 1.8, mach, 8);
+beltTex.wrapS = beltTex.wrapT = THREE.RepeatWrapping; beltTex.repeat.set(24, 1);
+add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beltPts, true), 90, .05, 5, true), new THREE.MeshMatcapMaterial({ matcap: MC.fe, map: beltTex })), 0, 0, 0, mach);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .14, 18), mBr), FW.x, FW.y, 1.22, mach).rotation.x = Math.PI / 2;
+// crankshaft window: boxer engine, crank-slider pistons (3D matcap inside the painted recess)
+const crankDisc = cylZ(.34, .12, mFe, CR.x, CR.y, .3, mach, 16);
+const crankPin = cylZ(.06, .34, mBr, 0, 0, .42, mach, 8);
 const pistons = [];
 for (const side of [0, Math.PI]) {
-  const housing = cylY(.3, 1.0, mBr, side ? -1.95 : 1.95, 3.2, 1.8, mach); housing.rotation.z = Math.PI / 2;
-  const rod = box(1, .09, .06, mCu, 0, 3.2, 1.9, mach), head = box(.42, .46, .46, mFe, 0, 3.2, 1.8, mach);
+  const housing = cylY(.26, .6, mBr, CR.x + (side ? -1.38 : 1.38), CR.y, .45, mach, 14); housing.rotation.z = Math.PI / 2;
+  const rod = box(.8, .07, .05, mCu, 0, CR.y, .5, mach), head = box(.3, .38, .38, mFe, 0, CR.y, .45, mach);
   pistons.push({ side, rod, head });
 }
-// hand rack on cam, three sprite-stacked doll hands on lagging chains
-const rack = add(new THREE.Group(), .25, 4.9, 1.7, mach); box(1.9, .1, .12, mBr, 0, 0, 0, rack);
+for (let i = 0; i < 4; i++) cylZ(.11, .5, mBr, CR.x - 1.05 + i * .7, 2.98, .3, mach, 10); // cam followers along the shaft
+const cams = [-1.05, -.35, .35, 1.05].map(x => box(.12, .2, .1, mCu, CR.x + x, 3.1, .58, mach));
+// hand rack on a cam, three sprite-stacked doll hands on lagging springs
+const rack = add(new THREE.Group(), 0, 5.9, .3, mach); box(2.1, .09, .1, mBr, 0, 0, 0, rack);
 function handSlice(c, i, n, s) {
   const t = (i + .5) / n - .5, k = .78 + .22 * Math.sqrt(1 - (2 * t) ** 2), l = 1 - Math.abs(t) * .9;
   c.translate(s / 2, 4); c.scale(k, 1); c.translate(-s / 2, 0);
@@ -148,25 +145,17 @@ function handSlice(c, i, n, s) {
   c.beginPath(); c.moveTo(s * .7, s * .3); c.lineTo(s * .8, s * .5); c.stroke();
   if (Math.abs(t) < .3) { c.fillStyle = 'rgba(90,10,10,.8)'; c.fillRect(s * .44, s * .8, s * .05, s * .08); }
 }
-const hands = [-.6, 0, .6].map((x, i) => {
+const hands = [-.65, 0, .65].map((x, i) => {
   const piv = add(new THREE.Group(), x, -.05, 0, rack);
-  const chain = box(.03, .4, .03, mFe, 0, -.2, 0, piv);
-  const h = K.makeStack(THREE, { n: 8, size: 64, width: .62, height: .62, depth: .16, paintSlice: handSlice }); add(h, 0, -.68, 0, piv);
+  box(.03, .36, .03, mFe, 0, -.18, 0, piv);
+  const h = K.makeStack(THREE, { n: 8, size: 64, width: .6, height: .6, depth: .16, paintSlice: handSlice }); add(h, 0, -.64, 0, piv);
   return { piv, spring: K.makeSpring(26 + i * 6, 2.6), ph: i * .9 };
 });
-// vacuum tubes
-const tubes = [.15, .6, 1.05].map(x => {
-  cylY(.17, .9, new THREE.MeshMatcapMaterial({ matcap: MC.gl, transparent: true, opacity: .35, depthWrite: false }), x, 6.0, 1.5, mach);
-  cylY(.2, .15, mBr, x, 5.5, 1.5, mach); const fil = cylY(.05, .6, new THREE.MeshBasicMaterial({ color: 0xff7a2a }), x, 6.0, 1.5, mach, 6);
-  const h = add(halo(0xff8a3a, 1.3), x, 6.05, 1.75, mach); return { fil, h, ph: rnd() * 9 };
-});
-// cage with sprite-stacked doll legs, driven by flywheel crank-slider plunger
-const cage = add(new THREE.Group(), 2.95, 2.0, 1.25, mach);
-for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cylY(.035, 2.9, mBr, .78 * Math.cos(a), 1.45, .55 * Math.sin(a) + .2, cage, 6); }
-for (const y of [0, 2.9]) { const r = add(new THREE.Mesh(new THREE.TorusGeometry(.8, .06, 6, 24), mBr), 0, y, .2, cage); r.rotation.x = Math.PI / 2; r.scale.y = .7; }
-add(new THREE.Mesh(new THREE.CylinderGeometry(.79, .79, 2.9, 20, 1, true), new THREE.MeshMatcapMaterial({ matcap: MC.gl, transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide })), 0, 1.45, .2, cage);
-const plunger = box(.1, 1.1, .1, mFe, 0, 0, .2, cage), hanger = box(.9, .08, .1, mBr, 0, 0, .2, cage);
-const conrod = box(1, .1, .07, mCu, 0, 0, 1.62, mach), cross = box(.34, .26, .3, mBr, 0, 0, 1.55, mach);
+// vacuum tubes are painted; their filaments glow additively and pulse with pressure
+const tubes = [-.5, .05, .6].map(x => ({ h: add(halo(0xff8a3a, 1.1), x, 7.3, .65, mach), ph: rnd() * 9 }));
+// cage: legs (sprite stacks) behind painted bars, hung on a plunger driven from the flywheel eccentric
+const plunger = box(.08, 1.2, .08, mFe, FW.x, 0, .42, mach), hanger = box(.8, .07, .08, mBr, FW.x, 0, .42, mach);
+const conrod = box(1, .09, .06, mCu, 0, 0, 1.28, mach), cross = box(.3, .24, .24, mBr, FW.x, 0, 1.15, mach);
 function limbSlice(foot) {
   return (c, i, n, s) => {
     const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .5 + .5, l = .55 + .45 * k;
@@ -177,82 +166,65 @@ function limbSlice(foot) {
     if (Math.abs(t) < .3) { c.strokeStyle = 'rgba(70,15,10,.8)'; c.lineWidth = 2; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(s * .42, s * (.3 + j * .08)); c.lineTo(s * .58, s * (.33 + j * .08)); c.stroke(); } }
   };
 }
-const legs = [-.22, .22].map((x, i) => {
-  const hip = add(new THREE.Group(), x, 0, .2, hanger);
+const legs = [-.24, .24].map((x, i) => {
+  const hip = add(new THREE.Group(), x, 0, 0, hanger);
   const th = K.makeStack(THREE, { n: 10, size: 64, width: .5, height: .9, depth: .3, paintSlice: limbSlice(false) }); add(th, 0, -.45, 0, hip);
   const knee = add(new THREE.Group(), 0, -.86, 0, hip);
   const sh = K.makeStack(THREE, { n: 10, size: 64, width: .5, height: .95, depth: .28, paintSlice: limbSlice(true) }); add(sh, 0, -.47, 0, knee);
   return { hip, knee, s1: K.makeSpring(30, 3), s2: K.makeSpring(42, 2.4), ph: i * 1.3 };
 });
-// gauges with spring-damped needles
-function gauge(x, y, r, red) {
-  const g = add(new THREE.Group(), x, y, 1.35, mach);
-  add(new THREE.Mesh(new THREE.TorusGeometry(r, r * .14, 6, 28), mBr), 0, 0, 0, g);
-  add(new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshBasicMaterial({ map: tex(cnv(128, 128, (c) => {
-    c.fillStyle = '#d8ccb0'; c.beginPath(); c.arc(64, 64, 64, 0, TAU); c.fill(); c.strokeStyle = '#2a2018';
-    for (let i = 0; i <= 20; i++) { const a = Math.PI * .75 + i / 20 * Math.PI * 1.5; c.lineWidth = i % 5 ? 1.5 : 3.5; c.beginPath(); c.moveTo(64 + 50 * Math.cos(a), 64 + 50 * Math.sin(a)); c.lineTo(64 + (i % 5 ? 43 : 37) * Math.cos(a), 64 + (i % 5 ? 43 : 37) * Math.sin(a)); c.stroke(); }
-    if (red) { c.strokeStyle = '#a0140c'; c.lineWidth = 7; c.beginPath(); c.arc(64, 64, 46, Math.PI * 1.85, Math.PI * 2.25); c.stroke(); c.strokeStyle = '#2f6a3a'; c.beginPath(); c.arc(64, 64, 46, Math.PI * 1.25, Math.PI * 1.78); c.stroke(); }
-    const gg = c.createRadialGradient(40, 36, 2, 64, 64, 64); gg.addColorStop(0, 'rgba(255,255,255,.0)'); gg.addColorStop(1, 'rgba(60,40,20,.55)'); c.fillStyle = gg; c.fillRect(0, 0, 128, 128);
-  })) })), 0, 0, .01, g);
-  const nd = add(new THREE.Group(), 0, 0, .04, g); box(.035, r * .85, .02, mRd, 0, r * .38, 0, nd); cylZ(.05, .05, mBr, 0, 0, .02, g, 8);
-  return { nd, n: K.makeNeedle(Math.PI * .75, -Math.PI * .75) };
+// dangling arm on a chain from the beam (left), sways on a spring and twitches with the machine
+const armPiv = add(new THREE.Group(), -4.62, 13.1, .25, mach);
+relief({ w: .4, h: 3.2, ppu: 50, n: 3, depth: .2, paint: P => ART.paintChain(P, 3.1) }, 0, -1.55, 0, armPiv);
+const arm = add(new THREE.Group(), 0, -3.05, .05, armPiv);
+add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: 1.0, depth: .3, paintSlice: limbSlice(false) }), 0, -.5, 0, arm);
+const fore = add(new THREE.Group(), 0, -.95, 0, arm);
+add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: .7, depth: .26, paintSlice: handSlice }), 0, -.32, 0, fore);
+const armS = [K.makeSpring(14, 1.6), K.makeSpring(30, 2.2)];
+// gauge needles over painted faces (spring-damped, overshoot like real ones)
+function needle(x, y, r, z) {
+  const g = add(new THREE.Group(), x, y, z, mach); box(Math.max(.025, r * .07), r * .82, .015, mRd, 0, r * .36, 0, g); cylZ(r * .12, .04, mBr, 0, 0, .01, g, 8);
+  return { nd: g, n: K.makeNeedle(Math.PI * .75, -Math.PI * .75) };
 }
-const gP = gauge(2.2, 9.6, .6, true), gS = gauge(-2.75, 9.4, .42, false), gT = gauge(1.75, 4.9, .3, false);
-// red valve wheel (interactive)
-const valve = add(new THREE.Group(), 1.15, 10.3, 1.5, mach);
-add(new THREE.Mesh(new THREE.TorusGeometry(.42, .06, 6, 24), mRd), 0, 0, 0, valve);
-for (let i = 0; i < 5; i++) { const s = box(.05, .42, .05, mRd, 0, 0, 0, valve); s.geometry.translate(0, .21, 0); s.rotation.z = i * TAU / 5; }
-cylZ(.09, .2, mBr, 0, 0, 0, valve, 8);
-// pipes
-pipe([[1.15, 10.3, 1.3], [1.4, 10.9, 1.1], [1.9, 11.2, 1], [1.9, 11.5, .9]], .13, mCu);
-pipe([[-3.1, 1.3, 1.2], [-4.45, 2.4, 1.1], [-4.5, 6, 1.0], [-2.75, 8.9, 1.3]], .1, mCu);
-pipe([[.6, 2.5, 1.3], [1.3, 3.8, 1.35], [1.3, 5.3, 1.4], [1.05, 5.45, 1.5]], .07, mRd);
-pipe([[-1.2, 2.3, 1.3], [-2.4, 2.0, 1.5], [-4.8, 3.2, 1.0], [-4.9, 7.5, .9], [-3.2, 10.2, .8], [-1.2, 10.7, .6]], .11, mFe);
-pipe([[2.2, 9, 1.25], [3.6, 9, 1.0], [3.9, 6, .9], [3.7, 2.5, 1.1], [2.9, 1.3, 1.3]], .12, mBr);
-cylY(.22, 1.0, mCu, 1.9, 11.9, .9, mach, 12); const chimney = new THREE.Vector3(1.9, 12.4, .9);
-// jars with sprite-stacked eyeballs
+const gP = needle(2.1, 10.72, .58, 1.0), gS = needle(-2.55, 10.22, .27, .82), gT = needle(-1.32, 7.08, .3, .68);
+const gX = [[.12, 9.35, .3, .8], [3.4, 11.75, .3, .86], [-2.98, 9.72, .2, .82], [-2.1, 11.95, .24, .82]].map(([x, y, r, z], i) => ({ ...needle(x, y, r, z), ph: i * 1.7 }));
+// red valve wheel (interactive relief, spins open)
+const valve = relief({ w: 1.4, h: 1.4, ppu: 90, n: 4, depth: .3, paint: P => ART.valveWheel(P, 0, 0, .58, .25) }, .85, 9.85, .72);
+const chimney = new THREE.Vector3(2.12, 13.3, .6);
+// jars: sprite-stacked eyeballs float in painted liquid, warm/green glow in front reads as glass
 const eyeSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, r = K.sliceR(t, s * .46), l = .5 + .5 * (t + .5);
   c.fillStyle = `rgb(${230 * l | 0},${222 * l | 0},${205 * l | 0})`; c.beginPath(); c.arc(s / 2, s / 2, r, 0, TAU); c.fill();
   c.strokeStyle = 'rgba(150,20,20,.5)'; c.lineWidth = 1; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(s / 2 + r * Math.cos(k * 1.3), s / 2 + r * Math.sin(k * 1.3)); c.lineTo(s / 2, s / 2); c.stroke(); }
   if (t > .25) { c.fillStyle = '#6a4a10'; c.beginPath(); c.arc(s / 2, s / 2, s * .2, 0, TAU); c.fill(); c.fillStyle = '#080404'; c.beginPath(); c.arc(s / 2, s / 2, s * .09, 0, TAU); c.fill(); } };
-const eyeballs = [];
-for (const [jx, jy, h] of [[-3.75, 4.6, 1.3], [-3.7, 2.45, .9]]) {
-  cylY(.5, h, new THREE.MeshMatcapMaterial({ matcap: MC.gl, transparent: true, opacity: .28, depthWrite: false }), jx, jy, 1.4, mach);
-  cylY(.55, .14, mBr, jx, jy + h / 2, 1.4, mach); cylY(.55, .14, mBr, jx, jy - h / 2, 1.4, mach);
-  for (let k = 0; k < (h > 1 ? 3 : 2); k++) { const e = K.makeStack(THREE, { n: 8, size: 48, width: .34, height: .34, depth: .3, paintSlice: eyeSlice }); add(e, jx - .18 + k * .19, jy - h / 2 + .3 + (k % 2) * .25, 1.45, mach); e.userData = { ph: rnd() * 9, y0: e.position.y }; eyeballs.push(e); }
+const eyeballs = [], jarGlow = [];
+for (const [jx, jy, h, n, col] of [[-3.42, 8.4, 1.6, 3, 0xff9a30], [-3.42, 5.55, 1.1, 2, 0x9ac050]]) {
+  for (let k = 0; k < n; k++) { const e = K.makeStack(THREE, { n: 8, size: 48, width: .34, height: .34, depth: .3, paintSlice: eyeSlice }); add(e, jx - .2 + k * .2, jy - h / 2 + .32 + (k % 2) * .3, .3, mach); e.userData = { ph: rnd() * 9, y0: e.position.y }; eyeballs.push(e); }
+  const g = add(halo(col, h * 1.3), jx, jy, .62, mach); g.material.opacity = .35; jarGlow.push(g);
 }
 // ---------- DOLL HEAD: sprite stack along Z + 3D eyes ----------
-const face = cnv(256, 256, (c, w) => {
-  let g = c.createRadialGradient(110, 100, 10, 128, 128, 140); g.addColorStop(0, '#efe2cc'); g.addColorStop(.7, '#c9b296'); g.addColorStop(1, '#8a7258'); c.fillStyle = g; c.fillRect(0, 0, w, w);
-  for (const [x, y] of [[82, 168], [174, 168]]) { g = c.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, 'rgba(190,80,80,.45)'); g.addColorStop(1, 'rgba(190,80,80,0)'); c.fillStyle = g; c.fillRect(x - 30, y - 30, 60, 60); }
-  for (const x of [88, 168]) { c.fillStyle = '#3a2418'; c.beginPath(); c.ellipse(x, 124, 30, 24, 0, 0, TAU); c.fill(); }
-  c.fillStyle = '#4a1010'; c.beginPath(); c.ellipse(128, 196, 22, 12, 0, 0, TAU); c.fill(); c.fillStyle = '#e8dcc6'; for (let i = 0; i < 4; i++) c.fillRect(114 + i * 7, 186, 5, 7);
-  c.strokeStyle = 'rgba(40,20,10,.85)'; c.lineWidth = 2; for (let k = 0; k < 7; k++) { let x = 40 + rnd() * 180, y = 20 + rnd() * 90; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 7; j++) { x += (rnd() - .5) * 26; y += rnd() * 18; c.lineTo(x, y); } c.stroke(); }
-  c.strokeStyle = 'rgba(110,8,8,.85)'; c.lineWidth = 4; for (const x of [80, 172]) { c.beginPath(); c.moveTo(x, 148); c.bezierCurveTo(x + 4, 175, x - 6, 200, x + 2, 236); c.stroke(); }
-  c.fillStyle = '#2a1a10'; c.beginPath(); c.ellipse(128, 20, 120, 46, 0, 0, TAU); c.fill(); // scalp cut
-  c.fillStyle = '#5a4630'; c.beginPath(); c.moveTo(20, 40); c.quadraticCurveTo(70, 10, 120, 50); c.lineTo(60, 80); c.fill(); // rag
-});
-const head = add(new THREE.Group(), -.2, 8.75, .95, mach);
-const headStack = K.makeStack(THREE, { n: 26, size: 128, width: 2.5, height: 2.6, depth: 1.5, paintSlice: (c, i, n, s) => {
+const face = cnv(256, 256, (c, w) => ART.paintFace(c, w, rnd));
+const head = add(new THREE.Group(), -1.3, 10.65, .55, mach);
+const headStack = K.makeStack(THREE, { n: slices(24), size: 128, width: 2.3, height: 2.4, depth: 1.4, paintSlice: (c, i, n, s) => {
   const t = (i + .5) / n - .5, k = Math.sqrt(Math.max(0, 1 - (2 * t) ** 2)), l = .35 + .65 * (t + .5);
   c.save(); c.beginPath(); c.ellipse(s / 2, s / 2, s * .47 * k, s * .5 * k, 0, 0, TAU); c.clip();
   c.drawImage(face, 0, 0, s, s); c.fillStyle = `rgba(0,0,0,${1 - l})`; c.fillRect(0, 0, s, s); c.restore();
-  if (t > -.05) { c.globalCompositeOperation = 'destination-out'; for (const x of [.344, .656]) { c.beginPath(); c.ellipse(s * x, s * .484, s * .1, s * .08, 0, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
+  if (t > -.05) { c.globalCompositeOperation = 'destination-out'; for (const [x, r] of [[.34, .1], [.67, .09]]) { c.beginPath(); c.ellipse(s * x, s * .48, s * r, s * r * .82, 0, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
 } });
 head.add(headStack);
 const eyeTex = tex(cnv(128, 64, (c) => { c.fillStyle = '#e6ddc8'; c.fillRect(0, 0, 128, 64); const g = c.createRadialGradient(32, 32, 2, 32, 32, 16); g.addColorStop(0, '#000'); g.addColorStop(.35, '#000'); g.addColorStop(.4, '#ffb030'); g.addColorStop(1, '#7a3a08'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 16, 0, TAU); c.fill(); })); // iris at u=.25 → faces +z
 const eyeMat = new THREE.MeshBasicMaterial({ map: eyeTex, color: 0xffffff });
-const eyes = [-.39, .39].map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.23, 16, 12), eyeMat), x, .04, .25, head));
-const lids = [-.39, .39].map(x => { const l = add(new THREE.Mesh(new THREE.SphereGeometry(.245, 14, 8, 0, TAU, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xb8a284 })), x, .04, .25, head); return l; });
-const eyeHalos = [-.39, .39].map(x => add(halo(0xffa030, .7), x, .04, .5, head));
-// produced dolls (small sprite stacks that drop from the hatch)
+const EX = [-.37, .39];
+const eyes = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.21, 16, 12), eyeMat), x, .05, .22, head));
+const lids = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.225, 14, 8, 0, TAU, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xb8a284 })), x, .05, .22, head));
+const eyeHalos = EX.map(x => add(halo(0xffa030, .6), x, .05, .45, head));
+// produced dolls (small sprite stacks that drop from the chute)
 const dollSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .4 + .6, l = .5 + .5 * (t + .5);
   c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${220 * l | 0},${196 * l | 0},${170 * l | 0})`;
   c.beginPath(); c.arc(s * .5, s * .22, s * .18, 0, TAU); c.fill(); c.fillStyle = `rgb(${90 * l | 0},${30 * l | 0},${34 * l | 0})`; c.beginPath(); c.moveTo(s * .3, s * .4); c.lineTo(s * .7, s * .4); c.lineTo(s * .78, s * .82); c.lineTo(s * .22, s * .82); c.fill();
   c.fillStyle = `rgb(${220 * l | 0},${196 * l | 0},${170 * l | 0})`; c.fillRect(s * .36, s * .82, s * .09, s * .16); c.fillRect(s * .55, s * .82, s * .09, s * .16);
   if (t > .2) { c.fillStyle = '#100808'; c.fillRect(s * .42, s * .2, s * .05, s * .05); c.fillRect(s * .53, s * .2, s * .05, s * .05); } };
 const dollPool = Array.from({ length: 6 }, () => { const d = K.makeStack(THREE, { n: 8, size: 48, width: .6, height: .8, depth: .22, paintSlice: dollSlice }); d.visible = false; scene.add(d); return d; });
-const hatch = box(.9, .6, .1, mFe, -1.9, 1.75, 1.2, mach);
+const hatch = box(.74, .7, .06, mFe, -2.25, 1.73, .34, mach);
 
 // ---------- PARTICLES: steam (normal blend) + ash (additive), GPU-driven by age ----------
 function particles(n, add) {
@@ -307,7 +279,7 @@ R.domElement.addEventListener('pointerdown', e => {
   audioInit(); S.idle = 0; S.started = true; const r = pick(e);
   if (r.intersectObject(valveHit, true).length) { S.valveTap = 1.2; return; }
   const fwP = new THREE.Vector3(); fw.getWorldPosition(fwP);
-  const hit = r.intersectObject(fwHit, false).length || r.intersectObjects([gearMesh.g1, gearMesh.crank], false).length;
+  const hit = r.intersectObject(fwHit, false).length || r.intersectObjects([gearMesh.gb, gearMesh.gi, pul], false).length;
   drag = { x: e.clientX, y: e.clientY, spin: !!hit, c: fwP.clone().project(cam) };
   R.domElement.setPointerCapture(e.pointerId);
 });
@@ -337,7 +309,7 @@ $('ql').classList.toggle('off', Q.low);
 function resize() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio, 2);
   R.setPixelRatio(dpr); R.setSize(w, h); const k = (Q.low ? .6 : .8); rt.setSize(Math.round(w * dpr * k), Math.round(h * dpr * k));
-  cam.aspect = w / h; const needV = 2 * Math.atan(7.4 / 26), needH = 2 * Math.atan(5.6 / 26);
+  cam.aspect = w / h; const needV = 2 * Math.atan(7.3 / 26), needH = 2 * Math.atan(5.3 / 26);
   cam.fov = Math.max(needV, 2 * Math.atan(Math.tan(needH / 2) / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix();
   steam.m.uniforms.px.value = ash.m.uniforms.px.value = h * dpr * .9;
 }
@@ -357,29 +329,31 @@ function frame() {
   const p = boiler.step(dt);
   // --- danger / burst ---
   if (p > .95 && S.burst <= 0) S.danger += dt; else S.danger = Math.max(0, S.danger - dt * 1.5);
-  if (S.danger > 3.2) { S.burst = 2.5; S.danger = 0; boiler.p = .2; drive.omega *= .4; S.prog = 0; S.shake = 1.2; S.glitch = 1; puff(chimney, 40, 2.2, t); puff(tmp.set(1.15, 10.3, 1.8), 30, 2.6, t); pluck(155.6, .1, 1.2, 'square'); pluck(110, .1, 1.4, 'square'); }
+  if (S.danger > 3.2) { S.burst = 2.5; S.danger = 0; boiler.p = .2; drive.omega *= .4; S.prog = 0; S.shake = 1.2; S.glitch = 1; puff(chimney, 40, 2.2, t); puff(tmp.set(.85, 9.85, 1.2), 30, 2.6, t); pluck(155.6, .1, 1.2, 'square'); pluck(110, .1, 1.4, 'square'); }
   S.burst -= dt;
   const dang = clamp(S.danger / 3.2, 0, 1);
   // --- mechanics: torque from pressure, everything derived from ONE angle ---
   drive.torque = p * 7.5 - .4; drive.step(dt);
   const th = drive.theta, w = drive.omega;
   K.solveTrain(train, th);
-  for (const g of [C0, G2, G1, G3]) gearMesh[g.id].rotation.z = g.theta;
-  fw.rotation.z = FW.theta; beltTex.offset.x = -th * .38 / 2.2;
-  crankDisc.rotation.y = th; const cp = [.35 * Math.cos(th), .35 * Math.sin(th)];
-  crankPin.position.set(cp[0], 3.2 + cp[1], 1.8);
+  for (const g of [G0, GI, GB, GC]) gearMesh[g.id].rotation.z = g.theta;
+  fw.rotation.z = FW.theta; pul.rotation.z = PUL.theta; beltTex.offset.x = -th * .47 / .9;
+  blur.material.opacity = clamp((Math.abs(w) - 2) * .05, 0, .3); blur.rotation.z = -th * .3;
+  const ct = CR.theta; crankDisc.rotation.y = ct; const cp = [.24 * Math.cos(ct), .24 * Math.sin(ct)];
+  crankPin.position.set(CR.x + cp[0], CR.y + cp[1], .42);
   for (const P of pistons) {
-    const cs = K.crankSlider(th, .35, 1.25, P.side);
-    P.head.position.set(cs.slide[0] + (P.side ? -.2 : .2), 3.2 + cs.slide[1], 1.8);
-    P.rod.position.set((cs.pin[0] + cs.slide[0]) / 2, 3.2 + (cs.pin[1] + cs.slide[1]) / 2, 1.92); P.rod.rotation.z = cs.rodAngle; P.rod.scale.x = 1.25;
+    const cs = K.crankSlider(ct, .24, .8, P.side);
+    P.head.position.set(CR.x + cs.slide[0] + (P.side ? -.15 : .15), CR.y + cs.slide[1], .45);
+    P.rod.position.set(CR.x + (cs.pin[0] + cs.slide[0]) / 2, CR.y + (cs.pin[1] + cs.slide[1]) / 2, .52); P.rod.rotation.z = cs.rodAngle;
   }
+  cams.forEach((c, i) => { c.position.y = 3.1 + K.camLift(ct + i * TAU / 4, { rise: .3, dwell: .2 }) * .18; });
   // flywheel crank pin → plunger into the cage (crank-slider, axis straight down)
   const pl = K.crankSlider(FW.theta + Math.PI / 2, .55, 1.6, -Math.PI / 2); // pin sits at local +y of the wheel
-  const slY = FW.y + pl.slide[1]; cross.position.set(FW.x, slY, 1.55);
-  conrod.position.set(FW.x + pl.pin[0] / 2, FW.y + (pl.pin[1] + pl.slide[1]) / 2, 1.66); conrod.rotation.z = pl.rodAngle; conrod.scale.x = 1.6;
-  const hy = slY - 2.0 - 1.1; hanger.position.y = hy; plunger.position.y = hy + .55; // rigid rod: slider → hanger
+  const slY = FW.y + pl.slide[1]; cross.position.y = slY;
+  conrod.position.set(FW.x + (pl.pin[0] + pl.slide[0]) / 2, FW.y + (pl.pin[1] + pl.slide[1]) / 2, 1.28); conrod.rotation.z = pl.rodAngle; conrod.scale.x = 1.6;
+  const hy = slY - 1.15; hanger.position.y = hy; plunger.position.y = hy + .6; // rigid rod: slider → hanger
   // hand rack on a cam (dwell-rise-dwell-fall), hands lag on springs → wave down the row
-  const lift = K.camLift(th * .5, { rise: .25, dwell: .25 }); rack.position.y = 4.9 + lift * .35;
+  const lift = K.camLift(th * .5, { rise: .25, dwell: .25 }); rack.position.y = 5.9 + lift * .2;
   hands.forEach((h, i) => { const tgt = Math.sin(th * .5 - h.ph) * .25 * Math.min(1, Math.abs(w) * .25) + (lift - .5) * .3; h.piv.rotation.z = h.spring.step(tgt, dt) + Math.sin(t * .9 + i) * .03; });
   // legs: hip & knee springs kicked by the plunger, knee lags the hip
   const kick = (1.6 - pl.s) * 1.2;
@@ -387,13 +361,18 @@ function frame() {
   // tubes & fire flicker with pressure, lights tint metals (cheap "lighting")
   const flick = .85 + .15 * Math.sin(t * 13.1) * Math.sin(t * 7.3) + p * .3;
   fireMat.uniforms.t.value = t; fireMat.uniforms.k.value = .55 + S.heat * .45 + Math.sin(t * 9) * .05; fireHalo.material.opacity = .5 + S.heat * .3;
-  tubes.forEach(tb => { const f = clamp(.35 + p * .8 + .25 * Math.sin(t * 17 + tb.ph) * Math.sin(t * 5.3 + tb.ph), 0, 1.3); tb.fil.material.color.setRGB(1, .45 * f, .15 * f); tb.h.material.opacity = f * .8; tb.h.scale.setScalar(1 + f * .5); });
+  tubes.forEach(tb => { const f = clamp(.35 + p * .8 + .25 * Math.sin(t * 17 + tb.ph) * Math.sin(t * 5.3 + tb.ph), 0, 1.3); tb.h.material.opacity = f * .75; tb.h.scale.setScalar(.9 + f * .5); });
   lightTint.setRGB(.8 + .2 * flick * S.heat, .78 + .12 * flick, .74 + .08 * flick); for (const m of mats) m.color.copy(lightTint);
+  LIGHT.tint.value.setRGB(.86 + .14 * flick * S.heat, .84 - dang * .25, .82 - dang * .3); const fk = (.45 + S.heat * .4) * flick; LIGHT.fireC.value.setRGB(fk, fk * .48, fk * .18);
+  jarGlow.forEach((g, i) => { g.material.opacity = .28 + .08 * Math.sin(t * (1.1 + i * .4)) + p * .1; });
   // gauges (spring-damped needles overshoot like real ones)
   gP.nd.rotation.z = gP.n.step(p / 1.2, dt); gS.nd.rotation.z = gS.n.step(Math.abs(w) / 12, dt); gT.nd.rotation.z = gT.n.step(S.heat / 1.9, dt);
+  gX.forEach(g => { g.nd.rotation.z = g.n.step(p * .7 + .15 * Math.sin(t * .6 + g.ph) + (Math.abs(w) > 6 ? .05 * Math.sin(t * 23 + g.ph) : 0), dt); });
+  // dangling arm: chain sways slowly, forearm lags (overlapping motion), twitches when the machine shudders
+  armPiv.rotation.z = armS[0].step(Math.sin(t * .45) * .05 + w * .004 + dang * Math.sin(t * 17) * .03, dt); fore.rotation.z = armS[1].step(armPiv.rotation.z * -1.4 + Math.sin(t * .8) * .06, dt);
   valve.rotation.z += (valveOpen ? -6 : 0) * dt;
   // doll head: breathing, eyes follow the player, blink, danger → red stare
-  head.rotation.z = Math.sin(t * .7) * .04 + dang * Math.sin(t * 31) * .05; head.position.y = 8.75 + Math.sin(t * .9) * .03;
+  head.rotation.z = Math.sin(t * .7) * .04 + dang * Math.sin(t * 31) * .05; head.position.y = 10.65 + Math.sin(t * .9) * .03;
   eyes.forEach(e => { e.rotation.y = damp(e.rotation.y, S.look.x * .55, 6, dt); e.rotation.x = damp(e.rotation.x, -S.look.y * .4, 6, dt); });
   const blink = (t % 4.3) < .14 || dang > .3 && (t % .6) < .08 ? 1 : 0;
   lids.forEach(l => { l.rotation.x = damp(l.rotation.x, blink ? 1.45 : .15 - dang * .6, 28, dt); }); // lid cap swings forward over the eye
@@ -404,18 +383,18 @@ function frame() {
   S.prog += Math.abs(w) * dt / TAU / 3 * (green ? 1 : .2);
   if (S.prog >= 1) {
     S.prog = 0; S.dolls++; cnt.textContent = S.dolls; try { localStorage.setItem('mf-dolls', S.dolls); } catch (e) {}
-    const d = dollPool[S.dolls % dollPool.length]; d.visible = true; d.position.set(-1.9, 1.75, 1.5); d.userData = { vx: -.4 - rnd() * .5, vy: 1.6, vz: 1.4 + rnd() * .6, born: t, spin: (rnd() - .5) * 4 };
+    const d = dollPool[S.dolls % dollPool.length]; d.visible = true; d.position.set(-2.25, 1.73, .6); d.userData = { vx: -.4 - rnd() * .5, vy: 1.6, vz: 1.4 + rnd() * .6, born: t, spin: (rnd() - .5) * 4 };
     [0, 2, 4, 5].forEach((k, i) => setTimeout(() => pluck(SCALE[k] * 2, .1, 1.4), i * 140)); hatch.rotation.x = -1;
     $('cnt').parentNode.classList.remove('pop'); void $('cnt').offsetWidth; $('cnt').parentNode.classList.add('pop');
   }
   hatch.rotation.x = damp(hatch.rotation.x, 0, 3, dt);
   ring.style.strokeDashoffset = (1 - S.prog) * 113;
-  for (const d of dollPool) if (d.visible) { const u = d.userData, a = t - u.born, fl = Math.hypot(d.position.x, d.position.z) < 3.5 ? 1.66 : .42; u.vy -= 9 * dt; d.position.x += u.vx * dt; d.position.z += u.vz * dt; d.position.y += u.vy * dt; if (d.position.y <= fl) { d.position.y = fl; u.vy = u.vy < -1 ? -u.vy * .3 : 0; u.vx *= .9; u.vz *= .9; u.spin *= .5; } d.rotation.z += u.spin * dt; if (a > 9) d.visible = false; }
+  for (const d of dollPool) if (d.visible) { const u = d.userData, a = t - u.born, fl = .42; u.vy -= 9 * dt; d.position.x += u.vx * dt; d.position.z += u.vz * dt; d.position.y += u.vy * dt; if (d.position.y <= fl) { d.position.y = fl; u.vy = u.vy < -1 ? -u.vy * .3 : 0; u.vx *= .9; u.vz *= .9; u.spin *= .5; } d.rotation.z += u.spin * dt; if (a > 9) d.visible = false; }
   // steam: chimney puffs per crank tick, valve hiss, leaks
   const tick = ticker(th);
   if (tick) { puff(chimney, Q.low ? 2 : 3, .6 + p * .8, t); if (A.ctx) { pluck(SCALE[note = (note + (w > 0 ? 1 : 6)) % SCALE.length], .035 + Math.min(.05, Math.abs(w) * .006), .5); } }
-  if (valveOpen && (frames & 1)) puff(tmp.set(1.5, 10.5, 1.8), 2, 1.8, t);
-  if (dang > 0 && (frames % 4 === 0)) puff(tmp.set(-3.4 + rnd() * .3, 2 + rnd() * 6, 1.5), 1, 1.2, t);
+  if (valveOpen && (frames & 1)) puff(tmp.set(1.25, 10.2, 1.1), 2, 1.8, t);
+  if (dang > 0 && (frames % 4 === 0)) puff(tmp.set(-3.4 + rnd() * 3, 2 + rnd() * 9, 1.2), 1, 1.2, t);
   if (dang > .2 && (frames % 20 === 0)) pluck(466.2, .03, .25, 'triangle'); // dissonant alarm: quieter than harmony (ЗВУК)
   steam.m.uniforms.t.value = ash.m.uniforms.t.value = t;
   // world life at different tempos
@@ -427,8 +406,8 @@ function frame() {
   if (!drag) { S.tYaw = damp(S.tYaw, 0, .35, dt); S.tPitch = damp(S.tPitch, 0, .35, dt); }
   S.yaw = damp(S.yaw, S.tYaw + Math.sin(t * .11) * .06, 2.2, dt); S.pitch = damp(S.pitch, S.tPitch + Math.sin(t * .07) * .03, 2.2, dt);
   S.shake = Math.max(0, S.shake - dt * .8); const sh = (S.shake + dang * .25) * .12 * calm;
-  const D = 26; cam.position.set(Math.sin(S.yaw) * D + (rnd() - .5) * sh, 6.1 + Math.sin(S.pitch) * D * .5 + (rnd() - .5) * sh, Math.cos(S.yaw) * D);
-  cam.lookAt(0, 6.1 + S.pitch * 2, 0);
+  const D = 26; cam.position.set(Math.sin(S.yaw) * D + (rnd() - .5) * sh, 6.9 + Math.sin(S.pitch) * D * .5 + (rnd() - .5) * sh, Math.cos(S.yaw) * D);
+  cam.lookAt(0, 6.9 + S.pitch * 2, 0);
   // post: chromatic aberration, grain, glitch rise with danger
   S.glitch = Math.max(0, S.glitch - dt * .8);
   const U = post.material.uniforms; U.t.value = t; U.ab.value = .012 + dang * .05 + S.glitch * .05; U.gl.value = (dang * .7 + S.glitch + (rnd() < .004 ? .6 : 0)) * calm; U.gr.value = .055 + dang * .04;
