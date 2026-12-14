@@ -56,6 +56,43 @@ async function run(name, viewport, opts = {}) {
     await page.waitForTimeout(2500);
     r.zoomBack = +((await page.evaluate(() => window.__chalk.cs.cam.z)) / z0).toFixed(2);
   }
+  if (opts.allGames) {
+    // каждая игра, каждая страница: рисунки есть, у каждого есть штрихи и он не вылезает из своей клетки
+    r.games = await page.evaluate(() => {
+      const C = window.__chalk, out = { games: C.games, pages: 0, items: 0, emptyPages: [], noSegs: [], outOfCell: [] };
+      for (let gi = 0; gi < C.games; gi++) {
+        const np = C.pages('g:' + gi);
+        for (let p = 0; p < np; p++) {
+          C.setSec('g:' + gi, p); out.pages++;
+          const pl = C.plan; if (!pl.items.length || !C.cs.count()) out.emptyPages.push(gi + '/' + p);
+          for (const it of pl.items) {
+            out.items++;
+            const b = C.cs.tagBounds(it.id);
+            if (!b || !isFinite(b.minX)) { out.noSegs.push(it.id); continue; }
+            if (b.minX < it.x - 13 || b.maxX > it.x + 13 || b.minY < it.y - 12.5 || b.maxY > it.y + 14) out.outOfCell.push(it.id + ' ' + [b.minX - it.x, b.maxX - it.x, b.minY - it.y, b.maxY - it.y].map(v => v.toFixed(1)).join(','));
+          }
+        }
+      }
+      out.outCount = out.outOfCell.length; out.outOfCell = out.outOfCell.slice(0, 25);
+      return out;
+    });
+  }
+  if (opts.gameShots) {
+    for (const [s, p] of opts.gameShots) {
+      const info = await page.evaluate(([s, p]) => { window.__chalk.setSec(s, p); const pl = window.__chalk.plan; return { items: pl.items.length, end: pl.end }; }, [s, p]);
+      await page.evaluate(tt => { window.__fixedTime = tt; window.__chalk.kick(); }, info.end + 1);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${outDir}/${name}_${s.replace(':', '')}_p${p}.png` });
+    }
+  }
+  if (opts.swipe) {
+    await page.evaluate(() => { window.__fixedTime = null; window.__chalk.setSec('g:0', 0); });
+    await page.waitForTimeout(300);
+    const sw = async (x0, x1) => { await page.evaluate(([x0, x1]) => { const c = document.getElementById('c'), y = innerHeight / 2;
+      const ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerType: 'touch', bubbles: true }));
+      ev('pointerdown', x0); ev('pointerup', x1); }, [x0, x1]); await page.waitForTimeout(300); return page.evaluate(() => window.__chalk.S.page); };
+    r.swipe = [await sw(300, 80), await sw(300, 80), await sw(80, 300)];
+  }
   if (opts.menu) {
     await page.click('#mb'); await page.waitForTimeout(400);
     await page.screenshot({ path: `${outDir}/${name}_menu.png` });
@@ -71,8 +108,8 @@ async function run(name, viewport, opts = {}) {
   await ctx.close();
 }
 function innerHeightOf(v) { return v.height; }
-await run('desktop', { width: 1792, height: 828 }, { perf: true, tap: true, menu: true });
-await run('iphone', { width: 390, height: 844 }, { dpr: 3, mobile: true, globals: true, perf: true, tap: true, times: [3, 30] });
+await run('desktop', { width: 1792, height: 828 }, { perf: true, tap: true, menu: true, allGames: true, gameShots: [['g:0', 0], ['g:0', 3], ['g:1', 0], ['g:5', 0], ['g:20', 0], ['g:40', 1], ['g:60', 0], ['g:74', 0]] });
+await run('iphone', { width: 390, height: 844 }, { dpr: 3, mobile: true, globals: true, perf: true, tap: true, swipe: true, times: [3, 30], gameShots: [['g:2', 0], ['g:30', 0]] });
 await run('iphone_land', { width: 844, height: 390 }, { dpr: 3, mobile: true, secs: ['chars', 'fx'] });
 await browser.close();
 report.errors = errors;

@@ -19,6 +19,15 @@
   #secs button span{display:block;color:#888;font-size:12px}
   #secs button.on{background:#f2f2f2;color:#000;border-color:#f2f2f2}
   #secs button.on span{color:#555}
+  #menu h4{margin:2px 0 6px;font-size:12px;font-weight:600;color:#888;letter-spacing:.06em;text-transform:uppercase}
+  #games{display:grid;grid-template-columns:1fr;gap:5px;margin:0 0 10px}
+  #games button{padding:8px 8px;font-size:14px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:9px;cursor:pointer;text-align:left;line-height:1.2}
+  #games button span{color:#888;font-size:12px;margin-left:6px}
+  #games button.on{background:#f2f2f2;color:#000;border-color:#f2f2f2}
+  #games button.on span{color:#555}
+  #pg{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  #pg button{flex:0 0 44px;height:38px;font-size:18px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:9px;cursor:pointer}
+  #pg div{flex:1;text-align:center;color:#ccc;font-size:14px}
   #menu .ck{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#ccc;font-size:14px}
   #menu button.b{width:100%;padding:10px 8px;font-size:15px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:9px;cursor:pointer;margin-top:2px}
   #menu .note{margin-top:10px;color:#777;font-size:12px}
@@ -39,12 +48,16 @@
   </svg>
 </button>
 <div id="menu" role="dialog" aria-label="Разделы галереи">
+  <div id="pg"><button id="pp" aria-label="Предыдущая страница">‹</button><div id="pn"></div><button id="pnx" aria-label="Следующая страница">›</button></div>
+  <h4>Общие разделы</h4>
   <div id="secs"></div>
+  <h4>Каждая игра — всё, что в ней есть</h4>
+  <div id="games"></div>
   <div class="ck"><input id="icap" type="checkbox" checked><label for="icap">Подписи под рисунками</label></div>
   <div class="ck"><input id="ib" type="checkbox" checked><label for="ib">Живое дрожание линий</label></div>
   <div class="ck"><input id="itour" type="checkbox" checked><label for="itour">Камера сама показывает рисунки</label></div>
   <button class="b" id="rp">Нарисовать заново</button>
-  <div class="note">Нажмите на рисунок — камера подлетит ближе. Ещё нажатие — назад.</div>
+  <div class="note">Нажмите на рисунок — камера подлетит ближе. Ещё нажатие — назад. Смахните влево или вправо — следующая страница.</div>
 </div>
 <script>
 /*ENGINE*/
@@ -53,16 +66,35 @@
 /*LIB*/
 </script>
 <script>
+/*GAMESDATA*/
+</script>
+<script>
+/*GAMES*/
+</script>
+<script>
 (function(){
   'use strict';
   var canvas=document.getElementById('c');
   var cs=null;
   try{ cs=ChalkScript.create(canvas); }catch(e){ console.warn(e); cs=null; }
   if(!cs||!window.ChalkLib){ document.getElementById('fb').style.display='flex'; return; }
-  var L=window.ChalkLib, $=function(id){return document.getElementById(id);};
-  var S={sec:'chars',cap:true,boil:true,tour:true};
+  var L=window.ChalkLib, G=window.ChalkGames||{games:[]}, $=function(id){return document.getElementById(id);};
+  var S={sec:'chars',page:0,cap:true,boil:true,tour:true};
   try{ var sv=JSON.parse(localStorage.getItem('chalkGallery')||'null'); if(sv) Object.assign(S,sv); }catch(e){}
-  if(!L.sections.some(function(s){return s[0]===S.sec;})) S.sec='chars';
+  // ---- источники рисунков: 8 общих разделов библиотеки + каждая игра отдельно ('g'+номер) ----
+  var PAGE=20;
+  function gIndex(sec){ return sec.charAt(0)==='g' && sec.charAt(1)===':' ? +sec.slice(2) : -1; }
+  function secTitle(sec){ var gi=gIndex(sec); if(gi>=0) return G.games[gi]?G.games[gi].title:''; var f=L.sections.filter(function(s){return s[0]===sec;})[0]; return f?f[1]:''; }
+  function secAll(sec){
+    var gi=gIndex(sec);
+    if(gi>=0){ var g=G.games[gi], a=[]; if(!g) return a;
+      for(var i=0;i<g.n;i++) (function(i){ a.push({id:'g'+gi+'_'+i, ru:G.item(gi,i).ru, draw:function(o){ return G.draw(cs,gi,i,o); }}); })(i);
+      return a; }
+    return L.items.filter(function(it){return it.sec===sec;}).map(function(it){ return {id:it.id, ru:it.ru, draw:function(o){ return L.draw(cs,it.id,o); }}; });
+  }
+  function pages(sec){ return Math.max(1,Math.ceil(secAll(sec).length/PAGE)); }
+  if(!secTitle(S.sec)) { S.sec='chars'; S.page=0; }
+  S.page=Math.max(0,Math.min(pages(S.sec)-1,S.page|0));
   $('icap').checked=S.cap; $('ib').checked=S.boil; $('itour').checked=S.tour;
 
   // ---- раскладка: сетка ячеек 26×30, число колонок — чтобы рисунок был как можно крупнее ----
@@ -74,22 +106,27 @@
     return best;
   }
   function build(){
-    var items=L.items.filter(function(it){return it.sec===S.sec;}), n=items.length, cols=bestCols(n), rows=Math.ceil(n/cols);
+    var all=secAll(S.sec), np=Math.max(1,Math.ceil(all.length/PAGE));
+    S.page=Math.max(0,Math.min(np-1,S.page|0));
+    var items=all.slice(S.page*PAGE,(S.page+1)*PAGE), n=items.length, cols=bestCols(n), rows=Math.ceil(n/cols);
     cs.clear();
     var gw=cols*CW, x0=-gw/2+3, top=rows*CH/2;
-    var name=L.sections.filter(function(s){return s[0]===S.sec;})[0][1].toUpperCase();
-    var T=cs.text(name,{size:4.2,x:0,y:top+5,group:2,start:0.15,tag:'__title'});
+    var name=secTitle(S.sec).toUpperCase()+(np>1?'  '+(S.page+1)+'/'+np:'');
+    var tsz=Math.min(4.2, Math.max(2.4, (gw-4)/Math.max(8,name.length)/0.82));
+    var T=cs.text(name,{size:tsz,x:0,y:top+5,group:2,start:0.15,tag:'__title'});
     plan.items=[];
     items.forEach(function(it,i){
       var c=i%cols, r=Math.floor(i/cols);
       var ox=x0+c*CW, oy=top-(r+1)*CH+6.5;                          // низ рисунка
       var st=0.55+i*0.26;
-      var te=L.draw(cs,it.id,{x:ox,y:oy,scale:1,start:st,tag:it.id,group:0});
-      var tc=cs.text(it.ru.toUpperCase(),{style:'pen',size:2.1,x:ox+10,y:oy-3.6,group:1,start:te+0.05});
+      var te=it.draw({x:ox,y:oy,scale:1,start:st,tag:it.id,group:0});
+      var cap=it.ru.toUpperCase(), csz=Math.min(2.1, 23/Math.max(1,cap.length)/0.82);
+      var tc=cs.text(cap,{style:'pen',size:csz,x:ox+10,y:oy-3.6,group:1,start:te+0.05});
       plan.items.push({id:it.id,x:ox+10,y:oy+10,end:te});
       T=Math.max(T,te+0.8,tc+0.3);
     });
-    plan.end=T; plan.cols=cols; plan.sec=S.sec;
+    plan.end=T; plan.cols=cols; plan.sec=S.sec; plan.page=S.page; plan.pages=np;
+    $('pn').textContent='Страница '+(S.page+1)+' из '+np;
     cs.build();
     camInit=true; t0=performance.now(); focus=-1; lastTouch=performance.now();
   }
@@ -119,6 +156,7 @@
     var f=focus;
     if(f<0 && S.tour && !fixed && t>plan.end+1.5 && now-lastTouch>5000){
       var step=Math.floor((now-lastTouch-5000)/4200), cyc=plan.items.length+2;
+      if(step>=cyc){ if(plan.pages>1){ turn(1,true); return kick(); } }
       var k=step%cyc; f = k<plan.items.length ? k : -1;
     }
     var tg = f>=0 ? cellTarget(f) : overview();
@@ -150,8 +188,19 @@
   });
 
   // ---- касание: подлететь к рисунку / вернуться ----
-  canvas.addEventListener('pointerdown',function(e){
-    menu.classList.remove('open'); lastTouch=performance.now();
+  var down=null;
+  function turn(d,auto){
+    var np=pages(S.sec); if(np<2) return false;
+    var keepTour=auto;
+    S.page=(S.page+d+np)%np; save(); build(); if(keepTour) lastTouch=performance.now()-5000; return true;
+  }
+  canvas.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,t:performance.now()}; menu.classList.remove('open'); lastTouch=performance.now(); });
+  canvas.addEventListener('pointercancel',function(){ down=null; });
+  canvas.addEventListener('pointerup',function(e){
+    if(!down) return; var dx=e.clientX-down.x, dy=e.clientY-down.y, quick=performance.now()-down.t<700; down=null;
+    lastTouch=performance.now();
+    if(quick && Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4){ turn(dx<0?1:-1); kick(); return; }
+    if(Math.abs(dx)>14||Math.abs(dy)>14) return;
     var dpr=Math.min(window.devicePixelRatio||1,2), r=canvas.getBoundingClientRect();
     var wx=cs.cam.x+((e.clientX-r.left)*dpr-canvas.clientWidth*dpr/2)/cs.cam.z;
     var wy=cs.cam.y-((e.clientY-r.top)*dpr-canvas.clientHeight*dpr/2)/cs.cam.z;
@@ -168,10 +217,19 @@
     var b=document.createElement('button'); b.dataset.sec=s[0];
     var w=(n%10===1&&n%100!==11)?'рисунок':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'рисунка':'рисунков';
     b.innerHTML=s[1]+'<span>'+n+' '+w+'</span>';
-    b.addEventListener('click',function(){ S.sec=s[0]; save(); mark(); build(); kick(); menu.classList.remove('open'); });
+    b.addEventListener('click',function(){ S.sec=s[0]; S.page=0; save(); mark(); build(); kick(); menu.classList.remove('open'); });
     secs.appendChild(b);
   });
-  function mark(){ [].forEach.call(secs.children,function(b){ b.classList.toggle('on',b.dataset.sec===S.sec); }); }
+  var gl=$('games');
+  G.games.forEach(function(g,gi){
+    var b=document.createElement('button'); b.dataset.sec='g:'+gi;
+    b.appendChild(document.createTextNode(g.title)); var sp=document.createElement('span'); sp.textContent=g.n; b.appendChild(sp);
+    b.addEventListener('click',function(){ S.sec='g:'+gi; S.page=0; save(); mark(); build(); kick(); menu.classList.remove('open'); });
+    gl.appendChild(b);
+  });
+  $('pp').addEventListener('click',function(e){ e.stopPropagation(); turn(-1); kick(); });
+  $('pnx').addEventListener('click',function(e){ e.stopPropagation(); turn(1); kick(); });
+  function mark(){ [].forEach.call(secs.children,function(b){ b.classList.toggle('on',b.dataset.sec===S.sec); }); [].forEach.call(gl.children,function(b){ b.classList.toggle('on',b.dataset.sec===S.sec); }); }
   function save(){ try{ localStorage.setItem('chalkGallery',JSON.stringify(S)); }catch(e){} }
   $('mb').addEventListener('click',function(e){ e.stopPropagation(); menu.classList.toggle('open'); });
   $('icap').addEventListener('change',function(){ S.cap=$('icap').checked; save(); });
@@ -179,7 +237,8 @@
   $('itour').addEventListener('change',function(){ S.tour=$('itour').checked; save(); lastTouch=performance.now(); });
   $('rp').addEventListener('click',function(){ build(); kick(); menu.classList.remove('open'); });
 
-  window.__chalk={cs:cs,plan:plan,build:build,S:S,kick:kick,setSec:function(s){ S.sec=s; mark(); build(); }};
+  window.__chalk={cs:cs,plan:plan,build:build,S:S,kick:kick,pages:pages,games:G.games.length,
+    setSec:function(s,p){ S.sec=s; S.page=p||0; mark(); build(); }, setPage:function(p){ S.page=p; build(); }};
   mark(); build(); kick();
 })();
 </script>

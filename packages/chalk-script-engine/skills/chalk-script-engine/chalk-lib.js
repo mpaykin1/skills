@@ -866,5 +866,9 @@
   }
   // опора и k анимации объекта задаются в коробке 20×20 → переводим так же, как точки
   function scaleB(b, o) { return b; }
-  root.ChalkLib = { items: I.map(function (i) { return { id: i.id, ru: i.ru, sec: i.sec }; }), sections: SECTIONS, draw: draw, A: A };
+  // набор инструментов для расширений (chalk-games.js): те же перья, формы и готовые рисунки как детали
+  var kit = { A: A, O: O, arc: arc, poly: poly, wave: wave, star: star, gearS: gearS, fig: fig,
+    pen: function (cs, o) { cs_ = cs; return pen(o); }, done: function () { cs_ = null; },
+    fn: function (id) { return byId[id] && byId[id].fn; }, B: function (id) { return byId[id] && byId[id].B; } };
+  root.ChalkLib = { items: I.map(function (i) { return { id: i.id, ru: i.ru, sec: i.sec }; }), sections: SECTIONS, draw: draw, A: A, kit: kit };
 })(typeof window !== 'undefined' ? window : this);
