@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Меловой шрифт — заставка</title>
+<meta name="claude:search" content="Чёрный экран, на котором мелом штрих за штрихом пишется крупное слово, а под ним тонкой ручкой подпись, как в титрах сериала. Потом рисуется простая картинка мелом. В меню можно вписать свой текст и выбрать рисунок. Похоже на рукописную заставку или титры мелом на доске.">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+  body{position:fixed;inset:0}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #mb{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);width:46px;height:46px;border:0;background:transparent;padding:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;opacity:.82}
+  #mb:active{opacity:1;transform:scale(.94)}
+  #mb svg{width:100%;height:100%;display:block}
+  #menu{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 10px);width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:16px;background:rgba(14,14,14,.94);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#eee;font:15px/1.35 -apple-system,system-ui,"Segoe UI",sans-serif;z-index:3;transform-origin:top right;transform:scale(.96) translateY(-6px);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+  #menu.open{opacity:1;transform:none;pointer-events:auto}
+  #menu label{display:block;margin:0 0 4px;color:#aaa;font-size:13px}
+  #menu input[type=text],#menu select{width:100%;box-sizing:border-box;margin:0 0 12px;padding:9px 10px;font-size:16px;color:#fff;background:#000;border:1px solid rgba(255,255,255,.28);border-radius:9px;outline:none;-webkit-appearance:none;appearance:none}
+  #menu .row{display:flex;gap:8px}
+  #menu button.b{flex:1;padding:10px 8px;font-size:15px;color:#000;background:#f2f2f2;border:0;border-radius:9px;cursor:pointer}
+  #menu button.b.s{background:transparent;color:#eee;border:1px solid rgba(255,255,255,.35)}
+  #menu .ck{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#ccc}
+  #menu .note{margin-top:10px;color:#777;font-size:12px}
+  #fb{display:none;position:fixed;inset:0;align-items:center;justify-content:center;color:#fff;font:600 18vmin Georgia,serif}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fb">Юг</div>
+<button id="mb" aria-label="Меню">
+  <svg viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 14.5 L18 13.8 L26 14.6 L35 14" stroke-width="3.2"/>
+    <path d="M12 14.9 L24 15.4 L34.5 14.6" stroke-width="1.2" opacity=".55"/>
+    <path d="M10.5 23.2 L19 22.6 L27 23.4 L35.5 22.8" stroke-width="3.2"/>
+    <path d="M12 23.8 L25 23.9 L34 23.2" stroke-width="1.2" opacity=".55"/>
+    <path d="M11 31.6 L20 31.1 L28 31.8 L35 31.3" stroke-width="3.2"/>
+    <path d="M13 32.2 L26 32.3 L34.6 31.6" stroke-width="1.2" opacity=".55"/>
+  </svg>
+</button>
+<div id="menu" role="dialog" aria-label="Настройки заставки">
+  <label for="it">Заголовок (мелом)</label>
+  <input id="it" type="text" maxlength="40" value="Юг" autocomplete="off">
+  <label for="ic">Подпись (ручкой)</label>
+  <input id="ic" type="text" maxlength="60" value="1 СЕРИЯ" autocomplete="off">
+  <label for="ip">Рисунок после заставки</label>
+  <select id="ip"><option value="sea">Море и лодка</option><option value="house">Дом и дерево</option><option value="none">Без рисунка</option></select>
+  <div class="ck"><input id="ib" type="checkbox" checked><label for="ib" style="margin:0;color:#ccc;font-size:14px">Живое дрожание линий</label></div>
+  <div class="row"><button class="b" id="go">Нарисовать</button><button class="b s" id="rp">С начала</button></div>
+  <div class="note">Буквы: русские, латинские, цифры. Строчные пишутся малыми прописными, как «г» в заставке.</div>
+</div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+  'use strict';
+  var canvas=document.getElementById('c');
+  var cs=null;
+  try{ cs=ChalkScript.create(canvas); }catch(e){ console.warn(e); cs=null; }
+  if(!cs){ document.getElementById('fb').style.display='flex'; return; }
+
+  var $=function(id){return document.getElementById(id);};
+  var S={title:'Юг',caption:'1 СЕРИЯ',pic:'sea',boil:true};
+  try{ var sv=JSON.parse(localStorage.getItem('chalkScript')||'null'); if(sv) Object.assign(S,sv); }catch(e){}
+  $('it').value=S.title; $('ic').value=S.caption; $('ip').value=S.pic; $('ib').checked=S.boil;
+
+  // ---- рисунки (простые штрихи + силуэты-штриховки) ----
+  function wave(y,x0,x1,amp,k,ph){ var p=[]; for(var x=x0;x<=x1+0.01;x+=1.5) p.push([x,y+amp*Math.sin(x*k+ph)]); return p; }
+  var PICS={
+    sea:function(t,g){
+      var C={group:g}, T=t;
+      T=cs.shape([wave(24,3,97,0.9,0.32,0)],Object.assign({},C,{start:T,hw:1.0,speed:9}));
+      T=cs.shape('4,24 14,37 20,31.5 28,40.5 38,24',Object.assign({},C,{start:T+0.05,hw:0.75,speed:9}));
+      T=cs.hatch([[5,24],[14,36],[20,30.5],[28,39],[37,24]],Object.assign({},C,{start:T,hw:0.42,step:1.9,speed:24,angle:64}));
+      T=cs.shape('@73,46,7,7,100,460',Object.assign({},C,{start:T+0.05,hw:1.15,speed:7}));
+      var rays=[]; for(var i=0;i<10;i++){ var a=i*Math.PI/5+0.2; rays.push([[73+Math.cos(a)*9.6,46+Math.sin(a)*9.6],[73+Math.cos(a)*13,46+Math.sin(a)*13]]); }
+      T=cs.shape(rays,Object.assign({},C,{start:T,hw:0.75,speed:9,gap:0.02}));
+      T=cs.shape('27,25.5 51,25.5 46,19.5 32,19.5 27,25.5',Object.assign({},C,{start:T+0.05,hw:0.8,speed:8}));
+      T=cs.hatch([[28,25],[50,25],[45.5,20],[32.5,20]],Object.assign({},C,{start:T,hw:0.36,step:1.5,speed:24,angle:-58}));
+      T=cs.shape('39,25.5 39,47',Object.assign({},C,{start:T,hw:0.75,speed:9}));
+      T=cs.shape('39.6,45.5 51,28 39.6,28|38.4,43 30,28 38.4,28',Object.assign({},C,{start:T,hw:0.62,speed:9}));
+      T=cs.shape([wave(16,10,90,0.8,0.42,1.3),wave(9,20,80,0.7,0.5,2.1)],Object.assign({},C,{style:'pen',start:T,hw:0.32,speed:24}));
+      T=cs.shape('@-2,0,2,1.4,180,10 @2,0,2,1.4,170,0',Object.assign({},C,{style:'pen',x:58,y:55,start:T,hw:0.3,speed:24}));
+      T=cs.shape('@-2,0,2,1.4,180,10 @2,0,2,1.4,170,0',Object.assign({},C,{style:'pen',x:65,y:59,scale:0.7,start:T,hw:0.28,speed:24}));
+      T=cs.shape('@-2,0,2,1.4,180,10 @2,0,2,1.4,170,0',Object.assign({},C,{style:'pen',x:19,y:52,scale:0.9,start:T,hw:0.3,speed:24}));
+      return T;
+    },
+    house:function(t,g){
+      var C={group:g}, T=t;
+      T=cs.shape('2,8 98,8',Object.assign({},C,{start:T,hw:0.9,speed:9}));
+      T=cs.shape('22,8 22,34 52,34 52,8',Object.assign({},C,{start:T,hw:1.05,speed:8}));
+      T=cs.shape('18,33 37,50 56,33',Object.assign({},C,{start:T,hw:1.05,speed:8}));
+      T=cs.hatch([[20,34],[37,49],[54,34]],Object.assign({},C,{start:T,hw:0.4,step:1.5,speed:26,angle:30}));
+      T=cs.shape('44,41 44,49 48.5,49 48.5,37',Object.assign({},C,{start:T,hw:0.7,speed:9}));
+      T=cs.shape('@47,53,2,1.6,-90,250 @49,58,2.6,2,250,-60 @47,64,3.2,2.4,-60,260',Object.assign({},C,{style:'pen',start:T,hw:0.3,speed:22}));
+      T=cs.shape('27,8 27,22 34,22 34,8',Object.assign({},C,{start:T,hw:0.75,speed:9}));
+      T=cs.shape('39,18 47,18 47,27 39,27 39,18|43,18 43,27|39,22.5 47,22.5',Object.assign({},C,{start:T,hw:0.55,speed:10}));
+      T=cs.shape('76,8 77,25|78.5,8 78,25|77.5,21 72,27|77.8,20 83,26',Object.assign({},C,{start:T,hw:0.8,speed:9}));
+      T=cs.shape('@77,35,11,8.5,-120,240',Object.assign({},C,{start:T,hw:0.9,speed:9}));
+      T=cs.hatch([[68,30],[71,40],[77,43],[84,40],[86,32],[80,28],[73,28]],Object.assign({},C,{start:T,hw:0.38,step:1.6,speed:26,angle:-35}));
+      return T;
+    }
+  };
+  var CAP={sea:'ЛЕТО · МОРЕ',house:'ДОМ'};
+
+  // ---- сборка сцены ----
+  var plan={tA:0,endA:0,fadeA:0,tB:0,endB:0,fadeB:0,loop:0,hasB:false};
+  function build(){
+    cs.clear();
+    var title=(S.title||'').trim()||' ', cap=(S.caption||'').trim();
+    // Сцена А — заставка как в эталоне: заголовок мелом, пауза, подпись ручкой
+    var T=cs.text(title,{size:10,x:0,y:-5,group:0,start:0.12});
+    var capStart=Math.max(T+1.1,2.8);
+    var T2=cap?cs.text(cap,{style:'pen',size:2.7,x:0,y:-5-7.2-2.7-(title.split('\n').length-1)*15.5,group:0,start:capStart}):T;
+    plan.endA=Math.max(T,T2);
+    plan.fadeA=plan.endA+2.6;
+    plan.hasB=S.pic!=='none';
+    if(plan.hasB){
+      plan.tB=plan.fadeA+1.3;
+      var TB=PICS[S.pic](plan.tB,1);
+      TB=cs.text(CAP[S.pic],{style:'pen',size:4,x:50,y:-1,group:1,start:TB+0.2});
+      plan.endB=TB; plan.fadeB=TB+3.2; plan.loop=plan.fadeB+1.6;
+    } else { plan.loop=0; }
+    cs.build();
+    camInit=true; t0=performance.now();
+  }
+
+  // ---- время, камера, затухание ----
+  var t0=performance.now(), last=t0, camInit=true, raf=0, idle=false;
+  function sstep(a,b,x){ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+  function frame(now){
+    raf=0;
+    if(document.hidden) return;                    // LITHIUM: скрытая вкладка не рисуется
+    var dt=Math.min(0.1,(now-last)/1000); last=now;
+    var t=(now-t0)/1000;
+    if(window.__fixedTime!=null) t=window.__fixedTime;
+    if(plan.loop>0 && t>plan.loop){ t0=now; t=0; camInit=true; }
+    var aA=1-sstep(plan.fadeA,plan.fadeA+0.9,t);
+    var aB=plan.hasB? sstep(plan.tB-0.3,plan.tB,t)*(1-sstep(plan.fadeB,plan.fadeB+0.9,t)) : 0;
+    if(!plan.hasB) aA=1;
+    cs.groupAlpha[0]=aA; cs.groupAlpha[1]=aB;
+    var showB=plan.hasB && t>(plan.fadeA+0.9+plan.tB)/2;
+    var tg=showB? cs.fitTarget(1,canvas.clientWidth<canvas.clientHeight?0.94:0.86,0.66) : cs.fitTarget(0,0.5,0.33);
+    if(!showB){ tg.y=-(((S.title||'').split('\n').length-1)*15.5)/2; }
+    // мягкий «дыхательный» дрейф камеры
+    var drift=1/tg.z;
+    tg.x+=Math.sin(t*0.21)*drift*3; tg.y+=Math.cos(t*0.17)*drift*2; tg.z*=1+0.006*Math.sin(t*0.13);
+    if(camInit||window.__fixedTime!=null){ cs.cam.x=tg.x; cs.cam.y=tg.y; cs.cam.z=tg.z; camInit=false; }
+    else { var k=1-Math.exp(-dt*2.2); cs.cam.x+=(tg.x-cs.cam.x)*k; cs.cam.y+=(tg.y-cs.cam.y)*k; cs.cam.z+=(tg.z-cs.cam.z)*k; }
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cs.render(t, (S.boil&&!reduce)?1:0);
+    window.__chalkFrames=(window.__chalkFrames||0)+1;
+    // без дрожания и после окончания рисования (без цикла) — кадр не меняется, не перерисовываем
+    idle = !S.boil && plan.loop===0 && t>plan.endA+0.5;
+    if(!idle) raf=requestAnimationFrame(frame);
+  }
+  function kick(){ if(!raf) { last=performance.now(); raf=requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) kick(); });
+  window.addEventListener('resize',kick);
+
+  // ---- меню ☰ ----
+  var menu=$('menu');
+  $('mb').addEventListener('click',function(e){ e.stopPropagation(); menu.classList.toggle('open'); });
+  canvas.addEventListener('pointerdown',function(){ menu.classList.remove('open'); });
+  function apply(){
+    S.title=$('it').value; S.caption=$('ic').value; S.pic=$('ip').value; S.boil=$('ib').checked;
+    try{ localStorage.setItem('chalkScript',JSON.stringify(S)); }catch(e){}
+    build(); kick(); menu.classList.remove('open');
+    document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  }
+  $('go').addEventListener('click',apply);
+  $('rp').addEventListener('click',function(){ t0=performance.now(); camInit=true; kick(); menu.classList.remove('open'); });
+  $('ib').addEventListener('change',function(){ S.boil=$('ib').checked; kick(); });
+  ['it','ic'].forEach(function(id){ $(id).addEventListener('keydown',function(e){ if(e.key==='Enter') apply(); }); });
+
+  window.__chalk={cs:cs,plan:plan,build:build,S:S,kick:kick};
+  build(); kick();
+})();
+</script>
+</body>
+</html>
