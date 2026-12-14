@@ -34,6 +34,15 @@ function partInfo(kit){
   return {outer,depth,cen,bb,parent:P};
 }
 
+// ---------------- MATERIAL TAGS ----------------
+// Give one source kind two looks by the shape of its leaf part: thin parts (rails, beams, ribs) keep the kind,
+// thick parts (pillars, boxes, wall slabs) get kind `to`. The shader then shades `to` as a framed marble panel.
+// thin = middle extent of the leaf bounding box below `thin` units; long beams (longest > beam x middle) stay thin too. Geometry is untouched, only kit.K changes.
+function materialTags(kit,{from=1,to=4,thin=.7,beam=5}={}){const info=partInfo(kit),bb=info.bb;let n=0;
+  for(let t=0;t<kit.K.length;t++){if(kit.K[t]!==from)continue;const b=kit.LEAF[t]*6,e=[bb[b+3]-bb[b],bb[b+4]-bb[b+1],bb[b+5]-bb[b+2]].sort((x,y)=>x-y);
+    if(e[1]>=thin&&e[2]<beam*e[1]){kit.K[t]=to;n++}}
+  return n}
+
 // ---------------- GEOMETRY OPERATORS ----------------
 // Split every edge longer than maxLen at its midpoint (dyadic, so neighbours agree: no T-cracks).
 function subdivide(kit,maxLen,filter){
@@ -86,7 +95,7 @@ function zguard(kit,opt={}){
           pairs.push([a,b])}}}
     return {pairs,N,dir}};
   let first=null,last=null;
-  for(let pass=0;pass<(opt.passes||5);pass++){const {pairs,N,dir}=findConflicts();if(!first)first=pairs.length;last=pairs.length;if(opt.debug)opt.debug(pass,pairs,dir);if(!pairs.length)break;
+  for(let pass=0;pass<(opt.passes||8);pass++){const {pairs,N,dir}=findConflicts();if(!first)first=pairs.length;last=pairs.length;if(opt.debug)opt.debug(pass,pairs,dir);if(!pairs.length)break;
     const adj=new Map();for(const [a,b] of pairs){(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
     const size=t=>{const o=info.outer[kit.LEAF[t]],b=info.bb;return (b[o*6+3]-b[o*6])*(b[o*6+4]-b[o*6+1])*(b[o*6+5]-b[o*6+2])};
     const nodes=[...adj.keys()].sort((a,b)=>size(b)-size(a)||a-b),layer=new Map();
@@ -97,6 +106,7 @@ function zguard(kit,opt={}){
       for(let v=0;v<3;v++){const k=keyOf(t,v);let m=disp.get(k);if(!m)disp.set(k,m=new Map());const e=m.get(dk);if(!e||Math.abs(e[0])+Math.abs(e[1])+Math.abs(e[2])<Math.abs(nx)+Math.abs(ny)+Math.abs(nz))m.set(dk,[nx,ny,nz])}}
     for(let t=0;t<n;t++)for(let v=0;v<3;v++){const m=disp.get(keyOf(t,v));if(!m)continue;let x=0,y=0,z=0;for(const d of m.values()){x+=d[0];y+=d[1];z+=d[2]}const o=t*9+v*3;C[o]+=x;C[o+1]+=y;C[o+2]+=z}
     if(opt.snap!==0){const q=opt.snap||512;for(let i=0;i<C.length;i++)C[i]=Math.round(C[i]*q)/q}}// re-snap every pass: the next check sees what the GPU gets
+  if(last)last=findConflicts().pairs.length;// the last move is checked too, so `after` is what the GPU gets
   return {before:first,after:last};
 }
 function overlap2D(C,a,b,N,opt){const n=[N[a*3],N[a*3+1],N[a*3+2]];let u=cross(n,Math.abs(n[0])<.9?[1,0,0]:[0,1,0]);const ul=Math.hypot(u[0],u[1],u[2]);u=[u[0]/ul,u[1]/ul,u[2]/ul];const w=cross(n,u);
@@ -154,5 +164,5 @@ function createPlanner(cfg){
   return {next,reserve,state:st,fp,reserved};
 }
 
-return {createKit,partInfo,subdivide,mapVerts,deckRemap,bend,arcPose,zguard,countZ,corridorHits,fingerprint,jaccard,glowPoints,pack,packPoints,createPlanner,hash,rng,sst,clamp};
+return {createKit,partInfo,materialTags,subdivide,mapVerts,deckRemap,bend,arcPose,zguard,countZ,corridorHits,fingerprint,jaccard,glowPoints,pack,packPoints,createPlanner,hash,rng,sst,clamp};
 });

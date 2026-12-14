@@ -38,12 +38,14 @@ function zCount(buf){const T=[],n=buf.length/12;for(let i=0;i<n;i++){const o=i*1
 // 2–4. a sample of the route: flat, ramp, two-tier viaduct, palaces on every level, a side palace
 const cases=[{type:'bridge',p:bridgeParams(0),Lin:0,Lout:0},{type:'bridge',p:bridgeParams(2),Lin:0,Lout:1},{type:'bridge',p:bridgeParams(4),Lin:2,Lout:1,tier:.42},
   {type:'bridge',p:bridgeParams(6),Lin:1,Lout:1,tier:.42},{type:'palace',p:palaceParams(1),Lin:0,half:PAL_HALF},{type:'palace',p:palaceParams(3),Lin:1,half:PAL_HALF},
-  {type:'palace',p:palaceParams(5),Lin:2,half:PAL_HALF},{type:'sidepalace',p:palaceParams(70007),Lin:1,half:PAL_HALF,yaw:Math.PI/2}];
+  {type:'palace',p:palaceParams(5),Lin:2,half:PAL_HALF},{type:'sidepalace',p:palaceParams(70007),Lin:1,half:PAL_HALF,yaw:Math.PI/2},
+  {type:'palace',p:palaceParams(11*3+1009+5),Lin:0,half:PAL_HALF}];// an alternative variant that once kept 1 face after 5 passes
 const pal=(x,L)=>{const z=Math.abs(x)/Sp;let h=z>5.045?0:z>3.6?(5.045-z)/1.445*1.05:z>3.45?1.05+(3.6-z)/.15*.12:1.17;if(z<4.36)h=Math.max(h,.75);if(z<3.81)h=1.17;return D+L*G.LV+h*.94*Sp};
 const reset=()=>{G.RECENT.bridge.length=0;G.RECENT.palace.length=0};
 cases.forEach((c,i)=>{const d={...c,D,id:i+1};reset();const r=G.buildSegment(d);
   ok(r.z.after===0&&zCount(r.buf)===0,`${c.type} L${c.Lin}→${c.Lout??c.Lin}${c.tier?' tier':''}: flickering faces ${r.z.before} → 0 (independent check)`);
   reset();ok(sha(r.buf)===sha(G.buildSegment(d).buf),`${c.type} #${i+1}: deterministic`);
+  ok(r.panels>0,`${c.type} #${i+1}: ${r.panels} faces of thick parts get the marble panel material, geometry untouched`);
   ok(r.bad===0&&r.gn>40,`${c.type} #${i+1}: fits Int16, ${r.gn} glow points`);
   if(c.yaw)return;reset();const {kit,deck,half,isBridge}=G.segmentKit(d);A.zguard(kit,{eps:.012,snap:512});
   const floor=isBridge?(x=>Math.abs(x)<half?deck(x):null):(x=>pal(x,c.Lin));
