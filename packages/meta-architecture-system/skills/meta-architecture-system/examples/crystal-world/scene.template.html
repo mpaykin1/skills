@@ -304,7 +304,7 @@ void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(!gl_FrontFacing)N=-N;v
  vec3 w3=max(fwidth(vB),vec3(1e-4));float e=min(min(vB.x/w3.x,vB.y/w3.y),vB.z/w3.z),seam=(1.-smoothstep(.5,1.5,e))*(1.-smoothstep(20.,55.,d));vec3 gold=vec3(1.,.66,.26);
  if(vK>4.5){c=gold*(.38+.72*r)+vec3(1.,.8,.45)*(fres*.7+.25*vM.z*vM.z*(.8+.2*sin(uT*.6+fract(vS)*20.)));c=mix(c,gold*.35,seam*.25);}
  else if(vK<.5||vK>3.5){vec3 pc=cmPalette(cmHash(floor(vS/12.)+3.));
-  float pulse=.75+.25*sin(uT*(.4+cmHash(vS)*.7)+cmHash(vS+5.)*6.28);c=pc*(.2+.55*r+2.*vM.z*vM.z*pulse)+pc*fres*.8;c=mix(c,gold*(.6+.6*r),seam*.8);}
+  float pulse=.75+.25*sin(uT*(.4+cmHash(vS)*.7)+cmHash(vS+5.)*6.28);c=pc*(.2+.55*r+2.*vM.z*vM.z*pulse)+pc*fres*.8;float fh=cmHash(dot(floor(N*6.+.5),vec3(1.,7.,31.))+vS),tw=pow(max(sin(uT*(.9+fh*1.6)+fh*60.),0.),28.)*step(.7,cmHash(fh*3.1))*(1.-smoothstep(12.,34.,d));c+=vec3(1.,.9,.8)*tw*2.2;c=mix(c,gold*(.6+.6*r),seam*.8);}
  else if(vK<1.5){float v=vM.z,X=vM.x;vec2 a=fwidth(vec2(X,v))+1e-4;float u=abs(X)/.42,br=1.-smoothstep(.8-a.x*2.4,.8+a.x*2.4,u),bv=smoothstep(.05,.05+a.y,v),bord=1.-br*bv;
   // gold fleur-de-lis: a pointed centre petal, two curled side petals, a band and a small trefoil foot (2D distance field)
   vec2 q=vec2(abs(X),v*1.7-.72);float d1=length(q-vec2(-.1,-.1))-.18,lobe=max(length(q-vec2(.17,-.04))-.1,-(length(q-vec2(.23,-.12))-.09)),
@@ -336,8 +336,8 @@ float ridge(float a,float n,float sd){float x=a*n,i=floor(x),f=fract(x);return m
 void main(){vec3 d=normalize(vD);float e=d.y,a=atan(d.z,d.x)/6.2832+.5,md=dot(d,uMoon);
  vec3 c=mix(uFog,vec3(.004,.004,.014),smoothstep(0.,.5,e))+vec3(.1,.045,.15)*exp(-max(e,0.)*9.)*(1.-exp(-max(e,0.)*70.));
  if(e>.03&&e<.62){vec2 g=vec2(a*84.+uT*.03,e*28.),s=vec2(g.x+g.y*.577,g.y*1.155),fc=floor(s),fr=fract(s);float up=step(1.,fr.x+fr.y);vec2 cs=fc+vec2(1.+up)/3.;
-  vec2 gc=vec2(cs.x-cs.y*.5,cs.y/1.155);float den=vn(gc*vec2(.16,.5))*.65+(uQ>.5?vn(gc*vec2(.05,.22)+3.)*.55:.28),band=smoothstep(.04,.13,e)*(1.-smoothstep(.3,.62,e)),near=(.3+1.*smoothstep(.45,.95,md))*(1.-.7*smoothstep(.975,.993,md));
-  float cl=smoothstep(.66,.76,den*band*near),lit=.72+.28*h2(fc*1.7+up);vec3 cc=mix(vec3(.12,.06,.22),vec3(.46,.26,.68),lit)*(.5+.8*smoothstep(.7,.99,md))+vec3(.55,.36,.14)*smoothstep(.93,.995,md)*lit;c=mix(c,cc,cl*.9);float sm=vn(gc*vec2(.09,.3)+vec2(uT*.004,0.))*vn(gc*vec2(.21,.6)-3.);c+=vec3(.15,.075,.23)*smoothstep(.18,.55,sm)*band*(.35+.9*smoothstep(.6,.97,md))*(1.-cl*.6);}
+  vec2 gc=g;float den=vn(gc*vec2(.16,.5))*.65+(uQ>.5?vn(gc*vec2(.05,.22)+3.)*.55:.28)+(vn(gc*vec2(.6,1.6)+7.)-.5)*.12,band=smoothstep(.04,.13,e)*(1.-smoothstep(.3,.62,e)),near=(.3+1.*smoothstep(.45,.95,md))*(1.-.7*smoothstep(.975,.993,md));
+  float dn=den*band*near,cl=smoothstep(.6,.84,dn),lit=.6+.3*smoothstep(.6,.95,dn)+.1*h2(fc*1.7+up);vec3 cc=mix(vec3(.12,.06,.22),vec3(.46,.26,.68),lit)*(.5+.8*smoothstep(.7,.99,md))+vec3(.55,.36,.14)*smoothstep(.93,.995,md)*lit;c=mix(c,cc,cl*.9);float sm=vn(gc*vec2(.09,.3)+vec2(uT*.004,0.))*vn(gc*vec2(.21,.6)-3.);c+=vec3(.15,.075,.23)*smoothstep(.18,.55,sm)*band*(.35+.9*smoothstep(.6,.97,md))*(1.-cl*.6);}
  for(int L=0;L<2;L++){float fl=float(L),n=fl>.5?31.:19.,m=fl>.5?.012+.05*ridge(a,n,7.3)+.012*ridge(a,n*2.,2.1):.02+.075*ridge(a,n,3.1)+.015*ridge(a,n*3.,5.7);
   float aa=fwidth(e)*1.2+1e-5,inn=1.-smoothstep(m-aa,m+aa,e);if(inn<=0.)continue;float sl=ridge(a+.0015,n,fl>.5?7.3:3.1)-ridge(a-.0015,n,fl>.5?7.3:3.1);
   vec3 mc=(fl>.5?uFog*1.15+vec3(.012,.006,.02):uFog*1.7+vec3(.03,.012,.05))*(sl>0.?.8:1.15)+vec3(.5,.16,.6)*.22*exp(-(m-e)*(fl>.5?220.:160.))*(.6+.4*smoothstep(.4,.9,md));c=mix(c,mix(uFog,mc,smoothstep(-.012,.035,e)),inn);}
