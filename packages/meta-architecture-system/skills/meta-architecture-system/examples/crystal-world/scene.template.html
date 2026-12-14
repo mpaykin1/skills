@@ -347,7 +347,7 @@ void main(){vec3 d=normalize(vD);float e=d.y,a=atan(d.z,d.x)/6.2832+.5,md=dot(d,
   float fb=min((bw-abs(sf))*aw*150.>0.?(bw-abs(sf))/(aw*150.):-1.,(bh-e)/ew),sf2=abs(abs(sf)-bw*.75),fs=max(((th-e)-(th-bh)*abs(sf)/sw)/ew,((bh+.022+.03*h1(si+17.)-e)-(.022+.03*h1(si+17.))*sf2/(sw*.6))/ew),in1=on*clamp(.5+max(fb,fs),0.,1.)*step(-.004,e);
   float br=step(.55,h1(floor(a*38.)+2.)),ax=fract(a*700.)-.5,arch=.0075*sqrt(max(0.,1.-4.*ax*ax)),in2=br*clamp(.5+(.011-e)/ew,0.,1.)*clamp(.5+(e-arch)/ew,0.,1.)*step(-.004,e);float sil=max(in1,in2);
   if(sil>0.){vec2 wc=vec2(sf*3.,e*75.);vec2 wi=floor(wc),wf=fract(wc)-.5;float lit=step(.6,h2(wi+si*3.))*(1.-smoothstep(.12,.2,abs(wf.x)))*(1.-smoothstep(.26,.34,abs(wf.y)+max(wf.y,0.)*abs(wf.x)*3.))*step(e,bh-.004)*in1*(.7+.3*sin(uT*(.2+h2(wi)*.3)+h2(wi+9.)*6.28));
-   vec3 sc=uFog*.55+vec3(.008,.004,.016)+mix(vec3(1.,.6,.2),vec3(1.,.3,.7),step(.7,h2(wi+1.)))*lit*1.1+vec3(1.,.62,.25)*br*in2*.05*step(e,.012);c=mix(c,sc,sil);}
+   vec3 sc=mix(uFog*1.45+vec3(.03,.012,.05),uFog*.9+vec3(.012,.005,.024),smoothstep(0.,.05,e))+vec3(.16,.08,.26)*smoothstep(.006,0.,abs(e-bh))*in1*.6+mix(vec3(1.,.6,.2),vec3(1.,.3,.7),step(.7,h2(wi+1.)))*lit*1.1+vec3(1.,.62,.25)*br*in2*.05*step(e,.012);c=mix(c,sc,sil);}
   float tipd=length(vec2(sf*aw*0.+sf/150.,e-th)*vec2(1.,1.))*700.;c+=on*mix(vec3(1.,.3,.75),vec3(.3,.8,1.),step(.5,h1(si+13.)))*exp(-tipd*tipd)*.6*(.75+.25*sin(uT*.7+si));}
  o=vec4(c,1.);}`;
 // water: a dark mirror under the whole world (one quad that follows the camera). The world's reflection is drawn
