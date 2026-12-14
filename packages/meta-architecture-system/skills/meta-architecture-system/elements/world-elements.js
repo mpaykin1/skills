@@ -13,7 +13,7 @@ const TAU=Math.PI*2,add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-
 const DIRA=[0,Math.PI/2,Math.PI,-Math.PI/2];// E N W S as angles in the x-z plane (x=cos, z=sin)
 const angDist=(a,b)=>{let d=Math.abs(((a-b)%TAU+TAU)%TAU);return Math.min(d,TAU-d)};
 
-// o: {seed, R plaza radius, h plaza height, arms:[{d,len}], hub:-1|dir, gargoyle:bool, falls:n}
+// o: {seed, R plaza radius, h plaza height, arms:[{d,len}], hub:-1|dir, gargoyle:bool, falls:n, plants:n, big:0..1}
 function buildTerrace(o,kit){
   let seed=(o.seed|0)||1;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
   const R=o.R,h=o.h,arms=o.arms||[],tri=(a,b,c,k)=>kit.tri(a,b,c,k);
@@ -70,7 +70,7 @@ function buildTerrace(o,kit){
 
   // 6. waterfalls from the rim over both ledges into the water (side data: x,y,z,u,v,len per vertex)
   const fallN=o.falls||0;for(let f=0,tries=0;f<fallN&&tries<20;tries++){const t=rnd()*TAU;if(inGap(t)||armAng.some(a=>angDist(a,t)<gap+.35))continue;f++;
-    const w=1.4+rnd()*1.6,ux=Math.cos(t),uz=Math.sin(t),tx=-uz,tz=ux,sheets=[[R+.95,h-.4,h*.64-.25],[R+4.25,h*.64-.3,h*.34-.3],[R+7.65,h*.34-.35,-.05]];
+    const w=2.6+rnd()*2.4,ux=Math.cos(t),uz=Math.sin(t),tx=-uz,tz=ux,sheets=[[R+.95,h-.4,h*.64-.25],[R+4.25,h*.64-.3,h*.34-.3],[R+7.65,h*.34-.35,-.05]];
     for(const [r,y0,y1] of sheets){const ww=w*(1+.25*(r-R)/7),L=y0-y1,p=(s,y)=>[ux*r+tx*s*ww/2,y,uz*r+tz*s*ww/2],A=p(-1,y0),B=p(1,y0),C=p(1,y1),D=p(-1,y1);
       falls.push(...A,0,0,L,...B,1,0,L,...C,1,1,L,...A,0,0,L,...C,1,1,L,...D,0,1,L)}
     // mist where the water lands: two crossed soft sheets (L=-1 marks mist for the shader)
@@ -79,7 +79,8 @@ function buildTerrace(o,kit){
 
   // 7. crystal plants and open crystal blooms on the ledges and at the waterline
   //    (instanced, 8 floats: x,y,z,scale,yaw,seed,type,0; types 0 plant, 1 banner, 2 vine, 3 hanging lantern, 4 bloom)
-  const plants=(r0,r1,y,count)=>{for(let i=0,tries=0;i<count&&tries<40;tries++){const t=rnd()*TAU;if(inGap(t))continue;i++;const r=r0+(r1-r0)*rnd();const bl=rnd()<.35;props.push(r*Math.cos(t),y,r*Math.sin(t),bl?.8+.8*rnd():.7+1.5*rnd(),rnd()*TAU,rnd(),bl?4:0,0)}};
+  const big=o.big||.22; // share of large glowing crystal clusters (location type: grotto has more)
+  const plants=(r0,r1,y,count)=>{for(let i=0,tries=0;i<count&&tries<40;tries++){const t=rnd()*TAU;if(inGap(t))continue;i++;const r=r0+(r1-r0)*rnd();const bl=rnd()<.35,k=rnd();props.push(r*Math.cos(t),y,r*Math.sin(t),bl?.8+.8*k:k>1-big?2.4+1.3*(k-1+big)/big:.7+1.6*k,rnd()*TAU,rnd(),bl?4:0,0)}};
   plants(R+1.1,R+3.1,h*.64-.3,o.plants||7);plants(R+4.4,R+6.3,h*.34-.4,(o.plants||7)+2);plants(R+7.6,R+8.6,-.15,5);
   return {props:new Float32Array(props),falls:new Float32Array(falls)};
 }
