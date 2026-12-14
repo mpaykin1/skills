@@ -337,7 +337,7 @@ void main(){vec3 d=normalize(vD);float e=d.y,a=atan(d.z,d.x)/6.2832+.5,md=dot(d,
  vec3 c=mix(uFog,vec3(.004,.004,.014),smoothstep(0.,.5,e))+vec3(.1,.045,.15)*exp(-max(e,0.)*9.)*(1.-exp(-max(e,0.)*70.));
  if(e>.03&&e<.62){vec2 g=vec2(a*84.+uT*.03,e*28.),s=vec2(g.x+g.y*.577,g.y*1.155),fc=floor(s),fr=fract(s);float up=step(1.,fr.x+fr.y);vec2 cs=fc+vec2(1.+up)/3.;
   vec2 gc=vec2(cs.x-cs.y*.5,cs.y/1.155);float den=vn(gc*vec2(.16,.5))*.65+(uQ>.5?vn(gc*vec2(.05,.22)+3.)*.55:.28),band=smoothstep(.04,.13,e)*(1.-smoothstep(.3,.62,e)),near=(.3+1.*smoothstep(.45,.95,md))*(1.-.7*smoothstep(.975,.993,md));
-  float cl=smoothstep(.66,.76,den*band*near),lit=.55+.45*h2(fc*1.7+up);vec3 cc=mix(vec3(.12,.06,.22),vec3(.46,.26,.68),lit)*(.5+.8*smoothstep(.7,.99,md))+vec3(.55,.36,.14)*smoothstep(.93,.995,md)*lit;c=mix(c,cc,cl*.9);float sm=vn(gc*vec2(.09,.3)+vec2(uT*.004,0.))*vn(gc*vec2(.21,.6)-3.);c+=vec3(.15,.075,.23)*smoothstep(.18,.55,sm)*band*(.35+.9*smoothstep(.6,.97,md))*(1.-cl*.6);}
+  float cl=smoothstep(.66,.76,den*band*near),lit=.72+.28*h2(fc*1.7+up);vec3 cc=mix(vec3(.12,.06,.22),vec3(.46,.26,.68),lit)*(.5+.8*smoothstep(.7,.99,md))+vec3(.55,.36,.14)*smoothstep(.93,.995,md)*lit;c=mix(c,cc,cl*.9);float sm=vn(gc*vec2(.09,.3)+vec2(uT*.004,0.))*vn(gc*vec2(.21,.6)-3.);c+=vec3(.15,.075,.23)*smoothstep(.18,.55,sm)*band*(.35+.9*smoothstep(.6,.97,md))*(1.-cl*.6);}
  for(int L=0;L<2;L++){float fl=float(L),n=fl>.5?31.:19.,m=fl>.5?.012+.05*ridge(a,n,7.3)+.012*ridge(a,n*2.,2.1):.02+.075*ridge(a,n,3.1)+.015*ridge(a,n*3.,5.7);
   float aa=fwidth(e)*1.2+1e-5,inn=1.-smoothstep(m-aa,m+aa,e);if(inn<=0.)continue;float sl=ridge(a+.0015,n,fl>.5?7.3:3.1)-ridge(a-.0015,n,fl>.5?7.3:3.1);
   vec3 mc=(fl>.5?uFog*1.15+vec3(.012,.006,.02):uFog*1.7+vec3(.03,.012,.05))*(sl>0.?.8:1.15)+vec3(.5,.16,.6)*.22*exp(-(m-e)*(fl>.5?220.:160.))*(.6+.4*smoothstep(.4,.9,md));c=mix(c,mix(uFog,mc,smoothstep(-.012,.035,e)),inn);}
@@ -439,7 +439,7 @@ function cullAndLod(){ArchWorld.frustum(cam.PR,FRU);drawList.length=0;const e=ca
   P.band=ArchWorld.lodBand(Math.max(0,Math.hypot(x,z)-P.radXZ),BANDS);P.vis=ArchWorld.sphereVisible(FRU,x,y,z,P.rad);P.visR=P.band<4&&ArchWorld.sphereVisible(FRU,x,-P.sc[1]*.64-e[1],z,P.rad);if(P.vis||P.visR)drawList.push(P)}
  drawList.sort((a,b)=>a.band-b.band)}
 function pieceVP(P){rel([P.cx,0,P.cz],VPm);return VPm}
-function drawArch(t,reflect){gl.useProgram(AR.p);const u=AR.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uReflect,reflect?1:0);gl.uniform1f(u.uRK,1.8/2.5);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform3fv(u.uFogC,FOG);gl.uniform1f(u.uLife,1+.05*Math.sin(t*.31)+.22*pulse);
+function drawArch(t,reflect){gl.useProgram(AR.p);const u=AR.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uReflect,reflect?1:0);gl.uniform1f(u.uRK,.14);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform3fv(u.uFogC,FOG);gl.uniform1f(u.uLife,1+.05*Math.sin(t*.31)+.22*pulse);
  for(const P of drawList){if(reflect?!P.visR:!P.vis)continue;gl.uniform1i(u.uQuality,P.band<=2&&tier<3?1:0);gl.uniformMatrix4fv(u.uVP,false,pieceVP(P));gl.uniform3f(u.uEye,cam.eye[0]-P.cx,cam.eye[1],cam.eye[2]-P.cz);gl.uniform1f(u.uSeed,P.seedOff);gl.uniform4fv(u.uStyle,P.style);gl.bindVertexArray(P.vao);gl.drawArrays(gl.TRIANGLES,0,P.n)}}
 // fine lights on the architecture (white core, coloured halo, four life tempos), additive, depth-tested; fewer with distance
 function drawGlow(t,h){if(!GW)return;gl.useProgram(GW.p);const u=GW.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uH,h);gl.uniform1f(u.uLife,(1+.22*pulse)*(tier>=3?.7:1));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);

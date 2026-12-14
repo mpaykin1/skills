@@ -57,7 +57,7 @@ function buildTerrace(o,kit){
     for(const w of [-hw+.17,hw-.17]){const rail=kit.wrap(()=>{let prev=null;const m=Math.max(1,Math.round((s1-R-.3)/1.5));for(let i=0;i<=m;i++){const s=R+.3+(s1-R-.3)*i/m,p=P(s,w,h);box(p[0],h,p[2],.16,.95,.16,1,a);const q=[p[0],h+.98,p[2]];if(prev){tube(prev,q,.07,1);vases(prev,q,a)}prev=q}});if(s1-R>1.2)rail()}
     for(let s=R+7;s<s1-1.5;s+=7.5)for(const w of [-hw+.17,hw-.17]){const p=P(s,w,h),sg=Math.sign(w);lanternPost(p[0],p[2],1.9,a,false,[vx*sg,vz*sg])}
     // crystal vines hang from the deck edges over the drop (prop type 2): air below, nothing on the walk
-    for(let s=R+1.6;s<s1-1;s+=1.7+rnd()*1.1)for(const w of [-hw-.07,hw+.07])if(rnd()<.75){const p=P(s,w,h-.05);props.push(p[0],p[1],p[2],1.1+.7*rnd(),a,rnd(),2,0)}
+    for(let s=R+1.6;s<s1-1;s+=1.7+rnd()*1.1)for(const w of [-hw-.07,hw+.07])if(rnd()<.75){const p=P(s,w,h-.05);props.push(p[0],p[1],p[2],1.6+.9*rnd(),a,rnd(),2,0)}
     for(let s=R+5.2;s<s1-.8;s+=6.5){const p=P(s,0,0);box(p[0],-1.4,p[2],1.1,h-.75+1.4+.08,1.1,5,a)}}
 
   // 5. gargoyle-dragon on a pillar at a landmark node, on the outer ledge between arms
