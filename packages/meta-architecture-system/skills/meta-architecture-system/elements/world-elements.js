@@ -37,8 +37,11 @@ function buildTerrace(o,kit){
   const prof=[[0,h],[.2,h-.6],[.6,h*.64],[3.4,h*.64-.25],[3.9,h*.34],[6.6,h*.34-.3],[7.3,-1.4]];
   const ring=(k)=>ang.map((t,i)=>{const r=(R+prof[k][0])*(k<2?1:jit[i]*(1+.05*Math.sin(i*2.3+k))),y=prof[k][1]+(k>1&&k<6?(rnd()-.5)*.35:0);return [r*Math.cos(t),y,r*Math.sin(t)]});
   const rings=prof.map((_,k)=>ring(k));
+  // crags: inner rows of a cliff face bulge out by a hash of (column, row) - shared by both neighbours, no rnd() call,
+  // so the world layout does not move; every other column juts further -> vertical crystal ridges as on the etalon
+  const crag=(p,i,A,r,rows)=>{if(r>=rows)return p;const q=(Math.sin((i%n)*12.9898+r*78.233+rows*3.7+A[0][1]*.37)*43758.5453)%1,s=1+(.035+.06*Math.abs(q))*((i%2)?1.6:.6)*Math.sin(Math.PI*r/rows);return [p[0]*s,p[1],p[2]*s]};
   const cliff=kit.wrap((A,B,rows)=>{for(let i=0;i<n;i++){const a=A[i],b=A[(i+1)%n],c=B[(i+1)%n],d=B[i];let pa=a,pb=b;
-    for(let r=1;r<=rows;r++){const f=r/rows,j=r<rows?(rnd()-.5)*.5:0,pd=add(add(mul(a,1-f),mul(d,f)),[j,0,-j]),pc=add(add(mul(b,1-f),mul(c,f)),[-j*.6,0,j*.6]);quad(pa,pb,pc,pd,5,true);pa=pd;pb=pc}}});
+    for(let r=1;r<=rows;r++){const f=r/rows,j=r<rows?(rnd()-.5)*.5:0,pd=crag(add(add(mul(a,1-f),mul(d,f)),[j,0,-j]),i,A,r,rows),pc=crag(add(add(mul(b,1-f),mul(c,f)),[-j*.6,0,j*.6]),i+1,A,r,rows);quad(pa,pb,pc,pd,5,true);pa=pd;pb=pc}}});
   for(let k=0;k<prof.length-1;k++){const dy=Math.abs(prof[k][1]-prof[k+1][1]);cliff(rings[k],rings[k+1],Math.max(1,Math.min(4,Math.round(dy/3.2))))}
 
   // 2. plaza top (floor material) and its kerb
