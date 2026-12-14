@@ -1,4 +1,4 @@
-/* CHALK SCRIPT ENGINE v1.0 — меловой рукописный шрифт и рисунки штрих за штрихом.
+/* CHALK SCRIPT ENGINE v1.1 — меловой рукописный шрифт и рисунки штрих за штрихом.
    Нативный WebGL2, без Three.js. Оптимизация по META HYBRID × ATLAS × LITHIUM:
    - ATLAS: каждая буква разбирается в штрихи один раз (кэш-атлас глифов), вся сцена —
      один индексированный инстанс-буфер, загружается в видеокарту один раз, 1 отрисовка за кадр.
@@ -141,13 +141,41 @@
     'layout(location=1) in vec4 aSeg;\n' +   // p0, p1
     'layout(location=2) in vec4 aLen;\n' +   // s0, длина штриха, tStart, tDur
     'layout(location=3) in vec4 aSty;\n' +   // полуширина, стиль, флаги, seed
-    'layout(location=4) in float aGrp;\n' +
-    'uniform vec2 uScale, uOff; uniform float uTime, uBoil, uPx; uniform float uGA[8];\n' +
+    'layout(location=4) in vec4 aA;\n' +    // группа, тип анимации A, амплитуда, частота
+    'layout(location=5) in vec4 aB;\n' +    // фаза A, k A, опора A (x,y)
+    'layout(location=6) in vec4 aK;\n' +    // тип B, амплитуда, частота, фаза (движение всего объекта)
+    'layout(location=7) in vec4 aE;\n' +    // k B, опора B (x,y), сдвиг фазы по x (волна по телу)
+    'uniform vec2 uScale, uOff; uniform float uTime, uBoil, uPx, uAT; uniform float uGA[8];\n' +
     'out vec2 vUV; out vec4 vD; out vec4 vT; out float vSeed, vA;\n' +
     'vec2 boil(vec2 p){ float t=uTime*uBoil; return vec2(sin(p.x*0.61+t*1.7+sin(p.y*0.43+t)), cos(p.y*0.57+t*1.3+sin(p.x*0.37-t*0.8)))*0.07*uBoil; }\n' +
+    'vec2 rot(vec2 p, vec2 c, float a){ float cs=cos(a), sn=sin(a); p-=c; return c+vec2(p.x*cs-p.y*sn, p.x*sn+p.y*cs); }\n' +
+    'float fade=1.0;\n' +
+    // ПРОЦЕДУРНАЯ АНИМАЦИЯ: гармоники, волна по сегментам, всё по времени (не по кадрам)
+    'vec2 anim(vec2 p, float ty, float am, float fr, float ph, float k, vec2 c, float sd, vec2 m){\n' +
+    ' if(ty<0.5) return p; float t=uAT*fr+ph;\n' +
+    ' if(ty<1.5){ float h=clamp((p.y-c.y)/k,0.0,1.6); return rot(p,c,sin(t)*am*h*h); }\n' +                       // 1 качание (дерево, трава, хвост)
+    ' if(ty<2.5){ p.y+=sin(t)*am; return rot(p,c,sin(t*0.71+1.3)*am*0.05); }\n' +                                  // 2 покачивание на волне / парение
+    ' if(ty<3.5) return rot(p,c,t*am);\n' +                                                                         // 3 вращение (шестерня, колесо)
+    ' if(ty<4.5) return rot(p,c,sin(t)*am*(p.x<c.x?-1.0:1.0));\n' +                                               // 4 взмах крыльев (зеркально)
+    ' if(ty<5.5){ float d=abs(p.x-c.x)/k; p.y+=sin((p.x-c.x)*1.7/k-t)*am*min(d,1.0); return p; }\n' +             // 5 волна по телу (рыба, змей, флаг)
+    ' if(ty<6.5){ float d=max(p.y-c.y,0.0); p.x+=sin(t*1.7+p.y*1.3/k)*am*d/k; p.y=c.y+d*(1.0+0.14*sin(t*2.3+p.x*0.9/k)); return p; }\n' + // 6 пламя
+    ' if(ty<7.5){ float f=fract(t*0.5+sd*0.6180339); fade=sin(f*3.14159); p.y+=f*k*sign(am); p.x+=sin(t*1.3+sd*6.0)*abs(am); return p; }\n' + // 7 частица (дым вверх, дождь вниз)
+    ' if(ty<8.5){ p.y+=abs(sin(t))*am; return rot(p,c,sin(t)*0.05); }\n' +                                         // 8 шаг
+    ' if(ty<9.5) return c+(p-c)*(1.0+am*sin(t));\n' +                                                               // 9 пульс (свечение, сердце)
+    ' if(ty<10.5) return p+vec2(cos(k),sin(k))*sin(t)*am;\n' +                                                       // 10 поршень
+    ' if(ty<11.5) return rot(p,c,sin(t)*am);\n' +                                                                    // 11 маятник (рука, рычаг)
+    ' if(ty<12.5) return p+vec2(cos(t+sd),sin(t*1.3+sd))*am;\n' +                                                   // 12 кружение
+    ' if(ty<13.5){ float q=floor(t*4.0); return p+(vec2(fract(sin(q*12.9+sd)*437.5),fract(sin(q*78.2+sd)*917.3))-0.5)*am; }\n' + // 13 дрожь / разряд
+    ' { float w=mod(m.x-c.x+t*am,k); fade=min(1.0,min(w,k-w)/(k*0.12)); p.x+=c.x+w-m.x; return p; }\n' +         // 14 плывёт с краю на край (отрезок целиком)
+    '}\n' +
     'void main(){\n' +
-    ' float ga=uGA[int(aGrp)];\n' +
-    ' vec2 p0=aSeg.xy+boil(aSeg.xy), p1=aSeg.zw+boil(aSeg.zw);\n' +
+    ' float ga=uGA[int(aA.x)];\n' +
+    ' vec2 q0=aSeg.xy, q1=aSeg.zw; float sh=aE.w;\n' +
+    ' vec2 m=(q0+q1)*0.5;\n' +
+    ' q0=anim(q0,aA.y,aA.z,aA.w,aB.x+q0.x*sh,aB.y,aB.zw,aSty.w,m); float fa=fade; fade=1.0;\n' +
+    ' q1=anim(q1,aA.y,aA.z,aA.w,aB.x+q1.x*sh,aB.y,aB.zw,aSty.w,m); fa=min(fa,fade); fade=1.0; m=(q0+q1)*0.5;\n' +
+    ' q0=anim(q0,aK.x,aK.y,aK.z,aK.w,aE.x,aE.yz,0.0,m); fa=min(fa,fade); fade=1.0; q1=anim(q1,aK.x,aK.y,aK.z,aK.w,aE.x,aE.yz,0.0,m); fa=min(fa,fade);\n' +
+    ' vec2 p0=q0+boil(q0), p1=q1+boil(q1);\n' +
     ' vec2 d=p1-p0; float L=max(length(d),1e-4); vec2 t=d/L; vec2 n=vec2(-t.y,t.x);\n' +
     ' float hw=aSty.x, st=aSty.y, fl=aSty.z;\n' +
     ' float isS=mod(fl,2.0), isE=floor(fl*0.5);\n' +
@@ -158,7 +186,7 @@
     ' vec2 pos = p0 + t*u + n*aC.y*ac;\n' +
     ' if(ga<0.003 || uTime<aLen.z) pos=vec2(1e4);\n' +   // LITHIUM: не начатое и невидимое — не растеризуется
     ' gl_Position=vec4(pos*uScale+uOff,0.0,1.0);\n' +
-    ' vUV=vec2(u, aC.y*ac/hw); vD=vec4(aLen.x, aLen.y, L, hw); vT=vec4(aLen.z, aLen.w, st, fl); vSeed=aSty.w; vA=ga;\n' +
+    ' vUV=vec2(u, aC.y*ac/hw); vD=vec4(aLen.x, aLen.y, L, hw); vT=vec4(aLen.z, aLen.w, st, fl); vSeed=aSty.w; vA=ga*fa;\n' +
     '}';
 
   var FS = '#version 300 es\nprecision highp float;\n' +
@@ -240,7 +268,7 @@
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     var U = {};
-    ['uScale', 'uOff', 'uTime', 'uBoil', 'uPx', 'uGA'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['uScale', 'uOff', 'uTime', 'uBoil', 'uPx', 'uGA', 'uAT'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
     var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     var qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
@@ -249,13 +277,23 @@
     var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
     var instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
-    var STRIDE = 13 * 4;
-    [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 1, 48]].forEach(function (a) {
+    var NF = 28, STRIDE = NF * 4;
+    [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 4, 48], [5, 4, 64], [6, 4, 80], [7, 4, 96]].forEach(function (a) {
       gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, STRIDE, a[2]); gl.vertexAttribDivisor(a[0], 1);
     });
     gl.bindVertexArray(null);
 
-    var segs = [], count = 0, groups = [], seedN = 1;
+    var segs = [], count = 0, groups = [], seedN = 1, tags = {}, animated = false;
+    var ANIM = { sway: 1, bob: 2, spin: 3, flap: 4, wave: 5, flame: 6, particle: 7, walk: 8, pulse: 9, piston: 10, swing: 11, orbit: 12, jitter: 13, drift: 14 };
+    // анимация: { type, amp, freq, phase, k, pivot:[x,y], shift } в локальных единицах рисунка
+    var DIST = { 2: 1, 5: 1, 7: 1, 8: 1, 10: 1, 12: 1, 13: 1, 14: 1 };   // у этих типов амплитуда — расстояние
+    function animVec(a, tr) {
+      if (!a) return [0, 0, 0, 0, 1, 0, 0, 0];
+      var ty = typeof a.type === 'number' ? a.type : (ANIM[a.type] || 0), pv = tr(a.pivot || [0, 0]);
+      if (ty) animated = true;
+      var am = (a.amp || 0) * (DIST[ty] ? tr.s : 1), kk = (a.k == null ? 1 : a.k) * (ty === 10 ? 1 : tr.s);
+      return [ty, am, a.freq || 1, a.phase || 0, kk, pv[0], pv[1], (a.shift || 0) / tr.s];
+    }
     var groupAlpha = new Float32Array(8);
     var cam = { x: 0, y: 0, z: 1 };
 
@@ -269,9 +307,16 @@
       var seed = rnd() * 10, style = o.style === 'pen' ? 1 : 0, g = o.group || 0;
       for (var j = 0; j < pts.length - 1; j++) {
         var flags = (j === 0 ? 1 : 0) + (j === pts.length - 2 ? 2 : 0);
+        var A = o.A || animVec(null), B = o.B || animVec(null);
         segs.push(pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1],
           lens[j], total, o.t + dur * lens[j] / total, dur * (lens[j + 1] - lens[j]) / total,
-          o.hw, style, flags, seed, g);
+          o.hw, style, flags, seed,
+          g, A[0], A[1], A[2], A[3], A[4], A[5], A[6],
+          B[0], B[1], B[2], B[3], B[4], B[5], B[6], A[7]);
+      }
+      if (o.tag != null) {
+        var tb = tags[o.tag] || (tags[o.tag] = { minX: 1e9, minY: 1e9, maxX: -1e9, maxY: -1e9 });
+        pts.forEach(function (p) { tb.minX = Math.min(tb.minX, p[0]); tb.maxX = Math.max(tb.maxX, p[0]); tb.minY = Math.min(tb.minY, p[1]); tb.maxY = Math.max(tb.maxY, p[1]); });
       }
       var gb = groups[g] || (groups[g] = { minX: 1e9, minY: 1e9, maxX: -1e9, maxY: -1e9, end: 0 });
       pts.forEach(function (p) {
@@ -318,6 +363,8 @@
       var pen = d.style === 'pen';
       var space = d.size * (pen ? 0.34 : 0.45), track = pen ? d.size * 0.2 : d.hw * 1.6 + d.size * 0.06;
       var condense = pen ? 0.62 : 1;
+      var ttr = function (p) { return p; }; ttr.s = 1;
+      var TA = o.anim ? animVec(o.anim, ttr) : null, TB = o.anim2 ? animVec(o.anim2, ttr) : null;
       lines.forEach(function (line, li) {
         var items = [], w = 0;
         for (var c of line) {
@@ -336,7 +383,7 @@
           g.strokes.forEach(function (s) {
             var pts = s.map(function (p) { return [x + p[0] * kx + p[1] * ky * shear + (rnd() - 0.5) * d.hw * 0.25, y + dy0 + p[1] * ky + (rnd() - 0.5) * d.hw * 0.25]; });
             pts = pen ? wobble(pts, d.size * 0.012, d.size * 0.22) : wobble(pts, d.hw * 0.1, d.hw * 2.2);
-            t = addStroke(pts, { t: t, speed: d.speed, hw: d.hw, style: d.style, group: d.group }) + d.gap;
+            t = addStroke(pts, { t: t, speed: d.speed, hw: d.hw, style: d.style, group: d.group, A: TA, B: TB, tag: o.tag }) + d.gap;
           });
           x += g.w * kx + track;
         });
@@ -348,10 +395,12 @@
     function shape(src, o) {
       o = o || {}; var d = styleDefaults(o), sc = o.scale || 1, t = d.t;
       var strokes = typeof src === 'string' ? parseStrokes(src) : src;
+      var tr = function (p) { return [(o.x || 0) + p[0] * sc, (o.y || 0) + p[1] * sc]; }; tr.s = sc;
+      var A = o.anim ? animVec(o.anim, tr) : o.A, B = o.anim2 ? animVec(o.anim2, tr) : o.B;
       strokes.forEach(function (s) {
-        var pts = s.map(function (p) { return [(o.x || 0) + p[0] * sc, (o.y || 0) + p[1] * sc]; });
+        var pts = s.map(tr);
         if (o.wobble !== false) pts = d.style === 'pen' ? wobble(pts, d.hw * 0.5, d.hw * 9) : wobble(pts, d.hw * 0.1, d.hw * 2.2);
-        t = addStroke(pts, { t: t, speed: d.speed, hw: d.hw, style: d.style, group: d.group }) + d.gap;
+        t = addStroke(pts, { t: t, speed: d.speed, hw: d.hw, style: d.style, group: d.group, A: A, B: B, tag: o.tag }) + d.gap;
       });
       return t;
     }
@@ -378,16 +427,18 @@
       var ca2 = Math.cos(ang), sa2 = Math.sin(ang);
       var back = zig.map(function (p) { return [p[0] * ca2 - p[1] * sa2, p[0] * sa2 + p[1] * ca2]; });
       if (back.length < 2) return o.start || 0;
-      return shape([back], Object.assign({}, o, { x: 0, y: 0, scale: 1, wobble: false }));
+      var tr = function (p) { return [(o.x || 0) + p[0] * sc, (o.y || 0) + p[1] * sc]; }; tr.s = sc;
+      return shape([back], Object.assign({}, o, { x: 0, y: 0, scale: 1, wobble: false, anim: null, anim2: null,
+        A: o.anim ? animVec(o.anim, tr) : o.A, B: o.anim2 ? animVec(o.anim2, tr) : o.B }));
     }
 
     function build() {
-      count = segs.length / 13;
+      count = segs.length / NF;
       gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(segs), gl.STATIC_DRAW);   // одна загрузка на сцену
       return count;
     }
-    function clear() { segs = []; count = 0; groups = []; seedN = 1; }
+    function clear() { segs = []; count = 0; groups = []; seedN = 1; tags = {}; animated = false; }
 
     function resize() {
       var dpr = Math.min(root.devicePixelRatio || 1, 2);
@@ -395,7 +446,7 @@
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     }
 
-    function render(time, boil) {
+    function render(time, boil, atime) {
       resize();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -405,7 +456,7 @@
       var z = cam.z; // пикселей на единицу
       gl.uniform2f(U.uScale, 2 * z / canvas.width, 2 * z / canvas.height);
       gl.uniform2f(U.uOff, -cam.x * 2 * z / canvas.width, -cam.y * 2 * z / canvas.height);
-      gl.uniform1f(U.uTime, time); gl.uniform1f(U.uBoil, boil == null ? 1 : boil); gl.uniform1f(U.uPx, 1 / z);
+      gl.uniform1f(U.uTime, time); gl.uniform1f(U.uAT, atime == null ? time : atime); gl.uniform1f(U.uBoil, boil == null ? 1 : boil); gl.uniform1f(U.uPx, 1 / z);
       gl.uniform1fv(U.uGA, groupAlpha);
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, count);   // ОДНА отрисовка на всю сцену
@@ -425,6 +476,8 @@
       gl: gl, text: text, shape: shape, hatch: hatch, build: build, clear: clear, render: render,
       cam: cam, fitTarget: fitTarget, groupAlpha: groupAlpha,
       groupEnd: function (g) { return groups[g] ? groups[g].end : 0; },
+      tagBounds: function (k) { return tags[k]; }, tagKeys: function () { return Object.keys(tags); },
+      isAnimated: function () { return animated; }, ANIM: ANIM,
       count: function () { return count; },
       hasGlyph: function (c) { return !!glyph(c); }
     };

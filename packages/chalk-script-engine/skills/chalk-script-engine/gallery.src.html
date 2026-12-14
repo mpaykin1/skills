@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Меловая галерея — всё из наших игр</title>
+<meta name="claude:search" content="Чёрная доска, на которой мелом штрих за штрихом рисуются персонажи, звери, машины, дома, деревья, механизмы, оружие и эффекты из всех наших игр, и каждый рисунок живёт: ходит, машет крыльями, крутится, горит, качается на ветру. Разделы выбираются в меню. Нажатие на рисунок приближает камеру.">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+  body{position:fixed;inset:0}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #mb{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);width:46px;height:46px;border:0;background:transparent;padding:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;opacity:.82}
+  #mb:active{opacity:1;transform:scale(.94)}
+  #mb svg{width:100%;height:100%;display:block}
+  #menu{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 10px);width:min(290px,calc(100vw - 20px));max-height:calc(100% - 80px - env(safe-area-inset-top));overflow:auto;box-sizing:border-box;padding:12px;background:rgba(14,14,14,.94);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#eee;font:15px/1.35 -apple-system,system-ui,"Segoe UI",sans-serif;z-index:3;transform-origin:top right;transform:scale(.96) translateY(-6px);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+  #menu.open{opacity:1;transform:none;pointer-events:auto}
+  #secs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+  #secs button{padding:9px 6px;font-size:14px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.28);border-radius:9px;cursor:pointer;text-align:left;line-height:1.2}
+  #secs button span{display:block;color:#888;font-size:12px}
+  #secs button.on{background:#f2f2f2;color:#000;border-color:#f2f2f2}
+  #secs button.on span{color:#555}
+  #menu h4{margin:2px 0 6px;font-size:12px;font-weight:600;color:#888;letter-spacing:.06em;text-transform:uppercase}
+  #games{display:grid;grid-template-columns:1fr;gap:5px;margin:0 0 10px}
+  #games button{padding:8px 8px;font-size:14px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:9px;cursor:pointer;text-align:left;line-height:1.2}
+  #games button span{color:#888;font-size:12px;margin-left:6px}
+  #games button.on{background:#f2f2f2;color:#000;border-color:#f2f2f2}
+  #games button.on span{color:#555}
+  #pg{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  #pg button{flex:0 0 44px;height:38px;font-size:18px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:9px;cursor:pointer}
+  #pg div{flex:1;text-align:center;color:#ccc;font-size:14px}
+  #menu .ck{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#ccc;font-size:14px}
+  #menu button.b{width:100%;padding:10px 8px;font-size:15px;color:#eee;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:9px;cursor:pointer;margin-top:2px}
+  #menu .note{margin-top:10px;color:#777;font-size:12px}
+  #fb{display:none;position:fixed;inset:0;align-items:center;justify-content:center;color:#fff;font:600 9vmin Georgia,serif;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fb">Мел не открылся: нужен браузер с WebGL2</div>
+<button id="mb" aria-label="Меню">
+  <svg viewBox="0 0 46 46" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 14.5 L18 13.8 L26 14.6 L35 14" stroke-width="3.2"/>
+    <path d="M12 14.9 L24 15.4 L34.5 14.6" stroke-width="1.2" opacity=".55"/>
+    <path d="M10.5 23.2 L19 22.6 L27 23.4 L35.5 22.8" stroke-width="3.2"/>
+    <path d="M12 23.8 L25 23.9 L34 23.2" stroke-width="1.2" opacity=".55"/>
+    <path d="M11 31.6 L20 31.1 L28 31.8 L35 31.3" stroke-width="3.2"/>
+    <path d="M13 32.2 L26 32.3 L34.6 31.6" stroke-width="1.2" opacity=".55"/>
+  </svg>
+</button>
+<div id="menu" role="dialog" aria-label="Разделы галереи">
+  <div id="pg"><button id="pp" aria-label="Предыдущая страница">‹</button><div id="pn"></div><button id="pnx" aria-label="Следующая страница">›</button></div>
+  <h4>Общие разделы</h4>
+  <div id="secs"></div>
+  <h4>Каждая игра — всё, что в ней есть</h4>
+  <div id="games"></div>
+  <div class="ck"><input id="icap" type="checkbox" checked><label for="icap">Подписи под рисунками</label></div>
+  <div class="ck"><input id="ib" type="checkbox" checked><label for="ib">Живое дрожание линий</label></div>
+  <div class="ck"><input id="itour" type="checkbox" checked><label for="itour">Камера сама показывает рисунки</label></div>
+  <button class="b" id="rp">Нарисовать заново</button>
+  <div class="note">Нажмите на рисунок — камера подлетит ближе. Ещё нажатие — назад. Смахните влево или вправо — следующая страница.</div>
+</div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*LIB*/
+</script>
+<script>
+/*GAMESDATA*/
+</script>
+<script>
+/*GAMES*/
+</script>
+<script>
+(function(){
+  'use strict';
+  var canvas=document.getElementById('c');
+  var cs=null;
+  try{ cs=ChalkScript.create(canvas); }catch(e){ console.warn(e); cs=null; }
+  if(!cs||!window.ChalkLib){ document.getElementById('fb').style.display='flex'; return; }
+  var L=window.ChalkLib, G=window.ChalkGames||{games:[]}, $=function(id){return document.getElementById(id);};
+  var S={sec:'chars',page:0,cap:true,boil:true,tour:true};
+  try{ var sv=JSON.parse(localStorage.getItem('chalkGallery')||'null'); if(sv) Object.assign(S,sv); }catch(e){}
+  // ---- источники рисунков: 8 общих разделов библиотеки + каждая игра отдельно ('g'+номер) ----
+  var PAGE=20;
+  function gIndex(sec){ return sec.charAt(0)==='g' && sec.charAt(1)===':' ? +sec.slice(2) : -1; }
+  function secTitle(sec){ var gi=gIndex(sec); if(gi>=0) return G.games[gi]?G.games[gi].title:''; var f=L.sections.filter(function(s){return s[0]===sec;})[0]; return f?f[1]:''; }
+  function secAll(sec){
+    var gi=gIndex(sec);
+    if(gi>=0){ var g=G.games[gi], a=[]; if(!g) return a;
+      for(var i=0;i<g.n;i++) (function(i){ a.push({id:'g'+gi+'_'+i, ru:G.item(gi,i).ru, draw:function(o){ return G.draw(cs,gi,i,o); }}); })(i);
+      return a; }
+    return L.items.filter(function(it){return it.sec===sec;}).map(function(it){ return {id:it.id, ru:it.ru, draw:function(o){ return L.draw(cs,it.id,o); }}; });
+  }
+  function pages(sec){ return Math.max(1,Math.ceil(secAll(sec).length/PAGE)); }
+  if(!secTitle(S.sec)) { S.sec='chars'; S.page=0; }
+  S.page=Math.max(0,Math.min(pages(S.sec)-1,S.page|0));
+  $('icap').checked=S.cap; $('ib').checked=S.boil; $('itour').checked=S.tour;
+
+  // ---- раскладка: сетка ячеек 26×30, число колонок — чтобы рисунок был как можно крупнее ----
+  var CW=26, CH=30, TITLE=12;
+  var plan={end:0,cols:0,items:[],sec:''};
+  function bestCols(n){
+    var w=canvas.clientWidth||1, h=canvas.clientHeight||1, best=1, bz=0;
+    for(var c=1;c<=n;c++){ var r=Math.ceil(n/c), z=Math.min(w/(c*CW+4), h/(r*CH+TITLE+6)); if(z>bz){ bz=z; best=c; } }
+    return best;
+  }
+  function build(){
+    var all=secAll(S.sec), np=Math.max(1,Math.ceil(all.length/PAGE));
+    S.page=Math.max(0,Math.min(np-1,S.page|0));
+    var items=all.slice(S.page*PAGE,(S.page+1)*PAGE), n=items.length, cols=bestCols(n), rows=Math.ceil(n/cols);
+    cs.clear();
+    var gw=cols*CW, x0=-gw/2+3, top=rows*CH/2;
+    var name=secTitle(S.sec).toUpperCase()+(np>1?'  '+(S.page+1)+'/'+np:'');
+    var tsz=Math.min(4.2, Math.max(2.4, (gw-4)/Math.max(8,name.length)/0.82));
+    var T=cs.text(name,{size:tsz,x:0,y:top+5,group:2,start:0.15,tag:'__title'});
+    plan.items=[];
+    items.forEach(function(it,i){
+      var c=i%cols, r=Math.floor(i/cols);
+      var ox=x0+c*CW, oy=top-(r+1)*CH+6.5;                          // низ рисунка
+      var st=0.55+i*0.26;
+      var te=it.draw({x:ox,y:oy,scale:1,start:st,tag:it.id,group:0});
+      var cap=it.ru.toUpperCase(), csz=Math.min(2.1, 23/Math.max(1,cap.length)/0.82);
+      var tc=cs.text(cap,{style:'pen',size:csz,x:ox+10,y:oy-3.6,group:1,start:te+0.05});
+      plan.items.push({id:it.id,x:ox+10,y:oy+10,end:te});
+      T=Math.max(T,te+0.8,tc+0.3);
+    });
+    plan.end=T; plan.cols=cols; plan.sec=S.sec; plan.page=S.page; plan.pages=np;
+    $('pn').textContent='Страница '+(S.page+1)+' из '+np;
+    cs.build();
+    camInit=true; t0=performance.now(); focus=-1; lastTouch=performance.now();
+  }
+
+  // ---- время, камера с инерцией, экскурсия при бездействии ----
+  var t0=performance.now(), last=t0, camInit=true, raf=0, focus=-1, lastTouch=t0;
+  var capA=S.cap?1:0, vel={x:0,y:0,z:0};
+  function overview(){
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=canvas.clientWidth*dpr, h=canvas.clientHeight*dpr;
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    plan.items.concat([{id:'__title'}]).forEach(function(it){ var b=cs.tagBounds(it.id); if(!b) return; x0=Math.min(x0,b.minX); x1=Math.max(x1,b.maxX); y0=Math.min(y0,b.minY); y1=Math.max(y1,b.maxY); });
+    y0-=5.5;                                               // место под подписи
+    return {x:(x0+x1)/2, y:(y0+y1)/2, z:Math.min(w*0.95/(x1-x0+2), h*0.9/(y1-y0+2))};
+  }
+  function cellTarget(k){
+    var b=cs.tagBounds(plan.items[k].id), dpr=Math.min(window.devicePixelRatio||1,2);
+    var w=canvas.clientWidth*dpr, h=canvas.clientHeight*dpr, bw=Math.max(b.maxX-b.minX,12), bh=Math.max(b.maxY-b.minY,12)+6;
+    return {x:(b.minX+b.maxX)/2, y:(b.minY+b.maxY)/2-2.5, z:Math.min(w*0.78/bw, h*0.66/bh)};
+  }
+  function frame(now){
+    raf=0;
+    if(document.hidden) return;                    // LITHIUM: скрытая вкладка не рисуется
+    var dt=Math.min(0.1,(now-last)/1000); last=now;
+    var t=(now-t0)/1000, fixed=window.__fixedTime!=null;
+    if(fixed) t=window.__fixedTime;
+    // экскурсия: после рисования и 5 секунд без касаний камера по очереди подлетает к рисункам
+    var f=focus;
+    if(f<0 && S.tour && !fixed && t>plan.end+1.5 && now-lastTouch>5000){
+      var step=Math.floor((now-lastTouch-5000)/4200), cyc=plan.items.length+2;
+      if(step>=cyc){ if(plan.pages>1){ turn(1,true); return kick(); } }
+      var k=step%cyc; f = k<plan.items.length ? k : -1;
+    }
+    var tg = f>=0 ? cellTarget(f) : overview();
+    // дыхание камеры: медленный дрейф, никогда не стоит мёртво
+    var u=1/tg.z;
+    tg.x+=Math.sin(t*0.19)*u*4; tg.y+=Math.cos(t*0.15)*u*3; tg.z*=1+0.008*Math.sin(t*0.11);
+    if(camInit||fixed){ cs.cam.x=tg.x; cs.cam.y=tg.y; cs.cam.z=tg.z; vel.x=vel.y=vel.z=0; camInit=false; }
+    else {
+      // тяжёлая камера: пружина с затуханием — разгон и мягкое торможение, с лёгким запаздыванием
+      var K=7.5, D=2*Math.sqrt(K)*0.92;
+      vel.x+=((tg.x-cs.cam.x)*K - vel.x*D)*dt; cs.cam.x+=vel.x*dt;
+      vel.y+=((tg.y-cs.cam.y)*K - vel.y*D)*dt; cs.cam.y+=vel.y*dt;
+      var lz=Math.log(cs.cam.z), ltz=Math.log(tg.z);
+      vel.z+=((ltz-lz)*K - vel.z*D)*dt; cs.cam.z=Math.exp(lz+vel.z*dt);
+    }
+    capA+=((S.cap?1:0)-capA)*(1-Math.exp(-dt*5)); if(fixed) capA=S.cap?1:0;
+    cs.groupAlpha[0]=1; cs.groupAlpha[1]=capA; cs.groupAlpha[2]=1;
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cs.render(t, (S.boil&&!reduce)?1:0, reduce? t*0.35 : t);
+    window.__chalkFrames=(window.__chalkFrames||0)+1;
+    raf=requestAnimationFrame(frame);              // рисунки живут — кадр идёт всегда (вкладка скрыта — стоп)
+  }
+  function kick(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) kick(); });
+  var lastCols=0;
+  window.addEventListener('resize',function(){
+    var n=plan.items.length; if(n && bestCols(n)!==plan.cols){ var keep=(performance.now()-t0)/1000; build(); t0=performance.now()-keep*1000; }
+    kick();
+  });
+
+  // ---- касание: подлететь к рисунку / вернуться ----
+  var down=null;
+  function turn(d,auto){
+    var np=pages(S.sec); if(np<2) return false;
+    var keepTour=auto;
+    S.page=(S.page+d+np)%np; save(); build(); if(keepTour) lastTouch=performance.now()-5000; return true;
+  }
+  canvas.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY,t:performance.now()}; menu.classList.remove('open'); lastTouch=performance.now(); });
+  canvas.addEventListener('pointercancel',function(){ down=null; });
+  canvas.addEventListener('pointerup',function(e){
+    if(!down) return; var dx=e.clientX-down.x, dy=e.clientY-down.y, quick=performance.now()-down.t<700; down=null;
+    lastTouch=performance.now();
+    if(quick && Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4){ turn(dx<0?1:-1); kick(); return; }
+    if(Math.abs(dx)>14||Math.abs(dy)>14) return;
+    var dpr=Math.min(window.devicePixelRatio||1,2), r=canvas.getBoundingClientRect();
+    var wx=cs.cam.x+((e.clientX-r.left)*dpr-canvas.clientWidth*dpr/2)/cs.cam.z;
+    var wy=cs.cam.y-((e.clientY-r.top)*dpr-canvas.clientHeight*dpr/2)/cs.cam.z;
+    if(focus>=0){ focus=-1; return; }
+    var best=-1, bd=1e9;
+    plan.items.forEach(function(it,i){ var d=Math.max(Math.abs(wx-it.x)/13,Math.abs(wy-it.y+2)/15); if(d<1&&d<bd){ bd=d; best=i; } });
+    focus=best;
+  });
+
+  // ---- меню ☰ ----
+  var menu=$('menu'), secs=$('secs');
+  L.sections.forEach(function(s){
+    var n=L.items.filter(function(it){return it.sec===s[0];}).length;
+    var b=document.createElement('button'); b.dataset.sec=s[0];
+    var w=(n%10===1&&n%100!==11)?'рисунок':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'рисунка':'рисунков';
+    b.innerHTML=s[1]+'<span>'+n+' '+w+'</span>';
+    b.addEventListener('click',function(){ S.sec=s[0]; S.page=0; save(); mark(); build(); kick(); menu.classList.remove('open'); });
+    secs.appendChild(b);
+  });
+  var gl=$('games');
+  G.games.forEach(function(g,gi){
+    var b=document.createElement('button'); b.dataset.sec='g:'+gi;
+    b.appendChild(document.createTextNode(g.title)); var sp=document.createElement('span'); sp.textContent=g.n; b.appendChild(sp);
+    b.addEventListener('click',function(){ S.sec='g:'+gi; S.page=0; save(); mark(); build(); kick(); menu.classList.remove('open'); });
+    gl.appendChild(b);
+  });
+  $('pp').addEventListener('click',function(e){ e.stopPropagation(); turn(-1); kick(); });
+  $('pnx').addEventListener('click',function(e){ e.stopPropagation(); turn(1); kick(); });
+  function mark(){ [].forEach.call(secs.children,function(b){ b.classList.toggle('on',b.dataset.sec===S.sec); }); [].forEach.call(gl.children,function(b){ b.classList.toggle('on',b.dataset.sec===S.sec); }); }
+  function save(){ try{ localStorage.setItem('chalkGallery',JSON.stringify(S)); }catch(e){} }
+  $('mb').addEventListener('click',function(e){ e.stopPropagation(); menu.classList.toggle('open'); });
+  $('icap').addEventListener('change',function(){ S.cap=$('icap').checked; save(); });
+  $('ib').addEventListener('change',function(){ S.boil=$('ib').checked; save(); });
+  $('itour').addEventListener('change',function(){ S.tour=$('itour').checked; save(); lastTouch=performance.now(); });
+  $('rp').addEventListener('click',function(){ build(); kick(); menu.classList.remove('open'); });
+
+  window.__chalk={cs:cs,plan:plan,build:build,S:S,kick:kick,pages:pages,games:G.games.length,
+    setSec:function(s,p){ S.sec=s; S.page=p||0; mark(); build(); }, setPage:function(p){ S.page=p; build(); }};
+  mark(); build(); kick();
+})();
+</script>
+</body>
+</html>
