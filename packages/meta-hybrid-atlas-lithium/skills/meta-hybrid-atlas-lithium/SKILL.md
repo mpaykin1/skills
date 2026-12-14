@@ -16,3 +16,7 @@ description: Mandatory procedural hybrid native WebGL2 architecture for game wor
 
 ## Protected architecture and rollback
 Before replacing any geometry, capture its semantic walkable surfaces, portal clearance and original mesh/collider transform. For each generated bridge or palace, require a connected path for the intended agent's actual radius and height, including both entry and exit, and verify it on the same collider used in the game. Reject a smaller build if it breaks traversal or introduces blocked openings; retain the last accepted build. This is an acceptance contract, not evidence of runtime implementation.
+
+
+## Atlas × Lithium 17 — модуль контактов вихря
+Исполняемый патч: `runtime-v17/apply.mjs` применить к чистой модульной сборке Atlas 16 из ветки `lab/atlas-lithium-v16` (`lab/atlas-lithium-v16/`), затем выполнить `node build.mjs Atlas.html tornado`. Модули `07b-vortex-physics.part`, `08-ice-sand.part` сохраняют старую геометрию арки и подключают общее поле ветра, закреплённую растительность и траектории каменных фрагментов с шагом 1/60 с. Не выдавать локальные столкновения с грунтом за полноценный native Lithium physics. Статус задачи 41 — частично: численная проверка выполнена, визуальная проверка заблокирована отсутствием WebGL2. Не менять основной каталог вручную.

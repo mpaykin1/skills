@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const base=resolve(process.argv[2]||'.'),root=new URL('./',import.meta.url);
+const path=p=>resolve(base,p),manifest=JSON.parse(readFileSync(path('modules.json'),'utf8'));
+if(manifest.order.includes('07b-vortex-physics.part'))throw Error('Already patched');
+const core=readFileSync(path('modules/00-core.part'),'utf8'),build=readFileSync(path('build.mjs'),'utf8');
+if(!core.includes('return vec3(dir*n*g,g);')||!core.includes('Lithium 16 ·')||!build.includes("html.replace('const __ATLAS_START_VIEW__=26;',"))throw Error('Expected Atlas16 source');
+copyFileSync(new URL('07b-vortex-physics.part',root),path('modules/07b-vortex-physics.part'));
+copyFileSync(new URL('08-ice-sand.part',root),path('modules/08-ice-sand.part'));
+writeFileSync(path('modules/00-core.part'),core.replace('Lithium 16 ·','Lithium 17 ·').replace('return vec3(dir*n*g,g);',"vec2 vc=vec2(-57.+2.8*sin(seconds*.16),-17.+2.2*cos(seconds*.13));vec2 vd=worldXZ-vc;float vr=length(vd),va=exp(-(vr-1.9)*(vr-1.9)/9.);vec2 gustV=vec2(-vd.y*13.-vd.x*3.,vd.x*13.-vd.y*3.)/max(.4,vr)*va;return vec3(dir*n*g+gustV*.19,max(g,va));"));
+writeFileSync(path('build.mjs'),build.replace("html.replace('const __ATLAS_START_VIEW__=26;',","html.replace(/const __ATLAS_START_VIEW__=\\d+;/,"));
+manifest.order.splice(manifest.order.indexOf('08-ice-sand.part'),0,'07b-vortex-physics.part');manifest.previous_sha256=manifest.sha256;delete manifest.sha256;manifest.baseline='Atlas16.html';manifest.state='candidate';
+writeFileSync(path('modules.json'),JSON.stringify(manifest,null,2)+'\n');
+const p=JSON.parse(readFileSync(path('progress.json'),'utf8'));p.partial_ids['41']='shared wind field, rooted vegetation response, contact-driven fragments with terrain collision; visual validation pending';writeFileSync(path('progress.json'),JSON.stringify(p,null,2)+'\n');
