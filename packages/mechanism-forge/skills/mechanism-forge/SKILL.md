@@ -208,7 +208,7 @@ post.material = new THREE.ShaderMaterial({ vertexShader: K.POST_VS, fragmentShad
 ## Наши скилы и код, которые помогают
 
 - [sprite-stacking-grunge](../../../sprite-stacking-grunge/skills/sprite-stacking-grunge/SKILL.md) — Grunge Horror ассеты срезами, механизмы прямо в списке; `stack.json`, `render_stack.py`, 360° превью.
-- [meta-game-fusion](../../../meta-game-fusion/skills/meta-game-fusion/SKILL.md) → шаблон `templates/rapier-world/src/sprite-stacking.js` — рантайм стопок в Three.js + Rapier.
+- [meta-game-fusion](../../../meta-game-fusion/skills/meta-game-fusion/SKILL.md) → шаблон [sprite-stacking.js](../../../meta-game-fusion/skills/meta-game-fusion/templates/rapier-world/src/sprite-stacking.js) — рантайм стопок в Three.js + Rapier.
 - [living-image-animator](../../../living-image-animator/skills/living-image-animator/SKILL.md) → `sprite_stacking_runtime.js` — оживление картинки срезами.
 - [casual-game-studio](../../../casual-game-studio/skills/casual-game-studio/SKILL.md) — Rapier 0.21.0 для частей, которые должны падать и толкаться.
 - [meta-architecture-system](../../../meta-architecture-system/skills/meta-architecture-system/SKILL.md), [meta-living-architecture](../../../meta-living-architecture/skills/meta-living-architecture/SKILL.md) — фабрики, залы, арки вокруг машины.
