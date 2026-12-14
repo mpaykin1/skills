@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(meta_retro_pixel_fusion LANGUAGES CXX)
+find_package(Threads REQUIRED)
+add_executable(retro native/retro.cpp vendor/pixatto/src/image_processing.cpp)
+target_compile_features(retro PRIVATE cxx_std_20)
+target_include_directories(retro PRIVATE vendor/pixatto/include)
+target_link_libraries(retro PRIVATE Threads::Threads)
