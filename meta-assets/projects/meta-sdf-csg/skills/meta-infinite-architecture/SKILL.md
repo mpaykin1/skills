@@ -2,7 +2,7 @@
 name: meta-infinite-architecture
 description: Генерация детерминированных структурно различных вариантов SDF-архитектуры шести семейств с проверкой геометрии, коллизий и доступности игрового пути.
 ---
-# META INFINITE ARCHITECTURE v0.1.1
+# META INFINITE ARCHITECTURE v0.1.2
 
 Это индексируемая точка входа существующего модуля META SDF ARCHITECTURE, а не второй движок. Канонический исходник: https://github.com/mpaykin1/skills/blob/c73ae67305a2ff4dd2c5a8f5f95bb75ffb52de47/meta-assets/projects/meta-sdf-csg/skills/meta-sdf-architecture/SKILL.md .
 
@@ -13,3 +13,6 @@ description: Генерация детерминированных структ�
 
 ## v0.1.1 — защита входа генератора
 `createVariant` принимает только uint32 seed, целое resolution 16–128 и до трёх последних корректных отпечатков своего семейства. Некорректные отпечатки отклоняются до геометрии; записи чужих семейств не влияют на выбор. Не заменять предыдущую рабочую модель при ошибке. Проверка Node: `node ../meta-sdf-architecture/test-infinite.mjs` из папки этого скилла. Проверка охватывает детерминизм шести отпечатков и повторяемый реальный меш виадука, не GPU или iPhone.
+
+## Seeded dispatcher integration (native verified)
+Use the existing [`META SDF Architecture route`](../meta-sdf-architecture-route/SKILL.md), `seeded_adapter.py` and `seeded-runner.mjs` for explicit seeded requests. The actual generator remains in the single `meta-sdf-architecture` module. Eight eligible requests, seven unique meshes and all six families verified in the existing dispatcher; exact same-run reuse and protected exclusion confirmed. `../meta-sdf-architecture/build-seeded-preview.mjs <adapter-output-dir> <carved-worlds-infinite-v110.html> <output.html>` embeds six actual native dispatcher meshes into the existing playable runtime, retaining its Web Worker and physics. Six levels, 18 rune goals, regeneration and both orientations checked in Chromium CPU fallback. This offline native preview does not replace the previous WFC/FastNoiseLite v1.2.0 build; OSS dispatcher mode, Manifold browser worker, recursive grammars and real iPhone performance remain unverified/pending.
