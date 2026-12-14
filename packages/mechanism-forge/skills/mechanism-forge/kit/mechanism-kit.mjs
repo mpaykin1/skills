@@ -171,12 +171,13 @@ export function beltPath(x1, y1, r1, x2, y2, r2, seg = 18) {
 }
 
 // ---------- 9. CINEMATIC POST (one pass): chromatic aberration, grain, vignette, glitch ----------
-export const POST_FS = `precision highp float;uniform sampler2D T;uniform float t,ab,gr,gl,vig;varying vec2 v;
+export const POST_FS = `precision highp float;uniform sampler2D T;uniform float t,ab,gr,gl,vig,gd;varying vec2 v;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 u=v;float line=floor(u.y*90.);float g=step(1.-gl*.35,h(vec2(line,floor(t*14.))));
 u.x+=g*(h(vec2(line,t))-.5)*.06*gl;vec2 c=u-.5;float r2=dot(c,c);vec2 o=c*r2*ab;
 vec3 col=vec3(texture2D(T,u+o).r,texture2D(T,u).g,texture2D(T,u-o).b);
-col*=1.-vig*r2*1.6;col=pow(max(col,0.),vec3(.4545));col+=(h(u*vec2(913.,577.)+t)-.5)*gr;gl_FragColor=vec4(col,1.);}`; // RT is linear → encode sRGB here
+col*=1.-vig*r2*1.6;col=pow(max(col,0.),vec3(.4545));
+float l=dot(col,vec3(.3,.59,.11));vec3 q=col*mix(vec3(.8,1.03,1.1),vec3(1.14,.97,.8),smoothstep(.12,.65,l));q=clamp(q,0.,1.);q=mix(q,q*q*(3.-2.*q),.4);col=mix(col,q,gd);col+=(h(u*vec2(913.,577.)+t)-.5)*gr;gl_FragColor=vec4(col,1.);}`; // RT is linear → encode sRGB here; gd = cinematic grade (cold teal shadows, hot orange highlights, S-curve)
 export const POST_VS = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
 // ---------- 10. RELIEF STACK: painted colour + painted HEIGHT → sprite stack with real depth ----------
@@ -241,14 +242,15 @@ export function reliefPainter(c, h, depth, rnd = Math.random) {
 // Build the stack. light = shared uniforms {tint, fireC, fireP} so ONE update per frame relights every part.
 export const RELIEF_VS = `attribute float lv;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
 void main(){v=uv;l=lv;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;ax=normalize(mat3(modelMatrix)*vec3(1,0,0));ay=normalize(mat3(modelMatrix)*vec3(0,1,0));gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const RELIEF_FS = `uniform sampler2D C,H;uniform vec2 px;uniform float nk,st;uniform vec3 tint,fireC,fireP;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
+export const RELIEF_FS = `uniform sampler2D C,H;uniform vec2 px;uniform float nk,st,bk;uniform vec3 tint,fireC,fireP;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
 void main(){float h=texture2D(H,v).r;if(h<.004||h<l)discard;
 float hx=texture2D(H,v+vec2(px.x,0.)).r-texture2D(H,v-vec2(px.x,0.)).r,hy=texture2D(H,v+vec2(0.,px.y)).r-texture2D(H,v-vec2(0.,px.y)).r;
 vec3 q=normalize(vec3(-hx*nk,-hy*nk,1.));vec3 n=normalize(ax*q.x+ay*q.y+cross(ax,ay)*q.z);
-vec3 c=texture2D(C,v).rgb;float top=smoothstep(h-2.2*st,h-.4*st,l);
-float key=max(dot(n,vec3(-.45,.55,.7)),0.);vec3 fd=fireP-wp;float fk=max(dot(n,normalize(fd)),0.)/(1.+dot(fd,fd)*.05);
-vec3 col=c*(.3+.85*key)*mix(.38,1.,top)+c*fireC*fk*2.2+vec3(1.,.8,.55)*pow(key,14.)*.4*top*(c.r+c.g);
-col+=c*vec3(.06,.2,.16)*max(n.x,0.);gl_FragColor=vec4(col*tint,1.);}`;
+vec4 tc=texture2D(C,v);vec3 c=bk>.5?tc.rgb*tc.rgb:tc.rgb;float wet=bk>.5?tc.a:.25;float top=smoothstep(h-2.2*st,h-.4*st,l);
+float key=max(dot(n,vec3(-.45,.55,.7)),0.);vec3 fd=fireP-wp;float fl=dot(fd,fd);vec3 fn=fd*inversesqrt(fl);float fk=max(dot(n,fn),0.)/(1.+fl*.05);
+float sp=pow(key,10.+34.*wet)*(.12+1.5*wet)*top;float fs=pow(max(dot(n,normalize(fn+vec3(0.,.2,1.))),0.),18.+30.*wet)*wet*top/(1.+fl*.03);
+vec3 col=c*(.16+.95*key)*mix(.26,1.,top)+c*fireC*fk*3.+vec3(1.,.84,.62)*sp*(.25+c.r+c.g)+fireC*fs*1.6;
+col+=c*vec3(.05,.19,.17)*max(n.x,0.)+c*vec3(.02,.06,.06);gl_FragColor=vec4(col*tint,1.);}`;
 export function makeRelief(THREE, { w, h, ppu = 80, n = 12, depth = 1, paint, light, rnd }) {
   const cw = Math.ceil(w * ppu), ch = Math.ceil(h * ppu), mk = () => { const k = document.createElement('canvas'); k.width = cw; k.height = ch; return k; };
   const C = mk(), H = mk(), c = C.getContext('2d'), hc = H.getContext('2d');
@@ -266,7 +268,53 @@ export function makeRelief(THREE, { w, h, ppu = 80, n = 12, depth = 1, paint, li
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('lv', new THREE.Float32BufferAttribute(lv, 1)); g.setIndex(idx);
   const m = new THREE.ShaderMaterial({ vertexShader: RELIEF_VS, fragmentShader: RELIEF_FS, uniforms: {
-    C: { value: tc }, H: { value: th }, px: { value: new THREE.Vector2(1 / cw, 1 / ch) }, nk: { value: depth * ppu / 2 }, st: { value: 1 / Math.max(1, n - 1) },
+    C: { value: tc }, H: { value: th }, bk: { value: 0 }, px: { value: new THREE.Vector2(1 / cw, 1 / ch) }, nk: { value: depth * ppu / 2 }, st: { value: 1 / Math.max(1, n - 1) },
     tint: light.tint, fireC: light.fireC, fireP: light.fireP } });
-  const mesh = new THREE.Mesh(g, m); mesh.userData.canvases = { C, H }; return mesh;
+  const mesh = new THREE.Mesh(g, m); mesh.userData.canvases = { C, H }; mesh.userData.size = { w, h, cw, ch }; return mesh;
+}
+
+// ---------- 11. WEATHERING BAKE: seven dirt layers, painted ON THE GPU ONCE per part ----------
+// rust → (verdigris on copper) → dirt → soot → oil → damage → organic stains → wet gloss (alpha).
+// Masks come from the part's own HEIGHT map: crevices (cavity), shelves above (ledge → drips & shadow),
+// convex edges (worn bare metal). Noise is in the part's world units, so it never swims or shimmers.
+// Result replaces the colour texture (sqrt-encoded, mipmapped); RELIEF_FS reads gloss from alpha.
+// Frame cost after the bake: zero (one texture fetch, as before).
+export const NOISE_GL = `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+export const WEATHER_FS = `precision highp float;uniform sampler2D C,H;uniform vec2 sz,wo;uniform float sd,k,ks;varying vec2 v;${NOISE_GL}
+float hh(vec2 o){return texture2D(H,v+o/sz).r;}
+void main(){vec3 c=texture2D(C,v).rgb;float h=hh(vec2(0));vec2 p=(v-.5)*sz+wo+sd;
+float lum=dot(c,vec3(.3,.59,.11)),gr=c.g/(c.r+.002);
+float metal=(1.-smoothstep(.2,.42,lum)*(1.-smoothstep(.08,.2,c.r-c.b)))*step(.004,h);
+float cu=smoothstep(.13,.19,gr)*(1.-smoothstep(.36,.48,gr))*step(.02,c.r);
+float ao=0.,cv=0.,led=0.;for(int i=0;i<8;i++){float a=float(i)*.785;vec2 d=vec2(cos(a),sin(a));ao+=max(hh(d*.2)-h,0.);cv+=hh(d*.05)-h;}
+ao/=8.;cv/=8.;for(int i=1;i<7;i++){float f=float(i);led=max(led,(hh(vec2(0.,f*.07))-h)*(1.-f/7.));}
+float n1=fb(p*1.5),n2=fb(p*4.7+3.),n3=vn(p*21.),st=vn(vec2(p.x*15.,p.y*.6));
+float r=smoothstep(.5,.8,n1*.6+n2*.45+ao*3.+led*1.6+st*.3-.15)*metal*k;
+c=mix(c,mix(vec3(.07,.02,.006),vec3(.34,.095,.022),n2)*mix(.55,1.25,n3)*clamp(lum*14.+.2,.2,1.),r*.85);
+float vg=cu*smoothstep(.55,.9,n2*.6+ao*4.+st*.4+cv*2.)*k;c=mix(c,vec3(.035,.17,.12)*mix(.6,1.3,n3)*clamp(lum*14.+.2,.2,1.),vg*.85);
+float dt=clamp(ao*6.+led*3.+cv*3.+(.5-n1)*.7,0.,1.)*k;c*=1.-dt*.6;c=mix(c,vec3(.025,.02,.014),dt*.25);
+float so=smoothstep(.48,.82,fb(p*.6+9.))*k*ks;c*=1.-so*.65;
+float oil=smoothstep(.7,.88,st)*smoothstep(.35,.65,vn(vec2(p.x*3.,p.y*1.3+st*2.)))*metal;oil=max(oil,smoothstep(.12,.35,led)*step(.55,n2)*.7*metal);c=mix(c,vec3(.02,.014,.008),oil*.75*k);
+float sc=(1.-smoothstep(0.,.04,abs(vn(vec2(p.x*6.+p.y*2.,p.y*1.6-p.x*.4))-.5)))*step(.6,vn(p*2.3+5.))*metal;c=mix(c,c*1.7+vec3(.07,.05,.035),sc*.55*k);
+float ed=clamp(-cv*9.,0.,1.)*metal;c+=ed*vec3(.1,.07,.045)*k;
+float ch=smoothstep(.78,.84,vn(p*7.+11.))*metal;c=mix(c,vec3(.1,.045,.02),ch*.7*k);
+float bl=smoothstep(.8,.93,vn(vec2(p.x*11.+4.,p.y*.45)))*smoothstep(.5,.72,vn(p*1.1+21.));c=mix(c,vec3(.12,.006,.004),bl*.8*k);
+float wet=clamp(oil*.95+bl*.7+smoothstep(.55,.8,fb(p*2.2+40.))*.5+dt*.15+(1.-metal)*.25,0.,1.);
+gl_FragColor=vec4(sqrt(max(c,0.)),wet);}`;
+let WQ = null;
+// one-time GPU bake of a fullscreen fragment shader into a texture (weathering, walls, floors)
+export function bakeTexture(THREE, R, fs, w, h, uniforms = {}, mip = true) {
+  if (!WQ) { WQ = { s: new THREE.Scene(), c: new THREE.Camera(), q: new THREE.Mesh(new THREE.PlaneGeometry(2, 2)) }; WQ.q.frustumCulled = false; WQ.s.add(WQ.q); }
+  const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: mip, minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter });
+  WQ.q.material = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: fs, uniforms, blending: THREE.NoBlending, depthTest: false, depthWrite: false });
+  const prev = R.getRenderTarget(); R.setRenderTarget(rt); R.render(WQ.s, WQ.c); R.setRenderTarget(prev); WQ.q.material.dispose();
+  return rt.texture;
+}
+// weather a relief part: k = amount (0 clean … 1 full), ks = soot, wo = its world position (keeps noise continuous)
+export function weather(THREE, R, mesh, { k = 1, ks = 1, wo = [0, 0], seed = 0 } = {}) {
+  const u = mesh.material.uniforms, { w, h, cw, ch } = mesh.userData.size, old = u.C.value;
+  u.C.value = bakeTexture(THREE, R, WEATHER_FS, cw, ch, { C: { value: old }, H: u.H, sz: { value: new THREE.Vector2(w, h) }, wo: { value: new THREE.Vector2(wo[0], wo[1]) }, sd: { value: seed }, k: { value: k }, ks: { value: ks } });
+  old.dispose(); u.bk.value = 1; return mesh;
 }

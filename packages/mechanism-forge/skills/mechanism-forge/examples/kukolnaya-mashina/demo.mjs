@@ -8,12 +8,12 @@ const Q = { low: false };
 try { Q.low = localStorage.getItem('mf-low') === '1'; } catch (e) {}
 const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 R.setClearColor(0x05100d); document.body.prepend(R.domElement);
-const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0a1a16, 18, 42);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1715, 22, 44);
 const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
 const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });
 const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   vertexShader: K.POST_VS, fragmentShader: K.POST_FS, depthTest: false,
-  uniforms: { T: { value: rt.texture }, t: { value: 0 }, ab: { value: .012 }, gr: { value: .06 }, gl: { value: 0 }, vig: { value: .9 } } }));
+  uniforms: { T: { value: rt.texture }, t: { value: 0 }, ab: { value: .012 }, gr: { value: .06 }, gl: { value: 0 }, vig: { value: 1.15 }, gd: { value: 1 } } }));
 const postScene = new THREE.Scene(), postCam = new THREE.Camera(); postScene.add(post);
 
 // ---------- procedural textures ----------
@@ -27,13 +27,14 @@ function matcap(dark, mid, hi) {
     g = x.createRadialGradient(84, 96, 2, 84, 96, 40); g.addColorStop(0, 'rgba(90,200,170,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); // green bounce from the wall
   }));
 }
-const MC = { cu: matcap('#3a1808', '#a8542a', '#ffd2a0'), br: matcap('#2e220c', '#9a7a3a', '#fff0b8'), fe: matcap('#0b0d0c', '#3c3a34', '#a8a090'), rd: matcap('#2a0404', '#8e1a12', '#ff8f70') };
+const MC = { cu: matcap('#1c0c04', '#6e3a1c', '#e0a070'), br: matcap('#1c140a', '#6e5628', '#ecd294'), fe: matcap('#060706', '#2a2824', '#8e8472'), rd: matcap('#200303', '#741610', '#ff8060'), bt: matcap('#030100', '#2c160a', '#ff7a2a') };
 const lightTint = new THREE.Color(1, 1, 1);
 const mats = [];
 const M = (k, extra = {}) => { const m = new THREE.MeshMatcapMaterial({ matcap: MC[k], ...extra }); mats.push(m); return m; };
-const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd');
+const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd'), mBt = M('bt'); // bt = burnt, heat-blued iron
 
 // ---------- helpers ----------
+const sqMap = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor=texture2D(map,vMapUv);sampledDiffuseColor.rgb*=sampledDiffuseColor.rgb;diffuseColor*=sampledDiffuseColor;'); }; return m; };
 const add = (o, x = 0, y = 0, z = 0, p = scene) => { o.position.set(x, y, z); p.add(o); return o; };
 const box = (w, h, d, m, x, y, z, p) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, p);
 const cylZ = (r, h, m, x, y, z, p, seg = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.rotation.x = Math.PI / 2; return add(o, x, y, z, p); };
@@ -45,13 +46,20 @@ function halo(color, size) {
   s.scale.setScalar(size); return s;
 }
 
+const LIGHT_FIRE = { value: new THREE.Color(1, .5, .2) }; // shared fire colour: relief parts, wet floor, drops
 // ---------- 2.5D WORLD: wall, arch, chains, floor, fog ----------
-const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 26), new THREE.MeshBasicMaterial({ map: tex(cnv(512, 512, (x, w) => {
-  x.fillStyle = '#0c2a23'; x.fillRect(0, 0, w, w);
-  for (let j = 0; j < 22; j++) for (let i = 0; i < 16; i++) { const v = 26 + rnd() * 18; x.fillStyle = `rgb(${v * .45 | 0},${v * 1.5 | 0},${v * 1.25 | 0})`; x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 24 + 1, 30, 22); }
-  for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * .35})`; x.fillRect(rnd() * w, rnd() * w * .5, 2 + rnd() * 3, 30 + rnd() * 160); } // drips
-  const g = x.createLinearGradient(0, 0, 0, w); g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-})) })), 0, 9, -4.5);
+// damp wall: baked ONCE on the GPU (blocks, mortar, water runs from the top, rust bleeding from brackets, algae at the foot)
+const WALL_FS = `precision highp float;varying vec2 v;${K.NOISE_GL}
+void main(){vec2 p=vec2((v.x-.5)*40.,v.y*26.-4.);vec2 q=vec2(p.x/2.3,p.y/6.5+step(1.,mod(floor(p.x/2.3),2.))*.5),id=floor(q),f=fract(q);
+float sm=smoothstep(0.,.025,f.x)*smoothstep(1.,.975,f.x)*smoothstep(0.,.012,f.y)*smoothstep(1.,.988,f.y);
+vec3 c=mix(vec3(.014,.034,.03),vec3(.032,.062,.054),h1(id))*mix(.55,1.2,fb(p*vec2(1.5,.35)+id*7.));c*=mix(.25,1.,sm)*mix(.45,1.15,fb(p*.22+9.));
+vec2 rv=vec2(abs(f.x-.5)*2.3,mod(p.y,.55)-.27);float rv0=step(1.02,rv.x)*step(length(vec2(rv.x-1.08,rv.y)),.05);c=mix(c,vec3(.05,.03,.018),rv0);
+float st=vn(vec2(p.x*4.,p.y*.15+vn(vec2(p.x*1.3,1.))*2.)),run=smoothstep(.42,.8,st)*smoothstep(-3.,7.,p.y);c*=1.-run*.7;c+=run*vec3(.003,.01,.01)*smoothstep(.8,.95,vn(vec2(p.x*20.,p.y*3.)));
+float ru=smoothstep(.85,.95,vn(vec2(p.x*2.5,p.y*.12)))*smoothstep(.3,.6,vn(p*vec2(6.,.6)));c=mix(c,vec3(.07,.024,.008)*mix(.6,1.3,vn(p*30.)),ru*.85);
+c=mix(c,vec3(.01,.035,.012)*mix(.6,1.4,fb(p*5.)),smoothstep(2.5,-1.5,p.y+fb(p*1.5)*2.)*.75);
+c*=mix(.3,1.,smoothstep(22.,13.,p.y))*mix(.45,1.,smoothstep(-4.,1.5,p.y));gl_FragColor=vec4(sqrt(c),1.);}`;
+const wallTex = K.bakeTexture(THREE, R, WALL_FS, Q.low ? 1024 : 1536, Q.low ? 666 : 1000);
+const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 26), sqMap(new THREE.MeshBasicMaterial({ map: wallTex }))), 0, 9, -4.5);
 const arch = add(new THREE.Mesh(new THREE.PlaneGeometry(9, 16), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(256, 456, (x, w, h) => {
   x.strokeStyle = '#1d3d35'; x.lineWidth = 26; x.beginPath(); x.moveTo(40, h); x.lineTo(40, 170); x.arc(128, 170, 88, Math.PI, 0); x.lineTo(216, h); x.stroke();
   x.strokeStyle = '#2f5a4e'; x.lineWidth = 3; for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8; x.beginPath(); x.moveTo(128 + 75 * Math.cos(a), 170 + 75 * Math.sin(a)); x.lineTo(128 + 101 * Math.cos(a), 170 + 101 * Math.sin(a)); x.stroke(); }
@@ -59,14 +67,41 @@ const arch = add(new THREE.Mesh(new THREE.PlaneGeometry(9, 16), new THREE.MeshBa
 })) })), 7.5, 8.5, -3.6);
 const chains = [];
 for (let i = 0; i < 6; i++) {
-  const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.22, 9), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(16, 256, (x) => { x.strokeStyle = '#26302c'; x.lineWidth = 3; for (let j = 0; j < 22; j++) { x.beginPath(); x.ellipse(8, 6 + j * 11.5, j % 2 ? 2 : 5, 6, 0, 0, TAU); x.stroke(); } })) })), -8 + i * 3.4 + rnd(), 15 - rnd() * 2, -2.6 + rnd() * 1.5);
+  const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.22, 9), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(16, 256, (x) => { x.strokeStyle = '#4a2a18'; x.lineWidth = 3; for (let j = 0; j < 22; j++) { x.beginPath(); x.ellipse(8, 6 + j * 11.5, j % 2 ? 2 : 5, 6, 0, 0, TAU); x.stroke(); } })) })), -8 + i * 3.4 + rnd(), 15 - rnd() * 2, -2.6 + rnd() * 1.5);
   c.userData.ph = rnd() * 9; chains.push(c);
 }
-const floor = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshBasicMaterial({ map: tex(cnv(256, 256, (x, w) => {
-  const g = x.createRadialGradient(128, 40, 10, 128, 40, 200); g.addColorStop(0, '#2a2016'); g.addColorStop(.4, '#0f1a16'); g.addColorStop(1, '#030706'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(120,170,150,${rnd() * .12})`; x.fillRect(rnd() * w, rnd() * w, 10 + rnd() * 40, 1.5); } // wet streaks
-})) })), 0, 0, 3); floor.rotation.x = -Math.PI / 2;
-const fogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: .3 }, c: { value: new THREE.Color(0x6fa598) } },
+// Wet floor (per-pixel, no render-to-texture): the reflected view ray is traced to the machine's plane z=.4 →
+// dark machine silhouette, the furnace, the jars and the doll's eyes mirror in the puddles; drops land on a
+// schedule (uniform D) and each landing spreads an analytic ring that bends the reflection.
+const DROPS = [[-4.18, 1.0, 1.3, 2.7, 0, 0], [4.72, 1.0, 1.15, 3.3, 1.1, 0], [-1.6, 1.15, .6, 2.1, .4, 0], [2.8, 1.25, 4.35, 3.9, 2.2, 1], [.9, 1.3, 2.3, 2.9, .7, 1]]; // x, z, drop height, period, phase, blood?
+const floorMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fireC: LIGHT_FIRE, fogC: { value: scene.fog.color }, fogN: { value: 22 }, fogF: { value: 44 }, D: { value: DROPS.map(d => new THREE.Vector4(d[0], d[1], d[3], d[4])) } },
+  vertexShader: 'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: `precision highp float;varying vec3 wp;uniform float t,fogN,fogF;uniform vec3 fogC,fireC;uniform vec4 D[5];${K.NOISE_GL}
+  float fb3(vec2 p){return vn(p)*.57+vn(p*2.03+17.1)*.29+vn(p*4.1+31.)*.14;} // 3 octaves: the floor is drawn every frame
+  vec3 G(vec2 h,vec2 c,vec3 col,float k){vec2 d=(h-c)*vec2(1.,.45);return col*exp(-dot(d,d)*k);}
+  void main(){vec2 p=wp.xz;vec2 q=p/vec2(2.2,1.6);q.x+=floor(q.y)*.37;vec2 id=floor(q),f=fract(q);float jn=min(min(f.x,1.-f.x)*2.2,min(f.y,1.-f.y)*1.6);
+  vec3 c=mix(vec3(.018,.02,.018),vec3(.034,.034,.03),h1(id))*mix(.6,1.25,fb3(p*2.5));c*=mix(.55,1.,smoothstep(0.,.04,jn));
+  float oil=smoothstep(3.2,.6,abs(p.y-1.2)*1.3+abs(p.x+.3)*.33)*smoothstep(.3,.5,fb3(p*.7+8.));
+  float pud=max(smoothstep(.46,.6,fb3(p*.35+3.)+(1.-smoothstep(0.,.1,jn))*.25),oil);
+  c=mix(c,vec3(.005,.007,.007),pud*.7);c=mix(c,vec3(.003,.002,.001),oil*.8);c+=vec3(.05,.022,.01)*smoothstep(.64,.8,vn(p*1.7))*(1.-pud);
+  vec2 g=vec2(vn(p*9.)-.5,vn(p*9.+7.)-.5)*.1*(1.-pud*.85);
+  for(int i=0;i<5;i++){vec4 d=D[i];float a=mod(t+d.w,d.z);vec2 r=p-d.xy;float L=length(r)+1e-4,x=L-a*.45;g+=r/L*cos(x*55.)*exp(-x*x*120.)*exp(-a*1.4)*smoothstep(0.,.05,a)*.6;}
+  vec3 n=normalize(vec3(g.x,1.,g.y)),V=normalize(wp-cameraPosition),Rf=reflect(V,n);
+  float fr=.03+.97*pow(1.-max(dot(-V,n),0.),5.),refl=mix(.2,1.,pud)*mix(fr,1.,.3);
+  float s=(.4-wp.z)/min(Rf.z,-1e-3);vec3 H=wp+Rf*max(s,0.);float m=step(abs(H.x),5.1)*step(H.y,13.6)*step(0.,s);
+  vec3 rc=mix(vec3(.025,.09,.08)*smoothstep(26.,3.,H.y),vec3(.025,.016,.01),m);
+  rc+=G(H.xy,vec2(-.15,1.9),fireC,2.2)*4.+G(H.xy,vec2(-.15,1.9),fireC,.12)*.7+G(H.xy,vec2(-3.42,8.4),vec3(1.,.5,.12),1.5)*.9+G(H.xy,vec2(-3.42,5.55),vec3(.35,.75,.15),1.8)*.5+G(H.xy,vec2(-1.3,10.65),vec3(1.,.55,.1),4.)*.6;
+  c+=rc*refl+fireC*.3*exp(-dot(p-vec2(-.15,1.4),p-vec2(-.15,1.4))*.1)*(1.-pud*.5);
+  c=mix(c,fogC,smoothstep(fogN,fogF,length(wp-cameraPosition)));gl_FragColor=vec4(c,1.);}` });
+const floor = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 20), floorMat), 0, 0, 3); floor.rotation.x = -Math.PI / 2;
+// falling drops: oil / blood beads swell at a pipe end, fall (y = g·u²/2) and land exactly when their ripple starts
+const dropG = new THREE.BufferGeometry();
+dropG.setAttribute('position', new THREE.Float32BufferAttribute(DROPS.flatMap(d => [d[0], d[2], d[1]]), 3)); dropG.setAttribute('pp', new THREE.Float32BufferAttribute(DROPS.flatMap(d => [d[3], d[4], d[5]]), 3));
+const dropMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 300 }, fireC: LIGHT_FIRE },
+  vertexShader: 'attribute vec3 pp;uniform float t,px;varying float bl;void main(){float a=mod(t+pp.y,pp.x),u=pp.x-a,tf=sqrt(2.*position.y/9.8);vec3 q=position;float gr=1.;if(u<tf)q.y=4.9*u*u;else gr=clamp((pp.x-u)/(pp.x-tf),0.,1.);bl=pp.z;vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=px*(.03+.05*gr)/-mv.z;}',
+  fragmentShader: 'uniform vec3 fireC;varying float bl;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);vec3 col=mix(vec3(.02,.014,.008),vec3(.2,.01,.005),bl)+(fireC*1.5+.15)*smoothstep(.16,0.,length(c-vec2(-.12,-.12)));gl_FragColor=vec4(col,smoothstep(.5,.38,d));}' });
+const drops = new THREE.Points(dropG, dropMat); drops.frustumCulled = false; scene.add(drops);
+const fogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: .3 }, c: { value: new THREE.Color(0x5f6c66) } },
   vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec2 v;uniform float t,a;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -78,9 +113,9 @@ fogs[1].material.uniforms.a.value = .18;
 // Every static part is painted once (ART.paintBody) and becomes ONE stack of slices; height carves pipes, rivets, recesses.
 // One shared light {tint, fireC, fireP} relights every relief part per frame: fire flicker, danger red.
 const mach = new THREE.Group(); scene.add(mach);
-const LIGHT = { tint: { value: new THREE.Color(1, 1, 1) }, fireC: { value: new THREE.Color(1, .5, .2) }, fireP: { value: new THREE.Vector3(-.15, 1.9, 1.3) } };
+const LIGHT = { tint: { value: new THREE.Color(1, 1, 1) }, fireC: LIGHT_FIRE, fireP: { value: new THREE.Vector3(-.15, 1.9, 1.3) } };
 const slices = n => Math.max(3, Math.round(n * (Q.low ? .6 : 1)));
-const relief = (o, x, y, z, p = mach) => add(K.makeRelief(THREE, { ppu: 80, ...o, n: slices(o.n), light: LIGHT, rnd }), x, y, z, p);
+const relief = (o, x, y, z, p = mach) => { const m = add(K.makeRelief(THREE, { ppu: 80, ...o, n: slices(o.n), light: LIGHT, rnd }), x, y, z, p); if (o.wk !== 0) K.weather(THREE, R, m, { k: o.wk ?? 1, ks: o.ks ?? 1, wo: [x, y], seed: rnd() * 40 }); return m; };
 const body = relief({ w: 10.4, h: 13.2, ppu: Q.low ? 56 : 72, n: 10, depth: 1.2, paint: P => { P.c.translate(0, -6.9); P.h.translate(0, -6.9); ART.paintBody(P); } }, 0, 6.9, 0);
 relief({ w: 12, h: 1.6, ppu: 40, n: 5, depth: .7, paint: P => ART.paintBeam(P, 12) }, 0, 13.45, -.8);
 // furnace: fire plane sits on the firebox floor, the painted grate bars stand in front of it
@@ -89,9 +124,9 @@ const fireMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, k: { val
   fragmentShader: `varying vec2 v;uniform float t,k;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   void main(){float f=n(vec2(v.x*6.,v.y*3.-t*2.2))*.7+n(vec2(v.x*13.,v.y*6.-t*3.7))*.3;float fl=clamp((1.-v.y)*1.3*f*k,0.,1.);
-  vec3 c=mix(vec3(.5,.05,0.),vec3(1.,.62,.18),fl);c=mix(c,vec3(1.,.95,.7),smoothstep(.75,1.,fl));gl_FragColor=vec4(c*fl*1.4,1.);}` });
+  vec3 c=mix(vec3(.5,.05,0.),vec3(1.,.62,.18),fl);c=mix(c,vec3(1.,.95,.7),smoothstep(.75,1.,fl));gl_FragColor=vec4(c*fl*2.,1.);}` });
 add(new THREE.Mesh(new THREE.PlaneGeometry(1.62, .76), fireMat), -.15, 1.89, .06, mach);
-const fireHalo = add(halo(0xff7a26, 3.2), -.15, 1.9, .9, mach);
+const fireHalo = add(halo(0xff7a26, 4.2), -.15, 1.9, .9, mach), fireSpill = add(halo(0xff4a0a, 8), -.15, 1.4, 1.5, mach); fireSpill.material.opacity = .22;
 // transmission tree (ONE master angle → everything): the player spins the flywheel; a belt drives the pulley, gears follow
 const MOD = .075;
 const meet = (a, na, b, nb, n, s) => { // centre of a gear (n teeth) meshing both a and b, side s = ±1
@@ -118,7 +153,7 @@ relief({ w: 3.1, h: 3.1, n: 8, depth: .9, paint: P => ART.paintFlywheel(P, 1.45)
 const ecc = relief({ w: .6, h: .6, ppu: 90, n: 3, depth: .25, paint: P => ART.paintEccentric(P, .26) }, 0, .55, .95, fw);
 const blur = add(new THREE.Mesh(new THREE.RingGeometry(.35, 1.5, 40), new THREE.MeshBasicMaterial({ color: 0x8a6040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0, 1.0, fw);
 const beltPts = K.beltPath(PUL.x, PUL.y, .34, FW.x, FW.y, .47, 14).map(([x, y]) => new THREE.Vector3(x, y, 1.22));
-const beltTex = tex(cnv(64, 8, (x) => { x.fillStyle = '#2a1a10'; x.fillRect(0, 0, 64, 8); x.fillStyle = '#5a3a22'; for (let j = 0; j < 8; j++) x.fillRect(j * 8, 0, 3, 8); }));
+const beltTex = tex(cnv(64, 8, (x) => { x.fillStyle = '#1c120a'; x.fillRect(0, 0, 64, 8); for (let j = 0; j < 8; j++) { x.fillStyle = j % 3 ? '#3e2816' : '#2a1a0e'; x.fillRect(j * 8, 0, 2 + (j % 2), 8); } x.fillStyle = '#5a4030'; x.fillRect(0, 0, 64, 1); for (let j = 0; j < 9; j++) { x.fillStyle = 'rgba(0,0,0,.7)'; x.fillRect(rnd() * 64, rnd() * 6, 1, 2 + rnd() * 3); } x.fillStyle = 'rgba(120,90,60,.5)'; x.fillRect(20, 6, 14, 2); })); // cracked, frayed edge
 beltTex.wrapS = beltTex.wrapT = THREE.RepeatWrapping; beltTex.repeat.set(24, 1);
 add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beltPts, true), 90, .05, 5, true), new THREE.MeshMatcapMaterial({ matcap: MC.fe, map: beltTex })), 0, 0, 0, mach);
 add(new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .14, 18), mBr), FW.x, FW.y, 1.22, mach).rotation.x = Math.PI / 2;
@@ -128,7 +163,7 @@ const crankPin = cylZ(.06, .34, mBr, 0, 0, .42, mach, 8);
 const pistons = [];
 for (const side of [0, Math.PI]) {
   const housing = cylY(.26, .6, mBr, CR.x + (side ? -1.38 : 1.38), CR.y, .45, mach, 14); housing.rotation.z = Math.PI / 2;
-  const rod = box(.8, .07, .05, mCu, 0, CR.y, .5, mach), head = box(.3, .38, .38, mFe, 0, CR.y, .45, mach);
+  const rod = box(.8, .07, .05, mCu, 0, CR.y, .5, mach), head = box(.3, .38, .38, mBt, 0, CR.y, .45, mach);
   pistons.push({ side, rod, head });
 }
 for (let i = 0; i < 4; i++) cylZ(.11, .5, mBr, CR.x - 1.05 + i * .7, 2.98, .3, mach, 10); // cam followers along the shaft
@@ -138,12 +173,14 @@ const rack = add(new THREE.Group(), 0, 5.9, .3, mach); box(2.1, .09, .1, mBr, 0,
 function handSlice(c, i, n, s) {
   const t = (i + .5) / n - .5, k = .78 + .22 * Math.sqrt(1 - (2 * t) ** 2), l = 1 - Math.abs(t) * .9;
   c.translate(s / 2, 4); c.scale(k, 1); c.translate(-s / 2, 0);
-  c.fillStyle = `rgb(${200 * l | 0},${178 * l | 0},${150 * l | 0})`; c.strokeStyle = c.fillStyle; c.lineCap = 'round';
-  c.fillStyle = '#4a3a2c'; c.fillRect(s * .36, 0, s * .28, s * .16); c.fillStyle = `rgb(${200 * l | 0},${178 * l | 0},${150 * l | 0})`;
+  c.fillStyle = `rgb(${172 * l | 0},${146 * l | 0},${114 * l | 0})`; c.strokeStyle = c.fillStyle; c.lineCap = 'round';
+  c.fillStyle = '#2e2218'; c.fillRect(s * .36, 0, s * .28, s * .16); c.fillStyle = `rgb(${172 * l | 0},${146 * l | 0},${114 * l | 0})`;
   c.beginPath(); c.roundRect(s * .3, s * .14, s * .4, s * .34, 8); c.fill(); c.lineWidth = s * .075;
   [[.34, .78], [.45, .86], [.56, .84], [.66, .74]].forEach(([fx, fy]) => { c.beginPath(); c.moveTo(s * fx, s * .44); c.lineTo(s * fx, s * fy); c.stroke(); });
   c.beginPath(); c.moveTo(s * .7, s * .3); c.lineTo(s * .8, s * .5); c.stroke();
-  if (Math.abs(t) < .3) { c.fillStyle = 'rgba(90,10,10,.8)'; c.fillRect(s * .44, s * .8, s * .05, s * .08); }
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(38,22,10,.7)'; c.fillRect(s * .28, s * .7, s * .44, s * .2); c.fillRect(s * .3, s * .14, s * .4, s * .05); // black under the nails, grime at the wrist (only on the hand)
+  if (Math.abs(t) < .3) { c.fillStyle = 'rgba(90,8,6,.85)'; c.fillRect(s * .42, s * .5, s * .07, s * .3); c.fillRect(s * .56, s * .62, s * .04, s * .2); }
+  c.globalCompositeOperation = 'source-over';
 }
 const hands = [-.65, 0, .65].map((x, i) => {
   const piv = add(new THREE.Group(), x, -.05, 0, rack);
@@ -159,8 +196,8 @@ const conrod = box(1, .09, .06, mCu, 0, 0, 1.28, mach), cross = box(.3, .24, .24
 function limbSlice(foot) {
   return (c, i, n, s) => {
     const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .5 + .5, l = .55 + .45 * k;
-    c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${214 * l | 0},${186 * l | 0},${160 * l | 0})`;
-    c.beginPath(); c.roundRect(s * .36, s * .04, s * .28, s * .82, s * .12); c.fill();
+    c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${188 * l | 0},${160 * l | 0},${130 * l | 0})`;
+    c.beginPath(); c.roundRect(s * .36, s * .04, s * .28, s * .82, s * .12); c.fill(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(45,28,14,.45)'; c.fillRect(s * .36, s * .5, s * .28, s * .4); c.globalCompositeOperation = 'source-over';
     if (foot) { c.beginPath(); c.ellipse(s * .56, s * .9, s * .16, s * .08, 0, 0, TAU); c.fill(); }
     c.fillStyle = 'rgba(60,30,20,.7)'; c.beginPath(); c.arc(s * .5, s * .06, s * .1, 0, TAU); c.fill();
     if (Math.abs(t) < .3) { c.strokeStyle = 'rgba(70,15,10,.8)'; c.lineWidth = 2; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(s * .42, s * (.3 + j * .08)); c.lineTo(s * .58, s * (.33 + j * .08)); c.stroke(); } }
@@ -181,6 +218,30 @@ add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: 1.0, depth: .3, pai
 const fore = add(new THREE.Group(), 0, -.95, 0, arm);
 add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: .7, depth: .26, paintSlice: handSlice }), 0, -.32, 0, fore);
 const armS = [K.makeSpring(14, 1.6), K.makeSpring(30, 2.2)];
+// ---------- HORROR PROPS: doll parts on rusty chains, a spider on its thread, cobwebs, rags, junk on the floor ----------
+const hung = [[.35, 15.4, 2.55, 1.9, 'head'], [4.05, 15.6, 2.5, 1.7, 'torso']].map(([x, y, len, z, kind], i) => {
+  const piv = add(new THREE.Group(), x, y, z);
+  relief({ w: .4, h: len + .1, ppu: 50, n: 3, depth: .2, paint: P => ART.paintChain(P, len) }, 0, -len / 2, 0, piv);
+  const part = kind === 'head' ? relief({ w: 1.25, h: 1.25, ppu: 100, n: 6, depth: .55, paint: P => ART.paintDollHead(P, .56) }, 0, -len - .48, 0, piv)
+    : relief({ w: 1.45, h: 2.2, ppu: 80, n: 6, depth: .7, paint: P => { for (const k of [P.c, P.h]) k.scale(1.3, 1.3); ART.paintTorso(P); } }, 0, -len - 1.05, 0, piv);
+  return { piv, part, s: K.makeSpring(9 + i * 3, 1.3), s2: K.makeSpring(16, 1.6), ph: i * 2.1 };
+});
+const spider = add(new THREE.Group(), -3.25, 12.65, 1.45);
+const thread = box(.012, 1, .012, new THREE.MeshBasicMaterial({ color: 0x9aa49a, transparent: true, opacity: .5 }), 0, -.5, 0, spider);
+const spiderBody = relief({ w: 1.3, h: 1.0, ppu: 100, n: 4, depth: .4, paint: P => { for (const k of [P.c, P.h]) k.scale(1.45, 1.45); ART.paintSpider(P); }, wk: .6 }, 0, -1.2, 0, spider);
+const webs = [[-4.55, 12.1, 1.3, 2.6, 2.6, 0, 0], [3.7, 12.45, 1.25, 2.2, 1.5, 1, 0], [4.85, 6.4, 1.3, 2.2, 2.6, 1, .3], [-4.5, 1.35, 1.4, 2.4, 2.0, 0, 1]].map(([x, y, z, w, h, ax, ay]) => {
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0xb0bcb0, map: tex(cnv(Math.round(w * 110), Math.round(h * 110), (c, cw, ch) => ART.paintWeb(c, cw, ch, rnd, ax, ay))) });
+  const o = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m), x, y, z); o.userData.ph = rnd() * 9; return o;
+});
+const ragMat = (c, ph) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, ph: { value: ph }, M: { value: tex(c) }, tint: LIGHT.tint },
+  vertexShader: 'uniform float t,ph;varying vec2 v;void main(){v=uv;vec3 p=position;float k=(1.-uv.y)*(1.-uv.y);p.x+=k*(sin(t*.9+ph+p.y*2.)*.12+sin(t*2.3+ph*1.7)*.03);p.z+=k*sin(t*.7+ph)*.08;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader: 'uniform sampler2D M;uniform vec3 tint;varying vec2 v;void main(){vec4 c=texture2D(M,v);gl_FragColor=vec4(c.rgb*tint*(.6+.45*v.y),c.a);}' });
+const rags = [[-2.9, 12.65, 1.25, 1.4, 2.6, [128, 112, 86]], [-.55, 12.68, 1.3, .7, 1.0, [136, 104, 82]], [4.75, 12.4, 1.2, 1.2, 2.4, [110, 104, 86]]].map(([x, y, z, w, h, col], i) => {
+  const m = ragMat(cnv(Math.round(w * 90), Math.round(h * 90), (c, cw, ch) => ART.paintRag(c, cw, ch, rnd, col)), i * 2.3); m.uniforms.M.value.colorSpace = THREE.SRGBColorSpace;
+  return add(new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 8), m), x, y - h / 2, z);
+});
+relief({ w: 3.6, h: 1.1, ppu: 90, n: 5, depth: .4, paint: P => ART.paintDebris(P, 1) }, -3.5, .5, 1.9, scene);
+relief({ w: 3.6, h: 1.1, ppu: 90, n: 5, depth: .4, paint: P => ART.paintDebris(P, -1) }, 3.6, .5, 1.8, scene);
 // gauge needles over painted faces (spring-damped, overshoot like real ones)
 function needle(x, y, r, z) {
   const g = add(new THREE.Group(), x, y, z, mach); box(Math.max(.025, r * .07), r * .82, .015, mRd, 0, r * .36, 0, g); cylZ(r * .12, .04, mBr, 0, 0, .01, g, 8);
@@ -199,7 +260,7 @@ const eyeSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, r = K.sliceR(t, 
 const eyeballs = [], jarGlow = [];
 for (const [jx, jy, h, n, col] of [[-3.42, 8.4, 1.6, 3, 0xff9a30], [-3.42, 5.55, 1.1, 2, 0x9ac050]]) {
   for (let k = 0; k < n; k++) { const e = K.makeStack(THREE, { n: 8, size: 48, width: .34, height: .34, depth: .3, paintSlice: eyeSlice }); add(e, jx - .2 + k * .2, jy - h / 2 + .32 + (k % 2) * .3, .3, mach); e.userData = { ph: rnd() * 9, y0: e.position.y }; eyeballs.push(e); }
-  const g = add(halo(col, h * 1.3), jx, jy, .62, mach); g.material.opacity = .35; jarGlow.push(g);
+  const g = add(halo(col, h * 1.3), jx, jy, .62, mach); g.material.opacity = .45; jarGlow.push(g); const gi = add(halo(col, h * .7), jx, jy - h * .15, .5, mach); gi.material.opacity = .5; jarGlow.push(gi); // inner glow lights the murky liquid
 }
 // ---------- DOLL HEAD: sprite stack along Z + 3D eyes ----------
 const face = cnv(256, 256, (c, w) => ART.paintFace(c, w, rnd));
@@ -211,12 +272,12 @@ const headStack = K.makeStack(THREE, { n: slices(24), size: 128, width: 2.3, hei
   if (t > -.05) { c.globalCompositeOperation = 'destination-out'; for (const [x, r] of [[.34, .1], [.67, .09]]) { c.beginPath(); c.ellipse(s * x, s * .48, s * r, s * r * .82, 0, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
 } });
 head.add(headStack);
-const eyeTex = tex(cnv(128, 64, (c) => { c.fillStyle = '#e6ddc8'; c.fillRect(0, 0, 128, 64); const g = c.createRadialGradient(32, 32, 2, 32, 32, 16); g.addColorStop(0, '#000'); g.addColorStop(.35, '#000'); g.addColorStop(.4, '#ffb030'); g.addColorStop(1, '#7a3a08'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 16, 0, TAU); c.fill(); })); // iris at u=.25 → faces +z
+const eyeTex = tex(cnv(128, 64, (c) => { c.fillStyle = '#c9b98a'; c.fillRect(0, 0, 128, 64); c.strokeStyle = 'rgba(150,10,8,.8)'; c.lineWidth = 1.2; for (let k = 0; k < 16; k++) { let x = 32 + (rnd() < .5 ? -1 : 1) * (40 + rnd() * 20), y = rnd() * 64; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (32 - x) * .25 + (rnd() - .5) * 6; y += (32 - y) * .25 + (rnd() - .5) * 6; c.lineTo(x, y); } c.stroke(); } const g = c.createRadialGradient(32, 32, 2, 32, 32, 17); g.addColorStop(0, '#000'); g.addColorStop(.3, '#000'); g.addColorStop(.36, '#ffe070'); g.addColorStop(.6, '#ff9a10'); g.addColorStop(1, '#5a1a02'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 17, 0, TAU); c.fill(); })); // iris at u=.25 → faces +z
 const eyeMat = new THREE.MeshBasicMaterial({ map: eyeTex, color: 0xffffff });
 const EX = [-.37, .39];
 const eyes = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.21, 16, 12), eyeMat), x, .05, .22, head));
 const lids = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.225, 14, 8, 0, TAU, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xb8a284 })), x, .05, .22, head));
-const eyeHalos = EX.map(x => add(halo(0xffa030, .6), x, .05, .45, head));
+const eyeHalos = EX.map(x => add(halo(0xffa030, .95), x, .05, .45, head));
 // produced dolls (small sprite stacks that drop from the chute)
 const dollSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .4 + .6, l = .5 + .5 * (t + .5);
   c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${220 * l | 0},${196 * l | 0},${170 * l | 0})`;
@@ -231,9 +292,10 @@ function particles(n, add) {
   const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = new Float32Array(n * 4);
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('vel', new THREE.BufferAttribute(v, 4));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { t: { value: 0 }, px: { value: 300 } },
-    vertexShader: `attribute vec4 vel;uniform float t,px;varying float a;void main(){float age=${add ? 'mod(t-vel.w,14.)' : 't-vel.w'};vec3 q=position+vel.xyz*age+vec3(sin(age*1.7+position.x)*.15*age,0.,0.);
+    vertexShader: `attribute vec4 vel;uniform float t,px;varying float a,sd;void main(){sd=fract(vel.w*.37+position.x);float age=${add ? 'mod(t-vel.w,14.)' : 't-vel.w'};vec3 q=position+vel.xyz*age+vec3(sin(age*1.7+position.x)*.15*age,0.,0.);
       a=${add ? 'sin(age/14.*3.1416)*.6' : 'clamp(age*3.,0.,1.)*clamp(1.-age/2.6,0.,1.)*.32'};vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=px*${add ? '.06' : '(.25+age*.45)'}/-mv.z;}`,
-    fragmentShader: `varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(${add ? 'vec3(1.,.7,.4)' : 'vec3(.72,.82,.78)'},a*smoothstep(.5,0.,d));}` });
+    fragmentShader: `varying float a,sd;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){vec2 c=gl_PointCoord-.5;float d=length(c);${add ? 'gl_FragColor=vec4(vec3(1.,.62,.3),a*smoothstep(.5,0.,d));' : 'float r=sd*7.;c=mat2(cos(r),-sin(r),sin(r),cos(r))*c;float k=n(c*5.+sd*13.)*.6+n(c*11.-sd*5.)*.4;gl_FragColor=vec4(vec3(.36,.37,.34)*(.7+.5*k),a*smoothstep(.5,.1,d)*(.35+.9*k));'}}` });
   for (let i = 0; i < n; i++) v[i * 4 + 3] = -100; // all steam starts dead
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return { g, p, v, n, i: 0, m };
 }
@@ -311,7 +373,7 @@ function resize() {
   R.setPixelRatio(dpr); R.setSize(w, h); const k = (Q.low ? .6 : .8); rt.setSize(Math.round(w * dpr * k), Math.round(h * dpr * k));
   cam.aspect = w / h; const needV = 2 * Math.atan(7.3 / 26), needH = 2 * Math.atan(5.3 / 26);
   cam.fov = Math.max(needV, 2 * Math.atan(Math.tan(needH / 2) / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix();
-  steam.m.uniforms.px.value = ash.m.uniforms.px.value = h * dpr * .9;
+  steam.m.uniforms.px.value = ash.m.uniforms.px.value = dropMat.uniforms.px.value = h * dpr * .9;
 }
 addEventListener('resize', resize); resize();
 
@@ -360,23 +422,28 @@ function frame() {
   legs.forEach((L, i) => { const hip = L.s1.step(kick * .5 + Math.sin(t * 1.3 + L.ph) * .05, dt); L.hip.rotation.z = hip * (i ? -1 : 1); L.knee.rotation.z = -Math.abs(L.s2.step(hip * 1.6, dt)) * (i ? -1 : 1) - .05; });
   // tubes & fire flicker with pressure, lights tint metals (cheap "lighting")
   const flick = .85 + .15 * Math.sin(t * 13.1) * Math.sin(t * 7.3) + p * .3;
-  fireMat.uniforms.t.value = t; fireMat.uniforms.k.value = .55 + S.heat * .45 + Math.sin(t * 9) * .05; fireHalo.material.opacity = .5 + S.heat * .3;
+  fireMat.uniforms.t.value = t; fireMat.uniforms.k.value = .55 + S.heat * .45 + Math.sin(t * 9) * .05; fireHalo.material.opacity = .65 + S.heat * .35; fireSpill.material.opacity = .16 + S.heat * .12 * flick;
   tubes.forEach(tb => { const f = clamp(.35 + p * .8 + .25 * Math.sin(t * 17 + tb.ph) * Math.sin(t * 5.3 + tb.ph), 0, 1.3); tb.h.material.opacity = f * .75; tb.h.scale.setScalar(.9 + f * .5); });
   lightTint.setRGB(.8 + .2 * flick * S.heat, .78 + .12 * flick, .74 + .08 * flick); for (const m of mats) m.color.copy(lightTint);
-  LIGHT.tint.value.setRGB(.86 + .14 * flick * S.heat, .84 - dang * .25, .82 - dang * .3); const fk = (.45 + S.heat * .4) * flick; LIGHT.fireC.value.setRGB(fk, fk * .48, fk * .18);
-  jarGlow.forEach((g, i) => { g.material.opacity = .28 + .08 * Math.sin(t * (1.1 + i * .4)) + p * .1; });
+  LIGHT.tint.value.setRGB(.86 + .14 * flick * S.heat, .84 - dang * .25, .82 - dang * .3); const fk = (.6 + S.heat * .55) * flick; LIGHT.fireC.value.setRGB(fk, fk * .48, fk * .18);
+  jarGlow.forEach((g, i) => { g.material.opacity = .36 + .1 * Math.sin(t * (1.1 + i * .4)) + p * .12; });
   // gauges (spring-damped needles overshoot like real ones)
   gP.nd.rotation.z = gP.n.step(p / 1.2, dt); gS.nd.rotation.z = gS.n.step(Math.abs(w) / 12, dt); gT.nd.rotation.z = gT.n.step(S.heat / 1.9, dt);
   gX.forEach(g => { g.nd.rotation.z = g.n.step(p * .7 + .15 * Math.sin(t * .6 + g.ph) + (Math.abs(w) > 6 ? .05 * Math.sin(t * 23 + g.ph) : 0), dt); });
   // dangling arm: chain sways slowly, forearm lags (overlapping motion), twitches when the machine shudders
   armPiv.rotation.z = armS[0].step(Math.sin(t * .45) * .05 + w * .004 + dang * Math.sin(t * 17) * .03, dt); fore.rotation.z = armS[1].step(armPiv.rotation.z * -1.4 + Math.sin(t * .8) * .06, dt);
+  hung.forEach((H, i) => { H.piv.rotation.z = H.s.step(Math.sin(t * .37 + H.ph) * .06 + w * .003 + dang * Math.sin(t * 13 + i) * .04, dt); H.part.rotation.z = H.s2.step(-H.piv.rotation.z * .8 + Math.sin(t * .6 + H.ph) * .08, dt); });
+  { const d = 1.05 + Math.sin(t * .31) * .35 + Math.max(0, Math.sin(t * .11)) * .5 - dang * .4; spiderBody.position.y = -d - .2; thread.scale.y = d; thread.position.y = -d / 2; spiderBody.rotation.z = Math.sin(t * .5) * .15; spider.rotation.z = Math.sin(t * .23) * .04; }
+  webs.forEach(o => { const s = 1 + Math.sin(t * .8 + o.userData.ph) * .012 + boiler.valve * .02 * Math.sin(t * 9 + o.userData.ph); o.scale.set(s, 2 - s, 1); });
+  for (const r of rags) r.material.uniforms.t.value = t;
+  floorMat.uniforms.t.value = dropMat.uniforms.t.value = t;
   valve.rotation.z += (valveOpen ? -6 : 0) * dt;
   // doll head: breathing, eyes follow the player, blink, danger → red stare
   head.rotation.z = Math.sin(t * .7) * .04 + dang * Math.sin(t * 31) * .05; head.position.y = 10.65 + Math.sin(t * .9) * .03;
   eyes.forEach(e => { e.rotation.y = damp(e.rotation.y, S.look.x * .55, 6, dt); e.rotation.x = damp(e.rotation.x, -S.look.y * .4, 6, dt); });
   const blink = (t % 4.3) < .14 || dang > .3 && (t % .6) < .08 ? 1 : 0;
   lids.forEach(l => { l.rotation.x = damp(l.rotation.x, blink ? 1.45 : .15 - dang * .6, 28, dt); }); // lid cap swings forward over the eye
-  eyeMat.color.setRGB(1, 1 - dang * .7, 1 - dang * .8); eyeHalos.forEach(h => { h.material.color.setRGB(1, .6 - dang * .5, .2); h.material.opacity = .45 + dang * .5 + p * .2; });
+  eyeMat.color.setRGB(1, 1 - dang * .7, 1 - dang * .8); eyeHalos.forEach((h, i) => { h.material.color.setRGB(1, .6 - dang * .5, .15); h.material.opacity = .62 + dang * .4 + p * .2 + .08 * Math.sin(t * 2.3 + i * 1.7); });
   eyeballs.forEach(e => { const d = e.userData; e.position.y = d.y0 + Math.sin(t * .8 + d.ph) * .05; e.rotation.z = Math.sin(t * .5 + d.ph) * .4; e.rotation.y = Math.sin(t * .35 + d.ph) * .5 + S.look.x * .3; });
   // production: green pressure zone = full speed assembling
   const green = p > .45 && p < .9;

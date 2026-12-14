@@ -221,12 +221,13 @@ function beltPath(x1, y1, r1, x2, y2, r2, seg = 18) {
 }
 
 // ---------- 9. CINEMATIC POST (one pass): chromatic aberration, grain, vignette, glitch ----------
-const POST_FS = `precision highp float;uniform sampler2D T;uniform float t,ab,gr,gl,vig;varying vec2 v;
+const POST_FS = `precision highp float;uniform sampler2D T;uniform float t,ab,gr,gl,vig,gd;varying vec2 v;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 u=v;float line=floor(u.y*90.);float g=step(1.-gl*.35,h(vec2(line,floor(t*14.))));
 u.x+=g*(h(vec2(line,t))-.5)*.06*gl;vec2 c=u-.5;float r2=dot(c,c);vec2 o=c*r2*ab;
 vec3 col=vec3(texture2D(T,u+o).r,texture2D(T,u).g,texture2D(T,u-o).b);
-col*=1.-vig*r2*1.6;col=pow(max(col,0.),vec3(.4545));col+=(h(u*vec2(913.,577.)+t)-.5)*gr;gl_FragColor=vec4(col,1.);}`; // RT is linear → encode sRGB here
+col*=1.-vig*r2*1.6;col=pow(max(col,0.),vec3(.4545));
+float l=dot(col,vec3(.3,.59,.11));vec3 q=col*mix(vec3(.8,1.03,1.1),vec3(1.14,.97,.8),smoothstep(.12,.65,l));q=clamp(q,0.,1.);q=mix(q,q*q*(3.-2.*q),.4);col=mix(col,q,gd);col+=(h(u*vec2(913.,577.)+t)-.5)*gr;gl_FragColor=vec4(col,1.);}`; // RT is linear → encode sRGB here; gd = cinematic grade (cold teal shadows, hot orange highlights, S-curve)
 const POST_VS = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
 // ---------- 10. RELIEF STACK: painted colour + painted HEIGHT → sprite stack with real depth ----------
@@ -291,14 +292,15 @@ function reliefPainter(c, h, depth, rnd = Math.random) {
 // Build the stack. light = shared uniforms {tint, fireC, fireP} so ONE update per frame relights every part.
 const RELIEF_VS = `attribute float lv;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
 void main(){v=uv;l=lv;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;ax=normalize(mat3(modelMatrix)*vec3(1,0,0));ay=normalize(mat3(modelMatrix)*vec3(0,1,0));gl_Position=projectionMatrix*viewMatrix*w;}`;
-const RELIEF_FS = `uniform sampler2D C,H;uniform vec2 px;uniform float nk,st;uniform vec3 tint,fireC,fireP;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
+const RELIEF_FS = `uniform sampler2D C,H;uniform vec2 px;uniform float nk,st,bk;uniform vec3 tint,fireC,fireP;varying vec2 v;varying float l;varying vec3 wp,ax,ay;
 void main(){float h=texture2D(H,v).r;if(h<.004||h<l)discard;
 float hx=texture2D(H,v+vec2(px.x,0.)).r-texture2D(H,v-vec2(px.x,0.)).r,hy=texture2D(H,v+vec2(0.,px.y)).r-texture2D(H,v-vec2(0.,px.y)).r;
 vec3 q=normalize(vec3(-hx*nk,-hy*nk,1.));vec3 n=normalize(ax*q.x+ay*q.y+cross(ax,ay)*q.z);
-vec3 c=texture2D(C,v).rgb;float top=smoothstep(h-2.2*st,h-.4*st,l);
-float key=max(dot(n,vec3(-.45,.55,.7)),0.);vec3 fd=fireP-wp;float fk=max(dot(n,normalize(fd)),0.)/(1.+dot(fd,fd)*.05);
-vec3 col=c*(.3+.85*key)*mix(.38,1.,top)+c*fireC*fk*2.2+vec3(1.,.8,.55)*pow(key,14.)*.4*top*(c.r+c.g);
-col+=c*vec3(.06,.2,.16)*max(n.x,0.);gl_FragColor=vec4(col*tint,1.);}`;
+vec4 tc=texture2D(C,v);vec3 c=bk>.5?tc.rgb*tc.rgb:tc.rgb;float wet=bk>.5?tc.a:.25;float top=smoothstep(h-2.2*st,h-.4*st,l);
+float key=max(dot(n,vec3(-.45,.55,.7)),0.);vec3 fd=fireP-wp;float fl=dot(fd,fd);vec3 fn=fd*inversesqrt(fl);float fk=max(dot(n,fn),0.)/(1.+fl*.05);
+float sp=pow(key,10.+34.*wet)*(.12+1.5*wet)*top;float fs=pow(max(dot(n,normalize(fn+vec3(0.,.2,1.))),0.),18.+30.*wet)*wet*top/(1.+fl*.03);
+vec3 col=c*(.16+.95*key)*mix(.26,1.,top)+c*fireC*fk*3.+vec3(1.,.84,.62)*sp*(.25+c.r+c.g)+fireC*fs*1.6;
+col+=c*vec3(.05,.19,.17)*max(n.x,0.)+c*vec3(.02,.06,.06);gl_FragColor=vec4(col*tint,1.);}`;
 function makeRelief(THREE, { w, h, ppu = 80, n = 12, depth = 1, paint, light, rnd }) {
   const cw = Math.ceil(w * ppu), ch = Math.ceil(h * ppu), mk = () => { const k = document.createElement('canvas'); k.width = cw; k.height = ch; return k; };
   const C = mk(), H = mk(), c = C.getContext('2d'), hc = H.getContext('2d');
@@ -316,12 +318,58 @@ function makeRelief(THREE, { w, h, ppu = 80, n = 12, depth = 1, paint, light, rn
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('lv', new THREE.Float32BufferAttribute(lv, 1)); g.setIndex(idx);
   const m = new THREE.ShaderMaterial({ vertexShader: RELIEF_VS, fragmentShader: RELIEF_FS, uniforms: {
-    C: { value: tc }, H: { value: th }, px: { value: new THREE.Vector2(1 / cw, 1 / ch) }, nk: { value: depth * ppu / 2 }, st: { value: 1 / Math.max(1, n - 1) },
+    C: { value: tc }, H: { value: th }, bk: { value: 0 }, px: { value: new THREE.Vector2(1 / cw, 1 / ch) }, nk: { value: depth * ppu / 2 }, st: { value: 1 / Math.max(1, n - 1) },
     tint: light.tint, fireC: light.fireC, fireP: light.fireP } });
-  const mesh = new THREE.Mesh(g, m); mesh.userData.canvases = { C, H }; return mesh;
+  const mesh = new THREE.Mesh(g, m); mesh.userData.canvases = { C, H }; mesh.userData.size = { w, h, cw, ch }; return mesh;
 }
 
-return { TAU, clamp, damp, makeDrive, solveTrain, meshDistance, gearOutline, gearShape, crankSlider, circleJoin, fourBar, camLift, geneva, makeTicker, makeSpring, makeChain, makeBoiler, makeNeedle, makeStack, sliceR, beltPath, POST_FS, POST_VS, rgb, reliefPainter, RELIEF_VS, RELIEF_FS, makeRelief };
+// ---------- 11. WEATHERING BAKE: seven dirt layers, painted ON THE GPU ONCE per part ----------
+// rust → (verdigris on copper) → dirt → soot → oil → damage → organic stains → wet gloss (alpha).
+// Masks come from the part's own HEIGHT map: crevices (cavity), shelves above (ledge → drips & shadow),
+// convex edges (worn bare metal). Noise is in the part's world units, so it never swims or shimmers.
+// Result replaces the colour texture (sqrt-encoded, mipmapped); RELIEF_FS reads gloss from alpha.
+// Frame cost after the bake: zero (one texture fetch, as before).
+const NOISE_GL = `float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+const WEATHER_FS = `precision highp float;uniform sampler2D C,H;uniform vec2 sz,wo;uniform float sd,k,ks;varying vec2 v;${NOISE_GL}
+float hh(vec2 o){return texture2D(H,v+o/sz).r;}
+void main(){vec3 c=texture2D(C,v).rgb;float h=hh(vec2(0));vec2 p=(v-.5)*sz+wo+sd;
+float lum=dot(c,vec3(.3,.59,.11)),gr=c.g/(c.r+.002);
+float metal=(1.-smoothstep(.2,.42,lum)*(1.-smoothstep(.08,.2,c.r-c.b)))*step(.004,h);
+float cu=smoothstep(.13,.19,gr)*(1.-smoothstep(.36,.48,gr))*step(.02,c.r);
+float ao=0.,cv=0.,led=0.;for(int i=0;i<8;i++){float a=float(i)*.785;vec2 d=vec2(cos(a),sin(a));ao+=max(hh(d*.2)-h,0.);cv+=hh(d*.05)-h;}
+ao/=8.;cv/=8.;for(int i=1;i<7;i++){float f=float(i);led=max(led,(hh(vec2(0.,f*.07))-h)*(1.-f/7.));}
+float n1=fb(p*1.5),n2=fb(p*4.7+3.),n3=vn(p*21.),st=vn(vec2(p.x*15.,p.y*.6));
+float r=smoothstep(.5,.8,n1*.6+n2*.45+ao*3.+led*1.6+st*.3-.15)*metal*k;
+c=mix(c,mix(vec3(.07,.02,.006),vec3(.34,.095,.022),n2)*mix(.55,1.25,n3)*clamp(lum*14.+.2,.2,1.),r*.85);
+float vg=cu*smoothstep(.55,.9,n2*.6+ao*4.+st*.4+cv*2.)*k;c=mix(c,vec3(.035,.17,.12)*mix(.6,1.3,n3)*clamp(lum*14.+.2,.2,1.),vg*.85);
+float dt=clamp(ao*6.+led*3.+cv*3.+(.5-n1)*.7,0.,1.)*k;c*=1.-dt*.6;c=mix(c,vec3(.025,.02,.014),dt*.25);
+float so=smoothstep(.48,.82,fb(p*.6+9.))*k*ks;c*=1.-so*.65;
+float oil=smoothstep(.7,.88,st)*smoothstep(.35,.65,vn(vec2(p.x*3.,p.y*1.3+st*2.)))*metal;oil=max(oil,smoothstep(.12,.35,led)*step(.55,n2)*.7*metal);c=mix(c,vec3(.02,.014,.008),oil*.75*k);
+float sc=(1.-smoothstep(0.,.04,abs(vn(vec2(p.x*6.+p.y*2.,p.y*1.6-p.x*.4))-.5)))*step(.6,vn(p*2.3+5.))*metal;c=mix(c,c*1.7+vec3(.07,.05,.035),sc*.55*k);
+float ed=clamp(-cv*9.,0.,1.)*metal;c+=ed*vec3(.1,.07,.045)*k;
+float ch=smoothstep(.78,.84,vn(p*7.+11.))*metal;c=mix(c,vec3(.1,.045,.02),ch*.7*k);
+float bl=smoothstep(.8,.93,vn(vec2(p.x*11.+4.,p.y*.45)))*smoothstep(.5,.72,vn(p*1.1+21.));c=mix(c,vec3(.12,.006,.004),bl*.8*k);
+float wet=clamp(oil*.95+bl*.7+smoothstep(.55,.8,fb(p*2.2+40.))*.5+dt*.15+(1.-metal)*.25,0.,1.);
+gl_FragColor=vec4(sqrt(max(c,0.)),wet);}`;
+let WQ = null;
+// one-time GPU bake of a fullscreen fragment shader into a texture (weathering, walls, floors)
+function bakeTexture(THREE, R, fs, w, h, uniforms = {}, mip = true) {
+  if (!WQ) { WQ = { s: new THREE.Scene(), c: new THREE.Camera(), q: new THREE.Mesh(new THREE.PlaneGeometry(2, 2)) }; WQ.q.frustumCulled = false; WQ.s.add(WQ.q); }
+  const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: mip, minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter });
+  WQ.q.material = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: fs, uniforms, blending: THREE.NoBlending, depthTest: false, depthWrite: false });
+  const prev = R.getRenderTarget(); R.setRenderTarget(rt); R.render(WQ.s, WQ.c); R.setRenderTarget(prev); WQ.q.material.dispose();
+  return rt.texture;
+}
+// weather a relief part: k = amount (0 clean … 1 full), ks = soot, wo = its world position (keeps noise continuous)
+function weather(THREE, R, mesh, { k = 1, ks = 1, wo = [0, 0], seed = 0 } = {}) {
+  const u = mesh.material.uniforms, { w, h, cw, ch } = mesh.userData.size, old = u.C.value;
+  u.C.value = bakeTexture(THREE, R, WEATHER_FS, cw, ch, { C: { value: old }, H: u.H, sz: { value: new THREE.Vector2(w, h) }, wo: { value: new THREE.Vector2(wo[0], wo[1]) }, sd: { value: seed }, k: { value: k }, ks: { value: ks } });
+  old.dispose(); u.bk.value = 1; return mesh;
+}
+
+return { TAU, clamp, damp, makeDrive, solveTrain, meshDistance, gearOutline, gearShape, crankSlider, circleJoin, fourBar, camLift, geneva, makeTicker, makeSpring, makeChain, makeBoiler, makeNeedle, makeStack, sliceR, beltPath, POST_FS, POST_VS, rgb, reliefPainter, RELIEF_VS, RELIEF_FS, makeRelief, NOISE_GL, WEATHER_FS, bakeTexture, weather };
 })();
 const ART = (() => {
 const { TAU, rgb, gearOutline } = K;
@@ -337,7 +385,25 @@ function gaugeFace(P, x, y, r, z, red) {
   const c = P.c; c.strokeStyle = 'rgba(40,28,18,.9)';
   for (let i = 0; i <= 20; i++) { const a = Math.PI * 1.25 - i / 20 * Math.PI * 1.5, r0 = r * (i % 5 ? .72 : .62); c.lineWidth = r * (i % 5 ? .025 : .05); c.beginPath(); c.moveTo(x + r * .8 * Math.cos(a), y + r * .8 * Math.sin(a)); c.lineTo(x + r0 * Math.cos(a), y + r0 * Math.sin(a)); c.stroke(); }
   if (red) { c.lineWidth = r * .09; c.strokeStyle = 'rgba(160,20,12,.9)'; c.beginPath(); c.arc(x, y, r * .7, -Math.PI * .25, Math.PI * .05); c.stroke(); }
-  const g = c.createRadialGradient(x - r * .3, y + r * .3, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,240,.25)'); g.addColorStop(1, 'rgba(70,40,10,.55)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .9, 0, TAU); c.fill();
+  let g = c.createRadialGradient(x + r * .2, y - r * .3, r * .1, x, y, r * .95); g.addColorStop(0, 'rgba(40,30,15,0)'); g.addColorStop(.6, 'rgba(60,40,20,.35)'); g.addColorStop(1, 'rgba(30,18,8,.8)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .9, 0, TAU); c.fill(); // grime creeping in from the rim
+  g = c.createRadialGradient(x - r * .3, y + r * .3, 0, x - r * .1, y + r * .1, r * .9); g.addColorStop(0, 'rgba(230,235,220,.32)'); g.addColorStop(1, 'rgba(160,170,150,.08)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .9, 0, TAU); c.fill(); // cloudy glass
+  const R = P.rnd; c.strokeStyle = 'rgba(250,250,235,.5)'; c.lineWidth = Math.max(.008, r * .02);
+  for (let k = 0; k < 2 + (R() * 2 | 0); k++) { let a = R() * TAU, px = x + Math.cos(a) * r * .85, py = y + Math.sin(a) * r * .85; c.beginPath(); c.moveTo(px, py); for (let j = 0; j < 4; j++) { a += (R() - .5) * 1.2; px -= Math.cos(a) * r * .22; py -= Math.sin(a) * r * .22; c.lineTo(px, py); } c.stroke(); }
+  for (let k = 0; k < 6; k++) { c.fillStyle = `rgba(${40 + R() * 40 | 0},${20 + R() * 15 | 0},10,${.2 + R() * .3})`; c.beginPath(); c.arc(x + (R() - .5) * r * 1.3, y + (R() - .5) * r * 1.3, r * (.04 + R() * .1), 0, TAU); c.fill(); } // specks on the glass
+}
+// painted runs: blood / oil / rust water running down from a ledge (colour only, the bake makes them glossy)
+function drips(P, x0, x1, y, n, col, maxL = .7) {
+  const c = P.c, R = P.rnd;
+  for (let i = 0; i < n; i++) { const x = x0 + R() * (x1 - x0), L = .06 + R() * R() * maxL, w = .012 + R() * .028, s = .5 + R() * .7;
+    c.fillStyle = rgb(col, s * .6, .7); c.beginPath(); c.ellipse(x, y, w * 2.4, w * .9, 0, 0, TAU); c.fill();
+    c.fillStyle = rgb(col, s, .55 + R() * .4); c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.lineTo(x + w * .45, y - L); c.lineTo(x - w * .45, y - L); c.closePath(); c.fill();
+    c.beginPath(); c.arc(x, y - L, w * .8, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,220,200,.25)'; c.beginPath(); c.arc(x - w * .25, y - L + w * .3, w * .25, 0, TAU); c.fill(); }
+}
+// weld seam / bolted joint: dark groove + bright lip + bolts (reads as a built, repaired machine)
+function seam(P, x0, y0, x1, y1, z, bolts = 0) {
+  const c = P.c; c.lineCap = 'butt'; c.strokeStyle = 'rgba(15,8,4,.8)'; c.lineWidth = .035; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  c.strokeStyle = 'rgba(200,150,100,.22)'; c.lineWidth = .012; c.beginPath(); c.moveTo(x0, y0 + .02); c.lineTo(x1, y1 + .02); c.stroke();
+  if (bolts) P.rivets(Array.from({ length: bolts }, (_, i) => [x0 + (x1 - x0) * (i + .5) / bolts + .05, y0 + (y1 - y0) * (i + .5) / bolts + .05]), .035, z, [110, 80, 54]);
 }
 function valveWheel(P, x, y, r, z, col = C.red, spokes = 5) {
   for (let i = 0; i < spokes; i++) { const a = i / spokes * TAU + .3; P.tube(k => { k.moveTo(x, y); k.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }, r * .07, col, z - r * .05, false); }
@@ -347,6 +413,9 @@ function jar(P, x, y, w, h, liquid, glow) {
   const c = P.c, x0 = x - w / 2, y0 = y - h / 2;
   P.fill(k => k.rect(x0, y0, w, h), rgb(C.irnD, .5), .04);
   const g = c.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, rgb(liquid, glow)); g.addColorStop(.6, rgb(liquid, .55)); g.addColorStop(1, rgb(C.gls, .35)); c.fillStyle = g; c.fillRect(x0 + .05, y0, w - .1, h * .82);
+  const mg = c.createLinearGradient(0, y0, 0, y0 + h * .82); mg.addColorStop(0, 'rgba(40,30,10,.75)'); mg.addColorStop(.45, 'rgba(60,50,20,.2)'); mg.addColorStop(1, 'rgba(90,80,40,.12)'); c.fillStyle = mg; c.fillRect(x0 + .05, y0, w - .1, h * .82); // murky silt
+  for (let k = 0; k < 22; k++) { c.fillStyle = `rgba(${30 + P.rnd() * 50 | 0},${25 + P.rnd() * 30 | 0},10,${.2 + P.rnd() * .4})`; c.beginPath(); c.arc(x0 + .1 + P.rnd() * (w - .2), y0 + P.rnd() * h * .8, .01 + P.rnd() * .03, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(255,240,200,.18)'; c.fillRect(x0 + .1, y0 + h * .82 - .03, w - .2, .03); // meniscus
   for (const s of [-1, 1]) P.cyl(x + s * (w / 2 - .02) - .04, y0, .08, h, C.brs, .5, .62);
   P.cyl(x0 - .12, y0 + h - .06, w + .24, .3, C.brs, .5, .78, true); P.disc(x, y0 + h + .26, w * .32, C.brsD, .55, .78); P.cyl(x - .06, y0 + h + .3, .12, .45, C.cop, .5, .7);
   P.cyl(x0 - .12, y0 - .24, w + .24, .3, C.brs, .5, .75, true);
@@ -376,11 +445,11 @@ function paintBody(P) {
   P.plate(-1.12, 1.38, 1.94, 1.04, C.brs, .62, .08); P.fill(k => k.rect(-.95, 1.52, 1.6, .74), '#140a05', .02);
   for (let i = 0; i < 7; i++) P.cyl(-.88 + i * .245, 1.52, .07, .74, C.irn, .3, .52);
   P.cyl(-1.0, 2.24, 1.7, .1, C.brs, .55, .68, false); P.rivets([[-1.04, 1.45], [.74, 1.45], [-1.04, 2.34], [.74, 2.34]], .05, .74);
-  // cherub: fanned feathers + face boss
+  // winged skull: fanned feathers + bone skull boss
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const a = s * (.25 + i * .2), L = .62 - i * .06;
     c.save(); P.h.save(); for (const k of [c, P.h]) { k.translate(-.15 + s * .12, 1.0); k.rotate(s > 0 ? -a : Math.PI - a); }
     P.fill(k => k.ellipse(L / 2, 0, L / 2, .07, 0, 0, TAU), rgb(C.brs, .7 + i * .06), .56 + i * .015); c.restore(); P.h.restore(); }
-  P.disc(-.15, 1.02, .2, [196, 168, 118], .58, .82); c.fillStyle = 'rgba(30,15,5,.8)'; for (const x of [-.22, -.08]) { c.beginPath(); c.arc(x, 1.06, .025, 0, TAU); c.fill(); }
+  skull(P, -.15, 1.03, .21, .6);
   P.fill(k => k.rect(-2.62, 1.38, .74, .7), '#0e0805', .02); P.plate(-2.72, 2.08, .94, .12, C.brs, .55, .03); // doll chute
   // C. crankshaft cabinet with a deep window
   P.plate(-2.45, 2.6, 4.05, 1.98, C.irn, .36, .08); P.grime(-2.45, 2.6, 4.05, 1.98, 30);
@@ -452,8 +521,54 @@ function paintBody(P) {
   gaugeFace(P, 3.4, 11.75, .3, .78); gaugeFace(P, -2.1, 11.95, .24, .74);
   pipe(P, [[-3.42, 9.62], [-3.42, 10.3], [-3.42, 10.6, -3.1, 10.62]], .06, C.brs, .6);
   for (const [x, y] of [[-2.68, 6.75], [1.55, 9.4], [3.9, 9.4], [-4.18, 8.2]]) P.disc(x, y, .09, C.brs, .55, .78);
+  // K3. seams & extra bolts on the big panels, soot above the firebox, runs from every ledge
+  for (const [x, y, w, h] of [[-3.0, 2.5, 2.7, 3.0], [-.25, 2.5, 2.75, 3.0], [-3.0, 5.55, 2.7, 3.2], [-.25, 5.55, 2.75, 3.9], [-2.8, 8.8, 4.1, 2.9]]) seam(P, x + w * .5, y + .15, x + w * .5, y + h - .15, .18, 4);
+  { const g = c.createRadialGradient(-.15, 2.5, .1, -.15, 2.9, 1.7); g.addColorStop(0, 'rgba(5,3,2,.75)'); g.addColorStop(1, 'rgba(5,3,2,0)'); c.fillStyle = g; c.fillRect(-2, 2.2, 3.7, 2.6); }
+  const BL = [92, 6, 4], OIL = [26, 18, 10], RW = [110, 50, 20];
+  drips(P, -1.1, 1.1, 4.68, 16, BL, .9); drips(P, -2.0, 1.2, 4.3, 12, BL, .55); drips(P, -2.0, 1.2, 2.8, 8, OIL, .5); drips(P, 2.5, 4.4, 4.55, 12, BL, 1.1);
+  drips(P, -3.9, -2.95, 7.58, 6, OIL, .5); drips(P, -3.9, -2.95, 4.99, 5, [40, 60, 20], .4); drips(P, -2.4, -.3, 9.3, 9, BL, .7); drips(P, -3.2, 2.6, 2.42, 14, OIL, .45);
+  drips(P, -1.1, .8, 1.38, 7, BL, .5); drips(P, 2.3, 4.6, 7.55, 8, RW, .6); drips(P, -2.4, 1.6, 6.38, 9, RW, .5); drips(P, 1.5, 2.7, 11.2, 5, OIL, .6);
   // L. overall wear: rust streaks + verdigris on everything
   P.grime(-4.5, .5, 9.4, 12.8, 90);
+}
+function skull(P, x, y, r, z) {
+  const c = P.c, B = [204, 188, 152];
+  P.fill(k => k.ellipse(x, y - r * .55, r * .58, r * .42, 0, 0, TAU), rgb(B, .8), z + r * .45); P.disc(x, y + r * .12, r, B, z, z + r * .95);
+  for (const s of [-1, 1]) P.fill(k => k.ellipse(x + s * r * .38, y - r * .02, r * .25, r * .22, s * .3, 0, TAU), '#140a06', z + r * .3);
+  P.fill(k => { k.moveTo(x, y - r * .22); k.lineTo(x - r * .1, y - r * .45); k.lineTo(x + r * .1, y - r * .45); k.closePath(); }, '#1a0d08', z + r * .4);
+  for (let i = -3; i <= 3; i++) { if (i === 2) continue; P.fill(k => k.rect(x + i * r * .13 - r * .055, y - r * .82, r * .11, r * .2), rgb([214, 196, 150], .9 - Math.abs(i) * .06), z + r * .5); }
+  c.strokeStyle = 'rgba(30,15,8,.85)'; c.lineWidth = r * .04; c.beginPath(); c.moveTo(x + r * .1, y + r * .95); c.lineTo(x + r * .2, y + r * .6); c.lineTo(x + r * .05, y + r * .4); c.lineTo(x + r * .18, y + r * .2); c.stroke();
+}
+// hanging / fallen doll head (front), with a broken-off chunk and dark sockets
+function paintDollHead(P, r, rnd = P.rnd) {
+  const c = P.c, por = [214, 198, 172];
+  P.disc(0, 0, r, por, .2, .2 + r * .9); P.fill(k => k.ellipse(0, -r * .55, r * .6, r * .5, 0, 0, TAU), rgb(por, .9), .2 + r * .5);
+  P.fill(k => { k.moveTo(r * .55, r * .7); k.lineTo(r * .95, r * .2); k.lineTo(r * .7, r * .05); k.lineTo(r * .45, r * .35); k.closePath(); }, '#120806', .05); // broken-off chunk
+  for (const s of [-1, 1]) { const g = c.createRadialGradient(s * r * .36, 0, 0, s * r * .36, 0, r * .3); g.addColorStop(0, '#050202'); g.addColorStop(.6, '#2a120a'); g.addColorStop(1, 'rgba(80,40,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(s * r * .36, 0, r * .3, 0, TAU); c.fill(); }
+  c.fillStyle = '#1a0604'; c.beginPath(); c.ellipse(0, -r * .52, r * .2, r * .1, 0, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(40,20,10,.9)'; c.lineWidth = r * .025; for (let k = 0; k < 4; k++) { let x = (rnd() - .5) * r, y = r * (.3 + rnd() * .5); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (rnd() - .5) * r * .3; y -= rnd() * r * .25; c.lineTo(x, y); } c.stroke(); }
+  c.strokeStyle = 'rgba(110,8,6,.85)'; c.lineWidth = r * .05; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * r * .36, -r * .2); c.lineTo(s * r * .38, -r * .7); c.stroke(); }
+  c.fillStyle = 'rgba(60,40,24,.85)'; c.beginPath(); c.moveTo(-r, r * .2); c.quadraticCurveTo(-r * .2, r * 1.3, r * .5, r * .95); c.quadraticCurveTo(0, r * .75, -r, r * .2); c.fill(); // matted hair
+}
+// cracked doll torso hanging by a hook
+function paintTorso(P, rnd = P.rnd) {
+  const c = P.c, por = [212, 194, 166];
+  const body = (k, e) => { k.moveTo(-.1, .72); k.lineTo(-.12, .6); k.quadraticCurveTo(-.5 + e, .6 - e, -.48 + e, .38); k.quadraticCurveTo(-.4 + e, .05, -.28 + e, -.18); k.quadraticCurveTo(-.4 + e, -.45, -.36 + e, -.62);
+    k.lineTo(-.22, -.74 + e); k.lineTo(-.1, -.62 + e); k.lineTo(.04, -.76 + e); k.lineTo(.16, -.6 + e); k.lineTo(.36 - e, -.66); k.quadraticCurveTo(.4 - e, -.45, .28 - e, -.18); k.quadraticCurveTo(.4 - e, .05, .48 - e, .38); k.quadraticCurveTo(.5 - e, .6 - e, .12, .6); k.lineTo(.1, .72); k.closePath(); };
+  for (const [e, z, l] of [[0, .2, .55], [.07, .34, .8], [.15, .46, 1], [.24, .54, 1.12]]) P.fill(k => body(k, e), rgb(por, l), z); // stepped heights → rounded porcelain bust
+  let g = c.createRadialGradient(-.15, .2, .05, 0, 0, .7); g.addColorStop(0, 'rgba(255,245,225,.25)'); g.addColorStop(1, 'rgba(40,25,12,.55)'); c.fillStyle = g; c.beginPath(); body(c, 0); c.fill();
+  P.fill(k => { k.moveTo(-.3, -.6); k.lineTo(-.2, -.7); k.lineTo(-.08, -.58); k.lineTo(.04, -.7); k.lineTo(.14, -.56); k.lineTo(.3, -.62); k.lineTo(.22, -.48); k.lineTo(-.24, -.46); k.closePath(); }, '#0c0503', .1); // broken-open belly
+  for (const s of [-1, 1]) P.fill(k => k.ellipse(s * .38, .45, .08, .065, 0, 0, TAU), '#140805', .12); // empty arm sockets
+  P.cyl(-.08, .55, .16, .2, [190, 170, 140], .3, .45); P.fill(k => k.ellipse(0, .76, .09, .04, 0, 0, TAU), '#1a0c06', .3); // snapped neck
+  c.strokeStyle = 'rgba(60,40,24,.9)'; c.lineWidth = .018; c.beginPath(); c.moveTo(-.2, .28); c.quadraticCurveTo(-.08, .18, -.02, .22); c.moveTo(.2, .28); c.quadraticCurveTo(.08, .18, .02, .22); c.stroke(); // collarbone shadow
+  c.strokeStyle = 'rgba(30,14,6,.95)'; c.lineWidth = .016; for (let k = 0; k < 5; k++) { let x = (rnd() - .5) * .6, y = .5 - rnd() * .3; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (rnd() - .5) * .15; y -= .1; c.lineTo(x, y); } c.stroke(); }
+  c.strokeStyle = 'rgba(50,30,20,.9)'; c.lineWidth = .014; c.beginPath(); c.moveTo(0, .15); c.lineTo(0, -.42); c.stroke(); for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-.05, .1 - i * .09); c.lineTo(.05, .06 - i * .09); c.stroke(); } // stitched seam
+  c.fillStyle = 'rgba(100,6,4,.8)'; c.beginPath(); c.ellipse(.16, -.12, .1, .16, .3, 0, TAU); c.fill(); drips(P, -.25, .25, -.62, 5, [92, 6, 4], .35);
+}
+function paintSpider(P) {
+  for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1, a = (i % 4) * .45 - .7; P.tube(k => { k.moveTo(0, 0); k.lineTo(s * .22, .1 * Math.cos(a) + .12 * Math.sin(a) + .06); k.lineTo(s * .38, -.22 + (i % 4) * .14); }, .018, [30, 22, 18], .1, false); }
+  P.disc(0, .02, .1, [40, 28, 22], .1, .22); P.disc(0, -.16, .14, [36, 22, 16], .1, .26);
+  P.c.fillStyle = 'rgba(150,20,10,.8)'; P.c.beginPath(); P.c.arc(0, -.18, .04, 0, TAU); P.c.fill();
 }
 function paintGear(P, teeth, module, col, spokes) {
   const g = gearOutline(teeth, module), c = P.c, h = P.h;
@@ -463,7 +578,9 @@ function paintGear(P, teeth, module, col, spokes) {
   if (spokes) { for (const k of [c, h]) { k.save(); k.globalCompositeOperation = 'destination-out'; }
     for (let s = 0; s < spokes; s++) { const a0 = s * TAU / spokes + .3, a1 = (s + 1) * TAU / spokes - .3; for (const k of [c, h]) { k.beginPath(); k.arc(0, 0, g.rf * .74, a0, a1); k.arc(0, 0, g.rp * .34, a1 - .1, a0 + .1, true); k.closePath(); k.fill(); } }
     for (const k of [c, h]) k.restore(); }
+  { const gg = c.createRadialGradient(0, 0, g.rp * .2, 0, 0, g.rp * .55); gg.addColorStop(0, 'rgba(12,8,4,.8)'); gg.addColorStop(1, 'rgba(12,8,4,0)'); c.fillStyle = gg; c.beginPath(); c.arc(0, 0, g.rp * .55, 0, TAU); c.fill(); } // black grease squeezed out of the bearing
   P.disc(0, 0, g.rp * .3, col, .6, 1); P.disc(0, 0, g.rp * .1, C.irnD, .9, 1);
+  c.fillStyle = 'rgba(255,220,160,.35)'; c.beginPath(); c.arc(-g.rp * .03, g.rp * .03, g.rp * .03, 0, TAU); c.fill(); // wet glint on the axle
   for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + .7; P.disc(g.rp * .2 * Math.cos(a), g.rp * .2 * Math.sin(a), module * .35, C.brsD, .85, .98); }
   P.grime(-g.ra, -g.ra, g.ra * 2, g.ra * 2, 14);
 }
@@ -485,19 +602,76 @@ function paintChain(P, len) {
 }
 // doll face (front view) — cracked porcelain, dark sockets, blood tears, open mouth
 function paintFace(c, w, rnd) {
-  let g = c.createRadialGradient(w * .42, w * .38, w * .04, w * .5, w * .52, w * .56); g.addColorStop(0, '#f2e6d2'); g.addColorStop(.6, '#cfb99c'); g.addColorStop(1, '#7c624a'); c.fillStyle = g; c.fillRect(0, 0, w, w);
-  for (const [x, y] of [[.33, .66], [.69, .66]]) { g = c.createRadialGradient(w * x, w * y, 2, w * x, w * y, w * .13); g.addColorStop(0, 'rgba(200,80,80,.45)'); g.addColorStop(1, 'rgba(200,80,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }
-  for (const [x, r] of [[.34, .15], [.67, .13]]) { g = c.createRadialGradient(w * x, w * .48, w * .02, w * x, w * .48, w * r); g.addColorStop(0, '#120806'); g.addColorStop(.55, '#3a1c12'); g.addColorStop(1, 'rgba(90,50,40,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(w * x, w * .48, w * r, w * r * .85, 0, 0, TAU); c.fill(); }
-  c.fillStyle = '#2a0806'; c.beginPath(); c.ellipse(w * .5, w * .8, w * .1, w * .065, 0, 0, TAU); c.fill(); c.strokeStyle = '#8e1c18'; c.lineWidth = w * .018; c.stroke();
-  c.fillStyle = '#e2d4bc'; for (let i = 0; i < 4; i++) c.fillRect(w * (.44 + i * .03), w * .745, w * .022, w * .03);
-  c.strokeStyle = 'rgba(35,18,10,.9)'; c.lineWidth = w * .008; for (let k = 0; k < 9; k++) { let x = w * (.15 + rnd() * .7), y = w * (.08 + rnd() * .35); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (rnd() - .5) * w * .1; y += rnd() * w * .07; c.lineTo(x, y); } c.stroke(); }
-  c.strokeStyle = 'rgba(120,8,8,.9)'; for (const [x, l] of [[.3, .42], [.36, .3], [.71, .36]]) { c.lineWidth = w * .016; c.beginPath(); c.moveTo(w * x, w * .56); c.bezierCurveTo(w * (x + .02), w * .7, w * (x - .02), w * .8, w * (x + .01), w * (.56 + l)); c.stroke(); }
-  c.strokeStyle = 'rgba(120,8,8,.8)'; c.lineWidth = w * .012; c.beginPath(); c.moveTo(w * .47, w * .86); c.lineTo(w * .46, w * .98); c.stroke();
-  c.fillStyle = '#5e4a34'; c.beginPath(); c.moveTo(w * .02, w * .3); c.quadraticCurveTo(w * .2, w * -.02, w * .58, w * .08); c.quadraticCurveTo(w * .4, w * .16, w * .3, w * .3); c.quadraticCurveTo(w * .18, w * .2, w * .02, w * .3); c.fill(); // torn rag cap
-  c.strokeStyle = 'rgba(30,20,12,.7)'; c.lineWidth = w * .006; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(w * (.06 + k * .09), w * (.26 - k * .03)); c.lineTo(w * (.12 + k * .09), w * (.12 - k * .01)); c.stroke(); }
+  const E = (x, y, rx, ry, f, a = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(w * x, w * y, w * rx, w * ry, a, 0, TAU); c.fill(); };
+  const crack = (x, y, dx, dy, n, lw, br) => { // branching crack: dark groove + dirt halo + light chipped lip
+    for (const [col, k, o] of [['rgba(70,50,30,.35)', 3.2, 0], ['rgba(240,226,200,.5)', 1, .004], ['rgba(18,8,4,.95)', 1, 0]]) {
+      c.strokeStyle = col; c.lineWidth = w * lw * k; let X = x, Y = y; const R = mul(rnd); c.beginPath(); c.moveTo(w * (X + o), w * (Y + o));
+      for (let j = 0; j < n; j++) { X += dx + (R() - .5) * .05; Y += dy + (R() - .5) * .05; c.lineTo(w * (X + o), w * (Y + o)); } c.stroke();
+    }
+    if (br > 0) for (let b = 0; b < 2; b++) crack(x + dx * (2 + b * 2), y + dy * (2 + b * 2), dy * (b ? 1 : -1) * .8 + dx * .3, dx * (b ? -1 : 1) * .5 + dy * .4, 3, lw * .6, br - 1);
+  };
+  const st = rnd() * 1e6 | 0, mul = () => { let q = st; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
+  let g = c.createRadialGradient(w * .42, w * .36, w * .04, w * .5, w * .55, w * .58); g.addColorStop(0, '#e6d6bc'); g.addColorStop(.55, '#b59d7e'); g.addColorStop(1, '#4e3a28'); c.fillStyle = g; c.fillRect(0, 0, w, w);
+  for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${40 + rnd() * 40 | 0},${28 + rnd() * 20 | 0},14,${rnd() * .18})`; c.fillRect(rnd() * w, rnd() * w, 1 + rnd() * 5, 1 + rnd() * 3); } // pitted, grimy glaze
+  g = c.createLinearGradient(0, w * .6, 0, w); g.addColorStop(0, 'rgba(40,26,14,0)'); g.addColorStop(1, 'rgba(40,26,14,.6)'); c.fillStyle = g; c.fillRect(0, 0, w, w); // filth gathers on the chin
+  // furrowed, pained brow: dark wedges pulled down to the nose
+  for (const s of [-1, 1]) { c.fillStyle = 'rgba(50,28,16,.55)'; c.beginPath(); c.moveTo(w * (.5 + s * .06), w * .4); c.quadraticCurveTo(w * (.5 + s * .2), w * .26, w * (.5 + s * .36), w * .32); c.lineTo(w * (.5 + s * .34), w * .36); c.quadraticCurveTo(w * (.5 + s * .2), w * .32, w * (.5 + s * .07), w * .44); c.fill(); }
+  c.strokeStyle = 'rgba(40,20,10,.6)'; c.lineWidth = w * .006; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(w * .44, w * (.2 + k * .04)); c.quadraticCurveTo(w * .5, w * (.24 + k * .04), w * .56, w * (.2 + k * .04)); c.stroke(); }
+  // sunken, soot-black sockets with a bruised ring
+  for (const [x, r] of [[.34, .16], [.67, .145]]) {
+    g = c.createRadialGradient(w * x, w * .49, w * .02, w * x, w * .49, w * r * 1.35); g.addColorStop(0, '#050202'); g.addColorStop(.5, '#1e0c08'); g.addColorStop(.75, 'rgba(70,25,30,.7)'); g.addColorStop(1, 'rgba(90,50,40,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(w * x, w * .49, w * r * 1.35, w * r * 1.15, 0, 0, TAU); c.fill();
+  }
+  // gaping blackened mouth, broken teeth, scorched lips
+  g = c.createRadialGradient(w * .5, w * .79, w * .01, w * .5, w * .79, w * .17); g.addColorStop(0, 'rgba(10,4,2,.9)'); g.addColorStop(1, 'rgba(30,14,8,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w);
+  c.fillStyle = '#0a0302'; c.beginPath(); c.moveTo(w * .37, w * .77); c.quadraticCurveTo(w * .5, w * .71, w * .63, w * .77); c.quadraticCurveTo(w * .58, w * .91, w * .5, w * .92); c.quadraticCurveTo(w * .42, w * .91, w * .37, w * .77); c.fill();
+  c.strokeStyle = 'rgba(60,8,6,.9)'; c.lineWidth = w * .014; c.stroke();
+  for (let i = 0; i < 7; i++) { const x = .4 + i * .033, hgt = [.03, .045, .018, .04, 0, .035, .022][i]; if (!hgt) continue; c.fillStyle = i % 3 ? '#cdbf92' : '#a89660'; c.beginPath(); c.moveTo(w * x, w * .755); c.lineTo(w * (x + .026), w * .755); c.lineTo(w * (x + .02 - (i % 2) * .01), w * (.755 + hgt)); c.lineTo(w * (x + .004), w * (.755 + hgt * .7)); c.fill(); }
+  for (let i = 0; i < 4; i++) { const x = .44 + i * .04; c.fillStyle = '#9c8a58'; c.beginPath(); c.moveTo(w * x, w * .9); c.lineTo(w * (x + .025), w * .9); c.lineTo(w * (x + .014), w * (.87 - (i % 2) * .015)); c.fill(); }
+  // deep branching cracks across the porcelain
+  crack(.5, .02, .012, .05, 6, .008, 2); crack(.08, .3, .05, .02, 5, .007, 1); crack(.9, .42, -.03, .05, 6, .007, 2); crack(.62, .62, .03, .05, 5, .006, 1); crack(.2, .7, .03, .04, 4, .006, 1);
+  E(.78, .22, .07, .05, '#140804', .5); E(.78, .22, .045, .03, '#050202', .5); // knocked-out chip
+  // dried blood: dark crust under, wetter red over, from the eyes, nose and mouth
+  const run = (x, y, l, lw) => { for (const [col, k] of [['rgba(40,4,2,.9)', 1.4], ['rgba(120,10,6,.85)', 1]]) { c.strokeStyle = col; c.lineWidth = w * lw * k; c.beginPath(); c.moveTo(w * x, w * y); c.bezierCurveTo(w * (x + .02), w * (y + l * .4), w * (x - .015), w * (y + l * .7), w * (x + .008), w * (y + l)); c.stroke(); E(x + .008, y + l + .004, lw * .9, lw * 1.1, 'rgba(70,6,4,.95)'); } };
+  for (const [x, l] of [[.28, .38], [.33, .27], [.38, .16], [.64, .34], [.71, .22]]) run(x, .58, l, .012);
+  run(.48, .9, .09, .01); run(.56, .88, .11, .012); run(.5, .6, .1, .008);
+  E(.27, .68, .035, .05, 'rgba(90,8,6,.5)'); E(.7, .74, .04, .03, 'rgba(90,8,6,.45)'); // smears
+  c.fillStyle = '#4a3624'; c.beginPath(); c.moveTo(w * .02, w * .32); c.quadraticCurveTo(w * .2, w * -.03, w * .6, w * .07); c.quadraticCurveTo(w * .42, w * .16, w * .3, w * .3); c.quadraticCurveTo(w * .18, w * .2, w * .02, w * .32); c.fill(); // torn rag cap
+  c.strokeStyle = 'rgba(20,12,6,.75)'; c.lineWidth = w * .006; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(w * (.06 + k * .08), w * (.27 - k * .03)); c.lineTo(w * (.12 + k * .08), w * (.1 - k * .01)); c.stroke(); }
+}
+// floor junk pile: snapped gear, bolts, a pipe stub, a fallen doll head (relief)
+function paintDebris(P, flip = 1) {
+  const c = P.c; c.save(); P.h.save(); for (const k of [c, P.h]) k.scale(flip, 1);
+  P.tube(k => { k.moveTo(-1.6, -.3); k.lineTo(-.3, -.05); }, .13, [70, 40, 22], .26);
+  c.save(); P.h.save(); for (const k of [c, P.h]) { k.translate(.5, -.15); k.rotate(.4); k.beginPath(); k.rect(-.7, -.7, 1.4, .8); k.clip(); } paintGear(P, 14, .075, [120, 70, 36], 0); c.restore(); P.h.restore();
+  for (let i = 0; i < 7; i++) { const x = -1.2 + i * .36 + (P.rnd() - .5) * .15, y = -.38 + P.rnd() * .12; P.rect(x - .05, y, .1, .07, rgb([60, 40, 25]), .1); P.disc(x, y + .1, .07, [90, 60, 34], .08, .16); }
+  c.restore(); P.h.restore();
+  c.save(); P.h.save(); for (const k of [c, P.h]) { k.translate(-1.0 * flip, -.05); k.rotate(-.5 * flip); } paintDollHead(P, .3); c.restore(); P.h.restore();
+}
+// cobweb: radial threads + sagging spiral + dust, transparent canvas (w×h px, anchor corner ax,ay in 0..1)
+function paintWeb(c, w, h, rnd, ax = 0, ay = 0) {
+  const X = ax * w, Y = ay * h, n = 9, R = Math.hypot(w, h);
+  const ang = i => Math.atan2(h * .5 - Y, w * .5 - X) + (i / (n - 1) - .5) * 2.2;
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(205,215,200,.42)'; c.lineWidth = 1.4; for (let i = 0; i < n; i++) { c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(ang(i)) * R, Y + Math.sin(ang(i)) * R); c.stroke(); }
+  for (let r = R * .12; r < R * .95; r *= 1.22) { c.strokeStyle = `rgba(200,210,195,${.36 - r / R * .2})`; c.lineWidth = 1; c.beginPath();
+    for (let i = 0; i < n; i++) { const a0 = ang(i), a1 = ang(i + 1), r0 = r * (.95 + rnd() * .1); const p0 = [X + Math.cos(a0) * r0, Y + Math.sin(a0) * r0], p1 = [X + Math.cos(a1) * r0, Y + Math.sin(a1) * r0];
+      if (i === 0) c.moveTo(...p0); if (i < n - 1) c.quadraticCurveTo((p0[0] + p1[0]) / 2 + (X - (p0[0] + p1[0]) / 2) * .12, (p0[1] + p1[1]) / 2 + (Y - (p0[1] + p1[1]) / 2) * .12 + r * .05, ...p1); } c.stroke(); }
+  for (let i = 0; i < 6; i++) { c.strokeStyle = 'rgba(190,200,185,.3)'; c.beginPath(); const x = rnd() * w, y = rnd() * h; c.moveTo(x, y); c.quadraticCurveTo(x + 10, y + 40, x + (rnd() - .5) * 30, y + 60 + rnd() * 60); c.stroke(); } // torn strands hanging
+  for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(${150 + rnd() * 60 | 0},${150 + rnd() * 60 | 0},140,${rnd() * .35})`; const a = ang(rnd() * n), r = rnd() * R * .8; c.fillRect(X + Math.cos(a) * r, Y + Math.sin(a) * r, 1 + rnd() * 2, 1 + rnd() * 2); }
+}
+// torn, filthy hanging rag (transparent canvas, top edge is the hanging line)
+function paintRag(c, w, h, rnd, base = [92, 80, 62]) {
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0);
+  for (let i = 10; i >= 0; i--) { const x = w * i / 10, y = h * (.55 + .45 * Math.abs(Math.sin(i * 2.3 + rnd()))) * (.7 + rnd() * .3); c.lineTo(x + (rnd() - .5) * w * .05, y); }
+  c.closePath(); c.save(); c.clip();
+  let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, rgb(base, .8)); g.addColorStop(1, rgb(base, .35)); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 18; i++) { c.strokeStyle = `rgba(20,14,8,${.15 + rnd() * .25})`; c.lineWidth = 1 + rnd() * 3; const x = rnd() * w; c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo(x + (rnd() - .5) * 20, h * .5, x + (rnd() - .5) * 30, h); c.stroke(); } // folds
+  for (let i = 0; i < 9; i++) { g = c.createRadialGradient(0, 0, 0, 0, 0, 1); const x = rnd() * w, y = rnd() * h, r = 6 + rnd() * 26, blood = rnd() < .35; c.fillStyle = blood ? `rgba(90,6,4,${.4 + rnd() * .4})` : `rgba(25,18,10,${.3 + rnd() * .4})`; c.beginPath(); c.ellipse(x, y, r, r * (1 + rnd()), 0, 0, TAU); c.fill(); }
+  for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(0,0,0,1)'; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.ellipse(rnd() * w, h * (.2 + rnd() * .6), 2 + rnd() * 7, 3 + rnd() * 10, rnd(), 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over'; } // holes
+  c.restore();
 }
 
-return { COL, gaugeFace, valveWheel, paintBody, paintGear, paintFlywheel, paintPulley, paintEccentric, paintBeam, paintChain, paintFace };
+return { COL, gaugeFace, drips, seam, valveWheel, paintBody, skull, paintDollHead, paintTorso, paintSpider, paintGear, paintFlywheel, paintPulley, paintEccentric, paintBeam, paintChain, paintFace, paintDebris, paintWeb, paintRag };
 })();
 // «Кукольная машина» — demo of MECHANISM FORGE: 3D mechanism + sprite-stacked doll parts + 2.5D parallax world.
 
@@ -509,12 +683,12 @@ const Q = { low: false };
 try { Q.low = localStorage.getItem('mf-low') === '1'; } catch (e) {}
 const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 R.setClearColor(0x05100d); document.body.prepend(R.domElement);
-const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0a1a16, 18, 42);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1715, 22, 44);
 const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
 const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });
 const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   vertexShader: K.POST_VS, fragmentShader: K.POST_FS, depthTest: false,
-  uniforms: { T: { value: rt.texture }, t: { value: 0 }, ab: { value: .012 }, gr: { value: .06 }, gl: { value: 0 }, vig: { value: .9 } } }));
+  uniforms: { T: { value: rt.texture }, t: { value: 0 }, ab: { value: .012 }, gr: { value: .06 }, gl: { value: 0 }, vig: { value: 1.15 }, gd: { value: 1 } } }));
 const postScene = new THREE.Scene(), postCam = new THREE.Camera(); postScene.add(post);
 
 // ---------- procedural textures ----------
@@ -528,13 +702,14 @@ function matcap(dark, mid, hi) {
     g = x.createRadialGradient(84, 96, 2, 84, 96, 40); g.addColorStop(0, 'rgba(90,200,170,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); // green bounce from the wall
   }));
 }
-const MC = { cu: matcap('#3a1808', '#a8542a', '#ffd2a0'), br: matcap('#2e220c', '#9a7a3a', '#fff0b8'), fe: matcap('#0b0d0c', '#3c3a34', '#a8a090'), rd: matcap('#2a0404', '#8e1a12', '#ff8f70') };
+const MC = { cu: matcap('#1c0c04', '#6e3a1c', '#e0a070'), br: matcap('#1c140a', '#6e5628', '#ecd294'), fe: matcap('#060706', '#2a2824', '#8e8472'), rd: matcap('#200303', '#741610', '#ff8060'), bt: matcap('#030100', '#2c160a', '#ff7a2a') };
 const lightTint = new THREE.Color(1, 1, 1);
 const mats = [];
 const M = (k, extra = {}) => { const m = new THREE.MeshMatcapMaterial({ matcap: MC[k], ...extra }); mats.push(m); return m; };
-const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd');
+const mCu = M('cu'), mBr = M('br'), mFe = M('fe'), mRd = M('rd'), mBt = M('bt'); // bt = burnt, heat-blued iron
 
 // ---------- helpers ----------
+const sqMap = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor=texture2D(map,vMapUv);sampledDiffuseColor.rgb*=sampledDiffuseColor.rgb;diffuseColor*=sampledDiffuseColor;'); }; return m; };
 const add = (o, x = 0, y = 0, z = 0, p = scene) => { o.position.set(x, y, z); p.add(o); return o; };
 const box = (w, h, d, m, x, y, z, p) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, p);
 const cylZ = (r, h, m, x, y, z, p, seg = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.rotation.x = Math.PI / 2; return add(o, x, y, z, p); };
@@ -546,13 +721,20 @@ function halo(color, size) {
   s.scale.setScalar(size); return s;
 }
 
+const LIGHT_FIRE = { value: new THREE.Color(1, .5, .2) }; // shared fire colour: relief parts, wet floor, drops
 // ---------- 2.5D WORLD: wall, arch, chains, floor, fog ----------
-const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 26), new THREE.MeshBasicMaterial({ map: tex(cnv(512, 512, (x, w) => {
-  x.fillStyle = '#0c2a23'; x.fillRect(0, 0, w, w);
-  for (let j = 0; j < 22; j++) for (let i = 0; i < 16; i++) { const v = 26 + rnd() * 18; x.fillStyle = `rgb(${v * .45 | 0},${v * 1.5 | 0},${v * 1.25 | 0})`; x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 24 + 1, 30, 22); }
-  for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * .35})`; x.fillRect(rnd() * w, rnd() * w * .5, 2 + rnd() * 3, 30 + rnd() * 160); } // drips
-  const g = x.createLinearGradient(0, 0, 0, w); g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-})) })), 0, 9, -4.5);
+// damp wall: baked ONCE on the GPU (blocks, mortar, water runs from the top, rust bleeding from brackets, algae at the foot)
+const WALL_FS = `precision highp float;varying vec2 v;${K.NOISE_GL}
+void main(){vec2 p=vec2((v.x-.5)*40.,v.y*26.-4.);vec2 q=vec2(p.x/2.3,p.y/6.5+step(1.,mod(floor(p.x/2.3),2.))*.5),id=floor(q),f=fract(q);
+float sm=smoothstep(0.,.025,f.x)*smoothstep(1.,.975,f.x)*smoothstep(0.,.012,f.y)*smoothstep(1.,.988,f.y);
+vec3 c=mix(vec3(.014,.034,.03),vec3(.032,.062,.054),h1(id))*mix(.55,1.2,fb(p*vec2(1.5,.35)+id*7.));c*=mix(.25,1.,sm)*mix(.45,1.15,fb(p*.22+9.));
+vec2 rv=vec2(abs(f.x-.5)*2.3,mod(p.y,.55)-.27);float rv0=step(1.02,rv.x)*step(length(vec2(rv.x-1.08,rv.y)),.05);c=mix(c,vec3(.05,.03,.018),rv0);
+float st=vn(vec2(p.x*4.,p.y*.15+vn(vec2(p.x*1.3,1.))*2.)),run=smoothstep(.42,.8,st)*smoothstep(-3.,7.,p.y);c*=1.-run*.7;c+=run*vec3(.003,.01,.01)*smoothstep(.8,.95,vn(vec2(p.x*20.,p.y*3.)));
+float ru=smoothstep(.85,.95,vn(vec2(p.x*2.5,p.y*.12)))*smoothstep(.3,.6,vn(p*vec2(6.,.6)));c=mix(c,vec3(.07,.024,.008)*mix(.6,1.3,vn(p*30.)),ru*.85);
+c=mix(c,vec3(.01,.035,.012)*mix(.6,1.4,fb(p*5.)),smoothstep(2.5,-1.5,p.y+fb(p*1.5)*2.)*.75);
+c*=mix(.3,1.,smoothstep(22.,13.,p.y))*mix(.45,1.,smoothstep(-4.,1.5,p.y));gl_FragColor=vec4(sqrt(c),1.);}`;
+const wallTex = K.bakeTexture(THREE, R, WALL_FS, Q.low ? 1024 : 1536, Q.low ? 666 : 1000);
+const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 26), sqMap(new THREE.MeshBasicMaterial({ map: wallTex }))), 0, 9, -4.5);
 const arch = add(new THREE.Mesh(new THREE.PlaneGeometry(9, 16), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(256, 456, (x, w, h) => {
   x.strokeStyle = '#1d3d35'; x.lineWidth = 26; x.beginPath(); x.moveTo(40, h); x.lineTo(40, 170); x.arc(128, 170, 88, Math.PI, 0); x.lineTo(216, h); x.stroke();
   x.strokeStyle = '#2f5a4e'; x.lineWidth = 3; for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8; x.beginPath(); x.moveTo(128 + 75 * Math.cos(a), 170 + 75 * Math.sin(a)); x.lineTo(128 + 101 * Math.cos(a), 170 + 101 * Math.sin(a)); x.stroke(); }
@@ -560,14 +742,41 @@ const arch = add(new THREE.Mesh(new THREE.PlaneGeometry(9, 16), new THREE.MeshBa
 })) })), 7.5, 8.5, -3.6);
 const chains = [];
 for (let i = 0; i < 6; i++) {
-  const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.22, 9), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(16, 256, (x) => { x.strokeStyle = '#26302c'; x.lineWidth = 3; for (let j = 0; j < 22; j++) { x.beginPath(); x.ellipse(8, 6 + j * 11.5, j % 2 ? 2 : 5, 6, 0, 0, TAU); x.stroke(); } })) })), -8 + i * 3.4 + rnd(), 15 - rnd() * 2, -2.6 + rnd() * 1.5);
+  const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.22, 9), new THREE.MeshBasicMaterial({ transparent: true, map: tex(cnv(16, 256, (x) => { x.strokeStyle = '#4a2a18'; x.lineWidth = 3; for (let j = 0; j < 22; j++) { x.beginPath(); x.ellipse(8, 6 + j * 11.5, j % 2 ? 2 : 5, 6, 0, 0, TAU); x.stroke(); } })) })), -8 + i * 3.4 + rnd(), 15 - rnd() * 2, -2.6 + rnd() * 1.5);
   c.userData.ph = rnd() * 9; chains.push(c);
 }
-const floor = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshBasicMaterial({ map: tex(cnv(256, 256, (x, w) => {
-  const g = x.createRadialGradient(128, 40, 10, 128, 40, 200); g.addColorStop(0, '#2a2016'); g.addColorStop(.4, '#0f1a16'); g.addColorStop(1, '#030706'); x.fillStyle = g; x.fillRect(0, 0, w, w);
-  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(120,170,150,${rnd() * .12})`; x.fillRect(rnd() * w, rnd() * w, 10 + rnd() * 40, 1.5); } // wet streaks
-})) })), 0, 0, 3); floor.rotation.x = -Math.PI / 2;
-const fogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: .3 }, c: { value: new THREE.Color(0x6fa598) } },
+// Wet floor (per-pixel, no render-to-texture): the reflected view ray is traced to the machine's plane z=.4 →
+// dark machine silhouette, the furnace, the jars and the doll's eyes mirror in the puddles; drops land on a
+// schedule (uniform D) and each landing spreads an analytic ring that bends the reflection.
+const DROPS = [[-4.18, 1.0, 1.3, 2.7, 0, 0], [4.72, 1.0, 1.15, 3.3, 1.1, 0], [-1.6, 1.15, .6, 2.1, .4, 0], [2.8, 1.25, 4.35, 3.9, 2.2, 1], [.9, 1.3, 2.3, 2.9, .7, 1]]; // x, z, drop height, period, phase, blood?
+const floorMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fireC: LIGHT_FIRE, fogC: { value: scene.fog.color }, fogN: { value: 22 }, fogF: { value: 44 }, D: { value: DROPS.map(d => new THREE.Vector4(d[0], d[1], d[3], d[4])) } },
+  vertexShader: 'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: `precision highp float;varying vec3 wp;uniform float t,fogN,fogF;uniform vec3 fogC,fireC;uniform vec4 D[5];${K.NOISE_GL}
+  float fb3(vec2 p){return vn(p)*.57+vn(p*2.03+17.1)*.29+vn(p*4.1+31.)*.14;} // 3 octaves: the floor is drawn every frame
+  vec3 G(vec2 h,vec2 c,vec3 col,float k){vec2 d=(h-c)*vec2(1.,.45);return col*exp(-dot(d,d)*k);}
+  void main(){vec2 p=wp.xz;vec2 q=p/vec2(2.2,1.6);q.x+=floor(q.y)*.37;vec2 id=floor(q),f=fract(q);float jn=min(min(f.x,1.-f.x)*2.2,min(f.y,1.-f.y)*1.6);
+  vec3 c=mix(vec3(.018,.02,.018),vec3(.034,.034,.03),h1(id))*mix(.6,1.25,fb3(p*2.5));c*=mix(.55,1.,smoothstep(0.,.04,jn));
+  float oil=smoothstep(3.2,.6,abs(p.y-1.2)*1.3+abs(p.x+.3)*.33)*smoothstep(.3,.5,fb3(p*.7+8.));
+  float pud=max(smoothstep(.46,.6,fb3(p*.35+3.)+(1.-smoothstep(0.,.1,jn))*.25),oil);
+  c=mix(c,vec3(.005,.007,.007),pud*.7);c=mix(c,vec3(.003,.002,.001),oil*.8);c+=vec3(.05,.022,.01)*smoothstep(.64,.8,vn(p*1.7))*(1.-pud);
+  vec2 g=vec2(vn(p*9.)-.5,vn(p*9.+7.)-.5)*.1*(1.-pud*.85);
+  for(int i=0;i<5;i++){vec4 d=D[i];float a=mod(t+d.w,d.z);vec2 r=p-d.xy;float L=length(r)+1e-4,x=L-a*.45;g+=r/L*cos(x*55.)*exp(-x*x*120.)*exp(-a*1.4)*smoothstep(0.,.05,a)*.6;}
+  vec3 n=normalize(vec3(g.x,1.,g.y)),V=normalize(wp-cameraPosition),Rf=reflect(V,n);
+  float fr=.03+.97*pow(1.-max(dot(-V,n),0.),5.),refl=mix(.2,1.,pud)*mix(fr,1.,.3);
+  float s=(.4-wp.z)/min(Rf.z,-1e-3);vec3 H=wp+Rf*max(s,0.);float m=step(abs(H.x),5.1)*step(H.y,13.6)*step(0.,s);
+  vec3 rc=mix(vec3(.025,.09,.08)*smoothstep(26.,3.,H.y),vec3(.025,.016,.01),m);
+  rc+=G(H.xy,vec2(-.15,1.9),fireC,2.2)*4.+G(H.xy,vec2(-.15,1.9),fireC,.12)*.7+G(H.xy,vec2(-3.42,8.4),vec3(1.,.5,.12),1.5)*.9+G(H.xy,vec2(-3.42,5.55),vec3(.35,.75,.15),1.8)*.5+G(H.xy,vec2(-1.3,10.65),vec3(1.,.55,.1),4.)*.6;
+  c+=rc*refl+fireC*.3*exp(-dot(p-vec2(-.15,1.4),p-vec2(-.15,1.4))*.1)*(1.-pud*.5);
+  c=mix(c,fogC,smoothstep(fogN,fogF,length(wp-cameraPosition)));gl_FragColor=vec4(c,1.);}` });
+const floor = add(new THREE.Mesh(new THREE.PlaneGeometry(40, 20), floorMat), 0, 0, 3); floor.rotation.x = -Math.PI / 2;
+// falling drops: oil / blood beads swell at a pipe end, fall (y = g·u²/2) and land exactly when their ripple starts
+const dropG = new THREE.BufferGeometry();
+dropG.setAttribute('position', new THREE.Float32BufferAttribute(DROPS.flatMap(d => [d[0], d[2], d[1]]), 3)); dropG.setAttribute('pp', new THREE.Float32BufferAttribute(DROPS.flatMap(d => [d[3], d[4], d[5]]), 3));
+const dropMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: 300 }, fireC: LIGHT_FIRE },
+  vertexShader: 'attribute vec3 pp;uniform float t,px;varying float bl;void main(){float a=mod(t+pp.y,pp.x),u=pp.x-a,tf=sqrt(2.*position.y/9.8);vec3 q=position;float gr=1.;if(u<tf)q.y=4.9*u*u;else gr=clamp((pp.x-u)/(pp.x-tf),0.,1.);bl=pp.z;vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=px*(.03+.05*gr)/-mv.z;}',
+  fragmentShader: 'uniform vec3 fireC;varying float bl;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);vec3 col=mix(vec3(.02,.014,.008),vec3(.2,.01,.005),bl)+(fireC*1.5+.15)*smoothstep(.16,0.,length(c-vec2(-.12,-.12)));gl_FragColor=vec4(col,smoothstep(.5,.38,d));}' });
+const drops = new THREE.Points(dropG, dropMat); drops.frustumCulled = false; scene.add(drops);
+const fogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, a: { value: .3 }, c: { value: new THREE.Color(0x5f6c66) } },
   vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec2 v;uniform float t,a;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -579,9 +788,9 @@ fogs[1].material.uniforms.a.value = .18;
 // Every static part is painted once (ART.paintBody) and becomes ONE stack of slices; height carves pipes, rivets, recesses.
 // One shared light {tint, fireC, fireP} relights every relief part per frame: fire flicker, danger red.
 const mach = new THREE.Group(); scene.add(mach);
-const LIGHT = { tint: { value: new THREE.Color(1, 1, 1) }, fireC: { value: new THREE.Color(1, .5, .2) }, fireP: { value: new THREE.Vector3(-.15, 1.9, 1.3) } };
+const LIGHT = { tint: { value: new THREE.Color(1, 1, 1) }, fireC: LIGHT_FIRE, fireP: { value: new THREE.Vector3(-.15, 1.9, 1.3) } };
 const slices = n => Math.max(3, Math.round(n * (Q.low ? .6 : 1)));
-const relief = (o, x, y, z, p = mach) => add(K.makeRelief(THREE, { ppu: 80, ...o, n: slices(o.n), light: LIGHT, rnd }), x, y, z, p);
+const relief = (o, x, y, z, p = mach) => { const m = add(K.makeRelief(THREE, { ppu: 80, ...o, n: slices(o.n), light: LIGHT, rnd }), x, y, z, p); if (o.wk !== 0) K.weather(THREE, R, m, { k: o.wk ?? 1, ks: o.ks ?? 1, wo: [x, y], seed: rnd() * 40 }); return m; };
 const body = relief({ w: 10.4, h: 13.2, ppu: Q.low ? 56 : 72, n: 10, depth: 1.2, paint: P => { P.c.translate(0, -6.9); P.h.translate(0, -6.9); ART.paintBody(P); } }, 0, 6.9, 0);
 relief({ w: 12, h: 1.6, ppu: 40, n: 5, depth: .7, paint: P => ART.paintBeam(P, 12) }, 0, 13.45, -.8);
 // furnace: fire plane sits on the firebox floor, the painted grate bars stand in front of it
@@ -590,9 +799,9 @@ const fireMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, k: { val
   fragmentShader: `varying vec2 v;uniform float t,k;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   void main(){float f=n(vec2(v.x*6.,v.y*3.-t*2.2))*.7+n(vec2(v.x*13.,v.y*6.-t*3.7))*.3;float fl=clamp((1.-v.y)*1.3*f*k,0.,1.);
-  vec3 c=mix(vec3(.5,.05,0.),vec3(1.,.62,.18),fl);c=mix(c,vec3(1.,.95,.7),smoothstep(.75,1.,fl));gl_FragColor=vec4(c*fl*1.4,1.);}` });
+  vec3 c=mix(vec3(.5,.05,0.),vec3(1.,.62,.18),fl);c=mix(c,vec3(1.,.95,.7),smoothstep(.75,1.,fl));gl_FragColor=vec4(c*fl*2.,1.);}` });
 add(new THREE.Mesh(new THREE.PlaneGeometry(1.62, .76), fireMat), -.15, 1.89, .06, mach);
-const fireHalo = add(halo(0xff7a26, 3.2), -.15, 1.9, .9, mach);
+const fireHalo = add(halo(0xff7a26, 4.2), -.15, 1.9, .9, mach), fireSpill = add(halo(0xff4a0a, 8), -.15, 1.4, 1.5, mach); fireSpill.material.opacity = .22;
 // transmission tree (ONE master angle → everything): the player spins the flywheel; a belt drives the pulley, gears follow
 const MOD = .075;
 const meet = (a, na, b, nb, n, s) => { // centre of a gear (n teeth) meshing both a and b, side s = ±1
@@ -619,7 +828,7 @@ relief({ w: 3.1, h: 3.1, n: 8, depth: .9, paint: P => ART.paintFlywheel(P, 1.45)
 const ecc = relief({ w: .6, h: .6, ppu: 90, n: 3, depth: .25, paint: P => ART.paintEccentric(P, .26) }, 0, .55, .95, fw);
 const blur = add(new THREE.Mesh(new THREE.RingGeometry(.35, 1.5, 40), new THREE.MeshBasicMaterial({ color: 0x8a6040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0, 1.0, fw);
 const beltPts = K.beltPath(PUL.x, PUL.y, .34, FW.x, FW.y, .47, 14).map(([x, y]) => new THREE.Vector3(x, y, 1.22));
-const beltTex = tex(cnv(64, 8, (x) => { x.fillStyle = '#2a1a10'; x.fillRect(0, 0, 64, 8); x.fillStyle = '#5a3a22'; for (let j = 0; j < 8; j++) x.fillRect(j * 8, 0, 3, 8); }));
+const beltTex = tex(cnv(64, 8, (x) => { x.fillStyle = '#1c120a'; x.fillRect(0, 0, 64, 8); for (let j = 0; j < 8; j++) { x.fillStyle = j % 3 ? '#3e2816' : '#2a1a0e'; x.fillRect(j * 8, 0, 2 + (j % 2), 8); } x.fillStyle = '#5a4030'; x.fillRect(0, 0, 64, 1); for (let j = 0; j < 9; j++) { x.fillStyle = 'rgba(0,0,0,.7)'; x.fillRect(rnd() * 64, rnd() * 6, 1, 2 + rnd() * 3); } x.fillStyle = 'rgba(120,90,60,.5)'; x.fillRect(20, 6, 14, 2); })); // cracked, frayed edge
 beltTex.wrapS = beltTex.wrapT = THREE.RepeatWrapping; beltTex.repeat.set(24, 1);
 add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beltPts, true), 90, .05, 5, true), new THREE.MeshMatcapMaterial({ matcap: MC.fe, map: beltTex })), 0, 0, 0, mach);
 add(new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .14, 18), mBr), FW.x, FW.y, 1.22, mach).rotation.x = Math.PI / 2;
@@ -629,7 +838,7 @@ const crankPin = cylZ(.06, .34, mBr, 0, 0, .42, mach, 8);
 const pistons = [];
 for (const side of [0, Math.PI]) {
   const housing = cylY(.26, .6, mBr, CR.x + (side ? -1.38 : 1.38), CR.y, .45, mach, 14); housing.rotation.z = Math.PI / 2;
-  const rod = box(.8, .07, .05, mCu, 0, CR.y, .5, mach), head = box(.3, .38, .38, mFe, 0, CR.y, .45, mach);
+  const rod = box(.8, .07, .05, mCu, 0, CR.y, .5, mach), head = box(.3, .38, .38, mBt, 0, CR.y, .45, mach);
   pistons.push({ side, rod, head });
 }
 for (let i = 0; i < 4; i++) cylZ(.11, .5, mBr, CR.x - 1.05 + i * .7, 2.98, .3, mach, 10); // cam followers along the shaft
@@ -639,12 +848,14 @@ const rack = add(new THREE.Group(), 0, 5.9, .3, mach); box(2.1, .09, .1, mBr, 0,
 function handSlice(c, i, n, s) {
   const t = (i + .5) / n - .5, k = .78 + .22 * Math.sqrt(1 - (2 * t) ** 2), l = 1 - Math.abs(t) * .9;
   c.translate(s / 2, 4); c.scale(k, 1); c.translate(-s / 2, 0);
-  c.fillStyle = `rgb(${200 * l | 0},${178 * l | 0},${150 * l | 0})`; c.strokeStyle = c.fillStyle; c.lineCap = 'round';
-  c.fillStyle = '#4a3a2c'; c.fillRect(s * .36, 0, s * .28, s * .16); c.fillStyle = `rgb(${200 * l | 0},${178 * l | 0},${150 * l | 0})`;
+  c.fillStyle = `rgb(${172 * l | 0},${146 * l | 0},${114 * l | 0})`; c.strokeStyle = c.fillStyle; c.lineCap = 'round';
+  c.fillStyle = '#2e2218'; c.fillRect(s * .36, 0, s * .28, s * .16); c.fillStyle = `rgb(${172 * l | 0},${146 * l | 0},${114 * l | 0})`;
   c.beginPath(); c.roundRect(s * .3, s * .14, s * .4, s * .34, 8); c.fill(); c.lineWidth = s * .075;
   [[.34, .78], [.45, .86], [.56, .84], [.66, .74]].forEach(([fx, fy]) => { c.beginPath(); c.moveTo(s * fx, s * .44); c.lineTo(s * fx, s * fy); c.stroke(); });
   c.beginPath(); c.moveTo(s * .7, s * .3); c.lineTo(s * .8, s * .5); c.stroke();
-  if (Math.abs(t) < .3) { c.fillStyle = 'rgba(90,10,10,.8)'; c.fillRect(s * .44, s * .8, s * .05, s * .08); }
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(38,22,10,.7)'; c.fillRect(s * .28, s * .7, s * .44, s * .2); c.fillRect(s * .3, s * .14, s * .4, s * .05); // black under the nails, grime at the wrist (only on the hand)
+  if (Math.abs(t) < .3) { c.fillStyle = 'rgba(90,8,6,.85)'; c.fillRect(s * .42, s * .5, s * .07, s * .3); c.fillRect(s * .56, s * .62, s * .04, s * .2); }
+  c.globalCompositeOperation = 'source-over';
 }
 const hands = [-.65, 0, .65].map((x, i) => {
   const piv = add(new THREE.Group(), x, -.05, 0, rack);
@@ -660,8 +871,8 @@ const conrod = box(1, .09, .06, mCu, 0, 0, 1.28, mach), cross = box(.3, .24, .24
 function limbSlice(foot) {
   return (c, i, n, s) => {
     const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .5 + .5, l = .55 + .45 * k;
-    c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${214 * l | 0},${186 * l | 0},${160 * l | 0})`;
-    c.beginPath(); c.roundRect(s * .36, s * .04, s * .28, s * .82, s * .12); c.fill();
+    c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${188 * l | 0},${160 * l | 0},${130 * l | 0})`;
+    c.beginPath(); c.roundRect(s * .36, s * .04, s * .28, s * .82, s * .12); c.fill(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(45,28,14,.45)'; c.fillRect(s * .36, s * .5, s * .28, s * .4); c.globalCompositeOperation = 'source-over';
     if (foot) { c.beginPath(); c.ellipse(s * .56, s * .9, s * .16, s * .08, 0, 0, TAU); c.fill(); }
     c.fillStyle = 'rgba(60,30,20,.7)'; c.beginPath(); c.arc(s * .5, s * .06, s * .1, 0, TAU); c.fill();
     if (Math.abs(t) < .3) { c.strokeStyle = 'rgba(70,15,10,.8)'; c.lineWidth = 2; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(s * .42, s * (.3 + j * .08)); c.lineTo(s * .58, s * (.33 + j * .08)); c.stroke(); } }
@@ -682,6 +893,30 @@ add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: 1.0, depth: .3, pai
 const fore = add(new THREE.Group(), 0, -.95, 0, arm);
 add(K.makeStack(THREE, { n: 10, size: 64, width: .5, height: .7, depth: .26, paintSlice: handSlice }), 0, -.32, 0, fore);
 const armS = [K.makeSpring(14, 1.6), K.makeSpring(30, 2.2)];
+// ---------- HORROR PROPS: doll parts on rusty chains, a spider on its thread, cobwebs, rags, junk on the floor ----------
+const hung = [[.35, 15.4, 2.55, 1.9, 'head'], [4.05, 15.6, 2.5, 1.7, 'torso']].map(([x, y, len, z, kind], i) => {
+  const piv = add(new THREE.Group(), x, y, z);
+  relief({ w: .4, h: len + .1, ppu: 50, n: 3, depth: .2, paint: P => ART.paintChain(P, len) }, 0, -len / 2, 0, piv);
+  const part = kind === 'head' ? relief({ w: 1.25, h: 1.25, ppu: 100, n: 6, depth: .55, paint: P => ART.paintDollHead(P, .56) }, 0, -len - .48, 0, piv)
+    : relief({ w: 1.45, h: 2.2, ppu: 80, n: 6, depth: .7, paint: P => { for (const k of [P.c, P.h]) k.scale(1.3, 1.3); ART.paintTorso(P); } }, 0, -len - 1.05, 0, piv);
+  return { piv, part, s: K.makeSpring(9 + i * 3, 1.3), s2: K.makeSpring(16, 1.6), ph: i * 2.1 };
+});
+const spider = add(new THREE.Group(), -3.25, 12.65, 1.45);
+const thread = box(.012, 1, .012, new THREE.MeshBasicMaterial({ color: 0x9aa49a, transparent: true, opacity: .5 }), 0, -.5, 0, spider);
+const spiderBody = relief({ w: 1.3, h: 1.0, ppu: 100, n: 4, depth: .4, paint: P => { for (const k of [P.c, P.h]) k.scale(1.45, 1.45); ART.paintSpider(P); }, wk: .6 }, 0, -1.2, 0, spider);
+const webs = [[-4.55, 12.1, 1.3, 2.6, 2.6, 0, 0], [3.7, 12.45, 1.25, 2.2, 1.5, 1, 0], [4.85, 6.4, 1.3, 2.2, 2.6, 1, .3], [-4.5, 1.35, 1.4, 2.4, 2.0, 0, 1]].map(([x, y, z, w, h, ax, ay]) => {
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0xb0bcb0, map: tex(cnv(Math.round(w * 110), Math.round(h * 110), (c, cw, ch) => ART.paintWeb(c, cw, ch, rnd, ax, ay))) });
+  const o = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m), x, y, z); o.userData.ph = rnd() * 9; return o;
+});
+const ragMat = (c, ph) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, ph: { value: ph }, M: { value: tex(c) }, tint: LIGHT.tint },
+  vertexShader: 'uniform float t,ph;varying vec2 v;void main(){v=uv;vec3 p=position;float k=(1.-uv.y)*(1.-uv.y);p.x+=k*(sin(t*.9+ph+p.y*2.)*.12+sin(t*2.3+ph*1.7)*.03);p.z+=k*sin(t*.7+ph)*.08;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader: 'uniform sampler2D M;uniform vec3 tint;varying vec2 v;void main(){vec4 c=texture2D(M,v);gl_FragColor=vec4(c.rgb*tint*(.6+.45*v.y),c.a);}' });
+const rags = [[-2.9, 12.65, 1.25, 1.4, 2.6, [128, 112, 86]], [-.55, 12.68, 1.3, .7, 1.0, [136, 104, 82]], [4.75, 12.4, 1.2, 1.2, 2.4, [110, 104, 86]]].map(([x, y, z, w, h, col], i) => {
+  const m = ragMat(cnv(Math.round(w * 90), Math.round(h * 90), (c, cw, ch) => ART.paintRag(c, cw, ch, rnd, col)), i * 2.3); m.uniforms.M.value.colorSpace = THREE.SRGBColorSpace;
+  return add(new THREE.Mesh(new THREE.PlaneGeometry(w, h, 1, 8), m), x, y - h / 2, z);
+});
+relief({ w: 3.6, h: 1.1, ppu: 90, n: 5, depth: .4, paint: P => ART.paintDebris(P, 1) }, -3.5, .5, 1.9, scene);
+relief({ w: 3.6, h: 1.1, ppu: 90, n: 5, depth: .4, paint: P => ART.paintDebris(P, -1) }, 3.6, .5, 1.8, scene);
 // gauge needles over painted faces (spring-damped, overshoot like real ones)
 function needle(x, y, r, z) {
   const g = add(new THREE.Group(), x, y, z, mach); box(Math.max(.025, r * .07), r * .82, .015, mRd, 0, r * .36, 0, g); cylZ(r * .12, .04, mBr, 0, 0, .01, g, 8);
@@ -700,7 +935,7 @@ const eyeSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, r = K.sliceR(t, 
 const eyeballs = [], jarGlow = [];
 for (const [jx, jy, h, n, col] of [[-3.42, 8.4, 1.6, 3, 0xff9a30], [-3.42, 5.55, 1.1, 2, 0x9ac050]]) {
   for (let k = 0; k < n; k++) { const e = K.makeStack(THREE, { n: 8, size: 48, width: .34, height: .34, depth: .3, paintSlice: eyeSlice }); add(e, jx - .2 + k * .2, jy - h / 2 + .32 + (k % 2) * .3, .3, mach); e.userData = { ph: rnd() * 9, y0: e.position.y }; eyeballs.push(e); }
-  const g = add(halo(col, h * 1.3), jx, jy, .62, mach); g.material.opacity = .35; jarGlow.push(g);
+  const g = add(halo(col, h * 1.3), jx, jy, .62, mach); g.material.opacity = .45; jarGlow.push(g); const gi = add(halo(col, h * .7), jx, jy - h * .15, .5, mach); gi.material.opacity = .5; jarGlow.push(gi); // inner glow lights the murky liquid
 }
 // ---------- DOLL HEAD: sprite stack along Z + 3D eyes ----------
 const face = cnv(256, 256, (c, w) => ART.paintFace(c, w, rnd));
@@ -712,12 +947,12 @@ const headStack = K.makeStack(THREE, { n: slices(24), size: 128, width: 2.3, hei
   if (t > -.05) { c.globalCompositeOperation = 'destination-out'; for (const [x, r] of [[.34, .1], [.67, .09]]) { c.beginPath(); c.ellipse(s * x, s * .48, s * r, s * r * .82, 0, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
 } });
 head.add(headStack);
-const eyeTex = tex(cnv(128, 64, (c) => { c.fillStyle = '#e6ddc8'; c.fillRect(0, 0, 128, 64); const g = c.createRadialGradient(32, 32, 2, 32, 32, 16); g.addColorStop(0, '#000'); g.addColorStop(.35, '#000'); g.addColorStop(.4, '#ffb030'); g.addColorStop(1, '#7a3a08'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 16, 0, TAU); c.fill(); })); // iris at u=.25 → faces +z
+const eyeTex = tex(cnv(128, 64, (c) => { c.fillStyle = '#c9b98a'; c.fillRect(0, 0, 128, 64); c.strokeStyle = 'rgba(150,10,8,.8)'; c.lineWidth = 1.2; for (let k = 0; k < 16; k++) { let x = 32 + (rnd() < .5 ? -1 : 1) * (40 + rnd() * 20), y = rnd() * 64; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (32 - x) * .25 + (rnd() - .5) * 6; y += (32 - y) * .25 + (rnd() - .5) * 6; c.lineTo(x, y); } c.stroke(); } const g = c.createRadialGradient(32, 32, 2, 32, 32, 17); g.addColorStop(0, '#000'); g.addColorStop(.3, '#000'); g.addColorStop(.36, '#ffe070'); g.addColorStop(.6, '#ff9a10'); g.addColorStop(1, '#5a1a02'); c.fillStyle = g; c.beginPath(); c.arc(32, 32, 17, 0, TAU); c.fill(); })); // iris at u=.25 → faces +z
 const eyeMat = new THREE.MeshBasicMaterial({ map: eyeTex, color: 0xffffff });
 const EX = [-.37, .39];
 const eyes = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.21, 16, 12), eyeMat), x, .05, .22, head));
 const lids = EX.map(x => add(new THREE.Mesh(new THREE.SphereGeometry(.225, 14, 8, 0, TAU, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xb8a284 })), x, .05, .22, head));
-const eyeHalos = EX.map(x => add(halo(0xffa030, .6), x, .05, .45, head));
+const eyeHalos = EX.map(x => add(halo(0xffa030, .95), x, .05, .45, head));
 // produced dolls (small sprite stacks that drop from the chute)
 const dollSlice = (c, i, n, s) => { const t = (i + .5) / n - .5, k = Math.sqrt(1 - (2 * t) ** 2) * .4 + .6, l = .5 + .5 * (t + .5);
   c.translate(s / 2, 0); c.scale(k, 1); c.translate(-s / 2, 0); c.fillStyle = `rgb(${220 * l | 0},${196 * l | 0},${170 * l | 0})`;
@@ -732,9 +967,10 @@ function particles(n, add) {
   const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = new Float32Array(n * 4);
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('vel', new THREE.BufferAttribute(v, 4));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { t: { value: 0 }, px: { value: 300 } },
-    vertexShader: `attribute vec4 vel;uniform float t,px;varying float a;void main(){float age=${add ? 'mod(t-vel.w,14.)' : 't-vel.w'};vec3 q=position+vel.xyz*age+vec3(sin(age*1.7+position.x)*.15*age,0.,0.);
+    vertexShader: `attribute vec4 vel;uniform float t,px;varying float a,sd;void main(){sd=fract(vel.w*.37+position.x);float age=${add ? 'mod(t-vel.w,14.)' : 't-vel.w'};vec3 q=position+vel.xyz*age+vec3(sin(age*1.7+position.x)*.15*age,0.,0.);
       a=${add ? 'sin(age/14.*3.1416)*.6' : 'clamp(age*3.,0.,1.)*clamp(1.-age/2.6,0.,1.)*.32'};vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=px*${add ? '.06' : '(.25+age*.45)'}/-mv.z;}`,
-    fragmentShader: `varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(${add ? 'vec3(1.,.7,.4)' : 'vec3(.72,.82,.78)'},a*smoothstep(.5,0.,d));}` });
+    fragmentShader: `varying float a,sd;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){vec2 c=gl_PointCoord-.5;float d=length(c);${add ? 'gl_FragColor=vec4(vec3(1.,.62,.3),a*smoothstep(.5,0.,d));' : 'float r=sd*7.;c=mat2(cos(r),-sin(r),sin(r),cos(r))*c;float k=n(c*5.+sd*13.)*.6+n(c*11.-sd*5.)*.4;gl_FragColor=vec4(vec3(.36,.37,.34)*(.7+.5*k),a*smoothstep(.5,.1,d)*(.35+.9*k));'}}` });
   for (let i = 0; i < n; i++) v[i * 4 + 3] = -100; // all steam starts dead
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return { g, p, v, n, i: 0, m };
 }
@@ -812,7 +1048,7 @@ function resize() {
   R.setPixelRatio(dpr); R.setSize(w, h); const k = (Q.low ? .6 : .8); rt.setSize(Math.round(w * dpr * k), Math.round(h * dpr * k));
   cam.aspect = w / h; const needV = 2 * Math.atan(7.3 / 26), needH = 2 * Math.atan(5.3 / 26);
   cam.fov = Math.max(needV, 2 * Math.atan(Math.tan(needH / 2) / cam.aspect)) * 180 / Math.PI; cam.updateProjectionMatrix();
-  steam.m.uniforms.px.value = ash.m.uniforms.px.value = h * dpr * .9;
+  steam.m.uniforms.px.value = ash.m.uniforms.px.value = dropMat.uniforms.px.value = h * dpr * .9;
 }
 addEventListener('resize', resize); resize();
 
@@ -861,23 +1097,28 @@ function frame() {
   legs.forEach((L, i) => { const hip = L.s1.step(kick * .5 + Math.sin(t * 1.3 + L.ph) * .05, dt); L.hip.rotation.z = hip * (i ? -1 : 1); L.knee.rotation.z = -Math.abs(L.s2.step(hip * 1.6, dt)) * (i ? -1 : 1) - .05; });
   // tubes & fire flicker with pressure, lights tint metals (cheap "lighting")
   const flick = .85 + .15 * Math.sin(t * 13.1) * Math.sin(t * 7.3) + p * .3;
-  fireMat.uniforms.t.value = t; fireMat.uniforms.k.value = .55 + S.heat * .45 + Math.sin(t * 9) * .05; fireHalo.material.opacity = .5 + S.heat * .3;
+  fireMat.uniforms.t.value = t; fireMat.uniforms.k.value = .55 + S.heat * .45 + Math.sin(t * 9) * .05; fireHalo.material.opacity = .65 + S.heat * .35; fireSpill.material.opacity = .16 + S.heat * .12 * flick;
   tubes.forEach(tb => { const f = clamp(.35 + p * .8 + .25 * Math.sin(t * 17 + tb.ph) * Math.sin(t * 5.3 + tb.ph), 0, 1.3); tb.h.material.opacity = f * .75; tb.h.scale.setScalar(.9 + f * .5); });
   lightTint.setRGB(.8 + .2 * flick * S.heat, .78 + .12 * flick, .74 + .08 * flick); for (const m of mats) m.color.copy(lightTint);
-  LIGHT.tint.value.setRGB(.86 + .14 * flick * S.heat, .84 - dang * .25, .82 - dang * .3); const fk = (.45 + S.heat * .4) * flick; LIGHT.fireC.value.setRGB(fk, fk * .48, fk * .18);
-  jarGlow.forEach((g, i) => { g.material.opacity = .28 + .08 * Math.sin(t * (1.1 + i * .4)) + p * .1; });
+  LIGHT.tint.value.setRGB(.86 + .14 * flick * S.heat, .84 - dang * .25, .82 - dang * .3); const fk = (.6 + S.heat * .55) * flick; LIGHT.fireC.value.setRGB(fk, fk * .48, fk * .18);
+  jarGlow.forEach((g, i) => { g.material.opacity = .36 + .1 * Math.sin(t * (1.1 + i * .4)) + p * .12; });
   // gauges (spring-damped needles overshoot like real ones)
   gP.nd.rotation.z = gP.n.step(p / 1.2, dt); gS.nd.rotation.z = gS.n.step(Math.abs(w) / 12, dt); gT.nd.rotation.z = gT.n.step(S.heat / 1.9, dt);
   gX.forEach(g => { g.nd.rotation.z = g.n.step(p * .7 + .15 * Math.sin(t * .6 + g.ph) + (Math.abs(w) > 6 ? .05 * Math.sin(t * 23 + g.ph) : 0), dt); });
   // dangling arm: chain sways slowly, forearm lags (overlapping motion), twitches when the machine shudders
   armPiv.rotation.z = armS[0].step(Math.sin(t * .45) * .05 + w * .004 + dang * Math.sin(t * 17) * .03, dt); fore.rotation.z = armS[1].step(armPiv.rotation.z * -1.4 + Math.sin(t * .8) * .06, dt);
+  hung.forEach((H, i) => { H.piv.rotation.z = H.s.step(Math.sin(t * .37 + H.ph) * .06 + w * .003 + dang * Math.sin(t * 13 + i) * .04, dt); H.part.rotation.z = H.s2.step(-H.piv.rotation.z * .8 + Math.sin(t * .6 + H.ph) * .08, dt); });
+  { const d = 1.05 + Math.sin(t * .31) * .35 + Math.max(0, Math.sin(t * .11)) * .5 - dang * .4; spiderBody.position.y = -d - .2; thread.scale.y = d; thread.position.y = -d / 2; spiderBody.rotation.z = Math.sin(t * .5) * .15; spider.rotation.z = Math.sin(t * .23) * .04; }
+  webs.forEach(o => { const s = 1 + Math.sin(t * .8 + o.userData.ph) * .012 + boiler.valve * .02 * Math.sin(t * 9 + o.userData.ph); o.scale.set(s, 2 - s, 1); });
+  for (const r of rags) r.material.uniforms.t.value = t;
+  floorMat.uniforms.t.value = dropMat.uniforms.t.value = t;
   valve.rotation.z += (valveOpen ? -6 : 0) * dt;
   // doll head: breathing, eyes follow the player, blink, danger → red stare
   head.rotation.z = Math.sin(t * .7) * .04 + dang * Math.sin(t * 31) * .05; head.position.y = 10.65 + Math.sin(t * .9) * .03;
   eyes.forEach(e => { e.rotation.y = damp(e.rotation.y, S.look.x * .55, 6, dt); e.rotation.x = damp(e.rotation.x, -S.look.y * .4, 6, dt); });
   const blink = (t % 4.3) < .14 || dang > .3 && (t % .6) < .08 ? 1 : 0;
   lids.forEach(l => { l.rotation.x = damp(l.rotation.x, blink ? 1.45 : .15 - dang * .6, 28, dt); }); // lid cap swings forward over the eye
-  eyeMat.color.setRGB(1, 1 - dang * .7, 1 - dang * .8); eyeHalos.forEach(h => { h.material.color.setRGB(1, .6 - dang * .5, .2); h.material.opacity = .45 + dang * .5 + p * .2; });
+  eyeMat.color.setRGB(1, 1 - dang * .7, 1 - dang * .8); eyeHalos.forEach((h, i) => { h.material.color.setRGB(1, .6 - dang * .5, .15); h.material.opacity = .62 + dang * .4 + p * .2 + .08 * Math.sin(t * 2.3 + i * 1.7); });
   eyeballs.forEach(e => { const d = e.userData; e.position.y = d.y0 + Math.sin(t * .8 + d.ph) * .05; e.rotation.z = Math.sin(t * .5 + d.ph) * .4; e.rotation.y = Math.sin(t * .35 + d.ph) * .5 + S.look.x * .3; });
   // production: green pressure zone = full speed assembling
   const green = p > .45 && p < .9;
