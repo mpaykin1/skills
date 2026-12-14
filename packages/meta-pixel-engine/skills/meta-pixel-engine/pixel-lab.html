@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>META PIXEL ENGINE</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0e1215;color:#dce4df;font:14px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:18px}h1{font-size:18px;letter-spacing:.12em;margin:0 0 15px;color:#d5b58b}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}canvas{width:100%;height:auto;display:block;background:repeating-conic-gradient(#25292a 0% 25%,#15191a 0% 50%) 0 0/16px 16px;border:1px solid #45514f;object-fit:contain}#out{image-rendering:pixelated}.caption{color:#aab7b5;margin:8px 0}aside{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0;align-items:center}label{display:flex;flex-direction:column;gap:5px}input,button{accent-color:#dbad76;min-height:44px}button{color:#f2e6d5;background:#343d3b;border:1px solid #596660;border-radius:6px;padding:8px 16px}#pal{display:flex;flex-wrap:wrap;gap:3px}#pal i{width:20px;height:20px;border-radius:2px}small{color:#aab7b5}@media(max-width:540px){main{padding:10px}section{gap:6px}}
+</style><main><h1>META / PIXEL ENGINE</h1><section><div><div class="caption">Оригинал</div><canvas id="src"></canvas></div><div><div class="caption">Пиксельная текстура</div><canvas id="out"></canvas></div></section><aside><label>Тексели <output id="szv"></output><input id="sz" type="range" min="16" max="256" step="8" value="80"></label><label>Цвета <output id="nv"></output><input id="n" type="range" min="4" max="32" value="16"></label><label>Дизеринг <output id="dv"></output><input id="d" type="range" min="0" max="40" value="12"></label><label>Своя текстура<input id="file" type="file" accept="image/*"></label><button id="save">PNG ↓</button></aside><div id="pal"></div><p><small id="status"></small></p></main><script>
+'use strict';
+const $=id=>document.getElementById(id), src=$('src'), out=$('out'), ctx=src.getContext('2d',{willReadFrequently:true}), oc=out.getContext('2d'), B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const lin=Float32Array.from({length:256},(_,i)=>{let x=i/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function palette(data,n){
+ const map=new Map();
+ for(let i=0;i<data.length;i+=4){let a=data[i+3]/255;if(!a)continue;let r=data[i],g=data[i+1],b=data[i+2],key=(r>>3)*1024+(g>>3)*32+(b>>3),v=map.get(key);if(!v){v=[0,0,0,0];map.set(key,v)}v[0]+=r*a;v[1]+=g*a;v[2]+=b*a;v[3]+=a}
+ let cells=[...map.values()].map(v=>[v[0]/v[3],v[1]/v[3],v[2]/v[3],v[3]]);
+ if(!cells.length)return [[0,0,0]];
+ function bounds(c){let lo=[255,255,255],hi=[0,0,0],w=0;for(let v of c){for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],v[j]);hi[j]=Math.max(hi[j],v[j])}w+=v[3]}let ranges=hi.map((v,j)=>v-lo[j]),axis=ranges.indexOf(Math.max(...ranges));return {c,axis,score:c.length>1?ranges[axis]*Math.sqrt(w):0,w}}
+ let boxes=[bounds(cells)];
+ while(boxes.length<n){boxes.sort((a,b)=>b.score-a.score);let v=boxes.shift();if(!v.score){boxes.unshift(v);break}v.c.sort((a,b)=>a[v.axis]-b[v.axis]);let sum=0,k=0;while(k<v.c.length-1&&sum<v.w/2){sum+=v.c[k][3];k++}k=clamp(k,1,v.c.length-1);boxes.push(bounds(v.c.slice(0,k)),bounds(v.c.slice(k)))}
+ return boxes.map(v=>{let s=[0,0,0];for(let a of v.c)for(let j=0;j<3;j++)s[j]+=a[j]*a[3];return s.map(x=>Math.round(x/v.w))}).sort((a,b)=>a[0]*.2126+a[1]*.7152+a[2]*.0722-b[0]*.2126-b[1]*.7152-b[2]*.0722);
+}
+function convert(){
+ let size=+$('sz').value, n=+$('n').value, d=+$('d').value/100;
+ $('szv').value=size;$('nv').value=n;$('dv').value=Math.round(d*100)+'%';
+ let scale=Math.min(1,size/Math.max(src.width,src.height)),w=Math.max(1,Math.round(src.width*scale)),h=Math.max(1,Math.round(src.height*scale));out.width=w;out.height=h;
+ oc.imageSmoothingEnabled=true;oc.imageSmoothingQuality='high';oc.drawImage(src,0,0,w,h);
+ let im=oc.getImageData(0,0,w,h),a=im.data,p=palette(a,n),l=p.map(c=>c.map(x=>lin[x]));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=4*(y*w+x);if(!a[i+3]){a[i]=a[i+1]=a[i+2]=0;continue}let o=(B[(y%4)*4+x%4]+.5)/16-.5,r=clamp(lin[a[i]]+o*d,0,1),g=clamp(lin[a[i+1]]+o*d,0,1),b=clamp(lin[a[i+2]]+o*d,0,1),best=0,score=Infinity;
+ for(let k=0;k<l.length;k++){let c=l[k],s=.2126*(r-c[0])**2+.7152*(g-c[1])**2+.0722*(b-c[2])**2;if(s<score){score=s;best=k}}a.set(p[best],i)}
+ oc.putImageData(im,0,0);$('pal').replaceChildren(...p.map(c=>{let e=document.createElement('i');e.style.background='rgb('+c.join(',')+')';return e}));$('status').textContent=w+' × '+h+' · '+p.length+' цветов · RGBA';
+}
+function sample(){
+ src.width=src.height=512;let seed=12;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ let im=ctx.createImageData(512,512);
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){let i=4*(y*512+x),a=Math.sin(x*.031+Math.sin(y*.017)*2.7)*Math.cos(y*.027),r=rand(),rust=clamp((a+.45)*1.2,0,1),light=clamp(.7+.25*Math.cos((x-y)*.006)+.12*Math.sin(x*.32)*Math.sin(y*.27),.2,1.2),seam=Math.min(x%128,128-x%128,y%128,128-y%128),edge=seam<3?.35:seam<7?1.3:1,noise=(r-.5)*45,grit=Math.sin(x*.88+y*.11)*9;
+ let c=[60+rust*113,79+rust*15,79-rust*49];for(let k=0;k<3;k++)im.data[i+k]=clamp((c[k]+noise+grit)*light*edge,0,255);im.data[i+3]=255}
+ ctx.putImageData(im,0,0);
+ for(let y=16;y<512;y+=128)for(let x=16;x<512;x+=128){let g=ctx.createRadialGradient(x-2,y-3,1,x,y,8);g.addColorStop(0,'#c2bba4');g.addColorStop(.5,'#66726e');g.addColorStop(1,'#1c2424');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#323a38';ctx.beginPath();ctx.moveTo(x-4,y+2);ctx.lineTo(x+4,y-2);ctx.stroke()}
+}
+let pending=0;function schedule(){cancelAnimationFrame(pending);pending=requestAnimationFrame(convert)}
+for(let id of ['sz','n','d'])$(id).addEventListener('input',schedule);
+$('file').addEventListener('change',async()=>{let f=$('file').files[0];if(!f)return;let url=URL.createObjectURL(f);try{let im=new Image();im.src=url;await im.decode();let s=Math.min(1,2048/Math.max(im.width,im.height));src.width=Math.max(1,Math.round(im.width*s));src.height=Math.max(1,Math.round(im.height*s));ctx.drawImage(im,0,0,src.width,src.height);convert()}catch(e){$('status').textContent='Не удалось прочитать изображение'}finally{URL.revokeObjectURL(url)}});
+$('save').addEventListener('click',()=>out.toBlob(blob=>{if(!blob)return;let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='meta-pixel.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},'image/png'));
+sample();convert();
+</script></html>
