@@ -1,0 +1,10 @@
+import fs from 'fs';
+const kit = fs.readFileSync('../../kit/mechanism-kit.mjs', 'utf8');
+const names = [...kit.matchAll(/^export (?:const|function) (\w+)/gm)].map(m => m[1]);
+const kitInline = 'const K = (() => {\n' + kit.replace(/^export /gm, '') + `\nreturn { ${names.join(', ')} };\n})();`;
+let demo = fs.readFileSync('demo.mjs', 'utf8').replace("import * as K from '../../kit/mechanism-kit.mjs';", '');
+const m = demo.match(/^import \* as THREE.*$/m)[0];
+demo = demo.replace(m, '');
+const app = m + '\n' + kitInline + '\n' + demo;
+fs.writeFileSync('index.html', fs.readFileSync('shell.html', 'utf8').replace('/*APP*/', () => app));
+console.log('KB', (fs.statSync('index.html').size / 1024).toFixed(1));
