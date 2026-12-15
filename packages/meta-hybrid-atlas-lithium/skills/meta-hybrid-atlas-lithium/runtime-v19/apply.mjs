@@ -1,0 +1,23 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const [input='Atlas18.html',output='Atlas19.html']=process.argv.slice(2);
+const hash=s=>createHash('sha256').update(s).digest('hex');
+let s=readFileSync(input,'utf8');
+if(hash(s)!=='67a5b692eeca1576ab54165b37cbf6888be93a665ebce358e52b173800ae3731')throw Error('Expected exact Atlas18 baseline');
+const mod=readFileSync(new URL('meteor.part',import.meta.url),'utf8');
+function rep(a,b){if(s.split(a).length!==2)throw Error('Nonunique anchor: '+a);s=s.replace(a,()=>b);}
+rep('Atlas × Lithium 18 ·','Atlas × Lithium 19 ·');rep('const __ATLAS_START_VIEW__=28;','const __ATLAS_START_VIEW__=29;');
+rep('let a=P(i,j),b=P(i,j+1),c=P(i+1,j+1),d=P(i+1,j);let z=[0,0],na=nn(i,j)','if(meteorField19.inside(min+i*step+.5,min+j*step+.5))continue;let a=P(i,j),b=P(i,j+1),c=P(i+1,j+1),d=P(i+1,j);let z=[0,0],na=nn(i,j)');
+rep('const mapMesh=landMap(),',mod+'\nconst meteorField19=createMeteorField19(globalHeight),meteor19=createMeteor19(meteorField19);\nconst mapMesh=landMap(),');
+rep('if(karstView===28){let v=vortex16.view();','if(karstView===29){let v=meteor19.view();E=v.E;target=v.target;}else if(karstView===28){let v=vortex16.view();');
+rep('let floorAt=(x,z)=>Math.hypot(x,z)>125?','let floorAt=(x,z)=>meteorField19.inside(x,z)?meteorField19.surface(x,z,time):Math.hypot(x,z)>125?');
+rep('let F=norm(sub(target,E)),Rt=norm(cross(F,[0,1,0])),Up=cross(Rt,F),lens=portrait?1.05:1.55;','meteor19.advance(time);let F=norm(sub(target,E)),Rt=norm(cross(F,[0,1,0])),Up=cross(Rt,F),lens=portrait?1.05:1.55;');
+rep('drawMesh(mapMesh);drawMesh(ocean);','drawMesh(mapMesh);meteor19.drawGround(E,F,Rt,Up,lens);uniforms(world,0,E,F,Rt,Up,lens);drawMesh(ocean);');
+rep('vortex16.draw(E,F,Rt,Up,lens);gl.depthMask(true);','vortex16.draw(E,F,Rt,Up,lens);meteor19.drawFX(E,F,Rt,Up,lens);gl.depthMask(true);');
+rep("gl.uniform1f(loc(o,'stormFlash'),stormOn?storm15.flash(time):0);","gl.uniform1f(loc(o,'stormFlash'),Math.max(stormOn?storm15.flash(time):0,meteor19.flash(time,eye)));");
+rep('walkPos=karstView===28?','walkPos=karstView===29?meteor19.spawn():karstView===28?');
+rep('sentinel:27,tornado:28});','sentinel:27,tornado:28,meteors:29});');rep('n>28)return false','n>29)return false');
+rep('let liveSession15=null;','const meteorBtn=document.createElement("button");meteorBtn.textContent="☄";meteorBtn.title="Метеориты и кратеры";meteorBtn.setAttribute("aria-label",meteorBtn.title);controls.appendChild(meteorBtn);meteorBtn.onclick=()=>selectAtlasView("meteors");\n let liveSession15=null;');
+rep('vortex:iceSand.physicsStats()}','vortex:iceSand.physicsStats(),meteorImpacts:meteorField19.count(time)}');
+if(hash(s)!=='0f06bc7c5e44ded6e7039ee56a5dd2d7a3d3ff08a0480bc961c3fce1034ed306')throw Error('Output parity failed; no output written');
+writeFileSync(output,s);console.log(output,Buffer.byteLength(s));
