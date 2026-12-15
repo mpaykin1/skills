@@ -142,4 +142,4 @@ node scripts/brightness_bot.mjs --file new.html --off "window.__rdOn(false)" ...
 - meta6 `EDINYY_STIL_GORODA.md` — один свет, одна дымка, один контур.
 - `cinematic-scene-director` — ключ/заполняющий/контурный свет, не плоско и не чёрно.
 - `meta-hybrid-atlas-lithium` — нативный WebGL2, один слой, один пост-проход.
-- Ветка `lab/cinematic-noir-v040`, `scripts/noir-night-check.js` — `nightCheck` по эталонным карточкам; ЧИТАЕМАЯ ТЬМА с ним совместима и не заменяет его.
+- Ветка `lab/cinematic-noir-v040` (папка cinematic-winter-noir-engine, проверка `nightCheck`) по эталонным карточкам; ЧИТАЕМАЯ ТЬМА с этой проверкой совместима и не заменяет его.
