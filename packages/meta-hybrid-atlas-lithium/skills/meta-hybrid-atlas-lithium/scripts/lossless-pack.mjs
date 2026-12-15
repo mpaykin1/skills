@@ -33,7 +33,6 @@ function core(){
 }
 const C=core();
 const B=a=>Buffer.from(a).toString('base64');
-const Z=a=>Buffer.from(a);
 const format={deflate:'deflate',huffman:'deflate','delta-deflate':'deflate',brotli:'brotli',zstd:'zstd'};
 export function packOne(input,target=['deflate']){
  const a=Uint8Array.from(input);C.size(a.length);
@@ -93,7 +92,7 @@ function browser(pack,C){
  return Object.freeze({get,has:id=>Object.prototype.hasOwnProperty.call(pack,id),release:id=>cache.delete(id)});
 }
 export function inlinePack(entries){
- return 'globalThis.METAAssetPack=('+browser.toString()+')('+JSON.stringify(entries).replace(/</g,'\\u003c')+',('+core.toString()+')());';
+ return 'globalThis.METAAssetPack=('+browser.toString()+')(JSON.parse('+JSON.stringify(JSON.stringify(entries)).replace(/</g,'\\u003c')+'),('+core.toString()+')());';
 }
 export async function build(manifestPath,outPath){
  const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
