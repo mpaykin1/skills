@@ -5,6 +5,10 @@ name: Shared skills sync (ma-09)
 on:
   schedule:
     - cron: '23 * * * *'
+  # GitHub почти не запускает cron в этом репозитории (board: раз в 8–16 ч вместо 10 мин),
+  # поэтому сверка идёт ещё и после каждого слияния в main.
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

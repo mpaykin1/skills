@@ -30,8 +30,10 @@ jobs:
         run: |
           git add catalog.json tools/DOSKA.md tools/doska.json
           if git diff --cached --quiet -I '^# Доска задач' -I '"updated":'; then echo "Без изменений (только время)."; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Доска задач и каталог обновлены"
+          # Имя нужно и для commit, и для git pull --rebase при гонке с другим слиянием (иначе exit 128).
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Доска задач и каталог обновлены"
           for i in 1 2 3; do
             git push && exit 0
             git pull -q --rebase origin main
