@@ -13,9 +13,18 @@ def main():
     ap.add_argument('--seed',type=int,default=214)
     ap.add_argument('--title',default='EMBERGROVE')
     ap.add_argument('--giant-mist',action='store_true',help='Enable optional depth-aware volumetric mist')
+    ap.add_argument('--preset',choices=['embergrove','giant-mist'],default='embergrove')
+    ap.add_argument('--rebuild-preset',action='store_true',help='Rebuild Giant Mist from original source')
     args=ap.parse_args()
     if args.out.exists() and any(args.out.iterdir()):
         raise SystemExit('Destination must be an empty directory (will not overwrite user files)')
+    if args.preset=='giant-mist':
+        command=[sys.executable,str(ROOT/'templates'/'giant-mist'/'build.py'),'--out',str(args.out/'index.html')]
+        if args.rebuild_preset:command.append('--rebuild')
+        subprocess.check_call(command)
+        print('Open directly:',args.out/'index.html')
+        return
+    if args.rebuild_preset:raise SystemExit('--rebuild-preset requires --preset giant-mist')
     template=ROOT/'templates'/'embergrove'
     shutil.copytree(template,args.out,dirs_exist_ok=True)
     if args.giant_mist:
