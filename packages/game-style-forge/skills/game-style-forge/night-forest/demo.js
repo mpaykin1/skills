@@ -4,15 +4,14 @@ import {verts,L,h} from './geometry.js';
 import {vertexShader,fragmentShader} from './shaders.js';
 
 let active=true,renderer;
+const loadingPreview=document.getElementById('loading-preview');
 const hint=document.getElementById('hint');
 function fallback(reason){
   if(!active)return;
   active=false;console.warn(reason);
   renderer?.dispose();
-  const frame=document.createElement('iframe');
-  frame.src='./preview.html';frame.title='Автономный резервный режим';
-  frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
-  document.body.replaceChildren(frame);
+  renderer?.domElement?.remove();
+  if(loadingPreview){if(loadingPreview.getAttribute('src')==='about:blank')loadingPreview.src='./preview.html';loadingPreview.style.display='block';}else{const frame=document.createElement('iframe');frame.src='./preview.html';frame.title='Автономный резервный режим';frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';document.body.replaceChildren(frame);}
 }
 try {
   renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -91,14 +90,24 @@ try {
         if(volumetric){volumetric=false;fog.setEnabled(false);uniforms.fallbackFog.value=1;shaderFailed=false;hint.textContent='↔ ОБЗОР · резервный туман';}
         else {fallback('Shader compilation failed');return;}
       }
-      if(raw>0&&raw<.25){samples++;sum+=raw;}
-      if(samples>=90){
+      if(raw>0){samples++;sum+=Math.min(raw,.5);}
+      if(samples>=45){
         const fps=samples/sum;
         if(fps<30){scale=Math.max(.48,scale*.88);quality=Math.max(16,quality-4);}
         else if(fps>56){scale=Math.min(.85,scale*1.05);quality=Math.min(32,quality+4);}
         renderer.setPixelRatio(Math.min(devicePixelRatio,1.2)*scale);
         if(volumetric)fog.setQuality(quality,scale<.7?.75:1);
         samples=0;sum=0;
+      }
+      if(frames<2){
+        const gl=renderer.getContext(),size=renderer.getDrawingBufferSize(new THREE.Vector2()),px=new Uint8Array(4);
+        let lo=255,hi=0,energy=0;
+        for(const y of [.2,.5,.8])for(const x of [.15,.5,.85]){
+          gl.readPixels(Math.floor(x*size.x),Math.floor(y*size.y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+          const v=(px[0]+px[1]+px[2])/3;lo=Math.min(lo,v);hi=Math.max(hi,v);energy+=v;
+        }
+        if(shaderFailed||gl.getError()!==gl.NO_ERROR||energy<9||hi-lo<1)throw Error('Empty or invalid GPU frame');
+        if(frames===1&&loadingPreview){loadingPreview.style.display='none';loadingPreview.src='about:blank';}
       }
       window.renderInfo={mode:volumetric?'Donitzo volume + Three.js':'Three.js exponential fallback',frames:++frames,trees:trees.length,triangles:renderer.info.render.triangles,steps:quality};
       requestAnimationFrame(frame);
