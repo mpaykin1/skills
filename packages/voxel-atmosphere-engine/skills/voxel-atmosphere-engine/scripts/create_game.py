@@ -12,11 +12,23 @@ def main():
     ap.add_argument('--out',type=pathlib.Path,required=True)
     ap.add_argument('--seed',type=int,default=214)
     ap.add_argument('--title',default='EMBERGROVE')
+    ap.add_argument('--giant-mist',action='store_true',help='Enable optional depth-aware volumetric mist')
     args=ap.parse_args()
     if args.out.exists() and any(args.out.iterdir()):
         raise SystemExit('Destination must be an empty directory (will not overwrite user files)')
     template=ROOT/'templates'/'embergrove'
     shutil.copytree(template,args.out,dirs_exist_ok=True)
+    if args.giant_mist:
+        runtime=ROOT.parents[1]/'runtime'
+        dst=args.out/'fx'/'giant-mist-runtime'
+        dst.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(runtime/'giant_mist.js',dst/'giant_mist.js')
+        shutil.copytree(runtime/'vendor',dst/'vendor',dirs_exist_ok=True)
+        game=args.out/'game.js'
+        source=game.read_text(encoding='utf-8')
+        marker='const ENABLE_GIANT_MIST = false;'
+        if source.count(marker)!=1: raise RuntimeError('Mist activation marker missing')
+        game.write_text(source.replace(marker,'const ENABLE_GIANT_MIST = true;'),encoding='utf-8')
     subprocess.check_call([sys.executable,str(ROOT/'scripts'/'generate_forest.py'),'--out',str(args.out/'assets'),'--seed',str(args.seed)])
     # Rebuild the interoperable Goxel .vox assets as Three.js GLBs for this seed.
     subprocess.check_call([sys.executable, str(ROOT/'scripts'/'generate_relics.py'),
