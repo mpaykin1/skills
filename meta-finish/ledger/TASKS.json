@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 57,
+  "revision": 58,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5750,13 +5750,13 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
-      "nextAction": "При сверке проверить текущую ручную работу Atlas и использовать только совместимый вариант; кандидат широкого отбора контактов сохранён отдельно, не повторять depth/sky или contact prefilter. Следующий незакрытый атом LOD/сжатия только с измеримой пользой и без конфликтов. Общий релиз не подтверждён.",
-      "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
-      "leaseUntil": "2026-12-16T07:06:00.364Z",
+      "nextAction": "Сверить более новый авторский Atlas21 и частный проверенный sky-fix без перезаписи. Общий draft и его Atlas21 builder остаются источником автора; перенос памяти, меньший расчёт контактов и другие критерии не объединять/не закрывать автоматически.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 5,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
@@ -5824,6 +5824,20 @@
           },
           "status": "verified_private_candidate_not_published",
           "feature": "Conservative per-axis rejection before unchanged existing stone pair distance/contact. Existing simulation, impulses, order, replay and renderer preserved."
+        },
+        "atlas21SkyCandidate": {
+          "filename": "Atlas21-Sky-Depth-Sentinel.html",
+          "location": "META ASSETS / Atlas Lithium",
+          "sha256": "b3b4c0a4f0354502500cdd8a8fc0d36b2a447041551c3da9ffecac871c73eabc",
+          "bytes": 241291,
+          "baseSha256": "7a518df9da91a35fca4ceebfbcbeb30c677df4de631803f9fdf41c634db079ec",
+          "source": {
+            "filename": "apply-atlas21-sky-depth-sentinel.mjs",
+            "sha256": "b0b2648b6aff185676b8922140431c57173fb3e7e9d039c7b2fa3cb3895bad7a",
+            "bytes": 1288
+          },
+          "feature": "Atlas21 old native RGBA8 history path: saturate the largest D24 quantized clear (sky) word, reject wrong far geometry reprojection. Atlas21 visuals and features otherwise unchanged; no transfer of Atlas20 memory or collision code.",
+          "state": "private_library_html_and_source_readback_no_release"
         }
       },
       "verification": {
@@ -5856,9 +5870,16 @@
           "distanceChecksOriginal": 11190792,
           "cpuBenchmark": "Uninstrumented identical 1,620-tick workload medians 323.35→284.78ms, 7/9 paired wins; CPU simulation only, not frame rate.",
           "storage": "HTML/source each exact whole-file readback; public PR unchanged."
+        },
+        "atlas21SkyCandidate": {
+          "state": "verified_browser_candidate",
+          "nativeNegativeControl": "Exact original Atlas21 old RGBA8 native WebGL2 returned sky RGB [255,0,0], new [255,255,255]. False previous sky on 25.28m geometry temporal alpha 32 to 16; valid real depths still accumulate.",
+          "fullColorAndStateFramePairsExact": 14,
+          "normalInput": "Offline 390×520 and 520×390 real inputs in Chromium, terrain changes plus Atlas21 JSON pack import, zero errors",
+          "limitations": "Physical mobile hardware, FPS, full depth memory port and public acceptance not established."
         }
       },
-      "updatedAt": "2026-12-16T06:55:00.364Z",
+      "updatedAt": "2026-12-16T06:59:16.921Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5918,6 +5939,12 @@
           "status": "running",
           "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
           "note": "На более новом авторском Atlas21 отдельно воспроизведён WebGL2 дефект clear depth в исходном RGBA8-пути. Исправить только математический sentinel существующего D24 packDepth; не переносить prefilter, текстуры или другие функции, не перезаписывать Atlas21 и авторский PR."
+        },
+        {
+          "at": "2026-12-16T06:59:16.921Z",
+          "status": "verify",
+          "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
+          "note": "На новых байтах Atlas21 одним ограничением исправлен доказанный сбой D24 sky в старом RGBA8 пути. Нативные отрицательный/положительные пробы, 14 одинаковых кадров, офлайн ввод и импортер в двух ориентациях, точное чтение HTML и исходника. Собственная lease освобождена; никаких чужих/публичных записей."
         }
       ],
       "sourceRefs": [
