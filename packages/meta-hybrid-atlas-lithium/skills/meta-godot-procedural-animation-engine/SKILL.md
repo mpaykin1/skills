@@ -2,7 +2,7 @@
 name: meta-godot-procedural-animation-engine
 description: Перенос оригинальных процедурных алгоритмов Godot 4.8 в HYBRID, Three.js и нативный WebGL2; IK, суставы, динамика скелета, механизмы и живые существа. Используй для процедурной анимации с сохранением моделей, контактов и анатомии.
 ---
-# META GODOT PROCEDURAL ANIMATION ENGINE v0.2.0
+# META GODOT PROCEDURAL ANIMATION ENGINE v0.3.0
 
 Единый модуль пакета META HYBRID × ATLAS × LITHIUM, не отдельный рендерер. Применять совместно с ../meta-hybrid-atlas-lithium/SKILL.md, META FINISH FAST и SOLID MOTION GUARD по каноническим путям index. Для игровых сцен также animated-world-guard. Сохранять исходный риг, локальные оси, клипы, контакты, материалы и все механики.
 
@@ -23,11 +23,21 @@ API twoBone(root,target,pole,L,M,previous=null) -> {mid,end}, трехмерны
 - spline(points,path): независимое упрощенное fitting ядро для открытой полилинии с пересечениями sphere/segment. Исходник Godot spline_ik_3d.cpp, blob d7ecae896a254b97b594d5142c879d11aa1f4ff9, изучен; tilt, closed curves, end fade и quaternion cache оригинала НЕ перенесены.
 API принимает finite world-space vectors [x,y,z]. Возвращаемые позиции не мутируют вход. Использовать fixed dt, исходные длины, bounded iterations; сохранять остаточную ошибку, не объявлять достижение цели при остатке выше допуска. CCD/Jacobian не реализуют Godot per-joint rest-axis projection/limitation. Не считать iteration cap анатомическим ограничением.
 
+## Кватернионный слой v0.3
+[pose-motion.mjs](pose-motion.mjs):
+- disperseTwistEven(poses,axes,twist): перенос EVEN cumulative correction из Godot 4.8-stable bone_twist_disperser_3d.cpp blob 66f16096700331e5a7fe331df3db38a30e679f1c. Угол twist передается явно; его автоматическое извлечение, weighted/custom modes не перенесены.
+- lookAtLocal(current,forwardAxis,direction,weight): независимый минимальный swing solver в parent space; не полный Godot LookAtModifier3D (нет primary/secondary limits, rest-aware transitions).
+- copyRotation(current,reference,amount): независимый local quaternion constraint; не полный Godot BoneConstraint и его subclasses.
+- retargetLocal(sourceRest,sourcePose,targetRest,axisMap): независимый перенос local rotation delta с явно заданным axis mapping; не полный Godot RetargetModifier3D (нет translation, scale, skeleton profile).
+- evaluatePose(base,{contact,constraints,secondary,final},dt): независимый порядок модификаторов, свежая копия base pose, без изменения physics root. Это не Godot AnimationTree.
+- applyThreeChain(THREE,bones,points,weight): адаптер world position -> local quaternion для прямой цепи костей Three.js с равномерным масштабом родителей, сохраняющий bone.position. Вход points от позиционных решателей. Нельзя применять к цепям с nonuniform scale, промежуточными узлами или root mismatch. Реальный запуск в Three.js/GLB еще не подтвержден.
+Проверить применимость модели до вызова, сравнивать FK-результат с target и длинами в мировом пространстве, не считать host adapter готовой интеграцией. Не деформировать утвержденные Sprite Stacking cels. В модуле сохранена MIT-атрибуция Godot.
+
 ## Последующие атомы (не реализованы полностью)
-1. Three.js/GLB quaternion/rest-space adapter, foot-lock и единая контактная физика; сверка на утвержденной оригинальной модели.
+1. Three.js/GLB — фактическая интеграция и проверка на исходном риге; foot-lock и единая контактная физика.
 2. Подлинный Godot FABRIK и полный SplineIK; ограничения осей и суставов CCD/Jacobian.
-3. SpringBone collision, center transforms, bone-local constraints; LookAt, BoneConstraint (подклассы), BoneTwistDisperser, RetargetModifier.
-4. SkeletonModifier/AnimationTree — base clip -> contact IK -> constraints -> secondary motion -> render; переходы, события и отсутствие двойного root motion.
+3. SpringBone collision, center transforms, bone-local constraints; полные LookAt, BoneConstraint (подклассы), BoneTwistDisperser, RetargetModifier.
+4. SkeletonModifier/AnimationTree — переходы клипов, blending, события, influence и отсутствие двойного root motion.
 5. SoftBody, GPUParticles — отдельные GLSL/physics модули после проверки лицензий и исходного кода.
 6. Реальные адаптеры HYBRID/Atlas Lithium/Real ASCII/Sprite Stacking; независимая проверка Godot на одинаковом риге и целях. WASM только при подтвержденном профилированием преимуществе.
 Не выдавать математические ядра за полные классы Godot. Не выпускать игру до SOLID MOTION GUARD и animated-world-guard; без сравнительного прогона паритет Godot не подтвержден.
