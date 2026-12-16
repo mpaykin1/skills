@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36,
+  "revision": 37,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5730,14 +5730,14 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "verify",
+      "status": "running",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Нужны проверка на физическом телефоне и независимый перенос разрешённого исходника в общий sandbox. Ветка Playgama не затронута; прочая физика и LOD остаются открыты.",
       "nextAction": "При следующей синхронизации не повторять оптимизацию/sky-fix; проверить точную закреплённую сборку на телефоне при доступности и отдельно согласовать общий исходник. Другой независимый критерий — существующего LOD/сжатия, без изменения графики.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 2,
+      "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
+      "leaseUntil": "2026-12-16T06:07:00Z",
+      "attempts": 3,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
         "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
@@ -5794,7 +5794,7 @@
           "scope": "No full-game ghost count, phone FPS, or all-Atlas completion."
         }
       },
-      "updatedAt": "2026-12-16T05:44:05Z",
+      "updatedAt": "2026-12-16T05:54:15Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5824,6 +5824,12 @@
           "status": "verify",
           "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
           "note": "Исправлен отдельный дефект sky-depth, независимый GPU negative/control и 14 пар полного HTML, Library readback 3 файлов. Оптимизированный B сохранён как предыдущий. Собственная lease освобождена; не ставить DONE."
+        },
+        {
+          "at": "2026-12-16T05:54:15Z",
+          "status": "running",
+          "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
+          "note": "Подтверждён существующий авторский draft PR #249 с точным построителем Atlas20 из Atlas19. Один атом: добавить воспроизводимый исходник оптимизации/исправления в этот draft, не выкладывать Library HTML, не сливать PR."
         }
       ],
       "sourceRefs": [
