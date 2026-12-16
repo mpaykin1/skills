@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42,
+  "revision": 43,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7421,19 +7421,39 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/0e9ddc950d577062207c0c4789a157b4c4b9cbcc/packages/krieger-native-engine/skills/krieger-native-engine/compiler/FULL_OPERATOR_CATALOG.json",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "Extract semantic field types, defaults, ranges, and input/link types from pinned editor definitions and native C++; distinguish beta and editor packing.",
-      "owner": "krieger-k003-schema-2026-12-16T06:17:08.235Z",
-      "leaseUntil": "2026-12-16T06:29:08.235Z",
+      "nextAction": "K003 continuation: resolve 14 flex-input arity cases and 11 other beta ABI deltas against KDoc/KOp::Exec and kxconv.py; verify wire semantics and conditional defaults (including two Count defaults outside editor min); preserve fail-closed mutation guard; only then complete K003.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-16T06:17:08.235Z",
+      "result": {
+        "commit": "92a1bbd7581fe0782aa0e8bf3782d76c029b060b",
+        "artifact": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
+        "module": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
+        "scope": "Read-only editor schema; beta mutation remains disabled; K003 acceptance incomplete"
+      },
+      "verification": {
+        "method": "Executed extractor from committed module in JS on exact pinned source and both catalogs; exact catalog readback",
+        "operators": 197,
+        "activeEditorOperators": 193,
+        "editorFunctions": 190,
+        "controls": 969,
+        "numericControls": 608,
+        "unresolvedNumericControls": 0,
+        "exactBetaDeclarations": 52,
+        "betaDeclarationsDiffer": 25,
+        "flexOnlySameHandlers": 14,
+        "otherDifferences": 11,
+        "invalidEditorDefaults": 2,
+        "conditionalDirectWrites": 38,
+        "catalogBlob": "0d9c8d1b96a0993e54995101c02244b2a771ed5f"
+      },
+      "updatedAt": "2026-12-16T06:20:12.024Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7449,6 +7469,11 @@
           "at": "2026-12-16T06:17:08.235Z",
           "status": "running",
           "note": "Owner requested K003: extract editor parameter definitions and preserve beta packing compatibility."
+        },
+        {
+          "at": "2026-12-16T06:20:12.024Z",
+          "status": "ready",
+          "note": "Partial verified implementation: 969 editor controls, all 608 literal numeric fields, 197 catalog IDs. Remaining ABI/conditional default validation retained as K003. No runtime build or mutation claimed."
         }
       ]
     },
@@ -13208,7 +13233,7 @@
         "Living Light"
       ],
       "skillCandidate": "https://github.com/mpaykin1/skills/pull/269",
-      "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/0e9ddc950d577062207c0c4789a157b4c4b9cbcc/packages/krieger-native-engine/skills/krieger-native-engine/compiler/full_operator_catalog.mjs"
+      "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs"
     },
     "meta-games-the-gateway": {
       "title": "META GAMES — The Gateway",
