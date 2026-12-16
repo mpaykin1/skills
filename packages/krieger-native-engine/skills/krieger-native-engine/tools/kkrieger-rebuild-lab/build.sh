@@ -22,6 +22,7 @@ mkdir -p "$WORK"
 # only the native operator surgery and mobile proof controls.
 python3 tools/kkrieger-portrait-proof/patch-portrait-proof.py "$ROOT"
 python3 tools/kkrieger-rebuild-lab/patch-rebuild-lab.py "$ROOT"
+python3 tools/kkrieger-rebuild-lab/patch-k003-mesh-multiply.py "$ROOT"
 
 cp "$ROOT/wasm/build.sh" "$PATCHED"
 python3 - "$PATCHED" <<'PY'
