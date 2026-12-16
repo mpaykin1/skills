@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 55,
+  "revision": 56,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5750,14 +5750,14 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "verify",
+      "status": "running",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
       "nextAction": "При сверке проверить текущую ручную работу Atlas и использовать только совместимый вариант; кандидат широкого отбора контактов сохранён отдельно, не повторять depth/sky или contact prefilter. Следующий незакрытый атом LOD/сжатия только с измеримой пользой и без конфликтов. Общий релиз не подтверждён.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 4,
+      "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
+      "leaseUntil": "2026-12-16T07:06:00.364Z",
+      "attempts": 5,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
         "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
@@ -5858,7 +5858,7 @@
           "storage": "HTML/source each exact whole-file readback; public PR unchanged."
         }
       },
-      "updatedAt": "2026-12-16T06:25:16.565Z",
+      "updatedAt": "2026-12-16T06:55:00.364Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5912,6 +5912,12 @@
           "status": "verify",
           "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
           "note": "Изолированный contact prefilter интегрирован и сохранён; 7 200 точных снимков симуляции, 144 тика восстановления, 10 одинаковых GPU кадров и состояний. Ручной поток сверили перед сохранением, публичная ветка и прошлые сборки не тронуты. Своя lease освобождена, не DONE."
+        },
+        {
+          "at": "2026-12-16T06:55:00.364Z",
+          "status": "running",
+          "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
+          "note": "На более новом авторском Atlas21 отдельно воспроизведён WebGL2 дефект clear depth в исходном RGBA8-пути. Исправить только математический sentinel существующего D24 packDepth; не переносить prefilter, текстуры или другие функции, не перезаписывать Atlas21 и авторский PR."
         }
       ],
       "sourceRefs": [
