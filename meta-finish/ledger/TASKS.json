@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 61,
+  "revision": 62,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -10962,13 +10962,13 @@
         "gateway-P03"
       ],
       "blocker": "Ожидает: gateway-P02, gateway-P03",
-      "nextAction": "В v4 есть пространственный XZ-триггер без кнопки входа, но только gate0 проверялся на CPU. На реальном WebGL проверить все пять входов и переход на capsule sweep с настоящими границами проёмов.",
+      "nextAction": "Gate 0: реальный клавиатурный вход и отрисовка мира подтверждены в настольном Chromium. Проверить ещё четыре входа, touch и реальный объём пересечения капсулы по границам каждого проёма.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 0,
       "result": null,
       "verification": null,
-      "updatedAt": "2026-12-16T07:04:55.843Z",
+      "updatedAt": "2026-12-16T07:41:06.818Z",
       "history": [
         {
           "at": "2026-12-16T06:02:01.032Z",
@@ -13446,11 +13446,17 @@
           "name": "META-GAMES-Winter-Noir-Gateway-v4.html",
           "bytes": 2404726,
           "sha256": "989dd85ec2b0925c2991a834b39cba8ed51fce9b3b774eaa74ed0c907fe11622",
-          "state": "raw_readback_and_source_inspection_not_browser_accepted",
-          "ownerSelectedActorSourceSha256": "34c2812a6079841ed4b165863ca9846f68e621fc4a5bbcfd9c2cb4f77c5e339c"
+          "state": "native_desktop_startup_and_one_gate_verified_artistic_game_acceptance_pending",
+          "ownerSelectedActorSourceSha256": "34c2812a6079841ed4b165863ca9846f68e621fc4a5bbcfd9c2cb4f77c5e339c",
+          "verification": {
+            "viewport": "700×440 Chromium 143 / ANGLE SwiftShader WebGL2 offline",
+            "tested": "Real KeyA+KeyW; hub→crossing→world via gate 0, actual Elven rendering, Escape returns to hub.",
+            "errors": "No JS/GL/network errors; vendored Three.js deprecated-script warning only.",
+            "notVerified": "Remaining gates, mobile/touch, physical traversal inside worlds, continuity/art acceptance and device performance."
+          }
         }
       ],
-      "artifactStatus": "v4_bytes_verified_not_runtime_accepted",
+      "artifactStatus": "v4_exact_native_desktop_gate0_witness_only",
       "preferredRecoveryCandidate": "META-GAMES-Winter-Noir-Gateway-v4.html",
       "reuseCandidates": [
         "Winter Noir lighting",
