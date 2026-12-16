@@ -12,13 +12,13 @@ def run():
     subprocess.run(["cmake","-S",str(ROOT),"-B",str(build),"-DCMAKE_BUILD_TYPE=Release"],check=True)
     subprocess.run(["cmake","--build",str(build),"-j2"],check=True)
     source=SRC.read_text(encoding="utf-8")
-    source=source.replace("uniform sampler2DArray tex;","uniform highp sampler2DArray tex;")
+    source=source.replace("uniform sampler2DArray tex;","uniform highp sampler2DArray tex;").replace("precision highp float;","precision highp float; precision highp int;")
     assert source.count(HOOK)==source.count(START)==source.count(END)==1
     with sync_playwright() as pw:
         browser=pw.chromium.launch(args=ARGS)
         page=browser.new_page(viewport={"width":390,"height":844})
         extract=source.replace(HOOK,HOOK+"window.rawTextureLayers=originals.map(a=>Array.from(a));")
-        page.set_content(extract)
+        page.set_content(extract.replace("const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});","const gl=null;"))
         layers=page.evaluate("window.rawTextureLayers")
         assert len(layers)==9 and all(len(a)==128*128*4 for a in layers)
         page.close()
@@ -54,7 +54,7 @@ def run():
             errors=[]; external=[]
             p.on("pageerror",lambda e:errors.append(str(e)))
             p.on("request",lambda r:external.append(r.url) if r.url.startswith(("http:","https:")) else None)
-            p.goto(out.as_uri());p.wait_for_function("window.pixelFusion && window.pixelFusion.frames >= 2")
+            p.goto(out.as_uri());p.wait_for_function("window.pixelFusion || document.querySelector('#error').textContent.length>0");assert not errors and not p.locator("#error").inner_text(), (errors,p.locator("#error").inner_text());p.wait_for_function("window.pixelFusion && window.pixelFusion.frames >= 2")
             assert p.evaluate("window.pixelFusion.gpu"),"WebGL2 required"
             first=p.locator("#c").screenshot()
             for m in (1,2,3):
