@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 71,
+  "revision": 72,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7606,21 +7606,21 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "Resolve sMTF_MIPMAPS numeric definition for 11 symbolic overrides, then build pinned Emscripten and verify original/rebuilt mesh outputs for both KX datasets; retain fail-closed runtime guard.",
-      "owner": "chatgpt-krieger-K003-20261216T0921Z",
-      "leaseUntil": "2026-12-16T09:27:00Z",
+      "nextAction": "Build pinned Emscripten 6.0.9 candidate in authorized CI or available toolchain; compare original/rebuilt native mesh outputs for beta and retail KX and verify smoke execution. Keep runtime mutation fail-closed until verified.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 5,
       "result": {
-        "commit": "c1b1acd2f1d41c6052e8c070c1abbb52da7006b3",
-        "artifact": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
-        "module": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
-        "scope": "Static editor schema, typed initialization overrides, ABI audit and native loader patch; runtime not verified",
+        "commit": "f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4",
+        "artifact": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
+        "module": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
+        "scope": "Editor schema, 36 typed initializers including all 11 native mipmap constants, ABI audit and native loader patch; WASM verification outstanding",
         "abiAudit": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
         "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
         "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs",
@@ -7686,10 +7686,18 @@
         },
         "symbolicDefaultWrites": 11,
         "editorInitializationExceptionsPreserved": 2,
-        "editorDefaultsSchemaBlob": "e0aec23f779a1f9de90631ffc26bbc3d2c016caa",
-        "editorDefaultsModuleBlob": "74b93c70a00d412a04673d6aac1ef1efca22ffb9"
+        "editorDefaultsSchemaBlob": "70288d8caeb584a1c4d2c56d89cfb6c27411ddc8",
+        "editorDefaultsModuleBlob": "c859d54d379de8788ea99d05db846c2d8e0bbf39",
+        "resolvedSymbolicDefaultWrites": 11,
+        "unresolvedSymbolicDefaultWrites": 0,
+        "mipmapDefinition": {
+          "value": 2,
+          "header": "materials/material11.hpp",
+          "line": 87,
+          "blob": "76800c5f0cda55827f16864e9d2b0979bc8b67ce"
+        }
       },
-      "updatedAt": "2026-12-16T09:21:00Z",
+      "updatedAt": "2026-12-16T09:23:23.734Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7745,6 +7753,11 @@
           "at": "2026-12-16T09:21:00Z",
           "status": "running",
           "note": "Resolve exact native mipmap flag and integrate typed initialization resolution."
+        },
+        {
+          "at": "2026-12-16T09:23:23.734Z",
+          "status": "ready",
+          "note": "Executed updated schema extractor with pinned material header; all 11 symbolic writes resolved, unknown/changed symbol rejected; readback matched. Emscripten missing and direct GitHub network unavailable in local container. Native verification remains."
         }
       ]
     },
