@@ -1,9 +1,8 @@
 {
- "updated": "2026-12-16 06:21 UTC",
+ "updated": "2026-12-16 07:30 UTC",
  "counts": {
-  "БРОШЕНА": 11,
-  "СВОБОДНА": 72,
-  "В РАБОТЕ": 1,
+  "БРОШЕНА": 13,
+  "СВОБОДНА": 71,
   "СДАНА": 2,
   "ГОТОВО": 35
  },
@@ -21,6 +20,34 @@
     "work/ma-06-gpt"
    ],
    "pr": 235
+  },
+  {
+   "id": "cin-fog-layers",
+   "code": "R",
+   "pkg": "cinematic-2d-worlds",
+   "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/fog-layers.mjs (+ свои ассеты в runtime/look/fog-layers/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'fog-layers' в LOOK=[…], коллаж в PR. Объёмная дымка между планами: полупрозрачные шейдерные слои с процедурным шумом по глубине и высоте, медленно плывут, синяя вдали, тёплая у ламп.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "БРОШЕНА",
+   "branches": [
+    "work/cin-fog-layers"
+   ],
+   "pr": 271
+  },
+  {
+   "id": "cin-light-cones",
+   "code": "R",
+   "pkg": "cinematic-2d-worlds",
+   "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/light-cones.mjs (+ свои ассеты в runtime/look/light-cones/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'light-cones' в LOOK=[…], коллаж в PR. Конусы света от фонарей и ламп (additive, мягкие края, пыль внутри). Позиции ламп опубликовать в ctx.look.shared.lights = [{position:[x,y,z],color,radius}] для дождя.",
+   "source": "extra",
+   "more": 0,
+   "details": [],
+   "status": "БРОШЕНА",
+   "branches": [
+    "work/cin-light-cones"
+   ],
+   "pr": 272
   },
   {
    "id": "run-blockwild-evolution",
@@ -289,18 +316,6 @@
    "code": "R",
    "pkg": "cinematic-2d-worlds",
    "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/lanterns.mjs (+ свои ассеты в runtime/look/lanterns/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'lanterns' в LOOK=[…], коллаж в PR. Красные бумажные фонарики и полоски тёплых ламп под навесами и на балконах: emissive, лёгкое покачивание, максимум 2 новых PointLight. Добавить их в ctx.look.shared.lights.",
-   "source": "extra",
-   "more": 0,
-   "details": [],
-   "status": "СВОБОДНА",
-   "branches": [],
-   "pr": null
-  },
-  {
-   "id": "cin-light-cones",
-   "code": "R",
-   "pkg": "cinematic-2d-worlds",
-   "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/light-cones.mjs (+ свои ассеты в runtime/look/light-cones/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'light-cones' в LOOK=[…], коллаж в PR. Конусы света от фонарей и ламп (additive, мягкие края, пыль внутри). Позиции ламп опубликовать в ctx.look.shared.lights = [{position:[x,y,z],color,radius}] для дождя.",
    "source": "extra",
    "more": 0,
    "details": [],
@@ -1122,20 +1137,6 @@
    "status": "СВОБОДНА",
    "branches": [],
    "pr": null
-  },
-  {
-   "id": "cin-fog-layers",
-   "code": "R",
-   "pkg": "cinematic-2d-worlds",
-   "what": "БАЗА: ветка lab/cinematic-look (не main) — ветку work/<ID> делать от неё и PR открывать в неё. Сначала прочитать cinematic-2d-worlds/runtime/look/README.md. Делать ОДИН файл cinematic-2d-worlds/runtime/look/fog-layers.mjs (+ свои ассеты в runtime/look/fog-layers/). Доказательство: python3 cinematic-2d-worlds/runtime/look-check.py — 0 ошибок, движение, 'fog-layers' в LOOK=[…], коллаж в PR. Объёмная дымка между планами: полупрозрачные шейдерные слои с процедурным шумом по глубине и высоте, медленно плывут, синяя вдали, тёплая у ламп.",
-   "source": "extra",
-   "more": 0,
-   "details": [],
-   "status": "В РАБОТЕ",
-   "branches": [
-    "work/cin-fog-layers"
-   ],
-   "pr": 271
   },
   {
    "id": "shared-crystal-mosaic-source",
