@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 26,
+  "revision": 27,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7102,6 +7102,44 @@
           "note": "Зарегистрировано из явного незавершённого запроса и найденного файла Library; не проверено и не захвачено."
         }
       ]
+    },
+    {
+      "id": "meta-living-mystery-worlds-truth-graph",
+      "project": "meta-living-mystery-worlds",
+      "title": "VEIL: проверяемая достижимость причинной загадки",
+      "source": "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/packages/meta-living-mystery-worlds/skills/meta-living-mystery-worlds/SKILL.md",
+      "goal": "Замкнуть первый незавершённый критерий VEIL: формально проверять, что из стартового состояния достижим финал для каждого допущенного seed при реальных ограничениях времени и смены слоёв.",
+      "acceptance": [
+        "Solver проверяет состояние мира, знания, слой, фазу/время, порядок и переходы по правилам рабочего HTML, а не по отдельной упрощённой копии.",
+        "Генератор отклоняет недостижимые конфигурации; отрицательные фикстуры ловят пропущенное фазовое окно и недоступную улику; фиксированные seed проходят в настоящем офлайн HTML.",
+        "Первый цикл, ранее сохранённый прогресс знаний при сбросе, стиль и управление сохранены; точный SHA автономного HTML и readback подтверждены."
+      ],
+      "priority": 3,
+      "status": "discovered",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/living-mystery-worlds/index.html",
+      "dependencies": [],
+      "blocker": "Исходник первого цикла обнаружен. Формальный solver и фактическая игровая достижимость ещё не проверены.",
+      "nextAction": "Проверить авторские правила newWorld/reset/interact и время перемещения; выбрать первый фиксированный seed, реально пройти цикл, затем опереть solver на те же переходы. Не начинать раньше приоритетов Atlas/HYBRID и не дублировать VEIL TERRACES.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T05:05:00Z",
+      "history": [
+        {
+          "at": "2026-12-16T05:05:00Z",
+          "status": "discovered",
+          "note": "Новый авторский пакет в main; автономный HTML и открытый критерий подтверждены чтением на одном SHA. В HTML только одна схема трёх обсерваторий, порядок/слой/фаза меняются, отдельный solver не найден. Runtime не засчитан. Библиотечный veil.html от 3 декабря — другая игра VEIL TERRACES."
+        }
+      ],
+      "sourceRefs": [
+        "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/packages/meta-living-mystery-worlds/skills/meta-living-mystery-worlds/SKILL.md",
+        "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/living-mystery-worlds/index.html"
+      ],
+      "reuseCandidates": [
+        "meta-hybrid-atlas-lithium"
+      ]
     }
   ],
   "projects": {
@@ -9355,6 +9393,23 @@
       "artifactRecoveryNote": "Файлы реально найдены в существующей Library. Содержимое и автономность не проверены; не заменять проверенный checkpoint автоматически. Источник доступен через Library по точному пути.",
       "preferredRecoveryCandidate": "/META ASSETS/real-ascii/AtlasLivingWorlds-AutoSurfaces-v1.0.0.html",
       "artifactStatus": "located_not_runtime_verified"
+    },
+    "meta-living-mystery-worlds": {
+      "title": "VEIL • Мир за светом",
+      "sourcePlan": "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/packages/meta-living-mystery-worlds/skills/meta-living-mystery-worlds/SKILL.md",
+      "nextTask": "meta-living-mystery-worlds-truth-graph",
+      "htmlArtifacts": [
+        {
+          "path": "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/living-mystery-worlds/index.html",
+          "blobSha": "b07102b55777a6e91b0df9e5acceae1e7aa3c157",
+          "state": "source_read_not_runtime_verified"
+        }
+      ],
+      "artifactStatus": "located_not_runtime_verified",
+      "preferredRecoveryCandidate": "https://github.com/mpaykin1/skills/blob/fd2efc18ddcb8fdf208a39a042d8397a013fee41/living-mystery-worlds/index.html",
+      "reuseCandidates": [
+        "meta-hybrid-atlas-lithium"
+      ]
     }
   },
   "storage": {
@@ -9388,7 +9443,19 @@
       "projectArtifactLinks": 116,
       "projectsWithNewLocations": 41,
       "reuseRoutesAdded": 33,
-      "notes": "Сверка metadata; старые записи, lease, статусы и оригиналы сохранены. HTML по точным путям; байты не копировались, браузерная проверка не выполнена. Частичный охват Library и архивов, не заявлять полный инвентарь."
+      "notes": "Сверка metadata; старые записи, lease, статусы и оригиналы сохранены. HTML по точным путям; байты не копировались, браузерная проверка не выполнена. Частичный охват Library и архивов, не заявлять полный инвентарь.",
+      "lastIncrementalCheck": {
+        "at": "2026-12-16T05:05:00Z",
+        "main": "fd2efc18ddcb8fdf208a39a042d8397a013fee41",
+        "catalogBlob": "2fbcf6d5d64e2bd0c7f637eb47746d542ffbe6ea",
+        "ownedPluginMetadata": 58,
+        "installedCloudEntries": 246,
+        "libraryScope": "targeted available recent files; not full archive",
+        "automationHistory": "unknown; zero publicly returned runs do not prove zero successes",
+        "addedIds": [
+          "meta-living-mystery-worlds-truth-graph"
+        ]
+      }
     }
   }
 }
