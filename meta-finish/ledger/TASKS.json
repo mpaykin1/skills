@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 23,
+  "revision": 24,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5258,17 +5258,24 @@
         "Сохранены автономный HTML, переиспользуемый модуль, источник/лицензия, checkpoint и readback в разрешённых хранилищах. FPS iPhone не заявлять без измерения."
       ],
       "priority": 1,
-      "status": "running",
-      "checkpoint": "real-ascii@0.4.27 / pluginrel_6b194677c8308191b7e115210d6c591d / skills/hybrid-3d-ascii/living-engine/AtlasLivingWorlds-LivingEngine.html",
+      "status": "verify",
+      "checkpoint": "real-ascii@0.4.40 / skills/hybrid-3d-ascii/living-engine/AtlasLivingWorlds-LivingEngine.html / SHA-256 c81aa17ae9b0f08ace010e37c5b37d94ee80c86eb5fca6310dedab721681f35c",
       "dependencies": [],
-      "blocker": null,
-      "nextAction": "Подключить совместимый Yuka/Boids или GPGPU Birds к текущему рендереру; показать несколько разных коллективов в одной сборке.",
-      "owner": "gpt-hybrid-boids-20261216-0434",
-      "leaseUntil": "2026-12-16T04:47:01.772Z",
+      "blocker": "WebGL2 недоступен в текущей среде; реальная GPU/визуальная приёмка и iPhone FPS не подтверждены.",
+      "nextAction": "В доступном WebGL2 проверить реальное отображение птиц и рыб, связность крыльев, полупрозрачность воды, движение, препятствия, mobile. Затем остальные коллективы (летучие мыши, насекомые, наземные животные); при блокере выбрать независимый XPBD. Не считать LE02 полностью закрытым.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-16T04:35:01.768Z",
+      "result": "В существующий Atlas интегрирован собственный fixed-step Boids для 12 птиц и 15 рыб, общие динамические instance buffers, синхронный корпус и шарнирные крылья, хвост рыбы и локальная прозрачность воды. Реальные HTML и JS сохранены в /META ASSETS/real-ascii/HYBRID-LE02-candidate/ и в native real-ascii 0.4.40, предыдущий исходник сохранён. Library readback совпадает побайтно; native release readback подтверждён.",
+      "verification": {
+        "state": "candidate-cpu-checked",
+        "htmlSha256": "c81aa17ae9b0f08ace010e37c5b37d94ee80c86eb5fca6310dedab721681f35c",
+        "moduleSha256": "2608810a7827debc77a7d1d5b0846a7e2ea1ccd03ac93530f5ed3611547eb7db",
+        "cpu": "120 s deterministic fixture, bounded speed/positions, finite output; original host with simulated GL ran 130 frames and 3 collective batches. No production GPU claim.",
+        "gpu": "unverified: WebGL2 unavailable in current Chromium; file navigation restricted",
+        "sync": "native and library confirmed; public candidate mirror pending actual graphics acceptance"
+      },
+      "updatedAt": "2026-12-16T04:39:15.019Z",
       "history": [
         {
           "at": "2026-12-11",
@@ -5279,6 +5286,11 @@
           "at": "2026-12-16T04:35:01.768Z",
           "status": "running",
           "note": "Ручное поручение владельца: HYBRID. Восстановлен HTML с точным SHA-256 1c70f9c9e06867e17e93dd426f73fd6f8b6493363c5045d0e8dd9a1e3bb588b7. Независимый LE02; WebGL2 baseline недоступен."
+        },
+        {
+          "at": "2026-12-16T04:39:15.019Z",
+          "status": "verify",
+          "note": "Частичная интеграция Boids в единственный Atlas candidate; не DONE, сохранён native v0.4.40 и библиотечные байты. История пяти автоматизаций недоступна для расчёта эффекта; ручной результат не приписывается автоматике."
         }
       ],
       "skills": [
