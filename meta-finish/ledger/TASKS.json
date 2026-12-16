@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 65,
+  "revision": 66,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7591,24 +7591,26 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/patch-k003-mesh-multiply.py",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "Resolve Mesh_Multiply packing/DataMax anomaly with compatible native parser fix and verify original output, interpret 38 conditional/default writes and two exceptional editor defaults; run native smoke checks before enabling recipe mutation.",
-      "owner": "chatgpt-krieger-K003-20261216T0754Z",
-      "leaseUntil": "2026-12-16T08:00:00Z",
+      "nextAction": "Run pinned Emscripten build and compare original/rebuilt mesh output for both KX datasets; interpret 38 conditional/default writes and two exceptional editor defaults. Keep authoring fail-closed until runtime verified.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 3,
       "result": {
-        "commit": "8649efafbc5da6436d8fc6876db53c3aec9392ea",
+        "commit": "afd9ced4fc1c4a0ae5781393ff1fa1329acb7846",
         "artifact": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
         "module": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
-        "scope": "Read-only ABI reconciliation and fail-closed authoring; native mutation not verified",
+        "scope": "Static schema and ABI audit plus integrated native loader patch; full WASM runtime not verified",
         "abiAudit": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
         "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
-        "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs"
+        "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs",
+        "meshMultiplyPatch": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/patch-k003-mesh-multiply.py",
+        "buildIntegration": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/build.sh"
       },
       "verification": {
         "method": "Executed extractor from committed module in JS on exact pinned source and both catalogs; exact catalog readback",
@@ -7648,9 +7650,22 @@
           "0xf0"
         ],
         "guardedClasses": 77,
-        "abiAuditBlob": "6ddf5da4f912cec9b2d4bee4a92dc86d7ea0922b"
+        "abiAuditBlob": "6ddf5da4f912cec9b2d4bee4a92dc86d7ea0922b",
+        "meshMultiplyCompatibility": {
+          "betaOperators": 218,
+          "retailOperators": 215,
+          "reservedZeroFields": 433,
+          "betaParameterEnd": 116903,
+          "retailParameterEnd": 117514,
+          "unexpectedOverruns": 0,
+          "patchBlob": "d535ae73b92a1981098cc61359b6dc8ccf78b9b0",
+          "buildBlob": "af1cbcef68ca4a51a42d2212d2f05ad255f9d77a",
+          "sourceAnchorMatched": true,
+          "readbackMatched": true,
+          "nativeBuild": false
+        }
       },
-      "updatedAt": "2026-12-16T07:54:00Z",
+      "updatedAt": "2026-12-16T07:57:00Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7686,6 +7701,11 @@
           "at": "2026-12-16T07:54:00Z",
           "status": "running",
           "note": "Owner requested continuation: native KX Mesh_Multiply allocation fix; preserve existing output and guard."
+        },
+        {
+          "at": "2026-12-16T07:57:00Z",
+          "status": "ready",
+          "note": "Native loader patch integrated into builder; audited all 433 reserved fields across both pinned KX files (all zero), exact source and readback matched. Emscripten unavailable locally; no new game build or completion claimed."
         }
       ]
     },
