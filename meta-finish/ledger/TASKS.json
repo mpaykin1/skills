@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 64,
+  "revision": 65,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5750,13 +5750,13 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
-      "nextAction": "Сверить более новый авторский Atlas21 и частный проверенный sky-fix без перезаписи. Общий draft и его Atlas21 builder остаются источником автора; перенос памяти, меньший расчёт контактов и другие критерии не объединять/не закрывать автоматически.",
-      "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
-      "leaseUntil": "2026-12-16T08:02:40.775Z",
+      "nextAction": "В черновике #249 новый отдельный скрипт исправления для точного Atlas21. Основной builder и авторский HTML не изменены. Дождаться CI и проверок принятия, не считать черновик релизом; остальную оптимизацию не переносить автоматически.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 6,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
@@ -5837,7 +5837,15 @@
             "bytes": 1288
           },
           "feature": "Atlas21 old native RGBA8 history path: saturate the largest D24 quantized clear (sky) word, reject wrong far geometry reprojection. Atlas21 visuals and features otherwise unchanged; no transfer of Atlas20 memory or collision code.",
-          "state": "private_library_html_and_source_readback_no_release"
+          "state": "private_library_html_and_source_readback_no_release",
+          "sharedSource": {
+            "draft": "https://github.com/mpaykin1/skills/pull/249",
+            "status": "guarded_optional_builder_readback_not_merged",
+            "commit": "e11c6cdc4e8c7fda1669ec8fdb19414f7932fe4f",
+            "blobSha": "3c4a17b16da31ad330724c4f2d48093b3f56e493",
+            "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/runtime-v21/apply-sky-depth-sentinel.mjs",
+            "baseBuilderPreserved": true
+          }
         }
       },
       "verification": {
@@ -5879,7 +5887,7 @@
           "limitations": "Physical mobile hardware, FPS, full depth memory port and public acceptance not established."
         }
       },
-      "updatedAt": "2026-12-16T07:54:40.775Z",
+      "updatedAt": "2026-12-16T07:55:10.093Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5951,6 +5959,12 @@
           "status": "running",
           "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
           "note": "Сохранить один проверенный guarded builder Atlas21 sky correction в существующий авторский draft #249 только новым отдельным .mjs; исходный builder/игры/публичный релиз не менять."
+        },
+        {
+          "at": "2026-12-16T07:55:10.093Z",
+          "status": "verify",
+          "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
+          "note": "Отдельный ограниченный Atlas21 .mjs сохранён в существующий draft #249 guarded fast-forward, Git blob/ветка вычитаны точно. Оригинальный builder, main, личный HTML, Playgama и облачный скилл не менялись. Lease освобождена."
         }
       ],
       "sourceRefs": [
