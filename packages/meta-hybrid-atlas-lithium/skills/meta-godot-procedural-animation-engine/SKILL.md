@@ -2,7 +2,7 @@
 name: meta-godot-procedural-animation-engine
 description: Перенос оригинальных процедурных алгоритмов Godot 4.8 в HYBRID, Three.js и нативный WebGL2; IK, суставы, динамика скелета, механизмы и живые существа. Используй для процедурной анимации с сохранением моделей, контактов и анатомии.
 ---
-# META GODOT PROCEDURAL ANIMATION ENGINE v0.1.0
+# META GODOT PROCEDURAL ANIMATION ENGINE v0.2.0
 
 Единый модуль пакета META HYBRID × ATLAS × LITHIUM, не отдельный рендерер. Применять совместно с ../meta-hybrid-atlas-lithium/SKILL.md, META FINISH FAST и SOLID MOTION GUARD по каноническим путям index. Для игровых сцен также animated-world-guard. Сохранять исходный риг, локальные оси, клипы, контакты, материалы и все механики.
 
@@ -13,11 +13,21 @@ https://github.com/godotengine/godot/blob/4.8-stable/scene/3d/two_bone_ik_3d.cpp
 API twoBone(root,target,pole,L,M,previous=null) -> {mid,end}, трехмерные координаты в едином пространстве. Внешняя цель ограничена длиной цепи; внутренняя — разностью длин; средний сустав рассчитывается пересечением окружностей с выбором ближней к pole точки. Дополнительная защита адаптера для нулевой дистанции и вырожденного pole использует предыдущую позу. Не утверждать полный перенос Godot Skeleton3D: реализована только позиционная часть, не quaternion pose cache, rest transforms, virtual end или blending.
 Используй фиксированный шаг 1/120 или 1/60 секунды, единый clock и предыдущую позу. В Three.js/GLB адаптер должен вычислять локальные кватернионы из мировых направлений с учетом rest basis и родительских transforms, не перезаписывать physics root. В WebGL2 передавать bone palette после решения на CPU, не добавлять отдельный игровой physics engine. Для Sprite Stacking — только офлайн вычисление оригинальных полных объемных кадров; не деформировать уже утвержденные спрайты. Для Real ASCII сохранять исходный рендер и накладывать глифы после решения позы.
 
-## Последующие атомы (не реализованы)
-1. Three.js/GLB quaternion/rest-space adapter и foot-lock с контактом в единственном физическом мире.
-2. FABRIK, CCDIK, JacobianIK, SplineIK — перенос из зафиксированных фактических исходников, ограничение суставов и итераций, проверка недостижимых целей.
-3. SpringBoneSimulator, collision, angular velocity limits, LookAt, constraints, twist и retarget — сохранять длины и оси, проверять при просадках FPS.
-4. SkeletonModifier/AnimationTree — явный порядок base clip -> contact IK -> constraints -> secondary motion -> render, без повторной модификации позы.
-5. SoftBody, GPUParticles — отдельные GLSL/physics модули только после проверки лицензий и исходного кода.
-6. Реальные адаптеры HYBRID/Atlas Lithium/Real ASCII/Sprite Stacking, затем независимое сравнение с Godot на одинаковом риге и целях. WASM только если профилирование подтверждает преимущество.
-Не считать перечисленные планы выполненными. Не выпускать игру до SOLID MOTION GUARD и animated-world-guard; отсутствие фактического сравнительного прогона означает, что паритет Godot не подтвержден.
+## Реализованные математические ядра v0.2
+[chain-motion.mjs](chain-motion.mjs) — автономный ES module, без внешних зависимостей.
+- ccd(points,target,{iterations,maxAngle,tolerance}): позиционный перенос цикла ancestor backwards / joint forwards из Godot 4.8-stable scene/3d/ccd_ik_3d.cpp, blob 71b7a19c8dd1ed77d1ef2d173ad2ff402634f5ac. Вращает потомков в едином пространстве.
+- jacobian(points,target,options): перенос cross-product angular correction с angular_delta_limit из jacobian_ik_3d.cpp, blob 7f3e1bff0fd3d8d30cd206e7ca1f954d835385f1. Коллинеарность и локальные минимумы могут остановить сходимость, сохраняй исходный bend и контролируй residual.
+- springTail(root,forward,length,state,dt,options): перенос Verlet update + length projection из spring_bone_simulator_3d.cpp, blob f8780f4f65f5d751e7f06eab874798b0b19bcecd. Только world-aligned fixed-step ядро, без Godot center transforms, colliders и axis-lock.
+- limitAngular(previous,destination,maxVelocity,dt): shortest-arc quaternion SLERP из limit_angular_velocity_modifier_3d.cpp, blob 915bebbf4ddd5b4caabadd781b90bb5d24b2c900. Quaternion [x,y,z,w], скорость rad/s.
+- fabrik(points,target,options): независимый классический forward/backward solver, НЕ перенос оригинального Godot; путь к исходнику Godot не подтвержден.
+- spline(points,path): независимое упрощенное fitting ядро для открытой полилинии с пересечениями sphere/segment. Исходник Godot spline_ik_3d.cpp, blob d7ecae896a254b97b594d5142c879d11aa1f4ff9, изучен; tilt, closed curves, end fade и quaternion cache оригинала НЕ перенесены.
+API принимает finite world-space vectors [x,y,z]. Возвращаемые позиции не мутируют вход. Использовать fixed dt, исходные длины, bounded iterations; сохранять остаточную ошибку, не объявлять достижение цели при остатке выше допуска. CCD/Jacobian не реализуют Godot per-joint rest-axis projection/limitation. Не считать iteration cap анатомическим ограничением.
+
+## Последующие атомы (не реализованы полностью)
+1. Three.js/GLB quaternion/rest-space adapter, foot-lock и единая контактная физика; сверка на утвержденной оригинальной модели.
+2. Подлинный Godot FABRIK и полный SplineIK; ограничения осей и суставов CCD/Jacobian.
+3. SpringBone collision, center transforms, bone-local constraints; LookAt, BoneConstraint (подклассы), BoneTwistDisperser, RetargetModifier.
+4. SkeletonModifier/AnimationTree — base clip -> contact IK -> constraints -> secondary motion -> render; переходы, события и отсутствие двойного root motion.
+5. SoftBody, GPUParticles — отдельные GLSL/physics модули после проверки лицензий и исходного кода.
+6. Реальные адаптеры HYBRID/Atlas Lithium/Real ASCII/Sprite Stacking; независимая проверка Godot на одинаковом риге и целях. WASM только при подтвержденном профилированием преимуществе.
+Не выдавать математические ядра за полные классы Godot. Не выпускать игру до SOLID MOTION GUARD и animated-world-guard; без сравнительного прогона паритет Godot не подтвержден.
