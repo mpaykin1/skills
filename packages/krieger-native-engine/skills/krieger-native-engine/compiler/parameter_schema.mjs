@@ -34,7 +34,24 @@ export function editorDefaultVector(control,writes,{symbols={}}={}){
  return {ok:true,values,outsideEditorRange:values.some(v=>v<control.min||v>control.max),scope:"editor initialization only; no runtime write permission"}
 }
 
-function buildSchema(full,beta,src,header,implementation){
+
+// Read the flag from the pinned native material header, not a guessed enum.
+export function resolveMaterialSymbols(header){
+ const matches=[...header.matchAll(/^[ \t]*#define[ \t]+sMTF_MIPMAPS[ \t]+(0x[0-9a-fA-F]+)[ \t]*(?:\/\/[^\r\n]*)?\r?$/gm)];
+ if(matches.length!==1||Number(matches[0][1])!==2)throw Error("Unexpected native mipmap definition");
+ return {sMTF_MIPMAPS:{value:Number(matches[0][1]),type:"uint32",source:"materials/material11.hpp",line:header.slice(0,matches[0].index).split("\n").length,upstream:"3bf0ff017372e640e966c2785a4d95a998cec242"}};
+}
+export function resolveInitializationWrites(writes,symbols){
+ return writes.map(w=>{
+  if(w.kind!=="initialization_override"||!w.symbol)return w;
+  const s=Object.hasOwn(symbols,w.symbol)?symbols[w.symbol]:null;
+  if(!s||s.type!==w.type||!Number.isInteger(s.value)||s.value<0||s.value>0xffffffff)return {...w,resolved:false};
+  return {...w,value:s.value,resolved:true,definition:s};
+ });
+}
+
+function buildSchema(full,beta,src,header,implementation,materialHeader){
+ const symbols=resolveMaterialSymbols(materialHeader);
  const mask=s=>s.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,m=>m.startsWith("/")?m.replace(/[^\r\n]/g," "):m);
  const clean=mask(src),line=p=>src.slice(0,p).split("\n").length;
  function end(s,start,open,close){let depth=0;for(let i=start;i<s.length;i++){if(s[i]==='"'||s[i]==="'"){const q=s[i];for(i++;i<s.length;i++){if(s[i]==="\\")i++;else if(s[i]===q)break;}continue}if(s[i]===open)depth++;else if(s[i]===close&&!--depth)return i;}throw Error("unbalanced "+open+" at "+start)}
@@ -54,13 +71,13 @@ function buildSchema(full,beta,src,header,implementation){
  fields.push(field);
  }
  for(const m of body.matchAll(/(?:\*\s*)?(?:op->Op\.)?GetEditPtr[FSU]\s*\([^;\n]*?\)\s*=\s*[^;\n]+;/g))other.push({sourceLine:line(fn.start+1+m.index),expression:m[0].trim()});
- const value={function:name,line:line(fn.start),fields,directWrites:other};value.defaultWrites=classifyDefaultWrites(value,src);for(const field of fields)if(field.literalNumeric)field.initialization=editorDefaultVector(field,value.defaultWrites);cache.set(name,value);return value}
+ const value={function:name,line:line(fn.start),fields,directWrites:other};value.defaultWrites=resolveInitializationWrites(classifyDefaultWrites(value,src),symbols);for(const field of fields)if(field.literalNumeric)field.initialization=editorDefaultVector(field,value.defaultWrites);cache.set(name,value);return value}
  const lines=src.split("\n"),offsets=[0];for(const s of lines)offsets.push(offsets.at(-1)+s.length+1);
  function editorLayout(e){const pos=offsets[e.line-1];let at=clean.lastIndexOf("{",pos+Math.max(0,lines[e.line-1].indexOf('"')));if(at<0)return null;let stop=end(clean,at,"{","}"),body=clean.slice(at+1,stop),a=args(body);if(a.length<13)return null;const pack=str(a[8]);const types=x=>x?.match(/\bKC_\w+\b/g)??[];return {packing:pack,inputTypes:types(a[12]),linkTypes:types(a[13]),rawInputTypes:a[12],rawLinkTypes:a[13]??null,linkTypesImplicitZero:a[13]==null}}
  const bmap=new Map(beta.classes.map(x=>[x.id,x]));let rows=[];for(const r of full.operators){const b=bmap.get(r.id),editors=r.editor.filter(e=>e.active).map(e=>{const c=controls(e.edit),layout=editorLayout(e);const same=!!b&&!!layout&&layout.packing===b.packing&&e.convention===b.convention&&e.init===b.init&&e.exec===b.exec;return {...e,layout,controls:c,exactBetaDeclaration:same,authoringStatus:!c||!layout?"unresolved":same?"editor_matches_beta_declaration_not_runtime_verified":"editor_layout_only"}});rows.push({id:r.id,hex:r.hex,availability:r.availability,beta:b?{packing:b.packing,convention:b.convention,fields:b.fields,inputs:b.inputs,links:b.links,strings:b.strings,splines:b.splines,blob:b.blob,initDefinition:b.initDefinition,execDefinition:b.execDefinition,initHandler:b.init,execHandler:b.exec}:null,editors})}
  const unique=Object.fromEntries([...cache].filter(([k,v])=>v));const allFields=Object.values(unique).flatMap(x=>x.fields);const summary={operators:rows.length,activeEditorOperators:rows.filter(x=>x.editors.length).length,editorFunctions:Object.keys(unique).length,controls:allFields.length,numericControls:allFields.filter(x=>numeric.has(x.method)).length,literalNumericControls:allFields.filter(x=>x.literalNumeric).length,unresolvedNumericControls:allFields.filter(x=>numeric.has(x.method)&&!x.literalNumeric).length,exactBetaDeclarations:rows.filter(x=>x.editors.some(e=>e.exactBetaDeclaration)).length,betaDeclarationsDiffer:rows.filter(x=>x.beta&&!x.editors.some(e=>e.exactBetaDeclaration)).length,missingLayouts:rows.flatMap(x=>x.editors.filter(e=>!e.layout).map(e=>x.hex)),missingFunctions:rows.flatMap(x=>x.editors.filter(e=>!e.controls).map(e=>x.hex)),directWrites:Object.values(unique).reduce((n,x)=>n+x.directWrites.length,0)};
- const betaCompatibility=assessCompatibility(rows);const invalidEditorDefaults=allFields.filter(f=>f.literalNumeric&&(f.min>f.max||f.default<f.min||f.default>f.max)).map(f=>({label:f.label,sourceLine:f.sourceLine,default:f.default,min:f.min,max:f.max}));const writes=Object.values(unique).flatMap(c=>c.defaultWrites);summary.defaultWriteKinds=Object.fromEntries(['initialization_override','ui_read_only','unresolved'].map(k=>[k,writes.filter(w=>w.kind===k).length]));summary.symbolicDefaultWrites=writes.filter(w=>w.kind==='initialization_override'&&w.symbol).length;return {summary,methodContracts,operators:rows,betaCompatibility,invalidEditorDefaults}
+ const betaCompatibility=assessCompatibility(rows);const invalidEditorDefaults=allFields.filter(f=>f.literalNumeric&&(f.min>f.max||f.default<f.min||f.default>f.max)).map(f=>({label:f.label,sourceLine:f.sourceLine,default:f.default,min:f.min,max:f.max}));const writes=Object.values(unique).flatMap(c=>c.defaultWrites);summary.defaultWriteKinds=Object.fromEntries(['initialization_override','ui_read_only','unresolved'].map(k=>[k,writes.filter(w=>w.kind===k).length]));summary.symbolicDefaultWrites=writes.filter(w=>w.kind==='initialization_override'&&w.symbol).length;summary.unresolvedSymbolicDefaultWrites=writes.filter(w=>w.symbol&&!w.resolved).length;summary.resolvedSymbolicDefaultWrites=writes.filter(w=>w.symbol&&w.resolved).length;return {summary,materialSymbols:symbols,methodContracts,operators:rows,betaCompatibility,invalidEditorDefaults}
 }
 export {buildSchema};
 export function validateEditorNumber(control,values){if(!control.literalNumeric||!Number.isFinite(control.min)||!Number.isFinite(control.max)||control.min>control.max)return {ok:false,reason:'dynamic or nonnumeric control'};if(!Array.isArray(values)||values.length!==control.zones)return {ok:false,reason:'wrong vector length'};return {ok:values.every(v=>Number.isFinite(v)&&v>=control.min&&v<=control.max&&(control.type!=='int32'||Number.isInteger(v))),scope:'editor range only; not authorization to mutate beta'};}
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const base=join(process.argv[2]||'.','werkkzeug3_kkrieger');const json=f=>JSON.parse(readFileSync(new URL(f,import.meta.url),'utf8'));console.log(JSON.stringify(buildSchema(json('./FULL_OPERATOR_CATALOG.json'),json('./BETA_OPERATOR_CATALOG.json'),...['werkops.cpp','winpara.hpp','winpara.cpp'].map(f=>readFileSync(join(base,f),'utf8'))),null,2));}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const base=join(process.argv[2]||'.','werkkzeug3_kkrieger');const json=f=>JSON.parse(readFileSync(new URL(f,import.meta.url),'utf8'));console.log(JSON.stringify(buildSchema(json('./FULL_OPERATOR_CATALOG.json'),json('./BETA_OPERATOR_CATALOG.json'),...['werkops.cpp','winpara.hpp','winpara.cpp','materials/material11.hpp'].map(f=>readFileSync(join(base,f),'utf8'))),null,2));}
