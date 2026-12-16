@@ -2,7 +2,7 @@
 name: meta-godot-procedural-animation-engine
 description: Перенос оригинальных процедурных алгоритмов Godot 4.8 в HYBRID, Three.js и нативный WebGL2; IK, суставы, динамика скелета, механизмы и живые существа. Используй для процедурной анимации с сохранением моделей, контактов и анатомии.
 ---
-# META GODOT PROCEDURAL ANIMATION ENGINE v0.4.0
+# META GODOT PROCEDURAL ANIMATION ENGINE v0.5.0
 
 Единый модуль пакета META HYBRID × ATLAS × LITHIUM, не отдельный рендерер. Применять совместно с ../meta-hybrid-atlas-lithium/SKILL.md, META FINISH FAST и SOLID MOTION GUARD по каноническим путям index. Для игровых сцен также animated-world-guard. Сохранять исходный риг, локальные оси, клипы, контакты, материалы и все механики.
 
@@ -44,8 +44,12 @@ API принимает finite world-space vectors [x,y,z]. Возвращаем�
 - GPUSparks — независимая WebGL2 transform-feedback симуляция, ping-pong buffer, GPU lifetime/respawn/velocity, без CPU readback; не полный Godot GPUParticles3D. Исходник Godot particles.glsl (blob 20aa6c2084549faa91bf5ae07b73387880d1656e) изучен. Требуется runtime WebGL2 проверка, отдельный draw shader и явное освобождение ресурсов. При отсутствии WebGL2 использовать CPU fallback, не маркировать как GPU.
 - Демонстрация ткани, разворота и CPU fallback проверена в Chromium на двух размерах экрана (через set_content); file:// и WebGL2 недоступны в проверочной среде. Демонстрация отдельно собрана для браузера, не является проверкой всех API данного ES module. Не обещать GPU PASS или паритет Godot.
  
+## Contact locomotion v0.5
+[foot-lock.mjs](foot-lock.mjs) — независимый контроллер ходьбы поверх аналитического принципа TwoBoneIK. FootLock.step(root,forward,dt,ground) принимает фактический world-space root после физики и высоту поверхности из ground(x,z), фиксирует опорные точки в мире, переставляет ноги по фактическому смещению корня, завершает начатый шаг после остановки. Y-up, метры, fixed step 1/120; не владеет движением root. limitedLeg ограничивает сгиб колена minFlex/maxFlex (радианы, 0 — выпрямление), сохраняет длины и возвращает residual error: при недостижимой цели не объявлять контакт успешным. applyLegThree(THREE,bones,solution) — кандидат host-адаптера для прямой hip/knee/ankle цепи с равномерным положительным scale; меняет только quaternion двух костей, возвращает FK error. Использовать оригинальные bone offsets/scale и базовую позу каждого кадра; проверять root совпадение, вращение стопы, actual sole geometry и контакт после применения. Не изменяет GLB, mesh или bind matrices. Не является полным Godot Skeleton3D или универсальным решателем ограничений.
+Проверено: на тестовом риге L=M=.63 м, плоский грунт, скорость .55 м/с, 2400 шагов 120 Гц (15 с ходьбы + 5 с остановки), 3651 последовательная опорная выборка: смещение опорных точек 0, максимальная ошибка длины 1.34e-15 м, residual до 3e-16 м, обе ноги остановились. Автономная Canvas-демонстрация на отдельном механическом риге проверена через Chromium set_content при 390x844 и 844x390, ходьба и остановка, JS-ошибок нет. file:// заблокирован администратором среды. Не распространять измерения на другие скорости, повороты, склоны или оригинальные GLB. Реальный Three.js/GLB запуск, полная ориентация стоп, препятствия и паритет Godot не подтверждены.
+ 
 ## Последующие атомы (не реализованы полностью)
-1. Three.js/GLB — фактическая интеграция и проверка на исходном риге; foot-lock и единая контактная физика.
+1. Three.js/GLB — фактическая интеграция на утвержденном исходном риге, использование FootLock/limitedLeg с единой контактной физикой, ориентация стоп по нормали, проверка ступеней/поворотов/разных скоростей и физической достижимости цели. Базовый foot-lock на тестовом риге реализован.
 2. Подлинный Godot FABRIK и полный SplineIK; ограничения осей и суставов CCD/Jacobian.
 3. SpringBone collision, center transforms, bone-local constraints; полные LookAt, BoneConstraint (подклассы), BoneTwistDisperser, RetargetModifier.
 4. SkeletonModifier/AnimationTree — полный граф состояний, blend spaces, synchronized clocks, influence и интеграция PosePlayer с оригинальными клипами.
