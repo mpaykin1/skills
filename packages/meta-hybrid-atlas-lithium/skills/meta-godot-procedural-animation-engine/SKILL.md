@@ -2,7 +2,7 @@
 name: meta-godot-procedural-animation-engine
 description: Перенос оригинальных процедурных алгоритмов Godot 4.8 в HYBRID, Three.js и нативный WebGL2; IK, суставы, динамика скелета, механизмы и живые существа. Используй для процедурной анимации с сохранением моделей, контактов и анатомии.
 ---
-# META GODOT PROCEDURAL ANIMATION ENGINE v0.3.0
+# META GODOT PROCEDURAL ANIMATION ENGINE v0.4.0
 
 Единый модуль пакета META HYBRID × ATLAS × LITHIUM, не отдельный рендерер. Применять совместно с ../meta-hybrid-atlas-lithium/SKILL.md, META FINISH FAST и SOLID MOTION GUARD по каноническим путям index. Для игровых сцен также animated-world-guard. Сохранять исходный риг, локальные оси, клипы, контакты, материалы и все механики.
 
@@ -36,11 +36,19 @@ API принимает finite world-space vectors [x,y,z]. Возвращаем�
 ## Локальный риг TwoBoneIK — кандидат
 [rig-two-bone.mjs](rig-two-bone.mjs) экспортирует solveRigTwoBone({root,target,pole,upperOffset,lowerOffset,parentWorld,upperLocal,lowerLocal,worldScale,previous}). Это независимый host-адаптер поверх исходного позиционного ядра, не порт Skeleton3D. Входные позиции в мировых координатах, offsets — исходные локальные векторы костей, quaternion [x,y,z,w], допустим только положительный равномерный масштаб. Возвращаются локальные кватернионы и FK-позиции, targetError и solverError. Корень физики и длины не изменяются; previous используется для выбора непрерывного полушария кватернионов и поддержки вырожденного pole. Не передавать feedback позы предыдущего кадра вместо текущей базовой анимации. В существующем автономном HTML v0.2 адаптер применён к двухкостной цепи с отрисовкой из FK; проверены все семь режимов в Chromium. Для готовности игровой интеграции ещё необходимы исходный GLB/Three.js риг, контакт стоп, лимиты суставов и независимый паритет с Godot. Нативный релиз скилла не подтверждён.
 
+## Living Motion v0.4
+[living-motion.mjs](living-motion.mjs) — дополнительные исполняемые модули.
+- solveLink(a,b,rest,wa,wb,stiffness) — прямой перенос squared-length link correction из Godot 4.8-stable modules/godot_physics_3d/godot_soft_body_3d.cpp, blob 627fdfb08e0e7d556de861b7666875af8889519f. SoftMesh объединяет fixed-step integration, inverse masses, pins, links, damping и sphere projection. Не полный SoftBody3D: нет self-collision, broadphase, аэродинамики оригинала или volumetric mesh.
+- projectSphere — адаптация _collide_sphere из scene/3d/spring_bone_collision_sphere_3d.cpp, blob c49657d66fe813ad9d2da934d916ed6e797f8db0. Для SpringBone необходимо дополнительно соблюдать длину цепи и проверять совместимость ограничений.
+- PosePlayer — независимый проигрыватель quaternion pose clips, smoothstep crossfade из текущей отображаемой позы, события пересечения времени, без root motion. Исходники AnimationTree state machine и blend tree изучены, полный перенос не заявляется. Samplers обязаны возвращать одинаковое число нормализованных кватернионов; длительности положительны, события в пределах клипа. Вызывать до contact IK, constraints и secondary motion.
+- GPUSparks — независимая WebGL2 transform-feedback симуляция, ping-pong buffer, GPU lifetime/respawn/velocity, без CPU readback; не полный Godot GPUParticles3D. Исходник Godot particles.glsl (blob 20aa6c2084549faa91bf5ae07b73387880d1656e) изучен. Требуется runtime WebGL2 проверка, отдельный draw shader и явное освобождение ресурсов. При отсутствии WebGL2 использовать CPU fallback, не маркировать как GPU.
+- Демонстрация ткани, разворота и CPU fallback проверена в Chromium на двух размерах экрана (через set_content); file:// и WebGL2 недоступны в проверочной среде. Демонстрация отдельно собрана для браузера, не является проверкой всех API данного ES module. Не обещать GPU PASS или паритет Godot.
+ 
 ## Последующие атомы (не реализованы полностью)
 1. Three.js/GLB — фактическая интеграция и проверка на исходном риге; foot-lock и единая контактная физика.
 2. Подлинный Godot FABRIK и полный SplineIK; ограничения осей и суставов CCD/Jacobian.
 3. SpringBone collision, center transforms, bone-local constraints; полные LookAt, BoneConstraint (подклассы), BoneTwistDisperser, RetargetModifier.
-4. SkeletonModifier/AnimationTree — переходы клипов, blending, события, influence и отсутствие двойного root motion.
-5. SoftBody, GPUParticles — отдельные GLSL/physics модули после проверки лицензий и исходного кода.
+4. SkeletonModifier/AnimationTree — полный граф состояний, blend spaces, synchronized clocks, influence и интеграция PosePlayer с оригинальными клипами.
+5. SoftBody — self-collision и точные контакты; GPUParticles — реальная GPU-проверка, материалы, коллизии и LOD. Полный перенос этих классов не завершён.
 6. Реальные адаптеры HYBRID/Atlas Lithium/Real ASCII/Sprite Stacking; независимая проверка Godot на одинаковом риге и целях. WASM только при подтвержденном профилированием преимуществе.
 Не выдавать математические ядра за полные классы Godot. Не выпускать игру до SOLID MOTION GUARD и animated-world-guard; без сравнительного прогона паритет Godot не подтвержден.
