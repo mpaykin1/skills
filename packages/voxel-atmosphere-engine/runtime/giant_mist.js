@@ -4,10 +4,13 @@ import {createCloudNoise} from './vendor/cloud_noise.js';
 
 // Host must supply opaque-scene perspective depth for this frame, matching viewport and camera.
 // Use one bounded fog volume; render it after opaque geometry, before screen effects.
-export function createGiantMist({origin, size, steps=32, density=.055, color=0x929da6}={}) {
+export function createGiantMist({origin, size, steps=32, density=.055, color=0x929da6, sunDirection=new THREE.Vector3(-.4,.8,-.5), sunColor=0xa5b8e2, lightStrength=.65}={}) {
   if (!origin?.isVector3 || !size?.isVector3 || ![...origin.toArray(),...size.toArray(),density].every(Number.isFinite) || Math.min(size.x,size.y,size.z)<=0 || density<=0) throw new Error('Invalid mist bounds or density');
   if (![16,24,32,48,64].includes(steps)) throw new Error('Unsupported ray step budget');
+  if (!sunDirection?.isVector3 || !sunDirection.toArray().every(Number.isFinite) || sunDirection.lengthSq()<1e-8 || !Number.isFinite(lightStrength) || lightStrength<0) throw new Error('Invalid mist light');
   const mist = new VolumeRenderer();
+  mist.uniforms.mistSunDirection.value.copy(sunDirection).normalize();
+  mist.uniforms.mistSunColor.value.set(sunColor);
   mist.frustumCulled=false;
   mist.visible=false;
   const paletteColor=new THREE.Color(color);
@@ -39,7 +42,8 @@ export function createGiantMist({origin, size, steps=32, density=.055, color=0x9
   `;
   function setSteps(n) {
     if (![16,24,32,48,64].includes(n)) throw new Error('Unsupported ray step budget');
-    mist.updateMaterial({customFunction:field,raySteps:n,useVolumetricDepthTest:true,useValueAsExtinctionCoefficient:true,useRandomStart:true});
+    mist.uniforms.mistLightStrength.value=lightStrength;
+    mist.updateMaterial({customFunction:field,raySteps:n,useVolumetricDepthTest:true,useValueAsExtinctionCoefficient:true,useRandomStart:true,useMistScattering:n>=24&&lightStrength>0});
   }
   setSteps(steps);
   let disposed=false;
