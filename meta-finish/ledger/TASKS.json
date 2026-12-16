@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32,
+  "revision": 33,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5730,14 +5730,14 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "verify",
+      "status": "running",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html · SHA-256 4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
       "dependencies": [],
       "blocker": "Нужны независимая привязка модуля к публичному кандидату скилла и реальная проверка на телефоне; остальные пункты Atlas (физика, LOD и сжатие) не закрыты.",
       "nextAction": "Не дублировать сохранённый атом depth: перепроверить на физическом телефоне и согласовать перенос только общего исходника через sandbox. Отдельно воспроизвести ошибку кодирования старого sky-depth перед правкой, не выдавать текущий замер памяти за общий FPS.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 1,
+      "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
+      "leaseUntil": "2026-12-16T05:55:00Z",
+      "attempts": 2,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html",
         "sha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
@@ -5769,7 +5769,7 @@
         "compatibility": "independent native GL component: 18 frames/case for stock, capable, limited16 and simulated map OOM fallback, matching hashes/no error/no retained FBO or texture after disposal",
         "saved": "3 exact Library byte readbacks"
       },
-      "updatedAt": "2026-12-16T05:23:00Z",
+      "updatedAt": "2026-12-16T05:41:50Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5787,6 +5787,12 @@
           "status": "verify",
           "owner": "meta-finish-developer-20261216T051750Z-atlas20-native-depth",
           "note": "Один атом Atlas20 интегрирован/проверен/сохранен; собственная lease освобождена. Применён только к неопубликованному кандидату. Доля полезных scheduled runs за сутки/неделю неизвестна: история всех пяти ролей не дала доступных записей. Не считать весь проект DONE."
+        },
+        {
+          "at": "2026-12-16T05:41:50Z",
+          "status": "running",
+          "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
+          "note": "Контроль Atlas20, один иной атом: в Chromium WebGL2 доказан overflow упаковки cleared depth=1; исходный канонический сохранённый B и альтернативы не менять, исправить только sky sentinel и проверить обе ветви."
         }
       ],
       "sourceRefs": [
