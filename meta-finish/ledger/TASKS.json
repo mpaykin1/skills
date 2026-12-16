@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31,
+  "revision": 32,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -4918,17 +4918,43 @@
         "Неблокирующий META ANIMATION EXECUTION GUARD подключён к фактическим draw calls; при отсутствии GPU честно фиксировать unknown, не останавливать игру."
       ],
       "priority": 1,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Living_Fields.html",
       "dependencies": [],
-      "blocker": null,
-      "nextAction": "Открыть сохранённый V9 и Atlas, построить полный инвентарь, измерить реальные анимации по доступным численным GPU-пробам.",
-      "owner": "meta-finish-integration-20261216T053240Z-lw09-live-receipt",
-      "leaseUntil": "2026-12-16T05:45:00Z",
+      "blocker": "Сопоставимые пороги Atlas, покрытие контекстов и привязка движения к видимым пикселям ещё не подтверждены. LW03 ждёт полного LW01.",
+      "nextAction": "Калибровать Atlas и V9 на одинаковом масштабе и ракурсе, фиксируя lock camera/phase and native visibility; проверить 64 ID и обязательные контексты отдельно, затем разблокировать LW03 без изменения зависимости.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-16T05:32:40Z",
+      "result": {
+        "baselineSha256": "0c1607b3072878c6e2e584c343e58be3911886cc687fad24060f39c8bd62b7f5",
+        "referenceSha256": "0c4c14530276d67a2eb28ce5b69e5c166f9ea851089edce847c9f39c216cbebc",
+        "candidate": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Native_Draw_Receipt.html",
+        "candidateSha256": "2e7d92af983b06863e8f2e9b521f59c56e09563571a6a8b0b83770fd0eda8905",
+        "bytes": 4831370,
+        "sources": [
+          {
+            "path": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/lw-production-draw-receipt.js",
+            "sha256": "a716922c986e8099efa633515bdc620e7643d2b082b1108b6c6cc2637e96b292"
+          },
+          {
+            "path": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/build-lw09-draw-receipt.py",
+            "sha256": "179509c427ef151cc2572e6f4ad839bd3c52f34805d885d70f9816f21fddb43e"
+          }
+        ],
+        "feature": "Текущий META Animation Execution Guard 1.1 получает отдельную опциональную запись фактически отправленных массовых draw calls из штатного кадра, ограниченную 24 кадрами; запись не считается видимостью/движением."
+      },
+      "verification": {
+        "state": "native-production-draw-receipt-verified-no-motion-pass",
+        "locallyRehashedOriginals": 2,
+        "inventoryIds": 64,
+        "modelFamilies": 53,
+        "nativeLook": "Chromium offline, 350×470 emulated touch. Six real frames after Life button, 44/44 actual VAO calls independently intercepted; 55 fish submitted each frame. Home and re-arm passed.",
+        "nonblocking": "Guard returns executionComplete:false with honest missing calibration. 57 generated diagnostic measurements, not 57 verified motions. No HTTP/JS/GL errors; all meshes, shaders, worker, main render/input bytes preserved.",
+        "independentBaselineRaster": "Native V9 411×288: sparse fish writes; 13 default and 28–30 closely aimed scene cells. Mode 5 remains authored near-water, not proven physically submerged.",
+        "release": "Owner's private checkpoint only, no GitHub/Playgama publishing or physical phone."
+      },
+      "updatedAt": "2026-12-16T05:34:30Z",
       "history": [
         {
           "at": "2026-12-11",
@@ -4940,6 +4966,12 @@
           "status": "running",
           "owner": "meta-finish-integration-20261216T053240Z-lw09-live-receipt",
           "note": "Восстановлены точные V9/Atlas по двум SHA. Переносим один проверенный критерий HYBRID QA на существующий META Animation Execution Guard: наблюдение фактически отправленных массовых draw calls без изменений графики и без фиктивной GPU-приёмки. LW03 не захвачен."
+        },
+        {
+          "at": "2026-12-16T05:34:30Z",
+          "status": "verify",
+          "owner": "meta-finish-integration-20261216T053240Z-lw09-live-receipt",
+          "note": "Сохранён один интегрированный диагностический атом, оба исходных SHA восстановлены, передача подтверждена readback. Освобождена своя lease. LW03 зависимость сохранена, DONE не поставлен."
         }
       ]
     },
@@ -10687,7 +10719,7 @@
         "status": "candidate",
         "bytes": 4830058,
         "previousReported": "59 исходных семейств; 17 массовых профилей с локальным численным движением по прежнему ответу; полная проверка production renderer и всех Atlas-анимаций не пройдена.",
-        "libraryReadback": "Both files listed, sizes matched; SHA values computed from conversation originals. Library bytes not independently rehashed."
+        "libraryReadback": "Байты двух исходных авторских HTML реально прочитаны; оба SHA-256 совпали с checkpoint. Штатный V9 offline запущен. Диагностический кандидат сохранён отдельно; старый V9 не заменён."
       },
       "totalStages": 9,
       "completedStages": [],
@@ -10721,6 +10753,14 @@
           "location": "META ASSETS / Library",
           "state": "metadata_located_not_runtime_verified",
           "discoveredAt": "2026-12-16T04:20:00Z"
+        },
+        {
+          "path": "/META ASSETS/lost-worlds/checkpoints/v9-candidate/Lost_Worlds_3D_v9_Native_Draw_Receipt.html",
+          "bytes": 4831370,
+          "sha256": "2e7d92af983b06863e8f2e9b521f59c56e09563571a6a8b0b83770fd0eda8905",
+          "location": "META ASSETS / Library",
+          "state": "runtime_verified_diagnostic_candidate",
+          "discoveredAt": "2026-12-16T05:34:30Z"
         }
       ],
       "artifactRecoveryNote": "Файлы реально найдены в существующей Library. Содержимое и автономность не проверены; не заменять проверенный checkpoint автоматически. Источник доступен через Library по точному пути.",
