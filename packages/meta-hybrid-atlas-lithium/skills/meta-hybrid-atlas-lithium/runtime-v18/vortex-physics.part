@@ -1,0 +1,19 @@
+// Atlas 18: continuous, deterministic fixed-step vortex bodies. No baked timeline.
+function vortexCenter17(t){return [-57+2.8*Math.sin(t*.16),-17+2.2*Math.cos(t*.13)];}
+function vortexWind17(x,z,t){const [cx,cz]=vortexCenter17(t),dx=x-cx,dz=z-cz,r=Math.hypot(dx,dz),a=Math.exp(-((r-1.9)**2)/9),inv=1/Math.max(.4,r);return [(-dz*13-dx*3)*inv*a,8*a,(dx*13-dz*3)*inv*a];}
+function createVortexPhysics18(floorAt){
+ const dt=1/60,bodies=[],stones=[];let tick=0,groundContacts=0,pairContacts=0,releasedStones=0,releasedLeaves=0;
+ function addBody(origin,radius,threshold,leaf=false){const b={origin:origin.slice(),p:origin.slice(),prev:origin.slice(),v:[0,0,0],rot:[0,0,0],prevRot:[0,0,0],spin:[0,0,0],radius,threshold,leaf,load:0,released:false,mass:leaf?.015:Math.max(.08,radius**3*3),contactR:radius*(leaf?1:.62),grounded:false};bodies.push(b);if(!leaf)stones.push(b);return b;}
+ function ground(b,t){const floor=floorAt(b.p[0],b.p[2],t)+b.radius;if(b.p[1]>=floor)return;const vy=b.v[1];b.p[1]=floor;if(vy<-.45){groundContacts++;b.v[1]=-vy*(b.leaf?.12:.24);}else b.v[1]=Math.max(0,vy);const f=Math.exp(-(b.leaf?4:7)*dt);b.v[0]*=f;b.v[2]*=f;for(let k=0;k<3;k++)b.spin[k]*=f;b.grounded=true;}
+ function step(){const t=++tick*dt;for(const b of bodies){b.prev.splice(0,3,...b.p);b.prevRot.splice(0,3,...b.rot);const w=vortexWind17(b.p[0],b.p[2],t),pressure=Math.hypot(w[0],w[2]);if(!b.released){b.load=Math.max(0,b.load+(pressure-b.threshold)*dt);if(b.load<(b.leaf?.20:.65))continue;b.released=true;if(b.leaf)releasedLeaves++;else releasedStones++;b.v[0]=w[0]*.28;b.v[1]=w[1]*(b.leaf?.85:.48);b.v[2]=w[2]*.28;b.spin[0]=w[2]*.32;b.spin[1]=pressure*.31;b.spin[2]=-w[0]*.32;}
+ const coupling=b.leaf?2.8:.85,gravity=b.leaf?4.2:9.81;b.grounded=false;
+ for(let k=0;k<3;k++){b.v[k]+=(w[k]*(b.leaf?1.03:.78)-b.v[k])*coupling*dt;b.rot[k]+=b.spin[k]*dt;b.spin[k]+=(w[(k+1)%3]*(b.leaf?.32:.04)-b.spin[k])*.65*dt;}b.v[1]-=gravity*dt;
+ for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;ground(b,t);
+ }
+ // Only detached stones participate: attached masonry keeps its original silhouette.
+ for(let pass=0;pass<3;pass++){for(let i=0;i<stones.length;i++){const a=stones[i];if(!a.released)continue;for(let j=i+1;j<stones.length;j++){const b=stones[j];if(!b.released)continue;const x=b.p[0]-a.p[0],y=b.p[1]-a.p[1],z=b.p[2]-a.p[2],d=Math.hypot(x,y,z),r=a.contactR+b.contactR;if(d>=r)continue;const n=d>1e-7?[x/d,y/d,z/d]:[1,0,0],ia=1/a.mass,ib=1/b.mass,sum=ia+ib,sep=Math.max(0,r-d-.003)*.75/sum;for(let k=0;k<3;k++){a.p[k]-=n[k]*sep*ia;b.p[k]+=n[k]*sep*ib;}const vn=(b.v[0]-a.v[0])*n[0]+(b.v[1]-a.v[1])*n[1]+(b.v[2]-a.v[2])*n[2];if(vn<-.025){const imp=-1.18*vn/sum;for(let k=0;k<3;k++){a.v[k]-=imp*n[k]*ia;b.v[k]+=imp*n[k]*ib;}if(pass===0)pairContacts++;}}}for(const b of stones)if(b.released)ground(b,t);}
+ }
+ function advance(t){const target=Math.floor(Math.max(0,t)*60+1e-7);while(tick<target)step();}
+ function pose(b,t,out){const u=Math.max(0,Math.min(1,t*60-tick+1));for(let k=0;k<3;k++){out[k]=b.prev[k]+(b.p[k]-b.prev[k])*u;out[k+3]=b.prevRot[k]+(b.rot[k]-b.prevRot[k])*u;}return out;}
+ return {addBody,advance,pose,bodies,stats:()=>({ticks:tick,seconds:tick/60,releasedStones,releasedLeaves,groundContacts,pairContacts})};
+}

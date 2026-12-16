@@ -1,0 +1,56 @@
+// Atlas 20: spatial resolve + depth-reprojected full-resolution history (static motion only).
+function createSpatialUpscale16(){
+ const spatial=prog(sv,`#version 300 es
+ precision highp float;precision highp int;
+ uniform sampler2D sceneColor;uniform vec2 sourceSize,outputSize;out vec4 frag;
+ float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+ void main(){vec2 uv=gl_FragCoord.xy/outputSize,px=1./sourceSize;vec3 c=texture(sceneColor,uv).rgb,l=texture(sceneColor,uv-vec2(px.x,0)).rgb,r=texture(sceneColor,uv+vec2(px.x,0)).rgb,b=texture(sceneColor,uv-vec2(0,px.y)).rgb,a=texture(sceneColor,uv+vec2(0,px.y)).rgb;vec2 g=vec2(lum(r)-lum(l),lum(a)-lum(b));float edge=length(g);vec2 tangent=vec2(-g.y,g.x)/max(edge,.0001);vec3 along=.5*(texture(sceneColor,uv+tangent*px*.45).rgb+texture(sceneColor,uv-tangent*px*.45).rgb);vec3 base=mix(c,along,smoothstep(.025,.22,edge)*.32);frag=vec4(clamp(base+(base-.25*(l+r+a+b))*.18,min(c,min(min(l,r),min(a,b))),max(c,max(max(l,r),max(a,b)))),1.);}`);
+ const temporal=prog(sv,`#version 300 es
+ precision highp float;precision highp int;
+ uniform sampler2D sceneColor,sceneDepth,oldColor,oldDepth;
+ uniform sampler2D depthMapX,depthMapY;uniform int nativeDepth;
+ uniform vec2 sourceSize,outputSize;uniform vec3 eye,fw,rt,up,prevEye,prevFw,prevRt,prevUp;uniform float lens,prevLens;uniform int valid;
+ layout(location=0)out vec4 frag;layout(location=1)out vec4 depthOut;
+ float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+ vec3 packDepth(float d){float q=min(16777215.,floor(clamp(d,0.,1.)*16777215.+.5));return vec3(floor(q/65536.),mod(floor(q/256.),256.),mod(q,256.))/255.;}
+ float unpackDepth(vec3 v){return dot(floor(v*255.+.5),vec3(65536.,256.,1.))/16777215.;}
+ float zFrom(float d){return .1/max(.00005,1.00005-d);}
+ void main(){vec2 uv=gl_FragCoord.xy/outputSize,px=1./sourceSize;vec3 c=texture(sceneColor,uv).rgb,l=texture(sceneColor,uv-vec2(px.x,0)).rgb,r=texture(sceneColor,uv+vec2(px.x,0)).rgb,b=texture(sceneColor,uv-vec2(0,px.y)).rgb,a=texture(sceneColor,uv+vec2(0,px.y)).rgb;
+ vec3 lo=min(c,min(min(l,r),min(a,b))),hi=max(c,max(max(l,r),max(a,b)));vec2 g=vec2(lum(r)-lum(l),lum(a)-lum(b));float edge=length(g);vec2 tangent=vec2(-g.y,g.x)/max(edge,.0001);vec3 along=.5*(texture(sceneColor,uv+tangent*px*.45).rgb+texture(sceneColor,uv-tangent*px*.45).rgb);vec3 base=mix(c,along,smoothstep(.025,.22,edge)*.32);base=clamp(base+(base-.25*(l+r+a+b))*.18,lo,hi);
+ ivec2 ip=clamp(ivec2(uv*sourceSize),ivec2(0),ivec2(sourceSize)-1);float d=texelFetch(sceneDepth,ip,0).r;if(nativeDepth==0)depthOut=vec4(packDepth(d),1.);frag=vec4(base,1./16.);if(valid==0||d>=.999999)return;
+ vec2 pos=(vec2(ip)+.5)/sourceSize;vec2 ndc=pos*2.-1.;ndc.x*=sourceSize.x/sourceSize.y;vec3 p=eye+(fw+(rt*ndc.x+up*ndc.y)/lens)*zFrom(d);vec3 v=p-prevEye;float z=dot(v,prevFw);if(z<=.1)return;
+ vec2 huv=.5+.5*vec2(dot(v,prevRt)*outputSize.y/outputSize.x,dot(v,prevUp))*prevLens/z;if(any(lessThan(huv,vec2(0.)))||any(greaterThanEqual(huv,vec2(1.))))return;
+ float oldD;
+ if(nativeDepth==1){
+  // Each map uses the original output axis size and the hardware NEAREST lookup.
+  vec2 mx=floor(texture(depthMapX,vec2(huv.x,.5)).rg*255.+.5),my=floor(texture(depthMapY,vec2(.5,huv.y)).rg*255.+.5);
+  ivec2 oldIP=ivec2(dot(mx,vec2(1.,256.)),dot(my,vec2(1.,256.)));
+  oldD=unpackDepth(clamp(packDepth(texelFetch(oldDepth,oldIP,0).r),0.,1.));
+ }else oldD=unpackDepth(texture(oldDepth,huv).rgb);if(oldD>=.999999||abs(zFrom(oldD)-z)>max(.13,z*.013))return;
+ // Reject high temporal color change (moving surfaces, lights, translucent overlays).
+ vec4 h=texture(oldColor,huv);float change=length(h.rgb-base);float confidence=(1.-smoothstep(.055,.24,change))*(1.-.55*smoothstep(.06,.28,edge));float n=min(12.,h.a*16.+1.);float weight=min(.85,1.-1./n)*confidence;
+ frag=vec4(mix(base,clamp(h.rgb,lo,hi),weight),mix(1.,n,confidence)/16.);}`);
+ let target=null,history=[],prev=null,slot=0,frames=0,temporalFrames=0;const vao=gl.createVertexArray();
+ function tex(unit,w,h,depth=false,linear=false){let a=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,a);gl.texImage2D(gl.TEXTURE_2D,0,depth?gl.DEPTH_COMPONENT24:gl.RGBA8,w,h,0,depth?gl.DEPTH_COMPONENT:gl.RGBA,depth?gl.UNSIGNED_INT:gl.UNSIGNED_BYTE,null);for(let [k,v] of [[gl.TEXTURE_MIN_FILTER,linear?gl.LINEAR:gl.NEAREST],[gl.TEXTURE_MAG_FILTER,linear?gl.LINEAR:gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return a;}
+ const nativeUnits=gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS)>=18&&gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)>=18;
+ function axisMap(unit,out,src,vertical){const v=new Uint8Array(out*4);for(let i=0;i<out;i++){const u=Math.min(src-1,Math.floor(Math.fround(Math.fround((i+.5)/out)*src)));v[4*i]=u&255;v[4*i+1]=u>>>8;}const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,vertical?1:out,vertical?out:1,0,gl.RGBA,gl.UNSIGNED_BYTE,v);for(const [k,p] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,p);return t;}
+ function clearHistory(){for(const h of history){gl.deleteFramebuffer(h.fb);gl.deleteTexture(h.color);if(h.depth)gl.deleteTexture(h.depth);}history=[];prev=null;slot=0;if(target?.other){gl.deleteFramebuffer(target.other.fb);gl.deleteTexture(target.other.depth);for(let t of target.other.maps)gl.deleteTexture(t);target.other=null;}}
+ function dispose(){clearHistory();if(target){gl.deleteFramebuffer(target.fb);gl.deleteTexture(target.tex);gl.deleteTexture(target.depth);target=null;}}
+ function attach(f,color,depth,packed){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);if(depth)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);if(packed)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,packed,0);gl.drawBuffers(packed?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);return gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;}
+ function configure(w,h,ratio){if(ratio>=.999){dispose();return null;}if(target&&target.w===w&&target.h===h&&target.ow===canvas.width&&target.oh===canvas.height)return slot&&target.other?target.other.fb:target.fb;dispose();
+ const fb=gl.createFramebuffer(),color=tex(12,w,h,false,true),depth=tex(13,w,h,true);target={fb,tex:color,depth,w,h,ow:canvas.width,oh:canvas.height,other:null};
+ if(!attach(fb,color,depth)){gl.bindFramebuffer(gl.FRAMEBUFFER,null);dispose();return null;}
+ // Keep the original temporal budget. Share low-resolution scene color and ping-pong native depth.
+ const ow=canvas.width,oh=canvas.height;
+ if(ow*oh<=2097152){let ok=true;if(nativeUnits){const f=gl.createFramebuffer(),d=tex(15,w,h,true),maps=[axisMap(16,ow,w,false),axisMap(17,oh,h,true)];target.other={fb:f,depth:d,maps};
+   if(gl.getError()!==gl.NO_ERROR||!attach(f,color,d))clearHistory();}
+  for(let i=0;ok&&i<2;i++){const hf=gl.createFramebuffer(),hc=tex(14,ow,oh,false,true),pd=target.other?null:tex(15,ow,oh);history.push({fb:hf,color:hc,depth:pd});ok=attach(hf,hc,null,pd);}
+  if(!ok)clearHistory();}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);return fb;}
+ function bind(p,k,u,a){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform1i(loc(p,k),u);}
+ function present(E,F,R,U,lens,view,t){if(!target)return;gl.viewport(0,0,canvas.width,canvas.height);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(vao);let use=history.length===2;let p=use?temporal:spatial;gl.bindFramebuffer(gl.FRAMEBUFFER,use?history[slot].fb:null);gl.useProgram(p.p);bind(p,'sceneColor',12,target.tex);gl.uniform2f(loc(p,'sourceSize'),target.w,target.h);gl.uniform2f(loc(p,'outputSize'),canvas.width,canvas.height);
+ if(use){let old=history[1-slot],a=prev||{E,F,R,U,lens},native=target.other;bind(p,'sceneDepth',13,native&&slot?native.depth:target.depth);bind(p,'oldColor',14,old.color);bind(p,'oldDepth',15,native?(slot?target.depth:native.depth):old.depth);
+ gl.uniform1i(loc(p,'nativeDepth'),native?1:0);if(native){bind(p,'depthMapX',16,native.maps[0]);bind(p,'depthMapY',17,native.maps[1]);}for(let [k,v] of [['eye',E],['fw',F],['rt',R],['up',U],['prevEye',a.E],['prevFw',a.F],['prevRt',a.R],['prevUp',a.U]])gl.uniform3fv(loc(p,k),v);gl.uniform1f(loc(p,'lens'),lens);gl.uniform1f(loc(p,'prevLens'),a.lens);let valid=prev&&prev.view===view&&t>=prev.t&&t-prev.t<.25&&Math.hypot(...sub(E,prev.E))<3&&(F[0]*a.F[0]+F[1]*a.F[1]+F[2]*a.F[2])>.94;gl.uniform1i(loc(p,'valid'),valid?1:0);if(valid)temporalFrames++;}
+ gl.drawArrays(gl.TRIANGLES,0,3);if(use){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,history[slot].fb);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);slot=1-slot;prev={E:E.slice(),F:F.slice(),R:R.slice(),U:U.slice(),lens,view,t};}frames++;return slot&&target.other?target.other.fb:target.fb;}
+ return {configure,present,get frames(){return frames;},get temporalFrames(){return temporalFrames;}};
+}
