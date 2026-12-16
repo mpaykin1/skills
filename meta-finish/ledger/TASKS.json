@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33,
+  "revision": 34,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5730,30 +5730,47 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
-      "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html · SHA-256 4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
+      "status": "verify",
+      "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
-      "blocker": "Нужны независимая привязка модуля к публичному кандидату скилла и реальная проверка на телефоне; остальные пункты Atlas (физика, LOD и сжатие) не закрыты.",
-      "nextAction": "Не дублировать сохранённый атом depth: перепроверить на физическом телефоне и согласовать перенос только общего исходника через sandbox. Отдельно воспроизвести ошибку кодирования старого sky-depth перед правкой, не выдавать текущий замер памяти за общий FPS.",
-      "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
-      "leaseUntil": "2026-12-16T05:55:00Z",
+      "blocker": "Нужны проверка на физическом телефоне и независимый перенос разрешённого исходника в общий sandbox. Ветка Playgama не затронута; прочая физика и LOD остаются открыты.",
+      "nextAction": "При следующей синхронизации не повторять оптимизацию/sky-fix; проверить точную закреплённую сборку на телефоне при доступности и отдельно согласовать общий исходник. Другой независимый критерий — существующего LOD/сжатия, без изменения графики.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 2,
       "result": {
-        "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html",
-        "sha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
-        "baseSha256": "5686717364be1551692a971b95e353c3079156e70f8302407577edbc155087bf",
-        "bytes": 237224,
+        "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
+        "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
+        "baseSha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
+        "bytes": 237239,
+        "feature": "Ограничен максимум 24-битной упаковки clears depth; прежние native D24 и RGBA8 fallback правильно отбрасывают историю неба на границе. Исходная экономия буферов сохранена.",
         "sources": [
           {
-            "path": "/META ASSETS/atlas-lithium/atlas-native-depth-resolve.js",
-            "sha256": "72cceb3be9d90f6b7a37067adb2dc6fd1694ce2ba1527061c319a16b41606cdf"
+            "path": "/META ASSETS/atlas-lithium/atlas-native-depth-resolve-sky-fix.js",
+            "sha256": "a3c9d22c6639f1ab63f03440b71a79c52b985ed9d7599de730cc03dfe9f404cb"
           },
           {
-            "path": "/META ASSETS/atlas-lithium/build-atlas20-native-depth.py",
-            "sha256": "d193cbd1650c62b8a7686516a2c7c17850bb0507a56ba7bb7cf8e77e5206dd58"
+            "path": "/META ASSETS/atlas-lithium/fix-atlas20-clear-depth.py",
+            "sha256": "6b636865a81cb3f2ffb5f5ad5b17b91d06e5412eb8d696bc53b82adb4a3c6cd1"
           }
         ],
-        "feature": "Сохранены native low-resolution depth ping-pong и прежняя аппаратная NEAREST привязка через две RGBA8 полосы; путь Atlas20 без поддержки лишних слотов или при отказе остаётся штатным."
+        "previousMemoryCandidate": {
+          "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html",
+          "sha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
+          "baseSha256": "5686717364be1551692a971b95e353c3079156e70f8302407577edbc155087bf",
+          "bytes": 237224,
+          "sources": [
+            {
+              "path": "/META ASSETS/atlas-lithium/atlas-native-depth-resolve.js",
+              "sha256": "72cceb3be9d90f6b7a37067adb2dc6fd1694ce2ba1527061c319a16b41606cdf"
+            },
+            {
+              "path": "/META ASSETS/atlas-lithium/build-atlas20-native-depth.py",
+              "sha256": "d193cbd1650c62b8a7686516a2c7c17850bb0507a56ba7bb7cf8e77e5206dd58"
+            }
+          ],
+          "feature": "Сохранены native low-resolution depth ping-pong и прежняя аппаратная NEAREST привязка через две RGBA8 полосы; путь Atlas20 без поддержки лишних слотов или при отказе остаётся штатным."
+        }
       },
       "verification": {
         "state": "verified-browser-candidate",
@@ -5767,9 +5784,17 @@
         "renderTargetAllocationScope": "номинальный объём текстур этого upscaler; не общая RAM/VRAM или FPS",
         "mobile": "Chromium 390×520, unmodified file:///offline, two touch controls; no physical iPhone/Safari claim",
         "compatibility": "independent native GL component: 18 frames/case for stock, capable, limited16 and simulated map OOM fallback, matching hashes/no error/no retained FBO or texture after disposal",
-        "saved": "3 exact Library byte readbacks"
+        "saved": "3 exact Library byte readbacks",
+        "skyDepth": {
+          "state": "verified-browser-candidate-no-release",
+          "rootPairedOutputEqual": 14,
+          "rootTargetAllocationsUnchanged": true,
+          "nativeOfflineTouch": "390×520 Chromium emulation; actual buttons; 0 HTTP/JS errors",
+          "negative": "Astra WebGL2 exact native & fallback fixture: D24 sky=1 → real 25.27684m rejected after fix (accumulation alpha 80→16); legitimate prior 25.28m and .50m remain 80; other controls unchanged",
+          "scope": "No full-game ghost count, phone FPS, or all-Atlas completion."
+        }
       },
-      "updatedAt": "2026-12-16T05:41:50Z",
+      "updatedAt": "2026-12-16T05:44:05Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5793,6 +5818,12 @@
           "status": "running",
           "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
           "note": "Контроль Atlas20, один иной атом: в Chromium WebGL2 доказан overflow упаковки cleared depth=1; исходный канонический сохранённый B и альтернативы не менять, исправить только sky sentinel и проверить обе ветви."
+        },
+        {
+          "at": "2026-12-16T05:44:05Z",
+          "status": "verify",
+          "owner": "meta-finish-qa-20261216T054150Z-atlas20-sky-depth",
+          "note": "Исправлен отдельный дефект sky-depth, независимый GPU negative/control и 14 пар полного HTML, Library readback 3 файлов. Оптимизированный B сохранён как предыдущий. Собственная lease освобождена; не ставить DONE."
         }
       ],
       "sourceRefs": [
@@ -10909,6 +10940,14 @@
           "location": "META ASSETS / Library",
           "state": "runtime_verified_candidate",
           "discoveredAt": "2026-12-16T05:23:00Z"
+        },
+        {
+          "path": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
+          "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
+          "bytes": 237239,
+          "location": "META ASSETS / Library",
+          "state": "runtime_verified_candidate",
+          "discoveredAt": "2026-12-16T05:44:05Z"
         }
       ],
       "artifactRecoveryNote": "Файлы реально найдены в существующей Library. Содержимое и автономность не проверены; не заменять проверенный checkpoint автоматически. Источник доступен через Library по точному пути.",
