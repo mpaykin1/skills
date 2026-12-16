@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35,
+  "revision": 36,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7268,17 +7268,34 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://mpaykin1.github.io/scratch-chain-reaction/kkrieger-rebuild-lab/",
+      "status": "done",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_OPERATOR_CATALOG.json",
       "dependencies": [],
       "blocker": null,
-      "nextAction": "Сопоставить 77 классов с pinned KX parser и реализациями; собрать исполняемый каталог для компилятора, проверить фактические данные.",
-      "owner": "krieger-k001-catalog-2026-12-16T05:48:57.459Z",
-      "leaseUntil": "2026-12-16T06:00:57.459Z",
+      "nextAction": "K002: catalog all registered and source-available operators, including disabled and editor-only",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-16T05:48:57.459Z",
+      "result": {
+        "commit": "e05d00e39fc35a004ea669959483e7c2fae57d95",
+        "artifact": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_OPERATOR_CATALOG.json",
+        "module": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/operator_catalog.mjs",
+        "scope": "77 beta class IDs, wire fields, init/exec definitions and signatures; semantic names/ranges deferred to K003"
+      },
+      "verification": {
+        "method": "Executed buildCatalog JavaScript on original pinned KX bytes and 9 C++ source files via connector; exact GitHub readback; no new WASM/HTML build",
+        "kxBlob": "fbfbb58898efc8cef9730d56e036a4bb9213ea16",
+        "classCount": 77,
+        "instanceCount": 4817,
+        "splineCount": 38,
+        "registeredUnique": 99,
+        "unmapped": 0,
+        "unlocated": 0,
+        "unknownWire": 0,
+        "catalogBlob": "285438852c38e73753cc353c19ba90724354aa97",
+        "moduleBlob": "95b13f6c1ecc04513aff7f727cb2c5d8eb7cc511"
+      },
+      "updatedAt": "2026-12-16T05:50:30.374Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7289,6 +7306,11 @@
           "at": "2026-12-16T05:48:57.459Z",
           "status": "running",
           "note": "Explicit owner request: read-only operator inventory from pinned KX and actual WASM registration; no game data redistribution."
+        },
+        {
+          "at": "2026-12-16T05:50:30.374Z",
+          "status": "done",
+          "note": "Verified necessary read-only compiler module, all 77 beta classes mapped to actual C++ definitions; no native build or semantic parameter/range claims."
         }
       ]
     },
@@ -7303,24 +7325,29 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "discovered",
-      "checkpoint": "https://mpaykin1.github.io/scratch-chain-reaction/kkrieger-rebuild-lab/",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_OPERATOR_CATALOG.json",
       "dependencies": [
         "krieger-K001"
       ],
       "blocker": null,
-      "nextAction": "После подтверждения зависимостей: Каталог всех доступных операторов движка.",
+      "nextAction": "Extend executable catalog to all 99 WASM registrations and additional source operators; distinguish runtime, unused, disabled and editor-only.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 0,
       "result": null,
       "verification": null,
-      "updatedAt": "2026-12-16T05:20:26.233Z",
+      "updatedAt": "2026-12-16T05:50:30.374Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
           "status": "discovered",
           "note": "Импорт ROADMAP v0.2.0; реализация не засчитана. Глобальный приоритет сохранён ниже утверждённых META FINISH приоритетов."
+        },
+        {
+          "at": "2026-12-16T05:50:30.374Z",
+          "status": "ready",
+          "note": "K001 verified and completed; dependency satisfied."
         }
       ]
     },
@@ -12839,7 +12866,7 @@
     "krieger-native-engine": {
       "title": "KRIEGER Native Engine",
       "sourcePlan": "https://github.com/mpaykin1/skills/blob/4c32e225b4e51a61d7537ca1b4aad557b759d2de/packages/krieger-native-engine/skills/krieger-native-engine/ROADMAP.json",
-      "nextTask": "krieger-K001",
+      "nextTask": "krieger-K002",
       "htmlArtifacts": [
         {
           "path": "https://github.com/mpaykin1/scratch-chain-reaction/blob/4d09f3aba3999d8f7c3559ea1a23952d4032a2cb/kkrieger-rebuild-lab/index.html",
@@ -12856,7 +12883,8 @@
         "Infinite Architecture",
         "Living Light"
       ],
-      "skillCandidate": "https://github.com/mpaykin1/skills/pull/269"
+      "skillCandidate": "https://github.com/mpaykin1/skills/pull/269",
+      "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/operator_catalog.mjs"
     }
   },
   "storage": {
