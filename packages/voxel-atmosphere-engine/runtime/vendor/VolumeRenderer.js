@@ -74,6 +74,7 @@ uniform vec3 volumeOrigin;
 #if USE_CUSTOM_VALUE_FUNCTION
 // The world-space size of the volume
 uniform vec3 volumeSize;
+uniform highp sampler3D mistNoise;
 
 // The injected function sampling a value from a position + time
 float sampleValue(float x, float y, float z, float t) {
@@ -469,6 +470,7 @@ export default class VolumeRenderer extends THREE.Mesh {
 
         volumeOrigin:          { value: new THREE.Vector3() },
         volumeSize:            { value: new THREE.Vector3() },
+        mistNoise:             { value: null },
 
         volumeAtlas:           { value: null },
         atlasResolution:       { value: new THREE.Vector3() },
@@ -576,6 +578,7 @@ export default class VolumeRenderer extends THREE.Mesh {
 
         if (defines.USE_CUSTOM_VALUE_FUNCTION) {
             uniforms.volumeSize = this.uniforms.volumeSize;
+            uniforms.mistNoise = this.uniforms.mistNoise;
         } else {
             uniforms.volumeAtlas = this.uniforms.volumeAtlas;
             uniforms.atlasResolution = this.uniforms.atlasResolution;
