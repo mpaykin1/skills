@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import * as T from 'three';
+import {getSunLightColor,AtmosphereParameters} from '@takram/three-atmosphere';
+const require=createRequire(import.meta.url);
+const root=path.dirname(path.dirname(require.resolve('@takram/three-atmosphere')));
+const b=fs.readFileSync(path.join(root,'assets','transmittance.bin'));
+if(b.length!==256*64*4*2)throw Error('Unexpected Takram LUT shape');
+const a=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+const tex=new T.DataTexture(a,256,64,T.RGBAFormat,T.HalfFloatType);
+const radius=AtmosphereParameters.DEFAULT.bottomRadius;
+const position=new T.Vector3(radius+20,0,0);
+const samples=[2,5,10,20,45,70].map(elevation=>{
+ const t=elevation*Math.PI/180;
+ const light=getSunLightColor(tex,position,new T.Vector3(Math.sin(t),Math.cos(t),0),new T.Color(),{correctAltitude:false});
+ const peak=Math.max(light.r,light.g,light.b,1e-9);
+ return {elevation,relativeRGB:[light.r/peak,light.g/peak,light.b/peak],radiance:[light.r,light.g,light.b]};
+});
+if(!samples.every(s=>s.radiance.every(Number.isFinite)))throw Error('Invalid solar scattering');
+const out={source:'@takram/three-atmosphere@0.19.1',kind:'earthlike solar transmittance LUT; not local fog',samples};
+fs.writeFileSync(process.argv[2]||'sun_palette.json',JSON.stringify(out,null,2));
+console.log(JSON.stringify(out));

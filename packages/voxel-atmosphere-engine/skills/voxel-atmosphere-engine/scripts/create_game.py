@@ -12,11 +12,37 @@ def main():
     ap.add_argument('--out',type=pathlib.Path,required=True)
     ap.add_argument('--seed',type=int,default=214)
     ap.add_argument('--title',default='EMBERGROVE')
+    ap.add_argument('--giant-mist',action='store_true',help='Enable optional depth-aware volumetric mist')
+    ap.add_argument('--preset',choices=['embergrove','giant-mist'],default='embergrove')
+    ap.add_argument('--rebuild-preset',action='store_true',help='Rebuild Giant Mist from original source')
     args=ap.parse_args()
     if args.out.exists() and any(args.out.iterdir()):
         raise SystemExit('Destination must be an empty directory (will not overwrite user files)')
+    if args.preset=='giant-mist':
+        command=[sys.executable,str(ROOT/'templates'/'giant-mist'/'build.py'),'--out',str(args.out/'index.html')]
+        if args.rebuild_preset:command.append('--rebuild')
+        subprocess.check_call(command)
+        print('Open directly:',args.out/'index.html')
+        return
+    if args.rebuild_preset:raise SystemExit('--rebuild-preset requires --preset giant-mist')
     template=ROOT/'templates'/'embergrove'
     shutil.copytree(template,args.out,dirs_exist_ok=True)
+    if args.giant_mist:
+        runtime=ROOT.parents[1]/'runtime'
+        dst=args.out/'fx'/'giant-mist-runtime'
+        dst.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(runtime/'giant_mist.js',dst/'giant_mist.js')
+        shutil.copytree(runtime/'vendor',dst/'vendor',dirs_exist_ok=True)
+        host=args.out/'fx'/'giant-mist-pass.js'
+        host_source=host.read_text(encoding='utf-8')
+        upstream_import='../../../../../runtime/giant_mist.js'
+        if host_source.count(upstream_import)!=1: raise RuntimeError('Mist source import missing')
+        host.write_text(host_source.replace(upstream_import,'./giant-mist-runtime/giant_mist.js'),encoding='utf-8')
+        game=args.out/'game.js'
+        source=game.read_text(encoding='utf-8')
+        marker='const ENABLE_GIANT_MIST = false;'
+        if source.count(marker)!=1: raise RuntimeError('Mist activation marker missing')
+        game.write_text(source.replace(marker,'const ENABLE_GIANT_MIST = true;'),encoding='utf-8')
     subprocess.check_call([sys.executable,str(ROOT/'scripts'/'generate_forest.py'),'--out',str(args.out/'assets'),'--seed',str(args.seed)])
     # Rebuild the interoperable Goxel .vox assets as Three.js GLBs for this seed.
     subprocess.check_call([sys.executable, str(ROOT/'scripts'/'generate_relics.py'),

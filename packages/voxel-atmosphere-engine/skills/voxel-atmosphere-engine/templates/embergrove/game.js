@@ -34,6 +34,9 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.52;
 renderer.shadowMap.enabled=false;
 host.appendChild(renderer.domElement);
+const ENABLE_GIANT_MIST = false;
+let mistPass=null;
+if(ENABLE_GIANT_MIST)import('./fx/giant-mist-pass.js').then(m=>{mistPass=m.createMistPass(renderer,scene,camera,{mobile:matchMedia('(pointer:coarse)').matches});}).catch(e=>console.warn('Volumetric mist unavailable, native fog retained',e));
 // pmndrs postprocessing is optional: if unavailable, the same playable game
 // continues using the original Three.js renderer, never a blank screen.
 const fxButton = document.getElementById('fx-mode');
@@ -323,6 +326,7 @@ function animate(now){requestAnimationFrame(animate);resize();let dt=Math.min((n
  const look=target.set(hero.position.x,1.5,hero.position.z);
  const desired=new THREE.Vector3(hero.position.x+11,9.0,hero.position.z+13.5);
  camera.position.lerp(desired,1-Math.exp(-1.2*dt));camera.lookAt(look.x,look.y,look.z);
+ if(mistPass){try{if(!mistPass.prepare(elapsed,dt)){mistPass.dispose();mistPass=null;}}catch(e){console.warn('Mist disabled, native fog retained',e);mistPass.dispose();mistPass=null;}}
  if (fxPipeline && fxMode !== 'off') {
    try {fxPipeline.render(dt)}
    catch(error) {
