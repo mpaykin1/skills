@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 50,
+  "revision": 51,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -87,13 +87,13 @@
         "GitHub, META ASSETS, META ARTIFACTS и текущий релиз: сохранение и обратное чтение; готовые ссылки"
       ],
       "priority": 0,
-      "status": "running",
+      "status": "ready",
       "checkpoint": "c44425b96cf4f524f96c491a9d4bf6cb8166e92e",
       "dependencies": [],
-      "blocker": "Текущая сессия не имеет файлового инструмента существующей META ASSETS Library. Прямой file:// заблокирован политикой Chromium; WebKit, реальный iPhone и нативные WebGL2/Rapier/Recast/контакты рига не проверены.",
-      "nextAction": "CODEX: восстановить доступ к существующей META ASSETS и синхронизировать исходник бота, затем собрать автономные демо Repair и Style Forge на исходных ассетах и проверить WebKit, обе ориентации и релизы.",
-      "owner": "manual-nocturne-a4-20261216-0620",
-      "leaseUntil": "2026-12-16T06:50:00Z",
+      "blocker": "META ASSETS folder and original asset ZIP now accessible. Library v0.7 HTML SHA256 327c829e4f5d28341c4b2014ef169c10c31d55cfceb7ddeed29bbfbb1b3cf658 differs from validated pinned v0.7 SHA256 acea81f0dcdb70cf326b867298ce2ae5cb70db87f5c0787179f3d48dee809b12. Pinned original is readable through GitHub connector (blob 9aba1c4bdb338613f1d1f2901a21e67fb28d565c); raw transport DNS unavailable in container. Do not substitute Library HTML. Browser/WebKit and release integration remain open.",
+      "nextAction": "Use restored /META ASSETS/nocturne/NOCTURNE_v07_source_assets.zip (CRC OK, 32 GLBs, 16 PNGs, original generators) and exact pinned GitHub source to finish Repair/Style Forge standalone candidates; recover pinned HTML bytes through supported transfer before host integration. Avoid duplicate A4 work. Sync existing walk_bot source from commit c44425b96cf4f524f96c491a9d4bf6cb8166e92e (blob d5f414bbf5c9bf9a8188532841e990112c53d421). No new verified visual change yet.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 5,
       "result": {
         "candidate": "Confluence.html",
@@ -102,10 +102,20 @@
         "progress": "https://github.com/mpaykin1/meta6-lab/commit/fad90990595bf32d65c10f6a56709167fb1f29a7",
         "plugin": "Live file inventory: Fusion 2.4.35 Confluence/demo; Blender Enhancer 1.10.13 Geometry/demo. Repair 1.14.23 and Style Forge 1.16.12 standalone demos pending.",
         "catalog": "/META ASSETS/meta-artifacts/META_ARTIFACTS_v1.7-confluence.html",
-        "walkBot": "https://github.com/mpaykin1/meta6-lab/commit/c44425b96cf4f524f96c491a9d4bf6cb8166e92e"
+        "walkBot": "https://github.com/mpaykin1/meta6-lab/commit/c44425b96cf4f524f96c491a9d4bf6cb8166e92e",
+        "sourceRecovery": {
+          "archive": "/META ASSETS/nocturne/NOCTURNE_v07_source_assets.zip",
+          "sha256": "6e201de96c0fc423706f938be987d86211dccc08da8d469799b91b35f180e730",
+          "glb": 32,
+          "png": 16,
+          "zipCRC": "ok",
+          "pinnedOriginal": "https://github.com/mpaykin1/meta6-lab/blob/c44425b96cf4f524f96c491a9d4bf6cb8166e92e/projects/nocturne-android-consciousness/v07/NOCTURNE_Android_Consciousness_v07.html",
+          "pinnedBlob": "9aba1c4bdb338613f1d1f2901a21e67fb28d565c",
+          "sourceStatus": "located; original asset archive recovered; pinned HTML read via connector but not recovered into runtime"
+        }
       },
       "verification": "Chromium 156: 25/25 walk_bot в каждой ориентации (эмуляция мобильных размеров, клавиатура). Contact/Motion/Volume/Traversal — 8/8 offline setContent: 4 разных кадра за прогон, 0 page errors и HTTP-запросов. Прямой file:// заблокирован; физические устройства и WebKit не проверены. https://github.com/mpaykin1/meta6-lab/commit/fad90990595bf32d65c10f6a56709167fb1f29a7",
-      "updatedAt": "2026-12-16T06:20:00Z",
+      "updatedAt": "2026-12-16T06:23:00Z",
       "history": [
         {
           "at": "2026-12-01",
@@ -146,6 +156,11 @@
           "at": "2026-12-16T06:20:00Z",
           "status": "running",
           "note": "Manual A4: existing META ASSETS/nocturne folder accessible; recover original v0.7 and existing walk-bot source, no protected edits."
+        },
+        {
+          "at": "2026-12-16T06:23:00Z",
+          "status": "ready",
+          "note": "Recovered original source archive from existing Library and verified ZIP CRC; located immutable GitHub HTML and existing bot. Library HTML differs from pinned original; safe transfer still blocked. No visual acceptance, no new demo; lease released. Discovery and automation run-history coverage partial; no automation changes."
         }
       ]
     },
