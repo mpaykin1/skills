@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 76,
+  "revision": 77,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -553,21 +553,54 @@
       ],
       "priority": 2,
       "status": "ready",
-      "checkpoint": "/META ASSETS/schrodinger-cat/PLAN.md",
+      "checkpoint": "Schrödinger playable v0.1.0 (38,840 B; SHA-256 6f46e63bd14ec3af23e1bc2aae05b765d94a83812843a82af3615c0b4f347d18)",
       "dependencies": [],
       "blocker": null,
-      "nextAction": "Восстановить Dawn v0.20.0 из META ASSETS, проверить manifest, риг и исходный контроллер; сделать первый реальный игровой цикл.",
+      "nextAction": "Не пересобирать восемь существующих глав. На точном v0.1.0 проверить привязку лап к поверхности при приземлении и идентичность утверждённой модели Dawn. Сопоставить родные клипы и ассеты с 10 состояниями кота и 5 типами коробок. При отсутствии проверенной модели или клипов не подменять их, сохранить существующий Canvas2D.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 0,
       "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-01T11:01:00Z",
+      "verification": {
+        "scope": "Независимая ограниченная проверка существующего HTML (Canvas2D). Игра не изменялась.",
+        "artifactSha256": "6f46e63bd14ec3af23e1bc2aae05b765d94a83812843a82af3615c0b4f347d18",
+        "artifactBytes": 38840,
+        "gameSourceSha256": "b8a9caac4b29083d32469da27dbce30838ef973638a6ee34a676129324646826",
+        "gameSourceObjectsVerified": 9,
+        "embeddedHtmlMatches": true,
+        "dawnVersion": "0.20.0",
+        "dawnRecoveredArchiveSha256": "e8aef38c60e7e01162a5b960db49c0fcedb9e3eb2fbad6f07346425341214367",
+        "dawnRecoveredFilesVerified": 56,
+        "method": "Chromium file://, HTTP(S) заблокирован, реальные клавиши D/W/E (600×390) и сенсорный ввод (390×728), без тестовой подмены игрового состояния.",
+        "route": "Ходьба и прыжок → логическое приземление без смерти → первый портал (глава 1→2) → измерение (false→true) → ходьба по ставшему твёрдым мосту во второй главе.",
+        "errors": 0,
+        "networkRequests": 0,
+        "contactAnchor": {
+          "platformTop": 0.25,
+          "observedGroundedY": 0.3449875,
+          "residualY": 0.09499,
+          "supportTolerance": 0.11,
+          "unit": "игровая единица",
+          "note": "Измеренный остаток в состоянии run; не доказательство видимого дефекта или точного контакта лап."
+        },
+        "notVerified": [
+          "утверждённый нативный риг Dawn и исходные клипы",
+          "все 10 состояний кота и 5 типов коробок по исходному плану",
+          "второй портал и независимое прохождение всех восьми глав",
+          "нативная 3D-физика, WebGL и физический iPhone"
+        ]
+      },
+      "updatedAt": "2026-12-16T17:07:19.000Z",
       "history": [
         {
           "at": "2026-12-01T11:01:00Z",
           "status": "ready",
           "note": "Зарегистрировано по согласованному плану пользователя; выполнение не начато."
+        },
+        {
+          "at": "2026-12-16T17:07:19.000Z",
+          "status": "ready",
+          "note": "Независимо проверены точные архивы и фактический маршрут: первый портал → измерение → мост во второй главе. Canvas2D, клавиатура и сенсорный ввод. Владение не менялось; P01 не закрыт."
         }
       ]
     },
