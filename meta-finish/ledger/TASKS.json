@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38,
+  "revision": 39,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -10600,6 +10600,261 @@
           "note": "Импорт ROADMAP v0.2.0; реализация не засчитана. Глобальный приоритет сохранён ниже утверждённых META FINISH приоритетов."
         }
       ]
+    },
+    {
+      "id": "gateway-P01",
+      "project": "meta-games-the-gateway",
+      "title": "Восстановить исходники и checkpoint",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P01 по каноническому PLAN.md portal-entry-cinematic-guard: Восстановить исходники и checkpoint.",
+      "acceptance": [
+        "Точные исходники/хеши восстановлены",
+        "Адаптеры и блокеры каждого мира определены"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [],
+      "blocker": null,
+      "nextAction": "Восстановить точные исходники текущего кандидата v2, сверить два исходных хеша, определить адаптеры и блокеры пяти миров. Не собирать версию с нуля и не принимать модель без браузерной проверки.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P02",
+      "project": "meta-games-the-gateway",
+      "title": "Герой в истинном Sprite Stacking",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P02 по каноническому PLAN.md portal-entry-cinematic-guard: Герой в истинном Sprite Stacking.",
+      "acceptance": [
+        "Узнаваемый силуэт из эталона",
+        "Ходьба, поворот, контакт, плащ, полные RGBA-срезы в рабочей игре"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P01"
+      ],
+      "blocker": "Ожидает: gateway-P01",
+      "nextAction": "После P01 проверить уже встроенные полномерные срезы v2 в браузере: силуэт по эталону, контакт стоп, остановка и повороты. Не заменять существующего героя до проверки.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P03",
+      "project": "meta-games-the-gateway",
+      "title": "Пять уникальных живых 3D-порталов",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P03 по каноническому PLAN.md portal-entry-cinematic-guard: Пять уникальных живых 3D-порталов.",
+      "acceptance": [
+        "Все пять различимы без цвета и текста",
+        "Реальные живые миры с глубиной и разными проёмами; нет fog-only fallback"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P01"
+      ],
+      "blocker": "Ожидает: gateway-P01",
+      "nextAction": "После P01 проверить все пять исходных миров, заменить повторяющиеся проёмы и плоский туман настоящими различимыми 3D-превью в общей сборке.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P04",
+      "project": "meta-games-the-gateway",
+      "title": "Физический вход без кнопок",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P04 по каноническому PLAN.md portal-entry-cinematic-guard: Физический вход без кнопок.",
+      "acceptance": [
+        "Вход через swept capsule crossing",
+        "Нет Approach/Enter/E/Space, ложных срабатываний или прохода сквозь стены"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P02",
+        "gateway-P03"
+      ],
+      "blocker": "Ожидает: gateway-P02, gateway-P03",
+      "nextAction": "После P02/P03 заменить запуск по кнопке физическим пересечением соответствующего проёма; проверить подход и отступление.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P05",
+      "project": "meta-games-the-gateway",
+      "title": "Кинематографическое пересечение и камера",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P05 по каноническому PLAN.md portal-entry-cinematic-guard: Кинематографическое пересечение и камера.",
+      "acceptance": [
+        "Герой видимо уходит внутрь",
+        "Камера непрерывно проходит в тот же мир, без hard cut/iframe expansion"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P04"
+      ],
+      "blocker": "Ожидает: gateway-P04",
+      "nextAction": "После P04 проверить непрерывный проход камеры через тот же живой проём после ухода героя внутрь.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P06",
+      "project": "meta-games-the-gateway",
+      "title": "Управление внутри миров и возврат",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P06 по каноническому PLAN.md portal-entry-cinematic-guard: Управление внутри миров и возврат.",
+      "acceptance": [
+        "Герой продолжает движение в каждом мире",
+        "Возврат и повторный вход сохраняют состояние"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P05"
+      ],
+      "blocker": "Ожидает: gateway-P05",
+      "nextAction": "После P05 проверить управление внутри миров, возврат и сохранение состояния.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P07",
+      "project": "meta-games-the-gateway",
+      "title": "Winter Noir и мобильная оптимизация",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P07 по каноническому PLAN.md portal-entry-cinematic-guard: Winter Noir и мобильная оптимизация.",
+      "acceptance": [
+        "Свет, тени, крупные силуэты, отражения и анимации читаемы",
+        "Один автономный HTML, обе ориентации; измеренная производительность"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P06"
+      ],
+      "blocker": "Ожидает: gateway-P06",
+      "nextAction": "После P06 проверить нуарный свет и измерить производительность одного автономного файла в обеих ориентациях.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
+    },
+    {
+      "id": "gateway-P08",
+      "project": "meta-games-the-gateway",
+      "title": "Интегрированная приёмка и завершение",
+      "source": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "goal": "Выполнить P08 по каноническому PLAN.md portal-entry-cinematic-guard: Интегрированная приёмка и завершение.",
+      "acceptance": [
+        "Все пять миров и переходы проверены в браузере",
+        "Сохранена новая рабочая сборка, исходники неизменны"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "Owner-authored Gateway candidate v2; available in ChatGPT Library, not accepted in browser.",
+      "dependencies": [
+        "gateway-P07"
+      ],
+      "blocker": "Ожидает: gateway-P07",
+      "nextAction": "После P07 проверить все пять входов и возвратов, обе ориентации, игровой ввод и соответствие двум эталонам.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": null,
+      "updatedAt": "2026-12-16T06:02:01.032Z",
+      "history": [
+        {
+          "at": "2026-12-16T06:02:01.032Z",
+          "status": "discovered",
+          "note": "Импорт стабильного маршрута владельца. В v2 доступен кандидат героя; проверка в браузере, переходы и готовность игры не засчитаны."
+        }
+      ]
     }
   ],
   "projects": {
@@ -12917,6 +13172,31 @@
       ],
       "skillCandidate": "https://github.com/mpaykin1/skills/pull/269",
       "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/e05d00e39fc35a004ea669959483e7c2fae57d95/packages/krieger-native-engine/skills/krieger-native-engine/compiler/operator_catalog.mjs"
+    },
+    "meta-games-the-gateway": {
+      "title": "META GAMES — The Gateway",
+      "sourcePlan": "Owner-authored META FINISH Gateway route and portal-entry architecture (ChatGPT; private references omitted).",
+      "nextTask": "gateway-P01",
+      "htmlArtifacts": [
+        {
+          "name": "META-GAMES-The-Gateway.html",
+          "bytes": 2949123,
+          "state": "baseline_located_not_runtime_verified"
+        },
+        {
+          "name": "META-GAMES-The-Gateway-v2.html",
+          "bytes": 4992363,
+          "state": "integrated_hero_candidate_source_inspected_not_runtime_verified"
+        }
+      ],
+      "artifactStatus": "candidate_located_not_runtime_verified",
+      "preferredRecoveryCandidate": "META-GAMES-The-Gateway-v2.html",
+      "reuseCandidates": [
+        "Winter Noir lighting",
+        "Sprite Stacking",
+        "Atlas Lithium"
+      ],
+      "artifactRecoveryNote": "В существующем кандидате v2 есть исходники героя; приёмка ходьбы и образа, пять различимых 3D-порталов и непрерывный игровой проход ещё не подтверждены. Сохранять исходную сборку и не создавать параллельный проект."
     }
   },
   "storage": {
