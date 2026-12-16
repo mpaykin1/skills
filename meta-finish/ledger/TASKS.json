@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 62,
+  "revision": 63,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5750,14 +5750,14 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "verify",
+      "status": "running",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
       "nextAction": "Сверить более новый авторский Atlas21 и частный проверенный sky-fix без перезаписи. Общий draft и его Atlas21 builder остаются источником автора; перенос памяти, меньший расчёт контактов и другие критерии не объединять/не закрывать автоматически.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 5,
+      "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
+      "leaseUntil": "2026-12-16T08:02:40.775Z",
+      "attempts": 6,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
         "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
@@ -5879,7 +5879,7 @@
           "limitations": "Physical mobile hardware, FPS, full depth memory port and public acceptance not established."
         }
       },
-      "updatedAt": "2026-12-16T06:59:16.921Z",
+      "updatedAt": "2026-12-16T07:54:40.775Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5945,6 +5945,12 @@
           "status": "verify",
           "owner": "meta-finish-qa-20261216T0640Z-atlas21-sky-sentinel",
           "note": "На новых байтах Atlas21 одним ограничением исправлен доказанный сбой D24 sky в старом RGBA8 пути. Нативные отрицательный/положительные пробы, 14 одинаковых кадров, офлайн ввод и импортер в двух ориентациях, точное чтение HTML и исходника. Собственная lease освобождена; никаких чужих/публичных записей."
+        },
+        {
+          "at": "2026-12-16T07:54:40.775Z",
+          "status": "running",
+          "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
+          "note": "Сохранить один проверенный guarded builder Atlas21 sky correction в существующий авторский draft #249 только новым отдельным .mjs; исходный builder/игры/публичный релиз не менять."
         }
       ],
       "sourceRefs": [
