@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 63,
+  "revision": 64,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7577,16 +7577,16 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "ready",
+      "status": "running",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
       "nextAction": "Resolve Mesh_Multiply packing/DataMax anomaly with compatible native parser fix and verify original output, interpret 38 conditional/default writes and two exceptional editor defaults; run native smoke checks before enabling recipe mutation.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 2,
+      "owner": "chatgpt-krieger-K003-20261216T0754Z",
+      "leaseUntil": "2026-12-16T08:00:00Z",
+      "attempts": 3,
       "result": {
         "commit": "8649efafbc5da6436d8fc6876db53c3aec9392ea",
         "artifact": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
@@ -7636,7 +7636,7 @@
         "guardedClasses": 77,
         "abiAuditBlob": "6ddf5da4f912cec9b2d4bee4a92dc86d7ea0922b"
       },
-      "updatedAt": "2026-12-16T07:01:58.969Z",
+      "updatedAt": "2026-12-16T07:54:00Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7667,6 +7667,11 @@
           "at": "2026-12-16T07:01:58.969Z",
           "status": "ready",
           "note": "ABI audit executed on 4817 converted beta operators, 25 discrepancies classified; found 218 Mesh_Multiply records with 18 packing fields vs 17 allocated words; fail-closed gate installed. Native mutation remains unverified."
+        },
+        {
+          "at": "2026-12-16T07:54:00Z",
+          "status": "running",
+          "note": "Owner requested continuation: native KX Mesh_Multiply allocation fix; preserve existing output and guard."
         }
       ]
     },
