@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import * as T from 'three';
+import {SkyLightProbe,AtmosphereParameters} from '@takram/three-atmosphere';
+const require=createRequire(import.meta.url),root=path.dirname(path.dirname(require.resolve('@takram/three-atmosphere')));
+const b=fs.readFileSync(path.join(root,'assets','irradiance.bin'));
+if(b.length!==64*16*8)throw Error('Bad irradiance LUT');
+const a=new Uint16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+const tex=new T.DataTexture(a,64,16,T.RGBAFormat,T.HalfFloatType);
+const probe=new SkyLightProbe({irradianceTexture:tex,correctAltitude:false,sunDirection:new T.Vector3(-.34,.16,-.92).normalize()});
+probe.position.set(0,25,0);probe.worldToECEFMatrix.makeTranslation(0,AtmosphereParameters.DEFAULT.bottomRadius,0);
+probe.updateMatrixWorld(true);probe.update();
+const sh=probe.sh.coefficients.map(v=>v.toArray());
+if(!sh.flat().every(Number.isFinite)||sh.flat().every(x=>Math.abs(x)<1e-9))throw Error('Invalid SH');
+fs.writeFileSync('takram_irradiance.json',JSON.stringify({source:'@takram/three-atmosphere@0.19.1 SkyLightProbe',coefficients:sh}));
+console.log('SKY_IRRADIANCE',JSON.stringify(sh));
