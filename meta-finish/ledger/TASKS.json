@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 51,
+  "revision": 52,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5750,13 +5750,13 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
-      "nextAction": "После проверок продолжить один другой незакрытый критерий Atlas (физика, LOD или сжатие); не повторять native-depth/sky, не считать незакрытое выполненным.",
-      "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
-      "leaseUntil": "2026-12-16T06:33:11.386Z",
+      "nextAction": "При сверке проверить текущую ручную работу Atlas и использовать только совместимый вариант; кандидат широкого отбора контактов сохранён отдельно, не повторять depth/sky или contact prefilter. Следующий незакрытый атом LOD/сжатия только с измеримой пользой и без конфликтов. Общий релиз не подтверждён.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 4,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
@@ -5810,6 +5810,20 @@
               "blobSha": "a42cc2e8a6342245d776dfcdc954e53db5b16f48"
             }
           ]
+        },
+        "contactCandidate": {
+          "filename": "Atlas20-Contact-Broadphase.html",
+          "location": "META ASSETS / Atlas Lithium",
+          "baseSha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
+          "sha256": "5ad68e080f81bfb7a4cbc5dc661e7536b95982dbf03f24a24e8be1ba91d8a5ad",
+          "bytes": 237314,
+          "source": {
+            "filename": "apply-atlas20-contact-broadphase.mjs",
+            "sha256": "f4dfe290356fcc63f16e513b3a4d2fa2d010a843b39f7d1d1c20c6ac5b71d528",
+            "bytes": 1467
+          },
+          "status": "verified_private_candidate_not_published",
+          "feature": "Conservative per-axis rejection before unchanged existing stone pair distance/contact. Existing simulation, impulses, order, replay and renderer preserved."
         }
       },
       "verification": {
@@ -5832,9 +5846,19 @@
           "nativeOfflineTouch": "390×520 Chromium emulation; actual buttons; 0 HTTP/JS errors",
           "negative": "Astra WebGL2 exact native & fallback fixture: D24 sky=1 → real 25.27684m rejected after fix (accumulation alpha 80→16); legitimate prior 25.28m and .50m remain 80; other controls unchanged",
           "scope": "No full-game ghost count, phone FPS, or all-Atlas completion."
+        },
+        "contactCandidate": {
+          "serializedSimulationSnapshotsExact": 7200,
+          "captureRestoreTicksExact": 144,
+          "browserMatchedFramesAndPhysicsExact": 10,
+          "offlineChromium": "Real controls in portrait and landscape; no HTTP/JS/GL errors; no phone Safari claim.",
+          "distanceChecksSkipped": 10972379,
+          "distanceChecksOriginal": 11190792,
+          "cpuBenchmark": "Uninstrumented identical 1,620-tick workload medians 323.35→284.78ms, 7/9 paired wins; CPU simulation only, not frame rate.",
+          "storage": "HTML/source each exact whole-file readback; public PR unchanged."
         }
       },
-      "updatedAt": "2026-12-16T06:21:11.386Z",
+      "updatedAt": "2026-12-16T06:25:16.565Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5882,6 +5906,12 @@
           "status": "running",
           "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
           "note": "Изолированный атом vortex/contact: консервативно отсеять заведомо непересекающиеся пары камней перед прежним Math.hypot. Слой импульса, порядок, replay, рендер и прежний readback не менять. Предыдущие release-блокеры сохраняются. Только точная автономная сборка и частный source checkpoint; общая ветка остаётся нетронутой."
+        },
+        {
+          "at": "2026-12-16T06:25:16.565Z",
+          "status": "verify",
+          "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
+          "note": "Изолированный contact prefilter интегрирован и сохранён; 7 200 точных снимков симуляции, 144 тика восстановления, 10 одинаковых GPU кадров и состояний. Ручной поток сверили перед сохранением, публичная ветка и прошлые сборки не тронуты. Своя lease освобождена, не DONE."
         }
       ],
       "sourceRefs": [
