@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43,
+  "revision": 44,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5730,14 +5730,14 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "verify",
+      "status": "running",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
       "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
       "nextAction": "После проверок продолжить один другой незакрытый критерий Atlas (физика, LOD или сжатие); не повторять native-depth/sky, не считать незакрытое выполненным.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 3,
+      "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
+      "leaseUntil": "2026-12-16T06:33:11.386Z",
+      "attempts": 4,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
         "sha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
@@ -5814,7 +5814,7 @@
           "scope": "No full-game ghost count, phone FPS, or all-Atlas completion."
         }
       },
-      "updatedAt": "2026-12-16T05:55:42Z",
+      "updatedAt": "2026-12-16T06:21:11.386Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5856,6 +5856,12 @@
           "status": "verify",
           "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
           "note": "Guarded draft #249 получил только общий исходник и документацию Atlas20, три файла. Readback всех Git blob и независимая сборка из exact published draft дали тот же HTML SHA. Main/игру/личные архивы не публиковали. Своя lease освобождена."
+        },
+        {
+          "at": "2026-12-16T06:21:11.386Z",
+          "status": "running",
+          "owner": "meta-finish-developer-20261216T0615Z-atlas20-contact-broadphase",
+          "note": "Изолированный атом vortex/contact: консервативно отсеять заведомо непересекающиеся пары камней перед прежним Math.hypot. Слой импульса, порядок, replay, рендер и прежний readback не менять. Предыдущие release-блокеры сохраняются. Только точная автономная сборка и частный source checkpoint; общая ветка остаётся нетронутой."
         }
       ],
       "sourceRefs": [
