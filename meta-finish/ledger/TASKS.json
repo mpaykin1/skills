@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37,
+  "revision": 38,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5730,13 +5730,13 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
-      "blocker": "Нужны проверка на физическом телефоне и независимый перенос разрешённого исходника в общий sandbox. Ветка Playgama не затронута; прочая физика и LOD остаются открыты.",
-      "nextAction": "При следующей синхронизации не повторять оптимизацию/sky-fix; проверить точную закреплённую сборку на телефоне при доступности и отдельно согласовать общий исходник. Другой независимый критерий — существующего LOD/сжатия, без изменения графики.",
-      "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
-      "leaseUntil": "2026-12-16T06:07:00Z",
+      "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
+      "nextAction": "После проверок продолжить один другой незакрытый критерий Atlas (физика, LOD или сжатие); не повторять native-depth/sky, не считать незакрытое выполненным.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 3,
       "result": {
         "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html",
@@ -5770,6 +5770,26 @@
             }
           ],
           "feature": "Сохранены native low-resolution depth ping-pong и прежняя аппаратная NEAREST привязка через две RGBA8 полосы; путь Atlas20 без поддержки лишних слотов или при отказе остаётся штатным."
+        },
+        "sharedSource": {
+          "draft": "https://github.com/mpaykin1/skills/pull/249",
+          "commit": "f4d83fb238460b772e2342a95068d6c15a906740",
+          "rebuiltSha256": "d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
+          "status": "candidate_source_readback_verified_not_merged",
+          "files": [
+            {
+              "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/runtime-v20/apply-native-depth.mjs",
+              "blobSha": "47f4fc64987be35117518e50c28f6b263aee73bc"
+            },
+            {
+              "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/runtime-v20/native-depth-resolve.part",
+              "blobSha": "6a41bee9d1eac5d3b0f4290383ab6cfc516eb597"
+            },
+            {
+              "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/SKILL.md",
+              "blobSha": "a42cc2e8a6342245d776dfcdc954e53db5b16f48"
+            }
+          ]
         }
       },
       "verification": {
@@ -5794,7 +5814,7 @@
           "scope": "No full-game ghost count, phone FPS, or all-Atlas completion."
         }
       },
-      "updatedAt": "2026-12-16T05:54:15Z",
+      "updatedAt": "2026-12-16T05:55:42Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5830,6 +5850,12 @@
           "status": "running",
           "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
           "note": "Подтверждён существующий авторский draft PR #249 с точным построителем Atlas20 из Atlas19. Один атом: добавить воспроизводимый исходник оптимизации/исправления в этот draft, не выкладывать Library HTML, не сливать PR."
+        },
+        {
+          "at": "2026-12-16T05:55:42Z",
+          "status": "verify",
+          "owner": "meta-finish-release-20261216T055415Z-atlas20-source-sync",
+          "note": "Guarded draft #249 получил только общий исходник и документацию Atlas20, три файла. Readback всех Git blob и независимая сборка из exact published draft дали тот же HTML SHA. Main/игру/личные архивы не публиковали. Своя lease освобождена."
         }
       ],
       "sourceRefs": [
