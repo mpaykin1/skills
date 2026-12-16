@@ -11,13 +11,13 @@ def main():
  if not npm or not shutil.which('node'):raise SystemExit('Node and npm required')
  with tempfile.TemporaryDirectory(prefix='giant-light-') as tmp:
   t=pathlib.Path(tmp)
-  for n in ('package.json','package-lock.json','atmosphere_fx.js','terrain_eroded.json','sun_palette.json','scene_v30.js','pack_html_v30.py','scene_reference.js','pack_html_reference.py'):
+  for n in ('package.json','package-lock.json','atmosphere_fx.js','terrain_eroded.json','sun_palette.json','scene_v30.js','pack_html_v30.py','scene_reference.js','pack_html_reference.py','atmosphere_fx_v31.js','scene_v32.js','pack_html_v32.py','robe_xpbd.json'):
    shutil.copy2(ROOT/n,t/n)
   for n in ('giant_hand_v2.glb','monk_mesh_v27.json'):shutil.copy2(PRESET/n,t/n)
   shutil.copy2(RUNTIME/'giant_mist.js',t/'giant_mist.js')
   shutil.copytree(RUNTIME/'vendor',t/'vendor');shutil.copytree(ROOT/'erosion-vendor',t/'erosion-vendor')
   subprocess.run([npm,'ci','--no-audit','--no-fund'],cwd=t,check=True)
-  tag='reference' if a.reference else 'v30'
+  tag='reference' if a.reference else 'v32'
   subprocess.run(['node','-e',f"require('esbuild').buildSync({{entryPoints:['scene_{tag}.js'],bundle:true,format:'iife',minify:true,outfile:'bundle_{tag}.js'}})"],cwd=t,check=True)
   subprocess.run([sys.executable,'-X','utf8','pack_html_'+tag+'.py'],cwd=t,check=True)
   out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(t/('GiantMist_'+tag+'.html'),out)
