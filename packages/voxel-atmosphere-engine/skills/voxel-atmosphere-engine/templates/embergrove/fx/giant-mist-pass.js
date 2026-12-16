@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createGiantMist} from './giant-mist-runtime/giant_mist.js';
+import {createGiantMist} from '../../../../../runtime/giant_mist.js';
 
 // Optional scene hook: preserve all gameplay, original fog and postprocessing.
 export function createMistPass(renderer,scene,camera,{mobile=false}={}) {
