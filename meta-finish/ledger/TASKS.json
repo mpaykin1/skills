@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 29,
+  "revision": 30,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5692,17 +5692,46 @@
         "Сохранены реальные исходники и артефакты, подтверждены точные ссылки/версии и обязательная синхронизация; отсутствие проверки не считается DONE."
       ],
       "priority": 1,
-      "status": "running",
-      "checkpoint": "Atlas20.html SHA-256 5686717364be1551692a971b95e353c3079156e70f8302407577edbc155087bf (owner Library baseline)",
+      "status": "verify",
+      "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html · SHA-256 4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
       "dependencies": [],
-      "blocker": null,
-      "nextAction": "Восстановить точный HTML/исходный checkpoint из источника и сверить актуальные незакрытые критерии до захвата.",
-      "owner": "meta-finish-developer-20261216T051750Z-atlas20-native-depth",
-      "leaseUntil": "2026-12-16T05:32:00Z",
+      "blocker": "Нужны независимая привязка модуля к публичному кандидату скилла и реальная проверка на телефоне; остальные пункты Atlas (физика, LOD и сжатие) не закрыты.",
+      "nextAction": "Не дублировать сохранённый атом depth: перепроверить на физическом телефоне и согласовать перенос только общего исходника через sandbox. Отдельно воспроизвести ошибку кодирования старого sky-depth перед правкой, не выдавать текущий замер памяти за общий FPS.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
-      "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-16T05:17:50Z",
+      "result": {
+        "candidate": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html",
+        "sha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
+        "baseSha256": "5686717364be1551692a971b95e353c3079156e70f8302407577edbc155087bf",
+        "bytes": 237224,
+        "sources": [
+          {
+            "path": "/META ASSETS/atlas-lithium/atlas-native-depth-resolve.js",
+            "sha256": "72cceb3be9d90f6b7a37067adb2dc6fd1694ce2ba1527061c319a16b41606cdf"
+          },
+          {
+            "path": "/META ASSETS/atlas-lithium/build-atlas20-native-depth.py",
+            "sha256": "d193cbd1650c62b8a7686516a2c7c17850bb0507a56ba7bb7cf8e77e5206dd58"
+          }
+        ],
+        "feature": "Сохранены native low-resolution depth ping-pong и прежняя аппаратная NEAREST привязка через две RGBA8 полосы; путь Atlas20 без поддержки лишних слотов или при отказе остаётся штатным."
+      },
+      "verification": {
+        "state": "verified-browser-candidate",
+        "outputPairsExact": 14,
+        "raster": "319×241 Chromium/SwiftShader; ratios 0.60, 0.73, 0.95 and native",
+        "renderTargetAllocationChangeBytes": [
+          -502012,
+          -448760,
+          -335244
+        ],
+        "renderTargetAllocationScope": "номинальный объём текстур этого upscaler; не общая RAM/VRAM или FPS",
+        "mobile": "Chromium 390×520, unmodified file:///offline, two touch controls; no physical iPhone/Safari claim",
+        "compatibility": "independent native GL component: 18 frames/case for stock, capable, limited16 and simulated map OOM fallback, matching hashes/no error/no retained FBO or texture after disposal",
+        "saved": "3 exact Library byte readbacks"
+      },
+      "updatedAt": "2026-12-16T05:23:00Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5714,6 +5743,12 @@
           "status": "running",
           "owner": "meta-finish-developer-20261216T051750Z-atlas20-native-depth",
           "note": "Захвачен один атом: убрать полноразмерные копии истории depth в Atlas20, сохранив текущий алгоритм выборки и визуальный результат. Прежние Atlas 16–19, публичные PR №249/258/264 сохранены; отдельный read-only независимый контроль."
+        },
+        {
+          "at": "2026-12-16T05:23:00Z",
+          "status": "verify",
+          "owner": "meta-finish-developer-20261216T051750Z-atlas20-native-depth",
+          "note": "Один атом Atlas20 интегрирован/проверен/сохранен; собственная lease освобождена. Применён только к неопубликованному кандидату. Доля полезных scheduled runs за сутки/неделю неизвестна: история всех пяти ролей не дала доступных записей. Не считать весь проект DONE."
         }
       ],
       "sourceRefs": [
@@ -10814,6 +10849,14 @@
           "location": "META ASSETS / Library",
           "state": "metadata_located_not_runtime_verified",
           "discoveredAt": "2026-12-16T04:20:00Z"
+        },
+        {
+          "path": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth.html",
+          "sha256": "4aed4dfb10e5462d237c6dda4691e31f436ca82f76258cdd248fbef2e457d7e0",
+          "bytes": 237224,
+          "location": "META ASSETS / Library",
+          "state": "runtime_verified_candidate",
+          "discoveredAt": "2026-12-16T05:23:00Z"
         }
       ],
       "artifactRecoveryNote": "Файлы реально найдены в существующей Library. Содержимое и автономность не проверены; не заменять проверенный checkpoint автоматически. Источник доступен через Library по точному пути.",
