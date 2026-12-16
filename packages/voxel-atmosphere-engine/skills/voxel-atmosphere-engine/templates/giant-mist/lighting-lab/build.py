@@ -4,7 +4,7 @@ ROOT=pathlib.Path(__file__).resolve().parent
 PRESET=ROOT.parent
 RUNTIME=PRESET.parents[3]/'runtime'
 def main():
- p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);p.add_argument('--reference',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);p.add_argument('--reference',action='store_true');p.add_argument('--surface',action='store_true');a=p.parse_args()
  out=a.out.resolve()
  if out.exists():raise SystemExit('Destination exists')
  npm=shutil.which('npm.cmd') or shutil.which('npm')
@@ -16,8 +16,11 @@ def main():
   for n in ('giant_hand_v2.glb','monk_mesh_v27.json'):shutil.copy2(PRESET/n,t/n)
   shutil.copy2(RUNTIME/'giant_mist.js',t/'giant_mist.js')
   shutil.copytree(RUNTIME/'vendor',t/'vendor');shutil.copytree(ROOT/'erosion-vendor',t/'erosion-vendor')
+  if a.surface:
+   for n in ('scene_v38.js','live_atmosphere.js','giant_mist_wake.js','mm_surface_maps.json','mm_license.txt','pack_html_v38.py'):shutil.copy2(ROOT/n,t/n)
+   shutil.copy2(ROOT/'vendor/VolumeRenderer_wake.js',t/'vendor/VolumeRenderer_wake.js')
   subprocess.run([npm,'ci','--no-audit','--no-fund'],cwd=t,check=True)
-  tag='reference_v2' if a.reference else 'v35'
+  tag='reference_v2' if a.reference else ('v38' if a.surface else 'v35')
   subprocess.run(['node','-e',f"require('esbuild').buildSync({{entryPoints:['scene_{tag}.js'],bundle:true,format:'iife',minify:true,outfile:'bundle_{tag}.js'}})"],cwd=t,check=True)
   subprocess.run([sys.executable,'-X','utf8','pack_html_'+tag+'.py'],cwd=t,check=True)
   out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(t/('GiantMist_'+tag+'.html'),out)
