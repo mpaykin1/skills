@@ -75,11 +75,38 @@ uniform vec3 volumeOrigin;
 // The world-space size of the volume
 uniform vec3 volumeSize;
 uniform highp sampler3D mistNoise;
+uniform vec3 mistSunDirection;
+uniform vec3 mistSunColor;
+uniform float mistLightStrength;
+
 
 // The injected function sampling a value from a position + time
 float sampleValue(float x, float y, float z, float t) {
 {function}
 }
+
+// Dual-lobe Henyey-Greenstein from leoawen/volumetric-clouds, MIT, adapted to bounded world-space mist.
+// See VolumetricClouds-LICENSE.txt; no second renderer or shadow-map claims.
+#if USE_MIST_SCATTERING
+float HenyeyGreenstein(float g, float mu) {
+    float gg = g * g;
+    return (1.0 / (4.0 * 3.14159265)) * ((1.0 - gg) / pow(max(1e-4, 1.0 + gg - 2.0 * g * mu), 1.5));
+}
+float mistPhase(float mu) {
+    return mix(HenyeyGreenstein(-.3, mu), HenyeyGreenstein(.3, mu), .75);
+}
+float mistLightEnergy(vec3 local) {
+    float optical = 0.0;
+    const float stride = 2.5;
+    for (int j=0; j<3; j++) {
+        vec3 p = local + mistSunDirection * (float(j) + .5) * stride;
+        if (all(greaterThanEqual(p, vec3(0.0))) && all(lessThanEqual(p, volumeSize))) {
+            optical += sampleValue(p.x,p.y,p.z,time) * stride;
+        }
+    }
+    return exp(-optical * extinctionMultiplier);
+}
+#endif
 #else
 // A 3D texture atlas storing multiple volumes
 uniform sampler3D volumeAtlas;
@@ -262,7 +289,7 @@ void main() {
 
 #if USE_VOLUMETRIC_DEPTH_TEST
         // Mask areas behind the depth buffer
-        stepWeight *= step(currentRayLength + max(tNear, 0.0), depth);
+        if (currentRayLength + max(tNear, 0.0) > depth) break;
 #endif
 
 #if RENDER_MEAN_VALUE && RENDER_NORMALS == 0
@@ -348,9 +375,17 @@ void main() {
         color.rgb *= addedLights;
   #endif
 
+  #if USE_MIST_SCATTERING && USE_CUSTOM_VALUE_FUNCTION
+        if (alpha > 0.001 && mistLightStrength > 0.0) {
+            float mu = dot(rayDirection, mistSunDirection);
+            float light = mistLightEnergy(local) * mistPhase(mu) * 8.0;
+            color.rgb += mistSunColor * (light * mistLightStrength);
+        }
+  #endif
         // Front-to-back alpha blending
         alphaBlendedColor.rgb += color.rgb * color.a * (1.0 - alphaBlendedColor.a);
         alphaBlendedColor.a += (1.0 - alphaBlendedColor.a) * color.a;
+        if (alphaBlendedColor.a > .995) break;
  #endif
 #endif
     }
@@ -471,6 +506,9 @@ export default class VolumeRenderer extends THREE.Mesh {
         volumeOrigin:          { value: new THREE.Vector3() },
         volumeSize:            { value: new THREE.Vector3() },
         mistNoise:             { value: null },
+        mistSunDirection:     { value: new THREE.Vector3(-.4,.8,-.5).normalize() },
+        mistSunColor:         { value: new THREE.Color(0xa5b8e2) },
+        mistLightStrength:    { value: .65 },
 
         volumeAtlas:           { value: null },
         atlasResolution:       { value: new THREE.Vector3() },
@@ -533,6 +571,7 @@ export default class VolumeRenderer extends THREE.Mesh {
         // Defines changes how the shader is compiled
         const defines = {
             USE_CUSTOM_VALUE_FUNCTION: +(customFunction !== null),
+            USE_MIST_SCATTERING: +(customFunction !== null && options.useMistScattering === true && options.useExtinctionCoefficient !== false && options.renderMeanValue !== true && options.renderNormals !== true),
             USE_VOLUMETRIC_DEPTH_TEST: +(options.useVolumetricDepthTest ?? false),
             RENDER_MEAN_VALUE: +(options.renderMeanValue ?? false),
             USE_EXTINCTION_COEFFICIENT: +(options.useExtinctionCoefficient ?? true),
@@ -579,6 +618,9 @@ export default class VolumeRenderer extends THREE.Mesh {
         if (defines.USE_CUSTOM_VALUE_FUNCTION) {
             uniforms.volumeSize = this.uniforms.volumeSize;
             uniforms.mistNoise = this.uniforms.mistNoise;
+            uniforms.mistSunDirection = this.uniforms.mistSunDirection;
+            uniforms.mistSunColor = this.uniforms.mistSunColor;
+            uniforms.mistLightStrength = this.uniforms.mistLightStrength;
         } else {
             uniforms.volumeAtlas = this.uniforms.volumeAtlas;
             uniforms.atlasResolution = this.uniforms.atlasResolution;
