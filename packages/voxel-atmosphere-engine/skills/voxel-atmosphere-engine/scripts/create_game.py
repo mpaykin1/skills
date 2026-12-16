@@ -24,6 +24,11 @@ def main():
         dst.mkdir(parents=True,exist_ok=True)
         shutil.copy2(runtime/'giant_mist.js',dst/'giant_mist.js')
         shutil.copytree(runtime/'vendor',dst/'vendor',dirs_exist_ok=True)
+        host=args.out/'fx'/'giant-mist-pass.js'
+        host_source=host.read_text(encoding='utf-8')
+        upstream_import='../../../../../runtime/giant_mist.js'
+        if host_source.count(upstream_import)!=1: raise RuntimeError('Mist source import missing')
+        host.write_text(host_source.replace(upstream_import,'./giant-mist-runtime/giant_mist.js'),encoding='utf-8')
         game=args.out/'game.js'
         source=game.read_text(encoding='utf-8')
         marker='const ENABLE_GIANT_MIST = false;'
