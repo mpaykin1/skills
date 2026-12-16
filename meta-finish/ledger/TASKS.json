@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 72,
+  "revision": 73,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7606,16 +7606,16 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "ready",
+      "status": "running",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
       "nextAction": "Build pinned Emscripten 6.0.9 candidate in authorized CI or available toolchain; compare original/rebuilt native mesh outputs for beta and retail KX and verify smoke execution. Keep runtime mutation fail-closed until verified.",
-      "owner": null,
-      "leaseUntil": null,
-      "attempts": 5,
+      "owner": "krieger-20261216T1425Z-astra-k003-mesh-parity",
+      "leaseUntil": "2026-12-16T15:02:00.000Z",
+      "attempts": 6,
       "result": {
         "commit": "f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4",
         "artifact": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
@@ -7697,7 +7697,7 @@
           "blob": "76800c5f0cda55827f16864e9d2b0979bc8b67ce"
         }
       },
-      "updatedAt": "2026-12-16T09:23:23.734Z",
+      "updatedAt": "2026-12-16T14:29:00.000Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7758,6 +7758,11 @@
           "at": "2026-12-16T09:23:23.734Z",
           "status": "ready",
           "note": "Executed updated schema extractor with pinned material header; all 11 symbolic writes resolved, unknown/changed symbol rejected; readback matched. Emscripten missing and direct GitHub network unavailable in local container. Native verification remains."
+        },
+        {
+          "at": "2026-12-16T14:29:00.000Z",
+          "status": "running",
+          "note": "Isolated local K003 A/B diagnostic: instrument actual Mesh_Multiply outputs on both original KX profiles using the pinned Emscripten build. Do not publish game inputs or change the authoring guard."
         }
       ]
     },
