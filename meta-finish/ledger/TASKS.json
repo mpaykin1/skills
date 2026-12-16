@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 73,
+  "revision": 74,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7606,21 +7606,21 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "Build pinned Emscripten 6.0.9 candidate in authorized CI or available toolchain; compare original/rebuilt native mesh outputs for beta and retail KX and verify smoke execution. Keep runtime mutation fail-closed until verified.",
-      "owner": "krieger-20261216T1425Z-astra-k003-mesh-parity",
-      "leaseUntil": "2026-12-16T15:02:00.000Z",
+      "nextAction": "Review the existing guarded K003 compiler module and native build integration against the source-derived schema/defaults/ranges/link constraints and the saved original-KX A/B receipts. Preserve the working build and keep native mutation disabled. Do not repeat the covered Mesh_Multiply proof or count K004 runtime order, edited KX, release, or phone testing as complete.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 6,
       "result": {
         "commit": "f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4",
         "artifact": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
         "module": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
-        "scope": "Editor schema, 36 typed initializers including all 11 native mipmap constants, ABI audit and native loader patch; WASM verification outstanding",
+        "scope": "Editor schema, conditional defaults, eleven native mipmap constants, original-data ABI audit and canonical guarded loader integration. Existing owner build startup and isolated original KX Mesh_Multiply output parity verified; acceptance review and altered KX remain open.",
         "abiAudit": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
         "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
         "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs",
@@ -7677,7 +7677,7 @@
           "buildBlob": "af1cbcef68ca4a51a42d2212d2f05ad255f9d77a",
           "sourceAnchorMatched": true,
           "readbackMatched": true,
-          "nativeBuild": false
+          "nativeBuild": true
         },
         "defaultWriteKinds": {
           "initialization_override": 36,
@@ -7695,9 +7695,39 @@
           "header": "materials/material11.hpp",
           "line": 87,
           "blob": "76800c5f0cda55827f16864e9d2b0979bc8b67ce"
+        },
+        "nativeMeshMultiplyWitness": {
+          "sdk": "Emscripten 6.0.9",
+          "upstream": "MasonDye/kkrieger-wasm@3bf0ff017372e640e966c2785a4d95a998cec242",
+          "pair": "Single kdoc.cpp delta, reapplied exact guarded patch verified; same observer and unchanged original inputs.",
+          "renderer": "Native Chromium WebGL2 with ANGLE SwiftShader, local loopback, 390x844.",
+          "beta": {
+            "originalOperators": 218,
+            "matchedOriginalOperatorIds": 218,
+            "nonempty": 197,
+            "nonfinite": 0,
+            "orderedOutputsMatch": true,
+            "geometryFingerprint": "d216162157f61b66004f2b2f6b37c52d50da179cd46ee5f6b1fd5742c340c399"
+          },
+          "retail": {
+            "originalOperators": 215,
+            "matchedOriginalOperatorIds": 215,
+            "nonempty": 198,
+            "nonfinite": 0,
+            "orderedOutputsMatch": true,
+            "observedWorldRoot": 2,
+            "geometryFingerprint": "69865deea958076ff77efe1a82146d418182336482274712a130a0b97bbf788b"
+          },
+          "coverage": "Original parsed 0x95 ID sets exactly equal runtime sets on both variants. Position, UV0, topology, material indices and collision counts; no claim about other operators or derived lazy normals.",
+          "ownerPlayablePreserved": true,
+          "checkpointReceipts": [
+            "c46902060ab4cff97b7bff0e7fcebb71b572a8a36dd7a629c425f56a1709876e",
+            "ac6ef0baf0ff79f91a7af529025ecd15cbd612eb7d3d98841ae94dc51212366a"
+          ],
+          "nativeMutationVerified": false
         }
       },
-      "updatedAt": "2026-12-16T14:29:00.000Z",
+      "updatedAt": "2026-12-16T14:42:17.000Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7763,6 +7793,11 @@
           "at": "2026-12-16T14:29:00.000Z",
           "status": "running",
           "note": "Isolated local K003 A/B diagnostic: instrument actual Mesh_Multiply outputs on both original KX profiles using the pinned Emscripten build. Do not publish game inputs or change the authoring guard."
+        },
+        {
+          "at": "2026-12-16T14:42:17.000Z",
+          "status": "verify",
+          "note": "Released bounded K003 diagnostic lease. Actual original Beta 218/218 and Retail game-root 215/215 Mesh_Multiply outputs matched in order between the stock and guarded native loaders. Local source and receipts read back; original release unchanged and game data not transferred. Guarded compiler acceptance remains under review; no mutation or DONE."
         }
       ]
     },
