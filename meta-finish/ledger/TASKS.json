@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 58,
+  "revision": 59,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7571,21 +7571,24 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "K003 continuation: resolve 14 flex-input arity cases and 11 other beta ABI deltas against KDoc/KOp::Exec and kxconv.py; verify wire semantics and conditional defaults (including two Count defaults outside editor min); preserve fail-closed mutation guard; only then complete K003.",
-      "owner": "krieger-k003-abi-2026-12-16T06:58:36.386Z",
-      "leaseUntil": "2026-12-16T07:10:36.386Z",
+      "nextAction": "Resolve Mesh_Multiply packing/DataMax anomaly with compatible native parser fix and verify original output, interpret 38 conditional/default writes and two exceptional editor defaults; run native smoke checks before enabling recipe mutation.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 2,
       "result": {
-        "commit": "92a1bbd7581fe0782aa0e8bf3782d76c029b060b",
+        "commit": "8649efafbc5da6436d8fc6876db53c3aec9392ea",
         "artifact": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
         "module": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
-        "scope": "Read-only editor schema; beta mutation remains disabled; K003 acceptance incomplete"
+        "scope": "Read-only ABI reconciliation and fail-closed authoring; native mutation not verified",
+        "abiAudit": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
+        "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
+        "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs"
       },
       "verification": {
         "method": "Executed extractor from committed module in JS on exact pinned source and both catalogs; exact catalog readback",
@@ -7601,9 +7604,33 @@
         "otherDifferences": 11,
         "invalidEditorDefaults": 2,
         "conditionalDirectWrites": 38,
-        "catalogBlob": "0d9c8d1b96a0993e54995101c02244b2a771ed5f"
+        "catalogBlob": "0d9c8d1b96a0993e54995101c02244b2a771ed5f",
+        "abiClasses": 77,
+        "abiInstances": 4817,
+        "observedArityCases": 109,
+        "declarationMismatchesClassified": 25,
+        "staticPointerConflicts": 0,
+        "staticVarargOverflow": 0,
+        "packingOverDeclared": {
+          "class": "0x95",
+          "instances": 218,
+          "declared": 17,
+          "serialized": 18
+        },
+        "legacyMissingSlots": [
+          "0x2c",
+          "0x82",
+          "0x64",
+          "0xea"
+        ],
+        "rawFloatBitClasses": [
+          "0x31",
+          "0xf0"
+        ],
+        "guardedClasses": 77,
+        "abiAuditBlob": "6ddf5da4f912cec9b2d4bee4a92dc86d7ea0922b"
       },
-      "updatedAt": "2026-12-16T06:58:36.386Z",
+      "updatedAt": "2026-12-16T07:01:58.969Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7629,6 +7656,11 @@
           "at": "2026-12-16T06:58:36.386Z",
           "status": "running",
           "note": "Resolve beta convention/packing mismatches using native argument layout, read-only data verification."
+        },
+        {
+          "at": "2026-12-16T07:01:58.969Z",
+          "status": "ready",
+          "note": "ABI audit executed on 4817 converted beta operators, 25 discrepancies classified; found 218 Mesh_Multiply records with 18 packing fields vs 17 allocated words; fail-closed gate installed. Native mutation remains unverified."
         }
       ]
     },
@@ -13388,7 +13420,7 @@
         "Living Light"
       ],
       "skillCandidate": "https://github.com/mpaykin1/skills/pull/269",
-      "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs"
+      "compilerCheckpoint": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs"
     },
     "meta-games-the-gateway": {
       "title": "META GAMES — The Gateway",
