@@ -1,0 +1,22 @@
+/* Even twist distribution adapted from Godot 4.8-stable scene/3d/bone_twist_disperser_3d.cpp.
+Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const norm=a=>{const l=Math.hypot(...a);if(!Number.isFinite(l)||l<1e-10)throw Error("Invalid vector");return a.map(x=>x/l)};
+const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const inv=q=>[-q[0],-q[1],-q[2],q[3]];
+const axisAngle=(a,t)=>[...norm(a).map(x=>x*Math.sin(t/2)),Math.cos(t/2)];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function slerp(a,b,t){a=norm(a);b=norm(b);let d=dot(a,b);if(d<0){b=b.map(x=>-x);d=-d}t=Math.max(0,Math.min(1,t));const th=Math.acos(Math.max(-1,Math.min(1,d)));return norm(a.map((x,i)=>th<1e-6?x+(b[i]-x)*t:(x*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/Math.sin(th)))}
+function shortestSwing(a,b){a=norm(a);b=norm(b);const d=dot(a,b);if(d<-0.999999)return axisAngle(cross(a,Math.abs(a[1])<.9?[0,1,0]:[1,0,0]),Math.PI);return norm([...cross(a,b),1+d])}
+function rotate(q,v){return mul(mul(q,[...v,0]),inv(q)).slice(0,3)}
+export function lookAtLocal(current,forwardAxis,direction,weight=1){current=norm(current);if(Math.hypot(...direction)<1e-9)return current;return slerp(current,mul(shortestSwing(rotate(current,norm(forwardAxis)),direction),current),weight)}
+export function disperseTwistEven(poses,axes,twist){if(poses.length!==axes.length||poses.length<2)throw Error("Invalid twist chain");let prev=[0,0,0,1];return poses.map((q,i)=>{const amount=(i+1)/poses.length-(i===poses.length-1?1:0),cur=axisAngle(axes[i],twist*amount);const out=norm(mul(mul(inv(prev),norm(q)),cur));prev=cur;return out})}
+export function copyRotation(current,reference,amount=1){return slerp(current,reference,amount)}
+export function retargetLocal(sourceRest,sourcePose,targetRest,axisMap=[0,0,0,1]){const m=norm(axisMap),delta=mul(inv(norm(sourceRest)),norm(sourcePose));return norm(mul(norm(targetRest),mul(mul(m,delta),inv(m))))}
+export function evaluatePose(base,{contact=[],constraints=[],secondary=[],final=[]}={},dt){let p=base.map(q=>q.slice());for(const stage of [contact,constraints,secondary,final])for(const fn of stage)p=fn(p,dt);return p}
+export function applyThreeChain(THREE,bones,points,weight=1){if(bones.length!==points.length||bones.length<2||!points.every(p=>p.length===3&&p.every(Number.isFinite)))throw Error("Invalid chain");for(let i=1;i<bones.length;i++)if(bones[i].parent!==bones[i-1])throw Error("Only direct bone chains supported");bones[0].updateWorldMatrix(true,true);for(let i=0;i<bones.length-1;i++){const bone=bones[i],child=bones[i+1],a=bone.getWorldPosition(new THREE.Vector3()),b=child.getWorldPosition(new THREE.Vector3()),from=b.sub(a),to=new THREE.Vector3(...points[i+1]).sub(a);if(from.lengthSq()<1e-12||to.lengthSq()<1e-12)continue;const parentQ=bone.parent?bone.parent.getWorldQuaternion(new THREE.Quaternion()):new THREE.Quaternion();const w=bone.getWorldQuaternion(new THREE.Quaternion()),d=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),desired=parentQ.invert().multiply(d.multiply(w));bone.quaternion.slerp(desired,Math.max(0,Math.min(1,weight)));bone.updateWorldMatrix(false,true)}return bones}
