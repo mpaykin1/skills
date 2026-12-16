@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 69,
+  "revision": 70,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -5753,8 +5753,8 @@
       "status": "verify",
       "checkpoint": "/META ASSETS/atlas-lithium/Atlas20-Native-Depth-Sky-Fix.html · SHA-256 d14423aeb6309b3e52ea132ad242d1f53fbc8c18cf2ea9fc9ab0a7c6f23c65f6",
       "dependencies": [],
-      "blocker": "Код кандидата синхронизирован в draft PR #249. Нужно завершить CI/независимое чтение и проверку на физическом телефоне; не выдавать draft за релиз и не менять main.",
-      "nextAction": "В черновике #249 новый отдельный скрипт исправления для точного Atlas21. Основной builder и авторский HTML не изменены. Дождаться CI и проверок принятия, не считать черновик релизом; остальную оптимизацию не переносить автоматически.",
+      "blocker": "CI пакета для точного черновика #249 зелёная. Приёмка изменений и проверка на физическом телефоне ещё открыты; не выдавать draft за релиз и не менять main.",
+      "nextAction": "Для отдельного guarded скрипта Atlas21 в #249 пройдены контроль пакета и проверка исходных файлов. Оставить основную сборку и ветку без дополнительного переноса до приёмки. Физический телефон, публикация и другие оптимизации не засчитаны.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 6,
@@ -5844,7 +5844,12 @@
             "commit": "e11c6cdc4e8c7fda1669ec8fdb19414f7932fe4f",
             "blobSha": "3c4a17b16da31ad330724c4f2d48093b3f56e493",
             "path": "packages/meta-hybrid-atlas-lithium/skills/meta-hybrid-atlas-lithium/runtime-v21/apply-sky-depth-sentinel.mjs",
-            "baseBuilderPreserved": true
+            "baseBuilderPreserved": true,
+            "ci": {
+              "workflowRun": "https://github.com/mpaykin1/skills/actions/runs/49748123081",
+              "conclusion": "success",
+              "scope": "Package, catalog, shared index, TEXT SYNC, TASK LOCK/GUARD; not gameplay or physical mobile verification."
+            }
           }
         }
       },
@@ -5887,7 +5892,7 @@
           "limitations": "Physical mobile hardware, FPS, full depth memory port and public acceptance not established."
         }
       },
-      "updatedAt": "2026-12-16T07:55:10.093Z",
+      "updatedAt": "2026-12-16T08:47:49.598Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -5965,6 +5970,11 @@
           "status": "verify",
           "owner": "meta-finish-release-20261216T0750Z-atlas21-sky-source",
           "note": "Отдельный ограниченный Atlas21 .mjs сохранён в существующий draft #249 guarded fast-forward, Git blob/ветка вычитаны точно. Оригинальный builder, main, личный HTML, Playgama и облачный скилл не менялись. Lease освобождена."
+        },
+        {
+          "at": "2026-12-16T08:47:49.598Z",
+          "status": "verify",
+          "note": "Точная CI #49748123081 на e11c6cdc… зелёная. Это проверка пакета/индекса/правил синхронизации, не игровая/платформенная приёмка и не релиз."
         }
       ],
       "sourceRefs": [
