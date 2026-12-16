@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>META PIXEL · Material Lab</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#101519;color:#dce0d9;font:14px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:18px}h1{margin:0;color:#d2ad7b;font-size:19px;letter-spacing:.14em}p{color:#99a9a5}header{display:flex;justify-content:space-between;gap:12px;margin:22px 4px 8px;color:#b7bdb7;font-size:12px;letter-spacing:.1em}canvas{width:100%;height:min(64vw,480px);min-height:210px;display:block;border:1px solid #485451;background:#121b20}aside{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px}label{display:grid;gap:6px;min-width:130px;flex:1}input{width:100%;min-height:44px;accent-color:#c7a578}button{min-height:44px;background:#2b3636;color:#e4d5bf;border:1px solid #62716b;border-radius:5px;padding:0 14px}#err{color:#ff9c91}small{color:#91a4a0}
+</style><main><h1>META / PIXEL MATERIAL</h1><p>Один материал, одинаковая геометрия и динамический свет.</p><header><span>ОРИГИНАЛ</span><span>PIXEL ENGINE</span></header><canvas id="view"></canvas><aside><label>Тексельная сетка <output id="cv">32</output><input id="cells" type="range" min="8" max="128" value="32" step="4"></label><label>Дизеринг <output id="dv">12%</output><input id="dither" type="range" min="0" max="40" value="12"></label><button id="pause">Пауза</button></aside><p id="err" role="status"></p><small>WebGL2 · материал в UV-пространстве · исходная альфа · динамический LOD</small></main><script id="pixel-shader" type="text/plain">
+// GLSL ES 3.00. Linear RGB palette and baseColor texture; material stage only.
+// Full-map path may use mipmaps; atlas path deliberately uses LOD0.
+uniform vec3 pixelPalette[32];
+uniform int pixelPaletteSize;
+uniform float pixelDither;
+const int bayer4[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+vec4 pixelBaseColor(sampler2D tex, vec2 localUV, vec2 cellCount, vec4 region){
+ vec2 cells=max(floor(cellCount),vec2(1.0));
+ vec2 local=clamp(localUV,vec2(0.0),vec2(0.999999));
+ vec2 ij=floor(local*cells);
+ vec2 halfTexel=0.5/vec2(textureSize(tex,0));
+ vec2 lo=region.xy+halfTexel,hi=max(lo,region.xy+region.zw-halfTexel);
+ vec2 uv=clamp(region.xy+local*region.zw,lo,hi);
+ vec2 snapped=clamp(region.xy+(ij+0.5)/cells*region.zw,lo,hi);
+ bool full=all(equal(region,vec4(0.0,0.0,1.0,1.0)));
+ vec2 dx=dFdx(localUV),dy=dFdy(localUV);
+ vec4 raw=full?textureGrad(tex,uv,dx,dy):textureLod(tex,uv,0.0);
+ vec4 cell=textureLod(tex,snapped,0.0);
+ if(raw.a<=0.0||pixelPaletteSize<=0)return raw;
+ ivec2 j=ivec2(ij)%4;
+ float d=(float(bayer4[j.y*4+j.x])+0.5)/16.0-0.5;
+ vec3 c=clamp((cell.a>0.0?cell.rgb:raw.rgb)+vec3(d*pixelDither),0.0,1.0);
+ float score=1e10;
+ vec3 best=raw.rgb;
+ for(int k=0;k<32;k++){
+  if(k>=pixelPaletteSize)break;
+  vec3 e=c-pixelPalette[k];float s=dot(e*e,vec3(0.2126,0.7152,0.0722));
+  if(s<score){score=s;best=pixelPalette[k];}
+ }
+ vec2 footprint=max(abs(dx),abs(dy))*cells;
+ float lod=smoothstep(0.7,1.5,max(footprint.x,footprint.y));
+ return vec4(mix(best,raw.rgb,lod),raw.a);
+}
+</script><script>
+'use strict';const $=id=>document.getElementById(id),cv=$('view');try{
+const g=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:false});if(!g)throw Error('WebGL2 недоступен');
+const vs=`#version 300 es
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 uv;uniform float time,aspect;out vec3 N,P;out vec2 U;
+vec3 rot(vec3 a){float c=cos(time),s=sin(time);a.xy=mat2(c,s,-s,c)*a.xy;float b=.42+.13*sin(time*.43),k=cos(b),l=sin(b);a.yz=mat2(k,l,-l,k)*a.yz;return a;}
+void main(){P=rot(p);N=rot(n);U=uv;float w=3.7-P.z;float fit=min(1.,aspect);gl_Position=vec4(P.x*2.45*fit/aspect,P.y*2.45*fit,3.7-P.z-.8,w);}`;
+const fs=`#version 300 es
+precision highp float;precision highp int;in vec3 N,P;in vec2 U;out vec4 color;uniform sampler2D tex;uniform int mode;uniform float time,cells;
+${$('pixel-shader').textContent}
+void main(){vec4 c=mode==1?pixelBaseColor(tex,U,vec2(cells),vec4(0,0,1,1)):texture(tex,U);vec3 n=normalize(N),l=normalize(vec3(.55+sin(time*.7)*.35,.8,1.3)),v=normalize(vec3(0,0,3.7)-P),h=normalize(l+v);float diffuse=max(dot(n,l),0.),spec=pow(max(dot(n,h),0.),35.);vec3 lit=c.rgb*(.22+diffuse*.92)+vec3(.9,.69,.43)*spec*.19+vec3(.018,.027,.034)*max(0.,dot(n,normalize(vec3(-1.,.2,-.5))));color=vec4(pow(clamp(lit,0.,1.),vec3(1./2.2)),c.a);}`;
+function sh(t,s){let h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));return h}let pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr));g.useProgram(pr);
+let verts=[];const add=(p,n)=>verts.push(...p,...n,(p[0]+1.15)/2.3,(p[1]+1.15)/2.3);function tri(a,b,c,n){add(a,n);add(b,n);add(c,n)}function quad(a,b,c,d,n){tri(a,b,c,n);tri(a,c,d,n)}const pt=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];const seg=144,z=.19;
+for(let i=0;i<seg;i++){let a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg,ra=.94+.15*(Math.cos(a*12)>.15?1:0),rb=.94+.15*(Math.cos(b*12)>.15?1:0);let A=pt(ra,a,z),B=pt(rb,b,z),C=pt(.48,b,z),D=pt(.48,a,z),E=pt(ra,a,-z),F=pt(rb,b,-z),G=pt(.48,b,-z),H=pt(.48,a,-z);quad(A,B,C,D,[0,0,1]);quad(F,E,H,G,[0,0,-1]);let nx=B[1]-A[1],ny=A[0]-B[0],l=Math.hypot(nx,ny);quad(E,F,B,A,[nx/l,ny/l,0]);let m=(a+b)/2;quad(D,C,G,H,[-Math.cos(m),-Math.sin(m),0]);}
+for(let j=0;j<6;j++){let a=j*Math.PI/3,d=.12;let a0=pt(.16,a-d,z),a1=pt(.54,a-d,z),a2=pt(.54,a+d,z),a3=pt(.16,a+d,z),b0=pt(.16,a-d,-z),b1=pt(.54,a-d,-z),b2=pt(.54,a+d,-z),b3=pt(.16,a+d,-z);quad(a0,a1,a2,a3,[0,0,1]);quad(b3,b2,b1,b0,[0,0,-1]);quad(b0,b1,a1,a0,[Math.sin(a),-Math.cos(a),0]);quad(a3,a2,b2,b3,[-Math.sin(a),Math.cos(a),0]);}
+for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;quad(pt(.24,a,z),pt(.24,b,z),pt(.095,b,z),pt(.095,a,z),[0,0,1]);quad(pt(.24,b,-z),pt(.24,a,-z),pt(.095,a,-z),pt(.095,b,-z),[0,0,-1]);let m=(a+b)/2;quad(pt(.24,a,-z),pt(.24,b,-z),pt(.24,b,z),pt(.24,a,z),[Math.cos(m),Math.sin(m),0]);quad(pt(.095,a,z),pt(.095,b,z),pt(.095,b,-z),pt(.095,a,-z),[-Math.cos(m),-Math.sin(m),0]);}
+let vao=g.createVertexArray();g.bindVertexArray(vao);let buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(verts),g.STATIC_DRAW);for(const [i,n,o]of [[0,3,0],[1,3,12],[2,2,24]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,32,o)}
+let size=256,texels=new Uint8Array(size*size*4),seed=123;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=4*(y*size+x),v=.5+.5*Math.sin(x*.045+Math.sin(y*.06)*2)*Math.cos(y*.039),noise=(rnd()-.5)*42,groove=8*Math.sin(Math.hypot(x-128,y-128)*.62),c=[65+v*115,78+v*23,74-v*34];for(let k=0;k<3;k++)texels[i+k]=Math.max(0,Math.min(255,c[k]+noise+groove));texels[i+3]=255;}
+let tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,tx);g.texImage2D(g.TEXTURE_2D,0,g.SRGB8_ALPHA8,size,size,0,g.RGBA,g.UNSIGNED_BYTE,texels);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.generateMipmap(g.TEXTURE_2D);
+const un={};for(const k of ['time','aspect','tex','mode','cells','pixelPalette[0]','pixelPaletteSize','pixelDither'])un[k]=g.getUniformLocation(pr,k);let pal=[[25,32,32],[46,55,53],[68,72,67],[85,78,61],[105,82,60],[126,88,56],[144,96,54],[166,108,60],[186,126,69],[210,151,89],[229,180,121],[118,117,98]],lin=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;},colors=new Float32Array(96);pal.forEach((p,i)=>colors.set(p.map(lin),i*3));g.uniform3fv(un['pixelPalette[0]'],colors);g.uniform1i(un.pixelPaletteSize,pal.length);g.uniform1i(un.tex,0);g.enable(g.DEPTH_TEST);g.clearColor(.051,.074,.085,1);let t=0,last=performance.now(),pause=false,frames=0;$('pause').onclick=()=>{pause=!pause;$('pause').textContent=pause?'Продолжить':'Пауза'};
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(!pause&&!document.hidden)t+=dt*.65;let w=Math.max(2,Math.round(cv.clientWidth*Math.min(2,devicePixelRatio))),h=Math.max(2,Math.round(cv.clientHeight*Math.min(2,devicePixelRatio)));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform1f(un.time,t);let cells=+$('cells').value,d=+$('dither').value;$('cv').value=cells;$('dv').value=d+'%';g.uniform1f(un.cells,cells);g.uniform1f(un.pixelDither,d/100);for(let i=0;i<2;i++){let x=Math.floor(i*w/2),vw=Math.floor((i+1)*w/2)-x;g.viewport(x,0,vw,h);g.uniform1f(un.aspect,vw/h);g.uniform1i(un.mode,i);g.drawArrays(g.TRIANGLES,0,verts.length/8)}frames++;window.metaPixel={frames,error:g.getError(),renderer:g.getParameter(g.RENDERER)};requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ }catch(e){
+ const msg=e.message;const c=cv.cloneNode(false);cv.replaceWith(c);const g=c.getContext('2d');$('err').textContent='Режим Canvas2D: '+msg+' (не проверка GLSL)';
+ let tex=document.createElement('canvas');tex.width=tex.height=256;const x=tex.getContext('2d'),im=x.createImageData(256,256);let seed=123;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let y=0;y<256;y++)for(let u=0;u<256;u++){let i=4*(y*256+u),v=.5+.5*Math.sin(u*.045+Math.sin(y*.06)*2)*Math.cos(y*.039),noise=(rand()-.5)*42,groove=8*Math.sin(Math.hypot(u-128,y-128)*.62);im.data.set([65+v*115+noise+groove,78+v*23+noise+groove,74-v*34+noise+groove,255],i)}x.putImageData(im,0,0);
+ const pal=[[25,32,32],[46,55,53],[68,72,67],[85,78,61],[105,82,60],[126,88,56],[144,96,54],[166,108,60],[186,126,69],[210,151,89],[229,180,121],[118,117,98]],bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],pixel=document.createElement('canvas');let previous='',t=0,last=performance.now(),pause=false,frames=0;
+ function update(){const n=+$('cells').value,d=+$('dither').value,key=n+':'+d;if(key===previous)return;previous=key;pixel.width=pixel.height=n;let p=pixel.getContext('2d');p.drawImage(tex,0,0,n,n);let a=p.getImageData(0,0,n,n);for(let y=0;y<n;y++)for(let u=0;u<n;u++){let i=(y*n+u)*4,o=(bayer[(y%4)*4+u%4]/16-.5)*d*2,s=Infinity,best=pal[0];for(const v of pal){let q=.2126*(a.data[i]+o-v[0])**2+.7152*(a.data[i+1]+o-v[1])**2+.0722*(a.data[i+2]+o-v[2])**2;if(q<s){s=q;best=v}}a.data.set(best,i)}p.putImageData(a,0,0);$('cv').value=n;$('dv').value=d+'%';}
+ const path=new Path2D();for(let i=0;i<144;i++){let a=i*Math.PI/72,r=Math.cos(a*12)>.15?1.09:.94,x=Math.cos(a)*r,y=Math.sin(a)*r;i?path.lineTo(x,y):path.moveTo(x,y)}path.closePath();path.moveTo(.48,0);path.arc(0,0,.48,0,Math.PI*2,true);for(let j=0;j<6;j++){let a=j*Math.PI/3;path.moveTo(Math.cos(a-.12)*.16,Math.sin(a-.12)*.16);for(const [r,k]of [[.54,-.12],[.54,.12],[.16,.12]])path.lineTo(Math.cos(a+k)*r,Math.sin(a+k)*r);path.closePath()}path.moveTo(.24,0);path.arc(0,0,.24,0,Math.PI*2);path.moveTo(.095,0);path.arc(0,0,.095,0,Math.PI*2,true);
+ $('pause').onclick=()=>{pause=!pause;$('pause').textContent=pause?'Продолжить':'Пауза'};function draw(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(!pause&&!document.hidden)t+=dt*.65;update();let w=Math.max(2,Math.round(c.clientWidth*Math.min(2,devicePixelRatio))),h=Math.max(2,Math.round(c.clientHeight*Math.min(2,devicePixelRatio)));if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.fillStyle='#10191e';g.fillRect(0,0,w,h);const scale=Math.min(w/4.9,h/2.8);for(let i=0;i<2;i++){let cx=w*(.25+.5*i),cy=h*.48;g.save();g.translate(cx,cy);g.scale(scale,scale*.85);g.rotate(t);for(let j=12;j>0;j--){g.save();g.translate(Math.sin(t)*j*.012,Math.cos(t)*j*.012);g.fillStyle=j%3===0?'#514033':'#382c28';g.fill(path,'nonzero');g.restore()}g.save();g.clip(path,'nonzero');g.imageSmoothingEnabled=i===0;g.drawImage(i?pixel:tex,-1.15,-1.15,2.3,2.3);let light=g.createLinearGradient(-1,-1,1,1);light.addColorStop(0,'#ffe8bc35');light.addColorStop(.5,'#ffffff00');light.addColorStop(1,'#00000070');g.fillStyle=light;g.fillRect(-1.2,-1.2,2.4,2.4);g.restore();g.restore()}frames++;window.metaPixel={frames,mode:'Canvas2D fallback',error:msg};requestAnimationFrame(draw)}requestAnimationFrame(draw);
+ }
+</script></html>

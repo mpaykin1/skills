@@ -1,0 +1,1023 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>META PIXEL ENGINE — Atlas Lab</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#dfdfd5;font:14px system-ui}main{max-width:1000px;margin:auto;padding:16px}h1{font-size:19px;letter-spacing:.13em;color:#d4ae82}h2{font-size:13px;font-weight:500;color:#c1c7c5}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}canvas{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:repeating-conic-gradient(#252a2b 0% 25%,#171b1c 0% 50%) 0 0/16px 16px;border:1px solid #414a4a;image-rendering:pixelated}aside{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0}label{display:grid;gap:4px}input,select,button{min-height:44px;accent-color:#d4ae82;color:inherit;background:#242d30;border:1px solid #53605c;border-radius:5px;padding:5px;max-width:100%}input[type=number]{width:70px}button{padding:8px 13px}#pal{display:flex;gap:3px;flex-wrap:wrap}#pal i{width:18px;height:18px}p{color:#b6c5c1}small{color:#b6c5c1}@media(max-width:600px){section{grid-template-columns:1fr 1fr}section div:last-child{grid-column:span 2;max-width:100%}#atlas{max-height:330px}}
+</style><main><h1>META / PIXEL ENGINE 0.2</h1><section><div><h2>Оригинал</h2><canvas id="original"></canvas></div><div><h2>Анимация / материал</h2><canvas id="preview"></canvas></div><div><h2>Атлас</h2><canvas id="atlas"></canvas></div></section><aside>
+<label>Изображения (до 128)<input id="files" type="file" accept="image/*" multiple></label><label>Режим<select id="mode"><option value="color">Base color / sprites</option><option value="normal">Normal map</option><option value="orm">ORM / data map</option></select></label><label>Колонки<input id="cols" type="number" min="1" max="128" value="1"></label><label>Строки<input id="rows" type="number" min="1" max="128" value="1"></label><label>Длинная сторона<input id="size" type="number" min="8" max="512" value="64"></label><label>Цветов<input id="colors" type="number" min="2" max="32" value="16"></label><label>Bayer<input id="dither" type="range" min="0" max="40" value="12"></label><label>FPS preview<input id="fps" type="number" min="1" max="60" value="8"></label><button id="run">Обработать</button><button id="demo">Демо</button><button id="png">Атлас PNG</button><button id="json">Атлас JSON</button><button id="frame">Кадр PNG</button></aside><div id="pal"></div><p id="info" role="status"></p><small>Без сети. Порядок кадров = порядок файлов, затем сетка слева направо. Data maps: непрозрачные PNG без ICC, без цветовой палитры.</small></main>
+<script>/* The MIT License (MIT)
+
+Copyright (c) 2017 Leon Sorokin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE. */
+/*
+* Copyright (c) 2015, Leon Sorokin
+* All rights reserved. (MIT Licensed)
+*
+* RgbQuant.js - an image quantization lib
+*/
+
+(function(){
+	function RgbQuant(opts) {
+		opts = opts || {};
+
+		// 1 = by global population, 2 = subregion population threshold
+		this.method = opts.method || 2;
+		// desired final palette size
+		this.colors = opts.colors || 256;
+		// # of highest-frequency colors to start with for palette reduction
+		this.initColors = opts.initColors || 4096;
+		// color-distance threshold for initial reduction pass
+		this.initDist = opts.initDist || 0.01;
+		// subsequent passes threshold
+		this.distIncr = opts.distIncr || 0.005;
+		// palette grouping
+		this.hueGroups = opts.hueGroups || 10;
+		this.satGroups = opts.satGroups || 10;
+		this.lumGroups = opts.lumGroups || 10;
+		// if > 0, enables hues stats and min-color retention per group
+		this.minHueCols = opts.minHueCols || 0;
+		// HueStats instance
+		this.hueStats = this.minHueCols ? new HueStats(this.hueGroups, this.minHueCols) : null;
+
+		// subregion partitioning box size
+		this.boxSize = opts.boxSize || [64,64];
+		// number of same pixels required within box for histogram inclusion
+		this.boxPxls = opts.boxPxls || 2;
+		// palette locked indicator
+		this.palLocked = false;
+		// palette sort order
+//		this.sortPal = ['hue-','lum-','sat-'];
+
+		// dithering/error diffusion kernel name
+		this.dithKern = opts.dithKern || null;
+		// dither serpentine pattern
+		this.dithSerp = opts.dithSerp || false;
+		// minimum color difference (0-1) needed to dither
+		this.dithDelta = opts.dithDelta || 0;
+
+		// accumulated histogram
+		this.histogram = {};
+		// palette - rgb triplets
+		this.idxrgb = opts.palette ? opts.palette.slice(0) : [];
+		// palette - int32 vals
+		this.idxi32 = [];
+		// reverse lookup {i32:idx}
+		this.i32idx = {};
+		// {i32:rgb}
+		this.i32rgb = {};
+		// enable color caching (also incurs overhead of cache misses and cache building)
+		this.useCache = opts.useCache !== false;
+		// min color occurance count needed to qualify for caching
+		this.cacheFreq = opts.cacheFreq || 10;
+		// allows pre-defined palettes to be re-indexed (enabling palette compacting and sorting)
+		this.reIndex = opts.reIndex || this.idxrgb.length == 0;
+		// selection of color-distance equation
+		this.colorDist = opts.colorDist == "manhattan" ? distManhattan : distEuclidean;
+
+		// if pre-defined palette, build lookups
+		if (this.idxrgb.length > 0) {
+			var self = this;
+			this.idxrgb.forEach(function(rgb, i) {
+				var i32 = (
+					(255    << 24) |	// alpha
+					(rgb[2] << 16) |	// blue
+					(rgb[1] <<  8) |	// green
+					 rgb[0]				// red
+				) >>> 0;
+
+				self.idxi32[i]		= i32;
+				self.i32idx[i32]	= i;
+				self.i32rgb[i32]	= rgb;
+			});
+		}
+	}
+
+	// gathers histogram info
+	RgbQuant.prototype.sample = function sample(img, width) {
+		if (this.palLocked)
+			throw "Cannot sample additional images, palette already assembled.";
+
+		var data = getImageData(img, width);
+
+		switch (this.method) {
+			case 1: this.colorStats1D(data.buf32); break;
+			case 2: this.colorStats2D(data.buf32, data.width); break;
+		}
+	};
+
+	// image quantizer
+	// todo: memoize colors here also
+	// @retType: 1 - Uint8Array (default), 2 - Indexed array, 3 - Match @img type (unimplemented, todo)
+	RgbQuant.prototype.reduce = function reduce(img, retType, dithKern, dithSerp) {
+		if (!this.palLocked)
+			this.buildPal();
+
+		dithKern = dithKern || this.dithKern;
+		dithSerp = typeof dithSerp != "undefined" ? dithSerp : this.dithSerp;
+
+		retType = retType || 1;
+
+		// reduce w/dither
+		if (dithKern)
+			var out32 = this.dither(img, dithKern, dithSerp);
+		else {
+			var data = getImageData(img),
+				buf32 = data.buf32,
+				len = buf32.length,
+				out32 = new Uint32Array(len);
+
+			for (var i = 0; i < len; i++) {
+				var i32 = buf32[i];
+				out32[i] = this.nearestColor(i32);
+			}
+		}
+
+		if (retType == 1)
+			return new Uint8Array(out32.buffer);
+
+		if (retType == 2) {
+			var out = [],
+				len = out32.length;
+
+			for (var i = 0; i < len; i++) {
+				var i32 = out32[i];
+				out[i] = this.i32idx[i32];
+			}
+
+			return out;
+		}
+	};
+
+	// adapted from http://jsbin.com/iXofIji/2/edit by PAEz
+	RgbQuant.prototype.dither = function(img, kernel, serpentine) {
+		// http://www.tannerhelland.com/4660/dithering-eleven-algorithms-source-code/
+		var kernels = {
+			FloydSteinberg: [
+				[7 / 16, 1, 0],
+				[3 / 16, -1, 1],
+				[5 / 16, 0, 1],
+				[1 / 16, 1, 1]
+			],
+			FalseFloydSteinberg: [
+				[3 / 8, 1, 0],
+				[3 / 8, 0, 1],
+				[2 / 8, 1, 1]
+			],
+			Stucki: [
+				[8 / 42, 1, 0],
+				[4 / 42, 2, 0],
+				[2 / 42, -2, 1],
+				[4 / 42, -1, 1],
+				[8 / 42, 0, 1],
+				[4 / 42, 1, 1],
+				[2 / 42, 2, 1],
+				[1 / 42, -2, 2],
+				[2 / 42, -1, 2],
+				[4 / 42, 0, 2],
+				[2 / 42, 1, 2],
+				[1 / 42, 2, 2]
+			],
+			Atkinson: [
+				[1 / 8, 1, 0],
+				[1 / 8, 2, 0],
+				[1 / 8, -1, 1],
+				[1 / 8, 0, 1],
+				[1 / 8, 1, 1],
+				[1 / 8, 0, 2]
+			],
+			Jarvis: [			// Jarvis, Judice, and Ninke / JJN?
+				[7 / 48, 1, 0],
+				[5 / 48, 2, 0],
+				[3 / 48, -2, 1],
+				[5 / 48, -1, 1],
+				[7 / 48, 0, 1],
+				[5 / 48, 1, 1],
+				[3 / 48, 2, 1],
+				[1 / 48, -2, 2],
+				[3 / 48, -1, 2],
+				[5 / 48, 0, 2],
+				[3 / 48, 1, 2],
+				[1 / 48, 2, 2]
+			],
+			Burkes: [
+				[8 / 32, 1, 0],
+				[4 / 32, 2, 0],
+				[2 / 32, -2, 1],
+				[4 / 32, -1, 1],
+				[8 / 32, 0, 1],
+				[4 / 32, 1, 1],
+				[2 / 32, 2, 1],
+			],
+			Sierra: [
+				[5 / 32, 1, 0],
+				[3 / 32, 2, 0],
+				[2 / 32, -2, 1],
+				[4 / 32, -1, 1],
+				[5 / 32, 0, 1],
+				[4 / 32, 1, 1],
+				[2 / 32, 2, 1],
+				[2 / 32, -1, 2],
+				[3 / 32, 0, 2],
+				[2 / 32, 1, 2],
+			],
+			TwoSierra: [
+				[4 / 16, 1, 0],
+				[3 / 16, 2, 0],
+				[1 / 16, -2, 1],
+				[2 / 16, -1, 1],
+				[3 / 16, 0, 1],
+				[2 / 16, 1, 1],
+				[1 / 16, 2, 1],
+			],
+			SierraLite: [
+				[2 / 4, 1, 0],
+				[1 / 4, -1, 1],
+				[1 / 4, 0, 1],
+			],
+		};
+
+		if (!kernel || !kernels[kernel]) {
+			throw 'Unknown dithering kernel: ' + kernel;
+		}
+
+		var ds = kernels[kernel];
+
+		var data = getImageData(img),
+//			buf8 = data.buf8,
+			buf32 = data.buf32,
+			width = data.width,
+			height = data.height,
+			len = buf32.length;
+
+		var dir = serpentine ? -1 : 1;
+
+		for (var y = 0; y < height; y++) {
+			if (serpentine)
+				dir = dir * -1;
+
+			var lni = y * width;
+
+			for (var x = (dir == 1 ? 0 : width - 1), xend = (dir == 1 ? width : 0); x !== xend; x += dir) {
+				// Image pixel
+				var idx = lni + x,
+					i32 = buf32[idx],
+					r1 = (i32 & 0xff),
+					g1 = (i32 & 0xff00) >> 8,
+					b1 = (i32 & 0xff0000) >> 16;
+
+				// Reduced pixel
+				var i32x = this.nearestColor(i32),
+					r2 = (i32x & 0xff),
+					g2 = (i32x & 0xff00) >> 8,
+					b2 = (i32x & 0xff0000) >> 16;
+
+				buf32[idx] =
+					(255 << 24)	|	// alpha
+					(b2  << 16)	|	// blue
+					(g2  <<  8)	|	// green
+					 r2;
+
+				// dithering strength
+				if (this.dithDelta) {
+					var dist = this.colorDist([r1, g1, b1], [r2, g2, b2]);
+					if (dist < this.dithDelta)
+						continue;
+				}
+
+				// Component distance
+				var er = r1 - r2,
+					eg = g1 - g2,
+					eb = b1 - b2;
+
+				for (var i = (dir == 1 ? 0 : ds.length - 1), end = (dir == 1 ? ds.length : 0); i !== end; i += dir) {
+					var x1 = ds[i][1] * dir,
+						y1 = ds[i][2];
+
+					var lni2 = y1 * width;
+
+					if (x1 + x >= 0 && x1 + x < width && y1 + y >= 0 && y1 + y < height) {
+						var d = ds[i][0];
+						var idx2 = idx + (lni2 + x1);
+
+						var r3 = (buf32[idx2] & 0xff),
+							g3 = (buf32[idx2] & 0xff00) >> 8,
+							b3 = (buf32[idx2] & 0xff0000) >> 16;
+
+						var r4 = Math.max(0, Math.min(255, r3 + er * d)),
+							g4 = Math.max(0, Math.min(255, g3 + eg * d)),
+							b4 = Math.max(0, Math.min(255, b3 + eb * d));
+
+						buf32[idx2] =
+							(255 << 24)	|	// alpha
+							(b4  << 16)	|	// blue
+							(g4  <<  8)	|	// green
+							 r4;			// red
+					}
+				}
+			}
+		}
+
+		return buf32;
+	};
+
+	// reduces histogram to palette, remaps & memoizes reduced colors
+	RgbQuant.prototype.buildPal = function buildPal(noSort) {
+		if (this.palLocked || this.idxrgb.length > 0 && this.idxrgb.length <= this.colors) return;
+
+		var histG  = this.histogram,
+			sorted = sortedHashKeys(histG, true);
+
+		if (sorted.length == 0)
+			throw "Nothing has been sampled, palette cannot be built.";
+
+		switch (this.method) {
+			case 1:
+				var cols = this.initColors,
+					last = sorted[cols - 1],
+					freq = histG[last];
+
+				var idxi32 = sorted.slice(0, cols);
+
+				// add any cut off colors with same freq as last
+				var pos = cols, len = sorted.length;
+				while (pos < len && histG[sorted[pos]] == freq)
+					idxi32.push(sorted[pos++]);
+
+				// inject min huegroup colors
+				if (this.hueStats)
+					this.hueStats.inject(idxi32);
+
+				break;
+			case 2:
+				var idxi32 = sorted;
+				break;
+		}
+
+		// int32-ify values
+		idxi32 = idxi32.map(function(v){return +v;});
+
+		this.reducePal(idxi32);
+
+		if (!noSort && this.reIndex)
+			this.sortPal();
+
+		// build cache of top histogram colors
+		if (this.useCache)
+			this.cacheHistogram(idxi32);
+
+		this.palLocked = true;
+	};
+
+	RgbQuant.prototype.palette = function palette(tuples, noSort) {
+		this.buildPal(noSort);
+		return tuples ? this.idxrgb : new Uint8Array((new Uint32Array(this.idxi32)).buffer);
+	};
+
+	RgbQuant.prototype.prunePal = function prunePal(keep) {
+		var i32;
+
+		for (var j = 0; j < this.idxrgb.length; j++) {
+			if (!keep[j]) {
+				i32 = this.idxi32[j];
+				this.idxrgb[j] = null;
+				this.idxi32[j] = null;
+				delete this.i32idx[i32];
+			}
+		}
+
+		// compact
+		if (this.reIndex) {
+			var idxrgb = [],
+				idxi32 = [],
+				i32idx = {};
+
+			for (var j = 0, i = 0; j < this.idxrgb.length; j++) {
+				if (this.idxrgb[j]) {
+					i32 = this.idxi32[j];
+					idxrgb[i] = this.idxrgb[j];
+					i32idx[i32] = i;
+					idxi32[i] = i32;
+					i++;
+				}
+			}
+
+			this.idxrgb = idxrgb;
+			this.idxi32 = idxi32;
+			this.i32idx = i32idx;
+		}
+	};
+
+	// reduces similar colors from an importance-sorted Uint32 rgba array
+	RgbQuant.prototype.reducePal = function reducePal(idxi32) {
+		// if pre-defined palette's length exceeds target
+		if (this.idxrgb.length > this.colors) {
+			// quantize histogram to existing palette
+			var len = idxi32.length, keep = {}, uniques = 0, idx, pruned = false;
+
+			for (var i = 0; i < len; i++) {
+				// palette length reached, unset all remaining colors (sparse palette)
+				if (uniques == this.colors && !pruned) {
+					this.prunePal(keep);
+					pruned = true;
+				}
+
+				idx = this.nearestIndex(idxi32[i]);
+
+				if (uniques < this.colors && !keep[idx]) {
+					keep[idx] = true;
+					uniques++;
+				}
+			}
+
+			if (!pruned) {
+				this.prunePal(keep);
+				pruned = true;
+			}
+		}
+		// reduce histogram to create initial palette
+		else {
+			// build full rgb palette
+			var idxrgb = idxi32.map(function(i32) {
+				return [
+					(i32 & 0xff),
+					(i32 & 0xff00) >> 8,
+					(i32 & 0xff0000) >> 16,
+				];
+			});
+
+			var len = idxrgb.length,
+				palLen = len,
+				thold = this.initDist;
+
+			// palette already at or below desired length
+			if (palLen > this.colors) {
+				while (palLen > this.colors) {
+					var memDist = [];
+
+					// iterate palette
+					for (var i = 0; i < len; i++) {
+						var pxi = idxrgb[i], i32i = idxi32[i];
+						if (!pxi) continue;
+
+						for (var j = i + 1; j < len; j++) {
+							var pxj = idxrgb[j], i32j = idxi32[j];
+							if (!pxj) continue;
+
+							var dist = this.colorDist(pxi, pxj);
+
+							if (dist < thold) {
+								// store index,rgb,dist
+								memDist.push([j, pxj, i32j, dist]);
+
+								// kill squashed value
+								delete(idxrgb[j]);
+								palLen--;
+							}
+						}
+					}
+
+					// palette reduction pass
+					// console.log("palette length: " + palLen);
+
+					// if palette is still much larger than target, increment by larger initDist
+					thold += (palLen > this.colors * 3) ? this.initDist : this.distIncr;
+				}
+
+				// if palette is over-reduced, re-add removed colors with largest distances from last round
+				if (palLen < this.colors) {
+					// sort descending
+					sort.call(memDist, function(a,b) {
+						return b[3] - a[3];
+					});
+
+					var k = 0;
+					while (palLen < this.colors) {
+						// re-inject rgb into final palette
+						idxrgb[memDist[k][0]] = memDist[k][1];
+
+						palLen++;
+						k++;
+					}
+				}
+			}
+
+			var len = idxrgb.length;
+			for (var i = 0; i < len; i++) {
+				if (!idxrgb[i]) continue;
+
+				this.idxrgb.push(idxrgb[i]);
+				this.idxi32.push(idxi32[i]);
+
+				this.i32idx[idxi32[i]] = this.idxi32.length - 1;
+				this.i32rgb[idxi32[i]] = idxrgb[i];
+			}
+		}
+	};
+
+	// global top-population
+	RgbQuant.prototype.colorStats1D = function colorStats1D(buf32) {
+		var histG = this.histogram,
+			num = 0, col,
+			len = buf32.length;
+
+		for (var i = 0; i < len; i++) {
+			col = buf32[i];
+
+			// skip transparent
+			if ((col & 0xff000000) >> 24 == 0) continue;
+
+			// collect hue stats
+			if (this.hueStats)
+				this.hueStats.check(col);
+
+			if (col in histG)
+				histG[col]++;
+			else
+				histG[col] = 1;
+		}
+	};
+
+	// population threshold within subregions
+	// FIXME: this can over-reduce (few/no colors same?), need a way to keep
+	// important colors that dont ever reach local thresholds (gradients?)
+	RgbQuant.prototype.colorStats2D = function colorStats2D(buf32, width) {
+		var boxW = this.boxSize[0],
+			boxH = this.boxSize[1],
+			area = boxW * boxH,
+			boxes = makeBoxes(width, buf32.length / width, boxW, boxH),
+			histG = this.histogram,
+			self = this;
+
+		boxes.forEach(function(box) {
+			var effc = Math.max(Math.round((box.w * box.h) / area) * self.boxPxls, 2),
+				histL = {}, col;
+
+			iterBox(box, width, function(i) {
+				col = buf32[i];
+
+				// skip transparent
+				if ((col & 0xff000000) >> 24 == 0) return;
+
+				// collect hue stats
+				if (self.hueStats)
+					self.hueStats.check(col);
+
+				if (col in histG)
+					histG[col]++;
+				else if (col in histL) {
+					if (++histL[col] >= effc)
+						histG[col] = histL[col];
+				}
+				else
+					histL[col] = 1;
+			});
+		});
+
+		if (this.hueStats)
+			this.hueStats.inject(histG);
+	};
+
+	// TODO: group very low lum and very high lum colors
+	// TODO: pass custom sort order
+	RgbQuant.prototype.sortPal = function sortPal() {
+		var self = this;
+
+		this.idxi32.sort(function(a,b) {
+			var idxA = self.i32idx[a],
+				idxB = self.i32idx[b],
+				rgbA = self.idxrgb[idxA],
+				rgbB = self.idxrgb[idxB];
+
+			var hslA = rgb2hsl(rgbA[0],rgbA[1],rgbA[2]),
+				hslB = rgb2hsl(rgbB[0],rgbB[1],rgbB[2]);
+
+			// sort all grays + whites together
+			var hueA = (rgbA[0] == rgbA[1] && rgbA[1] == rgbA[2]) ? -1 : hueGroup(hslA.h, self.hueGroups);
+			var hueB = (rgbB[0] == rgbB[1] && rgbB[1] == rgbB[2]) ? -1 : hueGroup(hslB.h, self.hueGroups);
+
+			var hueDiff = hueB - hueA;
+			if (hueDiff) return -hueDiff;
+
+			var lumDiff = lumGroup(+hslB.l.toFixed(2)) - lumGroup(+hslA.l.toFixed(2));
+			if (lumDiff) return -lumDiff;
+
+			var satDiff = satGroup(+hslB.s.toFixed(2)) - satGroup(+hslA.s.toFixed(2));
+			if (satDiff) return -satDiff;
+		});
+
+		// sync idxrgb & i32idx
+		this.idxi32.forEach(function(i32, i) {
+			self.idxrgb[i] = self.i32rgb[i32];
+			self.i32idx[i32] = i;
+		});
+	};
+
+	// TOTRY: use HUSL - http://boronine.com/husl/
+	RgbQuant.prototype.nearestColor = function nearestColor(i32) {
+		var idx = this.nearestIndex(i32);
+		return idx === null ? 0 : this.idxi32[idx];
+	};
+
+	// TOTRY: use HUSL - http://boronine.com/husl/
+	RgbQuant.prototype.nearestIndex = function nearestIndex(i32) {
+		// alpha 0 returns null index
+		if ((i32 & 0xff000000) >> 24 == 0)
+			return null;
+
+		if (this.useCache && (""+i32) in this.i32idx)
+			return this.i32idx[i32];
+
+		var min = 1000,
+			idx,
+			rgb = [
+				(i32 & 0xff),
+				(i32 & 0xff00) >> 8,
+				(i32 & 0xff0000) >> 16,
+			],
+			len = this.idxrgb.length;
+
+		for (var i = 0; i < len; i++) {
+			if (!this.idxrgb[i]) continue;		// sparse palettes
+
+			var dist = this.colorDist(rgb, this.idxrgb[i]);
+
+			if (dist < min) {
+				min = dist;
+				idx = i;
+			}
+		}
+
+		return idx;
+	};
+
+	RgbQuant.prototype.cacheHistogram = function cacheHistogram(idxi32) {
+		for (var i = 0, i32 = idxi32[i]; i < idxi32.length && this.histogram[i32] >= this.cacheFreq; i32 = idxi32[i++])
+			this.i32idx[i32] = this.nearestIndex(i32);
+	};
+
+	function HueStats(numGroups, minCols) {
+		this.numGroups = numGroups;
+		this.minCols = minCols;
+		this.stats = {};
+
+		for (var i = -1; i < numGroups; i++)
+			this.stats[i] = {num: 0, cols: []};
+
+		this.groupsFull = 0;
+	}
+
+	HueStats.prototype.check = function checkHue(i32) {
+		if (this.groupsFull == this.numGroups + 1)
+			this.check = function() {return;};
+
+		var r = (i32 & 0xff),
+			g = (i32 & 0xff00) >> 8,
+			b = (i32 & 0xff0000) >> 16,
+			hg = (r == g && g == b) ? -1 : hueGroup(rgb2hsl(r,g,b).h, this.numGroups),
+			gr = this.stats[hg],
+			min = this.minCols;
+
+		gr.num++;
+
+		if (gr.num > min)
+			return;
+		if (gr.num == min)
+			this.groupsFull++;
+
+		if (gr.num <= min)
+			this.stats[hg].cols.push(i32);
+	};
+
+	HueStats.prototype.inject = function injectHues(histG) {
+		for (var i = -1; i < this.numGroups; i++) {
+			if (this.stats[i].num <= this.minCols) {
+				switch (typeOf(histG)) {
+					case "Array":
+						this.stats[i].cols.forEach(function(col){
+							if (histG.indexOf(col) == -1)
+								histG.push(col);
+						});
+						break;
+					case "Object":
+						this.stats[i].cols.forEach(function(col){
+							if (!histG[col])
+								histG[col] = 1;
+							else
+								histG[col]++;
+						});
+						break;
+				}
+			}
+		}
+	};
+
+	// Rec. 709 (sRGB) luma coef
+	var Pr = .2126,
+		Pg = .7152,
+		Pb = .0722;
+
+	// http://alienryderflex.com/hsp.html
+	function rgb2lum(r,g,b) {
+		return Math.sqrt(
+			Pr * r*r +
+			Pg * g*g +
+			Pb * b*b
+		);
+	}
+
+	var rd = 255,
+		gd = 255,
+		bd = 255;
+
+	var euclMax = Math.sqrt(Pr*rd*rd + Pg*gd*gd + Pb*bd*bd);
+	// perceptual Euclidean color distance
+	function distEuclidean(rgb0, rgb1) {
+		var rd = rgb1[0]-rgb0[0],
+			gd = rgb1[1]-rgb0[1],
+			bd = rgb1[2]-rgb0[2];
+
+		return Math.sqrt(Pr*rd*rd + Pg*gd*gd + Pb*bd*bd) / euclMax;
+	}
+
+	var manhMax = Pr*rd + Pg*gd + Pb*bd;
+	// perceptual Manhattan color distance
+	function distManhattan(rgb0, rgb1) {
+		var rd = Math.abs(rgb1[0]-rgb0[0]),
+			gd = Math.abs(rgb1[1]-rgb0[1]),
+			bd = Math.abs(rgb1[2]-rgb0[2]);
+
+		return (Pr*rd + Pg*gd + Pb*bd) / manhMax;
+	}
+
+	// http://rgb2hsl.nichabi.com/javascript-function.php
+	function rgb2hsl(r, g, b) {
+		var max, min, h, s, l, d;
+		r /= 255;
+		g /= 255;
+		b /= 255;
+		max = Math.max(r, g, b);
+		min = Math.min(r, g, b);
+		l = (max + min) / 2;
+		if (max == min) {
+			h = s = 0;
+		} else {
+			d = max - min;
+			s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+			switch (max) {
+				case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+				case g:	h = (b - r) / d + 2; break;
+				case b:	h = (r - g) / d + 4; break
+			}
+			h /= 6;
+		}
+//		h = Math.floor(h * 360)
+//		s = Math.floor(s * 100)
+//		l = Math.floor(l * 100)
+		return {
+			h: h,
+			s: s,
+			l: rgb2lum(r,g,b),
+		};
+	}
+
+	function hueGroup(hue, segs) {
+		var seg = 1/segs,
+			haf = seg/2;
+
+		if (hue >= 1 - haf || hue <= haf)
+			return 0;
+
+		for (var i = 1; i < segs; i++) {
+			var mid = i*seg;
+			if (hue >= mid - haf && hue <= mid + haf)
+				return i;
+		}
+	}
+
+	function satGroup(sat) {
+		return sat;
+	}
+
+	function lumGroup(lum) {
+		return lum;
+	}
+
+	function typeOf(val) {
+		return Object.prototype.toString.call(val).slice(8,-1);
+	}
+
+	var sort = isArrSortStable() ? Array.prototype.sort : stableSort;
+
+	// must be used via stableSort.call(arr, fn)
+	function stableSort(fn) {
+		var type = typeOf(this[0]);
+
+		if (type == "Number" || type == "String") {
+			var ord = {}, len = this.length, val;
+
+			for (var i = 0; i < len; i++) {
+				val = this[i];
+				if (ord[val] || ord[val] === 0) continue;
+				ord[val] = i;
+			}
+
+			return this.sort(function(a,b) {
+				return fn(a,b) || ord[a] - ord[b];
+			});
+		}
+		else {
+			var ord = this.map(function(v){return v});
+
+			return this.sort(function(a,b) {
+				return fn(a,b) || ord.indexOf(a) - ord.indexOf(b);
+			});
+		}
+	}
+
+	// test if js engine's Array#sort implementation is stable
+	function isArrSortStable() {
+		var str = "abcdefghijklmnopqrstuvwxyz";
+
+		return "xyzvwtursopqmnklhijfgdeabc" == str.split("").sort(function(a,b) {
+			return ~~(str.indexOf(b)/2.3) - ~~(str.indexOf(a)/2.3);
+		}).join("");
+	}
+
+	// returns uniform pixel data from various img
+	// TODO?: if array is passed, createimagedata, createlement canvas? take a pxlen?
+	function getImageData(img, width) {
+		var can, ctx, imgd, buf8, buf32, height;
+
+		switch (typeOf(img)) {
+			case "HTMLImageElement":
+				can = document.createElement("canvas");
+				can.width = img.naturalWidth;
+				can.height = img.naturalHeight;
+				ctx = can.getContext("2d");
+				ctx.drawImage(img,0,0);
+			case "Canvas":
+			case "HTMLCanvasElement":
+				can = can || img;
+				ctx = ctx || can.getContext("2d");
+			case "CanvasRenderingContext2D":
+				ctx = ctx || img;
+				can = can || ctx.canvas;
+				imgd = ctx.getImageData(0, 0, can.width, can.height);
+			case "ImageData":
+				imgd = imgd || img;
+				width = imgd.width;
+				if (typeOf(imgd.data) == "CanvasPixelArray")
+					buf8 = new Uint8Array(imgd.data);
+				else
+					buf8 = imgd.data;
+			case "Array":
+			case "CanvasPixelArray":
+				buf8 = buf8 || new Uint8Array(img);
+			case "Uint8Array":
+			case "Uint8ClampedArray":
+				buf8 = buf8 || img;
+				buf32 = new Uint32Array(buf8.buffer);
+			case "Uint32Array":
+				buf32 = buf32 || img;
+				buf8 = buf8 || new Uint8Array(buf32.buffer);
+				width = width || buf32.length;
+				height = buf32.length / width;
+		}
+
+		return {
+			can: can,
+			ctx: ctx,
+			imgd: imgd,
+			buf8: buf8,
+			buf32: buf32,
+			width: width,
+			height: height,
+		};
+	}
+
+	// partitions a rect of wid x hgt into
+	// array of bboxes of w0 x h0 (or less)
+	function makeBoxes(wid, hgt, w0, h0) {
+		var wnum = ~~(wid/w0), wrem = wid%w0,
+			hnum = ~~(hgt/h0), hrem = hgt%h0,
+			xend = wid-wrem, yend = hgt-hrem;
+
+		var bxs = [];
+		for (var y = 0; y < hgt; y += h0)
+			for (var x = 0; x < wid; x += w0)
+				bxs.push({x:x, y:y, w:(x==xend?wrem:w0), h:(y==yend?hrem:h0)});
+
+		return bxs;
+	}
+
+	// iterates @bbox within a parent rect of width @wid; calls @fn, passing index within parent
+	function iterBox(bbox, wid, fn) {
+		var b = bbox,
+			i0 = b.y * wid + b.x,
+			i1 = (b.y + b.h - 1) * wid + (b.x + b.w - 1),
+			cnt = 0, incr = wid - b.w + 1, i = i0;
+
+		do {
+			fn.call(this, i);
+			i += (++cnt % b.w == 0) ? incr : 1;
+		} while (i <= i1);
+	}
+
+	// returns array of hash keys sorted by their values
+	function sortedHashKeys(obj, desc) {
+		var keys = [];
+
+		for (var key in obj)
+			keys.push(key);
+
+		return sort.call(keys, function(a,b) {
+			return desc ? obj[b] - obj[a] : obj[a] - obj[b];
+		});
+	}
+
+	// expose
+	this.RgbQuant = RgbQuant;
+
+	// expose to commonJS
+	if (typeof module !== 'undefined' && module.exports) {
+		module.exports = RgbQuant;
+	}
+
+}).call(this);
+</script><script>
+const C=(function pixelCore(){
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ const L=Float64Array.from({length:256},(_,i)=>{let x=i/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+ const srgb=x=>Math.round(255*clamp(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055,0,1));
+ const image=(w,h)=>({w,h,data:new Uint8ClampedArray(w*h*4)});
+ function resize(src,w,h,mode){
+  const dst=image(w,h),sx=src.w/w,sy=src.h/h;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let a=0,r=0,g=0,b=0,total=0;
+   for(let j=Math.floor(y*sy);j<Math.min(src.h,Math.ceil((y+1)*sy));j++)for(let i=Math.floor(x*sx);i<Math.min(src.w,Math.ceil((x+1)*sx));i++){
+    const k=4*(j*src.w+i),d=src.data,weight=Math.max(0,Math.min((x+1)*sx,i+1)-Math.max(x*sx,i))*Math.max(0,Math.min((y+1)*sy,j+1)-Math.max(y*sy,j)),alpha=d[k+3]/255;
+    if(mode!=="color"&&alpha!==1)throw Error("Data maps must be opaque");
+    total+=weight;a+=weight*alpha;
+    if(mode==="color"){r+=L[d[k]]*weight*alpha;g+=L[d[k+1]]*weight*alpha;b+=L[d[k+2]]*weight*alpha;}
+    else{r+=d[k]*weight;g+=d[k+1]*weight;b+=d[k+2]*weight;}
+   }
+   let k=4*(y*w+x),d=dst.data;d[k+3]=Math.round(255*a/total);
+   if(mode==="color"){if(a>0){d[k]=srgb(r/a);d[k+1]=srgb(g/a);d[k+2]=srgb(b/a);}}
+   else if(mode==="normal"){let nx=r/total/127.5-1,ny=g/total/127.5-1,nz=b/total/127.5-1,len=Math.hypot(nx,ny,nz);if(len<.015){nx=ny=0;nz=1;len=1;}d[k]=127.5*(nx/len+1);d[k+1]=127.5*(ny/len+1);d[k+2]=127.5*(nz/len+1);}
+   else{d[k]=r/total;d[k+1]=g/total;d[k+2]=b/total;}
+  }return dst;
+ }
+ function quantize(src,pal,dither){
+  const dst=image(src.w,src.h),p=pal.map(c=>c.map(v=>L[v]));dst.data.set(src.data);
+  for(let y=0;y<src.h;y++)for(let x=0;x<src.w;x++){let i=4*(y*src.w+x),s=src.data,d=dst.data;if(!s[i+3]){d[i]=d[i+1]=d[i+2]=0;continue;}const o=((B[(y%4)*4+x%4]+.5)/16-.5)*dither,rr=clamp(L[s[i]]+o,0,1),gg=clamp(L[s[i+1]]+o,0,1),bb=clamp(L[s[i+2]]+o,0,1);let best=0,score=Infinity;for(let k=0;k<p.length;k++){let c=p[k],v=.2126*(rr-c[0])**2+.7152*(gg-c[1])**2+.0722*(bb-c[2])**2;if(v<score){score=v;best=k;}}d.set(pal[best],i);}
+  return dst;
+ }
+ function makePalette(frames,n,RgbQuant){
+  const q=new RgbQuant({colors:n,method:1,minHueCols:0});let count=0;
+  for(const f of frames){const a=new Uint8Array(f.data.length);let k=0;for(let i=0;i<f.data.length;i+=4){if(!f.data[i+3])continue;a[k++]=f.data[i];a[k++]=f.data[i+1];a[k++]=f.data[i+2];a[k++]=255;}if(k){q.sample(a.slice(0,k));count+=k;}}
+  if(!count)return [[0,0,0]];
+  return q.palette(true).map(c=>c.slice(0,3));
+ }
+ function crop(src,x,y,w,h){const dst=image(w,h);for(let j=0;j<h;j++)dst.data.set(src.data.subarray(4*((j+y)*src.w+x),4*((j+y)*src.w+x+w)),4*j*w);return dst;}
+ function grid(src,cols,rows){if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||rows<1||cols*rows>128||src.w%cols||src.h%rows)throw Error("Grid must divide image exactly; max 128 frames");const w=src.w/cols,h=src.h/rows,a=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)a.push(crop(src,x*w,y*h,w,h));return a;}
+ function pack(frames,pad=2,max=4096){
+  if(!frames.length||frames.length>128)throw Error("1–128 frames required");
+  const order=frames.map((f,i)=>({f,i,w:f.w+2*pad,h:f.h+2*pad})).sort((a,b)=>b.h-a.h||b.w-a.w||a.i-b.i);
+  let area=order.reduce((s,f)=>s+f.w*f.h,0),start=Math.max(...order.map(f=>f.w),Math.ceil(Math.sqrt(area))),width=2**Math.ceil(Math.log2(start)),placements,H;
+  for(;width<=max;width*=2){let x=0,y=0,row=0,rects=[];for(const e of order){if(x+e.w>width){x=0;y+=row;row=0;}rects[e.i]={x:x+pad,y:y+pad,w:e.f.w,h:e.f.h};x+=e.w;row=Math.max(row,e.h);}H=2**Math.ceil(Math.log2(y+row));if(H<=max){placements=rects;break;}}
+  if(!placements)throw Error("Atlas exceeds 4096×4096");
+  const dst=image(width,H);
+  for(let i=0;i<frames.length;i++){const f=frames[i],p=placements[i];for(let y=-pad;y<f.h+pad;y++)for(let x=-pad;x<f.w+pad;x++){const si=4*(clamp(y,0,f.h-1)*f.w+clamp(x,0,f.w-1)),di=4*((p.y+y)*width+p.x+x);dst.data.set(f.data.subarray(si,si+4),di);}}
+  return {atlas:dst,rects:placements,pad};
+ }
+ return {image,resize,quantize,makePalette,grid,pack};
+})(),$=s=>document.getElementById(s),ctx=id=>$(id).getContext("2d",{willReadFrequently:true});
+let originals=[],frames=[],res=null,meta=null,index=0,rev=0,started=performance.now(),busy=false;
+const num=(id,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(Number($(id).value)||lo)));
+function show(id,f){const c=$(id);c.width=f.w;c.height=f.h;ctx(id).putImageData(new ImageData(f.data,f.w,f.h),0,0);}
+function status(s){$("info").textContent=s;}
+function demo(){rev++;originals=[];$("mode").value="color";$("cols").value=$("rows").value=1;
+ for(let i=0;i<12;i++){let f=C.image(128,128),d=f.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){let k=4*(y*128+x),dx=x-64,dy=y-64,ang=Math.atan2(dy,dx)-i*Math.PI/6,rad=Math.hypot(dx,dy),teeth=44+5*Math.cos(ang*12),hub=rad<11,spoke=Math.abs(Math.sin(ang*3))<.24,ring=rad>29&&rad<teeth,coverage=ring||hub||spoke&&rad<43;if(!coverage)continue;let grit=Math.sin(x*3.17+y*7.91)*.12,light=.63+.25*Math.cos(ang-.7)+grit,edge=rad>teeth-2||rad<31&&rad>29?1.3:1;d[k]=(155+52*Math.sin(ang*5+rad*.2))*light*edge;d[k+1]=108*light*edge;d[k+2]=62*light*edge;d[k+3]=255;}originals.push({name:"gear-"+String(i).padStart(2,"0"),f});}process();}
+async function load(){const token=++rev,files=[...$("files").files];if(!files.length)return;if(files.length>128){status("Максимум 128 файлов");return;}let next=[],pixels=0;try{for(const f of files){let b=await createImageBitmap(f,{colorSpaceConversion:"none",premultiplyAlpha:"none"});try{pixels+=b.width*b.height;if(b.width>4096||b.height>4096||pixels>16000000)throw Error("Input limit: 16 MP total / 4096 per side");let c=document.createElement("canvas");c.width=b.width;c.height=b.height;let x=c.getContext("2d",{willReadFrequently:true});x.drawImage(b,0,0);let a=x.getImageData(0,0,c.width,c.height);next.push({name:f.name,f:{w:c.width,h:c.height,data:a.data}});}finally{b.close();}}if(token!==rev)return;originals=next;process();}catch(e){if(token===rev)status(e.message);}}
+function process(){if(busy||!originals.length)return;busy=true;try{const mode=$("mode").value,cols=num("cols",1,128),rows=num("rows",1,128),size=num("size",8,512);if(originals.length*cols*rows>128)throw Error("Max 128 frames");let all=originals.flatMap(o=>C.grid(o.f,cols,rows).map((f,i)=>({name:o.name+(cols*rows>1?":"+i:""),f}))),scale=Math.min(1,size/Math.max(...all.map(o=>Math.max(o.f.w,o.f.h))));if(all.reduce((s,o)=>s+Math.max(1,Math.round(o.f.w*scale))*Math.max(1,Math.round(o.f.h*scale)),0)>8000000)throw Error("Output limit: 8 MP");let resized=all.map(o=>C.resize(o.f,Math.max(1,Math.round(o.f.w*scale)),Math.max(1,Math.round(o.f.h*scale)),mode));const p=mode==="color"?C.makePalette(resized,num("colors",2,32),RgbQuant):[];let converted=mode==="color"?resized.map(f=>C.quantize(f,p,num("dither",0,40)/100)):resized;
+ let packed=C.pack(converted,2);let metadata={schema:"meta-pixel-atlas/1",mode,origin:"top-left",width:packed.atlas.w,height:packed.atlas.h,padding:2,mipmaps:false,palette:p,fps:num("fps",1,60),frames:packed.rects.map((v,i)=>({...v,name:all[i].name,sourceWidth:all[i].f.w,sourceHeight:all[i].f.h,pivot:[.5,.5]}))};
+ frames=converted;res=packed;meta=metadata;index=0;started=performance.now();show("original",all[0].f);show("preview",frames[0]);show("atlas",packed.atlas);$("pal").replaceChildren(...p.map(c=>{let el=document.createElement("i");el.style.background="rgb("+c.join(",")+")";return el;}));status(frames.length+" кадров · "+meta.width+"×"+meta.height+" · "+(p.length?p.length+" цветов":"linear data")+" · 2px extrusion");}catch(e){status(e.message+" — предыдущий результат сохранён");}finally{busy=false;}}
+function tick(t){if(frames.length){let k=Math.floor((t-started)*num("fps",1,60)/1000)%frames.length;if(k!==index){index=k;show("preview",frames[k]);}}requestAnimationFrame(tick);}
+function save(blob,name){if(!blob)return;let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+function saveImage(f,name){let c=document.createElement("canvas");c.width=f.w;c.height=f.h;c.getContext("2d").putImageData(new ImageData(f.data,f.w,f.h),0,0);c.toBlob(b=>save(b,name),"image/png");}
+$("files").onchange=load;$("run").onclick=process;$("demo").onclick=demo;$("png").onclick=()=>res&&saveImage(res.atlas,"meta-atlas.png");$("frame").onclick=()=>frames.length&&saveImage(frames[index],"meta-frame-"+index+".png");$("json").onclick=()=>meta&&save(new Blob([JSON.stringify({...meta,fps:num("fps",1,60)},null,2)],{type:"application/json"}),"meta-atlas.json");demo();requestAnimationFrame(tick);
+</script></html>
