@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 67,
+  "revision": 68,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7591,21 +7591,21 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
-      "checkpoint": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/patch-k003-mesh-multiply.py",
+      "status": "ready",
+      "checkpoint": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": null,
-      "nextAction": "Run pinned Emscripten build and compare original/rebuilt mesh output for both KX datasets; interpret 38 conditional/default writes and two exceptional editor defaults. Keep authoring fail-closed until runtime verified.",
-      "owner": "chatgpt-krieger-K003-20261216T0834Z",
-      "leaseUntil": "2026-12-16T08:40:00Z",
+      "nextAction": "Resolve sMTF_MIPMAPS numeric definition for 11 symbolic overrides, then build pinned Emscripten and verify original/rebuilt mesh outputs for both KX datasets; retain fail-closed runtime guard.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 4,
       "result": {
-        "commit": "afd9ced4fc1c4a0ae5781393ff1fa1329acb7846",
-        "artifact": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
-        "module": "https://github.com/mpaykin1/skills/blob/92a1bbd7581fe0782aa0e8bf3782d76c029b060b/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
-        "scope": "Static schema and ABI audit plus integrated native loader patch; full WASM runtime not verified",
+        "commit": "c1b1acd2f1d41c6052e8c070c1abbb52da7006b3",
+        "artifact": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
+        "module": "https://github.com/mpaykin1/skills/blob/c1b1acd2f1d41c6052e8c070c1abbb52da7006b3/packages/krieger-native-engine/skills/krieger-native-engine/compiler/parameter_schema.mjs",
+        "scope": "Static editor schema, typed initialization overrides, ABI audit and native loader patch; runtime not verified",
         "abiAudit": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/BETA_ABI_AUDIT.json",
         "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
         "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs",
@@ -7663,9 +7663,18 @@
           "sourceAnchorMatched": true,
           "readbackMatched": true,
           "nativeBuild": false
-        }
+        },
+        "defaultWriteKinds": {
+          "initialization_override": 36,
+          "ui_read_only": 2,
+          "unresolved": 0
+        },
+        "symbolicDefaultWrites": 11,
+        "editorInitializationExceptionsPreserved": 2,
+        "editorDefaultsSchemaBlob": "e0aec23f779a1f9de90631ffc26bbc3d2c016caa",
+        "editorDefaultsModuleBlob": "74b93c70a00d412a04673d6aac1ef1efca22ffb9"
       },
-      "updatedAt": "2026-12-16T08:34:29Z",
+      "updatedAt": "2026-12-16T08:37:29.028Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -7711,6 +7720,11 @@
           "at": "2026-12-16T08:34:29Z",
           "status": "running",
           "note": "Resolve direct editor default overrides and exceptions in compiler, preserve runtime guard."
+        },
+        {
+          "at": "2026-12-16T08:37:29.028Z",
+          "status": "ready",
+          "note": "Executed updated extractor on pinned sources: 36 initialization overrides and 2 UI reads classified; preserved both zero Count defaults. 11 symbolic mipmap writes and native WASM validation remain."
         }
       ]
     },
