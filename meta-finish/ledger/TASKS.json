@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 89,
+  "revision": 90,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -6834,19 +6834,26 @@
       "checkpoint": null,
       "dependencies": [],
       "blocker": null,
-      "nextAction": "Согласовать текущий авторский черновик #281; кроме подтверждённого N005 проверить проявление остальных знаков и восстановление/защиту пирамиды через реальное управление. Отдельно сверить регрессии исходных объектов и строительства; не считать проверку одного знака завершением игры.",
+      "nextAction": "Сверить более новый авторский черновик v17. Пройти новое игровое действие и сохранить подтверждённые инварианты v16 по реальному разрушению, восстановлению и защите. Отдельно проверить остальные знаки, горизонтальный ввод и сохранность построек; не считать локальный тест завершением игры.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 0,
       "result": {
-        "candidate": "Sand_Throne_Glyph_Magic_v15.html",
-        "sha256": "9d13c133b4814a127d33019208692371393c4d6763f6109c88fc8e7dd6200cc6",
-        "bytes": 113133,
-        "source": "https://github.com/mpaykin1/skills/blob/9a556520310349af3ee6c829cc1b5e91394f9722/packages/meta-glyph-magic-engine/skills/meta-glyph-magic-engine/Sand_Throne_Glyph_Magic_v15.html",
-        "scope": "Open draft #281; scoped offline WebGL2 check of the N005 glyph and camera, not a verified game release or replacement of existing building scope."
+        "candidate": "Sand_Throne_Glyph_Magic_v16.html",
+        "sha256": "aa598c22438b59381b6bcf2b56825aa501228065bb4922c92b38e55b1f367635",
+        "bytes": 120128,
+        "source": "https://github.com/mpaykin1/skills/blob/04bd72e425a779293c9cb1e9018f9a28a1eb479f/packages/meta-glyph-magic-engine/skills/meta-glyph-magic-engine/Sand_Throne_Glyph_Magic_v16.html",
+        "scope": "Open draft #281; independent offline WebGL2 check of pyramid removal, restore and protection, not verified game release. Prior v15 tested for N005 only.",
+        "prior": {
+          "candidate": "Sand_Throne_Glyph_Magic_v15.html",
+          "sha256": "9d13c133b4814a127d33019208692371393c4d6763f6109c88fc8e7dd6200cc6",
+          "bytes": 113133,
+          "source": "https://github.com/mpaykin1/skills/blob/9a556520310349af3ee6c829cc1b5e91394f9722/packages/meta-glyph-magic-engine/skills/meta-glyph-magic-engine/Sand_Throne_Glyph_Magic_v15.html",
+          "scope": "Open draft #281; scoped offline WebGL2 check of the N005 glyph and camera, not a verified game release or replacement of existing building scope."
+        }
       },
       "verification": null,
-      "updatedAt": "2026-12-17T09:05:00Z",
+      "updatedAt": "2026-12-17T10:05:00Z",
       "history": [
         {
           "at": "2026-12-16T04:16:00Z",
@@ -6857,6 +6864,11 @@
           "at": "2026-12-17T09:05:00Z",
           "status": "discovered",
           "note": "Из публичного черновика подтверждён точный кандидат Sand Throne v15. Офлайн Chromium 390×730 и 844×390: глиф «Солнце» меняет свет самой сцены и повторно убирает эффект, камера управляется. Остальные знаки, стройка и телефон не приняты. Без захвата и публикации."
+        },
+        {
+          "at": "2026-12-17T10:05:00Z",
+          "status": "discovered",
+          "note": "Точный черновик v16: офлайн Chromium/WebGL2 390×670; узел T003 снимает реально отрисованный блок (265→264), комбинация возвращает 265 и блокирует повторно T003 и клавишу X. v17 обнаружен отдельно, ещё не принят. Без захвата и публикации."
         }
       ],
       "sourceRefs": [
