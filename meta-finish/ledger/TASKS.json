@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 91,
+  "revision": 92,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -90,8 +90,8 @@
       "status": "ready",
       "checkpoint": "c44425b96cf4f524f96c491a9d4bf6cb8166e92e",
       "dependencies": [],
-      "blocker": "META ASSETS folder and original asset ZIP now accessible. Library v0.7 HTML SHA256 327c829e4f5d28341c4b2014ef169c10c31d55cfceb7ddeed29bbfbb1b3cf658 differs from validated pinned v0.7 SHA256 acea81f0dcdb70cf326b867298ce2ae5cb70db87f5c0787179f3d48dee809b12. Pinned original is readable through GitHub connector (blob 9aba1c4bdb338613f1d1f2901a21e67fb28d565c); raw transport DNS unavailable in container. Do not substitute Library HTML. Browser/WebKit and release integration remain open.",
-      "nextAction": "Use restored /META ASSETS/nocturne/NOCTURNE_v07_source_assets.zip (CRC OK, 32 GLBs, 16 PNGs, original generators) and exact pinned GitHub source to finish Repair/Style Forge standalone candidates; recover pinned HTML bytes through supported transfer before host integration. Avoid duplicate A4 work. Sync existing walk_bot source from commit c44425b96cf4f524f96c491a9d4bf6cb8166e92e (blob d5f414bbf5c9bf9a8188532841e990112c53d421). No new verified visual change yet.",
+      "blocker": "META ASSETS folder and original asset ZIP now accessible. Library v0.7 HTML SHA256 327c829e4f5d28341c4b2014ef169c10c31d55cfceb7ddeed29bbfbb1b3cf658 differs from validated pinned v0.7 SHA256 acea81f0dcdb70cf326b867298ce2ae5cb70db87f5c0787179f3d48dee809b12. Pinned original is readable through GitHub connector (blob 9aba1c4bdb338613f1d1f2901a21e67fb28d565c); raw transport DNS unavailable in container. Do not substitute Library HTML. Browser/WebKit and release integration remain open. Scoped retrieval confirmed canonical HTML size 12,481,000 bytes; direct blob and even isolated large line 103 fail transport. Adjacent ranges are readable, but the two same-named copies are not byte-identical. Pinned commit has no downloadable workflow artifact.",
+      "nextAction": "Восстановить закреплённый NOCTURNE v0.7 (12 481 000 байт) только из нового подтверждённого канала передачи целого файла. Не повторять прежний DNS или чтение единственной строки 103 через тот же коннектор и не брать одноимённую копию. После совпадения SHA-256 использовать сохранённые оригинальные ассеты и продолжить исходные проверки A4.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 5,
@@ -115,7 +115,7 @@
         }
       },
       "verification": "Chromium 156: 25/25 walk_bot в каждой ориентации (эмуляция мобильных размеров, клавиатура). Contact/Motion/Volume/Traversal — 8/8 offline setContent: 4 разных кадра за прогон, 0 page errors и HTTP-запросов. Прямой file:// заблокирован; физические устройства и WebKit не проверены. https://github.com/mpaykin1/meta6-lab/commit/fad90990595bf32d65c10f6a56709167fb1f29a7",
-      "updatedAt": "2026-12-16T06:23:00Z",
+      "updatedAt": "2026-12-17T14:05:00Z",
       "history": [
         {
           "at": "2026-12-01",
@@ -161,6 +161,11 @@
           "at": "2026-12-16T06:23:00Z",
           "status": "ready",
           "note": "Recovered original source archive from existing Library and verified ZIP CRC; located immutable GitHub HTML and existing bot. Library HTML differs from pinned original; safe transfer still blocked. No visual acceptance, no new demo; lease released. Discovery and automation run-history coverage partial; no automation changes."
+        },
+        {
+          "at": "2026-12-17T14:05:00Z",
+          "status": "ready",
+          "note": "Независимая проверка точного исходника локализовала отказ передачи на одной большой строке. Подтверждена длина файла, но байты не восстановлены; исходное состояние, критерии и отсутствие захвата сохранены."
         }
       ]
     },
