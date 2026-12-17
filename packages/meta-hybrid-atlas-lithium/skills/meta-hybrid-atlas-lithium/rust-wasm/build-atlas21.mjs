@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const [input,scalar,simd,out]=process.argv.slice(2);if(!out||existsSync(out))throw Error('Supply input scalar.wasm simd.wasm new-output.html');
+const sha=b=>createHash('sha256').update(b).digest('hex');const bytes=readFileSync(input);if(sha(bytes)!=='7a518df9da91a35fca4ceebfbcbeb30c677df4de631803f9fdf41c634db079ec')throw Error('Expected exact Atlas21 baseline');
+const a=readFileSync(scalar),b=readFileSync(simd);if(sha(a)!=='ea3193201169f53d0845083f59429d466aff66082241117f527e49a70a219c11'||sha(b)!=='73c4a6d5818b90f78b60aca96e0868de3d7ec47b1a5de70e7d8c164648b44ee8')throw Error('Expected verified Rust artifacts');
+let s=bytes.toString('utf8');const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Unexpected baseline anchor: '+from.slice(0,90));s=s.replace(from,()=>to);};
+const adapter=readFileSync(new URL('./stream-compute.js',import.meta.url),'utf8');
+once('const stream=(()=>{const L=48,cache=new Map(),maxTiles=225;let cx=0,cz=0;',adapter+'\nconst streamCompute21=createStreamCompute21('+JSON.stringify(a.toString('base64'))+','+JSON.stringify(b.toString('base64'))+');\nconst stream=(()=>{const L=48,cache=new Map(),maxTiles=225;let cx=0,cz=0;');
+once('uniforms(world,0,E,F,R,U,lens);for(let o of cache.values()){let d=sub([(o.x+.5)*L,0,(o.z+.5)*L],E);let depth=d[0]*F[0]+d[1]*F[1]+d[2]*F[2],side=Math.abs(d[0]*R[0]+d[1]*R[1]+d[2]*R[2]);if(depth<-L*1.5||side>Math.max(0,depth)*canvas.width/canvas.height/lens+L*2.2)continue;drawMesh(o.land);drawMesh(o.water);}', 'uniforms(world,0,E,F,R,U,lens);const selection=streamCompute21.select(cache,E,F,R,canvas.width,canvas.height,lens,L);for(let i=0;i<selection.count;i++){if(!selection.mask[i])continue;const o=selection.objects[i];drawMesh(o.land);drawMesh(o.water);}');
+once('window.AtlasLithium=Object.freeze({get pack()', 'window.AtlasLithium=Object.freeze({compute:Object.freeze({mode:streamCompute21.mode,stats:streamCompute21.stats}),get pack()');
+once('<title>Atlas × Lithium 21 · Living Engine</title>','<title>Atlas × Lithium 21 · Rust Compute candidate</title>');
+writeFileSync(out,s);console.log(sha(s),Buffer.byteLength(s));
