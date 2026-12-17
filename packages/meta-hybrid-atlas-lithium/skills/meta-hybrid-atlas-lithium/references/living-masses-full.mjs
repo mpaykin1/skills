@@ -1,4 +1,5 @@
 import {MOTION,LOOK,VERTEX,FRAGMENT,causticAtlas,waveAtlas} from './living-masses-core.mjs';
+import {attachThree,supported} from './living-masses-adapters.mjs';
 export const families=Object.freeze(Object.keys(MOTION)),materials=Object.freeze(Object.keys(LOOK));
 function replaceOnce(s,a,b){if(s.split(a).length!==2)throw Error('Reference shader changed: '+a);return s.replace(a,b);}
 export function shaderPair({terrainGLSL}={}){
@@ -50,3 +51,19 @@ export function createNativePass(gl,options={}){
 }
 const aliases={grass:['grass','reed','fern','трав','камыш','папоротник'],flag:['flag','banner','флаг','знамя'],rope:['rope','laundry','верев','верёв'],sea:['sea','ocean','море'],river:['river','water','река','вода'],flock:['flock','birds','стая','птиц'],school:['school of fish','fish school','косяк'],herd:['herd','стадо'],stream:['traffic','поток машин'],smoke:['smoke','дым'],mist:['mist','fog','туман'],snow:['snowfall','снегопад'],rain:['rain','дожд'],fire:['flame','fire','пламя','огонь'],firefly:['firefly','светляч'],mill:['windmill','мельниц'],kelp:['kelp','ламинар'],butterfly:['butterfly','бабоч'],lamp:['lantern','lamp','фонар'],jelly:['jellyfish','медуз']};
 export function classifyScene(scene){const candidates=[];scene.traverse(o=>{if(!o.isMesh&&!o.isPoints&&!o.isSprite)return;const u=o.userData||{},protected_=o.isSkinnedMesh||o.morphTargetInfluences||u.collider||u.physicsBody||u.gameplay||u.protected||u.animated||u.livingMassesActive||u.livingMassesReference;const label=[o.name,u.semantic,u.category].filter(Boolean).join(' ').toLowerCase();let matches=Object.entries(aliases).filter(([,a])=>a.some(x=>label.includes(x))).map(([k])=>k);const exact=u.semanticMotion;if(Object.hasOwn(MOTION,exact))matches=[exact];const approved=!protected_&&u.decorative===true&&Object.hasOwn(MOTION,exact);candidates.push({object:o,family:matches.length===1?matches[0]:null,matches,approved,protected:!!protected_,action:protected_?'preserve':approved?'adapt':'review'});});return candidates;}
+
+/** Apply only to explicitly approved semantics, keeping original materials. No heuristic-only edits. */
+export function installRecognizedThree(THREE,scene,clock){
+ const attached=[],pending=[];
+ for(const c of classifyScene(scene)){
+  if(c.protected)continue;
+  const o=c.object,u=o.userData;
+  let blocked=false;for(let p=o.parent;p;p=p.parent){const d=p.userData||{};if(d.protected||d.gameplay||d.physicsBody||d.collider||d.animated){blocked=true;break;}}
+  if(blocked)continue;
+  if(!c.approved||!supported.includes(c.family)||!o.isMesh){if(c.family)pending.push(c);continue;}
+  const cfg=u.livingMasses||{};
+  if(!Number.isFinite(cfg.base)||!Number.isFinite(cfg.span)||cfg.span<=0){pending.push({...c,reason:'Attachment bounds required'});continue;}
+  try{attached.push(attachThree(THREE,o,clock,{...cfg,family:c.family}));}catch(e){pending.push({...c,reason:e.message});}
+ }
+ return {attached,pending,dispose(){for(const a of attached.reverse())a.dispose();attached.length=0;}};
+}
