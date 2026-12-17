@@ -1,0 +1,3 @@
+// K003 fail-closed authoring gate. Static metadata is not runtime approval.
+function checkRecipeClass(audit,id){const x=audit.operators.find(x=>x.id===id);if(!x)return {allowed:false,reason:"class_not_in_beta_audit"};const blockers=["native_mutation_not_verified"];if(x.packingOverDeclared)blockers.push("packing_exceeds_data_allocation");if(x.runs.some(r=>r.missing.length))blockers.push("legacy_handler_argument_gap");if(x.runs.some(r=>r.rawFloat.length))blockers.push("float_bit_pattern_requires_typed_encoding");if(x.category!=="same_declaration")blockers.push("version_specific_convention");return {allowed:false,id,blockers};}
+export {checkRecipeClass};
