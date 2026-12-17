@@ -1,4 +1,4 @@
-const { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create } = (() => {
+const { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create, VERTEX, FRAGMENT } = (() => {
 // ЖИВЫЕ МАССЫ — поля, стаи, потоки и толпы на видеокарте. WebGL2, без библиотек.
 // Все движения взяты из AtlasLivingWorlds и расширены. Правило: ../../01-stil-i-grafika/ZHIVYE_MASSY.md
 // Процессор ничего не считает по штукам: он передаёт время, ветер, камеру и место касания.
@@ -614,6 +614,6 @@ function create(canvas) {
   return { gl, load, refresh, draw };
 }
 
-return { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create };
+return { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create, VERTEX, FRAGMENT };
 })();
-export { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create };
+export { MOTION, LOOK, causticAtlas, waveAtlas, COMMON, groundHeight, create, VERTEX, FRAGMENT };
