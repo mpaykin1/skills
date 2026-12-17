@@ -237,3 +237,19 @@ Workflow: `python scripts/install_recast.py --game /path/to/game` (network) and 
 - Включать по умолчанию существующую карту эрозии w2 (131²), билинейная выборка gh; terrain=0 отключает новый профиль. Смешивать исходный рельеф с domain warp двух независимых полей value noise амплитудой 5 м, эрозией .72, крупным шумом 1.05, средним .32, мелким .12, извилистыми ложбинами -.29 и локальными грядами 1.05. Маска m=1-(1-smoothstep(abs(x),5.4,14))*(1-smoothstep(abs(z+7),15,34)) защищает путь монаха; вне коридора неровные границы. Один z2 для грунта, камней и монаха; сохранять исходный offset персонажа.
 - Mesh 176² сегментов; ось v=75*(.48*u+.52*u³), u=original/75: повышенная плотность центра без отдельной сетки и швов. Нормали пересчитывать один раз. Цветовая неоднородность детерминирована шумом; сохранить исходный RNG камней, продвинув его на прежние 17161 выборок. Девять гряд по 12 экземпляров исходной неправильной геометрии r4, один InstancedMesh, x вне ±7.5; формы не заменять. Все камни привязаны к единой высоте грунта. Статичный рельеф не анимировать. Модель GLB идентична исходной; синтаксис JS проверен. Визуальная проверка заблокирована политикой Chromium (локальный HTTP и file://); качество кадра не подтверждено. Новые внешние библиотеки не подключались.
 - Следующий шаг: обеспечить реальный визуальный просмотр, затем ближний слой живого мира — редкие пучки сухой травы и пепел в общем поле ветра, GPU-инстансинг и мягкие маски тумана; сохранять пустынный характер и композицию, не засорять силуэт.
+
+### GIANT MIST v4.2 — shared wind / living foreground (candidate)
+- Original GPU integration, no claim of installing third-party HYBRID source. 156 instanced tufts, nine individually curved/tapered blades with five segments, vertex colors in the existing palette; deterministic clusters outside the monk's ±5 corridor. Root at z2(x,z)-.335; no new collision. One existing clock Ci and renderer. Root locked by h², world-space flow rotated into each instance's local axes; receive existing shadows, no extra shadow pass. No edits to original GLB, monk, camera or controls.
+- Reusable exact GLSL wind kernel:
+```glsl
+vec2 gmFlow(vec2 p,float t){
+ float a=.15*p.x+.11*p.y-.85*t;
+ float b=.43*p.x-.29*p.y+1.41*t;
+ return vec2(.58,-.30)+vec2(.19,.10)*sin(a)+vec2(.07,-.06)*sin(b);
+}
+vec2 gmAdvection(float t){
+ return vec2(.58,-.30)*t+vec2(.22,.12)*sin(.85*t);
+}
+```
+Grass standard material onBeforeCompile begin_vertex: root=instanceMatrix[3].xz; dir=normalize(vec2(instanceMatrix[0].x,instanceMatrix[0].z)); local=vec2(dot(flow,dir),dot(flow,vec2(-dir.y,dir.x))); transformed.xz+=local*pow(clamp(position.y/.60,0.,1.),2.)*.19. Uniform gmWindTime references Ci. Bound deformation with enlarged bounding sphere. 150 depth-tested soft point ash particles: phase=fract(seed.x+time/(12.+14.*seed.y)); life=phase*(12.+14.*seed.y); p.xz+=gmAdvection(life)+.28*vec2(sin(life*1.3+seed.z*6.28),cos(life*.91+seed.x*6.28)); p.y+=.19*sin(life*1.1+seed.z*6.28)+.08*life; fade smoothstep(0.,.14,phase)*(1.-smoothstep(.77,1.,phase)); attenuate by scene fog and perspective; no depth writes, no visible wrap. Existing volume customFunction: gmDrift=gmAdvection(t); p.xz=vec2(x,z)*.035-gmDrift*.035; adv=(vec2(x,z)-gmDrift)*.061; bands=sin(adv.y*2.8+sin(adv.x*1.5)*1.2)*.5+.5; lowVeil=exp(-max(y-.35,0.)*.62)*smoothstep(.20,.82,clouds*.60+detail*.22+bands*.18); sheets+=.50*lowVeil. No second volume. living=0 restores previous profile. At renderScale<.81 reduce grass to 104 and ash to 90; preserve motion speed. Syntax validated; Chromium file:// blocked, rendered frames and FPS unverified.
+- Next: obtain visual acceptance of accumulated candidates; then improve depth-aware fog occlusion and foreground silhouette readability, avoiding excessive haze. Do not claim measured improvement until actual frames available.
