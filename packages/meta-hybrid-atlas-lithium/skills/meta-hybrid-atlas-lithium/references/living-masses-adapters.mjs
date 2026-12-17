@@ -4,7 +4,7 @@ const names=['grass','flag','river','lamp','hull','sail','bird','rope','fish','m
 export const supported=Object.freeze(names);
 const wind=COMMON.slice(COMMON.indexOf('float raHash('),COMMON.indexOf('// Поверхность воды:')).replace(/\bra(Hash|Noise|Wind|Bend)\b/g,'lm$1');
 if(!wind.includes('vec3 lmBend('))throw Error('Missing reference wind');
-export const GLSL=wind+String.raw(
+export const GLSL=(wind+(
 'uniform float lmTime,lmMode,lmStrength,lmSeed,lmBase,lmSpan; uniform vec3 lmAxis; uniform vec4 lmWind,lmHero; uniform vec2 lmLocalWind;\n'+
 'mat2 lmRot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}\n'+
 'vec3 lmDeform(vec3 p,vec3 anchor){float T=lmTime,s=fract(lmSeed+lmHash(anchor.xz)),m=lmMode,k=lmStrength; float h=clamp((dot(p,lmAxis)-lmBase)/max(lmSpan,.0001),0.,1.); vec3 w=lmWindFn(anchor.xz,T,lmWind.xy,lmWind.z,lmWind.w); w.xy=lmLocalWind*w.z; vec2 d=anchor.xz-lmHero.xy; float near_=exp(-dot(d,d)*lmHero.z)*lmHero.w; float f=sin(anchor.x*.6+anchor.z*.7+T*1.65+s*6.28),g=sin(anchor.z*1.9-anchor.x*.48+T*2.7+s*10.); vec3 v=p;\n'+
