@@ -53,3 +53,19 @@ export const attachASCII3D=attachThree; // Deform the real geometry before glyph
 export function patchSpriteStack(vertex,options){return patchNative(vertex,options);} // Existing 3D slice geometry only.
 export function adaptiveQuality({onChange,minDensity=.35,minScale=.6}={}){let density=1,scale=1,avg=16.7,n=0;return {sample(ms){if(!Number.isFinite(ms)||ms<=0||ms>250)return;if((++n)===1)avg=ms;else avg+=.05*(ms-avg);if(n%90)return;const oldD=density,oldS=scale;if(avg>24){density=Math.max(minDensity,density*.82);scale=Math.max(minScale,scale*.92);}else if(avg<17.5){density=Math.min(1,density*1.06);scale=Math.min(1,scale*1.03);}if(oldD!==density||oldS!==scale)onChange?.({density,scale});},get state(){return {density,scale,avg};}};}
 export function setDecorativeDensity(mesh,fullCount,density){if(!mesh.isInstancedMesh||mesh.userData?.decorativeStableOrder!==true)throw Error('Only stable, explicitly decorative batches may be reduced');if(!Number.isInteger(fullCount)||fullCount<0||fullCount>mesh.instanceMatrix.count||!Number.isFinite(density))throw Error('Invalid count');mesh.count=Math.floor(fullCount*Math.min(1,Math.max(0,density)));}
+
+/** Native WebGL2: cache locations once, use the game's active program/RAF, no GL state ownership. */
+export function bindNative(gl,program,u){
+ const layout={lmTime:1,lmMode:1,lmStrength:1,lmSeed:1,lmBase:1,lmSpan:1,lmAxis:3,lmWind:4,lmHero:4,lmLocalWind:2};
+ const entries=Object.entries(layout).map(([key,n])=>({loc:gl.getUniformLocation(program,key),n,ref:u[key]})).filter(e=>e.loc!==null);
+ return function upload(){for(const {loc,n,ref} of entries){const v=ref.value;if(n===1)gl.uniform1f(loc,v);else if(n===2)gl.uniform2fv(loc,v);else if(n===3)gl.uniform3fv(loc,v);else gl.uniform4fv(loc,v);}};
+}
+/** Explicitly decorative, identical static siblings only. Original meshes are hidden, not deleted. */
+export function batchStaticThree(THREE,objects){
+ if(objects.length<2||new Set(objects).size!==objects.length)throw Error('Distinct siblings required');
+ const first=objects[0],parent=first.parent,geo=first.geometry,mat=first.material;
+ if(!parent||Array.isArray(mat)||objects.some(o=>!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh||o.morphTargetInfluences||o.children.length||o.parent!==parent||o.geometry!==geo||o.material!==mat||o.customDepthMaterial||o.customDistanceMaterial||o.userData?.decorativeBatchSafe!==true||o.userData?.livingMassesActive||!o.visible||o.castShadow!==first.castShadow||o.receiveShadow!==first.receiveShadow||o.layers.mask!==first.layers.mask||o.renderOrder!==first.renderOrder||o.scale.x*o.scale.y*o.scale.z<=0))throw Error('Incompatible or unapproved objects');
+ const batch=new THREE.InstancedMesh(geo,mat,objects.length);batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;batch.layers.mask=first.layers.mask;batch.renderOrder=first.renderOrder;
+ objects.forEach((o,i)=>{if(o.matrixAutoUpdate)o.updateMatrix();batch.setMatrixAt(i,o.matrix);});batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();batch.userData.decorativeStableOrder=true;parent.add(batch);objects.forEach(o=>{o.visible=false;});
+ let live=true;return {mesh:batch,dispose(){if(!live)return;live=false;parent.remove(batch);batch.dispose();objects.forEach(o=>{o.visible=true;});}};
+}
