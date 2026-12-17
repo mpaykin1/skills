@@ -63,7 +63,7 @@ function discoveryKernel(){
     let state=clone(original),tick=0,cycle=0,ended=false;
     const view=()=>({seed,tick,cycle,ended,state:clone(state)});
     function reset(){if(ended)return false;state=clone(original);tick=0;cycle++;return true;}
-    function step(n=1){if(!Number.isSafeInteger(n)||n<0)throw Error("ticks");for(let i=0;i<n&&!ended;i++){tick++;for(const law of laws)law(state,{seed,tick,cycle});for(const e of ordered)if(e.at===tick&&(!e.when||e.when(state)))e.apply(state,{seed,tick,cycle});safeInvoke(listeners,[view()]);if(tick>=period)reset();}return view();}
+    function step(n=1){if(!Number.isSafeInteger(n)||n<0)throw Error("ticks");for(let i=0;i<n&&!ended;i++){tick++;for(const law of laws)law(state,{seed,tick,cycle});for(const e of ordered)if(e.at===tick&&(!e.when||e.when(state)))e.apply(state,{seed,tick,cycle});if(listeners.length)safeInvoke(listeners,[view()]);if(tick>=period)reset();}return view();}
     function act(id,input){if(ended)return false;const a=Object.hasOwn(actions,id)?actions[id]:null;if(!a||a.phase&&!matchesState(a.phase,state.phase)||a.when&&!a.when(state,tick,input))return false;const next=clone(state);const result=a.apply(next,input,{seed,tick,cycle});state=next;if(result?.end===true)ended=true;return result??true;}
     function observe(id,value,source){const item={id:String(id),source:String(source),value:clone(value),tick,cycle};journal.push(item);return clone(item);}
     function hypothesize(id,text){hypotheses.set(String(id),String(text));}
