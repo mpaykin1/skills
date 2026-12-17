@@ -57,13 +57,13 @@ function discoveryKernel(){
   // ink Path.cs, MIT: PathByAppendingPath translated to arrays, ^ = parent.
   function appendPath(base,relative){let upwardMoves=0;for(let i=0;i<relative.length;i++){if(relative[i]==='^')upwardMoves++;else break;}const p=[];for(let i=0;i<base.length-upwardMoves;i++)p.push(base[i]);for(let i=upwardMoves;i<relative.length;i++)p.push(relative[i]);return p;}
   // Original META modules: no third-party engine code.
-  function createWorld({seed=1,period=1320,initial={},events=[],laws=[],actions={}}={}){
+  function createWorld({seed=1,period=1320,initial={},events=[],laws=[],actions={},listeners=[]}={}){
     if(!Number.isSafeInteger(period)||period<1)throw Error("period ticks");
     const original=clone(initial),ordered=events.map((e,i)=>({...e,i})).sort((a,b)=>a.at-b.at||a.i-b.i),journal=[],hypotheses=new Map();
     let state=clone(original),tick=0,cycle=0,ended=false;
     const view=()=>({seed,tick,cycle,ended,state:clone(state)});
     function reset(){if(ended)return false;state=clone(original);tick=0;cycle++;return true;}
-    function step(n=1){if(!Number.isSafeInteger(n)||n<0)throw Error("ticks");for(let i=0;i<n&&!ended;i++){tick++;for(const law of laws)law(state,{seed,tick,cycle});for(const e of ordered)if(e.at===tick&&(!e.when||e.when(state)))e.apply(state,{seed,tick,cycle});if(tick>=period)reset();}return view();}
+    function step(n=1){if(!Number.isSafeInteger(n)||n<0)throw Error("ticks");for(let i=0;i<n&&!ended;i++){tick++;for(const law of laws)law(state,{seed,tick,cycle});for(const e of ordered)if(e.at===tick&&(!e.when||e.when(state)))e.apply(state,{seed,tick,cycle});safeInvoke(listeners,[view()]);if(tick>=period)reset();}return view();}
     function act(id,input){if(ended)return false;const a=Object.hasOwn(actions,id)?actions[id]:null;if(!a||a.phase&&!matchesState(a.phase,state.phase)||a.when&&!a.when(state,tick,input))return false;const next=clone(state);const result=a.apply(next,input,{seed,tick,cycle});state=next;if(result?.end===true)ended=true;return result??true;}
     function observe(id,value,source){const item={id:String(id),source:String(source),value:clone(value),tick,cycle};journal.push(item);return clone(item);}
     function hypothesize(id,text){hypotheses.set(String(id),String(text));}
@@ -84,3 +84,176 @@ function discoveryKernel(){
   return {createWorld,solve,verlet,relative,terrain,signal,orbit,matchesState,appendPath};
 }
 export const {createWorld,solve,verlet,relative,terrain,signal,orbit,matchesState,appendPath}=discoveryKernel();
+
+/* Selective adaptations, MIT notices:
+Outer-Wilds-New-Horizons/new-horizons @ 5611a9ce01f881d8798de5c0342f99ba3cee3e47
+NewHorizons/Components/Orbital/Gravity.cs blob 9d7dc4087c4e45702a6259ebfaf411c384fb7989
+MIT License
+
+Copyright (c) 2021-2023 New Horizons Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+ow-mods/owml @ d58505f01d37630e71152ef0b78921b3d2c08f4f
+src/OWML.Utils/EventExtensions.cs blob 1384de684a2c0ca8ac3fb1c03dbb5c2942e24935
+MIT License
+
+Copyright (c) 2019 - 2021 Aleksander Waage (AmazingAlek), Ricardo Lopes (Raicuparta), Henry Pointer (_nebula / misternebula), and TAImatem.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+0xWerz/ephemera @ e9e0a38448deb70907563d47d4e0648e9f79356f
+unreal/Source/Ephemera/Public/SimulationMath.h blob 4e1f847d87e16c09fe9846e6e25b2ab2823f2cec
+MIT License
+
+Copyright (c) 2026 0xWerz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+DigitalPulseSoftware/ThisSpaceOfMine @ 3a71337c2a530677a9a3a1b4154dbc3361f005a7
+src/CommonLib/Chunk.cpp blob fb0119140b656c6e48776d753bda52615e474f32
+Copyright (C) 2026 Jérôme "SirLynix" Leclercq
+MIT License
+
+Copyright (c) 2023 DigitalPulseSoftware
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+orbitersim/orbiter @ 1f4bde6ea00980a2c9dc7b984e17c6d61fc021ff
+OVP/D3D9Client/samples/DrawOrbits/Tools.cpp blob 6fe3f22f8144160f1520168159eebd4b22c0b650
+Copyright (c) 2021-2026 Jarmo Nikkanen
+MIT License
+
+Copyright (c) 2000-2026 Martin Schweiger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+XenoverseUp/procedural-planets @ 82df52b810edb6a59b7df5d1c39f97708132526e
+src/lib/noise.ts blob 22acb36acea56654ac5f6d14debdb3a0239222a3
+MIT License
+
+Copyright (c) 2024 Muhammed Can Durmus
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+function worldAdapters(){
+  // New Horizons Gravity(BaseModule): infer gravity parameter from surface acceleration.
+  function surfaceMass(g,r,power=2,G=1){if(!(r>0&&G>0&&g>=0&&[1,2].includes(power)))throw Error("gravity");return {mass:g*Math.pow(r,power)/G,power};}
+  // OWML SafeInvoke: errors from one listener never suppress other listeners.
+  function safeInvoke(listeners,args=[],onError=()=>{}){const errors=[];for(const fn of [...listeners]){try{fn(...args);}catch(e){errors.push(e);try{onError(e);}catch{}}}return errors;}
+  // EphemeraSim::Gravity, ChangeFrameVelocity, Dilation: plain numeric vectors, no Unreal runtime.
+  function bodyGravity(offset,radius,surface,maximum=Infinity){const distance=Math.hypot(...offset);if(distance<.001||radius<=0)return [0,0,0];const g=distance>=radius?surface*radius*radius/(distance*distance):surface*distance/radius;return offset.map(x=>x*Math.min(g,maximum)/distance);}
+  function changeFrameVelocity(relative,oldPointVelocity,newPointVelocity){return relative.map((v,i)=>v+oldPointVelocity[i]-newPointVelocity[i]);}
+  function dilation(radius,depths){if(!depths.length)return 1;let previous=depths[0];if(!(previous.radius>0))throw Error("radius");if(radius>=previous.radius){const alpha=Math.max(0,Math.min(1,(radius-previous.radius)/(previous.radius*.6)));return previous.factor+(1-previous.factor)*alpha;}for(let i=1;i<depths.length;i++){const current=depths[i];if(!(current.radius<previous.radius))throw Error("descending radii required");if(radius>=current.radius){const alpha=(radius-current.radius)/(previous.radius-current.radius);return current.factor+(previous.factor-current.factor)*alpha;}previous=current;}return previous.factor;}
+  // This Space Of Mine Chunk::ComputeBlockCorners and Serialize palette concept. Browser layout, 8/16-bit indexes.
+  function blockCorners(indices,size,blockSize){const p=indices.map((n,i)=>(n-size[i]*.5)*blockSize);return Array.from({length:8},(_,i)=>[p[0]+(i&1)*blockSize,p[2]+((i>>1)&1)*blockSize,p[1]+((i>>2)&1)*blockSize]);}
+  function packChunk(blocks){const counts=new Map();for(const id of blocks)counts.set(id,(counts.get(id)||0)+1);const palette=[...counts.keys()];if(palette.length>65536)throw Error("palette overflow");const index=new Map(palette.map((id,i)=>[id,i])),data=palette.length<=256?new Uint8Array(blocks.length):new Uint16Array(blocks.length);let i=0;for(const id of blocks)data[i++]=index.get(id);return {palette,data};}
+  function unpackChunk({palette,data}){return Array.from(data,i=>{if(i>=palette.length)throw Error("invalid palette index");return palette[i];});}
+  // Orbiter Tools.cpp PQW. Left-handed cross, caller supplies orthonormal i/k axes.
+  function orbitalBasis(lan,inc,agp,i=[1,0,0],k=[0,0,1]){const sl=Math.sin(lan),cl=Math.cos(lan),ca=Math.cos(agp),sa=Math.sin(agp),si=Math.sin(inc),ci=Math.cos(inc),j=[k[2]*i[1]-k[1]*i[2],k[0]*i[2]-k[2]*i[0],k[1]*i[0]-k[0]*i[1]];return {p:i.map((v,n)=>v*(cl*ca-sl*ci*sa)+j[n]*(sl*ca+cl*ci*sa)+k[n]*(si*sa)),q:i.map((v,n)=>v*(-cl*sa-sl*ci*ca)+j[n]*(-sl*sa+cl*ci*ca)+k[n]*(si*ca))};}
+  // Procedural Planets RidgidNoiseFilter.evaluate: inject deterministic noise3D, avoid importing simplex-noise/Three.js.
+  function ridgedTerrain(point,noise3D,{strength=1,roughness=2,center=[0,0,0],persistence=.5,baseRoughness=1,minValue=1.22,layerCount=4}={}){let noise=0,frequency=baseRoughness,amplitude=1,weight=1;for(let i=0;i<layerCount;i++){const p=point.map((n,k)=>n*frequency+center[k]);let v=(1-Math.abs(noise3D(...p)))**2;v*=weight;weight=v;noise+=v*amplitude;frequency*=roughness;amplitude*=persistence;}return Math.max(0,noise-minValue)*strength;}
+  return {surfaceMass,safeInvoke,bodyGravity,changeFrameVelocity,dilation,blockCorners,packChunk,unpackChunk,orbitalBasis,ridgedTerrain};
+}
+export const {surfaceMass,safeInvoke,bodyGravity,changeFrameVelocity,dilation,blockCorners,packChunk,unpackChunk,orbitalBasis,ridgedTerrain}=worldAdapters();
