@@ -442,5 +442,439 @@
   "code": "O",
   "pkg": "(общие скилы и Slack)",
   "what": "ChatGPT: для каждого своего скила записать sha256 полного текста SKILL.md в inventory/gpt_plugins.json (правило ma-11 в AGENTS.md); где отпечаток не совпал с main — выложить полный текст PR-ом. PR с [ma-11-gpt] в названии, по 3–5 скилов за прогон."
+ },
+ {
+  "id": "wf-src-atlas",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈15 мин. Владение: inventory/sources/atlas.json. Подтвердить последнюю работающую версию Atlas Lithium: сравнить GPT и GitHub, точный ID, версия, SHA, размер, источник, движок.",
+  "after": []
+ },
+ {
+  "id": "wf-src-elven",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈15 мин. Владение: inventory/sources/elven.json. Подтвердить оригинал Elven Kingdoms: версия, ID, SHA, ссылки, зависимости и визуальные особенности.",
+  "after": []
+ },
+ {
+  "id": "wf-src-sky",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈15 мин. Владение: inventory/sources/sky.json. Найти настоящее название и последнюю рабочую версию «Путь к небу»; исходник, SHA, дата, ссылки.",
+  "after": []
+ },
+ {
+  "id": "wf-src-fantasy",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/fantasy.json. Уточнить Knight, Night Forest, Winter Noir, Ash Veil, Sand Throne: подтвердить последние версии, разделить варианты.",
+  "after": []
+ },
+ {
+  "id": "wf-src-urban",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/urban.json. Уточнить Afterlight, Mayhem City, NOCTURNE, Broken City, Cyberpunk World; подтверждённые оригиналы.",
+  "after": []
+ },
+ {
+  "id": "wf-src-organic",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/organic.json. Подтвердить Organic Cascades, GiantMist, Living Fields, Endless Valleys, Carved Worlds; описать природные границы.",
+  "after": []
+ },
+ {
+  "id": "wf-src-cosmic",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/cosmic.json. Подтвердить Echo Infinity, Cinematic Space, Orbit, Observer World; шкала, гравитация, состояние.",
+  "after": []
+ },
+ {
+  "id": "wf-src-models",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/models.json. Найти отдельные GLB, GLTF, FBX, OBJ, BLEND из GPT и GitHub: ID, версия, хэш, размер, ссылки, происхождение; не извлекать встроенные модели.",
+  "after": []
+ },
+ {
+  "id": "wf-src-rest",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: inventory/sources/remainder.json. Проверить остальные проекты из каталога, добавить подтверждённые HTML, отметить недоступные.",
+  "after": []
+ },
+ {
+  "id": "wf-catalog-join",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈15 мин. Владение: inventory/catalog.json; inventory/CATALOG.md. Общий каталог: дубликаты по SHA, альтернативы, самостоятельные модели и непроверенные записи; ссылки подтверждены.",
+  "after": [
+   "wf-src-atlas",
+   "wf-src-elven",
+   "wf-src-sky",
+   "wf-src-fantasy",
+   "wf-src-urban",
+   "wf-src-organic",
+   "wf-src-cosmic",
+   "wf-src-models",
+   "wf-src-rest"
+  ]
+ },
+ {
+  "id": "wf-host",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: modules/host-core.mjs; lab:world-fusion/host/. Запускаемый общий host с одним renderer, камерой, фиксированным шагом, clock, управляемым RAF; сцена открывается.",
+  "after": []
+ },
+ {
+  "id": "wf-atlas-adapt",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈35 мин. Владение: adapters/atlas/; lab:world-fusion/adapters/atlas/. Запустить Atlas Lithium в detached Three.js group через source-world-binding, сохранить материалы/анимации, убрать отдельный renderer/RAF.",
+  "after": [
+   "wf-src-atlas"
+  ]
+ },
+ {
+  "id": "wf-elven-adapt",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈35 мин. Владение: adapters/elven/; lab:world-fusion/adapters/elven/. Подключить оригинальную Elven Kingdoms, сохранить графику, анимации, коллайдеры и масштаб.",
+  "after": [
+   "wf-src-elven"
+  ]
+ },
+ {
+  "id": "wf-sky-adapt",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈35 мин. Владение: adapters/sky/; lab:world-fusion/adapters/sky/. Запустить «Путь к небу» через адаптер, сохранить вертикальные маршруты и механики.",
+  "after": [
+   "wf-src-sky"
+  ]
+ },
+ {
+  "id": "wf-pair-playable",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈30 мин. Владение: lab:world-fusion/game-shell/. Минимальная сборка Atlas–Elven: один игрок, переход по земле в обе стороны без меню и смены страницы; оба оригинала видимы.",
+  "after": [
+   "wf-host",
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-terrain",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: modules/integrations/terrain/. Согласовать высоты, нормали и тот же коллайдер; граница без пропастей/щелей, непрерывный маршрут.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-atmosphere",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈20 мин. Владение: modules/integrations/atmosphere/. Пространственный quintic-профиль тумана, света, неба и экспозиции; нет вспышек/скачков.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-biomes",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/biomes/. Плавно менять растительность и материалы; стабильные маски с совпадающими тенями.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-geometry",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/geometry/. Соединить скалы/деревья/архитектуру через соответствия или комплементарные маски без растяжения мешей и дублей.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-water",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/water/. Связать уровни, течение, берега, пену и анимацию рек/каскадов там, где есть вода.",
+  "after": [
+   "wf-terrain"
+  ]
+ },
+ {
+  "id": "wf-style",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/style/. Единый цветовой базис GLSL, пространственные маски, согласованная глубина; вне коридора графика оригинала.",
+  "after": [
+   "wf-atmosphere"
+  ]
+ },
+ {
+  "id": "wf-corridor",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈20 мин. Владение: modules/integrations/navigation/. Безопасный коридор: sweep capsule, уклон, высота головы; пройти туда и обратно без застревания.",
+  "after": [
+   "wf-pair-playable",
+   "wf-terrain"
+  ]
+ },
+ {
+  "id": "wf-camera",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈20 мин. Владение: modules/integrations/camera/. Применить seamless-camera: непрерывные позиция, FOV, поворот и коллизии камеры.",
+  "after": [
+   "wf-host"
+  ]
+ },
+ {
+  "id": "wf-controls",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈20 мин. Владение: modules/integrations/input/. Единый ввод, джойстик, ускорение; скорость и инерция продолжаются через границу.",
+  "after": [
+   "wf-host"
+  ]
+ },
+ {
+  "id": "wf-hero",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/hero/. Сохранить идентичность героя, фазы шага и полные позы; анимации не сбрасываются при переходе.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-physics",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: modules/integrations/physics/. Общий физический шаг, скорость и коллизии; движение и прыжок через границу без провала.",
+  "after": [
+   "wf-host",
+   "wf-corridor"
+  ]
+ },
+ {
+  "id": "wf-actions",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈20 мин. Владение: modules/integrations/actions/. Связать оригинальные контекстные действия и механизмы; не дублировать команды/события.",
+  "after": [
+   "wf-pair-playable"
+  ]
+ },
+ {
+  "id": "wf-vehicles",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P2; ≈20 мин. Владение: modules/integrations/vehicles/. Совместимый транспорт проходит границу с игроком; несовместимый переход безопасно предотвращается.",
+  "after": [
+   "wf-actions",
+   "wf-physics"
+  ]
+ },
+ {
+  "id": "wf-life",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/living-world/. Living Motion и Living Surfaces в обоих мирах: ветер, вода, частицы, существа без остановки и сброса.",
+  "after": [
+   "wf-atlas-adapt",
+   "wf-elven-adapt"
+  ]
+ },
+ {
+  "id": "wf-audio",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈20 мин. Владение: modules/integrations/audio/. Единый аудиоконтекст и пространственный кроссфейд без щелчков; непрерывность окружения и музыки.",
+  "after": [
+   "wf-host"
+  ]
+ },
+ {
+  "id": "wf-story-map",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: narrative/world-story.md. История из подтверждённых сюжетов: взаимосвязанные открытия, причины, последствия, альтернативные маршруты; не выдумывать канон.",
+  "after": []
+ },
+ {
+  "id": "wf-causal",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈20 мин. Владение: modules/causality.mjs. Защитить от повторных событий и противоречивого сохранения: проверка фактов, выборов, последовательности, ID и наград.",
+  "after": []
+ },
+ {
+  "id": "wf-quests",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/quests/. Связать реальные события с правилами; альтернативный путь достижим, прежние решения сохраняются.",
+  "after": [
+   "wf-story-map",
+   "wf-causal",
+   "wf-actions"
+  ]
+ },
+ {
+  "id": "wf-inventory",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈20 мин. Владение: modules/integrations/inventory/. Перенос предметов и наград через переход без дублирования и исчезновения.",
+  "after": [
+   "wf-host",
+   "wf-causal"
+  ]
+ },
+ {
+  "id": "wf-checkpoints",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: modules/integrations/checkpoints/. Восстановление положения, камеры, инвентаря, фактов; ошибочный переход атомарно откатывается.",
+  "after": [
+   "wf-causal",
+   "wf-physics"
+  ]
+ },
+ {
+  "id": "wf-stream",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: modules/integrations/streaming/. Предзагрузка соседнего мира, активные чанки удерживаются, бюджет ограничен; при сбое исходный мир играбелен.",
+  "after": [
+   "wf-pair-playable"
+  ]
+ },
+ {
+  "id": "wf-gpu",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/gpu/. GPUResourcePool, контентные ключи, референс-каунты, освобождение ресурсов; повторные переходы не наращивают память.",
+  "after": [
+   "wf-stream"
+  ]
+ },
+ {
+  "id": "wf-lod",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/lod/. Гистерезис LOD, instancing, culling, impostors без мерцания и потери защищённой графики.",
+  "after": [
+   "wf-stream"
+  ]
+ },
+ {
+  "id": "wf-mobile",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈25 мин. Владение: modules/integrations/mobile/. Atlas Lithium: адаптивное качество, кадровый бюджет, стабильное управление; измерены FPS и память.",
+  "after": [
+   "wf-gpu",
+   "wf-lod"
+  ]
+ },
+ {
+  "id": "wf-asset-size",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P2; ≈25 мин. Владение: modules/integrations/asset-sizing/. Оптимизировать самостоятельные модели с сохранением текстур, анимаций и идентичности; измерить выигрыш.",
+  "after": [
+   "wf-src-models"
+  ]
+ },
+ {
+  "id": "wf-join-visual",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈30 мин. Владение: lab:world-fusion/game-shell/. Включить визуальные мосты в сборку; двусторонний проход, туман, тени, геометрия и анимации непрерывны.",
+  "after": [
+   "wf-pair-playable",
+   "wf-corridor",
+   "wf-atmosphere",
+   "wf-geometry",
+   "wf-biomes",
+   "wf-style",
+   "wf-life"
+  ]
+ },
+ {
+  "id": "wf-join-systems",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈30 мин. Владение: lab:world-fusion/game-shell/. Подключить геймплей и историю, пройти маршрут, продолжить после сохранения; нет критических дефектов.",
+  "after": [
+   "wf-join-visual",
+   "wf-camera",
+   "wf-controls",
+   "wf-hero",
+   "wf-physics",
+   "wf-actions",
+   "wf-quests",
+   "wf-inventory",
+   "wf-checkpoints",
+   "wf-audio"
+  ]
+ },
+ {
+  "id": "wf-join-perf",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: lab:world-fusion/game-shell/. Включить стриминг и LOD, повторить переходы без роста памяти/стопорения; замер телефона и ПК.",
+  "after": [
+   "wf-join-systems",
+   "wf-mobile"
+  ]
+ },
+ {
+  "id": "wf-three-worlds",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈30 мин. Владение: lab:world-fusion/game-shell/. Добавить Путь к небу третьей непрерывной областью: обратимый проход, общая история, сохранены механики.",
+  "after": [
+   "wf-join-perf",
+   "wf-sky-adapt",
+   "wf-water"
+  ]
+ },
+ {
+  "id": "wf-expand",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P1; ≈30 мин. Владение: adapters/expansion/; lab:world-fusion/expansion/. Выбрать следующий подтверждённый совместимый мир; создать отдельные исполнимые атомы адаптации и интеграции.",
+  "after": [
+   "wf-three-worlds",
+   "wf-catalog-join"
+  ]
+ },
+ {
+  "id": "wf-final",
+  "code": "R",
+  "pkg": "meta-world-fusion-engine",
+  "what": "P0; ≈25 мин. Владение: lab:world-fusion/release-candidate/. Собрать доступный автономный кандидат: три оригинальных мира, обратимые переходы, сюжет/состояние, мобильное управление; общий выпуск по разрешению.",
+  "after": [
+   "wf-three-worlds",
+   "wf-join-perf"
+  ]
  }
 ]

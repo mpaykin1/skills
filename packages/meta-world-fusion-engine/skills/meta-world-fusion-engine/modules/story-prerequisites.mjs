@@ -1,0 +1,1 @@
+export function availableEvents(events,completed){const done=new Set(completed);return events.filter(e=>!done.has(e.id)&&(e.requires??[]).every(id=>done.has(id))&&!(e.excludes??[]).some(id=>done.has(id)));}
