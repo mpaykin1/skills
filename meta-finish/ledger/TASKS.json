@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 93,
+  "revision": 94,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -11484,6 +11484,135 @@
           "note": "План зарегистрирован, игра не реализована."
         }
       ]
+    },
+    {
+      "id": "meta-hand-drawn-engine-HD01",
+      "project": "meta-hand-drawn-engine",
+      "title": "Запуск и исправление GPU-адаптера",
+      "source": "Owner-authored META HAND-DRAWN ENGINE 0.8.0; archive META_HAND_DRAWN_ENGINE_v0.8.zip (SHA256 fa2d96203602b9dd8ffe29be50524db9a182f2b464408701397664a41e080046), saved in ChatGPT Library and personal plugin; original v0.7 retained.",
+      "goal": "Стабильная рукописная 3D-графика в автономной сцене",
+      "acceptance": [
+        "Реальный WebGL2 запуск всех 5 режимов и исходного режима, нет shader/JS ошибок",
+        "Вращение камеры, движущиеся объекты и линии без мерцания; сравнить одинаковые кадры",
+        "Chromium и WebKit/iPhone в обеих ориентациях, автономность"
+      ],
+      "priority": 0,
+      "status": "discovered",
+      "checkpoint": "InkMonastery.html SHA256 61c06863c1b562253d5a9410c6fcf8899810cd47622f06baa6cb8b98df8a1f07",
+      "dependencies": [],
+      "blocker": "Локальный Chromium executable отсутствует; физический iPhone не проверен. JS синтаксис и ZIP проверены. Не считать GPU работающим без кадра.",
+      "nextAction": "Восстановить рабочий браузерный GPU/CPU WebGL2 runtime, открыть InkMonastery.html из пакета v0.8, устранить ошибки компиляции и визуальные дефекты.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": "Source/ZIP and JS syntax only; actual WebGL rendering not verified",
+      "updatedAt": "2026-12-20",
+      "history": [
+        {
+          "at": "2026-12-20",
+          "status": "discovered",
+          "note": "Owner requested registration of remaining work. Candidate v0.8 saved; no task claimed or marked done."
+        }
+      ]
+    },
+    {
+      "id": "meta-hand-drawn-engine-HD02",
+      "project": "meta-hand-drawn-engine",
+      "title": "Поддержка всех типов игровых материалов",
+      "source": "Owner-authored META HAND-DRAWN ENGINE 0.8.0; archive META_HAND_DRAWN_ENGINE_v0.8.zip (SHA256 fa2d96203602b9dd8ffe29be50524db9a182f2b464408701397664a41e080046), saved in ChatGPT Library and personal plugin; original v0.7 retained.",
+      "goal": "Универсальное подключение без потери эффектов и анимаций",
+      "acceptance": [
+        "Интеграция с EffectComposer, корректные read/write buffer, bloom и UI",
+        "Alpha-test, прозрачные материалы, particles, custom shader/deformation, skinned/morph/instanced меши и clipping; явные маски исключения",
+        "Контур и штрих остаются привязаны к движущейся модели и не мерцают; не искажаются глубина и освещение"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "InkMonastery.html SHA256 61c06863c1b562253d5a9410c6fcf8899810cd47622f06baa6cb8b98df8a1f07",
+      "dependencies": [
+        "meta-hand-drawn-engine-HD01"
+      ],
+      "blocker": "v0.8 имеет отдельный G-buffer обычных opaque built-ins и исключения; прозрачный композит и нестандартные материалы не универсальны.",
+      "nextAction": "Расширить G-buffer и отдельный прозрачный compositing; проверять на реальных сценах, сохранять original fallback.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": "Source/ZIP and JS syntax only; actual WebGL rendering not verified",
+      "updatedAt": "2026-12-20",
+      "history": [
+        {
+          "at": "2026-12-20",
+          "status": "discovered",
+          "note": "Owner requested registration of remaining work. Candidate v0.8 saved; no task claimed or marked done."
+        }
+      ]
+    },
+    {
+      "id": "meta-hand-drawn-engine-HD03",
+      "project": "meta-hand-drawn-engine",
+      "title": "Интеграция в существующую игру и Atlas Lithium",
+      "source": "Owner-authored META HAND-DRAWN ENGINE 0.8.0; archive META_HAND_DRAWN_ENGINE_v0.8.zip (SHA256 fa2d96203602b9dd8ffe29be50524db9a182f2b464408701397664a41e080046), saved in ChatGPT Library and personal plugin; original v0.7 retained.",
+      "goal": "Проверяемое повторное использование скилла в оригинальной игре",
+      "acceptance": [
+        "Одна существующая авторская игра в автономном HTML с переключателем оригинал/рисунок, без подмены ассетов",
+        "Физика, анимации, коллизии, управление и эффекты не деградируют",
+        "Реальное измерение FPS/памяти на телефоне, целевой 50 FPS если достижимо без визуального ущерба, Atlas Lithium и HYBRID подключены по подтвержденной необходимости"
+      ],
+      "priority": 1,
+      "status": "discovered",
+      "checkpoint": "InkMonastery.html SHA256 61c06863c1b562253d5a9410c6fcf8899810cd47622f06baa6cb8b98df8a1f07",
+      "dependencies": [
+        "meta-hand-drawn-engine-HD01",
+        "meta-hand-drawn-engine-HD02"
+      ],
+      "blocker": "Только демонстрация; реальная игра и Atlas Lithium/HYBRID не проверены.",
+      "nextAction": "Выбрать совместимую утверждённую существующую игру, восстановить точный исходник и внедрить adapter, сравнить в одинаковой сцене.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": "Source/ZIP and JS syntax only; actual WebGL rendering not verified",
+      "updatedAt": "2026-12-20",
+      "history": [
+        {
+          "at": "2026-12-20",
+          "status": "discovered",
+          "note": "Owner requested registration of remaining work. Candidate v0.8 saved; no task claimed or marked done."
+        }
+      ]
+    },
+    {
+      "id": "meta-hand-drawn-engine-HD04",
+      "project": "meta-hand-drawn-engine",
+      "title": "Синхронизация источников и восстановление истории",
+      "source": "Owner-authored META HAND-DRAWN ENGINE 0.8.0; archive META_HAND_DRAWN_ENGINE_v0.8.zip (SHA256 fa2d96203602b9dd8ffe29be50524db9a182f2b464408701397664a41e080046), saved in ChatGPT Library and personal plugin; original v0.7 retained.",
+      "goal": "Одна воспроизводимая версия скилла во всех разрешённых зеркалах",
+      "acceptance": [
+        "Проверенный исходный пакет в GitHub sandbox branch/PR и точный readback; каталог META ARTIFACTS и доступные зеркала",
+        "Не изменять main/meta6; не считать PR принятым релизом",
+        "Сверить оригинальные v0.1–0.6 при их наличии; v0.7 сохранён точно, если исходники ранних демо отсутствуют — явно обозначить пробел"
+      ],
+      "priority": 2,
+      "status": "discovered",
+      "checkpoint": "InkMonastery.html SHA256 61c06863c1b562253d5a9410c6fcf8899810cd47622f06baa6cb8b98df8a1f07",
+      "dependencies": [],
+      "blocker": "Нативный пакет 0.8.0 создан и прочитан по инвентарю; зеркала GitHub, каталог и ранние точные исходники пока не подтверждены.",
+      "nextAction": "Синхронизировать полностью доступный пакет с подтверждением лицензии и guarded PR; не публиковать приватные идентификаторы.",
+      "owner": null,
+      "leaseUntil": null,
+      "attempts": 0,
+      "result": null,
+      "verification": "Source/ZIP and JS syntax only; actual WebGL rendering not verified",
+      "updatedAt": "2026-12-20",
+      "history": [
+        {
+          "at": "2026-12-20",
+          "status": "discovered",
+          "note": "Owner requested registration of remaining work. Candidate v0.8 saved; no task claimed or marked done."
+        }
+      ]
     }
   ],
   "projects": {
@@ -13851,6 +13980,28 @@
         "reportedSha256": "f8932cae13284e02afd1fd08a95a579c233369b60972ad091d59d32958e50047",
         "state": "owner_prerelease_asset_located_bytes_not_verified_or_integrated"
       }
+    },
+    "meta-hand-drawn-engine": {
+      "title": "META HAND-DRAWN ENGINE",
+      "sourcePlan": "Owner-authored META HAND-DRAWN ENGINE 0.8.0; archive META_HAND_DRAWN_ENGINE_v0.8.zip (SHA256 fa2d96203602b9dd8ffe29be50524db9a182f2b464408701397664a41e080046), saved in ChatGPT Library and personal plugin; original v0.7 retained.",
+      "nextTask": "meta-hand-drawn-engine-HD01",
+      "htmlArtifacts": [
+        {
+          "name": "InkMonastery.html",
+          "sha256": "61c06863c1b562253d5a9410c6fcf8899810cd47622f06baa6cb8b98df8a1f07",
+          "state": "candidate_source_syntax_verified_runtime_pending"
+        }
+      ],
+      "artifactStatus": "v0.8.0_private_plugin_saved_readback; GPU and mirrors pending",
+      "reuseCandidates": [
+        "Atlas Lithium",
+        "HYBRID Living Engine",
+        "Hand-Drawn Cartoon Engine",
+        "META Texture Integrity Guard",
+        "META Code-to-Reference Benchmark"
+      ],
+      "producer": "META Hand-Drawn Engine opaque source adapter; stable Canvas strokes",
+      "preferredRecoveryCandidate": "META_HAND_DRAWN_ENGINE_v0.8.zip"
     }
   },
   "storage": {
@@ -13896,6 +14047,19 @@
         "addedIds": [
           "meta-living-mystery-worlds-truth-graph"
         ]
+      },
+      "lastTargetedCheck": {
+        "at": "2026-12-20",
+        "ownedPluginMetadata": 70,
+        "libraryScope": "targeted v0.7 source, v0.8 archive, demo; not full library",
+        "automationHistory": "unknown; no schedules changed",
+        "addedIds": [
+          "meta-hand-drawn-engine-HD01",
+          "meta-hand-drawn-engine-HD02",
+          "meta-hand-drawn-engine-HD03",
+          "meta-hand-drawn-engine-HD04"
+        ],
+        "note": "Scoped owner-requested registration; unrelated tasks and leases unchanged."
       }
     }
   }
