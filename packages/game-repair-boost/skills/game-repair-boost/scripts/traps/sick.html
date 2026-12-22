@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Больная игра</title>
+<!-- Нарочно сломано. Каждую болезнь доктор обязан найти (selftest.mjs). -->
+<link rel="stylesheet" href="https://fonts.example.com/css?family=X">
+<style>body{margin:0;background:#223}canvas{display:block;width:100vw;height:160vh}#fire{position:fixed;right:20px;bottom:20px;width:70px;height:70px}#veil{position:fixed;right:0;bottom:0;width:120px;height:120px}#play{position:fixed;left:30%;top:50%;width:120px;height:50px}</style>
+<canvas></canvas><button id="play">Играть</button><button id="fire">Огонь</button><div id="veil"></div>
+<script>
+let t = 0, P = { x: 50 };                       // короткие имена снаружи: на площадке будет «уже объявлено»
+const c = document.querySelector('canvas'), x = c.getContext('2d'); c.width = 390; c.height = 1300; let ac, on;
+const back = localStorage.getItem('save'); localStorage.setItem('save', '1');
+document.getElementById('play').onclick = e => { e.target.remove(); on = 1; ac = new AudioContext(); if (back) document.getElementById('hint').classList.add('ok'); }; // подсказки у вернувшегося нет
+let taps = 0; addEventListener('pointerdown', () => { if (on && ++taps === 5) undefinedShot(); });
+setInterval(() => { if (!ac) return; const l = ac.createOscillator(), g = ac.createGain(); g.gain.value = .001; l.connect(g).connect(ac.destination); l.start(); }, 200); // вечные голоса
+function f() { requestAnimationFrame(f); t++; const w = x.createLinearGradient(0, 0, 0, 1300); w.addColorStop(0, '#345'); w.addColorStop(1, '#a63'); x.fillStyle = w; x.fillRect(0, 0, 390, 1300); const d = x.getImageData(0, 0, 390, 600); for (let i = 0; i < d.data.length; i += 4) d.data[i] += t & 15; x.putImageData(d, 0, 0); x.fillStyle = '#fd7'; x.fillRect((P.x + t) % 390, 400, 40, 40); }
+f();
+</script></html>
