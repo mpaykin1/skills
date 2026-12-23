@@ -3,14 +3,14 @@
 // Зерно -> параметры формы (uTfP0, uTfP1) и палитра (uTfC0..uTfC2). Шейдер один на все зёрна: смена зерна = смена чисел, без перекомпиляции.
 (function (root) {
   'use strict';
-  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/' };
+  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/', atmos: '/*ATMOS*/' };
   const NAMES = ['stone', 'brick', 'concrete', 'plaster', 'metal', 'rust', 'wood', 'fabric', 'tiles', 'glass'];
   const LIVE = { breath: 1, bloodBack: 2, scratch: 4, veins: 8, paper: 16, faces: 32, hands: 64, rustGrow: 128, stepCrack: 256, uvBlood: 512, fogText: 1024, eyes: 2048 };
   // диспетчер: один шейдер на все рецепты
   const DISPATCH = 'uniform int uTfRecipe;\nTFm tfRecipe(int r,TFs s){switch(r){' +
     NAMES.map((n, i) => `case ${i}:return tf_${n}(s);`).join('') + '}return tf_plaster(s);}\n' +
-    'TFm tfSurface(TFs s){tfUse();TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);return m;}\n';
-  const glsl = () => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + DISPATCH;
+    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);return m;}\n';
+  const glsl = () => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + DISPATCH;
 
   // детерминированный генератор (mulberry32)
   function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -61,6 +61,15 @@
     if (only) { const keys = ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust']; keys.forEach((k, i) => { if (!only.includes(k)) (i < 4 ? w.W0 : w.W1)[i % 4] = 0; }); }
     return w;
   }
+  // атмосфера и погода из зерна (небо, туман, ореолы, вид мокрого) — те же пределы, что tfAtmosVary
+  const SKY = [['#0d121f', '#262d3a', '#fff5dc'], ['#0f140f', '#2a3128', '#f2f0d8'], ['#170a0d', '#33232a', '#ff7350'], ['#0a0c14', '#1f2333', '#dfe6ff']];
+  function atmos(seed, o) { const r = rng((seed | 0) * 17 + 401), f = SKY[Math.floor(r() * SKY.length)];
+    const A = { A0: [R(r, .2, .95), R(r, .3, 1.3), r(), r() * r()], A1: [R(r, .004, .034), R(r, -.2, .4), R(r, .7, 2.3), R(r, .3, 1.3)],
+      A2: [Math.floor(r() * 4), R(r, .3, 1.2), R(r, .5, 1.3), Math.floor(r() * 5)], A3: [r(), R(r, .4, 1.2), r(), R(r, .3, 1)],
+      sky: hex(f[0]), fog: hex(f[1]), moon: hex(f[2]) };
+    if (o) { if (o.halo != null) A.A2[0] = o.halo; if (o.wet != null) A.A2[3] = o.wet; if (o.fog != null) A.A1[0] = o.fog; if (o.cloud != null) A.A0[0] = o.cloud; }
+    return A; }
+  const ACC = { snow: 0, frost: 1, mud: 2, ash: 3 };
   // строки надписей (белым по чёрному). Холст рисуется один раз и уходит в видеокарту.
   function textCanvas(lines) {
     lines = lines || ['НЕ ОБОРАЧИВАЙСЯ', 'ОН ЗА ТОБОЙ', 'ВЫПУСТИ НАС', 'ПОМОГИ МНЕ'];
@@ -110,7 +119,7 @@
       uTfRecipe: { value: p.recipe }, uTfSeed: { value: p.seed }, uTfP0: { value: new THREE.Vector4(...p.P0) }, uTfP1: { value: new THREE.Vector4(...p.P1) },
       uTfC0: { value: new THREE.Color(...p.C0) }, uTfC1: { value: new THREE.Color(...p.C1) }, uTfC2: { value: new THREE.Color(...p.C2) },
       uTfW0: { value: new THREE.Vector4(...w.W0) }, uTfW1: { value: new THREE.Vector4(...w.W1) }, uTfLive: { value: o.live | 0 },
-      uTfLv: { value: new THREE.Vector4(0, 0, 0, o.row) }, uTfTouch: { value: new THREE.Vector4(0, 0, 0, -1) },
+      uTfLv: { value: new THREE.Vector4(0, 0, 0, o.row) }, uTfAcc: { value: new THREE.Vector4(...(o.acc || [0, 0, 0, 0])) }, uTfTouch: { value: new THREE.Vector4(0, 0, 0, -1) },
       uTfTxt: { value: new THREE.Vector2(...(o.txt || [0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
     };
     mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1;
@@ -125,11 +134,11 @@
 float tfWl;vec3 tfn=normalize(vTfN);vec2 tfp=tfPlanar(vTfL,tfn,tfWl);TFs tfs;tfs.p=tfp;tfs.lp=vTfL;tfs.n=tfn;tfs.fw=length(fwidth(vTfL));tfs.wall=tfWl;tfs.y=vTfL.y-uTfY0;
 vec3 tfL=vTfW-uTfLight;float tfd=length(tfL);tfs.beam=smoothstep(uTfCone.x,uTfCone.y,dot(tfL/tfd,uTfLightDir))*clamp(3./(1.+tfd*tfd*.3),0.,1.);
 float tfk=dot(normalize(vTfW-cameraPosition),uTfCamDir);tfs.look=tfk;tfs.ecc=clamp((1.-tfk)/(1.-uTfFov),0.,1.);
-TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tfm.wet);diffuseColor.a*=tfm.a;`)
+vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tfm.wet);diffuseColor.a*=tfm.a;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*mix(tfm.r,.08,tfm.wet);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*tfm.m;')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=tfBump(-vViewPosition,normal,tfm.h*uTfBump);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=tfm.e;');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(uTfAcc.x>0.){tfAccum(tfm,tfs,normalize((vec4(normal,0.)*viewMatrix).xyz));diffuseColor=tfD0*vec4(tfm.c*(1.-.35*tfm.wet),tfm.a);roughnessFactor=roughness*mix(tfm.r,.08,tfm.wet);metalnessFactor=metalness*tfm.m;}\ntotalEmissiveRadiance+=tfm.e;');
     };
     mat.needsUpdate = true; return u;
   }
@@ -138,8 +147,11 @@ TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tfm.wet);diffuseColor.a*=
     const u = {
       uTfTime: { value: 0 }, uTfText: { value: tex }, uTfSteps: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -1)) },
       uTfCamDir: { value: new THREE.Vector3(0, 0, -1) }, uTfLight: { value: new THREE.Vector3() }, uTfLightDir: { value: new THREE.Vector3(0, 0, -1) },
-      uTfCone: { value: new THREE.Vector2(.82, .95) }, uTfFov: { value: .8 }
+      uTfCone: { value: new THREE.Vector2(.82, .95) }, uTfFov: { value: .8 },
+      uTfL: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uTfLc: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 0)) }
     };
+    const at = atmos(1); Object.assign(u, { uTfA0: { value: new THREE.Vector4(...at.A0) }, uTfA1: { value: new THREE.Vector4(...at.A1) }, uTfA2: { value: new THREE.Vector4(...at.A2) }, uTfA3: { value: new THREE.Vector4(...at.A3) },
+      uTfSkyC: { value: new THREE.Vector3(...at.sky) }, uTfFogC: { value: new THREE.Vector3(...at.fog) }, uTfMoonC: { value: new THREE.Vector3(...at.moon) } });
     return { u };
   }
   // раз в кадр для Three: время, камера, фонарь, шаги, прогресс «не смотрит»
@@ -151,7 +163,7 @@ TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tfm.wet);diffuseColor.a*=
     if (watcher) watcher.steps.forEach((s, i) => u.uTfSteps.value[i].set(s[0], s[1], s[2], s[3]));
   };
 
-  const API = { glsl, NAMES, LIVE, params, wear, textCanvas, Watcher, three, rng, version: '1.0.0' };
+  const API = { glsl, NAMES, LIVE, ACC, params, wear, atmos, textCanvas, Watcher, three, rng, version: '1.1.0' };
   root.TextureForge = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

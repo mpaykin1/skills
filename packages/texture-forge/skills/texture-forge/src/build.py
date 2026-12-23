@@ -4,7 +4,7 @@ src,out=sys.argv[1],sys.argv[2]; os.makedirs(out,exist_ok=True)
 R=lambda f:open(os.path.join(src,f),encoding='utf-8').read()
 def mini(g): # убрать комментарии и лишние пробелы (на видеокарту уходит то же самое)
     g=re.sub(r'//[^\n]*','',g); g=re.sub(r'[ \t]+',' ',g); g=re.sub(r'\n\s*\n+','\n',g); return g.strip()
-parts={k:R(k+'.glsl') for k in ['core','recipes','wear','live']}
+parts={k:R(k+'.glsl') for k in ['core','recipes','wear','live','atmos']}
 api=R('api.js')
 for k,v in parts.items(): api=api.replace("'/*%s*/'"%k.upper(),json.dumps(mini(v),ensure_ascii=False))
 open(os.path.join(out,'texture-forge.js'),'w',encoding='utf-8').write(api)
@@ -25,11 +25,23 @@ live_names={1:('Стены дышат','штукатурка медленно в
 6:('Лица в сырости','видны только краем глаза'),7:('Ладони на стекле','проступают изнутри одна за другой'),8:('Ржавчина ползёт','от места, где коснулись'),
 9:('Трещина за шагами','плитка трескается и бежит следом'),10:('Кровь в луче фонаря','видна только в свете, как под ультрафиолетом'),11:('Надписи на запотевшем стекле','пальцем, буква за буквой'),12:('Сучки-глаза','моргают, жмурятся от фонаря')}
 order=[1,2,3,4,5,6,7,8,9,10,11,12]
+A=parts['atmos']
+def fsz(*names):
+    t=0
+    for n in names:
+        m=re.search(r'\n[a-zA-Z0-9]+ '+n+r'\(.*?\n(?=[a-zA-Z/]|$)',A,re.S)
+        t+=len(mini(m.group(0)).encode()) if m else 0
+    return t
+fam=[('Мокрое, лёд, грязь, нефть','5 видов поверхности с отражениями фонарей, фар и стоп-сигналов',fsz('tfWet','tfReflect')),
+('Слоистый туман','до 4 пластов, ползут с разной скоростью, из них выплывают дома',fsz('tfFog','tfSkyline')),
+('Ореолы','мягкий, кольцо 22°, лучи инея, радужный венец',fsz('tfHaloOne','tfHalo')),
+('Живое небо','тучи, луна с фазой, звёзды, далёкие вспышки',fsz('tfSky','tfCloud','tfFlash','tfMoonDir')),
+('Налипание','снег, иней, грязь, пепел; сдувается на скорости',fsz('tfAccum'))]
 kb=lambda b:('%.1f'%(b/1024)).replace('.',',')
-items=[{'name':n,'desc':d,'kb':kb(recs.get(i+1,0))} for i,(n,d) in enumerate(names)]+[{'name':live_names[k][0],'desc':live_names[k][1],'kb':kb(lv.get(k,0))} for k in order]
+items=[{'name':n,'desc':d,'kb':kb(recs.get(i+1,0))} for i,(n,d) in enumerate(names)]+[{'name':live_names[k][0],'desc':live_names[k][1],'kb':kb(lv.get(k,0))} for k in order]+[{'name':n,'desc':d,'kb':kb(z)} for n,d,z in fam]
 corekb=len(mini(parts['core']).encode())+len(mini(parts['wear']).encode())
 info={'items':items,'total':'Ядро и износ — %s КБ, вся библиотека — %s КБ.'%(kb(corekb),kb(len(api.encode())))}
 html=R('template.html').replace('/*INFO*/',json.dumps(info,ensure_ascii=False)).replace('/*TF*/',api.replace('</script','<\\/script')).replace('/*DEMO*/',R('demo.js'))
 open(os.path.join(out,'demo.html'),'w',encoding='utf-8').write(html)
-json.dump({'recipes':recs,'live':lv,'core_wear':corekb,'lib':len(api.encode()),'demo':len(html.encode())},open(os.path.join(out,'sizes.json'),'w'),indent=1)
+json.dump({'recipes':recs,'live':lv,'atmos':{n:z for n,_,z in fam},'atmos_total':len(mini(A).encode()),'core_wear':corekb,'lib':len(api.encode()),'demo':len(html.encode())},open(os.path.join(out,'sizes.json'),'w'),indent=1)
 print(json.dumps({'lib':len(api.encode()),'demo':len(html.encode()),'core_wear':corekb,'recipes':recs,'live':lv}))

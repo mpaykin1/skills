@@ -13,7 +13,7 @@ void main(){vL=aP;vN=aN;vW=aP;gl_Position=uVP*vec4(aP,1.);}`;
   const FS = `#version 300 es
 precision highp float;precision highp int;
 in vec3 vL,vN,vW;out vec4 o;
-uniform vec3 uCam,uCamDir,uLight,uLightDir,uAmb,uAxis,uOrg;uniform vec2 uCone;uniform float uFov,uY0,uRad,uEcc,uExpo,uFogK,uLightK;uniform int uMap,uVoid;
+uniform vec3 uCam,uCamDir,uLight,uLightDir,uAmb,uAxis,uOrg;uniform vec2 uCone;uniform float uFov,uY0,uRad,uEcc,uExpo,uFogK,uLightK,uTilt;uniform int uMap,uVoid;
 ${TF.glsl()}
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -26,7 +26,7 @@ void main(){
  vec3 L=vW-uLight;float ld=length(L);float spot=smoothstep(uCone.x,uCone.y,dot(L/ld,uLightDir));s.beam=spot*clamp(3./(1.+ld*ld*.3),0.,1.);
  float k=dot(normalize(vW-uCam),uCamDir);s.look=k;s.ecc=uEcc>=0.?uEcc:clamp((1.-k)/(1.-uFov),0.,1.);
  TFm m=tfSurface(s);
- vec3 N=tfBump(vW,n,m.h);vec3 V=normalize(uCam-vW),Ld=-L/ld,H=normalize(Ld+V);
+ vec3 N=tfBump(vW,n,m.h);tfAccum(m,s,normalize(N+vec3(0,uTilt,0)));vec3 V=normalize(uCam-vW),Ld=-L/ld,H=normalize(Ld+V);
  float r=mix(m.r,.07,m.wet);vec3 al=m.c*(1.-.35*m.wet);float dif=max(dot(N,Ld),0.);
  float a2=pow(max(r,.06),4.),nh=max(dot(N,H),0.),dd=nh*nh*(a2-1.)+1.,D=a2/(3.1416*dd*dd);
  vec3 F0=mix(vec3(.04),al,m.m);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);
@@ -36,6 +36,32 @@ void main(){
  float cd=length(uCam-vW);col=mix(col,vec3(.006,.007,.009),1.-exp(-cd*uFogK));
  col=aces(col*uExpo);vec2 fc=gl_FragCoord.xy;float gr=fract(sin(dot(floor(fc),vec2(12.9898,78.233)))*43758.5453)-.5;
  col+=gr*.016*(.35+col);col=pow(col,vec3(1./2.2));o=vec4(col,m.a);}`;
+  // улица: вся сцена считается на каждом пикселе (небо, туман, силуэты, мокрая дорога, огни) — ни одной модели
+  const SFS = `#version 300 es
+precision highp float;precision highp int;out vec4 o;
+uniform vec4 uRect;uniform vec3 uRo,uF,uR,uU;uniform float uFovT,uExpo,uWet;
+${TF.glsl()}
+vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){vec2 q=(gl_FragCoord.xy-uRect.xy)/uRect.zw*2.-1.;q.x*=uRect.z/uRect.w;vec3 rd=normalize(uF+(q.x*uR+q.y*uU)*uFovT),ro=uRo;
+ tfUse();tfAtmosUse();
+ float tg=rd.y<-1e-4?-ro.y/rd.y:1e5;vec3 w1,w2;float t1=tfSkyline(ro,rd,48.,1.,w1),t2=tfSkyline(ro,rd,92.,2.,w2);
+ float th=1e5;int hk=0;vec3 win=vec3(0);if(tg<th){th=tg;hk=1;}if(t1>0.&&t1<th){th=t1;hk=2;win=w1;}else if(t2>0.&&t2<th){th=t2;hk=2;win=w2;}
+ // столбы фонарей
+ for(int i=0;i<8;i++){vec4 L=uTfL[i];if(L.w<=0.||uTfLc[i].w>.5)continue;vec2 oc=ro.xz-(L.xz+vec2(sign(L.x)*.6,0.));vec2 dd=rd.xz;float a=dot(dd,dd),b=dot(oc,dd),c=dot(oc,oc)-.0064,h=b*b-a*c;
+  if(h>0.){float t=(-b-sqrt(h))/a;float y=ro.y+rd.y*t;if(t>0.&&t<th&&y<L.y+.25){th=t;hk=3;}}}
+ vec3 P=ro+rd*min(th,700.);vec3 col;
+ TFs s;s.p=P.xz;s.lp=P;s.n=vec3(0,1,0);s.fw=length(fwidth(P));s.wall=0.;s.y=0.;s.beam=0.;s.ecc=0.;s.look=1.;
+ if(hk==1){float side=step(4.6,abs(P.x));TFm m;
+  if(side<.5){tfC0=vec3(.075);tfC1=vec3(.11,.105,.1);tfC2=vec3(.05);tfP0=vec4(0.,.7,60.,60.);tfP1=vec4(0.,.3,0.,0.);m=tf_concrete(s);
+   float ln=tfLn(abs(P.x),.06,s.fw)*step(.45,fract(P.z/6.))+tfLn(abs(abs(P.x)-4.3),.05,s.fw);m.c=mix(m.c,vec3(.55,.53,.45),ln*.85);}
+  else{tfC0=vec3(.28,.27,.25);tfC1=vec3(.22);tfC2=vec3(.08);tfP0=vec4(.35,0.,.2,.006);tfP1=vec4(.1,.8,0.,0.);m=tf_tiles(s);}
+  tfWet(m,s,uWet);vec3 N=tfBump(P,vec3(0,1,0),m.h);vec3 V=-rd;
+  vec3 dif=uTfFogC*.25;for(int i=0;i<8;i++){vec4 L=uTfL[i];if(L.w<=0.)continue;vec3 d=L.xyz-P;float dl=length(d);dif+=uTfLc[i].rgb*L.w*max(dot(N,d/dl),0.)*6./(1.+dl*dl*.08);}
+  col=m.c*(1.-.4*m.wet)*dif+tfReflect(P,N,V,mix(m.r,.05,m.wet),m.wet)+m.e;}
+ else if(hk==2)col=tfFogC*.18+win*.9;else if(hk==3)col=vec3(.012);else col=tfSky(rd);
+ vec4 f=tfFog(ro,rd,th);col=col*f.a+f.rgb;col+=tfHalo(ro,rd,th);
+ for(int i=0;i<8;i++){vec4 L=uTfL[i];if(L.w<=0.)continue;vec3 d=L.xyz-ro;float dl=length(d);if(dl>th+.6)continue;float an=acos(clamp(dot(rd,d/dl),-1.,1.));col+=uTfLc[i].rgb*L.w*2.5*smoothstep(.06/dl+.002,0.,an);}
+ col=aces(col*uExpo);float gr=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)-.5;col+=gr*.016*(.35+col);o=vec4(pow(col,vec3(1./2.2)),1.);}`;
   const AVS = `#version 300 es
 in vec2 aQ;void main(){gl_Position=vec4(aQ,0.,1.);}`;
   const AFS = `#version 300 es
@@ -77,7 +103,11 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   const TILES = [...NM.map((n, i) => ({ r: i, live: 0, kind: 'mat' })),
     { r: 3, live: L.breath, wear: .25 }, { r: 1, live: L.bloodBack }, { r: 3, live: L.scratch, row: 0 }, { r: 2, live: L.veins, wear: .2 },
     { r: 3, live: L.paper }, { r: 2, live: L.faces, wear: .3 }, { r: 9, live: L.hands }, { r: 4, live: L.rustGrow },
-    { r: 8, live: L.stepCrack }, { r: 1, live: L.uvBlood }, { r: 9, live: L.fogText, row: 2 }, { r: 6, live: L.eyes }];
+    { r: 8, live: L.stepCrack }, { r: 1, live: L.uvBlood }, { r: 9, live: L.fogText, row: 2 }, { r: 6, live: L.eyes },
+    { fam: 'wet', scene: 1 }, { fam: 'fog', scene: 1 }, { fam: 'halo', scene: 1 }, { fam: 'sky', scene: 1 }, { fam: 'acc', r: 1, live: 0 }];
+  // виды для «6 рядом»: у семейств погоды каждый вид свой
+  const FOGS = [.006, .012, .02, .03, .016, .026], CLOUDS = [.25, .5, .75, .95, .4, .85];
+  const ACCV = [[1, 0, 0], [9, 1, 0], [4, 2, .5], [6, 3, 0], [4, 0, -1], [2, 1, 0]]; // рецепт, вид налипания, скорость (-1 = ветер то сильнее, то слабее)
   const LAB = /[?&]lab=1/.test(location.search); // проверка слоёв износа по одному (для бота)
   if (LAB) { TILES.length = 0; ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust'].forEach((k, j) => TILES.push({ r: 2, live: 0, only: [k], lab: 1 })); TILES.push({ r: 1, live: L.veins }, { r: 1, live: L.uvBlood }, { r: 3, live: L.paper }); }
   TILES.forEach((t, i) => { t.i = i; t.info = INFO.items[i] || {}; });
@@ -114,7 +144,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   // ---------- состояние ----------
   const S = { mode: 'gallery', ascii: false, wear: .45, base: 1 + Math.floor(Math.random() * 9000), zoom: -1, scroll: 0, vScroll: 0, expo: 1, expoT: 1, pending: null, t0: performance.now(), q: .8, fps: 60 };
   const cam = { p: [0, 1.62, -.8], yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, man: 0, walk: -.8, dir: -1, lastStep: [0, -.8], ld: [0, 0, -1], idle: 99 };
-  let P = null, A = null, glyph = null, fbo = null, U = {}, AU = {};
+  let P = null, A = null, SP = null, glyph = null, fbo = null, U = {}, AU = {}, SU = {};
   const quad = (() => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return vao; })();
   // текстура надписей
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, TF.textCanvas()); gl.generateMipmap(gl.TEXTURE_2D);
@@ -124,7 +154,8 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
   bar.style.width = '35%';
   prog(VS, FS, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
-    for (const n of ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt']) U[n] = gl.getUniformLocation(p, n);
+    for (const n of ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC']) U[n] = gl.getUniformLocation(p, n);
+    bar.style.width = '70%'; prog(AVS, SFS, sp => { SP = sp; for (const n of ['uRect', 'uRo', 'uF', 'uR', 'uU', 'uFovT', 'uExpo', 'uWet', 'uTfTime', 'uTfSeed', 'uTfL', 'uTfLc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC']) SU[n] = gl.getUniformLocation(sp, n); });
     bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
     buildRoom(); setTimeout(() => { $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 900); }, 150); requestAnimationFrame(frame); });
   // ---------- математика ----------
@@ -148,12 +179,12 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (!o.voidQ) { const p = o.P, w = o.Wr;
       gl.uniform1i(U.uTfRecipe, p.recipe); gl.uniform1f(U.uTfSeed, p.seed); gl.uniform4fv(U.uTfP0, p.P0); gl.uniform4fv(U.uTfP1, p.P1); gl.uniform3fv(U.uTfC0, p.C0); gl.uniform3fv(U.uTfC1, p.C1); gl.uniform3fv(U.uTfC2, p.C2);
       gl.uniform4fv(U.uTfW0, w.W0); gl.uniform4fv(U.uTfW1, w.W1); gl.uniform1i(U.uTfLive, o.live | 0); gl.uniform4fv(U.uTfLv, lv); gl.uniform4fv(U.uTfTouch, o.touch);
-      gl.uniform1i(U.uMap, o.map | 0); gl.uniform3fv(U.uAxis, o.axis || [0, 0, 0]); gl.uniform1f(U.uRad, o.rad || 1); gl.uniform1f(U.uY0, o.y0 || 0); gl.uniform3fv(U.uOrg, o.org || [0, 0, 0]); gl.uniform2fv(U.uTfTxt, o.txt || [0, 0]); gl.uniform4fv(U.uTfSteps, steps || steps0); }
+      gl.uniform1i(U.uMap, o.map | 0); gl.uniform3fv(U.uAxis, o.axis || [0, 0, 0]); gl.uniform1f(U.uRad, o.rad || 1); gl.uniform1f(U.uY0, o.y0 || 0); gl.uniform3fv(U.uOrg, o.org || [0, 0, 0]); gl.uniform2fv(U.uTfTxt, o.txt || [0, 0]); gl.uniform4fv(U.uTfSteps, steps || steps0); gl.uniform4fv(U.uTfAcc, o.acc || [0, 0, 0, 0]); gl.uniform1f(U.uTilt, o.acc ? (o.acc[1] === 0 || o.acc[1] === 3 ? .55 : .2) : 0); }
     gl.bindVertexArray(o.m.vao); gl.drawElements(gl.TRIANGLES, o.m.n, gl.UNSIGNED_SHORT, 0);
   }
   // ---------- галерея ----------
-  function layout() { const zoomed = S.zoom >= 0; const cols = zoomed ? (TILES[S.zoom].live ? 1 : (innerWidth > innerHeight ? 3 : 2)) : innerWidth > 1100 ? 6 : innerWidth > 700 ? 4 : 3;
-    const n = zoomed ? (TILES[S.zoom].live ? 1 : 6) : TILES.length, cell = 1.72, gw = cols * cell, rows = Math.ceil(n / cols); return { cols, n, cell, gw, rows, gh: rows * cell }; }
+  function layout() { const zoomed = S.zoom >= 0; const one = zoomed && TILES[S.zoom].live && !TILES[S.zoom].fam; const cols = zoomed ? (one ? 1 : (innerWidth > innerHeight ? 3 : 2)) : innerWidth > 1100 ? 6 : innerWidth > 700 ? 4 : 3;
+    const n = zoomed ? (one ? 1 : 6) : TILES.length, cell = 1.72, gw = cols * cell, rows = Math.ceil(n / cols); return { cols, n, cell, gw, rows, gh: rows * cell }; }
   function gallery(t, dt) {
     const Ly = layout(), asp = Hpx / Wpx, hw = Ly.gw / 2 + .06, hh = hw * asp, top = hh;
     const maxS = Math.max(0, Ly.gh + .5 - 2 * hh); if (!drag.on) { S.scroll += S.vScroll * dt; S.vScroll *= Math.exp(-3.5 * dt); } if (S.scroll < 0) S.scroll = damp(S.scroll, 0, 10, dt); if (S.scroll > maxS) S.scroll = damp(S.scroll, maxS, 10, dt);
@@ -164,10 +195,11 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       const T = S.zoom >= 0 ? TILES[S.zoom] : TILES[i], c = i % Ly.cols, r = Math.floor(i / Ly.cols);
       const x = -Ly.gw / 2 + Ly.cell * (c + .5), y = top - .09 - Ly.cell * (r + 1) + .06; // низ плитки
       if (y + 1.6 < camY - hh || y > camY + hh) continue; // не видно -> не рисуем
-      const big = S.zoom >= 0 && T.live ? 1 : 0;
+      if (T.scene) { const px = tilePx(x, y, VP); drawScene(px, T.fam, S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0), S.zoom >= 0 ? i : -1, t); gl.useProgram(P); continue; }
+      let TR = T.r, acc = null; if (T.fam === 'acc') { const v = ACCV[S.zoom >= 0 ? i % 6 : 0]; TR = v[0]; acc = [.85, v[1], v[2] < 0 ? .5 + .5 * Math.sin(t * .45) : v[2], .6]; }
       const seed = S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0);
-      const o = T.o && T.o.seed === seed && T.o.wl === S.wear && T.o.zi === i ? T.o : (T.o = Object.assign({}, { r: T.r, seed, wl: S.wear, zi: i, live: T.live, row: T.row || 0, touch: [0, .8, 0, -1] }));
-      if (!o.P) { o.P = TF.params(T.r, seed); o.Wr = TF.wear(T.lab ? 1 : T.live ? (T.wear || 0) : S.wear, seed, T.only || (T.r === 9 ? [] : null)); }
+      const o = T.o && T.o.seed === seed && T.o.wl === S.wear && T.o.zi === i && T.o.r === TR ? T.o : (T.o = Object.assign({}, { r: TR, seed, wl: S.wear, zi: i, live: T.live, row: T.row || 0, touch: [0, .8, 0, -1] }));
+      o.acc = acc; if (!o.P) { o.P = TF.params(TR, seed); o.Wr = TF.wear(T.lab ? 1 : (T.live || T.fam) ? (T.wear || 0) : S.wear, seed, T.only || (TR === 9 ? [] : null)); }
       // живая плитка: прогресс «не смотрят» ходит волной, фонарь гуляет по плитке
       const ph = .5 - .5 * Math.cos(t * .33 + i), lv = [ph, T.live & L.eyes ? (Math.sin(t * .2) > .6 ? 3 : 0) : 0, ph, T.row || (T.live & L.fogText ? 2 : 0)];
       if (T.live & L.rustGrow) o.touch = [Math.sin(i) * .3, .8, 0, Math.max(0, (t * .35 + i) % 4.5 - .5)];
@@ -179,10 +211,37 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       gl.uniform3fv(U.uLight, lp); gl.uniform3fv(U.uLightDir, norm([mx - lp[0], my - lp[1], -lp[2]])); gl.uniform3fv(U.uCam, [0, .8, 12]);
       gl.uniformMatrix4fv(U.uVP, false, mul(VP, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1]));
       o.txt = [0, 0];
-      if (T.r === 9) { draw({ voidQ: 1, m: tileMesh }, t, lv); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+      if (TR === 9) { draw({ voidQ: 1, m: tileMesh }, t, lv); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
       o.org = [0, 0, 0]; o.m = tileMesh; draw(o, t, lv, st); gl.disable(gl.BLEND);
     }
   }
+  // ---------- улица и плитки погоды ----------
+  const LP = new Float32Array(32), LC = new Float32Array(32);
+  function lights(z0, t) { LP.fill(0); LC.fill(0); let n = 0; const k0 = Math.floor(-z0 / 16) - 1;
+    for (let k = k0; k < k0 + 6 && n < 5; k++) { const side = k % 2 ? 1 : -1, fl = 1 - .25 * Math.max(0, Math.sin(t * 7 + k * 3) * Math.sin(t * 2.3 + k)) * (k % 5 === 2 ? 1 : 0);
+      LP.set([side * 5.2, 5.6, -k * 16 - 8, 1.1 * fl], n * 4); LC.set([1, .78, .48, 0], n * 4); n++; }
+    const cz = z0 - 120 + ((t * 13) % 160); // встречная машина
+    if (cz < z0 + 2) { LP.set([-2.8, .75, cz, 1.4], n * 4); LC.set([.95, .95, 1, 1], n++ * 4); LP.set([-1.4, .75, cz, 1.4], n * 4); LC.set([.95, .95, 1, 1], n++ * 4); }
+    LP.set([2.1 + .2 * Math.sin(t * .3), .9, z0 - 26 + 4 * Math.sin(t * .17), .9], n * 4); LC.set([1, .08, .04, 2], n * 4); }
+  function setAtmos(Uu, A) { gl.uniform4fv(Uu.uTfA0, A.A0); gl.uniform4fv(Uu.uTfA1, A.A1); gl.uniform4fv(Uu.uTfA2, A.A2); gl.uniform4fv(Uu.uTfA3, A.A3); gl.uniform3fv(Uu.uTfSkyC, A.sky); gl.uniform3fv(Uu.uTfFogC, A.fog); gl.uniform3fv(Uu.uTfMoonC, A.moon); }
+  function tilePx(x, y, VP) { const L = S.layout; const px = v => (v + L.hw) / (2 * L.hw) * Wpx, py = v => (v - (L.camY - L.hh)) / (2 * L.hh) * Hpx; return [px(x - .8), py(y), px(x + .8) - px(x - .8), py(y + 1.6) - py(y)]; }
+  const PRE = { wet: [[.6, 1.5, 0], [0, -.2, -1]], fog: [[0, 1.7, 0], [.15, .03, -1]], halo: [[0, 1.6, 0], [5.2, 4, -16]], sky: [[0, 1.6, 0], [.2, .6, -1]] };
+  function drawScene(rect, fam, seed, vi, t, camO) {
+    if (!SP) return; gl.useProgram(SP); const ov = {};
+    if (fam === 'wet') ov.wet = vi >= 0 ? vi % 5 : 1; if (fam === 'halo') ov.halo = vi >= 0 ? vi % 4 : 1; if (fam === 'fog') ov.fog = vi >= 0 ? FOGS[vi % 6] : .02; if (fam === 'sky') ov.cloud = vi >= 0 ? CLOUDS[vi % 6] : .6; if (fam === 'street') { ov.wet = [1, 0, 2][S.base % 3]; ov.halo = [0, 1, 2][S.base % 3]; }
+    const A = TF.atmos(seed, ov); setAtmos(SU, A);
+    const c = camO || PRE[fam]; const ro = c[0], f = norm(c[1]), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    lights(camO ? ro[2] : 0, t); gl.uniform4fv(SU.uTfL, LP); gl.uniform4fv(SU.uTfLc, LC);
+    gl.uniform3fv(SU.uRo, ro); gl.uniform3fv(SU.uF, f); gl.uniform3fv(SU.uR, r); gl.uniform3fv(SU.uU, u); gl.uniform1f(SU.uFovT, Math.tan(.6)); gl.uniform1f(SU.uExpo, S.expo * 1.05);
+    gl.uniform1f(SU.uWet, fam === 'wet' || camO ? .9 : .55); gl.uniform1f(SU.uTfTime, t); gl.uniform1f(SU.uTfSeed, seed % 100000);
+    gl.uniform4fv(SU.uRect, rect); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(rect[0]), Math.floor(rect[1]), Math.ceil(rect[2]), Math.ceil(rect[3]));
+    gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); }
+  const st = { z: 0, yaw: 0, pitch: -.02, ty: 0, tp: -.02 };
+  function street(t, dt, w, h) { cam.idle += dt; const auto = cam.idle > 5; st.z -= 2.4 * dt;
+    if (auto) { st.ty = .28 * Math.sin(t * .09) + .12 * Math.sin(t * .23); st.tp = -.02 + .06 * Math.sin(t * .07); }
+    st.yaw = damp(st.yaw, st.ty, 1.4, dt); st.pitch = damp(st.pitch, st.tp, 1.6, dt);
+    const f = [-Math.sin(st.yaw) * Math.cos(st.pitch), Math.sin(st.pitch), -Math.cos(st.yaw) * Math.cos(st.pitch)];
+    drawScene([0, 0, w, h], 'street', S.base * 7 + 3, -1, t, [[.9 * Math.sin(t * .05), 1.6 + .03 * Math.sin(t * 1.9), st.z], f]); }
   // ---------- комната ----------
   function room(t, dt) {
     const asp = Wpx / Hpx, fy = 1.2, hv = fy / 2, hh = Math.atan(Math.tan(hv) * asp), half = Math.max(hv, hh);
@@ -229,7 +288,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); gl.viewport(0, 0, target ? target.w : Wpx, target ? target.h : Hpx);
     gl.clearColor(.004, .004, .005, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(P); gl.uniform1f(U.uTfTime, t); gl.uniform1f(U.uExpo, S.expo * (S.mode === 'room' ? 1.25 : 1)); gl.uniform1i(U.uTfText, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
-    if (S.mode === 'gallery') { gl.disable(gl.DEPTH_TEST); gallery(t, dt); } else room(t, dt);
+    if (S.mode === 'gallery') { gl.disable(gl.DEPTH_TEST); gallery(t, dt); } else if (S.mode === 'room') room(t, dt); else { gl.disable(gl.DEPTH_TEST); street(t, dt, target ? target.w : Wpx, target ? target.h : Hpx); }
     if (target) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Wpx, Hpx); gl.disable(gl.DEPTH_TEST); gl.useProgram(A);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, target.t); gl.uniform1i(AU.uScene, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, glyph); gl.uniform1i(AU.uGlyph, 1);
       gl.uniform2f(AU.uRes, Wpx, Hpx); gl.uniform1f(AU.uCell, Math.max(5, Math.round(7 * Math.min(devicePixelRatio || 1, 2) * S.q))); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); }
@@ -240,7 +299,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   cv.addEventListener('pointerdown', e => { drag.on = true; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = performance.now(); drag.moved = 0; S.vScroll = 0; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!drag.on) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
     if (S.mode === 'gallery' && S.layout) { const k = 2 * S.layout.hh / innerHeight; S.scroll -= dy * k; S.vScroll = -dy * k / .016 * .6; }
-    else { cam.idle = 0; cam.ty += dx * .006; cam.tp = Math.max(-1.1, Math.min(1.1, cam.tp - dy * .005)); } });
+    else if (S.mode === 'room') { cam.idle = 0; cam.ty += dx * .006; cam.tp = Math.max(-1.1, Math.min(1.1, cam.tp - dy * .005)); } else { cam.idle = 0; st.ty += dx * .006; st.tp = Math.max(-.6, Math.min(.9, st.tp - dy * .005)); } });
   cv.addEventListener('pointerup', e => { drag.on = false; if (drag.moved < 10 && performance.now() - drag.t < 450) tap(e.clientX, e.clientY); });
   cv.addEventListener('pointercancel', () => { drag.on = false; });
   function tap(x, y) {
@@ -258,7 +317,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   function fade(fn) { S.expoT = 0; S.pending = fn; }
   function pulse() { const b = $('bt-room'); b.classList.add('ping'); setTimeout(() => b.classList.remove('ping'), 500); }
   function setBack() { $('bt-back').hidden = !(S.mode === 'gallery' && S.zoom >= 0); }
-  $('bt-room').onclick = () => fade(() => { S.mode = S.mode === 'gallery' ? 'room' : 'gallery'; S.zoom = -1; setBack(); $('bt-room').classList.toggle('on', S.mode === 'room'); });
+  $('bt-room').onclick = () => fade(() => { S.mode = S.mode === 'gallery' ? 'room' : S.mode === 'room' ? 'street' : 'gallery'; S.zoom = -1; setBack(); $('bt-room').classList.toggle('on', S.mode !== 'gallery'); $('bt-room').dataset.m = S.mode; });
   $('bt-seed').onclick = () => fade(() => { S.base = 1 + Math.floor(Math.random() * 90000); TILES.forEach(t => t.o = null); roomSeed.v = S.base * 3 + 7; watcher.items.length = 0; buildRoom(); });
   $('bt-wear').onclick = () => fade(() => { S.wear = S.wear < .2 ? .45 : S.wear < .7 ? 1 : 0; $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); });
   $('bt-ascii').onclick = () => { S.ascii = !S.ascii; $('bt-ascii').classList.toggle('on', S.ascii); };
@@ -272,6 +331,6 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   // при новой версии страницы вернуть режим, зёрна и износ
   const hot = window.claude && window.claude.hot;
   if (hot) { hot.snapshot(() => ({ mode: S.mode, base: S.base, wear: S.wear, ascii: S.ascii }));
-    hot.ready(d => { if (d && d.base) { S.base = d.base; S.wear = d.wear ?? S.wear; S.ascii = !!d.ascii; S.mode = d.mode === 'room' ? 'room' : 'gallery'; $('bt-room').classList.toggle('on', S.mode === 'room'); $('bt-ascii').classList.toggle('on', S.ascii); $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); } }); }
+    hot.ready(d => { if (d && d.base) { S.base = d.base; S.wear = d.wear ?? S.wear; S.ascii = !!d.ascii; S.mode = ['room', 'street'].includes(d.mode) ? d.mode : 'gallery'; $('bt-room').classList.toggle('on', S.mode !== 'gallery'); $('bt-ascii').classList.toggle('on', S.ascii); $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); } }); }
   window.__TF_GO = (mode, zoom, seed) => { S.mode = mode; S.zoom = zoom; S.scroll = 0; if (seed) { S.base = seed; TILES.forEach(t => t.o = null); } setBack(); }; // для бота
 })();
