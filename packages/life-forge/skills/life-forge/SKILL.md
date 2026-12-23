@@ -52,7 +52,7 @@ description: Кузница жизни — делает любую браузе�
 
 - `assets/life-core.js` случай, ветер, мешки, черты, волны, события · `assets/life-three.js` слой Three.js · `assets/life-2d.js` слой Canvas 2D
 - `assets/polygon.src.js`, `assets/polygon.html` полигон-образец, собрать: `node scripts/build_polygon.mjs polygon.html`
-- `assets/iznos/` 33 модуля разрушений и износа + поиск ровных мест `scan-html-game.py`
+- `assets/iznos/` 37 модулей разрушений и износа (из них 4 каталога версии 5.2) + поиск ровных мест `scan-html-game.py`
 - `scripts/life_bot.mjs` замер · `check_core.mjs`, `check_polygon.mjs`, `check_iznos.mjs` проверки после правки самого скилла
 - `references/iznos-original.md` полный исходный каталог деталей (45 КБ): искать в нём `grep`, целиком не читать
 
