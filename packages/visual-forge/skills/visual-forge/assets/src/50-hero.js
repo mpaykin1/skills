@@ -1,0 +1,30 @@
+// ГЕРОЙ В ПЛАЩЕ. Оригинальная модель «Незнакомца» с ветром в ткани и 8 походками из Living Character.
+(()=>{'use strict';const VF=globalThis.VF,H=VF.hero={};
+// [шаг м, секунд на шаг, качание плеч, таз ниже, отскок, наклон, скручивание, взмах, поворот головы, подъём пятки]
+H.gaits={measured:[.58,.52,.033,-.013,.027,.048,.095,.23,.12,.145],brisk:[.78,.34,.027,-.022,.036,.153,.185,.41,.07,.232],watchful:[.47,.57,.050,-.065,.018,.102,.135,.16,.58,.153],wind:[.64,.43,.041,-.095,.030,.221,.105,.25,.17,.212],stealth:[.40,.57,.021,-.143,.009,.182,.055,.106,.39,.112],heavy:[.58,.53,.072,-.064,.046,.060,.170,.23,.12,.167],urgent:[.70,.29,.028,-.046,.044,.190,.215,.46,.16,.260],quiet:[.55,.54,.040,-.076,.014,.097,.074,.141,.52,.133]};
+H.make=async(T,light,o={})=>{const raw=await VF.load('stranger.bin.gz'),b=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),hl=new DataView(b).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),at=4+hl;
+ const get=n=>{const m=meta[n],a=m.t==='i16'?new Int16Array(b.slice(at+m.at,at+m.at+m.n*2)):m.t==='u16'?new Uint16Array(b.slice(at+m.at,at+m.at+m.n*2)):new Int8Array(b.slice(at+m.at,at+m.at+m.n));if(m.t==='u16')return a;const k=m.t==='i16'?m.s/32767:1/127;return Float32Array.from(a,x=>x*k);};
+ const geo=(p,extra)=>{const g=new T.BufferGeometry(),A=(n,k,s)=>g.setAttribute(n,new T.BufferAttribute(k,s));A('position',get(p+'p'),3);A('normal',get(p+'n'),3);A('noirMaterial',Float32Array.from(get(p+'t')),1);g.setIndex(new T.BufferAttribute(get(p+'i'),1));if(extra){A('m1',get('c_m1'),3);A('m2',get('c_m2'),3);A('g0',get('c_g'),3);A('g1',get('c_g1'),3);A('g2',get('c_g2'),3);A('gn',get('c_gn'),3);A('hem',get('c_h'),1);A('yarn',get('c_u'),1);}g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),1.7);return g;};
+ const w={uWind:{value:new T.Vector2()},uGust:{value:.5},uPhase:{value:0},uWalk:{value:0},uGa:{value:new T.Vector4()},uGb:{value:new T.Vector4()},uHead:{value:0}};
+ const head=`uniform vec2 uWind;uniform float uGust,uPhase,uWalk,uHead;uniform vec4 uGa,uGb;
+ vec3 vfRX(vec3 p,vec3 c,float a){p-=c;float s=sin(a),q=cos(a);p.yz=mat2(q,s,-s,q)*p.yz;return p+c;}vec3 vfRY(vec3 p,float a){float s=sin(a),q=cos(a);p.xz=mat2(q,-s,s,q)*p.xz;return p;}
+ // Походка: бедро и колено с переносом веса, тело догоняет с задержкой, голова осматривается.
+ void vfWalk(inout vec3 p,inout vec3 n,float cloth){float sideX=p.x+.04,s=sideX<0.?-1.:1.,ph=uPhase*3.14159+(s<0.?0.:3.14159);float leg=(1.-smoothstep(.86,1.04,p.y))*(1.-cloth);float sw=sin(ph),lift=max(0.,cos(ph));float hip=-sw*uGa.x*uWalk,knee=(lift*lift*1.25+.10)*uGb.w*4.6*uWalk;
+  if(leg>0.){float below=1.-smoothstep(.46,.56,p.y);vec3 q=p,m=n;q=mix(q,vfRX(q,vec3(0.,.51,.02),knee),below);m=mix(m,vfRX(m,vec3(0.),knee),below);q=vfRX(q,vec3(0.,.98,0.),hip);m=vfRX(m,vec3(0.),hip);p=mix(p,q,leg);n=normalize(mix(n,m,leg));}
+  float up=smoothstep(.75,1.7,p.y),body=mix(up,smoothstep(.3,1.6,p.y),cloth);float lag=uPhase*3.14159-.35-cloth*(1.-up)*.9;
+  p.x+=sin(lag)*uGa.y*uWalk*body;p.y+=(uGa.z+abs(sin(lag))*uGa.w)*uWalk*(1.-leg);p=vfRX(p,vec3(0.,.95,0.),uGb.x*uWalk*smoothstep(.9,1.2,p.y));p=vfRY(p,(sin(lag)*uGb.y)*uWalk*up);float hd=smoothstep(1.62,1.74,p.y);p=mix(p,vfRY(p,uHead),hd);n=mix(n,vfRY(n,uHead),hd);if(cloth>.5){float low=1.-smoothstep(.25,1.05,p.y);p.z-=low*(.05+.05*sin(lag*2.))*uWalk;p.x+=low*sin(lag-.5)*.035*uWalk;}
+  p.y+=.004*sin(vfTime*1.7)*up;}\n`;
+ const body=VF.materials.make(T,light,{...o,key:'hero-body',uniforms:w,vertexHead:head,vertex:'{vec3 n=vec3(vfN);vfWalk(transformed,n,0.);}',side:T.DoubleSide});
+ const coat=VF.materials.make(T,light,{...o,key:'hero-coat',uniforms:w,side:T.DoubleSide,vertexHead:'attribute vec3 m1,m2,g0,g1,g2,gn;attribute float hem,yarn;varying float vHem,vYarn;\n'+head,vertex:'vHem=hem;vYarn=yarn;transformed+=m1*uWind.x+m2*uWind.y+uGust*(g0+g1*uWind.x+g2*uWind.y);{vec3 n=vfN;vfWalk(transformed,n,1.);}',
+  onCompile:s=>{s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mix(normal,gn,uGust));');
+   // лохматый подол: нити, а не ровный срез
+   s.fragmentShader='varying float vHem,vYarn;uniform float uGust;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   if(vHem<.13){float st=.38*vfNoise(vec2(vYarn*89.,1.))+.34*vfNoise(vec2(vYarn*177.+.9,4.))+.28*vfNoise(vec2(vYarn*45.,vHem*7.));if(vHem<.075*st*st+.013*max(0.,sin(vYarn*27.)))discard;}
+   if(vHem<.23){float ar=.63+.37*sin(6.28318*(vYarn*4.+.24*sin(12.566*vYarn))),mi=.37*vfNoise(vec2(vYarn*167.,.81))+.40*vfNoise(vec2(vYarn*365.,4.2))+.23*vfNoise(vec2(vYarn*78.,vHem*6.+2.)),sr=clamp((mi-.34)/.51,0.,1.),ta=(1.-smoothstep(.028,.20,vHem))*.8;if(vHem<(.022+.112*ar*(.32+.68*sr))*uGust&&sr>.32+.36*(1.-ta))discard;}`);}});
+ const root=new T.Group(),a=new T.Mesh(geo('b_'),body),c=new T.Mesh(geo('c_',true),coat);root.add(a,c);root.name='Незнакомец';const S={gust:.5,walk:0,phase:0,head:0,speed:0};let gait=H.gaits[o.gait||'measured'].slice(),want=o.gait||'measured',t=0;
+ return{root,body,coat,setGait(n){if(!H.gaits[n])throw Error('Походки: '+Object.keys(H.gaits).join(', '));want=n;},get stride(){return gait[0];},naturalSpeed(n=want){const g=H.gaits[n];return g[0]/g[1];},
+  // speed — реальная скорость героя в м/с: фаза идёт от пройденного пути, поэтому ступни не скользят.
+  update(dt,{speed=0,wind=.5,look=null}={}){dt=VF.clamp(dt,0,.1);t+=dt;const g=H.gaits[want];gait=gait.map((x,i)=>VF.damp(x,g[i],3.5,dt));S.walk=VF.damp(S.walk,VF.clamp(speed/.55),6,dt);S.phase+=speed*dt/gait[0];VF.spring(S,'gust',VF.clamp(wind+.10*Math.sin(t*.9)+speed*.10,0,1),3.2,.55,dt);S.head=VF.damp(S.head,look??gait[8]*(Math.sin(t*.7)*.64+Math.sin(t*1.63+1.2)*.36)*.8,3,dt);
+   w.uPhase.value=S.phase;w.uWalk.value=S.walk;w.uGust.value=S.gust;w.uWind.value.set(Math.sin(t*1.65),Math.cos(t*1.65));w.uGa.value.set(Math.atan(gait[0]*.5/.93)*1.25,gait[2],gait[3]*.55,gait[4]);w.uGb.value.set(gait[5],gait[6],gait[7],gait[9]);w.uHead.value=S.head;},
+  dispose(){a.geometry.dispose();c.geometry.dispose();body.dispose();coat.dispose();root.removeFromParent();}};};
+})();

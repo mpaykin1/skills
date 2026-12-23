@@ -1,0 +1,4 @@
+// Deterministic, dependency-free primitives. Shared edges use canonical endpoints.
+export function hash(s){let h=2166136261;for(const c of String(s)){h=Math.imul(h^c.charCodeAt(0),16777619)}return (h>>>0)/4294967296}
+export function sharedEdge(a,b,seed=0,segments=12,amplitude=.06){const rev=a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1]);const [p,q]=rev?[b,a]:[a,b];const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);if(!l)return [a,b];const key=[seed,...p,...q].join(':');const out=Array.from({length:segments+1},(_,i)=>{const t=i/segments;const n=(hash(key+':'+i)*2-1)*Math.sin(Math.PI*t)*Math.min(amplitude,l*.12);return [p[0]+dx*t-dy/l*n,p[1]+dy*t+dx/l*n]});out[0]=p.slice();out[segments]=q.slice();return rev?out.reverse():out}
+export function materialVariation(id){return {roughness:.55+.4*hash(id+':r'),wear:.08+.55*hash(id+':w'),tint:.85+.15*hash(id+':c'),tilt:(hash(id+':t')-.5)*.04}}
