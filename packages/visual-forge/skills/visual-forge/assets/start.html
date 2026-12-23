@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Старт</title><style>html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#07090c;touch-action:none}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<!--VISUAL-FORGE-->
+<script>(async()=>{'use strict';
+const T=THREE,cv=document.getElementById('c'),R=new T.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:location.search==='?bot=1'}),scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.05,420);
+const L=VF.light.create(T,R,{mood:'amber'});                       // свет + плёнка
+// 1. Обычные предметы игры: одна строка adopt — и они в том же свете.
+const own=new T.Mesh(new T.TorusKnotGeometry(.45,.15,160,24),new T.MeshStandardMaterial({color:0x7a3324,roughness:.4}));own.position.set(-1.7,1.2,0);scene.add(own);L.adopt(scene);
+// 2. Готовое и новое из кузницы.
+const g=VF.models.ground(T,L,{});scene.add(g,VF.weather.sky(T,L).mesh);
+const car=await VF.models.make(T,L,'sedan-old',{position:[1.6,0,-3.5],yaw:.5,rust:.6});scene.add(car);
+const clock=VF.recipes.make(T,L,'clock',{seed:3});clock.root.position.set(.2,0,-.6);scene.add(clock.root);
+const snow=VF.weather.make(T,L,'snow',{floor:0});scene.add(snow.mesh);
+L.lamp({type:'pool',position:[-.8,4,1.4],color:[1,.8,.55],power:3});
+L.lamp({type:'point',position:[2.6,2.4,-1],color:[.5,.7,1],power:4});
+const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();};addEventListener('resize',size);size();
+let last=0,t=0;const frame=dt=>{t+=dt;own.rotation.y=t*.4;cam.position.set(Math.sin(t*.12)*1.2,1.8,6.4);cam.lookAt(0,1.5,-1);clock.update(dt);snow.update(dt,{camera:cam,height:R.domElement.height});L.render(scene,cam,dt);};
+frame(.016);L.settle();                                            // без вспышки на первом кадре
+const loop=ms=>{requestAnimationFrame(loop);if(document.hidden){last=0;return;}const dt=last?Math.min(.05,(ms-last)/1000):.016;last=ms;frame(dt);};requestAnimationFrame(loop);
+document.documentElement.dataset.ready=1;})();</script></body></html>

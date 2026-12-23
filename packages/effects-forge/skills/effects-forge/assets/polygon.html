@@ -1,0 +1,166 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Кузница эффектов</title><meta name="claude:search" content="Интерактивный 3D-полигон игровых эффектов: взрывы, выстрелы, огонь, дым, молнии, кровь, грязь, вода и следы колёс вокруг пикапа в ночном лесу. Касание земли запускает эффект, стрелки листают, меню показывает весь список. VFX demo, particle effects gallery, Car Effects.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#141a22;color:#ece4d4;font:16px/1.35 Georgia,'Times New Roman',serif;overscroll-behavior:none;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.ic{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(18,22,30,.62);box-shadow:inset 0 0 0 1px rgba(236,214,170,.28);display:grid;place-items:center;transition:transform .16s cubic-bezier(.2,.8,.3,1)}
+.ic:active{transform:scale(.93)}.ic svg{width:24px;height:24px;stroke:#ecd6aa;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic:focus-visible,.menu button:focus-visible{outline:2px solid #ffb35a;outline-offset:2px}
+#burger{z-index:3;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
+#snd{z-index:3;top:calc(12px + env(safe-area-inset-top));right:calc(76px + env(safe-area-inset-right))}#prev,#next,#auto{bottom:calc(20px + env(safe-area-inset-bottom))}#prev{left:calc(16px + env(safe-area-inset-left))}#next{right:calc(16px + env(safe-area-inset-right))}#auto{left:50%;margin-left:-26px}
+#name{position:absolute;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));text-align:center;font-size:21px;text-shadow:0 1px 10px #000,0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .5s}
+#name.on{opacity:1}
+.menu{z-index:2;position:absolute;inset:0;background:rgba(13,16,22,.95);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(22px + env(safe-area-inset-top)) 20px 40px;display:none}
+.menu.on{display:block}.menu h2{font-size:15px;font-weight:400;color:#ffb35a;margin:22px 0 6px}.menu h2:first-child{margin-top:4px}
+.menu .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 16px;padding-right:0}.menu h2:first-of-type{margin-top:4px;padding-right:128px}.menu .l:nth-of-type(1){margin-top:22px}.menu .l button{text-align:left;min-height:48px;padding:7px 0;line-height:1.2;border-bottom:1px solid rgba(236,214,170,.13)}
+.menu .l button.on{color:#ffb35a}
+.ask{position:absolute;left:50%;top:44%;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(18,22,30,.72);box-shadow:inset 0 0 0 2px #ffb35a;display:grid;place-items:center;animation:ask 1.6s ease-in-out infinite;pointer-events:none}.ask svg{width:54px;height:54px;stroke:#ffcf8a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ask{50%{transform:scale(1.09);box-shadow:inset 0 0 0 2px #ffb35a,0 0 44px rgba(255,150,60,.55)}}.heard .ask{display:none}@media(prefers-reduced-motion:reduce){.ask{animation:none}}
+</style>
+<div id="name"></div>
+<button class="ic" id="burger" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="ic" id="snd" aria-label="Выключить звук"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sw" d="M16 9a4 4 0 010 6M18.6 6.5a7.6 7.6 0 010 11"/><path id="sx" style="display:none" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<button class="ic" id="prev" aria-label="Предыдущий эффект"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="ic" id="auto" aria-label="Показ подряд"><svg viewBox="0 0 24 24"><path id="ap" d="M8 5l11 7-11 7z"/></svg></button>
+<button class="ic" id="next" aria-label="Следующий эффект"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="menu" id="menu"></div>
+<div class="ask" role="img" aria-label="Коснитесь экрана, чтобы включить звук"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.6 6.5a7.6 7.6 0 010 11"/></svg></div>
+<script type="module">
+/*__IMPORTS__*/
+(() => { // свой блок: глобальные имена страницы не столкнутся
+const $ = (q) => document.querySelector(q), V = (x, y, z) => new T.Vector3(x, y, z);
+const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+document.body.prepend(renderer.domElement);
+const scene = new T.Scene(), FOG = 0x26303c; scene.fog = new T.FogExp2(FOG, .034); scene.background = new T.Color(FOG);
+const cam = new T.PerspectiveCamera(46, 1, .1, 140);
+
+// ---- земля: мокрый асфальт, обочина, лужи (один прямоугольник, всё в шейдере) ----
+const GN = `float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`;
+const FU = { uFP: { value: V(0, 0, 0) }, uFC: { value: V(0, 0, 0) } };
+const gm = new T.ShaderMaterial({ fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...FU, uCar: { value: V(0, 0, 0) }, uDir: { value: V(1, 0, 0) } },
+  vertexShader: `varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+  fragmentShader: `precision highp float;varying vec3 vW;uniform vec3 uFP,uFC,uCar,uDir;\n#include <fog_pars_fragment>\n${GN}
+void main(){vec2 p=vW.xz;float d=length(vW-cameraPosition),fine=1.-smoothstep(9.,30.,d);
+ float r=length(p*vec2(1.,1.22));float road=smoothstep(.0,.35,1.75-abs(r-8.6)+(n(p*1.7)-.5)*.5);
+ float big=fb(p*.35),mid=fb(p*1.6+9.);
+ vec3 soil=mix(vec3(.052,.052,.04),vec3(.085,.074,.052),mid)*(.7+.6*big);float gn=smoothstep(.3,.75,fb(p*.9+30.));soil=mix(soil,vec3(.05,.06,.036)*(.7+.6*n(p*vec2(30.,24.))*fine+.3*mid),gn*.8);soil*=.82+.36*n(p*19.)*fine;
+ float gr=n(p*42.);vec3 asp=vec3(.052,.056,.064)*(.7+.55*mid)*(1.+.35*(gr-.5)*fine);
+ 
+ float an=atan(p.y*1.22,p.x)*8.6;float dash=smoothstep(.09,.06,abs(r-8.6))*smoothstep(.0,.08,.34-abs(fract(an/2.7)-.5))*smoothstep(.25,.5,mid);
+ asp=mix(asp,vec3(.3,.28,.22),dash*.7);vec3 c=mix(soil,asp,road);
+ float pud=smoothstep(.6,.7,fb(p*.42+17.)+.06*mid)*.85;
+ vec3 v=normalize(cameraPosition-vW);float fr=pow(1.-max(v.y,0.),4.);
+ vec3 sky=vec3(.14,.18,.24);c=mix(c,c*.35+sky*(.18+.6*fr),pud);c+=sky*fr*road*.25;
+ vec3 L=uFP-vW;float dd=dot(L,L);vec3 l=L/sqrt(dd+.01);float at=1./(1.+dd*.16);c+=c*uFC*at*max(l.y,.12)*9.;
+ vec3 hv=normalize(l+v);c+=uFC*at*pow(max(hv.y,0.),mix(24.,220.,pud))*(.1+1.3*pud+.25*road);
+ vec3 q=vW-uCar;float f=dot(q,uDir),s=dot(q,vec3(-uDir.z,0.,uDir.x));if(f>0.){float b=0.;for(int i=0;i<2;i++){float o=i==0?-.5:.5;b+=exp(-pow((s-o)/(.25+f*.2),2.));}float hl=b*smoothstep(.2,1.4,f)*exp(-f*.22);c+=(c*7.+vec3(.03)*(pud+.25*road))*vec3(1.,.8,.52)*hl;}
+ float sh=exp(-pow(length(vec2(f/1.65,s/.86)),6.));c*=1.-.72*sh;
+ gl_FragColor=vec4(c,1.);\n#include <fog_fragment>\n#include <colorspace_fragment>\n}` });
+const ground = new T.Mesh(new T.PlaneGeometry(150, 150), gm); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+// ---- небо: облака и просвет луны ----
+const sky = new T.Mesh(new T.SphereGeometry(90, 24, 14), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uTime: { value: 0 }, ...FU }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `precision highp float;varying vec3 d;uniform float uTime;uniform vec3 uFC;${GN}void main(){vec3 q=normalize(d);float y=max(q.y,0.);vec2 u=q.xz/(y+.22);float c=fb(u*1.5+uTime*.012);c=smoothstep(.3,.8,c+.25*fb(u*4.-uTime*.02)-.1);float m=max(dot(q,normalize(vec3(-.55,.42,-.72))),0.);
+vec3 b=mix(vec3(.0194,.0296,.0452),vec3(.012,.02,.04),smoothstep(0.,.6,y));vec3 k=mix(b,vec3(.06,.075,.095),c*smoothstep(.0,.22,y));k+=vec3(.55,.6,.62)*(pow(m,900.)*.9+pow(m,24.)*.12*(.4+.9*c));k+=uFC*.012*exp(-y*5.);gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}` })); scene.add(sky);
+
+// ---- лес: силуэты с живой кроной, качаются в шейдере ----
+const tm = new T.ShaderMaterial({ fog: true, side: T.DoubleSide, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...FU, uTime: { value: 0 } },
+  vertexShader: `varying vec2 vU;varying float vS;varying vec3 vW;uniform float uTime;\n#include <fog_pars_vertex>\nvoid main(){vU=uv;vec4 o=instanceMatrix*vec4(0.,0.,0.,1.);vS=fract(o.x*3.7+o.z*1.3);vec4 w=instanceMatrix*vec4(position,1.);float k=uv.y*uv.y;w.x+=sin(uTime*.7+o.x)*.16*k;w.z+=cos(uTime*.55+o.z)*.12*k;vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+  fragmentShader: `precision highp float;varying vec2 vU;varying float vS;varying vec3 vW;uniform vec3 uFP,uFC;\n#include <fog_pars_fragment>\n${GN}
+void main(){vec2 p=vec2(vU.x-.5,vU.y);p.x+=(n(vec2(vU.y*4.,vS*30.))-.5)*.06;float y=p.y;float trunk=step(abs(p.x),.018*(1.1-y));
+ float tier=fract(y*7.+vS);float w=(1.-y)*.44*(.5+.5*(1.-tier))*smoothstep(.1,.2,y);float e=w*(.62+.75*fb(vec2(p.x*22.+vS*40.,y*26.)));float a=max(trunk,step(abs(p.x),e)*step(.13,y));if(a<.5)discard;
+ float l=.5+.9*fb(p*vec2(30.,38.)+vS*9.);vec3 c=mix(vec3(.018,.03,.026),vec3(.04,.058,.04),vS)*l*(.6+.7*(1.-tier));vec3 q=uFP-vW;c+=c*uFC*9./(1.+dot(q,q)*.07);gl_FragColor=vec4(c,1.);\n#include <fog_fragment>\n#include <colorspace_fragment>\n}` });
+const TN = 170, pine = new T.InstancedMesh(new T.PlaneGeometry(1, 1).translate(0, .5, 0), tm, TN * 2); { const o = new T.Object3D(); for (let i = 0; i < TN; i++) { const a = i * 2.399, r = i < 14 ? 4.2 * Math.sqrt(i / 14) : 13.5 + Math.sqrt((i - 14) / TN) * 26, s = (i < 14 ? 1.6 : 5) + ((i * 7.31) % 3); const R = i < 14 ? r * .55 : r; o.position.set(Math.cos(a) * R - (i < 14 ? 6 : 0) * 0, -.05, Math.sin(a) * R * .92); if (i < 14) o.scale.setScalar(.0001); else o.scale.set(s * .62, s, 1); for (let k = 0; k < 2; k++) { o.rotation.y = a + k * Math.PI / 2; o.updateMatrix(); pine.setMatrixAt(i * 2 + k, o.matrix); } } } pine.frustumCulled = false; scene.add(pine);
+
+// ---- машина: гнутый профиль пикапа ----
+const lit = (c, em) => new T.ShaderMaterial({ fog: true, side: T.DoubleSide, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...FU, uC: { value: new T.Color(c) }, uE: { value: new T.Color(em || 0) } },
+  vertexShader: `varying vec3 vN,vW,vP;\n#include <fog_pars_vertex>\nvoid main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+  fragmentShader: `precision highp float;varying vec3 vN,vW,vP;uniform vec3 uFP,uFC,uC,uE;\n#include <fog_pars_fragment>\n${GN}
+void main(){vec3 N=normalize(vN),v=normalize(cameraPosition-vW);if(dot(N,v)<0.)N=-N;float rust=smoothstep(.5,.66,fb(vP.xy*4.+vP.z*3.));vec3 b=mix(uC,vec3(.16,.062,.026),rust*.75)*(.8+.4*fb(vP.xy*13.));b*=smoothstep(-.1,.5,vP.y)*.5+.5;
+ vec3 sun=normalize(vec3(-.45,.75,.48));vec3 sky=vec3(.42,.52,.68);vec3 c=b*(sky*(.35+.4*N.y)+sky*1.3*max(0.,dot(N,sun)));c+=sky*pow(1.-max(dot(N,v),0.),4.)*.22*(1.-rust);c+=vec3(.6,.7,.8)*pow(max(dot(N,normalize(sun+v)),0.),50.)*.5*(1.-rust);
+ vec3 L=uFP-vW;float d=dot(L,L);vec3 l=L/sqrt(d+.01);c+=(b*3.+.12*pow(max(dot(N,normalize(l+v)),0.),20.))*uFC*2.2*max(dot(N,l),0.)/(1.+d*.12);gl_FragColor=vec4(c+uE,1.);\n#include <fog_fragment>\n#include <colorspace_fragment>\n}` });
+const car = new T.Group(); scene.add(car);
+const ext = (pts, w, m, bev = .05) => { const s = new T.Shape(); pts.forEach((p, i) => i ? (p.length > 2 ? s.quadraticCurveTo(...p) : s.lineTo(...p)) : s.moveTo(...p)); const g = new T.ExtrudeGeometry(s, { depth: w - bev * 2, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 2, curveSegments: 7 }); g.translate(0, 0, -w / 2 + bev); const o = new T.Mesh(g, m); car.add(o); return o; };
+const paint = lit(0x3b5a52), dark = lit(0x0b0d10), glass = lit(0x10202a), rubber = lit(0x08090a);
+ext([[-1.55, .38], [-1.27, .38], [-1.2, .74, -.88, .74], [-.58, .74, -.5, .38], [.55, .38], [.62, .74, .92, .74], [1.24, .74, 1.3, .38], [1.55, .38], [1.6, .72, 1.46, .8], [1.1, .92, .56, .93], [-1.5, .95], [-1.6, .9, -1.55, .38]], 1.42, paint);
+ext([[-.42, .92], [.58, .92], [.36, 1.3, .2, 1.4], [.0, 1.46, -.28, 1.43], [-.4, 1.4, -.42, .92]], 1.18, paint, .07);
+ext([[-.3, .98], [.45, .98], [.24, 1.32], [-.3, 1.34]], 1.225, glass, .01);
+ext([[-1.46, .9], [-.5, .9], [-.5, .97], [-1.46, .97]], 1.12, dark, .01); ext([[1.5, .4], [1.68, .42], [1.68, .56], [1.5, .56]], 1.5, dark, .03);
+const wheels = []; { const g = new T.LatheGeometry([[.05, -.1], [.17, -.11], [.2, -.06], [.24, -.13], [.33, -.11], [.35, -.05], [.35, .05], [.33, .11], [.24, .13], [.2, .06], [.17, .11], [.05, .1]].map(p => new T.Vector2(...p)), 20).rotateX(Math.PI / 2); for (const x of [-.89, .93]) for (const z of [-.66, .66]) { const w = new T.Mesh(g, rubber); w.position.set(x, .35, z); car.add(w); wheels.push(w); } }
+const lamp = new T.MeshBasicMaterial({ color: 0xffe0a6 }), tail = new T.MeshBasicMaterial({ color: 0xd8200c }); for (const z of [-.5, .5]) { const a = new T.Mesh(new T.SphereGeometry(.1, 12, 8).scale(.45, 1, 1.25), lamp); a.position.set(1.57, .7, z); car.add(a); const b = new T.Mesh(new T.SphereGeometry(.07, 10, 6).scale(.4, 1.2, 1), tail); b.position.set(-1.59, .74, z * 1.16); car.add(b); }
+const gun = new T.Group(); gun.position.set(-.85, 1.2, 0); car.add(gun); { const g = new T.LatheGeometry([[.03, -.35], [.07, -.3], [.07, .1], [.045, .16], [.035, .2], [.035, .82], [.055, .84], [.055, .98], [.02, .98]].map(p => new T.Vector2(...p)), 12).rotateZ(-Math.PI / 2); gun.add(new T.Mesh(g, dark)); const st = new T.Mesh(new T.CylinderGeometry(.035, .1, .34, 9), dark); st.position.y = -.2; gun.add(st); }
+
+// ---- эффекты ----
+const fx = createFX(T, scene, { renderer, recipes: RECIPES, ambient: 0x7e8ba0 }); fx.wind.set(.22, 0, .1);
+const snd = createSound({ files: SOUND_FILES, sounds: SOUNDS }); fx.sound = snd;
+let amb = null; const unlock = () => { snd.unlock(); if (snd.running || !snd.paused) document.body.classList.add('heard'); };
+// Жизнь сцены: мотор, шины, ветер, далёкий гром. Запускается с первым касанием
+function life(dt) { if (!snd.running || !snd.loaded.length) return; if (!amb) { amb = { m: snd.loop('motor'), r: snd.loop('roll'), w: snd.loop('wind'), th: 5 }; amb.m.q = { ...amb.m.q, grain: amb.m.q.grain.map(g => ({ ...g })) }; amb.w.p = V(0, 0, 0); }
+  amb.m.p = amb.r.p = car.position; amb.r.speed = spd; const g = amb.m.q.grain[0], q = Math.min(1, spd / 5.4), hum = Math.sin(clk * 1.3) * .015; g.r = [.62 + q * .5 + hum, .66 + q * .5 + hum]; g.v = .5 + q * .55; amb.m.q.grain[1].v = .1 + q * .25;
+  if ((amb.th -= dt) < 0) { amb.th = 11 + Math.random() * 14; snd.play('farThunder', null); } } for (const e of ['click', 'touchend', 'pointerup', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => snd.pause(document.hidden, 'hidden'));
+const M = $('#menu'), names = Object.keys(RECIPES).filter(n => !RECIPES[n].hidden);
+let cur = 0, auto = true, wait = .7, stream = null, streams = [], A = 1.2, spd = 2.6, clk = 0, spin = 0, yaw = 0;
+const aimP = V(0, 0, 0), dirV = V(1, 0, 0), tmp = V(0, 0, 0), sh = V(0, 0, 0), look = V(0, .6, 0), cpos = V(0, 6, 14), goal = V(0, 0, 0), glook = V(0, 0, 0);
+const spot = V(0, .05, 0);
+const muzzle = () => gun.localToWorld(V(1.02, 0, 0)), gdir = () => gun.localToWorld(V(2, 0, 0)).sub(gun.localToWorld(V(1, 0, 0))).normalize();
+function label() { const e = $('#name'); e.textContent = RECIPES[names[cur]].title; e.classList.add('on'); clearTimeout(label.t); label.t = setTimeout(() => e.classList.remove('on'), 1500); }
+function stop() { for (const s of streams) s.stop(); streams = []; }
+function fire(at) {
+  const n = names[cur], r = RECIPES[n]; if (at) { spot.copy(at); snd.play('turret', car.position); }
+  if (r.stream && r.at) { if (streams.length) return; const o = { dir: dirV };
+    if (r.at === 'gun') { streams.push(fx.start(n, () => { o.dir = gdir(); return muzzle(); }, o)); }
+    else if (r.at === 'hood') streams.push(fx.start(n, () => car.localToWorld(V(1.1, .95, 0)), o));
+    else for (const z of [-.66, .66]) streams.push(fx.start(n, () => car.localToWorld(V(-.95, .06, z)), o));
+  } else if (r.at === 'gun') { const m = muzzle(), d = gdir(); fx.play(n, m, { dir: d, to: V(spot.x, .7, spot.z) }); kick = 1; if (n === 'tracer') setTimeout(() => fx.play('ricochet', V(spot.x, .3, spot.z), { normal: V(0, 1, 0), to: V(spot.x, .3, spot.z).addScaledVector(d, 2).setY(1.6) }), 90); }
+  else fx.play(n, V(spot.x, r.stream || r.group === 'world' ? .05 : .35, spot.z), { normal: V(0, 1, 0), dir: V(.3, 1, .2).normalize(), to: V(spot.x + 2.4, 1.7, spot.z + .8), time: 2.6 });
+}
+let kick = 0;
+function go(i) { cur = (i + names.length) % names.length; stop(); wait = .35; label(); mark(); }
+for (const g of Object.keys(GROUPS)) { const h = document.createElement('h2'); h.textContent = GROUPS[g]; const l = document.createElement('div'); l.className = 'l'; for (const n of names) if (RECIPES[n].group === g) { const b = document.createElement('button'); b.textContent = RECIPES[n].title; b.dataset.n = n; b.onclick = () => { M.classList.remove('on'); snd.pause(false); setAuto(false); go(names.indexOf(n)); }; l.append(b); } M.append(h, l); }
+function mark() { for (const b of M.querySelectorAll('button')) b.classList.toggle('on', b.dataset.n === names[cur]); }
+function setAuto(v) { auto = v; $('#ap').setAttribute('d', v ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); }
+for (const b of document.querySelectorAll('.ic')) b.addEventListener('click', () => snd.play('click', null));
+$('#burger').onclick = () => { M.classList.toggle('on'); snd.pause(M.classList.contains('on')); };
+$('#snd').onclick = () => { const m = snd.mute(); $('#sw').style.display = m ? 'none' : ''; $('#sx').style.display = m ? '' : 'none'; $('#snd').setAttribute('aria-label', m ? 'Включить звук' : 'Выключить звук'); }; $('#prev').onclick = () => { setAuto(false); go(cur - 1); }; $('#next').onclick = () => { setAuto(false); go(cur + 1); }; $('#auto').onclick = () => setAuto(!auto); setAuto(true);
+const ray = new T.Raycaster(), pl = new T.Plane(V(0, 1, 0), 0); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, yaw, 0, !document.body.classList.contains('heard')]; });
+addEventListener('pointermove', e => { if (!down) return; const d = e.clientX - down[0]; if (Math.abs(d) > 9) down[3] = 1; if (down[3]) yaw = down[2] - d * .006; });
+addEventListener('pointerup', e => { if (down && !down[3] && !down[4]) { // первое касание только включает звук
+ ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = ray.ray.intersectPlane(pl, tmp); if (h && h.length() < 30) { setAuto(false); fire(h.clone()); } } down = null; });
+addEventListener('pointercancel', () => { down = null; }); addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+
+// ---- пост: сцена рисуется один раз, затем марево и мягкие края ----
+const rt = new T.WebGLRenderTarget(4, 4, { samples: 2, type: T.HalfFloatType }), ps = new T.Scene(), pc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), hv = [0, 0, 0, 0].map(() => new T.Vector4());
+const pm = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, uHeat: { value: hv }, uTime: { value: 0 }, asp: { value: 1 }, ab: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `precision highp float;varying vec2 u;uniform sampler2D t;uniform float uTime,asp,ab;${HEAT_GLSL}
+void main(){vec2 q=heatUV(u,uTime,asp),d=(u-.5)*ab;vec3 c=ab>.0004?vec3(texture2D(t,q+d).r,texture2D(t,q).g,texture2D(t,q-d).b):texture2D(t,q).rgb;c*=1.-.42*pow(length((u-.5)*vec2(1.05,1.)),2.2)*1.6;c=c/(1.+max(max(c.r,c.g),c.b)*.16)*1.12;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}` });
+ps.add(new T.Mesh(new T.PlaneGeometry(2, 2), pm));
+function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, w * h > 700000 ? 1.25 : 1.6); renderer.setPixelRatio(r); renderer.setSize(w, h, false); rt.setSize(Math.round(w * r), Math.round(h * r)); cam.aspect = w / h; cam.fov = w < h ? 58 : 44; cam.updateProjectionMatrix(); pm.uniforms.asp.value = w / h; }
+addEventListener('resize', size); size();
+let calls = 0;
+function step(raw) {
+  const dt = raw * fx.timeScale; clk += raw; const r = RECIPES[names[cur]], drives = !!(r.at === 'wheel' || r.at === 'hood');
+  const want = drives ? 5.4 : .0; spd += (want - spd) * (1 - Math.exp(-raw * 1.6)); A += spd * dt / 8.4;
+  const X = Math.cos(A) * 8.6, Z = Math.sin(A) * 7.05; car.position.set(X, Math.sin(clk * 9) * .006 * Math.min(1, spd), Z); dirV.set(-Math.sin(A) * 8.6, 0, Math.cos(A) * 7.05).normalize(); car.rotation.y = Math.atan2(-dirV.z, dirV.x); car.rotation.x = -.035 * Math.min(1, spd / 5) + Math.sin(clk * 2.1) * .006; car.rotation.z = Math.sin(clk * 1.7) * .006;
+  life(raw);
+  spin -= spd * dt / .35; for (const w of wheels) w.rotation.z = spin; car.updateMatrixWorld();
+  gun.lookAt(tmp.set(spot.x, drives ? 1.2 : 1, spot.z)); gun.rotateY(-Math.PI / 2); kick *= Math.exp(-raw * 9); gun.translateX(-.16 * kick + 0); gun.updateMatrixWorld(); const back = -.16 * kick;
+  gm.uniforms.uCar.value.copy(car.position); gm.uniforms.uDir.value.copy(dirV); tm.uniforms.uTime.value = clk; sky.material.uniforms.uTime.value = clk;
+  wait -= raw; if (wait <= 0) { const long = r.stream; fire(); if (auto && step.shown === cur) { step.shown = -1; go(cur + 1); } else { step.shown = cur; wait = auto ? (long || r.group === 'explosions' ? 3 : 1.7) : (long ? 2.7 : 2.4); } }
+  const tall = innerWidth < innerHeight, ang = yaw + Math.atan2(spot.x - X, spot.z - Z) + .95 + Math.sin(clk * .13) * .16;
+  if (drives) { glook.copy(car.position).setY(.6); goal.copy(car.position).addScaledVector(dirV, -3.4).add(tmp.set(-dirV.z, 0, dirV.x).multiplyScalar(-(tall ? 3.4 : 3.6))).setY(2.2 + .15 * Math.sin(clk * .4)); if (yaw) goal.sub(glook).applyAxisAngle(tmp.set(0, 1, 0), yaw).add(glook); }
+  else { const g = r.at === 'gun'; glook.set(g ? (X + spot.x) / 2 : spot.x, g ? .8 : 1.1, g ? (Z + spot.z) / 2 : spot.z); const big = r.group === 'explosions' || r.shake > .3 || g; if (r.close) { glook.copy(gun.getWorldPosition(tmp)); } const R = (r.close ? 3.1 : big ? 7.4 : 4.1) * (tall ? 1.22 : 1); if (!big) glook.y = .55; goal.set(glook.x + Math.sin(ang - .5) * R, r.close ? 1.9 : big ? 3 : 2, glook.z + Math.cos(ang - .5) * R); }
+  const k = 1 - Math.exp(-raw * 2.3); cpos.lerp(goal, k); look.lerp(glook, 1 - Math.exp(-raw * 3)); cam.position.copy(cpos).add(fx.shake(sh, .3)); cam.lookAt(look); cam.updateMatrixWorld();
+  fx.update(dt, cam); FU.uFP.value.copy(fx.light.position); FU.uFC.value.set(fx.light.color.r, fx.light.color.g, fx.light.color.b).multiplyScalar(fx.light.intensity * .3);
+  writeHeat(fx, cam, hv, tmp); pm.uniforms.uTime.value = clk; pm.uniforms.ab.value = .0032 * Math.min(1, sh.length() * 7);
+  gun.translateX(-back);
+}
+function draw() { renderer.info.autoReset = false; renderer.info.reset(); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(ps, pc); calls = renderer.info.render.calls; }
+step.shown = -1; let last = 0, manual = false;
+function loop(t) { if (manual) return; requestAnimationFrame(loop); if (document.hidden || M.classList.contains('on')) { last = t; return; } const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; if (dt > 0) { step(dt); draw(); } }
+requestAnimationFrame(loop); label(); mark();
+window.__FX = { fx, snd, SOUNDS, SOUND_FILES, createSound, names, RECIPES, renderer, cam, manual() { manual = true; auto = false; }, set(n) { go(names.indexOf(n)); wait = 1e9; stop(); fx.clear(); amb = null; }, fire, stop, step, draw, info: () => ({ calls, tris: renderer.info.render.triangles, ...fx.stats }), settle() { cpos.copy(goal); look.copy(glook); spd = 5.4; } };
+})();
+</script></html>
