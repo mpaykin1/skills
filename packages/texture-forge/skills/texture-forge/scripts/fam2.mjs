@@ -2,7 +2,7 @@
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 const [,, file, out = '/tmp/f2'] = process.argv;
 const br = await chromium.launch({ executablePath: '/tmp/cft/chrome-headless-shell-linux64/chrome-headless-shell', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await br.newContext({ viewport: { width: 640, height: 640 }, deviceScaleFactor: 1 }); ctx.setDefaultTimeout(120000); const pg = await ctx.newPage();
+const ctx = await br.newContext({ viewport: { width: +(process.env.VP || 640), height: +(process.env.VP || 640) }, deviceScaleFactor: 1 }); ctx.setDefaultTimeout(120000); const pg = await ctx.newPage();
 const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ' ' + m.text().slice(0, 3000)); });
 await pg.goto('file://' + file); await pg.waitForFunction(() => window.__TF_STATE && window.__TF_STATE.ready, null, { timeout: 120000 }).catch(() => errs.push('NOREADY'));
 const zs = (process.env.Z || '27,28,29,30,31,32,33,34,35,36,37,38,39').split(',').map(Number);

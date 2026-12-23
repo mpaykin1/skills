@@ -146,7 +146,16 @@ float tfShade(TFs s){float ty=uTfSh.x;if(ty<.5)return 0.;vec2 p=s.p-uTfShP.xy;fl
  else if(ty<3.5){vec2 d=abs(p)-vec2(.6,.75);float lit=1.-smoothstep(-so,so,max(d.x,d.y));float y=p.y+.15*p.x+.01*sin(uTfTime*.6);sh=1.-lit*(1.-smoothstep(-so*3.,so*3.,abs(fract(y*9.)-.5)-.22));}
  else if(ty<4.5){vec2 q=p-vec2(mix(-1.4,1.4,uTfShP.w),0.);float d=min(length(q-vec2(0.,.55))-.11,tfCap(q,vec2(0.,.35),vec2(0.,-.4),.17));
   d=min(d,min(tfCap(q,vec2(-.2,.3),vec2(-.24,-.15),.05),tfCap(q,vec2(.2,.3),vec2(.25,-.1),.05)));sh=(1.-smoothstep(-so*2.,so*2.,d))*step(-.01,uTfShP.w)*step(uTfShP.w,1.01);}
- else{vec2 d=abs(s.p-uTfBox.xy)/max(uTfBox.zw,vec2(1e-3));sh=(1.-smoothstep(0.,.35,1.-max(d.x,d.y)))*.7+(1.-smoothstep(0.,.25,s.y))*.5;}
+ else if(ty<5.5){vec2 d=abs(s.p-uTfBox.xy)/max(uTfBox.zw,vec2(1e-3));sh=(1.-smoothstep(0.,.35,1.-max(d.x,d.y)))*.7+(1.-smoothstep(0.,.25,s.y))*.5;}
+ else if(ty<6.5){ // 6 кроны деревьев сверху: пятна тени со световыми прорехами, сдвинуты от солнца (длиннее утром и вечером), качаются от ветра
+  float w=uTfShP.w;vec2 q=p+vec2(sin((w-.5)*2.4),.4)*(1.5+3.*abs(w-.5))+tfWind()*sin(uTfTime*.8)*.08*(1.+3.*tfWx.w);
+  vec4 v=tfVor(q*.25,tfSeed+515.,.9);float r=.3+.1*tfH(v.zw,tfSeed+516.).x;float can=1.-smoothstep(r-.02,r+.03+so*.25,v.x+.16*tfF(q*.6,tfSeed+518.,4,so*.6)+.05*tfF(q*3.,tfSeed+514.,3,so*3.));
+  sh=can*step(.3,tfH(v.zw,tfSeed+519.).y)*(1.-.6*smoothstep(.62,.7,tfF01(q*1.5,tfSeed+520.,4,so*1.5)));}
+ else{ // 7 кварталы сверху: тени домов (клетка 20 м); сторона и длина по времени суток uTfShP.w (0 утро, .5 полдень, 1 вечер)
+  float w=clamp(uTfShP.w,0.,1.),az=mix(-1.3,1.3,w),el=max(.14,sin(3.1416*w)*1.1);vec2 sd=vec2(sin(az),cos(az));float ct=cos(el)/sin(el);vec2 P=s.p;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 cc=floor(P/20.)+vec2(float(i),float(j));vec3 h=tfH(cc,tfSeed+517.);vec2 o=P-(cc+.5)*20.,hb=vec2(5.+4.*h.x,5.+4.*h.y);
+   if(max(abs(o.x)-hb.x,abs(o.y)-hb.y)<0.)continue;vec2 dv=sd*(6.+24.*h.z)*ct,inv=1./(dv+vec2(1e-5));vec2 t1=(-hb-o)*inv,t2=(hb-o)*inv,tn=min(t1,t2),tx=max(t1,t2);
+   float a=max(max(tn.x,tn.y),0.),b=min(min(tx.x,tx.y),1.);sh=max(sh,smoothstep(0.,.03,b-a));}}
  return clamp(sh,0.,1.)*uTfSh.y;}
 
 // 16 лучи: светящийся воздух у огней (точная формула света точки в тумане) с полосами; луна и низкое солнце — лучи в просветах туч
@@ -196,10 +205,12 @@ float tfWebW(vec2 q,float ty,float R,float fw,float g){float r=length(q),an=atan
  return w;}
 // 18 паутина в углу рамки uTfBox: нить + её тень на стене (видно и на светлом, и на тёмном). Дрожит от сквозняка, блестит в луче
 void tfWeb(inout TFm m,TFs s){float a=uTfWeb.x;if(a<=0.)return;float ty=uTfWeb.y,R=max(uTfWeb.z,.01),ci=uTfWeb.w,fw=s.fw,g=tfWx.w;
- vec2 sg=vec2(mod(ci,2.)<.5?1.:-1.,ci<1.5?-1.:1.),c=uTfBox.xy-uTfBox.zw*sg,q=(s.p-c)*sg;
+ vec2 sg=vec2(mod(ci,2.)<.5?1.:-1.,ci<1.5?-1.:1.),c=uTfBox.xy-uTfBox.zw*sg,q=(s.p-c)*sg;float tw=ty;
+ if(ty>3.5){q=s.p-uTfBox.xy;sg=vec2(1.);tw=ty<4.5?0.:1.;} // 4 колесо через весь проём, 5 полотно в траве с росой
  q+=vec2(sin(uTfTime*1.3+q.y*9.),cos(uTfTime*1.1+q.x*8.))*.006*(.3+g)*length(q)/R;
- float fade=a*(1.-smoothstep(0.,.04,fw)),w=clamp(tfWebW(q,ty,R,fw,g)*fade,0.,1.),ws=clamp(tfWebW(q+vec2(.009,.011)*sg,ty,R,fw*2.,g)*fade,0.,1.);
+ float fade=a*(1.-smoothstep(0.,.04,fw)),w=clamp(tfWebW(q,tw,R,fw,g)*fade,0.,1.),ws=clamp(tfWebW(q+vec2(.009,.011)*sg,tw,R,fw*2.,g)*fade,0.,1.);
  vec3 wc=ty>2.5?vec3(.55,.53,.5):vec3(.85,.85,.82);
+ if(ty>4.5){vec4 v=tfVor(q*45.,tfSeed+527.,1.);float dew=(1.-smoothstep(.1,.22,v.x))*step(.55,tfH(v.zw,tfSeed+528.).x)*clamp(w*3.,0.,1.);m.e+=vec3(.9,.95,1.)*dew*.12;}
  m.c*=1.-ws*.45;m.c=mix(m.c,wc,w*.9);m.e+=wc*w*(.012+s.beam*.3);m.h+=.0003*w;}
 
 // слой погоды на поверхности (вызывается из tfSurface после износа и живых слоёв)
