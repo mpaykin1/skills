@@ -1,0 +1,277 @@
+// ===== Демо «Кузница текстур»: галерея, 6 зёрен рядом, комната в износе, вид ASCII =====
+(() => {
+  'use strict';
+  const TF = window.TextureForge, cv = document.getElementById('c');
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  const $ = id => document.getElementById(id), bar = $('bar');
+  if (!gl) { $('err').hidden = false; return; }
+  const INFO = window.__TF_INFO || { items: [] };
+  // ---------- шейдеры ----------
+  const VS = `#version 300 es
+in vec3 aP;in vec3 aN;uniform mat4 uVP;out vec3 vL,vN,vW;
+void main(){vL=aP;vN=aN;vW=aP;gl_Position=uVP*vec4(aP,1.);}`;
+  const FS = `#version 300 es
+precision highp float;precision highp int;
+in vec3 vL,vN,vW;out vec4 o;
+uniform vec3 uCam,uCamDir,uLight,uLightDir,uAmb,uAxis,uOrg;uniform vec2 uCone;uniform float uFov,uY0,uRad,uEcc,uExpo,uFogK,uLightK;uniform int uMap,uVoid;
+${TF.glsl()}
+vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ if(uVoid==1){float g=.012+.02*smoothstep(1.,2.6,vW.y)*(.6+.4*sin(uTfTime*.3+vW.z));o=vec4(vec3(g*.7,g*.85,g),1.);return;}
+ vec3 n=normalize(vN);float wl;vec2 p;vec3 lp=vL-uOrg;
+ if(uMap==1){vec2 d=lp.xy-uAxis.xy;p=vec2(lp.z,atan(d.y,d.x)*uRad);wl=1.;}
+ else if(uMap==2){vec2 d=lp.xz-uAxis.xz;p=vec2(atan(d.y,d.x)*uRad,lp.y);wl=1.;}
+ else p=tfPlanar(lp,n,wl);
+ TFs s;s.p=p;s.lp=lp;s.n=n;s.fw=length(fwidth(vL));s.wall=wl;s.y=lp.y-uY0;
+ vec3 L=vW-uLight;float ld=length(L);float spot=smoothstep(uCone.x,uCone.y,dot(L/ld,uLightDir));s.beam=spot*clamp(3./(1.+ld*ld*.3),0.,1.);
+ float k=dot(normalize(vW-uCam),uCamDir);s.look=k;s.ecc=uEcc>=0.?uEcc:clamp((1.-k)/(1.-uFov),0.,1.);
+ TFm m=tfSurface(s);
+ vec3 N=tfBump(vW,n,m.h);vec3 V=normalize(uCam-vW),Ld=-L/ld,H=normalize(Ld+V);
+ float r=mix(m.r,.07,m.wet);vec3 al=m.c*(1.-.35*m.wet);float dif=max(dot(N,Ld),0.);
+ float a2=pow(max(r,.06),4.),nh=max(dot(N,H),0.),dd=nh*nh*(a2-1.)+1.,D=a2/(3.1416*dd*dd);
+ vec3 F0=mix(vec3(.04),al,m.m);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);
+ float att=spot*uLightK/(1.+ld*ld*.5);vec3 lc=vec3(1.,.93,.82);
+ vec3 col=(al*(1.-m.m)*dif+min(F*D*.25,vec3(8.))*dif)*att*lc;
+ col+=uAmb*al*(.55+.45*N.y)+al*.012;col+=m.e;
+ float cd=length(uCam-vW);col=mix(col,vec3(.006,.007,.009),1.-exp(-cd*uFogK));
+ col=aces(col*uExpo);vec2 fc=gl_FragCoord.xy;float gr=fract(sin(dot(floor(fc),vec2(12.9898,78.233)))*43758.5453)-.5;
+ col+=gr*.016*(.35+col);col=pow(col,vec3(1./2.2));o=vec4(col,m.a);}`;
+  const AVS = `#version 300 es
+in vec2 aQ;void main(){gl_Position=vec4(aQ,0.,1.);}`;
+  const AFS = `#version 300 es
+precision highp float;uniform sampler2D uScene,uGlyph;uniform vec2 uRes;uniform float uCell;out vec4 o;
+void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScene,(cell+.5)*uCell/uRes,0.).rgb;
+ float l=dot(c,vec3(.3,.59,.11));float gi=floor(clamp(pow(l,.55)*1.9,0.,.999)*12.);vec2 f=fract(fc/uCell);
+ float g=texture(uGlyph,vec2((gi+f.x)/12.,1.-f.y)).r;vec3 cc=c/max(l,.03)*min(l*2.6+.18,1.);o=vec4(cc*g+c*.05,1.);}`;
+  function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
+  function prog(vs, fs, cb) {
+    const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+    const ext = gl.getExtension('KHR_parallel_shader_compile');
+    const done = () => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const m = gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p); console.error(m); (window.__TF_ERRS || []).push(m); $('err').hidden = false; return; } cb(p); };
+    if (ext) { const wait = () => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) ? done() : requestAnimationFrame(wait); wait(); } else setTimeout(done, 30);
+  }
+  // ---------- геометрия (вершины сразу в метрах мира) ----------
+  function mesh(v, ix) {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return { vao, n: ix.length };
+  }
+  function G() { const v = [], ix = []; return {
+    v, ix, quad(c, u, w, n) { const b = v.length / 6; for (const [a, d] of [[0, 0], [1, 0], [1, 1], [0, 1]]) v.push(c[0] + u[0] * a + w[0] * d, c[1] + u[1] * a + w[1] * d, c[2] + u[2] * a + w[2] * d, ...n); ix.push(b, b + 1, b + 2, b, b + 2, b + 3); return this; },
+    box(a, b, skip = '') { const [x0, y0, z0] = a, [x1, y1, z1] = b;
+      if (!skip.includes('t')) this.quad([x0, y1, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], [0, 1, 0]);
+      if (!skip.includes('f')) this.quad([x0, y0, z1], [x1 - x0, 0, 0], [0, y1 - y0, 0], [0, 0, 1]);
+      if (!skip.includes('k')) this.quad([x1, y0, z0], [x0 - x1, 0, 0], [0, y1 - y0, 0], [0, 0, -1]);
+      if (!skip.includes('l')) this.quad([x0, y0, z0], [0, 0, z1 - z0], [0, y1 - y0, 0], [-1, 0, 0]);
+      if (!skip.includes('r')) this.quad([x1, y0, z1], [0, 0, z0 - z1], [0, y1 - y0, 0], [1, 0, 0]); return this; },
+    cylZ(cx, cy, r, z0, z1, sg = 28) { const b = v.length / 6; for (let i = 0; i <= sg; i++) { const a = i / sg * 6.2832, c = Math.cos(a), s = Math.sin(a); v.push(cx + c * r, cy + s * r, z0, c, s, 0, cx + c * r, cy + s * r, z1, c, s, 0); }
+      for (let i = 0; i < sg; i++) { const k = b + i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } return this; },
+    cylY(cx, cz, r, y0, y1, sg = 32) { const b = v.length / 6; for (let i = 0; i <= sg; i++) { const a = i / sg * 6.2832, c = Math.cos(a), s = Math.sin(a); v.push(cx + c * r, y0, cz + s * r, c, 0, s, cx + c * r, y1, cz + s * r, c, 0, s); }
+      for (let i = 0; i < sg; i++) { const k = b + i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      const t = v.length / 6; v.push(cx, y1, cz, 0, 1, 0); for (let i = 0; i <= sg; i++) { const a = i / sg * 6.2832; v.push(cx + Math.cos(a) * r, y1, cz + Math.sin(a) * r, 0, 1, 0); } for (let i = 0; i < sg; i++) ix.push(t, t + 2 + i, t + 1 + i); return this; },
+    done() { return mesh(v, ix); } }; }
+  const L = TF.LIVE, NM = TF.NAMES;
+  // ---------- галерея: 10 материалов + 12 живых ----------
+  const TILES = [...NM.map((n, i) => ({ r: i, live: 0, kind: 'mat' })),
+    { r: 3, live: L.breath, wear: .25 }, { r: 1, live: L.bloodBack }, { r: 3, live: L.scratch, row: 0 }, { r: 2, live: L.veins, wear: .2 },
+    { r: 3, live: L.paper }, { r: 2, live: L.faces, wear: .3 }, { r: 9, live: L.hands }, { r: 4, live: L.rustGrow },
+    { r: 8, live: L.stepCrack }, { r: 1, live: L.uvBlood }, { r: 9, live: L.fogText, row: 2 }, { r: 6, live: L.eyes }];
+  const LAB = /[?&]lab=1/.test(location.search); // проверка слоёв износа по одному (для бота)
+  if (LAB) { TILES.length = 0; ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust'].forEach((k, j) => TILES.push({ r: 2, live: 0, only: [k], lab: 1 })); TILES.push({ r: 1, live: L.veins }, { r: 1, live: L.uvBlood }, { r: 3, live: L.paper }); }
+  TILES.forEach((t, i) => { t.i = i; t.info = INFO.items[i] || {}; });
+  const tileMesh = G().quad([-.8, 0, 0], [1.6, 0, 0], [0, 1.6, 0], [0, 0, 1]).done();
+  // ---------- комната ----------
+  const W = 1.6, D = 9, Hh = 3;
+  const R = [];
+  function obj(m, o) { const it = Object.assign({ m, seed: 1, wear: 0, live: 0, row: 0, map: 0, axis: [0, 0, 0], rad: 1, y0: 0, org: [0, 0, 0], touch: [0, 0, 0, -1] }, o); R.push(it); return it; }
+  const roomSeed = { v: 4242 };
+  function buildRoom() {
+    R.length = 0;
+    obj(G().quad([-W, 0, 0], [2 * W, 0, 0], [0, 0, -D], [0, 1, 0]).done(), { r: 8, wear: .55, wearOnly: ['chips', 'grime', 'blood', 'mold'], live: L.stepCrack, k: 'floor' });
+    obj(G().quad([-W, Hh, -D], [2 * W, 0, 0], [0, 0, D], [0, -1, 0]).done(), { r: 2, wear: .8, wearOnly: ['cracks', 'grime', 'mold', 'rust'] });
+    for (let s = 0; s < 3; s++) {
+      const z0 = -s * 3, z1 = z0 - 3;
+      obj(G().quad([-W, 0, z0], [0, 0, -3], [0, Hh, 0], [1, 0, 0]).done(), { r: 3, wear: .5, wearOnly: ['grime', 'crumble', 'claws', 'mold'], live: L.paper | L.breath | L.faces, watch: [[-W, 1.5, z0 - 1.5], [-W, .2, z0], [-W, .2, z1], [-W, 2.8, z0], [-W, 2.8, z1]], k: 'L' + s });
+      obj(G().quad([W, 0, z1], [0, 0, 3], [0, Hh, 0], [-1, 0, 0]).done(), { r: 1, wear: .6, wearOnly: ['grime', 'claws', 'blood', 'mold', 'cracks'], live: L.veins | L.scratch | L.bloodBack | L.uvBlood, row: s === 1 ? 1 : 3, txt: [z0 - 1.5, 1.25], watch: [[W, 1.5, z0 - 1.5], [W, .2, z0], [W, .2, z1], [W, 2.8, z0], [W, 2.8, z1]], k: 'R' + s });
+    }
+    obj(G().quad([W, 0, -D], [-2 * W, 0, 0], [0, Hh, 0], [0, 0, 1]).done(), { r: 2, wear: .7, wearOnly: ['grime', 'rust', 'cracks', 'blood'], live: L.uvBlood, k: 'end' });
+    obj(G().quad([-W, 0, 0], [2 * W, 0, 0], [0, Hh, 0], [0, 0, -1]).done(), { r: 2, wear: .5, wearOnly: ['grime', 'cracks'], live: L.bloodBack | L.scratch, row: 0, txt: [0, 1.3], watch: [[0, 1.5, 0], [-W, .3, 0], [W, .3, 0], [-W, 2.7, 0], [W, 2.7, 0]], k: 'back' });
+    obj(G().box([-.55, 0, -D], [.55, 2.15, -D + .07], 'k').done(), { r: 6, wear: .35, wearOnly: ['chips', 'grime', 'claws'], live: L.eyes, org: [0, 0, 0], watch: [[0, 1.1, -D]], k: 'door' });
+    obj(G().box([.7, 0, -2.9], [1.25, Hh, -2.35]).done(), { r: 0, wear: .4, wearOnly: ['grime', 'mold', 'blood'] });
+    obj(G().box([-1.0, 0, -7.9], [-.05, .2, -6.0], 'k').done(), { r: 7, wear: .8, wearOnly: ['blood', 'grime', 'mold'], y0: 0 });
+    obj(G().box([-W + .02, 1.18, -2.3], [-W + .5, 1.24, -1.0]).done(), { r: 6, wear: .5, wearOnly: ['chips', 'grime'], y0: 1.18 });
+    obj(G().cylY(1.05, -6.5, .3, 0, .92).done(), { r: 5, wear: .4, wearOnly: ['blood', 'grime'], map: 2, axis: [1.05, 0, -6.5], rad: .3 });
+    obj(G().cylZ(1.38, 2.72, .075, -D, 0).done(), { r: 4, wear: .3, wearOnly: ['grime'], live: L.rustGrow, map: 1, axis: [1.38, 2.72, 0], rad: .075, pipe: [1.38, 2.72, .075], k: 'pipe1' });
+    obj(G().cylZ(1.08, 2.8, .05, -D, 0).done(), { r: 4, wear: .3, wearOnly: ['grime'], live: L.rustGrow, map: 1, axis: [1.08, 2.8, 0], rad: .05, pipe: [1.08, 2.8, .05], k: 'pipe2' });
+    obj(G().quad([-W + .012, .95, -3.6], [0, 0, -1.6], [0, 1.15, 0], [1, 0, 0]).done(), { voidQ: 1 });
+    obj(G().quad([-W + .03, .95, -3.6], [0, 0, -1.6], [0, 1.15, 0], [1, 0, 0]).done(), { r: 9, live: L.hands | L.fogText, row: 2, org: [-W, .5, -4.4], glass: 1, watch: [[-W, 1.5, -4.4]], k: 'glass' });
+    R.forEach((o, i) => { o.seed = roomSeed.v + i * 131; setParams(o); if (o.watch) o.w = watcher.add({ pos: o.watch[0], pts: o.watch, grow: o.k === 'glass' ? .05 : .09, decay: o.live & L.bloodBack ? .6 : .2, passR: 2.6 }); });
+  }
+  function setParams(o) { if (o.voidQ) return; o.P = TF.params(o.r, o.seed); o.Wr = TF.wear(o.wear || 0, o.seed, o.wearOnly); }
+  const watcher = new TF.Watcher();
+  // ---------- состояние ----------
+  const S = { mode: 'gallery', ascii: false, wear: .45, base: 1 + Math.floor(Math.random() * 9000), zoom: -1, scroll: 0, vScroll: 0, expo: 1, expoT: 1, pending: null, t0: performance.now(), q: .8, fps: 60 };
+  const cam = { p: [0, 1.62, -.8], yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, man: 0, walk: -.8, dir: -1, lastStep: [0, -.8], ld: [0, 0, -1], idle: 99 };
+  let P = null, A = null, glyph = null, fbo = null, U = {}, AU = {};
+  const quad = (() => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return vao; })();
+  // текстура надписей
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, TF.textCanvas()); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  { const c = document.createElement('canvas'); c.width = 12 * 32; c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, 32); g.fillStyle = '#fff'; g.font = 'bold 28px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...' .,:;-=+*#%@'].forEach((ch, i) => g.fillText(ch, i * 32 + 16, 17)); glyph = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, glyph); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
+  bar.style.width = '35%';
+  prog(VS, FS, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
+    for (const n of ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt']) U[n] = gl.getUniformLocation(p, n);
+    bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
+    buildRoom(); setTimeout(() => { $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 900); }, 150); requestAnimationFrame(frame); });
+  // ---------- математика ----------
+  function persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+  function ortho(l, r, b, t) { return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -.1, 0, -(r + l) / (r - l), -(t + b) / (t - b), 0, 1]; }
+  function mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function look(e, d) { const z = [-d[0], -d[1], -d[2]], x = norm(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]; }
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+  // ---------- размер ----------
+  let Wpx = 0, Hpx = 0;
+  function resize() { const dpr = Math.min(devicePixelRatio || 1, 2) * S.q; const w = Math.max(2, Math.round(innerWidth * dpr)), h = Math.max(2, Math.round(innerHeight * dpr)); if (w !== Wpx || h !== Hpx) { Wpx = w; Hpx = h; cv.width = w; cv.height = h; fbo = null; } }
+  function ensureFbo() { if (fbo) return; const w = Math.max(2, Wpx >> 1), h = Math.max(2, Hpx >> 1); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); fbo = { f, t, w, h }; }
+  // ---------- отрисовка одного предмета ----------
+  const steps0 = new Float32Array(32).fill(-1);
+  function draw(o, t, lv, steps) {
+    gl.uniform1i(U.uVoid, o.voidQ ? 1 : 0);
+    if (!o.voidQ) { const p = o.P, w = o.Wr;
+      gl.uniform1i(U.uTfRecipe, p.recipe); gl.uniform1f(U.uTfSeed, p.seed); gl.uniform4fv(U.uTfP0, p.P0); gl.uniform4fv(U.uTfP1, p.P1); gl.uniform3fv(U.uTfC0, p.C0); gl.uniform3fv(U.uTfC1, p.C1); gl.uniform3fv(U.uTfC2, p.C2);
+      gl.uniform4fv(U.uTfW0, w.W0); gl.uniform4fv(U.uTfW1, w.W1); gl.uniform1i(U.uTfLive, o.live | 0); gl.uniform4fv(U.uTfLv, lv); gl.uniform4fv(U.uTfTouch, o.touch);
+      gl.uniform1i(U.uMap, o.map | 0); gl.uniform3fv(U.uAxis, o.axis || [0, 0, 0]); gl.uniform1f(U.uRad, o.rad || 1); gl.uniform1f(U.uY0, o.y0 || 0); gl.uniform3fv(U.uOrg, o.org || [0, 0, 0]); gl.uniform2fv(U.uTfTxt, o.txt || [0, 0]); gl.uniform4fv(U.uTfSteps, steps || steps0); }
+    gl.bindVertexArray(o.m.vao); gl.drawElements(gl.TRIANGLES, o.m.n, gl.UNSIGNED_SHORT, 0);
+  }
+  // ---------- галерея ----------
+  function layout() { const zoomed = S.zoom >= 0; const cols = zoomed ? (TILES[S.zoom].live ? 1 : (innerWidth > innerHeight ? 3 : 2)) : innerWidth > 1100 ? 6 : innerWidth > 700 ? 4 : 3;
+    const n = zoomed ? (TILES[S.zoom].live ? 1 : 6) : TILES.length, cell = 1.72, gw = cols * cell, rows = Math.ceil(n / cols); return { cols, n, cell, gw, rows, gh: rows * cell }; }
+  function gallery(t, dt) {
+    const Ly = layout(), asp = Hpx / Wpx, hw = Ly.gw / 2 + .06, hh = hw * asp, top = hh;
+    const maxS = Math.max(0, Ly.gh + .5 - 2 * hh); if (!drag.on) { S.scroll += S.vScroll * dt; S.vScroll *= Math.exp(-3.5 * dt); } if (S.scroll < 0) S.scroll = damp(S.scroll, 0, 10, dt); if (S.scroll > maxS) S.scroll = damp(S.scroll, maxS, 10, dt);
+    const camY = -S.scroll; const VP = ortho(-hw, hw, camY - hh, camY + hh); gl.uniformMatrix4fv(U.uVP, false, VP);
+    gl.uniform3fv(U.uCamDir, [0, 0, -1]); gl.uniform3fv(U.uAmb, [.62, .6, .58]); gl.uniform1f(U.uFogK, 0); gl.uniform1f(U.uLightK, 1.5); gl.uniform2f(U.uCone, .86, .975); gl.uniform1f(U.uFov, .5);
+    S.layout = { Ly, hw, hh, camY, top };
+    for (let i = 0; i < Ly.n; i++) {
+      const T = S.zoom >= 0 ? TILES[S.zoom] : TILES[i], c = i % Ly.cols, r = Math.floor(i / Ly.cols);
+      const x = -Ly.gw / 2 + Ly.cell * (c + .5), y = top - .09 - Ly.cell * (r + 1) + .06; // низ плитки
+      if (y + 1.6 < camY - hh || y > camY + hh) continue; // не видно -> не рисуем
+      const big = S.zoom >= 0 && T.live ? 1 : 0;
+      const seed = S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0);
+      const o = T.o && T.o.seed === seed && T.o.wl === S.wear && T.o.zi === i ? T.o : (T.o = Object.assign({}, { r: T.r, seed, wl: S.wear, zi: i, live: T.live, row: T.row || 0, touch: [0, .8, 0, -1] }));
+      if (!o.P) { o.P = TF.params(T.r, seed); o.Wr = TF.wear(T.lab ? 1 : T.live ? (T.wear || 0) : S.wear, seed, T.only || (T.r === 9 ? [] : null)); }
+      // живая плитка: прогресс «не смотрят» ходит волной, фонарь гуляет по плитке
+      const ph = .5 - .5 * Math.cos(t * .33 + i), lv = [ph, T.live & L.eyes ? (Math.sin(t * .2) > .6 ? 3 : 0) : 0, ph, T.row || (T.live & L.fogText ? 2 : 0)];
+      if (T.live & L.rustGrow) o.touch = [Math.sin(i) * .3, .8, 0, Math.max(0, (t * .35 + i) % 4.5 - .5)];
+      let st = null; if (T.live & L.stepCrack) { st = new Float32Array(32); const k = (t * 1.2) % 10;
+        for (let j = 0; j < 8; j++) { const age = k - (7 - j) * .55; st.set(age < 0 ? [0, 0, 0, -1] : [-.65 + j * .18, .2 + j * .17 + .06 * Math.sin(j * 2.3), 0, age], j * 4); } }
+      gl.uniform1f(U.uEcc, T.live & L.faces ? .5 + .5 * Math.sin(t * .6) : 1);
+      // фонарь гуляет по плитке (координаты плитки: x -0.8..0.8, y 0..1.6)
+      const mx = .45 * Math.sin(t * .37 + i * 1.7), my = .8 + .45 * Math.sin(t * .29 + i * 2.3), lp = [mx * .5, .8 + (my - .8) * .5, 1.5];
+      gl.uniform3fv(U.uLight, lp); gl.uniform3fv(U.uLightDir, norm([mx - lp[0], my - lp[1], -lp[2]])); gl.uniform3fv(U.uCam, [0, .8, 12]);
+      gl.uniformMatrix4fv(U.uVP, false, mul(VP, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1]));
+      o.txt = [0, 0];
+      if (T.r === 9) { draw({ voidQ: 1, m: tileMesh }, t, lv); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+      o.org = [0, 0, 0]; o.m = tileMesh; draw(o, t, lv, st); gl.disable(gl.BLEND);
+    }
+  }
+  // ---------- комната ----------
+  function room(t, dt) {
+    const asp = Wpx / Hpx, fy = 1.2, hv = fy / 2, hh = Math.atan(Math.tan(hv) * asp), half = Math.max(hv, hh);
+    // авто-прогулка: идти по коридору, оглядываться, иногда обернуться назад
+    cam.idle += dt; const auto = cam.idle > 5;
+    if (auto) { cam.walk += cam.dir * .42 * dt; if (cam.walk < -7.6) cam.dir = 1; if (cam.walk > -.9) cam.dir = -1;
+      const base = cam.dir < 0 ? 0 : Math.PI, back = Math.sin(t * .07) > .82 ? Math.PI : 0, glance = .95 * Math.sin(t * .23) * (.6 + .4 * Math.sin(t * .11));
+      cam.ty = base + back + glance; cam.tp = -.05 + .12 * Math.sin(t * .17); }
+    cam.yaw = damp(cam.yaw, cam.ty, 1.6, dt); cam.pitch = damp(cam.pitch, cam.tp, 2, dt);
+    const bob = Math.sin(cam.walk * 7.5) * .02 * (auto ? 1 : 0);
+    cam.p[2] = damp(cam.p[2], cam.walk, 3, dt); cam.p[0] = damp(cam.p[0], .25 * Math.sin(t * .13), 1, dt); cam.p[1] = 1.62 + bob;
+    const dir = norm([-Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch)]);
+    for (let i = 0; i < 3; i++) cam.ld[i] = damp(cam.ld[i], dir[i], 5, dt); const ldn = norm(cam.ld);
+    // шаги
+    if (Math.hypot(cam.p[0] - cam.lastStep[0], cam.p[2] - cam.lastStep[1]) > .68) { const s = (watcher.steps[0][0] > cam.p[0]) ? -1 : 1; cam.lastStep = [cam.p[0], cam.p[2]]; watcher.step(cam.p[0] + s * .13, cam.p[2]); }
+    watcher.update(dt, cam.p, dir, half);
+    const VP = mul(persp(fy, asp, .05, 30), look(cam.p, dir)); gl.uniformMatrix4fv(U.uVP, false, VP);
+    gl.uniform3fv(U.uCam, cam.p); gl.uniform3fv(U.uCamDir, dir); gl.uniform1f(U.uFov, Math.cos(half));
+    const lp = [cam.p[0] + .18 * Math.cos(cam.yaw), cam.p[1] - .22, cam.p[2] - .18 * Math.sin(cam.yaw)];
+    gl.uniform3fv(U.uLight, lp); gl.uniform3fv(U.uLightDir, ldn); gl.uniform2f(U.uCone, .8, .955); gl.uniform1f(U.uLightK, 6.5 * (1 - .04 * Math.max(0, Math.sin(t * 3.1) * Math.sin(t * 1.7))));
+    gl.uniform3fv(U.uAmb, [.075, .078, .09]); gl.uniform1f(U.uFogK, .09); gl.uniform1f(U.uEcc, -1);
+    // касание трубы: само через 4 с, или тапом
+    if (!S.touched && t > 4) { touchPipe(R.find(o => o.k === 'pipe1'), [1.38, 2.65, -3.2]); }
+    for (const o of R) if (o.touch[3] >= 0) o.touch[3] += dt * (o.w && o.w.seen ? 1 : 2.5) * .35;
+        gl.enable(gl.DEPTH_TEST);
+    for (const o of R) { if (o.glass || o.voidQ) continue; draw(o, t, o.w ? watcher.uTfLv(o.w, o.row) : [0, 0, 0, o.row], o.k === 'floor' ? watcher.stepArr : null); }
+    const vq = R.find(o => o.voidQ); draw(vq, t, [0, 0, 0, 0]);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    const gq = R.find(o => o.glass); draw(gq, t, watcher.uTfLv(gq.w, gq.row)); gl.depthMask(true); gl.disable(gl.BLEND);
+    S.roomVP = VP;
+  }
+  function touchPipe(o, p) { if (!o) return; o.touch = [p[0], p[1], p[2], 0]; S.touched = true; }
+  // ---------- кадр ----------
+  let last = performance.now(), fpsAcc = 0, fpsN = 0, qT = 0;
+  function frame(now) {
+    requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - S.t0) / 1000;
+    fpsAcc += dt; fpsN++; if (fpsAcc > 1) { S.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; qT++;
+      if (qT > 2) { if (S.fps < 42 && S.q > .5) { S.q = Math.max(.5, S.q - .1); qT = 0; } else if (S.fps > 58 && S.q < .9) { S.q = Math.min(.9, S.q + .05); qT = 0; } } }
+    resize(); if (!P) return;
+    // плавная смена: экран гаснет, числа меняются, свет возвращается
+    S.expo = damp(S.expo, S.expoT, 7, dt); if (S.pending && S.expo < .06) { S.pending(); S.pending = null; S.expoT = 1; }
+    const target = S.ascii && A ? (ensureFbo(), fbo) : null;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); gl.viewport(0, 0, target ? target.w : Wpx, target ? target.h : Hpx);
+    gl.clearColor(.004, .004, .005, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(P); gl.uniform1f(U.uTfTime, t); gl.uniform1f(U.uExpo, S.expo * (S.mode === 'room' ? 1.25 : 1)); gl.uniform1i(U.uTfText, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
+    if (S.mode === 'gallery') { gl.disable(gl.DEPTH_TEST); gallery(t, dt); } else room(t, dt);
+    if (target) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Wpx, Hpx); gl.disable(gl.DEPTH_TEST); gl.useProgram(A);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, target.t); gl.uniform1i(AU.uScene, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, glyph); gl.uniform1i(AU.uGlyph, 1);
+      gl.uniform2f(AU.uRes, Wpx, Hpx); gl.uniform1f(AU.uCell, Math.max(5, Math.round(7 * Math.min(devicePixelRatio || 1, 2) * S.q))); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); }
+    window.__TF_STATE = { fps: S.fps, q: S.q, mode: S.mode, ascii: S.ascii, zoom: S.zoom, ready: true, t };
+  }
+  // ---------- управление ----------
+  const drag = { on: false, x: 0, y: 0, sx: 0, sy: 0, t: 0, moved: 0 };
+  cv.addEventListener('pointerdown', e => { drag.on = true; drag.x = drag.sx = e.clientX; drag.y = drag.sy = e.clientY; drag.t = performance.now(); drag.moved = 0; S.vScroll = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag.on) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (S.mode === 'gallery' && S.layout) { const k = 2 * S.layout.hh / innerHeight; S.scroll -= dy * k; S.vScroll = -dy * k / .016 * .6; }
+    else { cam.idle = 0; cam.ty += dx * .006; cam.tp = Math.max(-1.1, Math.min(1.1, cam.tp - dy * .005)); } });
+  cv.addEventListener('pointerup', e => { drag.on = false; if (drag.moved < 10 && performance.now() - drag.t < 450) tap(e.clientX, e.clientY); });
+  cv.addEventListener('pointercancel', () => { drag.on = false; });
+  function tap(x, y) {
+    if (S.mode === 'gallery' && S.layout) { const { Ly, hw, hh, camY, top } = S.layout; const wx = (x / innerWidth * 2 - 1) * hw, wy = camY + (1 - y / innerHeight * 2) * hh;
+      const c = Math.floor((wx + Ly.gw / 2) / Ly.cell), r = Math.floor((top - .03 - wy) / Ly.cell), i = r * Ly.cols + c;
+      if (c >= 0 && c < Ly.cols && r >= 0 && i < Ly.n) fade(() => { S.zoom = S.zoom >= 0 ? -1 : i; S.scroll = 0; setBack(); }); }
+    else if (S.mode === 'room' && S.roomVP) { // луч из камеры -> ближайшая труба
+      const ndx = x / innerWidth * 2 - 1, ndy = 1 - y / innerHeight * 2, asp = Wpx / Hpx, tf = Math.tan(.6);
+      const f = norm([-Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch)]), rgt = norm(cross(f, [0, 1, 0])), up = cross(rgt, f);
+      const rd = norm([f[0] + rgt[0] * ndx * tf * asp + up[0] * ndy * tf, f[1] + rgt[1] * ndx * tf * asp + up[1] * ndy * tf, f[2] + rgt[2] * ndx * tf * asp + up[2] * ndy * tf]);
+      let best = null, bt = 99; for (const o of R) { if (!o.pipe) continue; const [cx, cy, r] = o.pipe; const ox = cam.p[0] - cx, oy = cam.p[1] - cy; const a = rd[0] * rd[0] + rd[1] * rd[1], b = 2 * (ox * rd[0] + oy * rd[1]), c = ox * ox + oy * oy - (r + .06) ** 2, d = b * b - 4 * a * c;
+        if (d > 0) { const tt = (-b - Math.sqrt(d)) / (2 * a); if (tt > 0 && tt < bt) { bt = tt; best = o; } } }
+      if (best) { const hp = [cam.p[0] + rd[0] * bt, cam.p[1] + rd[1] * bt, cam.p[2] + rd[2] * bt]; touchPipe(best, hp); pulse(); } }
+  }
+  function fade(fn) { S.expoT = 0; S.pending = fn; }
+  function pulse() { const b = $('bt-room'); b.classList.add('ping'); setTimeout(() => b.classList.remove('ping'), 500); }
+  function setBack() { $('bt-back').hidden = !(S.mode === 'gallery' && S.zoom >= 0); }
+  $('bt-room').onclick = () => fade(() => { S.mode = S.mode === 'gallery' ? 'room' : 'gallery'; S.zoom = -1; setBack(); $('bt-room').classList.toggle('on', S.mode === 'room'); });
+  $('bt-seed').onclick = () => fade(() => { S.base = 1 + Math.floor(Math.random() * 90000); TILES.forEach(t => t.o = null); roomSeed.v = S.base * 3 + 7; watcher.items.length = 0; buildRoom(); });
+  $('bt-wear').onclick = () => fade(() => { S.wear = S.wear < .2 ? .45 : S.wear < .7 ? 1 : 0; $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); });
+  $('bt-ascii').onclick = () => { S.ascii = !S.ascii; $('bt-ascii').classList.toggle('on', S.ascii); };
+  $('bt-back').onclick = () => fade(() => { S.zoom = -1; S.scroll = 0; setBack(); });
+  $('bt-menu').onclick = () => { $('menu').hidden = !$('menu').hidden; };
+  $('menu').onclick = e => { const li = e.target.closest('[data-i]'); if (li) { $('menu').hidden = true; fade(() => { S.mode = 'gallery'; S.zoom = +li.dataset.i; S.scroll = 0; setBack(); $('bt-room').classList.remove('on'); }); } else if (e.target.id === 'menu' || e.target.closest('.x')) $('menu').hidden = true; };
+  // меню: названия, что делает, сколько КБ
+  $('list').innerHTML = TILES.map((t, i) => `<li data-i="${i}"><b>${t.info.name || ''}</b><span>${t.info.kb || ''} КБ</span><i>${t.info.desc || ''}</i></li>`).join('');
+  $('total').textContent = INFO.total || '';
+  addEventListener('resize', () => { fbo = null; });
+  // при новой версии страницы вернуть режим, зёрна и износ
+  const hot = window.claude && window.claude.hot;
+  if (hot) { hot.snapshot(() => ({ mode: S.mode, base: S.base, wear: S.wear, ascii: S.ascii }));
+    hot.ready(d => { if (d && d.base) { S.base = d.base; S.wear = d.wear ?? S.wear; S.ascii = !!d.ascii; S.mode = d.mode === 'room' ? 'room' : 'gallery'; $('bt-room').classList.toggle('on', S.mode === 'room'); $('bt-ascii').classList.toggle('on', S.ascii); $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); } }); }
+  window.__TF_GO = (mode, zoom, seed) => { S.mode = mode; S.zoom = zoom; S.scroll = 0; if (seed) { S.base = seed; TILES.forEach(t => t.o = null); } setBack(); }; // для бота
+})();

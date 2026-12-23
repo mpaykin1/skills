@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Кузница текстур</title>
+<meta name="claude:search" content="Галерея процедурных текстур, нарисованных кодом на видеокарте: камень, кирпич, бетон, штукатурка, металл, ржавчина, дерево, ткань, плитка, стекло со следами износа, крови, когтей и плесени. Кубик даёт новые неповторимые варианты, есть тёмная хоррор-комната с фонарём и 12 живыми текстурами, которые меняются, пока на них не смотрят, и вид ASCII. Похоже на редактор материалов и шейдерную демо-сцену.">
+<style>
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+.bt{position:fixed;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(12,10,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .4s,transform .25s;-webkit-tap-highlight-color:transparent}
+.bt svg{width:24px;height:24px;stroke:#e9e2d6;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bt.on{background:rgba(120,20,16,.6)} .bt:active{transform:scale(.92)} .bt.ping{background:rgba(160,70,20,.7)}
+#dock{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#dock .bt{position:static}
+#bt-menu{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#bt-back{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+#bt-wear[data-l="0"] .dr{fill:none} #bt-wear .dr{fill:#7a1410} #bt-wear[data-l="1"] .dr{fill:#c2261c}
+#menu{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#e9e2d6;font:15px/1.35 system-ui,-apple-system,sans-serif;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
+#menu h1{font:600 20px Georgia,serif;margin:6px 0 4px} #menu p{margin:4px 0 10px;color:#b9b0a2}
+#menu ul{list-style:none;padding:0;margin:0} #menu li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
+#menu li span{color:#c9a56a;font-size:13px} #menu li i{grid-column:1/3;font-style:normal;color:#a89f92;font-size:13px}
+#menu .x{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#load{position:fixed;inset:0;background:#000;display:grid;place-items:center;transition:opacity .9s;pointer-events:none}
+#load div{width:46vw;max-width:260px;height:3px;background:#1a1414;border-radius:2px;overflow:hidden} #bar{height:100%;width:8%;background:#8a1c14;transition:width .5s}
+#err{position:fixed;inset:0;display:grid;place-items:center;color:#d8c8b8;font:16px system-ui;background:#000}
+</style></head><body>
+<script>window.__TF_ERRS=[];addEventListener('error',e=>__TF_ERRS.push(String(e.message)));</script>
+<canvas id="c"></canvas>
+<div id="dock">
+ <button class="bt" id="bt-room" aria-label="Галерея или комната"><svg viewBox="0 0 24 24"><path d="M5 21V4h11v17M3 21h18M13 12h.01"/></svg></button>
+ <button class="bt" id="bt-seed" aria-label="Новые зёрна"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".9" fill="#e9e2d6"/><circle cx="15" cy="15" r=".9" fill="#e9e2d6"/><circle cx="15" cy="9" r=".9" fill="#e9e2d6"/><circle cx="9" cy="15" r=".9" fill="#e9e2d6"/><circle cx="12" cy="12" r=".9" fill="#e9e2d6"/></svg></button>
+ <button class="bt" id="bt-wear" data-l=".45" aria-label="Сила износа"><svg viewBox="0 0 24 24"><path class="dr" d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z"/></svg></button>
+ <button class="bt" id="bt-ascii" aria-label="Вид ASCII"><svg viewBox="0 0 24 24"><path d="M4 19l4-12 4 12M5.5 15h5M15 8h5M15 12h5M15 16h3"/></svg></button>
+</div>
+<button class="bt" id="bt-back" hidden aria-label="Назад к галерее"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="bt" id="bt-menu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div id="menu" hidden>
+ <button class="bt x" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h1>Кузница текстур</h1>
+ <p>Каждая текстура рисуется кодом на видеокарте, без картинок. Одно зерно — один неповторимый вариант. <span id="total"></span></p>
+ <p>Тап по плитке — 6 разных зёрен рядом. Кубик — новые зёрна. Капля — сила износа. Буква A — вид ASCII. Дверь — комната в износе: там тап по трубе, и от этого места поползёт ржавчина. Живые текстуры меняются, пока на них не смотрят.</p>
+ <ul id="list"></ul>
+</div>
+<div id="load"><div><div id="bar"></div></div></div>
+<div id="err" hidden>Видеокарта не поддерживает WebGL2</div>
+<script>window.__TF_INFO=/*INFO*/;</script>
+<script>/*TF*/</script>
+<script>/*DEMO*/</script>
+</body></html>
