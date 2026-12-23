@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 100,
+  "revision": 101,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7757,13 +7757,13 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "verify",
+      "status": "ready",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": "Числовой отчёт и точная инициализация приняты в ограниченном объёме; для всего K003 остаётся приёмка условных параметров, роли анимации и связей.",
-      "nextAction": "Сверить ещё не подтверждённые условия и связи по исходному редактору; отличать начальное значение поля от его возможной перезаписи. Несовпадающие объявления оставить только для чтения. Не считать текущий частный релиз выполнением всего K003.",
+      "nextAction": "Установить в существующем приватном отчёте редактора только независимо проверенную поправку начального значения Scene_Limb.Plane. Проверить остальные строки отчёта и отсутствие изменений игровой логики. Затем вернуть K003 на проверку; весь этап не завершён.",
       "owner": null,
       "leaseUntil": null,
       "attempts": 11,
@@ -7933,7 +7933,7 @@
           "publicSourceSync": false
         }
       },
-      "updatedAt": "2026-12-23T03:46:34.259Z",
+      "updatedAt": "2026-12-23T07:43:25.137Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -8059,6 +8059,11 @@
           "at": "2026-12-23T03:46:34.259Z",
           "status": "verify",
           "note": "Released the K003 lease after independent review and byte-exact readback of the private 0.4.17 compiler. Source UI limits/defaults and exact wire values are distinct, no automatic rounding, both guarded Gradient routes retained. Original game inputs unchanged. K003 remains under review; no running game, public source change or work on K004."
+        },
+        {
+          "at": "2026-12-23T07:43:25.137Z",
+          "status": "ready",
+          "note": "Отдельно проверенная статическая поправка начального значения Scene_Limb.Plane готова к ограниченной интеграции в отчёт. 683 другие позиции не изменены; 17 контрольных случаев прошли. Общий критерий не закрыт."
         }
       ]
     },
