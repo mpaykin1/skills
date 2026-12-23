@@ -12,6 +12,7 @@ try {
   const snap = async n => { await new Promise(r => setTimeout(r, +secs * 1000 / 3)); res[n] = await api('POST', `/session/${id}/execute/sync`, { script: 'return {st:window.__TF_STATE,errs:window.__TF_ERRS,ua:navigator.userAgent.slice(0,80),gl2:!!document.createElement("canvas").getContext("webgl2")}', args: [] }); fs.writeFileSync(out.replace('.png', '-' + n + '.png'), Buffer.from(await api('GET', `/session/${id}/screenshot`), 'base64')); };
   await snap('gallery');
   await api('POST', `/session/${id}/execute/sync`, { script: 'document.getElementById("bt-room").click();return 1', args: [] }); await snap('room');
+  await api('POST', `/session/${id}/execute/sync`, { script: 'document.getElementById("bt-room").click();return 1', args: [] }); await snap('street');
   await api('POST', `/session/${id}/execute/sync`, { script: 'document.getElementById("bt-ascii").click();return 1', args: [] }); await snap('ascii');
   await api('DELETE', `/session/${id}`);
 } catch (e) { res.error = String(e); }

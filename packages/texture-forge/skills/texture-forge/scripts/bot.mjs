@@ -13,7 +13,7 @@ await pg.mouse.click(+w / 6, +h * .15); await pg.waitForTimeout(2500); await sna
 await pg.click('#bt-back'); await pg.waitForTimeout(1500);
 await pg.click('#bt-seed'); await pg.waitForTimeout(2500); await snap('seed2');
 await pg.click('#bt-room'); await pg.waitForTimeout(6000); await snap('room1');
-await pg.waitForTimeout(9000); await snap('room2');
+await pg.waitForTimeout(9000); await snap('room2'); await pg.click('#bt-room'); await pg.waitForTimeout(6000); await snap('street');
 await pg.click('#bt-ascii'); await pg.waitForTimeout(2500); await snap('room-ascii');
 await pg.click('#bt-ascii'); await pg.click('#bt-menu'); await pg.waitForTimeout(800); await snap('menu');
 const vis = await pg.evaluate(() => [...document.body.querySelectorAll('*')].filter(e => e.offsetParent && e.children.length === 0 && e.textContent.trim() && !e.closest('#menu')).map(e => e.textContent.trim().slice(0, 30)));
