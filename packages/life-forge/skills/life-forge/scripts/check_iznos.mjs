@@ -1,0 +1,54 @@
+// Проверка всех модулей износа: node scripts/check_iznos.mjs
+// Нужны пакеты three и @dimforge/rapier3d-compat рядом с местом запуска (npm i three @dimforge/rapier3d-compat).
+import {createRequire} from 'node:module';import {pathToFileURL,fileURLToPath} from 'node:url';import path from 'node:path';import fs from 'node:fs';
+const here=path.dirname(fileURLToPath(import.meta.url)),dir=path.join(here,'../assets/iznos');
+const req=createRequire(path.join(process.cwd(),'x.js'));
+const load=async n=>import(pathToFileURL(req.resolve(n)).href);
+const T0=await load('three');const THREE=T0.BufferGeometry?T0:T0.default;const R0=await load('@dimforge/rapier3d-compat');const RAPIER=R0.default??R0;await RAPIER.init();
+const M={};for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.mjs')))M[f.slice(0,-4)]=await import(pathToFileURL(path.join(dir,f)).href);
+const used=new Set();let bad=0;
+const ok=(c,m)=>{if(!c)throw Error(m);};
+const test=async(name,fn)=>{used.add(name.split(' ')[0]);try{const r=await fn(M[name.split(' ')[0]]);console.log('PASS',name,r??'');}catch(e){bad++;console.log('FAIL',name,'→',e.message);}};
+// Замкнутость (каждое ребро ровно у двух граней) и направление граней наружу.
+function solid(pos,idx,label='',closed=true){for(const v of pos)ok(Number.isFinite(v),label+' NaN');const key=new Map(),id=i=>{const k=[0,1,2].map(j=>Math.round(pos[i*3+j]*1e5)).join();if(!key.has(k))key.set(k,key.size);return key.get(k);};
+ const e=new Map();let vol=0;const n=idx?idx.length:pos.length/3;for(let t=0;t<n;t+=3){const a=[0,1,2].map(j=>idx?idx[t+j]:t+j),q=a.map(id);if(new Set(q).size<3)continue;for(let j=0;j<3;j++){const u=q[j],v=q[(j+1)%3],k=u<v?u+':'+v:v+':'+u;e.set(k,(e.get(k)||0)+(u<v?1:-1));}
+ const [A,B,C]=a.map(i=>[pos[i*3],pos[i*3+1],pos[i*3+2]]);vol+=(A[0]*(B[1]*C[2]-B[2]*C[1])-A[1]*(B[0]*C[2]-B[2]*C[0])+A[2]*(B[0]*C[1]-B[1]*C[0]))/6;}
+ if(closed){let open=0;for(const v of e.values())if(v!==0)open++;ok(!open,`${label} незамкнуто: ${open} рёбер`);ok(vol>0,`${label} грани вывернуты, объём ${vol.toFixed(4)}`);}return vol;}
+const geo=(g,l,c)=>solid(g.attributes.position.array,g.index?.array,l,c);
+const mat=()=>new THREE.MeshStandardMaterial();const world=()=>{const w=new RAPIER.World({x:0,y:-9.81,z:0});return w;};
+await test('irregularity',m=>{const a=m.sharedEdge([0,0],[2,0],3),b=m.sharedEdge([2,0],[0,0],3).reverse();ok(JSON.stringify(a)===JSON.stringify(b),'шов соседей не совпал');m.materialVariation('x');});
+await test('road-surface',m=>{ok(m.brokenPatch().length===19,'');const p=m.potholeLayers();ok(p.cracks.length===6,'');m.swampLayers();ok(m.roadShoulderOffset(3,0)===0,'центр дороги сдвинут');const h=Array.from({length:400},(_,i)=>m.fieldHash(1,i,i*3));const a=h.reduce((s,v)=>s+v,0)/400;ok(a>.4&&a<.6,'шум неравномерный '+a);m.sharedSeamPoint(1,0,0,.5,'x',1);});
+await test('slab',m=>{for(let s=1;s<30;s++)geo(m.slabGeometry(THREE,{seed:s}),'плита '+s);});
+await test('volume-crack',m=>{for(let s=1;s<15;s++){const d=m.groovedSlab({seed:s});solid(d.positions,d.indices,'борозда '+s);}m.grooveGeometry(THREE,{});});
+await test('branch-crack',m=>{for(let s=1;s<6;s++){const d=m.branchedSlab({seed:s,resolution:48});solid(d.positions,d.indices,'трещина '+s);}m.branchedMesh(THREE,{resolution:48},mat(),mat());});
+await test('fracture',m=>{const f=m.fractureSlab({seed:4});ok(f.cracks.length,'нет трещин');geo(m.crackGeometry(THREE,f.cracks),'',false);const a=m.sharedSeam([0,0],[1,1],2),b=m.sharedSeam([1,1],[0,0],2).reverse();ok(JSON.stringify(a)===JSON.stringify(b),'шов');});
+await test('debris',m=>{const d=m.debrisField(THREE,{count:20},mat());for(let i=0;i<600;i++)d.update(1/60);ok(d.group.children.every(c=>c.position.y>-.01),'провалились');d.dispose();m.weatherGeometry(THREE,new THREE.BoxGeometry());});
+await test('pbr-instancing',m=>{m.weatherMaterial(THREE,{size:32}).dispose();const r=m.instancedRubble(THREE,{count:800},mat());ok(r.group.children.length===8,'');r.dispose();});
+await test('chunk-lod',m=>{const s=m.rubbleStreamer(THREE,mat(),{budget:99});s.update(0,0);const n=s.group.children.length;s.update(500,0);ok(n>0&&s.group.children.length<=n+2,'');s.dispose();ok(m.debrisPairs([{x:0,y:0,z:0,r:1},{x:.5,y:0,z:0,r:1},{x:9,y:0,z:0,r:1}]).length===1,'пары');});
+await test('persistent-physics',m=>{const mem={};const st={getItem:k=>mem[k],setItem:(k,v)=>mem[k]=v};const w=world(),r=m.persistentRubble(RAPIER,w,{storage:st});const o=new THREE.Object3D();o.position.y=5;r.add('a',o);for(let i=0;i<30;i++)r.update(1/60);r.save();ok(o.position.y<5,'не падает');const w2=world(),r2=m.persistentRubble(RAPIER,w2,{storage:st}),o2=new THREE.Object3D();r2.add('a',o2);r2.sync();ok(Math.abs(o2.position.y-o.position.y)<1e-3,'не восстановился');});
+await test('structural-world',m=>{const w=world(),sc=new THREE.Scene();const s=m.structuralWorld(THREE,RAPIER,w,sc,{concrete:mat(),steel:mat()});s.add('p',{resolution:32});ok(sc.children.length===1,'');s.dispose();ok(sc.children.length===0,'');});
+await test('impact-fracture',m=>{const w=world(),sc=new THREE.Scene();const s=M['structural-world'].structuralWorld(THREE,RAPIER,w,sc,{concrete:mat(),steel:mat()});const f=m.impactFracture(THREE,RAPIER,w,sc,s,mat());f.register('p',{resolution:32});ok(!f.hit('p',3,{x:0,y:0,z:0}),'рано');ok(f.hit('p',20,{x:0,y:0,z:0}),'не разбилась');sc.children.forEach((c,i)=>geo(c.geometry,'осколок '+i));w.step();f.sync();f.dispose();});
+await test('partition-fracture',m=>{const d=M['branch-crack'].branchedSlab({resolution:48});let v=0;for(const p of m.partitionSlab(d).pieces)v+=solid(p.positions,p.indices,'кусок');const V=solid(d.positions,d.indices);ok(Math.abs(v-V)<V*.01,'объём потерян');m.partitionMeshes(THREE,d,mat(),{detachIds:[1]});});
+await test('irregular-partition',m=>{const d=M['branch-crack'].branchedSlab({resolution:48});const q=m.irregularPartition(d,{count:7,seed:3});let v=0;for(const p of q.pieces)v+=solid(p.positions,p.indices,'кусок',false);const V=solid(d.positions,d.indices);ok(Math.abs(v-V)<V*.01,'объём потерян');geo(m.bentBar(THREE,d.bars[0]),'',false);const w=world(),a=w.createRigidBody(RAPIER.RigidBodyDesc.dynamic()),b=w.createRigidBody(RAPIER.RigidBodyDesc.dynamic());m.connectFragments(RAPIER,w,a,b,{x:0,y:0,z:0},{x:0,y:0,z:0});});
+await test('breakable-links',m=>{const w=world(),a=w.createRigidBody(RAPIER.RigidBodyDesc.fixed()),b=w.createRigidBody(RAPIER.RigidBodyDesc.dynamic());const o={x:0,y:0,z:0},j=w.createImpulseJoint(RAPIER.JointData.spherical(o,o),a,b,true);const l=new m.BreakableLinks(w);l.add('1',j,a,b,o,o);ok(l.step(1/60,()=>10).length===0,'');ok(l.step(1/60,()=>9999).length===1,'не порвалась');m.bendRebar({offset:[0,0,0]},[900,0,0],.1);});
+const N=[{id:'t',mass:100,position:[0,2,0]},{id:'b',mass:10,position:[0,0,0],fixed:true}],L=[{id:'e',upper:'t',lower:'b',axial:3000,shear:3000,bending:3000,torsion:3000,stiffness:1,material:'wood'}];
+await test('support-graph',m=>{const g=new m.SupportGraph();g.addNode('t',{mass:100,height:2});g.addNode('b',{mass:1,height:0,fixed:true});g.addSupport('e','t','b',{capacity:100});ok(g.solve().released[0]==='t','не упало');});
+await test('spatial-wrench',m=>{ok(m.solveWrenches(N,L).broken.length===0,'');ok(m.solveWrenches(N,L,{gravity:[0,-99,0]}).broken.length===1,'');});
+await test('dynamic-fatigue',m=>{const s=m.fatigueSolver(N,L,{referenceCycles:5,endurance:.01});for(let i=0;i<4000;i++)s.step(1/60,{acceleration:[0,Math.sin(i)*19,0]});ok(s.snapshot().fatigue[0].damage>0,'не устаёт');});
+await test('material-fatigue',m=>{const s=m.materialFatigue(N,L);for(let i=0;i<200;i++)s.step(1/60,{forces:new Map([['t',[0,Math.sin(i)*900,0]]]),moisture:.5});ok(s.snapshot().states[0].damage>0,'');});
+await test('material-damage-visual',m=>{const me=new THREE.Mesh(new THREE.BoxGeometry(),mat());const v=m.materialDamageVisual(THREE,me,'concrete');v.update(.5);m.syncDamageVisuals({active:['e'],states:[{id:'e',damage:.3}]},new Map([['e',v]]));v.dispose();});
+await test('material-geometry-damage',m=>{const me=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat());const d=m.materialGeometryDamage(THREE,me,'stone');geo(d.update(.6),'',false);d.dispose();});
+await test('material-split',m=>{let v=0;m.splitStock(THREE,{}).forEach((g,i)=>v+=geo(g,'часть '+i));ok(Math.abs(v-1)<.02,'объём '+v);});
+await test('local-chip',m=>{let v=0;m.cornerChip(THREE,{}).forEach((g,i)=>v+=geo(g,'скол '+i));ok(Math.abs(v-1)<.01,'объём '+v);const s=m.spawnChip(THREE,RAPIER,world(),new THREE.Scene(),mat());s.sync();s.dispose();});
+await test('ragged-chip',m=>{let v=0;m.raggedChip(THREE,{}).forEach((g,i)=>v+=geo(g,'скол '+i));ok(Math.abs(v-1)<.02,'объём '+v);});
+await test('ragged-cut',m=>{const c=m.raggedCut(THREE,new THREE.BoxGeometry(1,1,1,8,8,8));ok(c.seams.length>8,'нет шва');});
+await test('capped-cut',m=>{const c=m.cappedCut(THREE,new THREE.BoxGeometry(1,1,1,8,8,8));const v=geo(c.negative,'левая')+geo(c.positive,'правая');ok(Math.abs(v-1)<.01,'объём '+v);});
+await test('hollow-cut',m=>{const c=m.hollowCut(THREE,new THREE.TorusGeometry(1,.3,12,40),{normal:[0,0,1],amplitude:.02});ok(c.negative.attributes.position.count>10,'');});
+await test('mesh-components',m=>{const g=new THREE.BoxGeometry();const r=m.meshComponents(THREE,g);ok(r.length===1,'');m.fragmentCollider(RAPIER,r[0]);m.fragmentCollider(RAPIER,r[0],{dynamic:true});});
+await test('collision-sync',m=>{globalThis.RAPIER=RAPIER;const w=world(),b=w.createRigidBody(RAPIER.RigidBodyDesc.fixed()),g=new THREE.BoxGeometry();const c=m.replaceStaticCollider({world:w,body:b,geometry:g,THREE});m.replaceStaticCollider({world:w,body:b,oldCollider:c,geometry:g,THREE});ok(w.colliders.len()===1,'старый коллайдер остался');});
+await test('environment-detail',m=>{const h=m.surfaceHistory({material:'metal',wet:.8});ok(h.rust>0,'');m.jointGrowth({length:4});const d=m.dentedPanel();ok(d.indices.length,'');m.debrisAtBreak();m.roofWear({});});
+await test('living-wear',m=>{const f=m.correlatedMotion({}),g=m.correlatedMotion({x:5});ok(f(1).angle!==g(1).angle,'движутся одинаково');let h={};for(let i=0;i<20;i++)h=m.weatherResponse(h,{rain:1});ok(h.wet===1,'');m.irregularStain();});
+await test('scene-pass',m=>{const s=new THREE.Scene();for(let i=0;i<5;i++)s.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1,4,4,4),mat()));const r=m.applySceneWear(s,{THREE});ok(r.changed===5,'');geo(s.children[0].geometry,'износ');r.restore();ok(!s.children[0].userData.organicWear,'');});
+await test('organic-batch-tile',m=>{let n=0;const t=m.organicBatchTile({seed:2,tri:(B,...a)=>{ok(a.slice(0,3).flat().every(Number.isFinite),'NaN');n++;},quadB:()=>n++});for(let r=0;r<6;r++)for(let c=0;c<6;c++)t(null,c,c+1,r,r+1,0,0xffffff,1,r,c,1);ok(n>400,'');});
+const miss=Object.keys(M).filter(k=>!used.has(k));if(miss.length){bad++;console.log('FAIL без проверки:',miss.join());}
+console.log(`ИТОГ: ${bad?'FAIL '+bad:'PASS'} · модулей ${Object.keys(M).length}`);process.exit(bad?1:0);

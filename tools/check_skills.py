@@ -13,7 +13,7 @@
   S3  SKILL.md без шапки, без name/description, слишком длинное описание, плохое имя
   S4  код или страница ссылается на файл, которого нет в пакете (import, src, href, url(), fetch, .glb, .png …)
   S5  SKILL.md называет файл (scripts/…, templates/…, references/…), которого нет
-  S6  синтаксическая ошибка в .py, .js, .mjs, .json
+  S6  синтаксическая ошибка в .py, .js, .mjs, .json (части одного файла — папка с маркером `.fragments` — по отдельности не проверяются)
   S7  страница ссылается на /src/… от корня сайта (нужна сборка), а сборки (package.json со scripts.build) рядом нет
   S8  в пакете похоже на секрет (токен, ключ), заглушка Git LFS вместо файла, файл больше 50 МБ
   S9  два разных SKILL.md с одним и тем же name
@@ -189,7 +189,7 @@ def check_package(pkg, cat_entry, node):
                 compile(text, str(f), 'exec')
             except SyntaxError as e:
                 add('S6', f'Python: {r} строка {e.lineno}')
-        elif f.suffix in {'.js', '.mjs', '.cjs'} and node and '/vendor/' not in str(f):
+        elif f.suffix in {'.js', '.mjs', '.cjs'} and node and '/vendor/' not in str(f) and not (f.parent / '.fragments').exists():
             pr = subprocess.run([node, '--check', str(f)], capture_output=True, text=True)
             if pr.returncode:
                 line = next((l for l in pr.stderr.splitlines() if 'Error' in l), 'ошибка')

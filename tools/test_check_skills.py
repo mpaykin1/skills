@@ -25,6 +25,8 @@ def build(root):
         'good/skills/good/demo.html': '<script type="module" src="./app.js"></script>',
         'good/skills/good/app.js': "import {a} from './lib.js'; console.log(a)\n",
         'good/skills/good/lib.js': 'export const a = 1\n',
+        'good/skills/good/parts/.fragments': 'части одного файла\n',              # S6 не для частей
+        'good/skills/good/parts/02-zapusk.js': 'return 1\n',
         # пакет со всеми ошибками
         'bad/plugin.json': json.dumps({'version': '2.0.0'}),                         # S2 версия
         'bad/skills/bad/SKILL.md': skill('Bad_Name', 'x' * 1100, 'См. `scripts/missing.py`.'),  # S3 + S5
@@ -44,7 +46,7 @@ def build(root):
         f.write_text(text, encoding='utf-8')
     (P / 'bad/skills/bad/big.glb').write_bytes(b'version https://git-lfs.github.com/spec/v1\noid sha256:00\n')  # S8 LFS
     cat = {'schema': 1, 'packages': [
-        {'name': 'good', 'version': '1.0.0', 'files': 6, 'skill': 'packages/good/skills/good/SKILL.md',
+        {'name': 'good', 'version': '1.0.0', 'files': 8, 'skill': 'packages/good/skills/good/SKILL.md',
          'skills': ['packages/good/skills/good/SKILL.md']},
         {'name': 'bad', 'version': '1.0.0', 'files': 99, 'skill': 'packages/bad/skills/bad/SKILL.md',
          'skills': ['packages/bad/skills/bad/SKILL.md', 'packages/bad/skills/shared/SKILL.md']},

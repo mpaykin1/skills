@@ -1,0 +1,6 @@
+// Полнота переноса: node scripts/check_polnota.mjs путь/к/organic-irregularity
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';const H=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),S=process.argv[2];let bad=0;const no=m=>{bad++;console.log('НЕ ПЕРЕНЕСЕНО',m);};
+const R=f=>fs.readFileSync(f,'utf8'),a=R(path.join(S,'SKILL.md')),b=R(path.join(H,'references/iznos-original.md')),iz=R(path.join(H,'references/IZNOS.md')),L=a.split('\n').filter(l=>l.trim());for(const l of L)if(!b.includes(l))no('строка: '+l.slice(0,80));
+const files=fs.readdirSync(path.join(S,'scripts'));let ex=0;for(const f of files){const q=path.join(H,'assets/iznos',f);if(!fs.existsSync(q)){no('файл '+f);continue;}const t=R(q);for(const m of R(path.join(S,'scripts',f)).matchAll(/export (?:async )?(?:function|class|const) (\w+)/g)){ex++;if(!new RegExp('export (?:async )?(?:function|class|const) '+m[1]+'\\b').test(t))no(f+' → '+m[1]);}if(!iz.includes('`'+f.replace('.mjs','')+'`')&&!iz.includes(f))no('в IZNOS.md нет '+f);}
+for(const v of a.matchAll(/^## (v1\.\d)/gm))if(!iz.includes(v[1]))no('раздел '+v[1]+' не указан в IZNOS.md');
+console.log(`строк каталога ${L.length} · модулей ${files.length} · функций ${ex} · не перенесено ${bad}`);process.exit(bad?1:0);
