@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 102,
+  "revision": 103,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7757,15 +7757,15 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
       "blocker": "Числовой отчёт и точная инициализация приняты в ограниченном объёме; для всего K003 остаётся приёмка условных параметров, роли анимации и связей.",
-      "nextAction": "Установить в существующем приватном отчёте редактора только независимо проверенную поправку начального значения Scene_Limb.Plane. Проверить остальные строки отчёта и отсутствие изменений игровой логики. Затем вернуть K003 на проверку; весь этап не завершён.",
-      "owner": "krieger-K003-scene-limb-report-20261223T0745Z-astra",
-      "leaseUntil": "2026-12-23T08:15:32.459Z",
+      "nextAction": "Отдельно проверить оставшиеся критерии K003 по условным параметрам, анимации и связям. Исправление начального значения Scene_Limb.Plane уже проверено; общий этап не закрыт.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 12,
       "result": {
         "commit": "f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4",
@@ -7931,9 +7931,22 @@
           "bothSourceFixturesUnchangedAndRoundtripExact": true,
           "independentReview": "accepted for numeric encoding reports and two detached Gradient routes; neither native execution nor general game authoring established",
           "publicSourceSync": false
+        },
+        "sceneLimbStaticReport_20261223": {
+          "version": "0.4.18",
+          "scope": "static editor report only",
+          "classes": 77,
+          "slots": 686,
+          "unaffectedSlots": 683,
+          "changedNumericComponents": 1,
+          "slotProjectionsChecked": 9,
+          "reviewedControls": 17,
+          "packageReadbackFiles": 38,
+          "originalGameDataAccessed": false,
+          "nativeExecutionTested": false
         }
       },
-      "updatedAt": "2026-12-23T07:45:32.459Z",
+      "updatedAt": "2026-12-23T07:48:39.406Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -8069,6 +8082,11 @@
           "at": "2026-12-23T07:45:32.459Z",
           "status": "running",
           "note": "Взята только проверенная правка начального значения Scene_Limb.Plane в статическом отчёте редактора. Остальная игровая логика и следующие задачи вне этого прохода."
+        },
+        {
+          "at": "2026-12-23T07:48:39.406Z",
+          "status": "verify",
+          "note": "В приватном KRIEGER 0.4.18 установлен и повторно сверен узкий патч статического отчёта редактора: начальное значение Scene_Limb.Plane (1,0,0), исходный литерал (0,0,0) сохранён. Сверены 77 классов, 686 полей: 683 вне Plane без изменений; численно изменился только X. Версия не подтверждает исполнение игры. Аренда снята, K003 остаётся на проверке."
         }
       ]
     },
