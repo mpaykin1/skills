@@ -3,14 +3,14 @@
 // Зерно -> параметры формы (uTfP0, uTfP1) и палитра (uTfC0..uTfC2). Шейдер один на все зёрна: смена зерна = смена чисел, без перекомпиляции.
 (function (root) {
   'use strict';
-  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/', atmos: '/*ATMOS*/' };
+  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/', atmos: '/*ATMOS*/', atmos2: '/*ATMOS2*/' };
   const NAMES = ['stone', 'brick', 'concrete', 'plaster', 'metal', 'rust', 'wood', 'fabric', 'tiles', 'glass'];
   const LIVE = { breath: 1, bloodBack: 2, scratch: 4, veins: 8, paper: 16, faces: 32, hands: 64, rustGrow: 128, stepCrack: 256, uvBlood: 512, fogText: 1024, eyes: 2048 };
   // диспетчер: один шейдер на все рецепты
   const DISPATCH = 'uniform int uTfRecipe;\nTFm tfRecipe(int r,TFs s){switch(r){' +
     NAMES.map((n, i) => `case ${i}:return tf_${n}(s);`).join('') + '}return tf_plaster(s);}\n' +
-    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);return m;}\n';
-  const glsl = () => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + DISPATCH;
+    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);tfWeather(m,s);return m;}\n';
+  const glsl = () => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + DISPATCH;
 
   // детерминированный генератор (mulberry32)
   function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -67,8 +67,36 @@
     const A = { A0: [R(r, .2, .95), R(r, .3, 1.3), r(), r() * r()], A1: [R(r, .004, .034), R(r, -.2, .4), R(r, .7, 2.3), R(r, .3, 1.3)],
       A2: [Math.floor(r() * 4), R(r, .3, 1.2), R(r, .5, 1.3), Math.floor(r() * 5)], A3: [r(), R(r, .4, 1.2), r(), R(r, .3, 1)],
       sky: hex(f[0]), fog: hex(f[1]), moon: hex(f[2]) };
-    if (o) { if (o.halo != null) A.A2[0] = o.halo; if (o.wet != null) A.A2[3] = o.wet; if (o.fog != null) A.A1[0] = o.fog; if (o.cloud != null) A.A0[0] = o.cloud; }
+    A.Wx = [0, 0, r() * 6.283, .3]; A.B0 = [0, 0, 0, 0]; A.B1 = [0, 0, 0, 0]; A.B2 = [0, 1, 0, 0];
+    if (o) { if (o.halo != null) A.A2[0] = o.halo; if (o.wet != null) A.A2[3] = o.wet; if (o.fog != null) A.A1[0] = o.fog; if (o.cloud != null) A.A0[0] = o.cloud;
+      // погода 2 (всё по умолчанию выключено)
+      const s = (a, i, k) => { if (o[k] != null) a[i] = o[k]; };
+      s(A.Wx, 0, 'sleet'); s(A.Wx, 1, 'phase'); s(A.Wx, 2, 'windAng'); s(A.Wx, 3, 'wind');
+      s(A.B0, 0, 'aurora'); s(A.B0, 1, 'moonK'); s(A.B0, 2, 'bliz'); s(A.B0, 3, 'drift');
+      s(A.B1, 1, 'crack'); s(A.B1, 2, 'win'); s(A.B1, 3, 'steam'); s(A.B2, 0, 'rays'); s(A.B2, 1, 'rayK'); s(A.B2, 2, 'motes');
+      if (o.moonK === 1) A.moon = [1, .25, .12];
+      if (o.dawn) { A.sky = hex('#3a2a36'); A.fog = hex('#5a4038'); A.moon = [1, .7, .45]; }
+      if (o.bliz || o.drift === 1) A.fog = A.fog.map(v => v * 1.25 + .02); }
     return A; }
+  // погода по зерну для района: каждый раз свой набор (и всё равно цельный: метель идёт с позёмкой, сияние — с ясным небом)
+  function weather(seed) { const r = rng((seed | 0) * 29 + 911), k = Math.floor(r() * 6), o = {};
+    if (k === 0) Object.assign(o, { sleet: .8, wet: 1, win: .5, rays: 1, rayK: 1 });
+    else if (k === 1) Object.assign(o, { aurora: 1 + Math.floor(r() * 3), cloud: .25, steam: 1 + Math.floor(r() * 3), drift: 1, win: .35, wet: 2 });
+    else if (k === 2) Object.assign(o, { bliz: 1 + Math.floor(r() * 3), drift: 1, wet: 5, crack: Math.floor(r() * 3), win: .3, rays: 2 });
+    else if (k === 3) Object.assign(o, { moonK: 1 + Math.floor(r() * 2), steam: 3, wet: 1, win: .45, rays: 3, motes: .5, cloud: .6 });
+    else if (k === 4) Object.assign(o, { wet: 5, crack: Math.floor(r() * 3), drift: 2 + Math.floor(r() * 2), steam: 2, rays: 1, motes: .7, win: .4 });
+    else Object.assign(o, { wet: 0, sleet: .6, aurora: 3, steam: 1, win: .6, rays: 2, cloud: .4 });
+    o.windAng = r() * 6.283; o.gust = Math.floor(r() * 4); return o; }
+  // 15 общий порыв ветра: одно число на кадр для всех эффектов (пар, позёмка, метель, хлопья, лужи, паутина, ветки).
+  // вид: 0 ровный ветер, 1 порывы, 2 буря нарастает и стихает, 3 крутит (меняет сторону)
+  function gust(t, seed, type, ang0) { const s = (seed | 0) % 97, b = Math.sin(t * .11 + s) * .5 + .5; let k, a = ang0 || 0;
+    if (type === 1) { const p = Math.max(0, Math.sin(t * .37 + s) * Math.sin(t * .13 + s * 2)); k = .2 + .8 * p * p; }
+    else if (type === 2) { k = .15 + .85 * Math.pow(Math.sin(t * .045 + s) * .5 + .5, 2); }
+    else if (type === 3) { k = .35 + .4 * b; a += Math.sin(t * .09 + s) * 1.6; }
+    else k = .3 + .1 * b;
+    return { ang: a, k }; }
+  const SHADE = { window: 1, branches: 2, blinds: 3, figure: 4, corners: 5 }, WEB = { orb: 0, sheet: 1, strands: 2, dusty: 3 },
+    DUST = { film: 0, hands: 1, steps: 2, corners: 3 }, FROST = { fern: 0, feather: 1, star: 2 }, CRACK = { star: 0, web: 1, lines: 2 };
   const ACC = { snow: 0, frost: 1, mud: 2, ash: 3 };
   // строки надписей (белым по чёрному). Холст рисуется один раз и уходит в видеокарту.
   function textCanvas(lines) {
@@ -120,7 +148,10 @@
       uTfC0: { value: new THREE.Color(...p.C0) }, uTfC1: { value: new THREE.Color(...p.C1) }, uTfC2: { value: new THREE.Color(...p.C2) },
       uTfW0: { value: new THREE.Vector4(...w.W0) }, uTfW1: { value: new THREE.Vector4(...w.W1) }, uTfLive: { value: o.live | 0 },
       uTfLv: { value: new THREE.Vector4(0, 0, 0, o.row) }, uTfAcc: { value: new THREE.Vector4(...(o.acc || [0, 0, 0, 0])) }, uTfTouch: { value: new THREE.Vector4(0, 0, 0, -1) },
-      uTfTxt: { value: new THREE.Vector2(...(o.txt || [0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
+      uTfTxt: { value: new THREE.Vector2(...(o.txt || [0, 0])) },
+      uTfIce: { value: new THREE.Vector4(...(o.ice || [0, 0, 0, 0])) }, uTfBox: { value: new THREE.Vector4(...(o.box || [0, 0, 1, 1])) }, uTfHeat: { value: new THREE.Vector4(...(o.heat || [0, 0, 0, 0])) },
+      uTfSh: { value: new THREE.Vector4(...(o.shade || [0, 0, 0, 1])) }, uTfShP: { value: new THREE.Vector4(...(o.shadeP || [0, 0, 0, 0])) },
+      uTfWeb: { value: new THREE.Vector4(...(o.web || [0, 0, .5, 0])) }, uTfDust: { value: new THREE.Vector4(...(o.dust || [0, 0, 0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
     };
     mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1;
     mat.customProgramCacheKey = () => 'texture-forge-1';
@@ -151,10 +182,16 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
       uTfL: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uTfLc: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1, 1, 1, 0)) }
     };
     const at = atmos(1); Object.assign(u, { uTfA0: { value: new THREE.Vector4(...at.A0) }, uTfA1: { value: new THREE.Vector4(...at.A1) }, uTfA2: { value: new THREE.Vector4(...at.A2) }, uTfA3: { value: new THREE.Vector4(...at.A3) },
-      uTfSkyC: { value: new THREE.Vector3(...at.sky) }, uTfFogC: { value: new THREE.Vector3(...at.fog) }, uTfMoonC: { value: new THREE.Vector3(...at.moon) } });
+      uTfSkyC: { value: new THREE.Vector3(...at.sky) }, uTfFogC: { value: new THREE.Vector3(...at.fog) }, uTfMoonC: { value: new THREE.Vector3(...at.moon) },
+      uTfWx: { value: new THREE.Vector4(...at.Wx) }, uTfB0: { value: new THREE.Vector4() }, uTfB1: { value: new THREE.Vector4() }, uTfB2: { value: new THREE.Vector4() },
+      uTfHit: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -1)) }, uTfSteam: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } });
     return { u };
   }
   // раз в кадр для Three: время, камера, фонарь, шаги, прогресс «не смотрит»
+  // погода для всех материалов Three сразу: A — ответ atmos(seed, {...}); gust — ответ gust(...)
+  three.weather = (A, g) => { const u = three.globals && three.globals.u; if (!u) return;
+    ['A0', 'A1', 'A2', 'A3', 'Wx', 'B0', 'B1', 'B2'].forEach(k => A[k] && u['uTf' + k].value.set(...A[k])); if (A.sky) { u.uTfSkyC.value.set(...A.sky); u.uTfFogC.value.set(...A.fog); u.uTfMoonC.value.set(...A.moon); }
+    if (g) { u.uTfWx.value.z = g.ang; u.uTfWx.value.w = g.k; } };
   three.tick = (THREE, camera, t, watcher, light) => {
     const g = three.globals; if (!g) return; const u = g.u; u.uTfTime.value = t;
     camera.getWorldDirection(u.uTfCamDir.value);
@@ -163,7 +200,7 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
     if (watcher) watcher.steps.forEach((s, i) => u.uTfSteps.value[i].set(s[0], s[1], s[2], s[3]));
   };
 
-  const API = { glsl, NAMES, LIVE, ACC, params, wear, atmos, textCanvas, Watcher, three, rng, version: '1.1.0' };
+  const API = { glsl, NAMES, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.2.0' };
   root.TextureForge = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
