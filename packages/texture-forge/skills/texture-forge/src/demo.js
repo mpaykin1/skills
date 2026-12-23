@@ -13,7 +13,7 @@ void main(){vL=aP;vN=aN;vW=aP;gl_Position=uVP*vec4(aP,1.);}`;
   const FS = `#version 300 es
 precision highp float;precision highp int;
 in vec3 vL,vN,vW;out vec4 o;
-uniform vec3 uCam,uCamDir,uLight,uLightDir,uAmb,uAxis,uOrg;uniform vec2 uCone;uniform float uFov,uY0,uRad,uEcc,uExpo,uFogK,uLightK,uTilt,uGlint;uniform int uMap,uVoid;
+uniform vec3 uCam,uCamDir,uLight,uLightDir,uAmb,uAxis,uOrg;uniform vec2 uCone;uniform float uFov,uY0,uRad,uEcc,uExpo,uFogK,uLightK,uTilt,uGlint,uView;uniform int uMap,uVoid;
 ${TF.glsl()}
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -22,7 +22,7 @@ void main(){
  if(uMap==1){vec2 d=lp.xy-uAxis.xy;p=vec2(lp.z,atan(d.y,d.x)*uRad);wl=1.;}
  else if(uMap==2){vec2 d=lp.xz-uAxis.xz;p=vec2(atan(d.y,d.x)*uRad,lp.y);wl=1.;}
  else p=tfPlanar(lp,n,wl);
- TFs s;s.p=p;s.lp=lp;s.n=n;s.fw=length(fwidth(vL));s.wall=wl;s.y=lp.y-uY0;
+ TFs s;s.p=p*uView;s.lp=lp*uView;s.n=n;s.fw=length(fwidth(vL))*uView;s.wall=wl;s.y=(lp.y-uY0)*uView;
  vec3 L=vW-uLight;float ld=length(L);float spot=smoothstep(uCone.x,uCone.y,dot(L/ld,uLightDir));s.beam=spot*clamp(3./(1.+ld*ld*.3),0.,1.);
  float k=dot(normalize(vW-uCam),uCamDir);s.look=k;s.ecc=uEcc>=0.?uEcc:clamp((1.-k)/(1.-uFov),0.,1.);
  TFm m=tfSurface(s);
@@ -111,7 +111,9 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     { fam: 'wet', scene: 1 }, { fam: 'fog', scene: 1 }, { fam: 'halo', scene: 1 }, { fam: 'sky', scene: 1 }, { fam: 'acc', r: 1, live: 0 },
     { fam: 'sleet', r: 1, wear: .95, only: ['blood', 'grime'] }, { fam: 'frost', r: 9 }, { fam: 'drift', scene: 1 }, { fam: 'steam', scene: 1 }, { fam: 'aurora', scene: 1 },
     { fam: 'ice', scene: 1 }, { fam: 'blizzard', scene: 1 }, { fam: 'windows', scene: 1 }, { fam: 'shade', r: 3, wear: .15 }, { fam: 'gust', scene: 1 }, { fam: 'rays', scene: 1 },
-    { fam: 'dust', r: 2, wear: .1 }, { fam: 'web', r: 1, wear: .25 }];
+    { fam: 'dust', r: 2, wear: .1 }, { fam: 'web', r: 1, wear: .25 },
+    // город (вид сверху): 9 семейств + 5 расширенных
+    ...['asphalt', 'roof', 'facade', 'chase', 'carwear', 'neon', 'water', 'lawn', 'season', 'shadetop', 'debris', 'sun', 'scorch', 'webcity'].map(f => ({ fam: f, r: 10, city: 1 }))];
   // виды для «6 рядом»: у семейств погоды каждый вид свой
   const FOGS = [.006, .012, .02, .03, .016, .026], CLOUDS = [.25, .5, .75, .95, .4, .85];
   // погода 2 на материалах: рецепты и виды для «6 рядом»
@@ -124,7 +126,30 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (T.fam === 'shade') { const ty = 1 + v % 5; o.sh = [ty, ty === 5 ? .9 : .75, ty === 4 ? .5 : .25, 1]; o.shp = [.1 * Math.sin(t * .05), .8, ty === 3 ? .15 : .06 * Math.sin(t * .07), (t * .11 + v * .3) % 1.6 - .3]; return 3; }
     if (T.fam === 'dust') { o.dust = [.85, v % 4, 0, 0]; return DUV[v]; }
     if (T.fam === 'web') { o.web = [1, WEBT[v], .55 + .12 * (v % 2), WEBC[v]]; return WEBR[v]; }
+    if (T.city) return famCity(T.fam, v, t, o, vi);
     return T.r; }
+  // город: у каждого семейства 6 видов (зерно меняет остальное)
+  const MKB = new Float32Array(32);
+  function marks(list) { MKB.fill(0); for (let i = 0; i < 8; i++) MKB[i * 4 + 3] = -1; list.slice(0, 8).forEach((m, i) => MKB.set(m, i * 4)); return MKB.slice(); }
+  function famCity(f, v, t, o, vi) { o.view = 10; o.box = [0, 8, 8, 8];
+    const P = k => p => { Object.keys(k).forEach(i => { const [a, j] = i.split('.'); p[a][+j] = k[i]; }); };
+    if (f === 'asphalt') { o.pmod = P({ 'P0.0': v % 5, 'P0.3': [1, 2, 3, 0, 1, 2][v] }); o.view = 12; return 10; }
+    if (f === 'roof') { o.pmod = P({ 'P0.0': v % 5 }); return 11; }
+    if (f === 'facade') { o.view = 4; o.cy0 = [[.8, 0, 0, 0], [0, .9, 0, 0], [0, 0, .8, 0], [.6, .5, .4, 0], [.9, .4, 0, 0], [.5, 0, .7, 0]][v]; return [1, 3, 2, 1, 3, 2][v]; }
+    if (f === 'chase') { o.view = 9; o.cy0 = [0, 0, 0, .55]; const k = v % 5, c = (t * .25) % 4;
+      o.mark = marks([0, 1, 2, 3].map(j => [-3 + 2 * j + (k === 0 ? 0 : Math.sin(j)), 5 + 3 * j, j <= c ? k : 0, j <= c ? (c - j) * 4 : -1])); return 10; }
+    if (f === 'carwear') { o.view = 3; o.box = [0, 2.4, .95, 2.05]; o.pmod = P({ 'P0.0': v % 4, 'P1.1': 1 }); o.cy2 = [0, 0, .15 + .12 * v, .1 + .14 * v];
+      const n = Math.floor((t * .4) % 9); o.mark = marks(Array.from({ length: Math.min(n, 8) }, (_, j) => [Math.sin(j * 2.7 + v) * .7, 2.4 + Math.cos(j * 1.9 + v) * 1.6, j % 3 === 2 ? 6 : 5, (n - j) * 2])); return 14; }
+    if (f === 'neon') { o.cy2 = [1, 0, 0, 0]; o.pmod = P({ 'P0.0': [0, 1, 3, 4, 0, 1][v] }); return 10; }
+    if (f === 'water') { o.view = 14; o.box = [2, 11, 5, 1.6]; o.pmod = P({ 'P0.0': v % 4, 'P0.3': v % 2 ? 0 : 1, 'P0.1': v === 3 ? 1 : .4 }); return 12; }
+    if (f === 'lawn') { o.pmod = P({ 'P0.0': v % 4, 'P0.1': .5 + .1 * v }); return 13; }
+    if (f === 'season') { o.cy1 = [1 + v % 3, .85, 0, 0]; return [10, 11, 13, 10, 11, 13][v]; }
+    if (f === 'shadetop') { const blocks = v % 2 === 0; o.view = blocks ? 40 : 14; o.sh = [blocks ? 7 : 6, .75, .2, 1]; o.shp = [0, 0, 0, (t * .03 + v * .17) % 1]; return [10, 13, 10, 11, 13, 10][v]; }
+    if (f === 'debris') { o.cy1 = [v === 3 ? 1 : 0, v === 3 ? .7 : 0, .45 + .08 * v, 0]; o.wx[3] = Math.min(1, o.wx[3] + .2 * (v % 3)); return [10, 10, 13, 10, 11, 13][v]; }
+    if (f === 'sun') { o.cy1 = [0, 0, 0, 1]; if (v % 2) { o.view = 3; o.box = [0, 2.4, .95, 2.05]; o.pmod = P({ 'P0.0': v % 4, 'P1.1': 1 }); return 14; } return [10, 10, 13, 11, 10, 13][v]; }
+    if (f === 'scorch') { o.cy2 = [0, .45, 0, 0]; const c = (t * .2) % 3; o.mark = marks([[-2, 6, 4, c * 3], [3, 12, [1, 2, 3][v % 3], c * 3], [1, 4, 0, c * 3]]); return [10, 10, 13, 10, 11, 10][v]; }
+    if (f === 'webcity') { o.view = 1; o.box = [0, .8, .8, .8]; o.web = [1, [4, 5, 0, 4, 2, 5][v], [.75, .7, .6, .8, .6, .7][v], 1]; return [1, 13, 6, 14, 2, 13][v]; }
+    return 10; }
   const ACCV = [[1, 0, 0], [9, 1, 0], [4, 2, .5], [6, 3, 0], [4, 0, -1], [2, 1, 0]]; // рецепт, вид налипания, скорость (-1 = ветер то сильнее, то слабее)
   const LAB = /[?&]lab=1/.test(location.search); // проверка слоёв износа по одному (для бота)
   if (LAB) { TILES.length = 0; ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust'].forEach((k, j) => TILES.push({ r: 2, live: 0, only: [k], lab: 1 })); TILES.push({ r: 1, live: L.veins }, { r: 1, live: L.uvBlood }, { r: 3, live: L.paper }); }
@@ -172,7 +197,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
   bar.style.width = '35%';
   prog(VS, FS, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
-    for (const n of ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC']) U[n] = gl.getUniformLocation(p, n);
+    for (const n of ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC']) U[n] = gl.getUniformLocation(p, n);
     bar.style.width = '70%'; prog(AVS, SFS, sp => { SP = sp; for (const n of ['uRect', 'uRo', 'uF', 'uR', 'uU', 'uFovT', 'uExpo', 'uWet', 'uGl', 'uTfWx', 'uTfB0', 'uTfB1', 'uTfB2', 'uTfHit', 'uTfSteam', 'uTfTime', 'uTfSeed', 'uTfL', 'uTfLc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC']) SU[n] = gl.getUniformLocation(sp, n); });
     bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
     buildRoom(); setTimeout(() => { $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 900); }, 150); requestAnimationFrame(frame); });
@@ -191,7 +216,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); fbo = { f, t, w, h }; }
   // ---------- отрисовка одного предмета ----------
-  const steps0 = new Float32Array(32).fill(-1), Z4 = [0, 0, 0, 0];
+  const steps0 = new Float32Array(32).fill(-1), Z4 = [0, 0, 0, 0], MK0 = new Float32Array(32).fill(-1);
   function draw(o, t, lv, steps) {
     gl.uniform1i(U.uVoid, o.voidQ ? 1 : 0);
     if (!o.voidQ) { const p = o.P, w = o.Wr;
@@ -199,7 +224,8 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       gl.uniform4fv(U.uTfW0, w.W0); gl.uniform4fv(U.uTfW1, w.W1); gl.uniform1i(U.uTfLive, o.live | 0); gl.uniform4fv(U.uTfLv, lv); gl.uniform4fv(U.uTfTouch, o.touch);
       gl.uniform1i(U.uMap, o.map | 0); gl.uniform3fv(U.uAxis, o.axis || [0, 0, 0]); gl.uniform1f(U.uRad, o.rad || 1); gl.uniform1f(U.uY0, o.y0 || 0); gl.uniform3fv(U.uOrg, o.org || [0, 0, 0]); gl.uniform2fv(U.uTfTxt, o.txt || [0, 0]); gl.uniform4fv(U.uTfSteps, steps || steps0); gl.uniform4fv(U.uTfAcc, o.acc || [0, 0, 0, 0]); gl.uniform1f(U.uTilt, o.acc ? (o.acc[1] === 0 || o.acc[1] === 3 ? .55 : .2) : 0);
       gl.uniform4fv(U.uTfWx, o.wx || Z4); gl.uniform4fv(U.uTfIce, o.ice || Z4); gl.uniform4fv(U.uTfHeat, o.heat || Z4); gl.uniform4fv(U.uTfSh, o.sh || Z4); gl.uniform4fv(U.uTfShP, o.shp || Z4);
-      gl.uniform4fv(U.uTfWeb, o.web || Z4); gl.uniform4fv(U.uTfDust, o.dust || Z4); gl.uniform4fv(U.uTfBox, o.box || BOX); gl.uniform1f(U.uGlint, o.gl || 0); }
+      gl.uniform4fv(U.uTfWeb, o.web || Z4); gl.uniform4fv(U.uTfDust, o.dust || Z4); gl.uniform4fv(U.uTfBox, o.box || BOX); gl.uniform1f(U.uGlint, o.gl || 0);
+      gl.uniform1f(U.uView, o.view || 1); gl.uniform4fv(U.uTfCy0, o.cy0 || Z4); gl.uniform4fv(U.uTfCy1, o.cy1 || Z4); gl.uniform4fv(U.uTfCy2, o.cy2 || Z4); gl.uniform4fv(U.uTfMark, o.mark || MK0); }
     gl.bindVertexArray(o.m.vao); gl.drawElements(gl.TRIANGLES, o.m.n, gl.UNSIGNED_SHORT, 0);
   }
   // ---------- галерея ----------
@@ -220,7 +246,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       const fx = {}; if (T.fam && !T.scene && T.fam !== 'acc') TR = famMat(T, S.zoom >= 0 ? i % 6 : -1, t, fx);
       const seed = S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0);
       const o = T.o && T.o.seed === seed && T.o.wl === S.wear && T.o.zi === i && T.o.r === TR ? T.o : (T.o = Object.assign({}, { r: TR, seed, wl: S.wear, zi: i, live: T.live, row: T.row || 0, touch: [0, .8, 0, -1] }));
-      o.acc = acc; Object.assign(o, { wx: null, ice: null, heat: null, sh: null, shp: null, web: null, dust: null, gl: 0, box: null }, fx); if (!o.P) { o.P = TF.params(TR, seed); o.Wr = TF.wear(T.lab ? 1 : (T.live || T.fam) ? (T.wear || 0) : S.wear, seed, T.only || (TR === 9 ? [] : null)); }
+      o.acc = acc; Object.assign(o, { wx: null, ice: null, heat: null, sh: null, shp: null, web: null, dust: null, gl: 0, box: null, view: 1, cy0: null, cy1: null, cy2: null, mark: null, pmod: null }, fx); if (!o.P) { o.P = TF.params(TR, seed); if (o.pmod) o.pmod(o.P); o.Wr = TF.wear(T.lab ? 1 : (T.live || T.fam) ? (T.wear || 0) : S.wear, seed, T.only || (TR === 9 ? [] : null)); }
       // живая плитка: прогресс «не смотрят» ходит волной, фонарь гуляет по плитке
       const ph = .5 - .5 * Math.cos(t * .33 + i), lv = [ph, T.live & L.eyes ? (Math.sin(t * .2) > .6 ? 3 : 0) : 0, ph, T.row || (T.live & L.fogText ? 2 : 0)];
       if (T.live & L.rustGrow) o.touch = [Math.sin(i) * .3, .8, 0, Math.max(0, (t * .35 + i) % 4.5 - .5)];
