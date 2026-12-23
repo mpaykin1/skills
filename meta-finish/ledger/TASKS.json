@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 99,
+  "revision": 100,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -7757,15 +7757,15 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
+      "status": "verify",
       "checkpoint": "https://github.com/mpaykin1/skills/blob/f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4/packages/krieger-native-engine/skills/krieger-native-engine/compiler/PARAMETER_SCHEMA.json",
       "dependencies": [
         "krieger-K002"
       ],
-      "blocker": null,
-      "nextAction": "Один следующий шаг после отдельного подтверждённого захвата: в существующем модуле компилятора различить заявленные редактором границы/значения по умолчанию и значения, точно записываемые кодеком. Проверить на собственных тестах и разрешённых входах, не менять оригиналы и не округлять молча; ранее проверенные частные случаи сохранить.",
-      "owner": "meta-finish-krieger-k003-domains-20261223T033532336Z",
-      "leaseUntil": "2026-12-23T05:35:32.336Z",
+      "blocker": "Числовой отчёт и точная инициализация приняты в ограниченном объёме; для всего K003 остаётся приёмка условных параметров, роли анимации и связей.",
+      "nextAction": "Сверить ещё не подтверждённые условия и связи по исходному редактору; отличать начальное значение поля от его возможной перезаписи. Несовпадающие объявления оставить только для чтения. Не считать текущий частный релиз выполнением всего K003.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 11,
       "result": {
         "commit": "f0f1c9ff67f7fb5d9eaf654a371addefd0b0a0e4",
@@ -7776,7 +7776,15 @@
         "abiModule": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_abi_audit.mjs",
         "guard": "https://github.com/mpaykin1/skills/blob/8649efafbc5da6436d8fc6876db53c3aec9392ea/packages/krieger-native-engine/skills/krieger-native-engine/compiler/beta_authoring_guard.mjs",
         "meshMultiplyPatch": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/patch-k003-mesh-multiply.py",
-        "buildIntegration": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/build.sh"
+        "buildIntegration": "https://github.com/mpaykin1/skills/blob/afd9ced4fc1c4a0ae5781393ff1fa1329acb7846/packages/krieger-native-engine/skills/krieger-native-engine/tools/kkrieger-rebuild-lab/build.sh",
+        "privateWireDomainReport": {
+          "version": "0.4.17",
+          "compilerEntry": "kx_edit.py --describe-wire-domains --schema PATH",
+          "writesGameData": false,
+          "roundsSourcesToFit": false,
+          "baseCompared": true,
+          "releaseReadbackExact": true
+        }
       },
       "verification": {
         "method": "Executed extractor from committed module in JS on exact pinned source and both catalogs; exact catalog readback",
@@ -7897,9 +7905,35 @@
           "nativeExecutionVerified": false,
           "publicSourceSynced": false,
           "privateSourceCheckpointByteVerified": true
+        },
+        "numericWireDomainReport20261223": {
+          "releaseVersion": "0.4.17",
+          "privateReleaseCompleteReadbackFiles": 37,
+          "privateReleaseCompleteReadbackBytes": 258861,
+          "changedPaths": 7,
+          "sourceSchemaBlob": "70288d8caeb584a1c4d2c56d89cfb6c27411ddc8",
+          "moduleSha256": "8bafe60e0b45ae2878d8a8f5e3c360a430a58023be925b967b76a67a77f2bbac",
+          "checkpointSha256": "6358907fe81a378c83951df2d28bd1a04d40f28021f88c73f72436020c2f9e39",
+          "baseClasses": 77,
+          "parameterPositions": 686,
+          "numericReportFields": 297,
+          "positionsNotOpenedToNumericEdits": 389,
+          "endpointsChecked": 594,
+          "inexactEndpointFields": 35,
+          "inexactEndpointValues": 56,
+          "inexactLiteralDefaults": 6,
+          "fixed16Exhaustive": 65536,
+          "compactFloat16Exhaustive": 64513,
+          "float24SelectedExponentAndBoundaryCases": 3036,
+          "independentAdditionalSamples": 8000,
+          "betaOriginalsOnlyFieldObservations": 148,
+          "retailOriginalsOnlyFieldObservations": 159,
+          "bothSourceFixturesUnchangedAndRoundtripExact": true,
+          "independentReview": "accepted for numeric encoding reports and two detached Gradient routes; neither native execution nor general game authoring established",
+          "publicSourceSync": false
         }
       },
-      "updatedAt": "2026-12-23T03:35:32.336Z",
+      "updatedAt": "2026-12-23T03:46:34.259Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -8020,6 +8054,11 @@
           "at": "2026-12-23T03:35:32.336Z",
           "status": "running",
           "note": "Claimed the separate bounded K003 compiler-domain and default reporting change. Existing evidence and guards remain; no game execution or K004 work."
+        },
+        {
+          "at": "2026-12-23T03:46:34.259Z",
+          "status": "verify",
+          "note": "Released the K003 lease after independent review and byte-exact readback of the private 0.4.17 compiler. Source UI limits/defaults and exact wire values are distinct, no automatic rounding, both guarded Gradient routes retained. Original game inputs unchanged. K003 remains under review; no running game, public source change or work on K004."
         }
       ]
     },
