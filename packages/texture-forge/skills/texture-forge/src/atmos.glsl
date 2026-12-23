@@ -12,15 +12,22 @@ uniform vec4 uTfA1;        // туман: x плотность, y высота �
 uniform vec4 uTfA2;        // ореол: x вид (0 мягкий, 1 кольцо 22°, 2 лучи-иней, 3 радужный венец), y размер, z сила; w мокрое: вид 0..4
 uniform vec4 uTfA3;        // x фаза луны, y размер луны, z звёзды, w плотность силуэтов
 uniform vec3 uTfSkyC, uTfFogC, uTfMoonC;
+uniform vec4 uTfWx;        // погода 2: x дождь со снегом 0..1, y фаза (0 льёт и смывает -> 1 подмерзает), z угол ветра, w сила ветра с порывом 0..1
+uniform vec4 uTfB0;        // x сияние (0 нет,1 зелёное,2 красное,3 фиолетовое), y луна (0 обычная,1 кровавая,2 затмение), z метель (0 нет,1 волны,2 порывы,3 вихри), w позёмка (0 нет,1 снег,2 пепел,3 песок)
+uniform vec4 uTfB1;        // x запас, y трещины льда (0 звезда,1 паутина,2 полосы), z доля живых окон (0 = окна как в 1.1), w пар (0 нет,1 белый,2 густой,3 больной зелёный)
+uniform vec4 uTfB2;        // лучи: x вид (0 нет,1 фонари,2 фары,3 луна сквозь тучи,4 низкое солнце), y сила, z пылинки в воздухе 0..1
+vec4 tfWx,tfB0,tfB1,tfB2;
 uniform vec4 uTfAcc;       // налипание: x сила, y вид (0 снег, 1 иней, 2 грязь, 3 пепел), z скорость 0..1, w угол ветра
 vec4 tfA0,tfA1,tfA2,tfA3;vec3 tfSkyC,tfFogC,tfMoonC;
-void tfAtmosUse(){tfA0=uTfA0;tfA1=uTfA1;tfA2=uTfA2;tfA3=uTfA3;tfSkyC=uTfSkyC;tfFogC=uTfFogC;tfMoonC=uTfMoonC;}
+void tfAtmosUse(){tfWx=uTfWx;tfB0=uTfB0;tfB1=uTfB1;tfB2=uTfB2;tfA0=uTfA0;tfA1=uTfA1;tfA2=uTfA2;tfA3=uTfA3;tfSkyC=uTfSkyC;tfFogC=uTfFogC;tfMoonC=uTfMoonC;}
 // видеокарта: разные виды погоды по зерну без JS (например, свой туман у каждого района)
 void tfAtmosVary(float sd){vec3 a=tfH(vec2(sd,1.),211.),b=tfH(vec2(sd,2.),211.),c=tfH(vec2(sd,3.),211.),d=tfH(vec2(sd,4.),211.);
  tfA0=vec4(.2+.75*a.x,.3+a.y,a.z,b.x*b.x);tfA1=vec4(.004+.03*b.y,-.2+.6*b.z,.7+1.6*c.x,.3+c.y);
  tfA2=vec4(floor(c.z*3.99),.3+.9*d.x,.5+.8*d.y,floor(d.z*4.99));tfA3=vec4(a.y,.4+.8*a.x,b.z,.3+.7*c.y);
  float k=floor(a.x*3.);tfSkyC=k<1.?vec3(.05,.07,.12):k<2.?vec3(.06,.08,.06):vec3(.09,.04,.05);tfFogC=tfSkyC*2.2+.03;tfMoonC=k<2.?vec3(1.,.96,.86):vec3(1.,.45,.3);}
 
+// заранее объявлено: тела функций — в погоде 2 (atmos2)
+vec3 tfSkyX(vec3 rd,vec3 col,float cl);void tfThinIce(inout TFm m,TFs s,float pd,float amt);float tfGust(vec2 p);
 vec3 tfMoonDir(){float a=tfA0.z*6.283;return normalize(vec3(cos(a)*.85,.32+.22*sin(a*3.),sin(a)*.85-.4));}
 // облака на «потолке» неба
 float tfCloud(vec3 rd,float k){vec2 q=rd.xz/(abs(rd.y)+.12)*1.4+vec2(.6,.2)*uTfTime*.02*tfA0.y*k;float fw=length(fwidth(q));
@@ -44,15 +51,18 @@ vec3 tfSky(vec3 rd){vec3 md=tfMoonDir();float y=rd.y;
  float silver=pow(max(dot(rd,md),0.),6.);vec3 cc=mix(tfSkyC*.55,tfSkyC*.9+tfMoonC*.25,silver);col=mix(col,cc,cl*.92);col=mix(col,cc*.7,cl2*.5);
  // далёкие вспышки в тучах
  vec2 fl=tfFlash();float az=atan(rd.z,rd.x);float near=exp(-pow(mod(az-fl.y+3.1416,6.283)-3.1416,2.)*4.)*smoothstep(-.05,.3,y);
- col+=vec3(.55,.6,.8)*fl.x*near*(.25+cl*1.4);return col;}
+ col+=vec3(.55,.6,.8)*fl.x*near*(.25+cl*1.4);return tfSkyX(rd,col,cl);}
 
 // силуэты домов на расстоянии D (кольцо вокруг камеры): крыши-скаты, редкие окна. t<0 = нет попадания
 float tfSkyline(vec3 ro,vec3 rd,float D,float k,out vec3 win){win=vec3(0);float hl=length(rd.xz);if(hl<1e-3)return -1.;float t=D/hl;
  float az=atan(rd.z,rd.x)*D/9.;float id=floor(az);vec3 h=tfH(vec2(id,k),331.);if(h.x>tfA3.w+.15)return -1.;
  float f=fract(az),H=6.+16.*h.y*h.y,roof=h.z>.5?(1.-abs(f-.5)*2.)*4.*h.z:0.;float y=ro.y+rd.y*t;
  if(y>H+roof||f<.04||f>.96)return -1.;
- vec2 wq=vec2(f*7.,y/2.6);vec3 wh=tfH(floor(wq)+id*13.,k+333.);float wm=step(.86,wh.x)*step(.2,fract(wq.x))*step(fract(wq.x),.75)*step(.3,fract(wq.y))*step(fract(wq.y),.8)*step(y,H-1.);
- win=vec3(1.,.72,.38)*wm*(.6+.4*sin(uTfTime*.2+wh.y*20.));return t;}
+ vec2 wq=vec2(f*7.,y/2.6);vec3 wh=tfH(floor(wq)+id*13.,k+333.);float fr=step(.2,fract(wq.x))*step(fract(wq.x),.75)*step(.3,fract(wq.y))*step(fract(wq.y),.8)*step(y,H-1.);
+ if(tfB1.z<=0.){win=vec3(1.,.72,.38)*step(.86,wh.x)*fr*(.6+.4*sin(uTfTime*.2+wh.y*20.));return t;}
+ // живые окна: у каждого свой срок, зажигаются по очереди снизу вверх и плавно гаснут (без мигания)
+ float per=7.+38.*wh.z,ph=fract(uTfTime/per+wh.y+floor(wq.y)*.07+id*.13);float on=step(wh.x,tfB1.z)*smoothstep(0.,.03,ph)*(1.-smoothstep(.58,.62,ph));
+ win=(wh.y>.82?vec3(.45,.6,1.):wh.y>.7?vec3(1.,.4,.25):vec3(1.,.72,.38))*fr*on*(.8+.2*sin(uTfTime*.15+wh.y*20.));return t;}
 
 // слоистый туман: до 4 пластов, каждый ползёт со своей скоростью и в свою сторону. rgb свет тумана, a пропускание
 vec4 tfFog(vec3 ro,vec3 rd,float tm){vec3 acc=vec3(0);float T=1.;tm=min(tm,400.);
@@ -85,10 +95,13 @@ void tfWet(inout TFm m,TFs s,float amt){if(amt<=0.)return;float ty=tfA2.w;vec2 p
   vec4 v=tfVor(p*3.,tfSeed+352.,.9);float cr=tfLn(v.y/3.,.0008,fw)*ice;m.c=mix(m.c,vec3(.75,.82,.9),cr*.7);
   float fr=smoothstep(.55,.8,tfF01(p*9.,tfSeed+353.,4,fw*9.))*ice;m.c=mix(m.c,vec3(.7,.75,.8),fr*.35);m.r=mix(m.r,.5,fr);}
  else if(ty<3.5){float mud=max(pd,.4*amt);m.c=mix(m.c,vec3(.13,.09,.06)*(.7+.5*tfF01(p*8.,tfSeed+354.,4,fw*8.)),mud);m.wet=max(m.wet,mud*.8);m.h+=.003*mud*tfF(p*14.,tfSeed+355.,3,fw*14.);}
- else{m.wet=max(m.wet,.85*amt);float th=tfF01(p*1.2,tfSeed+356.,4,fw*1.2);m.e+=(.5+.5*cos(6.283*(th*2.+vec3(0.,.33,.67))))*.022*pd;m.c*=.45;}
+ else if(ty<4.5){m.wet=max(m.wet,.85*amt);float th=tfF01(p*1.2,tfSeed+356.,4,fw*1.2);m.e+=(.5+.5*cos(6.283*(th*2.+vec3(0.,.33,.67))))*.022*pd;m.c*=.45;}
+ else tfThinIce(m,s,pd,amt); // 5 тонкий лёд на лужах (погода 2)
  // рябь от капель: кольца расходятся, у каждого своё время
  vec2 cid=floor(p*3.);vec3 rh=tfH(cid,tfSeed+357.);float ph=fract(uTfTime*.7+rh.x);vec2 lc=(fract(p*3.)-.5-(rh.yz-.5)*.5)/3.;
- float rr=length(lc),ring=exp(-pow((rr-ph*.12)/.006,2.))*(1.-ph)*step(ty,1.5)*m.wet;m.h+=.0012*ring;}
+ float rr=length(lc),ring=exp(-pow((rr-ph*.12)/.006,2.))*(1.-ph)*step(ty,1.5)*m.wet;m.h+=.0012*ring;
+ // порыв ветра морщит лужи пятнами, пятна бегут по ветру
+ if(tfWx.w>0.&&ty<1.5){vec2 wd=vec2(cos(tfWx.z),sin(tfWx.z));m.h+=.0016*m.wet*tfGust(p)*tfN(p*7.-wd*uTfTime*4.,tfSeed+358.)*(1.-smoothstep(.02,.08,fw));}}
 
 // отражения огней в мокрой поверхности: вытянутые столбы света (как на мокром асфальте) + небо
 vec3 tfReflect(vec3 P,vec3 N,vec3 V,float rough,float wet){vec3 R=reflect(-V,N);float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);
@@ -96,6 +109,8 @@ vec3 tfReflect(vec3 P,vec3 N,vec3 V,float rough,float wet){vec3 R=reflect(-V,N);
  float wh=.012+rough*.12,wv=wh*(2.5+9.*wet);
  for(int i=0;i<8;i++){vec4 L=uTfL[i];if(L.w<=0.)continue;vec3 d=L.xyz-P;float dist=length(d);vec3 l=d/dist;vec3 dl=l-R;float dv=dot(dl,up),dh=length(dl-up*dv);
   c+=uTfLc[i].rgb*L.w*exp(-(dh*dh/(wh*wh)+dv*dv/(wv*wv)))*(.35+.65*fr)*wet*9./(1.+dist*dist*.015);}
+ // окна домов отражаются вытянутыми столбами
+ if(tfB1.z>0.){vec3 w1;vec3 Rr=normalize(vec3(R.x,R.y*.5,R.z));float t1=tfSkyline(P,Rr,48.,1.,w1);if(t1>0.)c+=w1*(fr+.15)*(.3+wet)*2.2;}
  return c;}
 
 // налипание: снег (на верхних гранях и выступах), иней (узоры по краям и везде тонко), грязь (снизу брызгами), пепел (серой пылью сверху)
