@@ -17,7 +17,12 @@ CONV=[l for m in [pipe.unet,pipe.vae] for l in m.modules() if isinstance(l,torch
 def tile(on):
     for l in CONV:l.padding_mode='circular' if on else 'zeros'
 NEG="watermark, signature, logo, blurry, lowres, frame, people, person, text of real brands, english words"
+import glob
+CACHE={os.path.basename(f)[:-4]:f for f in glob.glob('/kaggle/input/**/*.jpg',recursive=True)}
+print('cache',len(CACHE))
 def gen(key,prompt,w,h,seed,tl=False,neg=NEG,steps=24,g=6.5):
+    if key in CACHE:
+        IMG[key]=Image.open(CACHE[key]).convert('RGB');IMG[key].save(f'{O}/{key}.jpg',quality=93);log('cached',key);return
     tile(tl);im=pipe(prompt=prompt,negative_prompt=neg,width=w,height=h,num_inference_steps=steps,guidance_scale=g,generator=torch.Generator('cuda:0').manual_seed(seed)).images[0]
     IMG[key]=im;im.save(f'{O}/{key}.jpg',quality=93);log(key)
 COL=['crimson red','emerald green','electric cyan','hot magenta pink','warm orange','lemon yellow','violet purple','ice blue','red and yellow','green and pink']
@@ -56,9 +61,10 @@ SHEETS={'S1':(['signh%d'%i for i in range(10)],1000,664,3,325,160),
 'S5':(['shop0','shop1','shop2','road'],1000,664,2,488,320),
 'S6':(['tramside'],1000,360,1,976,330),
 'S7':(['ref_car','ref_cart','ref_p1','ref_p2','ref_p3'],1000,664,3,325,325)}
-json.dump({k:v[:1]+list(v[1:]) for k,v in SHEETS.items()},open(O+'/sheets.json','w'))
 for k,v in SHEETS.items():
-    print('SHEET',k,v[0]);sheet(v[0],*v[1:],k)
+    try:
+        print('SHEET',k,v[0]);sheet(v[0],*v[1:],k)
+    except Exception as e:print('sheet fail',k,e)
 log('sheets shown')
 # ---------- 3. TripoSR: picture -> voxels ----------
 DATA={}
