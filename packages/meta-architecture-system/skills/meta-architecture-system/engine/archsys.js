@@ -34,6 +34,15 @@ function partInfo(kit){
   return {outer,depth,cen,bb,parent:P};
 }
 
+// ---------------- MATERIAL TAGS ----------------
+// Give one source kind two looks by the shape of its leaf part: thin parts (rails, beams, ribs) keep the kind,
+// thick parts (pillars, boxes, wall slabs) get kind `to`. The shader then shades `to` as a framed marble panel.
+// thin = middle extent of the leaf bounding box below `thin` units; long beams (longest > beam x middle) stay thin too. Geometry is untouched, only kit.K changes.
+function materialTags(kit,{from=1,to=4,thin=.7,beam=5}={}){const info=partInfo(kit),bb=info.bb;let n=0;
+  for(let t=0;t<kit.K.length;t++){if(kit.K[t]!==from)continue;const b=kit.LEAF[t]*6,e=[bb[b+3]-bb[b],bb[b+4]-bb[b+1],bb[b+5]-bb[b+2]].sort((x,y)=>x-y);
+    if(e[1]>=thin&&e[2]<beam*e[1]){kit.K[t]=to;n++}}
+  return n}
+
 // ---------------- GEOMETRY OPERATORS ----------------
 // Split every edge longer than maxLen at its midpoint (dyadic, so neighbours agree: no T-cracks).
 function subdivide(kit,maxLen,filter){
@@ -86,7 +95,7 @@ function zguard(kit,opt={}){
           pairs.push([a,b])}}}
     return {pairs,N,dir}};
   let first=null,last=null;
-  for(let pass=0;pass<(opt.passes||5);pass++){const {pairs,N,dir}=findConflicts();if(!first)first=pairs.length;last=pairs.length;if(opt.debug)opt.debug(pass,pairs,dir);if(!pairs.length)break;
+  for(let pass=0;pass<(opt.passes||8);pass++){const {pairs,N,dir}=findConflicts();if(!first)first=pairs.length;last=pairs.length;if(opt.debug)opt.debug(pass,pairs,dir);if(!pairs.length)break;
     const adj=new Map();for(const [a,b] of pairs){(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
     const size=t=>{const o=info.outer[kit.LEAF[t]],b=info.bb;return (b[o*6+3]-b[o*6])*(b[o*6+4]-b[o*6+1])*(b[o*6+5]-b[o*6+2])};
     const nodes=[...adj.keys()].sort((a,b)=>size(b)-size(a)||a-b),layer=new Map();
@@ -97,6 +106,7 @@ function zguard(kit,opt={}){
       for(let v=0;v<3;v++){const k=keyOf(t,v);let m=disp.get(k);if(!m)disp.set(k,m=new Map());const e=m.get(dk);if(!e||Math.abs(e[0])+Math.abs(e[1])+Math.abs(e[2])<Math.abs(nx)+Math.abs(ny)+Math.abs(nz))m.set(dk,[nx,ny,nz])}}
     for(let t=0;t<n;t++)for(let v=0;v<3;v++){const m=disp.get(keyOf(t,v));if(!m)continue;let x=0,y=0,z=0;for(const d of m.values()){x+=d[0];y+=d[1];z+=d[2]}const o=t*9+v*3;C[o]+=x;C[o+1]+=y;C[o+2]+=z}
     if(opt.snap!==0){const q=opt.snap||512;for(let i=0;i<C.length;i++)C[i]=Math.round(C[i]*q)/q}}// re-snap every pass: the next check sees what the GPU gets
+  if(last)last=findConflicts().pairs.length;// the last move is checked too, so `after` is what the GPU gets
   return {before:first,after:last};
 }
 function overlap2D(C,a,b,N,opt){const n=[N[a*3],N[a*3+1],N[a*3+2]];let u=cross(n,Math.abs(n[0])<.9?[1,0,0]:[0,1,0]);const ul=Math.hypot(u[0],u[1],u[2]);u=[u[0]/ul,u[1]/ul,u[2]/ul];const w=cross(n,u);
@@ -131,6 +141,18 @@ function glowPoints(kit,opt={}){const rate=opt.rate||.03,kinds=opt.kinds||[0,2,3
       p=[p[0]+nrm[0]*lift*s,p[1]+nrm[1]*lift*s,p[2]+nrm[2]*lift*s];out.push(p[0],p[1],p[2],hash(t*3.7+m));m++;r=hash(r*91.7+m)}}
   return out}
 
+// Spire tips: points where many steep faces of the chosen kinds meet at a top vertex (a spire apex, a finial).
+// Gable ridges and roof peaks gather few faces or shallow ones, so they are skipped. Seeds are negative so a
+// glow shader can tell a tip flare from an ordinary micro-glow point.
+function tipPoints(kit,opt={}){const kinds=opt.kinds||[1,2],cell=opt.cell||.05,min=opt.min||4,steep=opt.steep||.6,col=opt.col||.6,C=kit.C,K=kit.K,m=new Map(),out=[];
+  for(let t=0;t<K.length;t++){if(!kinds.includes(K[t]))continue;const o=t*9;let ti=0;for(let v=1;v<3;v++)if(C[o+v*3+1]>C[o+ti*3+1])ti=v;
+    const x=C[o+ti*3],y=C[o+ti*3+1],z=C[o+ti*3+2],key=Math.round(x/cell)+','+Math.round(y/cell)+','+Math.round(z/cell);let e=m.get(key);if(!e)m.set(key,e={x:0,y:0,z:0,n:0,s:0,c:0});
+    e.x+=x;e.y+=y;e.z+=z;e.n++;for(let v=0;v<3;v++){if(v===ti)continue;const dx=C[o+v*3]-x,dy=C[o+v*3+1]-y,dz=C[o+v*3+2]-z,l=Math.hypot(dx,dy,dz);if(l<.02)continue;e.s+=-dy/l;e.c++}}
+  // a spire, its finial and the gables under it give several tips in one column: keep only the highest
+  const c=[...m.values()].filter(e=>e.n>=min&&e.c&&e.s/e.c>=steep).map(e=>[e.x/e.n,e.y/e.n,e.z/e.n]).sort((a,b)=>b[1]-a[1]),kept=[];
+  for(const p of c){if(kept.length>=(opt.max||48))break;if(!kept.some(q=>Math.hypot(q[0]-p[0],q[2]-p[2])<col))kept.push(p)}
+  kept.forEach((p,i)=>out.push(p[0],p[1]+(opt.lift||.04),p[2],-(.05+.9*hash(i*1.7+(opt.seed||0)))));return out}
+
 // ---------------- PACK (Int16 x512: x,y,z,kind per vertex — HYBRID x ATLAS buffers) ----------------
 function pack(kit,scale=512){const n=kit.K.length,out=new Int16Array(n*12),C=kit.C;let bad=0;for(let t=0;t<n;t++)for(let v=0;v<3;v++){const o=(t*3+v)*4;for(let k=0;k<3;k++){let q=Math.round(C[t*9+v*3+k]*scale);if(q>32767||q<-32767){bad++;q=clamp(q,-32767,32767)}out[o+k]=q}out[o+3]=kit.K[t]}return {buf:out,tris:n,bad}}
 function packPoints(pts,scale=512){const n=pts.length/4,out=new Int16Array(n*4);for(let i=0;i<n;i++){for(let k=0;k<3;k++)out[i*4+k]=clamp(Math.round(pts[i*4+k]*scale),-32767,32767);out[i*4+3]=Math.round(pts[i*4+3]*32767)}return out}
@@ -154,5 +176,5 @@ function createPlanner(cfg){
   return {next,reserve,state:st,fp,reserved};
 }
 
-return {createKit,partInfo,subdivide,mapVerts,deckRemap,bend,arcPose,zguard,countZ,corridorHits,fingerprint,jaccard,glowPoints,pack,packPoints,createPlanner,hash,rng,sst,clamp};
+return {createKit,partInfo,materialTags,subdivide,mapVerts,deckRemap,bend,arcPose,zguard,countZ,corridorHits,fingerprint,jaccard,glowPoints,tipPoints,pack,packPoints,createPlanner,hash,rng,sst,clamp};
 });
