@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 96,
+  "revision": 97,
   "tasks": [
     {
       "id": "nocturne-A2",
@@ -8024,19 +8024,48 @@
         "Работающий код интегрирован в единую текущую HTML-игру либо необходимый модуль компилятора; исходные ресурсы не повреждены."
       ],
       "priority": 2,
-      "status": "running",
+      "status": "blocked",
       "checkpoint": "https://mpaykin1.github.io/scratch-chain-reaction/kkrieger-rebuild-lab/",
       "dependencies": [
         "krieger-K001"
       ],
-      "blocker": null,
-      "nextAction": "После отдельного подтверждённого захвата: запустить нативную headless-сборку на разрешённых оригинальных KX и сверить фактический порядок исполнения, корни, ссылки и сплайны. Не считать статический импорт или пробу SDK нативной проверкой графа.",
-      "owner": "meta-finish-krieger-k004-native-20261223T030900005Z",
-      "leaseUntil": "2026-12-23T05:09:00.005Z",
+      "blocker": "Порядок исполнения операторов в игровых кадрах не подтверждён. Подтверждён только нативный импорт двух версий.",
+      "nextAction": "Принимать K004 только при отдельном подтверждении динамического порядка. Сохранённый результат импорта повторно получать не требуется.",
+      "owner": null,
+      "leaseUntil": null,
       "attempts": 1,
       "result": null,
-      "verification": null,
-      "updatedAt": "2026-12-23T03:09:00.005Z",
+      "verification": {
+        "nativeImport20261223": {
+          "scope": "Read-only native import only; gameplay frame execution and full K004 acceptance not verified.",
+          "sourceCommit": "3bf0ff017372e640e966c2785a4d95a998cec242",
+          "checkpointSha256": "22f68e1c8e6e35063f9acc988d745d6b7a25c277a80daf341d970b94968971e4",
+          "beta": {
+            "operators": 4817,
+            "inputEdges": 5117,
+            "links": 570,
+            "splines": 38,
+            "splineKeys": 524,
+            "events": 18,
+            "protocolSha256": "2cd17590569c45d0d208c8941f75a66f58ed06e31713dbd47713c596fd8e8687"
+          },
+          "retail": {
+            "operators": 5174,
+            "inputEdges": 5520,
+            "links": 582,
+            "splines": 23,
+            "splineKeys": 388,
+            "events": 2,
+            "protocolSha256": "8275e5f9164b1bc1c5f005699284f4f2cf376c3f5a57d256ee7fb12b47174a96"
+          },
+          "rootSlotsPerInput": 16,
+          "primaryColdRunsPerInput": 2,
+          "independentColdRunsPerInput": 2,
+          "primaryProtocolNegativeControlsRejected": 28,
+          "independentProtocolNegativeControlsRejected": 30
+        }
+      },
+      "updatedAt": "2026-12-23T03:29:11.480Z",
       "history": [
         {
           "at": "2026-12-16T05:20:26.233Z",
@@ -8052,6 +8081,11 @@
           "at": "2026-12-23T03:09:00.005Z",
           "status": "running",
           "note": "Single authorized META FINISH developer claimed the native graph-trace verification atom after the K004 readiness review. Existing SDK validated on Node; no game result or stage acceptance claimed."
+        },
+        {
+          "at": "2026-12-23T03:29:11.480Z",
+          "status": "blocked",
+          "note": "Own lease released. Native import of both original inputs verified independently. Only aggregate evidence published; dynamic order unconfirmed and stage not accepted."
         }
       ]
     },
