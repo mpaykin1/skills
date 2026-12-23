@@ -1,0 +1,21 @@
+// Бот: открывает демо как телефон, жмёт кнопки, снимает кадры, считает ошибки и FPS
+import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
+const [,, file, out = '/tmp/tfb', w = '390', h = '844'] = process.argv;
+const br = await chromium.launch({ executablePath: '/tmp/cft/chrome-headless-shell-linux64/chrome-headless-shell', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await br.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); ctx.setDefaultTimeout(90000); const pg0 = 0; const pg = await ctx.newPage(); // ({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ' ' + m.text().slice(0, 1500)); });
+const t0 = Date.now(); await pg.goto('file://' + file);
+await pg.waitForFunction(() => window.__TF_STATE && window.__TF_STATE.ready, null, { timeout: 120000 }).catch(e => errs.push('NOREADY'));
+const tLoad = Date.now() - t0; const st = []; const snap = async n => { await pg.screenshot({ path: `${out}-${n}.png` }); st.push(await pg.evaluate(() => window.__TF_STATE)); };
+await pg.waitForTimeout(4000); await snap('gallery');
+await pg.mouse.move(+w / 2, +h * .6); await pg.mouse.down(); await pg.mouse.move(+w / 2, +h * .2, { steps: 8 }); await pg.mouse.up(); await pg.waitForTimeout(2500); await snap('gallery-scroll');
+await pg.mouse.click(+w / 6, +h * .15); await pg.waitForTimeout(2500); await snap('zoom');
+await pg.click('#bt-back'); await pg.waitForTimeout(1500);
+await pg.click('#bt-seed'); await pg.waitForTimeout(2500); await snap('seed2');
+await pg.click('#bt-room'); await pg.waitForTimeout(6000); await snap('room1');
+await pg.waitForTimeout(9000); await snap('room2');
+await pg.click('#bt-ascii'); await pg.waitForTimeout(2500); await snap('room-ascii');
+await pg.click('#bt-ascii'); await pg.click('#bt-menu'); await pg.waitForTimeout(800); await snap('menu');
+const vis = await pg.evaluate(() => [...document.body.querySelectorAll('*')].filter(e => e.offsetParent && e.children.length === 0 && e.textContent.trim() && !e.closest('#menu')).map(e => e.textContent.trim().slice(0, 30)));
+console.log(JSON.stringify({ tLoad, st, visibleText: vis, errs: errs.slice(0, 20), nErr: errs.length }, null, 1));
+await br.close();
