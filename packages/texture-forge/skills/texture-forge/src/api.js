@@ -3,18 +3,24 @@
 // Зерно -> параметры формы (uTfP0, uTfP1) и палитра (uTfC0..uTfC2). Шейдер один на все зёрна: смена зерна = смена чисел, без перекомпиляции.
 (function (root) {
   'use strict';
-  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/', atmos: '/*ATMOS*/', atmos2: '/*ATMOS2*/', city: '/*CITY*/' };
+  const GLSL = { core: '/*CORE*/', recipes: '/*RECIPES*/', wear: '/*WEAR*/', live: '/*LIVE*/', atmos: '/*ATMOS*/', atmos2: '/*ATMOS2*/', city: '/*CITY*/', beast: '/*BEAST*/', eyes: '/*EYES*/' };
   const NAMES = ['stone', 'brick', 'concrete', 'plaster', 'metal', 'rust', 'wood', 'fabric', 'tiles', 'glass'];
   // город: номера 10–14 (вид сверху и с улицы)
-  const CITY = ['asphalt', 'roof', 'water', 'lawn', 'carpaint'], ALL = NAMES.concat(CITY);
+  const CITY = ['asphalt', 'roof', 'water', 'lawn', 'carpaint'];
+  // твари и оружие: номера 15–20
+  const BEAST = ['skin', 'fur', 'fang', 'eye', 'gunmetal', 'grip'], ALL = NAMES.concat(CITY, BEAST);
   const LIVE = { breath: 1, bloodBack: 2, scratch: 4, veins: 8, paper: 16, faces: 32, hands: 64, rustGrow: 128, stepCrack: 256, uvBlood: 512, fogText: 1024, eyes: 2048 };
   // диспетчер: один шейдер на все рецепты
-  const DISPATCH = 'uniform int uTfRecipe;\nTFm tfRecipe(int r,TFs s){switch(r){' +
-    ALL.map((n, i) => `case ${i}:return tf_${n}(s);`).join('') + '}return tf_plaster(s);}\n' +
-    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);tfWeather(m,s);tfCity(m,s);return m;}\n';
-  // город можно выключить (glsl({city:false})): шейдер меньше и собирается быстрее; городские рецепты тогда рисуют бетон, слой города пустой
+  // в switch только то, что включено: лишние ветки (даже пустые заглушки) делают шейдер в 2–3 раза медленнее на слабых видеокартах
+  const DISPATCH = o => 'uniform int uTfRecipe;\nTFm tfRecipe(int r,TFs s){switch(r){' +
+    NAMES.concat(o && o.city === false ? [] : CITY, o && o.beast ? BEAST : []).map(n => `case ${ALL.indexOf(n)}:return tf_${n}(s);`).join('') + '}return tf_plaster(s);}\n' +
+    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();tfBsK=0.;TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);tfWeather(m,s);tfCity(m,s);tfBeast(m,s);return m;}\n';
+  // город можно выключить (glsl({city:false})): шейдер меньше и быстрее; городские рецепты тогда рисуют штукатурку, слой города пустой
   const CITY_STUB = 'uniform vec4 uTfCy0,uTfCy1,uTfCy2;uniform vec4 uTfMark[8];void tfCity(inout TFm m,TFs s){}' + CITY.map(n => `TFm tf_${n}(TFs s){return tf_concrete(s);}`).join('');
-  const glsl = o => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + (o && o.city === false ? CITY_STUB : GLSL.city) + '\n' + DISPATCH;
+  // твари и оружие (~29 КБ) включаются только по просьбе: glsl({beast:true}). Без них рецепты 15–20 рисуют бетон, слой tfBeast пустой —
+  // и остальные материалы не платят за тварей (большой шейдер медленнее на телефоне даже там, где тварей нет). Глаза в тумане есть всегда.
+  const BEAST_STUB = 'uniform vec4 uTfBs0,uTfGun;float tfBsK;void tfBeast(inout TFm m,TFs s){}' + BEAST.map(n => `TFm tf_${n}(TFs s){return tf_concrete(s);}`).join('');
+  const glsl = o => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + (o && o.city === false ? CITY_STUB : GLSL.city) + '\n' + GLSL.eyes + '\n' + (o && o.beast ? GLSL.beast : BEAST_STUB) + '\n' + DISPATCH(o);
 
   // детерминированный генератор (mulberry32)
   function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -35,7 +41,22 @@
     roof: [['#2a2826', '#3a3734', '#111111'], ['#5a5650', '#77716a', '#2a2826'], ['#6a6e70', '#8a8e90', '#333333'], ['#7a3a2a', '#9a4a34', '#3a1a12'], ['#6a6a66', '#88867e', '#3a3a38'], ['#3a4a3a', '#5a6a5a', '#1a221a'], ['#4a5a6a', '#6a7a8a', '#22282e']],
     water: [['#0c1418', '#1e2c30', '#000000'], ['#3a3426', '#5a5038', '#000000'], ['#16241a', '#2c3a24', '#000000'], ['#0a0a0c', '#1a1a1e', '#000000'], ['#0e1a22', '#24384a', '#000000']],
     lawn: [['#2e4a1e', '#4a6a2a', '#000000'], ['#3a4a22', '#5e6e2e', '#000000'], ['#556a2a', '#7a8a3a', '#000000'], ['#24401a', '#3e5e26', '#000000'], ['#40502a', '#6a7a3e', '#000000']],
-    carpaint: [['#8a1010', '#e0e0d8', '#5a2a10'], ['#101418', '#c08020', '#5a2a10'], ['#e0ddd2', '#20406a', '#5a2a10'], ['#2a4a6a', '#d0d0c8', '#5a2a10'], ['#3a5a2a', '#c8b080', '#5a2a10'], ['#c8a020', '#202020', '#5a2a10'], ['#5a2a6a', '#d8c8e0', '#5a2a10'], ['#8a8a86', '#30302e', '#5a2a10']]
+    carpaint: [['#8a1010', '#e0e0d8', '#5a2a10'], ['#101418', '#c08020', '#5a2a10'], ['#e0ddd2', '#20406a', '#5a2a10'], ['#2a4a6a', '#d0d0c8', '#5a2a10'], ['#3a5a2a', '#c8b080', '#5a2a10'], ['#c8a020', '#202020', '#5a2a10'], ['#5a2a6a', '#d8c8e0', '#5a2a10'], ['#8a8a86', '#30302e', '#5a2a10']],
+    // твари: [основной, второй, тёмный (жилы, мясо, кожа под шерстью)]
+    skin: [['#c9c2b4', '#a89f92', '#4a2228'], ['#7a8466', '#5e6a4e', '#2e2018'], ['#7d8590', '#5d6370', '#2e1826'], ['#4a3a30', '#6a5244', '#22120e'], ['#c8b890', '#a8946c', '#402418'], ['#6a6864', '#8a8680', '#281414']],
+    fur: [['#2a2420', '#4a3e34', '#b89890'], ['#5a5650', '#8a847a', '#a88a82'], ['#4a2e1c', '#7a4e2e', '#a07a6a'], ['#141212', '#2a2624', '#8a6a6a'], ['#a8a090', '#c8c0ae', '#b08a7a'], ['#3e4234', '#5e6250', '#9a8070']],
+    fang: [['#d8cfa8', '#a8946a', '#3a2014'], ['#c8b48a', '#8a6a42', '#2a1408'], ['#e0dcc8', '#b0a888', '#401810'], ['#b8a070', '#6a5030', '#200c06']],
+    // глаз: [свечение, склера, кожа вокруг] — красные, жёлтые, зелёные
+    eye: [['#ff2a10', '#d8c89a', '#3a2a26'], ['#ffb818', '#c8b880', '#2e2a22'], ['#58ff28', '#c8c8a0', '#2a2e24'], ['#ff4018', '#b8a080', '#1e1614'], ['#c8ff40', '#d0c8a8', '#34302a'], ['#ffd040', '#e0d0b0', '#42302a']]
+  };
+  // палитры по виду (у металла и рукоятей цвет зависит от того, что это: латунь не бывает воронёной)
+  const KP = {
+    gunmetal: [[['#1c2026', '#2a303a', '#08090b'], ['#181a1e', '#262a32', '#060708']], [['#454a44', '#565a52', '#1a1c18'], ['#3a3c3e', '#4a4c4e', '#161718']],
+      [['#5a5c5e', '#727476', '#24201c'], ['#6a6660', '#807a72', '#2a241c']], [['#8a6a30', '#a8843e', '#3a2a10'], ['#7a5a28', '#9a7434', '#2e1e0a']],
+      [['#3e4630', '#56603e', '#1c2016'], ['#4a4a44', '#5e5e56', '#1e1e1a'], ['#5a4a32', '#6e5c40', '#221a10']]],
+    grip: [[['#5a3a1e', '#7a5232', '#1e1208'], ['#3e2a1a', '#5e4028', '#140c06'], ['#7a5a36', '#946e44', '#2a1a0a']], [['#1a1a1a', '#2a2a2a', '#000000'], ['#1e1e1a', '#2e2e28', '#000000'], ['#2a2420', '#3a322c', '#000000']],
+      [['#101010', '#1a1a1a', '#000000'], ['#2a3a5a', '#1a2a4a', '#000000'], ['#5a1a14', '#3a120e', '#000000'], ['#3a3a2a', '#2a2a1e', '#000000']],
+      [['#4a2e1a', '#c8b890', '#1a0e06'], ['#2a1e16', '#a89878', '#0e0804'], ['#5a4030', '#d0c0a0', '#1e140c']], [['#5a2a12', '#3a1608', '#1a0a04'], ['#2a1a14', '#4a2e20', '#0a0604'], ['#6a4a20', '#4a3010', '#1a1004']]]
   };
   const R = (r, a, b) => a + (b - a) * r();
   // форма из зерна: каждая строка — что меняется от зерна
@@ -55,18 +76,26 @@
     roof: r => [[Math.floor(r() * 5), R(r, 0, .8), R(r, .15, .6), R(r, .05, .4)], [R(r, 0, 1), 0, 0, 0]],
     water: r => [[Math.floor(r() * 4), R(r, 0, 1), R(r, .05, .4), 1], [0, 0, 0, 0]],
     lawn: r => [[Math.floor(r() * 4), R(r, 0, 1), R(r, 0, .8), R(r, 0, .5)], [0, R(r, 1.2, 3), 0, 0]],
-    carpaint: r => [[Math.floor(r() * 4), 0, 0, 0], [0, 0, 0, 0]]
+    carpaint: r => [[Math.floor(r() * 4), 0, 0, 0], [0, 0, 0, 0]],
+    // твари и оружие: [вид, ...]
+    skin: r => [[Math.floor(r() * 5), R(r, .2, .9), 0, 0], [0, 0, 0, 0]],
+    fur: r => [[Math.floor(r() * 5), r(), r(), 0], [0, 0, 0, 0]],
+    fang: r => [[Math.floor(r() * 5), R(r, 0, .7), 0, 0], [0, 0, r() < .5 ? 1 : 0, 0]],
+    eye: r => [[Math.floor(r() * 6), 0, R(r, .6, 1), R(r, .04, .07)], [0, 0, 0, 0]],
+    gunmetal: r => [[Math.floor(r() * 5), R(r, .12, .4), R(r, .06, .2), R(r, .2, .9)], [R(r, .2, 1), R(r, .1, .9), R(r, .4, 1), 0]],
+    grip: r => [[Math.floor(r() * 5), 0, 0, 0], [0, 0, 0, 0]]
   };
   function jitter(c, r) { // небольшой сдвиг тона/насыщенности/яркости
     const v = R(r, .86, 1.14), w = R(r, -.04, .04);
     return [Math.min(1, c[0] * v + w), Math.min(1, c[1] * v + w * .5), Math.min(1, c[2] * v - w * .5)];
   }
-  // главное: рецепт + зерно -> все числа для шейдера
-  function params(recipe, seed) {
+  // главное: рецепт + зерно -> все числа для шейдера. kind (необязательно) — нужный вид (0..), палитра подберётся под него
+  function params(recipe, seed, kind) {
     const id = typeof recipe === 'number' ? recipe : ALL.indexOf(recipe), name = ALL[id];
     const r = rng((seed | 0) * 31 + id * 7919 + 1);
-    const fam = PAL[name][Math.floor(r() * PAL[name].length)];
-    const [P0, P1] = SHAPE[name](r);
+    let fam, P0, P1;
+    if (KP[name]) { [P0, P1] = SHAPE[name](r); if (kind != null) P0[0] = kind % KP[name].length; const l = KP[name][P0[0]]; fam = l[Math.floor(r() * l.length)]; }
+    else { fam = PAL[name][Math.floor(r() * PAL[name].length)]; [P0, P1] = SHAPE[name](r); if (kind != null) P0[0] = kind; }
     return { recipe: id, seed: seed % 100000, P0, P1, C0: jitter(hex(fam[0]), r), C1: jitter(hex(fam[1]), r), C2: jitter(hex(fam[2]), r) };
   }
   // износ: уровень 0..1 -> силы слоёв (у каждого зерна своя смесь)
@@ -118,6 +147,14 @@
   class Marks { constructor() { this.arr = new Float32Array(32); for (let i = 0; i < 8; i++) this.arr[i * 4 + 3] = -1; this.n = 0; }
     add(x, y, kind) { this.arr.set([x, y, kind, 0], (this.n++ % 8) * 4); }
     tick(dt) { for (let i = 0; i < 8; i++) if (this.arr[i * 4 + 3] >= 0) this.arr[i * 4 + 3] += dt; } }
+  // твари и оружие: силы слоя tfBeast. Без o — свой набор от зерна (у каждой твари свои вены, раны, швы, гниль);
+  // o переопределяет: veins, wet, frost, rot, wounds, scars, stitched, glow, heat, blood, dirt, worn (всё 0..1)
+  function beast(seed, o) { const r = rng((seed | 0) * 23 + 607), z = () => r() < .45 ? 0 : R(r, .3, 1);
+    const b = { veins: z(), wet: z(), frost: 0, rot: z() * .8, wounds: z(), scars: z(), stitched: R(r, .2, .9), glow: R(r, .3, 1), heat: 0, blood: z() * .8, dirt: z() * .7, worn: R(r, 0, .6) };
+    Object.assign(b, o || {});
+    return { Bs0: [b.veins, b.wet, b.frost, b.rot], Bs1: [b.wounds, b.scars, b.stitched, b.glow], Gun: [b.heat, b.blood, b.dirt, b.worn] }; }
+  // нагрев ствола от стрельбы: shot() на каждый выстрел, tick(dt) раз в кадр; k — в uTfGun.x (греется быстро, стынет медленно)
+  class Heat { constructor(per = .07, cool = .12) { this.k = 0; this.per = per; this.cool = cool; } shot() { this.k = Math.min(1, this.k + this.per); } tick(dt) { this.k = Math.max(0, this.k - this.cool * dt * (.4 + this.k)); return this.k; } }
   const ACC = { snow: 0, frost: 1, mud: 2, ash: 3 };
   // строки надписей (белым по чёрному). Холст рисуется один раз и уходит в видеокарту.
   function textCanvas(lines) {
@@ -163,7 +200,8 @@
   function three(THREE, mat, o) {
     o = Object.assign({ recipe: 'plaster', seed: 1, wear: 0, live: 0, scale: [1, 1, 1], y0: 0, bump: 1, row: 0 }, o);
     const g = three.globals || (three.globals = makeGlobals(THREE));
-    const p = params(o.recipe, o.seed), w = wear(o.wear, o.seed, o.wearOnly);
+    const useB = three.beast !== false && (BEAST.includes(typeof o.recipe === 'number' ? ALL[o.recipe] : o.recipe) || !!o.beast);   // твари — своя программа, остальные её не грузят
+    const p = params(o.recipe, o.seed, o.kind), w = wear(o.wear, o.seed, o.wearOnly);
     const u = {
       uTfRecipe: { value: p.recipe }, uTfSeed: { value: p.seed }, uTfP0: { value: new THREE.Vector4(...p.P0) }, uTfP1: { value: new THREE.Vector4(...p.P1) },
       uTfC0: { value: new THREE.Color(...p.C0) }, uTfC1: { value: new THREE.Color(...p.C1) }, uTfC2: { value: new THREE.Color(...p.C2) },
@@ -173,16 +211,17 @@
       uTfIce: { value: new THREE.Vector4(...(o.ice || [0, 0, 0, 0])) }, uTfBox: { value: new THREE.Vector4(...(o.box || [0, 0, 1, 1])) }, uTfHeat: { value: new THREE.Vector4(...(o.heat || [0, 0, 0, 0])) },
       uTfSh: { value: new THREE.Vector4(...(o.shade || [0, 0, 0, 1])) }, uTfShP: { value: new THREE.Vector4(...(o.shadeP || [0, 0, 0, 0])) },
       uTfWeb: { value: new THREE.Vector4(...(o.web || [0, 0, .5, 0])) }, uTfDust: { value: new THREE.Vector4(...(o.dust || [0, 0, 0, 0])) },
-      uTfCy0: { value: new THREE.Vector4(...(o.cy0 || [0, 0, 0, 0])) }, uTfCy1: { value: new THREE.Vector4(...(o.cy1 || [0, 0, 0, 0])) }, uTfCy2: { value: new THREE.Vector4(...(o.cy2 || [0, 0, 0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
+      uTfCy0: { value: new THREE.Vector4(...(o.cy0 || [0, 0, 0, 0])) }, uTfCy1: { value: new THREE.Vector4(...(o.cy1 || [0, 0, 0, 0])) }, uTfCy2: { value: new THREE.Vector4(...(o.cy2 || [0, 0, 0, 0])) },
+      uTfBs0: { value: new THREE.Vector4(...((o.beast && o.beast.Bs0) || [0, 0, 0, 0])) }, uTfBs1: { value: new THREE.Vector4(...((o.beast && o.beast.Bs1) || [0, 0, 0, 0])) }, uTfGun: { value: new THREE.Vector4(...((o.beast && o.beast.Gun) || [0, 0, 0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
     };
     mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1;
-    mat.customProgramCacheKey = () => 'texture-forge-1' + (three.city === false ? 'n' : '');
+    mat.customProgramCacheKey = () => 'texture-forge-1' + (three.city === false ? 'n' : '') + (useB ? 'b' : '');
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u, g.u);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uTfScale;varying vec3 vTfL,vTfN,vTfW;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTfL=position*uTfScale;vTfN=normal;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 tw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ntw=instanceMatrix*tw;\n#endif\nvTfW=(modelMatrix*tw).xyz;}');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfL,vTfN,vTfW;uniform float uTfY0,uTfBump;uniform vec3 uTfCamDir,uTfLight,uTfLightDir;uniform vec2 uTfCone;uniform float uTfFov;\n' + glsl({ city: three.city }))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfL,vTfN,vTfW;uniform float uTfY0,uTfBump;uniform vec3 uTfCamDir,uTfLight,uTfLightDir;uniform vec2 uTfCone;uniform float uTfFov;\n' + glsl({ city: three.city, beast: useB }))
         .replace('#include <map_fragment>', `#include <map_fragment>
 float tfWl;vec3 tfn=normalize(vTfN);vec2 tfp=tfPlanar(vTfL,tfn,tfWl);TFs tfs;tfs.p=tfp;tfs.lp=vTfL;tfs.n=tfn;tfs.fw=length(fwidth(vTfL));tfs.wall=tfWl;tfs.y=vTfL.y-uTfY0;
 vec3 tfL=vTfW-uTfLight;float tfd=length(tfL);tfs.beam=smoothstep(uTfCone.x,uTfCone.y,dot(tfL/tfd,uTfLightDir))*clamp(3./(1.+tfd*tfd*.3),0.,1.);
@@ -207,7 +246,7 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
       uTfSkyC: { value: new THREE.Vector3(...at.sky) }, uTfFogC: { value: new THREE.Vector3(...at.fog) }, uTfMoonC: { value: new THREE.Vector3(...at.moon) },
       uTfWx: { value: new THREE.Vector4(...at.Wx) }, uTfB0: { value: new THREE.Vector4() }, uTfB1: { value: new THREE.Vector4() }, uTfB2: { value: new THREE.Vector4() },
       uTfHit: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -1)) }, uTfSteam: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
-      uTfMark: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -1)) } });
+      uTfMark: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -1)) }, uTfEyes: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -1)) } });
     return { u };
   }
   // раз в кадр для Three: время, камера, фонарь, шаги, прогресс «не смотрит»
@@ -223,7 +262,7 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
     if (watcher) watcher.steps.forEach((s, i) => u.uTfSteps.value[i].set(s[0], s[1], s[2], s[3]));
   };
 
-  const API = { glsl, NAMES, CITY, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.3.0' };
+  const API = { glsl, NAMES, CITY, BEAST, beast, Heat, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.4.0' };
   root.TextureForge = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
