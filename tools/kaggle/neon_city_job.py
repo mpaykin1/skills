@@ -1,4 +1,4 @@
-# Неоновый город v3: новые бесшовные текстуры (ткань плаща, потёки ржавчины, грязь стен, пар) — SDXL на T4.
+# Неоновый город v4: 6 неоновых реклам с лицами, руками, ногами и фантастическими приборами — SDXL на T4.
 # Вывод: лист S9 для глаз и точные данные WebP картинками-кодами (DATAIMG), как в v2.
 import os,sys,io,time,zlib,json,struct,base64,gc
 import numpy as np, torch
@@ -13,29 +13,25 @@ from diffusers import StableDiffusionXLPipeline
 pipe=StableDiffusionXLPipeline.from_pretrained("stabilityai/stable-diffusion-xl-base-1.0",torch_dtype=torch.float16,variant="fp16",use_safetensors=True).to("cuda:0")
 pipe.set_progress_bar_config(disable=True)
 CONV=[l for m in [pipe.unet,pipe.vae] for l in m.modules() if isinstance(l,torch.nn.Conv2d)]
-for l in CONV:l.padding_mode='circular'
-NEG="watermark, signature, logo, text, letters, blurry, lowres, frame, border, vignette, perspective, shadow gradient"
+
+NEG="watermark, signature, real brand logo, latin letters, english words, blurry, lowres, frame border, nsfw, nude, cleavage"
 IMG={}
-P={'cloth':('macro photo of off-white cotton gabardine trench coat fabric, fine diagonal twill weave, subtle stitched seam lines, soft folds, flat lighting, seamless tileable texture',900),
-'rust':('old concrete wall with long vertical rust stains and dark water drip streaks running down, grime, flat front view, seamless tileable texture',901),
-'grime':('dirty wet grey plaster wall, black mold patches, peeling paint, water stains, cracks, flat front view, seamless tileable texture',902),
-'steam':('thin wisps of white steam and smoke on pure black background, soft, seamless tileable texture',903),
-'metal':('brushed chrome metal surface with fine scratches and small dents, reflections of colorful neon lights, flat, seamless tileable texture',904),
-'brick':('old dark red brick wall with deep mortar joints, wet, worn bricks, flat front orthographic view, seamless tileable texture',905)}
+ST=', vertical neon billboard advertisement poster at night, glowing neon outlines, invented asian calligraphic glyphs as text, dark background, vivid, high contrast, retro-futuristic, cinematic'
+P={'ad0':('close-up portrait of a woman wearing a glowing cybernetic visor headset with antennas, magenta and cyan'+ST,910),
+'ad1':('a giant hand holding a glowing fantastical gadget device with sparks and dials, orange and teal'+ST,911),
+'ad2':('two running legs in futuristic glowing sneakers with motion lines, green and pink'+ST,912),
+'ad3':('a smiling man wearing a strange brass and glass mechanical helmet device with tubes, yellow and red'+ST,913),
+'ad4':('two hands holding a glowing orb machine, a face looking at it, violet and ice blue'+ST,914),
+'ad5':('a calm face of an old man with a floating holographic halo machine above his head, blue and gold'+ST,915)}
 for k,(p,s) in P.items():
-    IMG[k]=pipe(prompt=p,negative_prompt=NEG,width=768,height=768,num_inference_steps=26,guidance_scale=6.5,generator=torch.Generator('cuda:0').manual_seed(s)).images[0];log(k)
+    IMG[k]=pipe(prompt=p,negative_prompt=NEG,width=512,height=768,num_inference_steps=26,guidance_scale=7,generator=torch.Generator('cuda:0').manual_seed(s)).images[0];log(k)
 del pipe,CONV;gc.collect();torch.cuda.empty_cache()
-W,H=840,580;sh=Image.new('RGB',(W,H));d=ImageDraw.Draw(sh);d.rectangle([0,0,W-1,H-1],outline=(0,255,0),width=6)
-for i,k in enumerate(P):
-    t=IMG[k].resize((128,128),Image.LANCZOS);tt=Image.new('RGB',(256,256))
-    for a in range(2):
-        for b in range(2):tt.paste(t,(a*128,b*128))
-    sh.paste(tt.resize((262,262)),(10+(i%3)*275,10+(i//3)*285))
-print('SHEET S9 (2x2 tiles):',list(P));show(sh,'JPEG',93)
+W,H=840,440;sh=Image.new('RGB',(W,H));d=ImageDraw.Draw(sh);d.rectangle([0,0,W-1,H-1],outline=(0,255,0),width=6)
+for i,k in enumerate(P):sh.paste(IMG[k].resize((130,195)),(10+i*137,10))
+print('SHEET S10 ads:',list(P));show(sh,'JPEG',93)
 DATA={}
 for k in P:
-    sz=192 if k in('cloth','brick','metal') else 160
-    b=io.BytesIO();IMG[k].resize((sz,sz),Image.LANCZOS).save(b,'WEBP',quality=74,method=6);DATA['tex_'+k]=b.getvalue()
+    b=io.BytesIO();IMG[k].resize((192,288),Image.LANCZOS).save(b,'WEBP',quality=74,method=6);DATA['tex_'+k]=b.getvalue()
 blob=b'';index={}
 for k,v in DATA.items():index[k]=[len(blob),len(v)];blob+=v
 hdr=json.dumps(index).encode();payload=struct.pack('<I',len(hdr))+hdr+blob
