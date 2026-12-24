@@ -53,7 +53,8 @@ body:not(.touch) #wb{bottom:calc(28px + env(safe-area-inset-bottom))}#wb.on{opac
 <div id="hint"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#ffb28c" stroke-width="2" opacity=".5"/><path d="M27 46V24a4 4 0 0 1 8 0v12l8 2a4 4 0 0 1 3 5l-2 9H29z" fill="#ffd9c4" stroke="#ff9a70" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
 <div id="nogl">Нужен браузер с WebGL2</div>
 <script>
-(function KriegerForge(){'use strict';
+(function KriegerForge(BOOT){'use strict';
+const __L=[],__ae=EventTarget.prototype.addEventListener;EventTarget.prototype.addEventListener=function(t,f,o){__L.push([this,t,f,o]);return __ae.call(this,t,f,o)};let DEAD=false;;
 // ================= утилиты =================
 const PI=Math.PI,TAU=PI*2,UP=[0,1,0];
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
@@ -468,7 +469,7 @@ function kitCathedral(P,R){const{sp,L,hw,h,lamps,spr,obs}=P;const sc=P.scheme;
 
 // ================= видеокарта =================
 const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:true,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
-if(!gl){document.getElementById('nogl').style.display='flex';return}
+if(!gl||gl.isContextLost()){EventTarget.prototype.addEventListener=__ae;if(BOOT&&(BOOT.tries|0)<12){for(const[t,ty,f,o]of __L)t.removeEventListener(ty,f,o);BOOT.tries=(BOOT.tries|0)+1;const nc=document.createElement('canvas');nc.id='c';cv.replaceWith(nc);setTimeout(()=>KriegerForge(BOOT),400);return}document.getElementById('nogl').style.display='flex';return}
 const GLSL_COMMON=`
 float fl(float s,float t){float k=fract(s*7.31);float a=1.-.05*sin(t*2.3+s*40.);if(k>.6)a*=.82+.18*sin(t*31.+s*9.)*sin(t*17.+s*3.);if(k>.85)a*=1.-.93*smoothstep(.55,.8,sin(t*1.3+s*20.)*sin(t*2.1+s*11.));return a;}`;
 const VS_SCENE=`#version 300 es
@@ -545,6 +546,13 @@ void main(){
  }else if(M==9){float k=fract(sd*3.3);vec3 c=k<.6?vec3(.2,1.,.35):vec3(1.,.55,.1);em=c*(.6+.4*step(.3,fract(uT*(.3+k)+sd)))*1.5;alb=vec3(.02);}
  else if(M==10){vec3 bc=vE.rgb;vec2 g=abs(fract(uv*1.3)-.5);float pan=ln((.5-max(g.x,g.y))/1.3,.005,fw);float scr=smoothstep(.6,.74,fb(uv*7.+sd*7.,fw*7.));float gr=fb(uv*.8+sd*3.,fw*.8);
   alb=bc*(.7+.45*gr)*(1.-pan*.55);alb=mix(alb,vec3(.45,.43,.4),scr*.55);ro=mix(.3,.6,gr)-scr*.12;me=mix(.6,.95,scr);hh=-pan*.003+scr*.0005;
+ }else if(M==12){vec3 bc=vE.rgb;vec2 q=uv*2.3+sd*3.,c=floor(q),f=fract(q);float md=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+vec2(h2(c+g),h2(c+g+31.))*.85-f;md=min(md,dot(r,r));}
+  float cel=sqrt(md),far=smoothstep(.08,.3,fw*2.3);float edg=mix(smoothstep(.12,.5,cel),.6,far);float vein=ln(abs(fb(uv*1.4+sd*7.,fw*1.4)-.5),.018,fw)*(1.-far);
+  alb=bc*(.7+.75*edg)*(1.-vein*.35);alb*=.85+.3*n1;ro=mix(.2,.48,edg);me=.06;hh=edg*.006-vein*.003;float pu=.65+.35*sin(uT*3.1+sd*20.+uv.y*2.);em+=(bc*2.2+vec3(.45,.12,.06))*vein*vE.a*pu+bc*pow(1.-max(dot(N,V),0.),3.)*.5;
+ }else if(M==13){vec2 cs=vec2(.9+fract(sd*7.)*.4,1.2+fract(sd*13.)*.6);vec2 q=uv/cs*4.,c=floor(q),f=fract(q);vec2 e=min(f,1.-f)*cs/4.;float ed=min(e.x,e.y);
+  float seam=ln(ed,.0035,fw);float tn=h2(c+floor(sd*97.));vec3 pc=vE.rgb*(.8+.35*tn);float wear=smoothstep(.55,.7,n1+(1.-smoothstep(0.,.012,ed))*.35);
+  alb=mix(pc,vec3(.42,.41,.39),wear);alb*=1.-seam*.6;hh=-seam*.0015-wear*.0006;ro=mix(.55,.3,wear);me=wear*.7;
+  em+=alb*(.24*max(dot(N,normalize(V+vec3(.25,.7,0.))),0.)+.05)+vec3(.5,.55,.6)*pow(1.-max(dot(N,V),0.),4.)*.06;
  }else if(M==11){alb=vec3(.015);ro=.2;em=vE.rgb*vE.a;}
  if(vFx.y>0.){float dn=vn(uv*4.1+sd*9.)*.65+vn(uv*11.)*.35;if(dn<vFx.y)discard;em+=vE.rgb*smoothstep(vFx.y+.07,vFx.y,dn)*3.;}
  N=bump(N,hh);
@@ -661,13 +669,13 @@ const pl={x:0,z:0,yaw:0,pitch:0,ty:0,tp:0,vx:0,vz:0,bob:0,s:0,roll:0},inp={jx:0,
 let world=Math.floor(Math.random()*99999)+1,zoneType=0,fade=0,fadeT=1,trans=0,idle=0,auto=false,lastInput=-1,tNow=0,started=false;
 const qs=new URLSearchParams(location.search);if(qs.get('seed'))world=+qs.get('seed')||world;if(qs.get('zone'))zoneType=clamp(+qs.get('zone')|0,0,4);
 const zoneSeed=()=>world*3+zoneType+zoneSalt*100003;
-let lastScheme=-1;function enterZone(t){zoneType=t;const t0=performance.now();let sc=-1;if(t===4){sc=(zoneSeed()*2654435761>>>0)%6;if(sc===lastScheme)sc=(sc+1)%6;lastScheme=sc}Z=buildZone(zoneType,zoneSeed(),sc);
+let lastScheme=-1;function enterZone(t){zoneType=t;if((SKIN.n|0)>40)freeSkins();const t0=performance.now();let sc=-1;if(t===4){sc=(zoneSeed()*2654435761>>>0)%6;if(sc===lastScheme)sc=(sc+1)%6;lastScheme=sc}Z=buildZone(zoneType,zoneSeed(),sc);
  for(const l of Z.lamps){if(l.on)Z.spr.push({p:l.p,c:l.c,sz:.95,ty:0,ph:0,sd:l.sd,k:.42})}
  upload(Z);STATS.genMs=Math.round(performance.now()-t0);STATS.scheme=Z.scheme;STATS.greebles=Z.greebles;
  const a=Z.sp.at(2.2),c2=Z.cen(2.2);pl.x=c2[0];pl.z=c2[2];pl.yaw=pl.ty=Math.atan2(a.t[0],a.t[2]);pl.pitch=pl.tp=0;pl.vx=pl.vz=0;pl.s=2.2;
  cam.p=[pl.x,1.65,pl.z];cam.yaw=pl.yaw;cam.pitch=0;fade=0;fadeT=1;
  document.getElementById('seed').textContent=world+' · '+ZONES[zoneType].name+(zoneType===4?' · '+SCHEMES[Z.scheme]:'')+' · '+Z.fam.map(f=>TFAM[f].nm).join(' → ');
- document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===zoneType));SND.zone(zoneType);planZone();updWB();menuCB()}
+ document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===zoneType));SND.zone(zoneType);planZone();updWB();menuCB();genZone(Z)}
 const cam={p:[0,1.65,0],yaw:0,pitch:0};
 function passable(x,z,rr=0){const q=Z.sp.near(x,z);if(Math.abs(latD(x,z,q))>Z.lim*zkx(q.s)-rr)return false;if(q.s<1.1||q.s>Z.L-.9)return false;for(const o of Z.obs)if(Math.hypot(x-o.x,z-o.z)<o.r+.35+rr)return false;return true}
 function collide(){const ps0=pl.s;for(let it=0;it<2;it++){const q=Z.sp.near(pl.x,pl.z);pl.s=q.s;
@@ -743,7 +751,7 @@ function morph(P){const{sp,L}=P,R=RNG(P.seed*31+P.type*17+P.salt*977+5);accelNea
  P.ky=s=>{const e=edge(s);return 1+(blend(s,q=>q.sy*(1+q.by*Math.sin(TAU*s/q.ly+q.py)))-1)*e};
  P.ww=s=>{const[k,u]=at(s),q=sec[k],t=u/Ls;return q.A*Math.sin(PI*t)+q.B*Math.sin(TAU*t)};
  P.dw=s=>{const[k,u]=at(s),q=sec[k],t=u/Ls;return(q.A*PI*Math.cos(PI*t)+q.B*TAU*Math.cos(TAU*t))/Ls};
- P.cen=s=>{const a=sp.at(s);return mad(a.p,a.n,P.ww(s))};P.fam=fam;P.Ls=Ls;
+ P.cen=s=>{const a=sp.at(s);return mad(a.p,a.n,P.ww(s))};P.fam=fam;P.Ls=Ls;P.msec=sec;
  // проход по всем вершинам: позиция и нормаль
  const T=(x,y,z)=>{const q=sp.near(x,z),a=sp.at(q.s),n=a.n,t=a.t,d=(x-q.x)*n[0]+(z-q.z)*n[2],al=(x-q.x)*t[0]+(z-q.z)*t[2],kx=P.kx(q.s),ky=P.ky(q.s),nd=d*kx+P.ww(q.s);
   return{p:[q.x+n[0]*nd+t[0]*al,y*ky,q.z+n[2]*nd+t[2]*al],n,t,kx,ky,dw:P.dw(q.s)}};
@@ -824,6 +832,1201 @@ function doorsDraw(B){if(!Z.doors)return;for(const d of Z.doors){const v=sub(d.c
 function rebuildZone(){zoneSalt++;go(zoneType)}
 Object.assign(SND,{door(k,d){const r=this.root||49;if(!this.ctx||!this.on)return;const dist=Math.hypot(d.c[0]-pl.x,d.c[2]-pl.z),v=clamp(1-dist/18,0,1);if(v<=0)return;
  if(k===1){this.hit(200,1.3,.07*v,'lowpass',1.2);this.tone(r*1.5,r*2,1.1,.035*v,'triangle',500)}else{this.hit(120,.35,.09*v,'lowpass',2);this.bell(r*3,.02*v)}}});
+
+// генераторы Техноорганика (код из его файла, лицензии ниже) + переходник; одна функция = исходник фонового потока
+function KF5SRC(){'use strict';
+/* NoiseJS 2D simplex subset — https://github.com/josephg/noisejs/blob/master/perlin.js (source blob SHA 3ab0f4822be07e0e3f89a19068285fc46323fbfe).
+Based on Stefan Gustavson's public-domain implementation, optimizations by Peter Eastman; converted to JavaScript by Joseph Gentle.
+ISC License
+Copyright (c) 2013, Joseph Gentle
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+Adapted to isolated seeded instances; only the upstream 2D simplex path is included. */
+function noiseJS(seed){
+  var p=[151,160,137,91,90,15,131,13,201,95,96,53,194,233,7,225,140,36,103,30,69,142,8,99,37,240,21,10,23,190,6,148,247,120,234,75,0,26,197,62,94,252,219,203,117,35,11,32,57,177,33,88,237,149,56,87,174,20,125,136,171,168,68,175,74,165,71,134,139,48,27,166,77,146,158,231,83,111,229,122,60,211,133,230,220,105,92,41,55,46,245,40,244,102,143,54,65,25,63,161,1,216,80,73,209,76,132,187,208,89,18,169,200,196,135,130,116,188,159,86,164,100,109,198,173,186,3,64,52,217,226,250,124,123,5,202,38,147,118,126,255,82,85,212,207,206,59,227,47,16,58,17,182,189,28,42,223,183,170,213,119,248,152,2,44,154,163,70,221,153,101,155,167,43,172,9,129,22,39,253,19,98,108,110,79,113,224,232,178,185,112,104,218,246,97,228,251,34,242,193,238,210,144,12,191,179,162,241,81,51,145,235,249,14,239,107,49,192,214,31,181,199,106,157,184,84,204,176,115,121,50,45,127,4,150,254,138,236,205,93,222,114,67,29,24,72,243,141,128,195,78,66,215,61,156,180];
+  var grad3=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[1,0],[-1,0],[0,1],[0,-1],[0,1],[0,-1]],perm=new Uint8Array(512),gradP=new Array(512); seed=Math.floor(seed)&65535;if(seed<256)seed|=seed<<8;for(var i=0;i<256;i++){var v=p[i]^((i&1)?seed&255:(seed>>8)&255);perm[i]=perm[i+256]=v;gradP[i]=gradP[i+256]=grad3[v%12];}
+  var F2=.5*(Math.sqrt(3)-1),G2=(3-Math.sqrt(3))/6;
+  return function(xin,yin){var n0,n1,n2,s=(xin+yin)*F2,i=Math.floor(xin+s),j=Math.floor(yin+s),t=(i+j)*G2,x0=xin-i+t,y0=yin-j+t,i1=x0>y0?1:0,j1=1-i1,x1=x0-i1+G2,y1=y0-j1+G2,x2=x0-1+2*G2,y2=y0-1+2*G2;i&=255;j&=255;var gi0=gradP[i+perm[j]],gi1=gradP[i+i1+perm[j+j1]],gi2=gradP[i+1+perm[j+1]],t0=.5-x0*x0-y0*y0,t1=.5-x1*x1-y1*y1,t2=.5-x2*x2-y2*y2;if(t0<0)n0=0;else{t0*=t0;n0=t0*t0*(gi0[0]*x0+gi0[1]*y0)}if(t1<0)n1=0;else{t1*=t1;n1=t1*t1*(gi1[0]*x1+gi1[1]*y1)}if(t2<0)n2=0;else{t2*=t2;n2=t2*t2*(gi2[0]*x2+gi2[1]*y2)}return 70*(n0+n1+n2);};
+}
+function districtProfile(level){let h=Math.imul(level|0,0x9e3779b1)^Math.imul(Math.floor(level/4294967296),0x85ebca6b)^1697;h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b);h=(h^(h>>>16))>>>0;const noise=noiseJS(h),v=noise(level*.073+1.2,.81);return {seed:level===0?1697:h,noise,kind:level===0?0:1+(h%5),height:level===0?0:10*v,span:level===0?0:2.2*noise(.8,level*.2+2),decks:level===0?6:5+(h%4)};}
+/* ROT.js EllerMaze — https://github.com/ondras/rot.js/blob/master/src/map/ellermaze.ts
+Source blob c835e120f5538c6e092ff419f5534c742e560c74. Adapted from TypeScript to JavaScript with injected seeded RNG and packed map. 
+Copyright (c) 2012-now(), Ondrej Zara
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+    * Neither the name of Ondrej Zara nor the names of its contributors may be used
+      to endorse or promote products derived from this software without specific
+      prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. */
+function ellerNetwork(width,height,rng){
+ const map=new Uint8Array(width*height);map.fill(1);
+ const open=(x,y)=>{map[y*width+x]=0;};
+ const w=Math.ceil((width-2)/2),rand=9/24,L=[],R=[];
+ function addToList(i){R[L[i+1]]=R[i];L[R[i]]=L[i+1];R[i]=i+1;L[i+1]=i;}
+ function removeFromList(i){R[L[i]]=R[i];L[R[i]]=L[i];R[i]=i;L[i]=i;}
+ for(let i=0;i<w;i++){L.push(i);R.push(i);}L.push(w-1);
+ let j;
+ for(j=1;j+3<height;j+=2){for(let i=0;i<w;i++){
+  let x=2*i+1,y=j;open(x,y);
+  if(i!==L[i+1]&&rng()>rand){addToList(i);open(x+1,y);}
+  if(i!==L[i]&&rng()>rand){removeFromList(i);}else{open(x,y+1);}
+ }}
+ for(let i=0;i<w;i++){let x=2*i+1,y=j;open(x,y);if(i!==L[i+1]&&(i===L[i]||rng()>rand)){addToList(i);open(x+1,y);}removeFromList(i);}
+ return map;
+}
+// Architecture grammar: connect real three-dimensional terminals with rounded pipes.
+// Stable seam positions at both ends of each district; no connection depends on LOD.
+function topologyPlan(level,profile){
+ const W=23,H=7,net=[];
+ for(let side of [-1,1]){
+  let state=(profile.seed^Math.imul(side+3,0x85ebca6b))>>>0;
+  function next(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+  const m=ellerNetwork(W,H,next),nodes=[];
+  for(let bay=0;bay<11;bay++){
+   const links=[];
+   for(let row=0;row<3;row++){
+    const x=bay*2+1,y=row*2+1;
+    links.push({right:bay<10&&m[y*W+x+1]===0,down:row<2&&m[(y+1)*W+x]===0,left:bay>0&&m[y*W+x-1]===0,up:row>0&&m[(y-1)*W+x]===0});
+   }
+   const degree=links.reduce((n,l)=>n+l.right+l.left+l.up+l.down,0);
+   const field=profile.noise(bay*.31+side*2.7,level*.17+3.5);
+   const kind=degree>=7?2:degree<=3?4:1+Math.min(4,Math.floor((field+1)*2.5));
+   nodes.push({links,kind,field});
+  }
+  net.push(nodes);
+ }
+ return net;
+}
+function addNetworkBay(tube,flange,side,bay,node,profile){
+ const z=15-bay*11.8,x=side*8.6;
+ for(let row=0;row<3;row++){
+  const y=9+row*7.2,l=node.links[row],r=.24+row*.045;
+  // Three terminals per bay, anchored through the wall at the exact common bus levels.
+  tube([[side*15,y,z],[side*11.4,y,z],[x,y,z]],r,.34,1.1,9);
+  flange([side*10.3,y,z],[side*10.05,y,z],r*1.7,.21);
+  if(l.right){for(let k=0;k<2;k++){
+    let dx=side*k*.55,yy=y+k*.16;
+    tube([[x+dx,yy,z],[x+dx,yy,z-2.4],[x+side*.7+dx,yy+.65,z-4],[x+side*.7+dx,yy+.65,z-8],[x+dx,yy,z-9.4],[x+dx,yy,z-11.8]],r*(1-k*.24),.32+k*.1,1.0,9);
+    flange([x+side*.7+dx,yy+.65,z-5.6],[x+side*.7+dx,yy+.65,z-5.85],r*1.5,.22);
+  }}
+  if(l.down){tube([[x,y,z],[x-side*.8,y+.9,z],[x-side*.8,y+6.3,z],[x,y+7.2,z]],r*1.18,.39,1.3,10);for(let k=0;k<3;k++)flange([x-side*.8,y+2.1+k*1.5,z],[x-side*.8,y+2.3+k*1.5,z],r*1.65,.25);}
+  // Main through-line runs across sector boundaries at a fixed height/position.
+  if(row===0&&bay===0)tube([[x,y,z],[x,y,z+5.9]],r,.34,0,9);
+  if(row===0&&bay===10)tube([[x,y,z],[x,y,z-5.9]],r,.34,0,9);
+  if(row===2&&l.right&&l.down===false&&node.kind===2){
+    // Real toroidal heat-exchanger with a bracket and two duct connections.
+    let path=[];for(let k=0;k<=16;k++){let a=k*Math.PI/8;path.push([x-side*.85,y+Math.sin(a)*1.45,z+Math.cos(a)*1.45]);}
+    tube(path,.19,.30,0,8);tube([[x,y,z],[x-side*.85,y,z+1.45]],.19,.35,0,8);
+  }
+ }
+ // Additional topology-dependent overhead transit; leaves the ground-level aisle open.
+ if(side===-1&&node.kind===4&&bay%2===0){
+  let h=28+profile.kind*.6;
+  for(let k=0;k<3;k++){let zz=z+(k-1)*.9;tube([[-15,h-2,zz],[-9,h-2,zz],[-6,h+1,zz],[6,h+1,zz],[9,h-2,zz],[15,h-2,zz]],.34,.37+k*.05,2.1,10,1,.65);}
+ }
+}
+
+/* fast-2d-poisson-disk-sampling v1.0.3, Kevin Chapelier
+ * https://github.com/kchapelier/fast-2d-poisson-disk-sampling/blob/master/src/fast-poisson-disk-sampling.js
+ * Source blob 6f68fe56408ac5a6d738882f01307af5f3bd5409.
+ * MIT License
+ * Copyright (c) 2020 Kevin Chapelier
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ * Adapted upstream constructor, directAddPoint, inNeighbourhood, next and fill
+ * into a self-contained function; tinyNDArray replaced by an equivalent typed grid.
+ */
+function fastPoisson(width,height,radius,rng,maxTries=30){
+ const piDiv3=Math.PI/3,neighbourhood=[[0,0],[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1],[0,-2],[-2,0],[2,0],[0,2],[-1,-2],[1,-2],[-2,-1],[2,-1],[-2,1],[2,1],[-1,2],[1,2]];
+ maxTries=Math.max(3,Math.ceil(maxTries));const squaredRadius=radius*radius,radiusPlusEpsilon=radius+1e-14*Math.max(1,Math.max(width,height)/64|0),cellSize=radius*Math.SQRT1_2,angleIncrement=Math.PI*2/maxTries,angleIncrementOnSuccess=piDiv3+2e-14,triesIncrementOnSuccess=Math.ceil(angleIncrementOnSuccess/angleIncrement),boundX=Math.ceil(width/cellSize),boundY=Math.ceil(height/cellSize),grid=new Uint32Array(boundX*boundY),processList=[],samplePoints=[];
+ function directAddPoint(point){const coordsOnly=[point[0],point[1]];processList.push(point);samplePoints.push(coordsOnly);grid[(point[0]/cellSize|0)*boundY+(point[1]/cellSize|0)]=samplePoints.length;return coordsOnly;}
+ function inNeighbourhood(point){const cellX=point[0]/cellSize|0,cellY=point[1]/cellSize|0;for(const n of neighbourhood){const x=cellX+n[0],y=cellY+n[1];if(x<0||y<0||x>=boundX||y>=boundY)continue;const i=grid[x*boundY+y];if(i){const existing=samplePoints[i-1];if((point[0]-existing[0])**2+(point[1]-existing[1])**2<squaredRadius)return true;}}return false;}
+ function next(){while(processList.length>0){const index=processList.length*rng()|0,currentPoint=processList[index];let currentAngle=currentPoint[2],tries=currentPoint[3];if(tries===0)currentAngle+=(rng()-.5)*piDiv3*4;for(;tries<maxTries;tries++){const newPoint=[currentPoint[0]+Math.cos(currentAngle)*radiusPlusEpsilon,currentPoint[1]+Math.sin(currentAngle)*radiusPlusEpsilon,currentAngle,0];if(newPoint[0]>=0&&newPoint[0]<width&&newPoint[1]>=0&&newPoint[1]<height&&!inNeighbourhood(newPoint)){currentPoint[2]=currentAngle+angleIncrementOnSuccess+rng()*angleIncrement;currentPoint[3]=tries+triesIncrementOnSuccess;return directAddPoint(newPoint);}currentAngle+=angleIncrement;}if(tries>=maxTries){const r=processList.pop();if(index<processList.length)processList[index]=r;}}return null;}
+ directAddPoint([rng()*width,rng()*height,rng()*Math.PI*2,0]);while(next()){}return samplePoints;
+}
+// The open-source sampler determines the positions of monumental focal assemblies.
+// Each focal point is matched to a real ROT.js three-row network terminal.
+function monumentalPlan(level,profile,network){
+ if(!level||!network)return [];
+ let state=(profile.seed^0x51f15e7d)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const radius=22+4*profile.noise(level*.21,4.1),points=fastPoisson(12,109,radius,rng,30).sort((a,b)=>a[1]-b[1]);
+ const result=[];for(const p of points){const z=4-p[1],bay=Math.max(1,Math.min(10,Math.round((15-z)/11.8))),anchorZ=15-bay*11.8;
+  if(result.some(v=>v.bay===bay||Math.abs(v.z-z)<18))continue;
+  const side=p[0]<6?-1:1,links=network[side===-1?0:1][bay].links[2],degree=Number(links.right)+Number(links.left)+Number(links.up),field=profile.noise(p[0]*.19,p[1]*.062+level*.13);
+  result.push({x:(p[0]-6)*.52,z,bay,anchorZ,side,type:(profile.kind+degree+Math.floor(rng()*3))%3,y:18.2+field*1.5,scale:1+field*.13});
+ }
+ return result;
+}
+// Real curved engineering assemblies; the aisle underneath remains open.
+function addMonument(tube,flange,m){
+ const {x,y,z,anchorZ,scale:s,type}=m,point=(a,b,c)=>[x+a*s,y+b*s,z+c*s];
+ const pipe=(p,r=.32,t=.36,b=1.1,n=10)=>tube(p.map(v=>point(...v)),r*s,t,b*s,n);
+ const collar=(a,b,r,t=.22)=>flange(point(...a),point(...b),r*s,t);
+ // Both ends attach to the existing ROT bus terminal at y=23.4, x=+/-8.6.
+ for(const side of [-1,1]){
+  const end=point(side*3,2.7,0);
+  tube([[side*8.6,23.4,anchorZ],[side*8.6,24.1,anchorZ],[side*6.5,24.1,z],end],.42*s,.37,1.4,10);
+  flange([side*8.6,23.4,anchorZ],[side*8.6,23.65,anchorZ],.61*s,.22);
+ }
+ if(type===0){ // twin coaxial reactor toroids with a suspended ribbed central vessel
+  for(let j=0;j<2;j++){let path=[];for(let k=0;k<=24;k++){let a=k*Math.PI/12;path.push([Math.cos(a)*3.05,Math.sin(a)*3.05,(j-.5)*1.9]);}pipe(path,.48,.38+j*.10,0,12);}
+  for(let k=0;k<12;k++){const a=k*Math.PI/6,xx=Math.cos(a)*3.05,yy=Math.sin(a)*3.05;pipe([[xx,yy,-.95],[xx*1.07,yy*1.07,0],[xx,yy,.95]],.18,.24,.26,8);}
+  pipe([[0,2.9,0],[0,1.5,0],[0,-1.5,0],[0,-2.9,0]],.73,.42,.15,12);
+  for(let j=0;j<6;j++)collar([0,-1.5+j*.6,0],[0,-1.3+j*.6,0],.98);
+  for(const side of [-1,1])pipe([[side*3,2.7,0],[side*3,1,0],[side*3.05,0,0]],.38,.32,.65);
+ }else if(type===1){ // nested suspended vault ribs and longitudinal struts
+  for(let j=0;j<5;j++){let zz=(j-2)*1.15;pipe([[-3,2.7,zz],[-4,.9,zz],[-3,-1.7,zz],[0,-2.45,zz],[3,-1.7,zz],[4,.9,zz],[3,2.7,zz]],.34+j*.025,.34+j*.035,1.2,10);}
+  for(let k=0;k<7;k++){let xx=(k-3)*.9,yy=-2.45+.10*xx*xx;pipe([[xx,yy,-2.3],[xx,yy,2.3]],.16,.25,0,8);}
+  for(const side of [-1,1])pipe([[side*3,2.7,-2.3],[side*3,2.7,0],[side*3,2.7,2.3]],.43,.43,0,10);
+ }else{ // vertically stacked toroidal manifolds and curved axial supports
+  for(let j=0;j<3;j++){let path=[],r=2.35-j*.35;for(let k=0;k<=24;k++){let a=k*Math.PI/12;path.push([Math.cos(a)*r,1.8-j*1.5,Math.sin(a)*r]);}pipe(path,.43,.32+j*.075,0,10);}
+  for(let k=0;k<8;k++){let a=k*Math.PI/4,xx=Math.cos(a),zz=Math.sin(a);pipe([[xx*2.35,1.8,zz*2.35],[xx*2.0,.3,zz*2.0],[xx*1.65,-1.2,zz*1.65],[xx*.65,-2.5,zz*.65]],.17,.23,.55,8);}
+  pipe([[0,2.7,0],[0,-2.5,0]],.55,.42,0,12);for(let j=0;j<6;j++)collar([0,-2.2+j*.8,0],[0,-2+j*.8,0],.78);
+  for(const side of [-1,1])pipe([[side*3,2.7,0],[side*2.35,2.7,0],[side*2.35,1.8,0]],.40,.34,.5);
+ }
+}
+
+
+/* d3-hierarchy cluster layout, adapted from https://github.com/d3/d3-hierarchy/blob/main/src/cluster.js
+Source blob f5a280e20542197dd052dad83c0ba021b16fb0bc. The normalized-size cluster kernel uses a local postorder traversal instead of d3 HierarchyNode.eachAfter.
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE. */
+function d3Cluster(root,dx=1,dy=1){
+ function defaultSeparation(a,b){return a.parent===b.parent?1:2;}
+ function meanX(children){return children.reduce((x,c)=>x+c.x,0)/children.length;}
+ function maxY(children){return 1+children.reduce((y,c)=>Math.max(y,c.y),0);}
+ function leafLeft(node){while(node.children)node=node.children[0];return node;}
+ function leafRight(node){while(node.children)node=node.children[node.children.length-1];return node;}
+ const nodes=[];function visit(n){if(n.children)for(const c of n.children){c.parent=n;visit(c);}nodes.push(n);}
+ visit(root);let previousNode,x=0;
+ for(const node of nodes){const children=node.children;if(children){node.x=meanX(children);node.y=maxY(children);}else{node.x=previousNode?x+=defaultSeparation(node,previousNode):0;node.y=0;previousNode=node;}}
+ const left=leafLeft(root),right=leafRight(root),x0=left.x-defaultSeparation(left,right)/2,x1=right.x+defaultSeparation(right,left)/2;
+ const rootY=root.y;
+ for(const node of nodes){node.x=(node.x-x0)/(x1-x0)*dx;node.y=(1-(rootY?node.y/rootY:1))*dy;}
+ return nodes;
+}
+// Architectural adapter: use Poisson focal sites, ROT bus terminals and NoiseJS density to choose rooted duct networks.
+// All edges are solid sweep meshes; layouts are identical across LODs and renderer modes.
+function branchingPlan(level,profile,network,monuments){
+ if(!level||!network)return [];
+ const result=[];
+ for(const m of monuments){
+  const side=m.side,bay=m.bay,z=m.anchorZ,field=profile.noise(bay*.43+side*1.8,level*.19+9.3);
+  const links=network[side<0?0:1][bay].links[2];
+  let state=(profile.seed^Math.imul(bay+1,0x9e3779b1)^Math.imul(side+2,0x85ebca6b))>>>0;
+  const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+  const root={children:[]},groups=2+Number(field>.05||links.left&&links.right);
+  for(let g=0;g<groups;g++){
+   const branch={children:[]},n=2+Number(rng()>.55);
+   for(let j=0;j<n;j++){
+    if((profile.kind===3||profile.kind===5)&&j===n-1&&rng()>.32)branch.children.push({children:[{},{}]});else branch.children.push({});
+   }
+   root.children.push(branch);
+  }
+  const nodes=d3Cluster(root,1,1),leaves=nodes.filter(n=>!n.children),width=7.6+field*.8;
+  const position=n=>{const y=n.y;return [side*(8.6-1.35*Math.sin(Math.PI*y)),9+14.4*y,z+(n.x-.5)*width];};
+  for(const n of nodes){n.p=position(n);n.weight=n.children?n.children.reduce((a,c)=>a+c.weight,0):1;}
+  root.p=[side*8.6,9,z];
+  result.push({root,nodes,leaves,side,z,field,kind:profile.kind});
+ }
+ return result;
+}
+function addBranchingCollector(tube,flange,assembly){
+ const {root,nodes,leaves,side,z,field,kind}=assembly;
+ // Branches taper by leaf load. Each individual edge uses a curved, vertical-first duct route.
+ for(const n of nodes){if(!n.parent)continue;
+  const a=n.parent.p,b=n.p,dy=b[1]-a[1],r=.13+.065*Math.sqrt(n.weight),flare=side*(.18+kind*.025);
+  const mid1=[a[0]+flare,a[1]+dy*.30,a[2]+(b[2]-a[2])*.12];
+  const mid2=[b[0]-flare,b[1]-dy*.25,b[2]-(b[2]-a[2])*.10];
+  tube([a,mid1,mid2,b],r,.31+.07*(1-n.y),.55,9,1,.83);
+  if(n.children){const q=[b[0],b[1]+.21,b[2]];flange(b,q,r*1.55,.20);}
+  else{const q=[b[0],b[1]-.22,b[2]];flange(q,b,r*1.45,.23);}
+ }
+ // Upper collector joins all leaf endpoints to the existing upper ROT terminal, not a floating decoration.
+ let lo=z,hi=z;for(const n of leaves){lo=Math.min(lo,n.p[2]);hi=Math.max(hi,n.p[2]);}
+ const x=side*8.6;
+ tube([[x,23.4,lo],[x,23.4,hi]],.33,.40,0,11);
+ flange([x,23.4,z-.17],[x,23.4,z+.17],.47,.21);
+ flange([x,9,z],[x,9+.23,z],.43,.23);
+ // A paired return header is joined at its ends, making a complete secondary circuit.
+ if(kind===2||kind===4||field>.33){
+  tube([[x,23.4,lo],[x+side*.65,24.1,lo],[x+side*.65,24.1,hi],[x,23.4,hi]],.18,.48,.42,8);
+ }
+}
+
+const SECTOR=129.8;
+/* WaveFunctionCollapse 2.1.0 — kchapelier/wavefunctioncollapse, model.js
+Source blob ec324a2ddb317df3db0cba89f289487853791692; random-indice.js 29edd577315489a95972893b77ef099c02bd5ad0.
+Adapted core: weighted entropy observation, random weighted collapse, support-counter propagation, and ban/clear logic. Bitmap rendering is replaced by a 3D architectural tile grammar. Not the full upstream package.
+The MIT License (MIT)
+Copyright (c) 2014 Kevin Chapelier
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function architectureWFC(level,profile,network){
+ const W=11,H=2,N=W*H,tiles=[];
+ // Five actual mesh families, four pairs of standardised longitudinal sockets.
+ for(let kind=1;kind<=5;kind++)for(let a=0;a<2;a++)for(let b=0;b<2;b++)tiles.push({kind,a,b});
+ const T=tiles.length,DX=[-1,0,1,0],DY=[0,1,0,-1],opposite=[2,3,0,1];
+ const heavy=t=>t.kind===2||t.kind===4;
+ const match=(a,b,d)=>d===0?a.a===b.b&&(a.kind!==b.kind||a.kind===3):d===2?a.b===b.a&&(a.kind!==b.kind||a.kind===3):!(heavy(a)&&heavy(b));
+ const propagator=Array.from({length:4},(_,d)=>tiles.map(a=>tiles.map((b,j)=>match(a,b,d)?j:-1).filter(j=>j>=0)));
+ const weights=tiles.map(t=>(t.kind===profile.kind?2.4:1.1)*(t.a===t.b?1:.64)*(t.kind===3?1.35:1));
+ const weightLog=weights.map(w=>w*Math.log(w));
+ let state=(profile.seed^0x65a9bbd3)>>>0;
+ const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const neighbor=(i,d)=>{const x=i%W+DX[d],y=(i/W|0)+DY[d];return x<0||x>=W||y<0||y>=H?-1:x+y*W;};
+ // Weighted entropy and support-count propagation from upstream Model, adapted to fixed typed arrays.
+ const wave=new Uint8Array(N*T),comp=new Int16Array(N*T*4),ones=new Int16Array(N),sum=new Float64Array(N),sumLog=new Float64Array(N),entropy=new Float64Array(N),stack=new Int32Array(N*T);
+ let top=0;
+ function ban(i,t){let k=i*T+t;if(!wave[k])return;wave[k]=0;comp.fill(0,k*4,k*4+4);stack[top++]=k;ones[i]--;sum[i]-=weights[t];sumLog[i]-=weightLog[t];entropy[i]=ones[i]?Math.log(sum[i])-sumLog[i]/sum[i]:-Infinity;}
+ function propagate(){while(top){let k=stack[--top],i=k/T|0,t=k%T;for(let d=0;d<4;d++){let j=neighbor(i,d);if(j<0)continue;for(const u of propagator[d][t]){let l=j*T+u;if(wave[l]&&--comp[l*4+d]===0)ban(j,u);}}}}
+ function clear(){wave.fill(1);top=0;let s=weights.reduce((a,b)=>a+b,0),sl=weightLog.reduce((a,b)=>a+b,0);ones.fill(T);sum.fill(s);sumLog.fill(sl);entropy.fill(Math.log(s)-sl/s);for(let i=0;i<N;i++)for(let t=0;t<T;t++)for(let d=0;d<4;d++)comp[(i*T+t)*4+d]=propagator[opposite[d]][t].length;}
+ function observe(){let min=Infinity,i=-1;for(let j=0;j<N;j++){if(!ones[j])return -2;if(ones[j]>1){const e=entropy[j]+1e-6*rng();if(e<min){min=e;i=j;}}}if(i<0)return -1;let r=rng()*sum[i],pick=-1;for(let t=0;t<T;t++)if(wave[i*T+t]){pick=t;r-=weights[t];if(r<=0)break;}for(let t=0;t<T;t++)if(t!==pick)ban(i,t);return i;}
+ for(let attempt=0;attempt<8;attempt++){
+  clear();
+  for(let i=0;i<N;i++){const x=i%W,y=i/W|0,n=network[y][x],degree=n.links.reduce((s,l)=>s+Number(l.right)+Number(l.left)+Number(l.up)+Number(l.down),0),field=n.field;
+   for(let t=0;t<T;t++){const v=tiles[t];if((x===0&&v.a!==0)||(x===W-1&&v.b!==0)||(degree>=7&&v.kind===4)||(degree<=3&&v.kind===2)||(field<-.55&&v.kind===5))ban(i,t);}
+  }
+  propagate();let result;for(let n=0;n<=N;n++){result=observe();if(result<0)break;propagate();}
+  if(result===-1){return Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>tiles[wave.subarray((y*W+x)*T,(y*W+x+1)*T).indexOf(1)]));}
+ }
+ // Universally compatible non-heavy service-module fallback, never emit a contradictory layout.
+ return Array.from({length:H},()=>Array.from({length:W},()=>({kind:3,a:0,b:0})));
+}
+function addWFCBay(tube,flange,side,bay,tile){
+ const z=15-bay*11.8,x=side*9.8,port=v=>12.2+1.8*v,ya=port(tile.a),yb=port(tile.b),y=12.2+tile.kind*.30;
+ // Identical world-space positions/radii at each shared interface, connected back to existing ROT bus.
+ tube([[x,ya,z+5.9],[x,ya,z+3.5],[x-side*.45,y,z+2],[x-side*.45,y,z-2],[x,yb,z-3.5],[x,yb,z-5.9]],.24,.32,.65,10);
+ flange([x,ya,z+5.65],[x,ya,z+5.45],.38,.20);
+ tube([[side*8.6,9,z],[side*9.25,9.5,z],[x-side*.45,y,z]],.18,.37,.55,9);
+ // A paired support and short collars articulate changes in the architectural module.
+ for(const s of [-1,1]){const zz=z+s*1.35;flange([x-side*.45,y,zz-.08],[x-side*.45,y,zz+.08],.36,.22);}
+}
+
+/* MarkovJunior — adapted subset of OneNode.cs / RuleNode.cs / Rule.cs
+ * https://github.com/mxgmn/MarkovJunior (OneNode.cs blob 5546d06cb04c05e3f89e30c5813b2371a2175735)
+ * MIT License
+ * Copyright (c) 2022 Maxim Gumin
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+function markovOne(grid,width,height,rules,rng,steps,onApply){
+ // Port of the unweighted OneNode RandomMatch/Apply path. Compact 2D rule
+ // masks, revalidated matches, swap-removal; no XML or observation/search.
+ const matches=[];const mask=new Uint8Array(rules.length*grid.length);
+ function valid(r,x,y){for(let k=0;k<r.cells.length;k++){const c=r.cells[k],a=x+c[0],b=y+c[1];if(a<0||a>=width||b<0||b>=height||!(c[2]&(1<<grid[a+b*width])))return false;}return true;}
+ function add(r,x,y){if(x<0||x>=width||y<0||y>=height)return;const i=x+y*width,k=r*grid.length+i;if(!mask[k]&&valid(rules[r],x,y)){mask[k]=1;matches.push(k);}}
+ for(let r=0;r<rules.length;r++)for(let y=0;y<height;y++)for(let x=0;x<width;x++)add(r,x,y);
+ for(let step=0;step<steps;step++){
+  let hit=-1;while(matches.length){const j=Math.floor(rng()*matches.length),k=matches[j];matches[j]=matches[matches.length-1];matches.pop();mask[k]=0;const r=Math.floor(k/grid.length),i=k%grid.length;if(valid(rules[r],i%width,Math.floor(i/width))){hit=k;break;}}
+  if(hit<0)break;const r=rules[Math.floor(hit/grid.length)],i=hit%grid.length,x=i%width,y=Math.floor(i/width),changed=[];
+  for(const c of r.cells){const a=x+c[0],b=y+c[1],j=a+b*width;if(c[3]!==255&&grid[j]!==c[3]){grid[j]=c[3];changed.push([a,b]);}}
+  onApply(r,x,y);
+  for(const [a,b] of changed)for(let k=0;k<rules.length;k++)for(const c of rules[k].cells)add(k,a-c[0],b-c[1]);
+ }
+}
+function markovArchitecture(level,profile,network,wfc){
+ if(!level||!network||!wfc)return [];
+ let state=(profile.seed^0x4d4a2022)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const plans=[],width=5,height=4;
+ for(let row=0;row<2;row++)for(let bay=0;bay<11;bay++){
+  const tile=wfc[row][bay],node=network[row][bay],degree=node.links.reduce((s,l)=>s+Number(l.right)+Number(l.left)+Number(l.up)+Number(l.down),0);
+  // Keep the original silhouette and a clear central aisle. Dense growth only in selected bays.
+  if(rng()>.25+.045*degree)continue;
+  const grid=new Uint8Array(width*height),root=2,edges=[],rules=[];grid[root]=1;
+  // States: 0 empty, 1 conduit, 2 reinforced conduit, 3 terminal.
+  // Each two-cell rewrite grows from a live parent to an empty neighbour.
+  for(const [dx,dy] of [[-1,0],[1,0],[0,1]]){
+   rules.push({dx,dy,cells:[[0,0,6,255],[dx,dy,1,1]]});
+   if(dy===1||tile.kind===3)rules.push({dx,dy,cells:[[0,0,6,255],[dx,dy,1,2]]});
+   if(tile.kind!==1||dx!==0)rules.push({dx,dy,cells:[[0,0,6,255],[dx,dy,1,3]]});
+  }
+  const steps=5+Math.floor(rng()*5)+(tile.kind===3?2:0);
+  markovOne(grid,width,height,rules,rng,steps,(r,x,y)=>edges.push([x+y*width,x+r.dx+(y+r.dy)*width]));
+  plans.push({side:row?1:-1,bay,kind:tile.kind,width,height,root,grid,edges,offset:0.15+rng()*.35});
+ }
+ return plans;
+}
+function addMarkovBay(tube,flange,p){
+ const z=15-p.bay*11.8,side=p.side,x=side*(8.65-p.offset),base=15.4;
+ const point=i=>[x,base+Math.floor(i/p.width)*2.3,z+(i%p.width-2)*1.75];
+ const root=point(p.root),bus=[side*9.35,12.2+p.kind*.30,z];
+ tube([bus,[x,bus[1]+.65,z],root],.29,.37,.45,10);
+ const degree=new Uint8Array(p.grid.length);
+ for(const [a,b] of p.edges){degree[a]++;degree[b]++;const A=point(a),B=point(b),r=p.grid[b]===2?.29:.18,mid=[x-side*(p.grid[b]===2?.28:.11),(A[1]+B[1])*.5,(A[2]+B[2])*.5];tube([A,mid,B],r,.32+(p.grid[b]===2?.08:0),.28,9);}
+ for(const [a,b] of p.edges){const A=point(a),B=point(b),v=B.map((n,k)=>n-A[k]),len=Math.hypot(...v);if(degree[b]===1){const end=t=>B.map((n,k)=>n-v[k]/len*t);const r=p.grid[b]===3?.43:.31;flange(end(.38),end(.21),r,.23);flange(end(.18),B,r*.84,.31);if(p.grid[b]===3)flange(end(.64),end(.45),r*.78,.38);}else if(degree[b]>2){flange(B.map((n,k)=>n-v[k]/len*.14),B.map((n,k)=>n+v[k]/len*.14),.36,.24);}}
+}
+
+/* CGA.js upstream repository license:
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+*/
+/* CGA.js (Gunnar Aastrand Grimnes), adapted _compute_splits from src/cgaprocessor.js.
+ * Source: https://github.com/gromgull/cgajs/blob/master/src/cgaprocessor.js
+ * Repository LICENSE.txt: Apache-2.0; full license embedded below.
+ * Modified: bounded positive dimensions, deterministic scope grammar, no Three.js or parser dependency.
+ */
+function cgaSplits(sizes,size,repeat){
+ if(!(size>0)||!sizes.length||sizes.some(p=>!(p.size>0)||!Number.isFinite(p.size)))return [];
+ // CGA.js _compute_splits: gather fixed/floating segments, then resize floating segments.
+ let res=[],total_floats=0,floats=[],i=0,current=0,done=false;
+ while(!done&&res.length<128){
+  let cur=sizes[i];
+  if(current+cur.size>size){
+   if(cur.floating)repeat=false;
+   else if(current+cur.size-total_floats<size){total_floats-=cur.size;if(total_floats<0)break;repeat=false;}
+   else break;
+  }
+  if(cur.floating){total_floats+=cur.size;floats.push(res.length);}
+  current+=cur.size;res.push(cur.size);
+  i++;if(i===sizes.length){if(!repeat)done=true;i=0;}
+ }
+ if(floats.length){total_floats=floats.reduce((a,i)=>a+res[i],0);let diff=(current-size)/total_floats;floats.forEach(i=>res[i]-=res[i]*diff);}
+ return res.every(v=>v>0&&Number.isFinite(v))?res:[];
+}
+function cgaFacadePlan(level,profile,network,wfc){
+ if(!level||!network||!wfc)return [];
+ let state=(profile.seed^0x43474139)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const plans=[];
+ for(let row=0;row<2;row++)for(let bay=0;bay<11;bay++){
+  const node=network[row][bay],tile=wfc[row][bay];
+  if(rng()>.57)continue;
+  const style=(tile.kind+Math.floor(rng()*3))%3;
+  const floors=2+Math.floor(rng()*2),height=1,parts=[{size:.13,floating:false}];
+  for(let i=0;i<floors;i++){parts.push({size:.23+rng()*.12,floating:true});if(i<floors-1)parts.push({size:.035,floating:false});}
+  parts.push({size:.12,floating:true});
+  // Complete normalized scope. Lower nominal floating sizes leave room for fixed cornices.
+  const nominal=parts.reduce((s,p)=>s+p.size,0);if(nominal>1){const f=parts.filter(p=>p.floating).reduce((s,p)=>s+p.size,0);for(const p of parts)if(p.floating)p.size*=.72/f;}
+  const split=cgaSplits(parts,height,false);if(split.length!==parts.length)continue;
+  const cells=2+Math.floor(rng()*3),horizontal=[];
+  for(let i=0;i<cells;i++)horizontal.push({size:.14+rng()*.08,floating:true});
+  const xs=cgaSplits(horizontal,1,false);if(xs.length!==cells)continue;
+  plans.push({side:row?1:-1,bay,style,split,xs,relief:.7+rng()*.9,field:node.field});
+ }
+ return plans;
+}
+function addCGAFacade(tube,flange,p,front,outer,height){
+ // CGA scoped subdivisions become rounded, solid machinery, attached to the parent wall.
+ const side=p.side,z=15-p.bay*11.8,w=8.4,base=Math.max(20,height*.62),h=Math.max(2,height-5-base),x=front-side*(2.3+p.relief);
+ let y=base;
+ for(let i=0;i<p.split.length;i++){
+  const sh=p.split[i]*h,mid=y+sh*.5;
+  if(i===0||i===p.split.length-1||i%2===0){
+   // Cornice, rounded relief rail with two wall anchors.
+   tube([[outer,mid,z-w*.5],[x+side*.5,mid,z-w*.5],[x,mid,z-w*.4],[x,mid,z+w*.4],[x+side*.5,mid,z+w*.5],[outer,mid,z+w*.5]],.20,.33,.55,9,1,.65);
+  }else if(sh>.85){
+   let zz=z-w/2;
+   for(let k=0;k<p.xs.length;k++){
+    const sw=w*p.xs[k],zc=zz+sw*.5,span=sw*.37,lo=y+sh*.12,hi=y+sh*.88,r=Math.min(.25,sw*.09,sh*.13);
+    if(p.style===0){ // layered lancet / recessed arch
+     tube([[outer,lo,zc-span],[x,lo,zc-span],[x,hi-sh*.18,zc-span],[x,hi,zc],[x,hi-sh*.18,zc+span],[x,lo,zc+span],[outer,lo,zc+span]],r,.40,.44,9,1,.65);
+     if(sh>1.5)tube([[x+side*.32,lo,zc],[x+side*.32,hi-sh*.15,zc]],r*.62,.24,0,7);
+    }else if(p.style===1){ // rounded heat-exchanger U-loop
+     tube([[outer,hi,zc-span],[x,hi,zc-span],[x,lo,zc-span],[x,lo,zc+span],[x,hi,zc+span],[outer,hi,zc+span]],r,.38,.38,9);
+     flange([x,mid-.10,zc-span],[x,mid+.10,zc-span],r*1.6,.22);
+    }else{ // tiered ribbed capsule / interlaced bypass
+     tube([[outer,lo,zc],[x,lo,zc-span],[x,hi,zc-span],[outer,hi,zc]],r,.46,.40,9,1,.58);
+     tube([[outer,lo,zc],[x-side*.22,lo,zc+span],[x-side*.22,hi,zc+span],[outer,hi,zc]],r*.8,.30,.40,8);
+    }
+    zz+=sw;
+   }
+  }
+  y+=sh;
+ }
+}
+
+/* Lindenmayer — https://github.com/nylki/lindenmayer
+ * Adapted from dist/lindenmayer.esm.js, blob 8fe2748de5ddb5cf3762b39d2c3c74397da1ab4c.
+ * String-axiom subset of applyProductions/iterate/getProductionResult; removed object and contextual modes,
+ * function successors use seeded caller randomness; strict expansion budget added.
+ * MIT License
+ * Copyright (c) 2015-2016 Tom Brewe
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+function lindenExpand(axiom,rules,n,maxLength=2048){
+ const productions=new Map(Object.entries(rules));
+ for(let iteration=0;iteration<n;iteration++){
+  let newAxiom='',index=0;
+  // Lindenmayer applyProductions: rewrite every symbol of the previous axiom in parallel.
+  for(const part of axiom){
+   let result=part;
+   if(productions.has(part)){
+    const successor=productions.get(part);
+    result=(typeof successor==='function'?successor({index,currentAxiom:axiom,part,params:[]}):successor)||part;
+   }
+   newAxiom+=result;if(newAxiom.length>maxLength)throw Error('L-system expansion budget');index++;
+  }
+  axiom=newAxiom;
+ }
+ return axiom;
+}
+function lindenArchitecture(level,profile,network,wfc,cgaPlans){
+ if(!level||!network||!wfc)return [];
+ let state=(profile.seed^0x4c535931)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const candidates=[];
+ for(let row=0;row<2;row++)for(let bay=0;bay<11;bay++){
+  const side=row?1:-1,node=network[row][bay],tile=wfc[row][bay],facade=cgaPlans.find(p=>p.side===side&&p.bay===bay);
+  const degree=node.links.reduce((n,l)=>n+l.left+l.right+l.up+l.down,0);
+  candidates.push({side,bay,kind:tile.kind,field:node.field,facade:facade?facade.style:-1,score:rng()+.055*degree+.12*Math.abs(node.field)});
+ }
+ candidates.sort((a,b)=>b.score-a.score);const count=5+Math.floor(rng()*3),plans=[];
+ for(const p of candidates.slice(0,count)){
+  const style=(p.kind+(p.facade<0?profile.kind:p.facade)+Math.floor(rng()*3))%3;
+  const choices=[['F[+&A][-^A]F','F[+A][-&A]F'],['F[+&A]F[-^A]','F[-&A]F[+^A]'],['F[+&A][-&A]','F[+^A][-^A]F']][style];
+  const iterations=2+(rng()<.65?1:0),word=lindenExpand('A',{A:()=>choices[rng()<.5?0:1]},iterations);
+  plans.push({...p,style,word,angle:.43+rng()*.29,phase:rng()*Math.PI*2,stretch:.85+rng()*.2});
+ }
+ return plans;
+}
+function addLindenAssembly(tube,flange,p,front,outer,height){
+ const side=p.side,z=15-p.bay*11.8,wall=outer-side*6.5,x=front-side*4.0;
+ const low=Math.max(7,height*.30),high=Math.min(height-8,low+12.4),mid=(low+high)*.5;
+ const base=[x,low,z],root=[wall,low,z];
+ // Physical supply socket plus a curved neck outside the parent facade.
+ tube([root,[x+side*1.15,low,z],base],.45,.38,.45,12,1,.7);
+ flange([wall-side*.17,low,z],[wall-side*.42,low,z],.68,.22);
+ let pos=base,angle=0,depth=0,tilt=0;const stack=[];
+ const bound=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const advance=(len)=>{let next=[bound(pos[0]-side*Math.sin(tilt)*len,x-side*1.15> x+side*1.15?x+side*1.15:x-side*1.15,x-side*1.15> x+side*1.15?x-side*1.15:x+side*1.15),bound(pos[1]+Math.cos(angle)*len,low-.2,high),bound(pos[2]+Math.sin(angle)*len,z-4.3,z+4.3)];return next;};
+ for(const c of p.word){
+  if(c==='['){stack.push([pos,angle,tilt,depth]);depth++;}
+  else if(c===']'){[pos,angle,tilt,depth]=stack.pop();}
+  else if(c==='+')angle+=p.angle;
+  else if(c==='-')angle-=p.angle;
+  else if(c==='&')tilt+=.24;
+  else if(c==='^')tilt-=.24;
+  else if(c==='F'||c==='A'){
+   const length=(c==='F'?2.0:1.35)*p.stretch*Math.pow(.78,depth),radius=(c==='F'?.34:.20)*Math.pow(.72,depth);
+   const next=advance(length),d=Math.hypot(next[0]-pos[0],next[1]-pos[1],next[2]-pos[2]);
+   if(d>.14){
+    const elbow=[(pos[0]+next[0])*.5-side*.12*Math.sin(p.phase+depth),(pos[1]+next[1])*.5,(pos[2]+next[2])*.5];
+    tube([pos,elbow,next],radius,.30+.045*((depth+p.style)%3),.22,10,1,.72);
+    if(c==='F'&&depth<2){const f=pos.map((v,i)=>v+(next[i]-v)*.28),g=pos.map((v,i)=>v+(next[i]-v)*.43);flange(f,g,radius*1.45,.20);}
+    pos=next;
+   }
+   if(c==='A'){
+    // Every terminal is closed by a return socket into the wall; no floating disconnected tips.
+    const end=[wall,pos[1]+.22,pos[2]],neck=[pos[0]+side*.7,pos[1]+.22,pos[2]];
+    tube([pos,neck,end],Math.max(.105,radius),.39,.3,8,1,.7);
+    flange([wall-side*.25,end[1],end[2]],[wall-side*.10,end[1],end[2]],Math.max(.19,radius*1.6),.24);
+   }
+  }
+ }
+ // Upper brace anchors the main trunk at its final location.
+ if(Math.abs(pos[0]-wall)>.5)tube([pos,[pos[0]+side*.75,pos[1]+.6,pos[2]],[wall,pos[1]+.6,pos[2]]],.25,.39,.38,10,1,.65);
+}
+
+/* Delaunator v4.0.1 — https://github.com/mapbox/delaunator (ISC)
+ * D3 Delaunay v5.3.0 — https://github.com/d3/d3-delaunay (ISC)
+ * Adapted: scoped triangulation, native typed-array sort, adjacency only.
+ * Copyright (c) 2017, Mapbox
+ * Copyright 2018 Observable, Inc.
+ * Permission to use, copy, modify, and/or distribute this software for any purpose
+ * with or without fee is hereby granted, provided that the above copyright notice
+ * and this permission notice appear in all copies.
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+ * REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+ * FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+ * INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+ * LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+ * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+ * PERFORMANCE OF THIS SOFTWARE.
+ */
+function delaunayGraph(points){
+ const EPSILON=2**-52,EDGE_STACK=new Uint32Array(512);
+ function dist(ax,ay,bx,by){const dx=ax-bx,dy=ay-by;return dx*dx+dy*dy;}
+ function pseudoAngle(dx,dy){const p=dx/(Math.abs(dx)+Math.abs(dy));return (dy>0?3-p:1+p)/4;}
+ function orientIfSure(px,py,rx,ry,qx,qy){const l=(ry-py)*(qx-px),r=(rx-px)*(qy-py);return Math.abs(l-r)>=3.3306690738754716e-16*Math.abs(l+r)?l-r:0;}
+ function orient(rx,ry,qx,qy,px,py){return (orientIfSure(px,py,rx,ry,qx,qy)||orientIfSure(rx,ry,qx,qy,px,py)||orientIfSure(qx,qy,px,py,rx,ry))<0;}
+ function inCircle(ax,ay,bx,by,cx,cy,px,py){const dx=ax-px,dy=ay-py,ex=bx-px,ey=by-py,fx=cx-px,fy=cy-py,ap=dx*dx+dy*dy,bp=ex*ex+ey*ey,cp=fx*fx+fy*fy;return dx*(ey*cp-bp*fy)-dy*(ex*cp-bp*fx)+ap*(ex*fy-ey*fx)<0;}
+ function circumradius(ax,ay,bx,by,cx,cy){const dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,bl=dx*dx+dy*dy,cl=ex*ex+ey*ey,d=.5/(dx*ey-dy*ex),x=(ey*bl-dy*cl)*d,y=(dx*cl-ex*bl)*d;return x*x+y*y;}
+ function circumcenter(ax,ay,bx,by,cx,cy){const dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,bl=dx*dx+dy*dy,cl=ex*ex+ey*ey,d=.5/(dx*ey-dy*ex);return {x:ax+(ey*bl-dy*cl)*d,y:ay+(dx*cl-ex*bl)*d};}
+ class Delaunator{
+  constructor(coords){const n=coords.length>>1;this.coords=coords;const maxTriangles=Math.max(2*n-5,0);this._triangles=new Uint32Array(maxTriangles*3);this._halfedges=new Int32Array(maxTriangles*3);this._hashSize=Math.ceil(Math.sqrt(n));this._hullPrev=new Uint32Array(n);this._hullNext=new Uint32Array(n);this._hullTri=new Uint32Array(n);this._hullHash=new Int32Array(this._hashSize).fill(-1);this._ids=new Uint32Array(n);this._dists=new Float64Array(n);this.update();}
+  update(){const {coords,_hullPrev:hullPrev,_hullNext:hullNext,_hullTri:hullTri,_hullHash:hullHash}=this,n=coords.length>>1;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+   for(let i=0;i<n;i++){const x=coords[2*i],y=coords[2*i+1];minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);this._ids[i]=i;}
+   const cx=(minX+maxX)/2,cy=(minY+maxY)/2;let minDist=Infinity,i0,i1,i2;
+   for(let i=0;i<n;i++){const d=dist(cx,cy,coords[2*i],coords[2*i+1]);if(d<minDist){i0=i;minDist=d;}}
+   const i0x=coords[2*i0],i0y=coords[2*i0+1];minDist=Infinity;
+   for(let i=0;i<n;i++){if(i===i0)continue;const d=dist(i0x,i0y,coords[2*i],coords[2*i+1]);if(d<minDist&&d>0){i1=i;minDist=d;}}
+   let i1x=coords[2*i1],i1y=coords[2*i1+1],minRadius=Infinity;
+   for(let i=0;i<n;i++){if(i===i0||i===i1)continue;const r=circumradius(i0x,i0y,i1x,i1y,coords[2*i],coords[2*i+1]);if(r<minRadius){i2=i;minRadius=r;}}
+   let i2x=coords[2*i2],i2y=coords[2*i2+1];
+   if(minRadius===Infinity){for(let i=0;i<n;i++)this._dists[i]=(coords[2*i]-coords[0])||(coords[2*i+1]-coords[1]);this._ids.sort((a,b)=>this._dists[a]-this._dists[b]);const hull=new Uint32Array(n);let j=0;for(let i=0,d0=-Infinity;i<n;i++){const id=this._ids[i];if(this._dists[id]>d0){hull[j++]=id;d0=this._dists[id];}}this.hull=hull.subarray(0,j);this.triangles=new Uint32Array(0);this.halfedges=new Uint32Array(0);return;}
+   if(orient(i0x,i0y,i1x,i1y,i2x,i2y)){[i1,i2]=[i2,i1];[i1x,i2x]=[i2x,i1x];[i1y,i2y]=[i2y,i1y];}
+   const center=circumcenter(i0x,i0y,i1x,i1y,i2x,i2y);this._cx=center.x;this._cy=center.y;
+   for(let i=0;i<n;i++)this._dists[i]=dist(coords[2*i],coords[2*i+1],center.x,center.y);this._ids.sort((a,b)=>this._dists[a]-this._dists[b]);
+   this._hullStart=i0;let hullSize=3;hullNext[i0]=hullPrev[i2]=i1;hullNext[i1]=hullPrev[i0]=i2;hullNext[i2]=hullPrev[i1]=i0;hullTri[i0]=0;hullTri[i1]=1;hullTri[i2]=2;hullHash.fill(-1);hullHash[this._hashKey(i0x,i0y)]=i0;hullHash[this._hashKey(i1x,i1y)]=i1;hullHash[this._hashKey(i2x,i2y)]=i2;this.trianglesLen=0;this._addTriangle(i0,i1,i2,-1,-1,-1);
+   for(let k=0,xp,yp;k<this._ids.length;k++){const i=this._ids[k],x=coords[2*i],y=coords[2*i+1];if(k>0&&Math.abs(x-xp)<=EPSILON&&Math.abs(y-yp)<=EPSILON)continue;xp=x;yp=y;if(i===i0||i===i1||i===i2)continue;
+    let start=0;for(let j=0,key=this._hashKey(x,y);j<this._hashSize;j++){start=hullHash[(key+j)%this._hashSize];if(start!==-1&&start!==hullNext[start])break;}start=hullPrev[start];let e=start,q;
+    while(q=hullNext[e],!orient(x,y,coords[2*e],coords[2*e+1],coords[2*q],coords[2*q+1])){e=q;if(e===start){e=-1;break;}}if(e===-1)continue;
+    let t=this._addTriangle(e,i,hullNext[e],-1,-1,hullTri[e]);hullTri[i]=this._legalize(t+2);hullTri[e]=t;hullSize++;let n=hullNext[e];
+    while(q=hullNext[n],orient(x,y,coords[2*n],coords[2*n+1],coords[2*q],coords[2*q+1])){t=this._addTriangle(n,i,q,hullTri[i],-1,hullTri[n]);hullTri[i]=this._legalize(t+2);hullNext[n]=n;hullSize--;n=q;}
+    if(e===start)while(q=hullPrev[e],orient(x,y,coords[2*q],coords[2*q+1],coords[2*e],coords[2*e+1])){t=this._addTriangle(q,i,e,-1,hullTri[e],hullTri[q]);this._legalize(t+2);hullTri[q]=t;hullNext[e]=e;hullSize--;e=q;}
+    this._hullStart=hullPrev[i]=e;hullNext[e]=hullPrev[n]=i;hullNext[i]=n;hullHash[this._hashKey(x,y)]=i;hullHash[this._hashKey(coords[2*e],coords[2*e+1])]=e;
+   }
+   this.hull=new Uint32Array(hullSize);for(let i=0,e=this._hullStart;i<hullSize;i++){this.hull[i]=e;e=hullNext[e];}this.triangles=this._triangles.subarray(0,this.trianglesLen);this.halfedges=this._halfedges.subarray(0,this.trianglesLen);
+  }
+  _hashKey(x,y){return Math.floor(pseudoAngle(x-this._cx,y-this._cy)*this._hashSize)%this._hashSize;}
+  _legalize(a){const {_triangles:triangles,_halfedges:halfedges,coords}=this;let i=0,ar=0;while(true){const b=halfedges[a],a0=a-a%3;ar=a0+(a+2)%3;if(b===-1){if(i===0)break;a=EDGE_STACK[--i];continue;}const b0=b-b%3,al=a0+(a+1)%3,bl=b0+(b+2)%3,p0=triangles[ar],pr=triangles[a],pl=triangles[al],p1=triangles[bl];const illegal=inCircle(coords[2*p0],coords[2*p0+1],coords[2*pr],coords[2*pr+1],coords[2*pl],coords[2*pl+1],coords[2*p1],coords[2*p1+1]);if(illegal){triangles[a]=p1;triangles[b]=p0;const hbl=halfedges[bl];if(hbl===-1){let e=this._hullStart;do{if(this._hullTri[e]===bl){this._hullTri[e]=a;break;}e=this._hullPrev[e];}while(e!==this._hullStart);}this._link(a,hbl);this._link(b,halfedges[ar]);this._link(ar,bl);const br=b0+(b+1)%3;if(i<EDGE_STACK.length)EDGE_STACK[i++]=br;}else{if(i===0)break;a=EDGE_STACK[--i];}}return ar;}
+  _link(a,b){this._halfedges[a]=b;if(b!==-1)this._halfedges[b]=a;}
+  _addTriangle(i0,i1,i2,a,b,c){const t=this.trianglesLen;this._triangles[t]=i0;this._triangles[t+1]=i1;this._triangles[t+2]=i2;this._link(t,a);this._link(t+1,b);this._link(t+2,c);this.trianglesLen+=3;return t;}
+ }
+ // D3 Delaunay incoming-halfedge and hull indexing; neighbors traversal from v5.3.0.
+ const n=points.length,coords=new Float64Array(n*2);for(let i=0;i<n;i++){coords[i*2]=points[i][0];coords[i*2+1]=points[i][1];}
+ const d=new Delaunator(coords),{triangles,halfedges,hull}=d,inedges=new Int32Array(n).fill(-1),hullIndex=new Int32Array(n).fill(-1),neighbors=Array.from({length:n},()=>[]);
+ if(!triangles.length){for(let i=1;i<hull.length;i++){neighbors[hull[i-1]].push(hull[i]);neighbors[hull[i]].push(hull[i-1]);}return {triangles,neighbors};}
+ for(let e=0;e<halfedges.length;e++){const p=triangles[e%3===2?e-2:e+1];if(halfedges[e]===-1||inedges[p]===-1)inedges[p]=e;}
+ for(let i=0;i<hull.length;i++)hullIndex[hull[i]]=i;
+ for(let i=0;i<n;i++){const e0=inedges[i];if(e0===-1)continue;let e=e0,p0=-1;do{neighbors[i].push(p0=triangles[e]);e=e%3===2?e-2:e+1;if(triangles[e]!==i)break;e=halfedges[e];if(e===-1){const p=hull[(hullIndex[i]+1)%hull.length];if(p!==p0)neighbors[i].push(p);break;}}while(e!==e0);}
+ return {triangles,neighbors};
+}
+function delaunayArchitecture(level,profile,network,wfc,monuments){
+ if(!level||!network||!wfc)return [];
+ let state=(profile.seed^0x44454c41)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const nodes=[];
+ for(let row=0;row<2;row++)for(let bay=0;bay<11;bay++){
+  const side=row?1:-1,z=15-bay*11.8,node=network[row][bay],tile=wfc[row][bay],degree=node.links[2].left+node.links[2].right+node.links[2].down;
+  if(bay===0||bay===10||rng()<.56+.08*degree)nodes.push({x:side*8.6,z,y:23.4,side,bay,kind:tile.kind,rank:rng(),sample:[side*(8.6+rng()*1.1),z+(rng()-.5)*3]});
+ }
+ // Poisson monuments already have wall supply connections; use those exact terminals.
+ for(const m of monuments){const p=nodes.find(n=>n.side===m.side&&n.bay===m.bay);if(p){p.rank+=.4;p.monument=true;}else nodes.push({x:m.side*8.6,z:m.anchorZ,y:23.4,side:m.side,bay:m.bay,kind:m.type,rank:1,monument:true,sample:[m.side*8.6,m.anchorZ]});}
+ const {neighbors}=delaunayGraph(nodes.map(n=>n.sample)),candidates=[];
+ for(let i=0;i<nodes.length;i++)for(const j of neighbors[i]){if(i>=j)continue;const a=nodes[i],b=nodes[j],d=Math.hypot(a.x-b.x,a.z-b.z);if(d<9||d>36||a.side===b.side)continue;const score=.6*(a.rank+b.rank)+rng()+(a.bay!==b.bay?.35:0);candidates.push({a,b,i,j,d,score});}
+ candidates.sort((a,b)=>b.score-a.score);const result=[],used=new Set();
+ for(const e of candidates){if(result.length>=8||used.has(e.i)||used.has(e.j))continue;used.add(e.i);used.add(e.j);const style=(e.a.kind+e.b.kind+profile.kind+Math.floor(rng()*3))%3;result.push({...e,style,rise:5.6+rng()*3.2,phase:rng(),radius:.31+rng()*.11});}
+ return result;
+}
+function addDelaunaySpan(tube,flange,e){
+ const {a,b,rise,radius:r,style}=e,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+ const point=(t,y,s=0)=>[a.x+dx*t+nx*s,y,a.z+dz*t+nz*s];
+ const y=23.4,top=y+rise;
+ // Independent rounded load-bearing ducts anchored to ROT wall ports.
+ for(const end of [a,b]){flange([end.x,y,end.z],[end.x,y+.27,end.z],r*1.8,.22);}
+ for(let lane=0;lane<2;lane++){
+  const s=(lane-.5)*.9,path=[[a.x,y,a.z],point(.08,y+2.1,s),point(.23,top-.8,s),point(.43,top,s),point(.57,top,s),point(.77,top-.8,s),point(.92,y+2.1,s),[b.x,y,b.z]];
+  tube(path,r*(lane? .84:1),.36+lane*.11,1.25,12,1,.65);
+ }
+ for(let k=1;k<=7;k++){const t=k/8,yy=top-.5-Math.pow(Math.abs(t-.5)*2,3)*2.1;let a0=point(t,yy,-.68),b0=point(t,yy,.68);tube([a0,point(t,yy+.36,0),b0],.12,.27,.23,8);}
+ if(style===0){ // narrow crown loop follows diagonal span
+  const path=[point(.16,top-1),point(.27,top+1.0),point(.43,top+1.55),point(.57,top+1.55),point(.73,top+1),point(.84,top-1)];tube(path,r*.68,.39,.9,10);tube([point(.43,top),point(.43,top+1.55)],.16,.28,0,8);tube([point(.57,top),point(.57,top+1.55)],.16,.28,0,8);
+ }else if(style===1){ // paired diagonal rib returns, not free-floating
+  for(const s of [-1,1])tube([point(.26,top-.5,s*.4),point(.39,top-2.0,s*.95),point(.61,top-2.0,s*.95),point(.74,top-.5,s*.4)],r*.58,.42,.64,10,1,.65);
+ }else{ // clustered collars at the center of the span
+  for(let j=0;j<5;j++){const t=.43+j*.035;flange(point(t,top,-.45),point(t+.009,top,-.45),r*1.55,.21);flange(point(t,top,.45),point(t+.009,top,.45),r*1.4,.25);}
+ }
+}
+
+/* Graphology components and shortest-path — adapted for dense integer node IDs and typed arrays.
+ * https://github.com/graphology/graphology/blob/master/src/components/index.js
+ * https://github.com/graphology/graphology/blob/master/src/shortest-path/unweighted.js
+ * https://github.com/graphology/graphology/blob/master/src/indices/dfs-stack.js
+ * The MIT License (MIT)
+ * Copyright (c) 2016-2021 Guillaume Plique (Yomguithereal)
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+function graphologyComponents(adj){
+ // Port of forEachConnectedComponent + DFSStack: mark when pushing, visit each node once.
+ const n=adj.length,seen=new Uint8Array(n),stack=new Int32Array(n),components=[];
+ for(let root=0;root<n;root++){if(seen[root])continue;let size=0,component=[];seen[root]=1;stack[size++]=root;
+  while(size!==0){const source=stack[--size];component.push(source);for(const node of adj[source])if(!seen[node]){seen[node]=1;stack[size++]=node;}}
+  components.push(component);
+ }return components;
+}
+function graphologyDistances(adj,source,out,queue){
+ // Port of unweighted singleSourceLength: breadth-first levels, with reusable queue and result.
+ out.fill(-1);out[source]=0;let head=0,tail=0;queue[tail++]=source;
+ while(head<tail){const v=queue[head++],next=out[v]+1;for(const w of adj[v])if(out[w]===-1){out[w]=next;queue[tail++]=w;}}return out;
+}
+function graphologyArchitecture(level,profile,network,wfc,spans){
+ if(!level||!network||!wfc)return [];
+ const N=66,adj=Array.from({length:N},()=>new Set()),id=(s,b,r)=>(s*11+b)*3+r;
+ const node=i=>{const r=i%3,b=Math.floor(i/3)%11,s=Math.floor(i/33);return {side:s?1:-1,bay:b,row:r,x:s?8.6:-8.6,y:9+7.2*r,z:15-11.8*b};};
+ const connect=(a,b)=>{adj[a].add(b);adj[b].add(a);};
+ // Represent precisely the terminals and rendered primary ROT edges plus Delaunay cross-spans.
+ for(let s=0;s<2;s++)for(let b=0;b<11;b++)for(let r=0;r<3;r++){
+  const l=network[s][b].links[r];if(l.right&&b<10)connect(id(s,b,r),id(s,b+1,r));if(l.down&&r<2)connect(id(s,b,r),id(s,b,r+1));
+ }
+ for(const e of spans)connect(id(e.a.side>0?1:0,e.a.bay,2),id(e.b.side>0?1:0,e.b.bay,2));
+ let state=(profile.seed^0x47524150)>>>0;const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const candidates=[];function candidate(a,b,kind){if(!adj[a].has(b))candidates.push({a,b,kind,jitter:rng(),style:Math.floor(rng()*3)});}
+ for(let s=0;s<2;s++)for(let b=0;b<10;b++)for(let r=1;r<3;r++)candidate(id(s,b,r),id(s,b+1,r),0);
+ // A second independent inter-wall layer at the middle bus; no floor-level crossing.
+ for(let b=1;b<10;b++)candidate(id(0,b,1),id(1,b,1),1);
+ const result=[],used=new Uint8Array(N),dist=new Int16Array(N),queue=new Int32Array(N);let cross=0;
+ const budget=4+profile.kind%2;
+ for(let step=0;step<budget;step++){
+  const components=graphologyComponents(adj),componentOf=new Uint8Array(N);for(let k=0;k<components.length;k++)for(const n of components[k])componentOf[n]=k;
+  let best=null,bestScore=-Infinity,bestDistance=-1;
+  for(const e of candidates){if(adj[e.a].has(e.b)||used[e.a]||used[e.b]||e.kind&&cross>=2)continue;
+   const separate=componentOf[e.a]!==componentOf[e.b];const d=separate?-1:graphologyDistances(adj,e.a,dist,queue)[e.b];
+   if(!separate&&d<4)continue;
+   const a=node(e.a),b=node(e.b),kindBias=(wfc[a.side>0?1:0][a.bay].kind+wfc[b.side>0?1:0][b.bay].kind)%3;
+   const score=(separate?1000:Math.min(d,28))+(e.kind?1.4:0)+e.jitter+kindBias*.18;
+   if(score>bestScore){best=e;bestScore=score;bestDistance=d;}
+  }
+  if(!best)break;connect(best.a,best.b);used[best.a]=used[best.b]=1;cross+=best.kind;
+  result.push({a:node(best.a),b:node(best.b),kind:best.kind,style:best.style,detour:bestDistance,rise:1.3+rng()*1.25,radius:.24+rng()*.08});
+ }
+ return result;
+}
+function addGraphologyBypass(tube,flange,e){
+ const {a,b,radius:r,rise:h,kind,style}=e,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+ const p=(t,dy=0,s=0)=>[a.x+dx*t+nx*s,a.y+dy,a.z+dz*t+nz*s];
+ const side=kind?0:a.side*.85,arch=kind?3.4+h:h;
+ // Both ends coincide with the existing ROT bus terminals; twin ducts have distinct profiles.
+ const path=[p(0),p(.12,.35,side),p(.25,arch,side),p(.75,arch,side),p(.88,.35,side),p(1)];
+ tube(path,r,.33,1.1,11,1,.68);
+ tube([p(0),p(.12,.25,side-.48),p(.29,arch-.38,side-.48),p(.71,arch-.38,side-.48),p(.88,.25,side-.48),p(1)],r*.70,.49,.9,9);
+ for(const t of [.27,.42,.58,.73]){tube([p(t,arch,side),p(t,arch-.38,side-.48)],r*.49,.25,0,7);}
+ for(const t of [0,1])flange(p(t),p(t===0?.012:.988),r*1.65,.22);
+ if(style===0){for(const t of [.36,.5,.64]){flange(p(t-.01,arch,side),p(t+.01,arch,side),r*1.48,.23);}}
+ else if(style===1){tube([p(.28,arch,side),p(.4,arch+.75,side),p(.6,arch+.75,side),p(.72,arch,side)],r*.67,.42,.55,9);}
+ else{for(const t of [.35,.65])tube([p(t,arch,side),p(t,arch+.3,side+.38),p(t,arch-.38,side-.48)],r*.45,.29,.25,8);}
+}
+
+/* CSG.js BSP boolean kernel, adapted from Evan Wallace's csg.js
+ * https://github.com/evanw/csg.js/blob/master/csg.js (blob 17b7a2f15ab99dab891b4acd34bd2870e94eeaf0)
+ * Copyright (c) 2011 Evan Wallace (http://madebyevan.com/)
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * Adaptation: arrays instead of Vertex/Vector classes, flat surface normals,
+ * degenerate-polygon rejection, convex profile extrusion and local-coordinate meshing.
+ */
+function csgKernel(){
+ const EPS=1e-5,sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],neg=a=>a.map(x=>-x),lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+ function polygon(v,t){let n,w;for(let i=1;i+1<v.length;i++){let k=cross(sub(v[i],v[0]),sub(v[i+1],v[0])),l=Math.hypot(...k);if(l>EPS*EPS){n=k.map(x=>x/l);w=dot(n,v[0]);break;}}return n?{v,n,w,t}:null;}
+ function flip(p){p.v.reverse();p.n=neg(p.n);p.w=-p.w;}
+ function split(plane,p,cf,cb,front,back){let type=0,types=p.v.map(v=>{let d=dot(plane.n,v)-plane.w,k=d< -EPS?2:d>EPS?1:0;type|=k;return k;});if(type===0){(dot(plane.n,p.n)>0?cf:cb).push(p);return;}if(type===1){front.push(p);return;}if(type===2){back.push(p);return;}let f=[],b=[];for(let i=0;i<p.v.length;i++){let j=(i+1)%p.v.length,ti=types[i],tj=types[j],vi=p.v[i],vj=p.v[j];if(ti!==2)f.push(vi);if(ti!==1)b.push(vi);if((ti|tj)===3){let v=lerp(vi,vj,(plane.w-dot(plane.n,vi))/dot(plane.n,sub(vj,vi)));f.push(v);b.push(v);}}let a=polygon(f,p.t),c=polygon(b,p.t);if(a)front.push(a);if(c)back.push(c);}
+ class Node{constructor(p=[]){this.plane=null;this.front=null;this.back=null;this.polygons=[];this.build(p);}invert(){for(const p of this.polygons)flip(p);if(this.plane){this.plane.n=neg(this.plane.n);this.plane.w=-this.plane.w;}this.front?.invert();this.back?.invert();[this.front,this.back]=[this.back,this.front];}clipPolygons(p){if(!this.plane)return p.slice();let f=[],b=[];for(const x of p)split(this.plane,x,f,b,f,b);if(this.front)f=this.front.clipPolygons(f);b=this.back?this.back.clipPolygons(b):[];return f.concat(b);}clipTo(o){this.polygons=o.clipPolygons(this.polygons);this.front?.clipTo(o);this.back?.clipTo(o);}allPolygons(){return this.polygons.concat(this.front?.allPolygons()||[],this.back?.allPolygons()||[]);}build(p){if(!p.length)return;if(!this.plane)this.plane={n:p[0].n.slice(),w:p[0].w};let f=[],b=[];for(const x of p)split(this.plane,x,this.polygons,this.polygons,f,b);if(f.length){if(!this.front)this.front=new Node();this.front.build(f);}if(b.length){if(!this.back)this.back=new Node();this.back.build(b);}}}
+ const clone=p=>p.map(x=>({v:x.v.slice(),n:x.n.slice(),w:x.w,t:x.t}));
+ function subtract(pa,pb){let a=new Node(clone(pa)),b=new Node(clone(pb));a.invert();a.clipTo(b);b.clipTo(a);b.invert();b.clipTo(a);b.invert();a.build(b.allPolygons());a.invert();return a.allPolygons();}
+ // CCW convex XY profile extruded along Z; outward polygon winding.
+ function extrude(profile,z0,z1,t){let a=profile.map(p=>[...p,z0]),b=profile.map(p=>[...p,z1]),out=[polygon(a.slice().reverse(),t),polygon(b.slice(),t)];for(let i=0;i<a.length;i++){let j=(i+1)%a.length;out.push(polygon([a[i],a[j],b[j],b[i]],t));}return out.filter(Boolean);}
+ return {subtract,extrude};
+}
+function csgArchitecture(level,profile,network,wfc,bypasses){
+ if(!level||!network||!wfc)return [];
+ let state=(profile.seed^0x43534731)>>>0;const rnd=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const used=new Set(),result=[];for(const e of bypasses){const n=e.a;if(n.bay<1||n.bay>9||used.has(n.bay))continue;used.add(n.bay);const style=(wfc[n.side>0?1:0][n.bay].kind+Math.floor(rnd()*3))%3;result.push({bay:n.bay,style,side:n.side,z:n.z+3.9,width:9.2+rnd()*1.3,height:10.8+rnd()*2.5,depth:1.25+rnd()*.85,x:0,y:-4.85});if(result.length===3)break;}
+ return result;
+}
+function addCSGAssembly(tri,tube,flange,p,lod=0){
+ const K=csgKernel(),W=p.width,H=p.height,D=p.depth,hw=W/2,ch=.75,base=0,top=H;
+ const outer=[[-hw+ch,base], [hw-ch,base],[hw,base+ch],[hw,top-ch],[hw-ch,top],[-hw+ch,top],[-hw,top-ch],[-hw,base+ch]];
+ const rectangle=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+ const circle=(cx,cy,rx,ry,n)=>Array.from({length:n},(_,i)=>{let a=i*Math.PI*2/n;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)];});
+ let solid=K.extrude(outer,-D/2,D/2,.59),r=hw-1.25,cy=H*.49,ry=H*.34,n=[24,16,12][lod];
+ // The opening is the union of a rectangular passage and a rounded crown; cut through both faces.
+ solid=K.subtract(solid,K.extrude(rectangle(-r,-1,r,cy+.04),-D,D,.34));
+ solid=K.subtract(solid,K.extrude(circle(0,cy,r,ry,n),-D,D,.34));
+ // Optional perforations through the crown: varied module types, never fake painted holes.
+ if(p.style===1){for(const x of [-hw*.54,hw*.54])solid=K.subtract(solid,K.extrude(circle(x,H*.91,.42,.34,8),-D,D,.30));}
+ if(p.style===2){solid=K.subtract(solid,K.extrude(rectangle(-.85,H*.91,.85,H*.96),-D,D,.28));}
+ const world=v=>[v[0]+p.x,v[1]+p.y,v[2]+p.z];let area=0;
+ for(const poly of solid){const a=world(poly.v[0]);for(let i=1;i+1<poly.v.length;i++){const b=world(poly.v[i]),c=world(poly.v[i+1]),u=b.map((v,j)=>v-a[j]),v=c.map((v,j)=>v-a[j]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],m=Math.hypot(...cross);if(m>1e-8){tri(a,b,c,poly.n,poly.n,poly.n,poly.t);area+=m*.5;}}}
+ // Layered rounded trim around the actual opening; side conduits tie into existing corridor service bus.
+ for(const dz of [-D/2-.10,D/2+.10]){let path=[world([-r,.10,dz])];for(let i=0;i<=n/2;i++){let a=Math.PI-i*2*Math.PI/n;path.push(world([r*Math.cos(a),cy+ry*Math.sin(a),dz]));}path.push(world([r,.10,dz]));tube(path,.13,.24,0,7);}
+ for(const sign of [-1,1]){let x=sign*(hw-.42);tube([world([x,.12,-D*.35]),world([x,H-1,-D*.35]),world([x,H-.48,0])],.21,.40,.48,9);for(let i=1;i<=[5,3,2][lod];i++){let y=i*H/7;flange(world([x,y,-D*.35]),world([x,y+.18,-D*.35]),.31,.19);}tube([world([x,H*.81,0]),world([sign*6.5,H*.81,0]),[sign*8.6,9,15-11.8*p.bay]],.22,.38,.65,8);}
+ return area;
+}
+
+
+
+// ===== v0.4 переходник: 10 генераторов Техноорганика → коридор Кузницы =====
+// Планы (ROT.js Эллер, Пуассон, D3-иерархия, WFC, MarkovJunior, CGA, L-система, Делоне, Graphology, CSG) взяты из
+// Техноорганика без изменений. Свой здесь только перенос: их координаты зала (x поперёк, y вверх, z вдоль) →
+// наш путь (s вдоль хребта, смещение от оси, высота), затем та же трансформация коридора, что у стен (morph).
+// Всё чистые функции: работают и в фоновом потоке (Worker), и в главном потоке, если поток не дали.
+const G5={};
+{
+const PI=Math.PI,TAU=PI*2,UP=[0,1,0],clamp=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const mad=(a,b,s)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],lerp1=(a,b,t)=>a+(b-a)*t;
+// хребет пути: та же формула, что в игре (path), плюс ускоренный поиск ближайшей точки (accelNear)
+function path5(pts){const n=pts.length,S=[0],T=[],Nn=[];for(let i=1;i<n;i++)S.push(S[i-1]+len(sub(pts[i],pts[i-1])));
+ for(let i=0;i<n;i++){const t=norm(sub(pts[Math.min(i+1,n-1)],pts[Math.max(i-1,0)]));T.push(t);Nn.push(norm(cross(t,UP)))}
+ const sp={pts,S,L:S[n-1],idx(q){let lo=0,hi=n-2;while(lo<hi){const m=(lo+hi+1)>>1;if(S[m]<=q)lo=m;else hi=m-1}return lo},
+  at(q){q=clamp(q,0,sp.L);const i=sp.idx(q),f=(q-S[i])/((S[i+1]-S[i])||1),t=norm(lerp3(T[i],T[i+1],f));return{p:lerp3(pts[i],pts[i+1],f),t,n:norm(cross(t,UP))}}};
+ const cs=4,G=new Map(),key=(x,z)=>Math.imul(x,73856093)^Math.imul(z,19349663),pad=14;
+ for(let i=0;i<n-1;i++){const a=pts[i],b=pts[i+1],x0=Math.floor((Math.min(a[0],b[0])-pad)/cs),x1=Math.floor((Math.max(a[0],b[0])+pad)/cs),z0=Math.floor((Math.min(a[2],b[2])-pad)/cs),z1=Math.floor((Math.max(a[2],b[2])+pad)/cs);
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=key(x,z);let L=G.get(k);if(!L)G.set(k,L=[]);if(L[L.length-1]!==i)L.push(i)}}
+ const near=(x,z,L)=>{let bd=1e9,bs=0,bx=0,bz=0;for(const i of L){const a=pts[i],b=pts[i+1],ex=b[0]-a[0],ez=b[2]-a[2],l2=ex*ex+ez*ez||1;let t=((x-a[0])*ex+(z-a[2])*ez)/l2;t=t<0?0:t>1?1:t;const px=a[0]+ex*t,pz=a[2]+ez*t,dd=(x-px)*(x-px)+(z-pz)*(z-pz);if(dd<bd){bd=dd;bs=S[i]+(S[i+1]-S[i])*t;bx=px;bz=pz}}return{d:Math.sqrt(bd),s:bs,x:bx,z:bz}};
+ const all=[...Array(n-1).keys()];sp.near=(x,z)=>near(x,z,G.get(key(Math.floor(x/cs),Math.floor(z/cs)))||all);
+ return sp}
+// поле трансформации коридора: формулы те же, что в morph (ширина, высота, волна), из переданных чисел
+function field5(D){const{ns,Ls,L,sec}=D;
+ const at=s=>{const k=clamp(Math.floor(s/Ls),0,ns-1);return[k,s-k*Ls]};
+ const blend=(s,get)=>{const[k,u]=at(s),c=get(sec[k]);if(u<5&&k>0)return lerp1(get(sec[k-1]),c,ss(-5,5,u));if(u>Ls-5&&k<ns-1)return lerp1(c,get(sec[k+1]),ss(-5,5,u-Ls));return c};
+ const edge=s=>ss(0,6,s)*ss(0,6,L-s);
+ return{kx:s=>{const e=edge(s);return 1+(blend(s,q=>q.sx*(1+q.bx*Math.sin(TAU*s/q.lx+q.px)))-1)*e},
+  ky:s=>{const e=edge(s);return 1+(blend(s,q=>q.sy*(1+q.by*Math.sin(TAU*s/q.ly+q.py)))-1)*e},
+  ww:s=>{const[k,u]=at(s),q=sec[k],t=u/Ls;return q.A*Math.sin(PI*t)+q.B*Math.sin(TAU*t)},
+  dw:s=>{const[k,u]=at(s),q=sec[k],t=u/Ls;return(q.A*PI*Math.cos(PI*t)+q.B*TAU*Math.cos(TAU*t))/Ls}}}
+const NAMES=['ROT.js Эллер','Пуассон','D3-иерархия','WFC','MarkovJunior','CGA','L-система','Делоне','Graphology','CSG'];
+G5.NAMES=NAMES;
+// материалы игры: PAINT=0,STEEL=1,CONC=3,RUBBER=4,FLANGE=8
+const M_PAINT=0,M_STEEL=1,M_CONC=3,M_RUB=4,M_FL=8;
+let Z5=null;// текущая зона: путь, поле, сечение, двери
+G5.zone=D=>{const sp=path5(D.pts),F=field5(D);
+ // ширина стены на высоте y по половине сечения (у сводов и собора стена сходится к верху)
+ const hf=D.half,top=Math.max(...hf.map(p=>p[1])),tab=new Float32Array(Math.ceil(top/.05)+2);
+ for(let j=0;j<tab.length;j++){const y=j*.05;let w=-1;for(let i=0;i<hf.length-1;i++){const a=hf[i],b=hf[i+1],y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);if(y<y0-1e-6||y>y1+1e-6)continue;const t=y1-y0<1e-6?1:(y-a[1])/(b[1]-a[1]);w=Math.max(w,a[0]+(b[0]-a[0])*clamp(t,0,1))}tab[j]=w}
+ const Wf=y=>{if(y<0)y=0;const j=Math.min(tab.length-1,Math.round(y/.05));return tab[j]};
+ Z5={D,sp,F,Wf,top,cache:new Map()};return true};
+G5.fieldAt=s=>{const F=Z5.F;return[F.kx(s),F.ky(s),F.ww(s)]};
+// планы района: все 10 генераторов по одному seed района (как build у Техноорганика)
+function plans(k){const c=Z5.cache.get(k);if(c)return c;const D=Z5.D,level=D.levels[k],profile=districtProfile(level);profile.kind=D.kinds[k];
+ const network=topologyPlan(level,profile),wfc=architectureWFC(level,profile,network),growth=markovArchitecture(level,profile,network,wfc),
+  cga=cgaFacadePlan(level,profile,network,wfc),linden=lindenArchitecture(level,profile,network,wfc,cga),monuments=monumentalPlan(level,profile,network),
+  branch=branchingPlan(level,profile,network,monuments),spans=delaunayArchitecture(level,profile,network,wfc,monuments),bypasses=graphologyArchitecture(level,profile,network,wfc,spans),
+  portals=csgArchitecture(level,profile,network,wfc,bypasses);
+ let sd=profile.seed>>>0;const rand=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
+ const bays=[];for(const side of [-1,1])for(let b=0;b<11;b++)bays.push({side,b,front:side*(11.8+rand()*2+profile.span),outer:side*(20+rand()*3),height:33+rand()*5+Math.max(0,profile.height)*.3});
+ // показ: наш коридор в 2,5 раза уже зала Техноорганика, поэтому каждый район показывает часть его плана —
+ // разные ниши получают разные генераторы (перемешивание по seed района, без повторов), шина Эллера — под каждым
+ const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},used=new Set(),key=(sd,b)=>sd*100+b,pick=(arr,n,f=x=>key(x.side,x.bay))=>{const o=[];for(const x of sh(arr)){if(o.length>=n)break;const q=f(x);if(used.has(q))continue;used.add(q);o.push(x)}return o};
+ const show={markov:pick(growth,2),cga:pick(cga,2),linden:pick(linden,2),wfc:pick(bays.map(B=>({side:B.side,bay:B.b})),2)};
+ show.bus=[...used];show.monuments=sh(monuments).slice(0,2);show.branch=branch.filter(c=>show.monuments.some(m=>m.side===c.side&&Math.abs(m.anchorZ-c.z)<.01));
+ show.spans=sh(spans).slice(0,2);show.bypasses=sh(bypasses).slice(0,2);show.portals=portals.slice(0,2);
+ const r={level,profile,network,wfc,growth,cga,linden,monuments,branch,spans,bypasses,portals,bays,show};Z5.cache.set(k,r);return r}
+G5.plans=k=>{const p=plans(k),w=p.show;return{show:{bus:w.bus.length,markov:w.markov.length,cga:w.cga.length,linden:w.linden.length,wfc:w.wfc.length,monuments:w.monuments.length,branch:w.branch.length,spans:w.spans.length,bypasses:w.bypasses.length,portals:w.portals.length},kind:p.profile.kind,markov:p.growth.length,cga:p.cga.length,linden:p.linden.length,monuments:p.monuments.length,branch:p.branch.length,spans:p.spans.length,bypasses:p.bypasses.length,portals:p.portals.length}};
+// ---------- сборка одной части района на одном уровне детализации ----------
+// part 0: шина Эллера + WFC + MarkovJunior; 1: CGA + L-система; 2: Пуассон + D3-иерархия; 3: Делоне + Graphology + CSG
+G5.job=(k,lod,part)=>{const t0=Date.now(),D=Z5.D,{sp,F,Wf}=Z5,Ls=D.Ls,s0=k*Ls,Hh=D.h,lim=D.lim,P=plans(k);
+ const kr=clamp(.26+D.hw*.045,.3,.5),SID=[.55,.4,.3][lod],RS=[3,2,1][lod],DZ=[3.2,5,8][lod],DX=[4,6,9][lod],SMIN=lod<2?4:3;
+ const out=[{v:[],i:[],n:0},{v:[],i:[],n:0}],cnt=new Array(10).fill(0),drop=new Array(10).fill(0);let gen=0,focus=null,elSd=0,mat=-1;
+ // перенос точки зала Техноорганика → (s, смещение, высота) нашего коридора
+ const gmap=(x,y,z)=>{const s=s0+(21-z)/129.8*Ls,yy=Hh*(.06+.86*(y+5)/38),W=Wf(yy),ax=Math.abs(x),sg=x<0?-1:1;
+  if(W<=0)return{s,lat:sg*ax/11.8*D.hw,y:yy,k:kr,ceil:1};
+  const kd=Math.min(.09,W/11.8*.6),lw=W-(11.8-ax)*kd,lp=W*ax/11.8*.96,t=ss(7.8,4.5,ax);return{s,lat:sg*(lw+(lp-lw)*t),y:yy,k:kr}};
+ const M=p=>{const g=gmap(p[0],p[1],p[2]);if(!focus)return g;const w=focus.w(p);if(w<=0)return g;const l=focus.map(p);if(w>=1)return l;
+  return{s:lerp1(g.s,l.s,w),lat:lerp1(g.lat,l.lat,w),y:lerp1(g.y,l.y,w),k:lerp1(g.k,l.k,w),loc:w>.5}};
+ const bad=(m,rr=0)=>{if(m.s<4.5||m.s>D.L-5.5)return 1;if(m.y-rr<2.3&&Math.abs(m.lat)-rr<lim+.42)return 1;
+  for(const ds of D.doors)if(Math.abs(m.s-ds)<1.25+rr&&Math.abs(m.lat)-rr<Wf(m.y)-.3)return 1;return 0};
+ const world=m=>{const a=sp.at(m.s);return[a.p[0]+a.n[0]*m.lat,m.y,a.p[2]+a.n[2]*m.lat]};
+ // те же сглаживание колен и протяжка сечения, что у Техноорганика (rounded/sweep), но в нашем мире
+ function rounded(p,r){if(r<=1e-8)return p;let a=[p[0]];for(let i=1;i<p.length-1;i++){let x=p[i],before=sub(p[i-1],x),after=sub(p[i+1],x),d=Math.min(r,len(before)*.45,len(after)*.45),b=add(x,mul(norm(before),d)),c=add(x,mul(norm(after),d));for(let k=0;k<=RS;k++){let t=k/RS;a.push(add(add(mul(b,(1-t)**2),mul(x,2*t*(1-t))),mul(c,t*t)))}}a.push(p[p.length-1]);return a}
+ function dens(p){const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(b[2]-a[2])/DZ,Math.abs(b[0]-a[0])/DX,Math.abs(b[1]-a[1])/DX)));for(let j=1;j<=n;j++)o.push(lerp3(a,b,j/n))}return o}
+ const outOf=m=>out[clamp(Math.floor((m.s-s0)/(Ls/2)),0,1)];
+ function vx(o,p,n,u,v,m,ao){o.v.push(p[0],p[1],p[2],n[0],n[1],n[2],u,v,m,elSd,ao,0);return o.n++}
+ function emitTube(c,r,tone,sides,aspect,shape){const ms=c.map(M);for(const m of ms)if(bad(m,r*m.k)){drop[gen]++;return}
+  const P3=ms.map(world),o=outOf(ms[0]),n=Math.max(SMIN,Math.round(sides*SID)),m=mat>=0?mat:r<.14?M_RUB:tone>.5&&r>.5?M_PAINT:M_STEEL,ao=.62+.38*Math.min(1,tone);
+  const rings=[];let vv=0;for(let i=0;i<P3.length;i++){if(i)vv+=len(sub(P3[i],P3[i-1]));const tg=norm(sub(P3[Math.min(i+1,P3.length-1)],P3[Math.max(0,i-1)]));let ref=Math.abs(tg[0])<.9?[1,0,0]:[0,0,1],u=norm(cross(tg,ref)),w=cross(tg,u),rr=r*ms[i].k,b0=o.n;
+   for(let j=0;j<=n;j++){const a=j*TAU/n,co=Math.cos(a),si=Math.sin(a),x=Math.sign(co)*Math.pow(Math.abs(co),shape),y=Math.sign(si)*Math.pow(Math.abs(si),shape);
+    vx(o,add(P3[i],add(mul(u,x*rr),mul(w,y*rr*aspect))),norm(add(mul(u,co),mul(w,si/aspect))),j/n*TAU*rr,vv,m,ao)}rings.push(b0)}
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const a=rings[i]+j,b=rings[i+1]+j;o.i.push(a,b,b+1,a,b+1,a+1)}
+  for(const e of [0,P3.length-1]){const me=ms[e];if(Math.abs(me.lat)>Wf(me.y)+.02||me.ceil)continue;const q=e?P3.length-2:1,nn=norm(sub(P3[e],P3[q])),c0=vx(o,P3[e],nn,0,0,m,ao);for(let j=0;j<n;j++){const a=rings[e]+j;if(e)o.i.push(c0,a,a+1);else o.i.push(c0,a+1,a)}}
+  cnt[gen]++}
+ const tube=(p,r,t=.45,bend=r*2,sides=10,aspect=1,shape=1)=>{const q=p.length>2?rounded(p,bend):p;emitTube(dens(q),r,t,sides,aspect,shape)};
+ const flange=(a,b,r,t=.18)=>{if(lod===2&&r<.5)return;const m0=mat;mat=M_FL;emitTube([a,b],r,t,12,1,1);mat=m0};
+ let triBuf=null;const tri=(a,b,c,na,nb,nc,t)=>{triBuf.push([a,b,c,t])};
+ const el=()=>{elSd=((P.level*2654435761+gen*977+cnt[gen]*131)>>>0)%1000/1000};
+ const G=(g,fn)=>{gen=g;el();fn();focus=null};
+ if(part===0){
+  const W=P.show;for(const B of P.bays){if(!W.bus.includes(B.side*100+B.b))continue;const node=P.network[B.side<0?0:1][B.b];G(0,()=>addNetworkBay(tube,flange,B.side,B.b,node,P.profile));if(W.wfc.some(q=>q.side===B.side&&q.bay===B.b))G(3,()=>addWFCBay(tube,flange,B.side,B.b,P.wfc[B.side<0?0:1][B.b]))}
+  for(const p of W.markov){G(4,()=>{addMarkovBay(tube,flange,p);const z=15-p.bay*11.8,side=p.side,pt=i=>[side*(9-2*Math.floor(i/p.width)),6+Math.floor(i/p.width)*5,z+(i%p.width-2)*2.1];if(lod<2)for(const e of p.edges)tube([pt(e[0]),pt(e[1])],.64,.48,0,10,1,.7)})}
+ }else if(part===1){
+  for(const p of P.show.cga){const B=P.bays.find(q=>q.side===p.side&&q.b===p.bay);G(5,()=>{addCGAFacade(tube,flange,p,B.front,B.outer,B.height);let y=0;const z=15-p.bay*11.8,side=p.side;
+   if(lod<2)for(const v of p.split){y+=v*B.height;if(y>B.height-3||y<3)continue;let xx=B.front-side*(p.style+1)*.8;tube([[B.outer,y,z-4],[xx,y+1.8,z-4],[xx,y+1.8,z+4],[B.outer,y,z+4]],.72+p.style*.1,.48,1.8,12,1,.65)}})}
+  for(const p of P.show.linden){const B=P.bays.find(q=>q.side===p.side&&q.b===p.bay);G(6,()=>{addLindenAssembly(tube,flange,p,B.front,B.outer,B.height);if(lod>1)return;const side=p.side,z=15-p.bay*11.8;
+   let x=side*9,y=7,zz=z,dx=-side*.24,dy=.95,dz=.05,stack=[],r=1.2;for(const c of p.word){if(c==='['){stack.push([x,y,zz,dx,dy,dz,r]);r*=.72}else if(c===']'){[x,y,zz,dx,dy,dz,r]=stack.pop()}else if(c==='+'||c==='-'){let a=(c==='+'?1:-1)*p.angle,xx=dx*Math.cos(a)-dy*Math.sin(a);dy=dx*Math.sin(a)+dy*Math.cos(a);dx=xx}else if(c==='&'||c==='^'){let a=(c==='&'?1:-1)*p.angle,yy=dy*Math.cos(a)-dz*Math.sin(a);dz=dy*Math.sin(a)+dz*Math.cos(a);dy=yy}else if(c==='F'){let b=[x+dx*2.8,y+dy*2.8,zz+dz*2.8];if(b[1]>-3&&b[1]<38)tube([[x,y,zz],b],Math.max(.25,r),.52,0,10,1,.7);[x,y,zz]=b}}})}
+ }else if(part===2){
+  for(const m of P.show.monuments){const c=[m.x,m.y,m.z],gc=gmap(...c),Wc=Math.max(.5,Wf(gc.y)),ku=Math.min(Wc/11.8,Hh*.86/38,Ls/129.8)*1.05;
+   let yc=Math.min(Math.max(gc.y,2.4+3.4*ku*m.scale),Hh*.92-3.2*ku*m.scale);const lc=gc.lat*.6;
+   const loc={w:p=>ss(5.2*m.scale,3.6*m.scale,Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])),map:p=>({s:gc.s-(p[2]-c[2])*ku,lat:lc+(p[0]-c[0])*ku,y:yc+(p[1]-c[1])*ku,k:ku*1.25})};
+   G(1,()=>{focus=loc;addMonument(tube,flange,m);focus=null;if(lod<2){const z=m.z,y=m.y,s=m.side;for(let j=0;j<2;j++)tube([[s*19,-4,z+j*2],[s*13,7,z+j*2],[s*6,y,z+j*2],[0,y+4,z+j*2],[-s*12,y+9,z+j*2]],1.5,.54,3,14,1,.65)}})}
+  for(const col of P.show.branch)G(2,()=>{addBranchingCollector(tube,flange,col);if(lod<2)for(const n of col.nodes){if(!n.parent)continue;let a=n.parent.p,b=n.p;if(!a||!b)continue;tube([a,[a[0]*.65,(a[1]+b[1])/2,a[2]],[b[0]*.45,b[1]+2,b[2]],b],.45+Math.min(1.1,n.weight*.19),.48,1.6,11,1,.65)}});
+ }else{
+  for(const e of P.show.spans)G(7,()=>{addDelaunaySpan(tube,flange,e);if(lod<2){let{a,b}=e;for(let j=0;j<2;j++)tube([[a.x*1.45,a.y-9,a.z+j*1.5],[a.x,a.y-5,a.z+j*1.5],[0,Math.max(a.y,b.y)+e.rise-4,(a.z+b.z)/2+j*1.5],[b.x,b.y-5,b.z+j*1.5],[b.x*1.45,b.y-9,b.z+j*1.5]],.95,.52,2.5,12,1,.65)}});
+  for(const e of P.show.bypasses)G(8,()=>{addGraphologyBypass(tube,flange,e);if(lod<2){let{a,b}=e;tube([[a.x,a.y,a.z],[a.x*1.45,a.y+7,a.z],[b.x*1.45,b.y+7,b.z],[b.x,b.y,b.z]],1.02,.48,2,12,1,.6)}});
+  // CSG-ворота поперёк прохода: проём всегда шире дорожки игрока, дверей рядом нет
+  for(const p0 of P.show.portals){const p={...p0,width:p0.width*1.55,height:p0.height*1.8,depth:p0.depth*1.6},hwE=p.width/2,rE=hwE-1.25,cyE=p.height*.49,ryE=p.height*.34,sP=s0+(21-p.z)/129.8*Ls;
+   gen=9;if(sP<8||sP>D.L-9||D.doors.some(ds=>Math.abs(ds-sP)<3.6)){drop[9]++;continue}
+   const kxp=(lim+.55)/rE,kyp=Math.max((Hh*.88)/p.height,2.7/((cyE+ryE)))*.98,kzp=Ls/129.8;if(p.height*kyp>Hh*.97||kyp*cyE<1.9){drop[9]++;continue}
+   const loc={w:q=>ss(hwE+2.4,hwE+.7,Math.abs(q[0]))*ss(p.depth/2+3,p.depth/2+1.3,Math.abs(q[2]-p.z)),map:q=>({s:s0+(21-q[2])/129.8*Ls,lat:q[0]*kxp,y:(q[1]-p.y)*kyp,k:Math.min(kxp,kyp,kzp)*1.1})};
+   G(9,()=>{focus=loc;triBuf=[];addCSGAssembly(tri,tube,flange,p,lod);focus=loc;const o=outOf(loc.map([0,0,p.z])),b0=o.n;
+    for(const[a,b,c,t]of triBuf){const A=world(loc.map(a)),B=world(loc.map(b)),C=world(loc.map(c)),nn=norm(cross(sub(B,A),sub(C,A))),ao=.6+.4*t;
+     const ia=vx(o,A,nn,A[0]+A[2],A[1],M_PAINT,ao);vx(o,B,nn,B[0]+B[2],B[1],M_PAINT,ao);vx(o,C,nn,C[0]+C[2],C[1],M_PAINT,ao);o.i.push(ia,ia+1,ia+2)}if(triBuf.length)cnt[9]++;triBuf=null})}
+ }
+ // трансформация коридора (как у стен): позиция и нормаль каждой вершины
+ const res=[];for(let h=0;h<2;h++){const o=out[h];if(!o.n)continue;const v=new Float32Array(o.v);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<v.length;i+=12){const x=v[i],y=v[i+1],z=v[i+2],q=sp.near(x,z),a=sp.at(q.s),n=a.n,t=a.t,d=(x-q.x)*n[0]+(z-q.z)*n[2],al=(x-q.x)*t[0]+(z-q.z)*t[2],kx=F.kx(q.s),ky=F.ky(q.s),nd=d*kx+F.ww(q.s);
+   const nx=v[i+3],ny=v[i+4],nz=v[i+5];let ln=(nx*n[0]+nz*n[2])/kx,lt=nx*t[0]+nz*t[2],ly=ny/ky;lt-=ln*F.dw(q.s);const wx=n[0]*ln+t[0]*lt,wz=n[2]*ln+t[2]*lt,l=Math.hypot(wx,ly,wz)||1;
+   v[i]=q.x+n[0]*nd+t[0]*al;v[i+1]=y*ky;v[i+2]=q.z+n[2]*nd+t[2]*al;v[i+3]=wx/l;v[i+4]=ly/l;v[i+5]=wz/l;for(let j=0;j<3;j++){const w=v[i+j];if(w<mn[j])mn[j]=w;if(w>mx[j])mx[j]=w}}
+  const c=lerp3(mn,mx,.5),ix=o.n>65535?new Uint32Array(o.i):new Uint16Array(o.i);res.push({h,v,i:ix,c,r:len(sub(mx,c)),tris:ix.length/3})}
+ return{k,lod,part,chunks:res,cnt,drop,ms:Date.now()-t0}};
+}
+
+return G5}
+
+// ===================== v0.4 слой: наполнение Техноорганика + фоновая подгрузка секторов =====================
+// Каждый сектор (~55 м, тот же, что у трансформации коридора) — район Техноорганика со своим seed.
+// Фоновый поток (Worker из того же кода) строит районы по частям и в 3 уровнях детализации; главный поток
+// только заливает готовые буферы в видеокарту. Ближние районы — подробно, дальние — грубее, за спиной — выгружаются.
+// Если браузер не даёт поток, те же части строятся в главном потоке маленькими кусками между кадрами.
+const GEN={w:null,mode:'',tok:0,ready:false,q:[],busy:null,nodes:new Map(),wanted:new Set(),stat:{jobs:0,ms:0,maxMs:0,cnt:new Array(10).fill(0),drop:new Array(10).fill(0),lodSw:0,unload:0,loaded:0},D:null,local:null,noW:false};
+function genSrc(){return 'const G=('+KF5SRC.toString()+')();\n'}
+function genLocal(){if(!GEN.local){GEN.local=KF5SRC()}return GEN.local}
+function genStart(){if(GEN.w||GEN.mode)return;let w=null;
+ if(!GEN.noW&&typeof Worker!=='undefined'){try{const u=URL.createObjectURL(new Blob([genSrc()+"onmessage=e=>{const m=e.data;if(m.t==='ping'){postMessage({t:'pong'});return}if(m.t==='zone'){G.zone(m.D);self.tok=m.tok;return}if(m.tok!==self.tok)return;const r=G.job(m.k,m.lod,m.part);r.t='job';r.tok=m.tok;postMessage(r,r.chunks.flatMap(c=>[c.v.buffer,c.i.buffer]))}"],{type:'text/javascript'}));w=new Worker(u);URL.revokeObjectURL(u)}catch(e){w=null}}
+ if(!w){GEN.mode='main';GEN.ready=true;return}
+ GEN.w=w;GEN.mode='wait';w.onerror=()=>{genFallback()};w.onmessage=e=>{const m=e.data;if(m.t==='pong'){if(GEN.mode==='wait'){GEN.mode='worker';GEN.ready=true;if(GEN.D)w.postMessage({t:'zone',tok:GEN.tok,D:GEN.D})}return}genGot(m)};
+ w.postMessage({t:'ping'});setTimeout(()=>{if(GEN.mode==='wait')genFallback()},1800)}
+function genFallback(){if(GEN.w){try{GEN.w.terminate()}catch(e){}}GEN.w=null;GEN.mode='main';GEN.ready=true;if(GEN.busy){GEN.q.unshift(GEN.busy);GEN.busy=null}}
+function genKill(){if(GEN.w){try{GEN.w.terminate()}catch(e){}}GEN.w=null;genFreeAll()}
+function genFreeNode(nd){for(const L of nd.lods)if(L)for(const c of L){gl.deleteVertexArray(c.vao);gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib)}}
+function genFreeAll(){for(const nd of GEN.nodes.values())genFreeNode(nd);GEN.nodes.clear()}
+// новая зона: описание для потока (только числа: путь, сечение, поле трансформации, двери, seed районов)
+function genZone(P){genStart();genFreeAll();GEN.tok++;GEN.q=[];GEN.busy=null;GEN.wanted.clear();
+ const ns=P.fam.length,lv=[],kinds=[];for(let k=0;k<ns;k++){lv.push(((Math.imul(world+1,2654435761)^Math.imul(P.type+1,40503)^Math.imul(P.salt+1,73856093)^Math.imul(k+7,19349663))>>>1)%2000000000+1);kinds.push(1+P.fam[k])}
+ GEN.D={pts:P.sp.pts.map(p=>[p[0],p[1],p[2]]),half:P.half.map(p=>[p[0],p[1]]),hw:P.hw,h:P.h,lim:P.lim,L:P.L,type:P.type,ns,Ls:P.Ls,sec:P.msec,doors:(P.doors||[]).map(d=>d.s),levels:lv,kinds};
+ if(GEN.mode==='worker')GEN.w.postMessage({t:'zone',tok:GEN.tok,D:GEN.D});GEN.localZone=-1;genUpdate(true)}
+function genNode(k,part){const key=k*4+part;let nd=GEN.nodes.get(key);if(!nd){nd={k,part,lods:[null,null,null],cur:-1,want:new Set()};GEN.nodes.set(key,nd)}return nd}
+// какие районы нужны сейчас: текущий и соседние; заказ частей — сначала то, что ближе и грубее
+function genUpdate(force){if(!GEN.D||!Z)return;const Ls=GEN.D.Ls,ns=GEN.D.ns,k0=clamp(Math.floor(pl.s/Ls),0,ns-1),u=pl.s/Ls-k0,want=new Set([k0]);
+ if(k0+1<ns)want.add(k0+1);if(u<.35&&k0>0)want.add(k0-1);
+ const same=!force&&want.size===GEN.wanted.size&&[...want].every(k=>GEN.wanted.has(k));
+ if(!same){GEN.wanted=want;for(const[key,nd]of GEN.nodes)if(!want.has(nd.k)){genFreeNode(nd);GEN.nodes.delete(key);GEN.stat.unload++}
+  GEN.q=GEN.q.filter(j=>want.has(j.k));const add=[];for(const k of want)for(const lod of [1,0,2])for(let part=0;part<4;part++){const nd=genNode(k,part);if(nd.lods[lod]||nd.want.has(lod))continue;nd.want.add(lod);add.push({k,lod,part,pr:Math.abs(k-k0)*3+(lod===1?0:lod===0?1:2)+(k===k0?0:.5)})}
+  add.sort((a,b)=>a.pr-b.pr);GEN.q.push(...add)}
+ genPump()}
+function genPump(){if(!GEN.ready||GEN.busy||!GEN.q.length)return;const j=GEN.q.shift();GEN.busy=j;
+ if(GEN.mode==='worker'){GEN.w.postMessage({t:'job',tok:GEN.tok,k:j.k,lod:j.lod,part:j.part});return}
+ // без потока: одна часть за раз между кадрами
+ setTimeout(()=>{if(GEN.busy!==j)return;const G=genLocal();if(GEN.localZone!==GEN.tok){G.zone(GEN.D);GEN.localZone=GEN.tok}const r=G.job(j.k,j.lod,j.part);r.tok=GEN.tok;genGot(r)},0)}
+function genGot(m){if(m.tok!==GEN.tok){GEN.busy=null;genPump();return}GEN.busy=null;const st=GEN.stat;st.jobs++;st.ms+=m.ms;st.maxMs=Math.max(st.maxMs,m.ms);
+ const nd=GEN.nodes.get(m.k*4+m.part);if(nd&&GEN.wanted.has(m.k)){if(!nd.lods[m.lod]){if(m.lod===0)for(let g=0;g<10;g++){st.cnt[g]+=m.cnt[g];st.drop[g]+=m.drop[g]}
+  nd.lods[m.lod]=m.chunks.map(c=>{const vb=gl.createBuffer(),ib=gl.createBuffer(),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,c.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,c.i,gl.STATIC_DRAW);
+   const sd=48;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,sd,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,sd,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,sd,24);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.FLOAT,false,sd,32);gl.bindVertexArray(null);
+   return{vao,vb,ib,n:c.i.length,type:c.i instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,c:c.c,r:c.r,h:c.h,tris:c.tris}});st.loaded++}nd.want.delete(m.lod)}
+ genPump()}
+// выбор детализации с запасом (как chooseLOD у Техноорганика): близко — 0, средне — 1, далеко — 2
+function chooseLOD5(d,p,near=16,far=38,h=.12){if(p===0)return d>far*(1+h)?2:d>near*(1+h)?1:0;if(p===1)return d<near*(1-h)?0:d>far*(1+h)?2:1;return d<near*(1-h)?0:d<far*(1-h)?1:2}
+function genDraw(B,maxD,base){let draws=0,tri=0;const budget=Math.max(16000,GEN_BUDGET-base),list=[];
+ for(const nd of GEN.nodes.values()){let any=null;for(let l=0;l<3;l++)if(nd.lods[l]){any=nd.lods[l];break}if(!any)continue;
+  let dm=1e9;for(const c of any)dm=Math.min(dm,Math.max(0,len(sub(c.c,cam.p))-c.r*.5));list.push([dm,nd])}
+ // ближние первыми; не влезают в бюджет кадра — берём грубее, иначе пропускаем (ТЕЛЕФОН БЕЗ ТОРМОЗОВ)
+ list.sort((a,b)=>a[0]-b[0]);
+ for(const[dm,nd]of list){let L=chooseLOD5(dm,nd.cur<0?1:nd.cur);if(!nd.lods[L]){L=nd.lods[1]?1:nd.lods[2]?2:0}
+  const cost=l=>{let t=0;for(const c of nd.lods[l]){const v=sub(c.c,cam.p),d=len(v);if(d-c.r>maxD||(d>c.r&&dot(v,B.f)<-c.r))continue;t+=c.n/3}return t};
+  let ct=cost(L);while(tri+ct>budget&&L<2&&nd.lods[L+1]){L++;ct=cost(L)}if(tri+ct>budget){GEN.stat.skip=(GEN.stat.skip|0)+1;continue}
+  if(L!==nd.cur){if(nd.cur>=0)GEN.stat.lodSw++;nd.cur=L}
+  for(const c of nd.lods[L]){const v=sub(c.c,cam.p),d=len(v);if(d-c.r>maxD)continue;if(d>c.r&&dot(v,B.f)<-c.r)continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n,c.type,0);draws++;tri+=c.n/3}}
+ return[draws,tri]}
+const GEN_BUDGET=138000;
+let genT=0;function genStep(dt){genT+=dt;if(genT>.25){genT=0;genUpdate(false)}}
 
 // ===================== v0.3 слой: бой — 6 видов оружия и 5 видов монстров по seed =====================
 // всё собрано из 5 общих сеток (коробка, скошенная коробка, шар, цилиндр, конус), рисуется экземплярами:
@@ -956,7 +2159,7 @@ function chase(m,h){const c=chest();if(Math.hypot(c[0]-m.p[0],c[2]-m.p[2])<16&&l
 const angTo=(a,b)=>{const d=b-a;return Math.atan2(Math.sin(d),Math.cos(d))};
 function hurt(d,from){if(CB.god||CB.dead>0||trans)return;CB.hp-=d;CB.hurtT=Math.min(1,CB.hurtT+.55+d/40);CB.lastHurt=0;CB.shk=Math.min(1.2,CB.shk+d/25);SND.hurt();
  if(CB.hp<=0){CB.hp=0;CB.dead=1.6;CB.deaths++;fadeT=.12;SND.die()}}
-function mkM(sp,p,seed,ex){const R=RNG(seed),V=mVar(sp,R),hp=[3,2.6,.9,8,15][sp]*(sp===2?1:V.sz);
+function mkM(sp,p,seed,ex){const R=RNG(seed),vk=((Math.imul(world+11,2654435761)^Math.imul(sp+3,40503)^Math.imul(R.i(0,3)+5,9176))>>>0),V=mVar(sp,RNG(vk));V.key=vk%1000003;{const r2=RNG(vk+77);V.fl=r2.pick(FLESH).map(c=>c*r2.r(.9,1.15));V.ac2=V.acc.map(c=>Math.min(1,c*1.7+.04))}const hp=[3,2.6,.9,8,15][sp]*(sp===2?1:V.sz);
  const m=Object.assign({sp,V,p:p.slice(),v:[0,0,0],yaw:Math.atan2(pl.x-p[0],pl.z-p[2]),hp,mhp:hp,st:0,t:R()*9,cd:R.r(.8,2),fl:0,s:Z.sp.near(p[0],p[2]).s,H:[],R,die:0,ch:0},ex||{});
  if(sp===0){m.tr=[];for(let i=0;i<V.n*7;i++)m.tr.push([p[0]-Math.sin(m.yaw)*i*.07,V.w,p[2]-Math.cos(m.yaw)*i*.07]);m.rear=0;m.lg=0;m.p[1]=V.w}
  if(sp===1)m.p[1]=2.3;
@@ -1022,20 +2225,20 @@ function dmgM(m,dm,p,dir){if(m.st)return;m.hp-=dm;m.fl=1;CB.hm=.18;burst(p,5,m.V
 function gib(mesh,p,X,Y,Z3,o,v,life){CB.gb.push({mesh,p:p.slice(),X,Y,Z:Z3,o,v,ax:norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),an:0,av:(Math.random()*2-1)*9,life,max:life,r:Math.max(len(X),len(Y),len(Z3))})}
 function kill(m,dir){m.st=1;CB.kills++;const V=m.V,c=V.eye;SND.mdie(m.sp);
  if(m.sp===0){const tr=m.tr,k=Math.max(2,Math.round(V.w*1.45/.07));for(let i=0;i<V.n;i++){const q=i===0?m.p:tr[Math.min(i*k,tr.length-1)],r=V.w*(1-i/V.n*.55);
-   gib('S',q,[r*1.1,0,0],[0,r*.8,0],[0,0,r*1.2],{c:V.arm,s:V.sd},add(mul(dir,2+Math.random()*2),[(Math.random()-.5)*3,2+Math.random()*3,(Math.random()-.5)*3]),2.4+Math.random())}
+   gib('R',q,[r*1.1,0,0],[0,r*.7,0],[0,0,r*1.2],{c:V.fl||V.arm,s:V.sd},add(mul(dir,2+Math.random()*2),[(Math.random()-.5)*3,2+Math.random()*3,(Math.random()-.5)*3]),2.4+Math.random())}
   burst(m.p,24,c,4,.08,.6);flash(m.p,c,3,7);m.die=-1}
  else if(m.sp===1){m.v=[dir[0]*1.5,1,dir[2]*1.5];m.die=9;burst(m.p,16,c,3,.09,.5)}
  else if(m.sp===2){m.v=add(mul(dir,3),[0,1.5,0]);m.die=9}
  else if(m.sp===3){m.die=1.5;m.cr=0}
  else{m.die=.75;const F=frm(m.p,[0,0,1]);for(let r=0;r<V.nr;r++){const ax=ringAx(m,r),b=basis(ax,[.3,.8,.2]),R2=V.r*(1.6+r*.5);for(let j=0;j<V.nk;j++){const a=j/V.nk*TAU+m.t*(.6+r*.4)*(r%2?-1:1),rd=add(mul(b[0],Math.cos(a)),mul(b[1],Math.sin(a))),tn=add(mul(b[0],-Math.sin(a)),mul(b[1],Math.cos(a)));
-   gib('B',mad(m.p,rd,R2),mul(tn,.13),mul(rd,.06),mul(b[2],.05),{c:V.arm,s:V.sd},add(mul(rd,5+Math.random()*3),mul(tn,4)),2.2+Math.random())}}}
+   gib('B',mad(m.p,rd,R2),mul(tn,.13),mul(rd,.06),mul(b[2],.05),{c:V.fl||V.arm,s:V.sd},add(mul(rd,5+Math.random()*3),mul(tn,4)),2.2+Math.random())}}}
  // оружие открывается победами
  const nu=UNLOCK.filter(k=>CB.kills>=k).length;if(nu>CB.un){CB.un=nu;const w=WDEF[nu-1];select(nu-1);say('Новое оружие: '+w.nm+' — '+w.ds+(nu===2?'. Кнопка с оружием — сменить':''));SND.unl();menuCB()}}
 function finish(m){// конец смерти: последние эффекты
  const V=m.V,c=V.eye;
  if(m.sp===1){burst(m.p,40,c,5,.1,.7,{up:1});flash(m.p,c,5,9);SND.boom(.4);for(let i=0;i<4;i++){const a=i/4*TAU;gib('B',m.p,[V.r*.5,0,0],[0,V.r*.12,0],[0,0,V.r*.4],{c:V.arm,s:V.sd},[Math.cos(a)*3,3,Math.sin(a)*3],2)}}
  else if(m.sp===3){const F=mFrame(m),hl=m.V.hl;burst(add(m.p,[0,m.by,0]),40,[1,.6,.25],5,.1,.8,{up:1});flash(add(m.p,[0,1,0]),[1,.6,.3],6,10);SND.boom(1);
-  gib('R',add(m.p,[0,m.by,0]),mul(F.x,hl[0]),[0,hl[1],0],mul(F.z,hl[2]),{c:V.arm,s:V.sd},[0,4,0],2.6);for(const l of m.legs){if(l.f)gib('B',lerp3(l.f,add(m.p,[0,m.by,0]),.5),[.06,0,0],[0,.5,0],[0,0,.06],{c:V.acc,s:V.sd+.3},[(Math.random()-.5)*5,3,(Math.random()-.5)*5],2.2)}}
+  gib('R',add(m.p,[0,m.by,0]),mul(F.x,hl[0]),[0,hl[1],0],mul(F.z,hl[2]),{c:V.fl||V.arm,s:V.sd},[0,4,0],2.6);for(const l of m.legs){if(l.f)gib('B',lerp3(l.f,add(m.p,[0,m.by,0]),.5),[.06,0,0],[0,.5,0],[0,0,.06],{c:V.acc,s:V.sd+.3},[(Math.random()-.5)*5,3,(Math.random()-.5)*5],2.2)}}
  else if(m.sp===4){burst(m.p,70,c,7,.12,.9,{up:.5});flash(m.p,c,8,14);SND.boom(1.2);for(let i=0;i<3;i++)setTimeout(()=>SND.bell((SND.root||49)*[2,3,4][i],.06),i*90)}}
 function ringAx(m,r){const t=m.t*(.21+r*.13);return norm([Math.sin(t+r*2.1)*.6,1,Math.cos(t*1.3+r)*.6])}
 // ---- постепенное появление: план волн по номеру мира, без повторов ----
@@ -1075,7 +2278,7 @@ function arcTick(dt,mzW,f){const W=WDEF[2],ws=CB.ws[2],col=CB.wv[2].gl;ws.heat=M
    if(!nx)break;CB.arcs.push([prev.H[0].slice(0,3),nx.H[0].slice(0,3)]);dmgM(nx,W.dps*.6*dt,nx.H[0],f);prev=nx}if(Math.random()<dt*12)burst(h,3,col,3,.05,.25)}
  else{const e=mad(mzW,norm(add(f,[(Math.random()-.5)*.25,(Math.random()-.5)*.25,(Math.random()-.5)*.25])),3.5+Math.random()*2);CB.arcs.push([mzW,e])}
  flash(mad(mzW,f,.4),col,1.6+Math.random()*1.4,6);CB.rpV+=dt*(Math.random()-.5)*2}
-function select(i){if(i===CB.cur&&CB.nextW<0)return;if(i>=CB.un)return;CB.nextW=i;SND.hit(1400,.06,.03,'bandpass',5);SND.arc(false);updWB()}
+function select(i){if(i===CB.cur&&CB.nextW<0)return;if(i>=CB.un)return;CB.nextW=i;SND.knock(380,.05);SND.arc(false);updWB()}
 function nextW(){if(CB.un<2)return;select(((CB.nextW>=0?CB.nextW:CB.cur)+1)%CB.un)}
 // рамка оружия: справа внизу, по ширине экрана (портрет и альбом), со сведением в точку прицела
 function wFrame(f,r,u,asp,fov){const th=Math.tan(fov/2),wx=Math.min(.18,.4*th*asp*.46),wy=-.4*th*.46,sw=CB.sway,dn=-.22*ss(0,1,CB.swT);
@@ -1094,7 +2297,7 @@ function cbStep(dt){doorsStep(dt);CB.hsT=(CB.hsT||0)-dt;CB.hm-=dt;CB.lastHurt+=d
  const c=chest();for(const G of CB.grp){G.ms=G.ms.filter(m=>!m.st);if(!G.ms.length)continue;let des;const dx=G.c[0]-c[0],dz=G.c[2]-c[2],d=Math.hypot(dx,dz)||1;
   if(d<18&&los(G.c,c))des=[c[0]+dx/d*5,2.1+Math.sin(tNow*.7)*.3,c[2]+dz/d*5];else{const q=Z.sp.near(G.c[0],G.c[2]),a=Z.cen(q.s+(pl.s>q.s?3:-3));des=[a[0],2.1,a[2]]}
   const k=1-Math.exp(-dt*1.4);for(let j=0;j<3;j++)G.v[j]+=(clamp(des[j]-G.c[j],-3,3)-G.v[j])*k;G.c=mad(G.c,G.v,dt);const gm={p:G.c,yaw:0};keepIn(gm,.6);
-  G.cd-=dt;if(G.cd<=0&&d<12){const fr=G.ms.filter(m=>!m.dv);if(fr.length){const m=fr[Math.floor(Math.random()*fr.length)];m.dv=.001;m.d0=m.p.slice();SND.tone((SND.root||49)*8,(SND.root||49)*12,.35,.025,'triangle')}G.cd=1.4+Math.random()*.6}}
+  G.cd-=dt;if(G.cd<=0&&d<12){const fr=G.ms.filter(m=>!m.dv);if(fr.length){const m=fr[Math.floor(Math.random()*fr.length)];m.dv=.001;m.d0=m.p.slice();SND.tone((SND.root||49)*2,(SND.root||49)*3,.35,.03,'triangle',400)}G.cd=1.4+Math.random()*.6}}
  for(const m of CB.ms)upM(m,dt);
  for(const m of CB.ms)if(m.st&&m.die<=0&&!m.gone){m.gone=1;finish(m)}
  CB.ms=CB.ms.filter(m=>!m.gone&&!(m.s<pl.s-28&&!m.st&&m.sp!==4));
@@ -1104,7 +2307,7 @@ function cbStep(dt){doorsStep(dt);CB.hsT=(CB.hsT||0)-dt;CB.hm-=dt;CB.lastHurt+=d
  const mzW=wp(F,wModel.mz||[0,.035,.34*V.ln]);CB.mzW=mzW;
  if(auto)autoFight(dt);else{CB.aTrig=false;CB.busy=false}
  const trig=(CB.trig||keys.has('Space')||CB.aTrig)&&CB.dead<=0&&CB.swT<.3&&!trans&&fade>.5;
- for(let k=0;k<6;k++){const s=CB.ws[k];s.cd-=dt;s.heat*=Math.exp(-dt*(k===2?2.5:1.6));s.pump*=Math.exp(-dt*7);if(k!==i){s.spin*=Math.exp(-dt*3)}}
+ for(let k=0;k<WDEF.length;k++){const s=CB.ws[k];s.cd-=dt;s.heat*=Math.exp(-dt*(k===2?2.5:1.6));s.pump*=Math.exp(-dt*7);if(k!==i){s.spin*=Math.exp(-dt*3)}}
  const W=WDEF[i];
  if(W.k==='arc'){if(trig){arcTick(dt,mzW,f);SND.arc(true)}else{CB.arcs=[];SND.arc(false)}}
  else{SND.arc(false);CB.arcs=[];
@@ -1124,7 +2327,7 @@ function cbStep(dt){doorsStep(dt);CB.hsT=(CB.hsT||0)-dt;CB.hm-=dt;CB.lastHurt+=d
   if(!P.own){let hit=null,ht=2;for(const m of CB.ms){if(m.st)continue;for(const h of m.H){const t=segSph(p0,P.p,h,h[3]+(P.k==='orb'?.1:0));if(t>=0&&t<ht){ht=t;hit=m}}}
    if(hit){const hp=lerp3(p0,P.p,ht);P.life=-1;if(P.k==='orb')explode(hp,P.rad,P.dm,P.c);else dmgM(hit,P.dm,hp,norm(P.v));continue}}
   else{if(segDist(c,p0,P.p)<.45){hurt(P.dm);P.life=-1;burst(P.p,10,P.c,3,.07,.4);continue}}
-  const wh=wallHit(P.p);if(wh){P.life=-1;if(P.k==='orb')explode(p0,P.rad,P.dm,P.c);else{burst(p0,P.own?8:6,P.c,3.5,.055,.4);flash(p0,P.c,1.2,4);if(Math.random()<.5)SND.hit(1500+Math.random()*500,.05,.012,'bandpass',4)}}}
+  const wh=wallHit(P.p);if(wh){P.life=-1;if(P.k==='orb')explode(p0,P.rad,P.dm,P.c);else{burst(p0,P.own?8:6,P.c,3.5,.055,.4);flash(p0,P.c,1.2,4);if(Math.random()<.5)SND.knock(300+Math.random()*120,.03)}}}
  CB.pj=CB.pj.filter(P=>P.life>0);
  // обломки
  for(const g of CB.gb){g.life-=dt;g.v[1]-=9.8*dt;g.p=mad(g.p,g.v,dt);g.an+=g.av*dt;const fr=g.r*.6;if(g.p[1]<fr){g.p[1]=fr;g.v[1]*=-.32;g.v[0]*=.6;g.v[2]*=.6;g.av*=.6}
@@ -1173,12 +2376,395 @@ function drawM(m){const V=m.V,A={c:V.arm,s:V.sd,f:m.fl},A2={c:V.acc,s:V.sd+.3,f:
   if(!m.st)for(let rr=0;rr<V.nr;rr++){const ax=ringAx(m,rr),b=basis(ax,[.3,.8,.2]),R2=r*(1.6+rr*.5);for(let j=0;j<V.nk;j++){const a=j/V.nk*TAU+m.t*(.6+rr*.4)*(rr%2?-1:1),rd=add(mul(b[0],Math.cos(a)),mul(b[1],Math.sin(a))),tn=add(mul(b[0],-Math.sin(a)),mul(b[1],Math.cos(a)));
    put("B",mad(m.p,rd,R2),mul(tn,.13),mul(rd,.06),mul(b[2],.05),j%4===0?E(.7):A)}}}}
 function ik(hip,foot,l1,l2,bend){const d=sub(foot,hip);let L=len(d)||1e-4;const dn=mul(d,1/L);L=Math.min(L,l1+l2-.01);const a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a));const pp=norm(sub(bend,mul(dn,dot(bend,dn))));return add(hip,add(mul(dn,a),mul(pp,h)))}
+const FLESH=[[.55,.2,.13],[.48,.33,.24],[.32,.4,.27],[.55,.45,.32],[.4,.22,.34],[.27,.34,.42],[.6,.3,.18]];
+
+// ===================== v0.4 слой: существа — коробочное моделирование и скелет =====================
+// Приёмы werkkzeug/.kkrieger (открытый код farbrausch, BSD), свой код и свои существа:
+//  1) клетка-коробка (труба колец по хребту), 2) выдавливание граней по шагам: каждый шаг сдвиг, сужение
+//  (s^(1/n)) и поворот рамки — так растут лапы, рога, щупальца, челюсти, 3) сглаживающее подразбиение
+//  (Catmull-Clark) превращает клетку в живую форму, 4) шум по нормали — бугры и мышцы,
+//  5) кости цепочкой (BoneChain): у каждой вершины 4 соседние кости с весами Catmull-Rom,
+//  6) анимация формулами: волна бежит по цепочке костей (BoneTrain), ноги — по IK, щупальца — с инерцией.
+// Модели и вид .kkrieger не копируются — только приёмы.
+const rotA=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),d=dot(a,v),x=cross(a,v);return[v[0]*c+x[0]*s+a[0]*d*(1-c),v[1]*c+x[1]*s+a[1]*d*(1-c),v[2]*c+x[2]*s+a[2]*d*(1-c)]};
+function KM(){return{P:[],W:[],F:[]}}
+function kV(M,p,w){M.P.push(p);M.W.push(w);return M.P.length-1}
+// веса Catmull-Rom по цепочке костей (как MinMesh_BoneChain)
+function crW(ch,u){const n=ch.length;if(n===1)return{[ch[0]]:1};u=clamp(u,0,n-1-1e-6);const i=Math.floor(u),f=u-i,f2=f*f,f3=f2*f,
+ w=[-.5*f3+f2-.5*f,1.5*f3-2.5*f2+1,-1.5*f3+2*f2+.5*f,.5*f3-.5*f2],o={};for(let k=0;k<4;k++){const b=ch[clamp(i-1+k,0,n-1)];o[b]=(o[b]||0)+w[k]}return o}
+function wAvg(L){const o={},k=1/L.length;for(const w of L)for(const b in w)o[b]=(o[b]||0)+w[b]*k;return o}
+function wMix(a,b,t){const o={};for(const k in a)o[k]=(o[k]||0)+a[k]*(1-t);for(const k in b)o[k]=(o[k]||0)+b[k]*t;return o}
+const fC=(M,v)=>{let c=[0,0,0];for(const i of v)c=add(c,M.P[i]);return mul(c,1/v.length)};
+function fNr(M,v){let n=[0,0,0];for(let i=0;i<v.length;i++){const a=M.P[v[i]],b=M.P[v[(i+1)%v.length]];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1])}return n}
+const fN=(M,v)=>norm(fNr(M,v));
+// труба колец (клетка тела); грани ориентированы наружу
+function loft(M,R,o){const I=R.map(r=>r.pts.map(q=>kV(M,add(r.c,add(mul(r.X,q[0]),mul(r.Y,q[1]))),r.w))),n=R[0].pts.length,side=[];
+ const put=(v,ref,tag)=>{const f={v,m:o.m,pal:o.pal||0,tag};if(dot(fNr(M,v),sub(fC(M,v),ref))<0)f.v=v.slice().reverse();M.F.push(f);return M.F.length-1};
+ const nr=o.closed?R.length:R.length-1;
+ for(let i=0;i<nr;i++){const i2=(i+1)%R.length,ref=o.ref?o.ref(i):lerp3(R[i].c,R[i2].c,.5);side.push([]);for(let j=0;j<n;j++)side[i].push(put([I[i][j],I[i][(j+1)%n],I[i2][(j+1)%n],I[i2][j]],ref,{i,j}))}
+ const c0=o.cap0?put(I[0].slice(),R[1].c,{cap:0}):-1,c1=o.cap1?put(I[R.length-1].slice(),R[R.length-2].c,{cap:1}):-1;return{I,side,c0,c1}}
+const ring=(n,a,b,e=1,ph=0,lob=0)=>{const o=[];for(let j=0;j<n;j++){const t=ph+j/n*TAU,c=Math.cos(t),s=Math.sin(t),k=1+lob*Math.cos(t*n/2);o.push([Math.sign(c)*Math.pow(Math.abs(c),e)*a*k,Math.sign(s)*Math.pow(Math.abs(s),e)*b*k])}return o};
+// выдавливание грани по шагам: d — сдвиг, s — сужение за шаг, r — поворот рамки [кивок, поворот, скрутка], w — веса костей
+function extrude(M,fi,steps,o={}){const F=M.F[fi];let rg=F.v.slice();const c0=fC(M,rg);let N=fN(M,rg),T=sub(M.P[rg[0]],c0);T=norm(sub(T,mul(N,dot(T,N))));let B=cross(N,T);
+ const loc=rg.map(i=>{const d=sub(M.P[i],c0);return[dot(d,T),dot(d,B),dot(d,N)]});let c=c0,sx=1,sy=1;const rings=[{c:c0,N,T,B}];
+ for(let k=0;k<steps.length;k++){const st=steps[k];
+  if(st.r){if(st.r[0]){N=rotA(N,T,st.r[0]);B=cross(N,T)}if(st.r[1]){N=rotA(N,B,st.r[1]);T=norm(cross(B,N))}if(st.r[2]){T=rotA(T,N,st.r[2]);B=cross(N,T)}}
+  if(st.pull){N=norm(lerp3(N,st.pull[0],st.pull[1]));T=norm(sub(T,mul(N,dot(T,N))));B=cross(N,T)}
+  c=mad(c,N,st.d);const s=st.s==null?[1,1]:st.s.length?st.s:[st.s,st.s];sx*=s[0];sy*=s[1];
+  const w=typeof st.w==='function'?st.w(k):st.w,m=st.m!=null?st.m:o.m!=null?o.m:F.m,pal=st.pal!=null?st.pal:o.pal!=null?o.pal:F.pal;
+  const nr=loc.map(l=>kV(M,add(c,add(add(mul(T,l[0]*sx),mul(B,l[1]*sy)),mul(N,l[2]))),w));
+  for(let j=0;j<rg.length;j++){const a=rg[j],b=rg[(j+1)%rg.length];M.F.push({v:[a,b,nr[(j+1)%rg.length],nr[j]],m,pal,tag:{ex:k}})}
+  rg=nr;rings.push({c,N,T,B})}
+ F.v=rg;if(o.capM!=null)F.m=o.capM;if(o.capPal!=null)F.pal=o.capPal;F.tag={ex:'cap'};return rings}
+// сглаживающее подразбиение Catmull-Clark: позиции и веса костей
+function subdiv(M){const P=M.P,W=M.W,F=M.F,nv=P.length,E=new Map(),ek=(a,b)=>a<b?a*1048576+b:b*1048576+a;
+ const fp=F.map(f=>fC(M,f.v)),fw=F.map(f=>wAvg(f.v.map(i=>W[i])));
+ F.forEach((f,fi)=>{const v=f.v;for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length],k=ek(a,b);let e=E.get(k);if(!e){e={a,b,f:[]};E.set(k,e)}e.f.push(fi)}});
+ const NP=P.slice(),NW=W.slice();
+ for(const e of E.values()){if(e.f.length===2){NP.push(mul(add(add(P[e.a],P[e.b]),add(fp[e.f[0]],fp[e.f[1]])),.25));NW.push(wAvg([W[e.a],W[e.b],fw[e.f[0]],fw[e.f[1]]]))}else{NP.push(lerp3(P[e.a],P[e.b],.5));NW.push(wAvg([W[e.a],W[e.b]]))}e.i=NP.length-1}
+ const vf=Array.from({length:nv},()=>[]),ve=Array.from({length:nv},()=>[]);F.forEach((f,fi)=>f.v.forEach(i=>vf[i].push(fi)));for(const e of E.values()){ve[e.a].push(e);ve[e.b].push(e)}
+ for(let i=0;i<nv;i++){const n=ve[i].length;if(!n||ve[i].some(e=>e.f.length<2)||vf[i].length!==n)continue;let Q=[0,0,0];for(const fi of vf[i])Q=add(Q,fp[fi]);Q=mul(Q,1/n);let Rr=[0,0,0];for(const e of ve[i])Rr=add(Rr,lerp3(P[e.a],P[e.b],.5));Rr=mul(Rr,1/n);
+  NP[i]=mul(add(add(Q,mul(Rr,2)),mul(P[i],n-3)),1/n)}
+ const NF=[];F.forEach((f,fi)=>{const v=f.v,k=v.length;NP.push(fp[fi]);NW.push(fw[fi]);const c=NP.length-1;for(let j=0;j<k;j++){const a=v[j];NF.push({v:[a,E.get(ek(a,v[(j+1)%k])).i,c,E.get(ek(v[(j-1+k)%k],a)).i],m:f.m,pal:f.pal,tag:f.tag})}});
+ M.P=NP;M.W=NW;M.F=NF}
+function vNormals(M){const n=M.P.map(()=>[0,0,0]);for(const f of M.F){const fn=fNr(M,f.v);for(const i of f.v){const a=n[i];a[0]+=fn[0];a[1]+=fn[1];a[2]+=fn[2]}}return n.map(norm)}
+const h3=(x,y,z)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,1440662683);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+function vn3(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Zq=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Zq,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);let r=0;
+ for(let k=0;k<8;k++){const a=k&1,b=(k>>1)&1,c=k>>2;r+=h3(X+a,Y+b,Zq+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w)}return r}
+// бугры и мышцы: смещение по нормали шумом (как Mesh_Perlin); filt — где можно
+function bumps(M,amp,fr,sd,filt){const n=vNormals(M);for(let i=0;i<M.P.length;i++){const p=M.P[i];if(filt&&!filt(i))continue;const v=vn3(p[0]*fr+sd,p[1]*fr,p[2]*fr)*.7+vn3(p[0]*fr*2.3,p[1]*fr*2.3+sd,p[2]*fr*2.3)*.3;M.P[i]=mad(p,n[i],(v-.5)*2*amp)}}
+// в буферы: свои нормали у каждого материала (жёсткие кромки пластин), AO по вогнутости, 4 кости с весами
+function bake6(M){const fn=M.F.map(f=>fNr(M,f.v)),key=new Map(),acc=[],V=[],I=[],adj=M.P.map(()=>new Set());
+ for(const f of M.F){const v=f.v;for(let i=0;i<v.length;i++){adj[v[i]].add(v[(i+1)%v.length]);adj[v[i]].add(v[(i-1+v.length)%v.length])}}
+ const sn=vNormals(M),ao=M.P.map((p,i)=>{let c=[0,0,0],L=0;for(const j of adj[i]){c=add(c,M.P[j]);L+=len(sub(M.P[j],p))}const k=adj[i].size||1;c=mul(c,1/k);L=L/k||1;return clamp(1-2.4*dot(sub(c,p),sn[i])/L,.42,1)});
+ const gid=(i,f)=>{const k=i*256+f.m*8+f.pal;let r=key.get(k);if(r==null){r=acc.length;key.set(k,r);acc.push({i,f,n:[0,0,0]})}return r};
+ M.F.forEach((f,fi)=>{const ids=f.v.map(i=>gid(i,f));for(const r of ids){const a=acc[r].n;a[0]+=fn[fi][0];a[1]+=fn[fi][1];a[2]+=fn[fi][2]}for(let j=1;j<ids.length-1;j++)I.push(ids[0],ids[j],ids[j+1])});
+ for(const r of acc){const i=r.i,p=M.P[i],n=norm(r.n),ax=Math.abs(n[0]),ay=Math.abs(n[1]),az=Math.abs(n[2]),u=ax>=ay&&ax>=az?[p[2],p[1]]:ay>=az?[p[0],p[2]]:[p[0],p[1]];
+  const ws=Object.entries(M.W[i]).map(([b,w])=>[+b,w]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);let s=0;for(const w of ws)s+=w[1];while(ws.length<4)ws.push([ws[0]?ws[0][0]:0,0]);
+  V.push(p[0],p[1],p[2],n[0],n[1],n[2],u[0]*2.6,u[1]*2.6,r.f.m,h3(i,7,3),ao[i],r.f.pal,ws[0][0],ws[1][0],ws[2][0],ws[3][0],ws[0][1]/s,ws[1][1]/s,ws[2][1]/s,ws[3][1]/s)}
+ return{v:new Float32Array(V),i:acc.length>65535?new Uint32Array(I):new Uint16Array(I),tris:I.length/3}}
+// кость: родитель, точка покоя, направление и «верх» в покое
+const bone=(B,par,p,d,u)=>{B.push({par,p,d:norm(d),u:norm(u||[0,1,0])});return B.length-1};
+const MFL=12,MAR=10,MGL=11;// плоть, броня, свечение
+// ---------- пять видов: из коробки и выдавливаний, всё по seed ----------
+function buildCrawler(V,R,lv){const M=KM(),B=[],n=V.n,sp=V.w*1.45,spine=[];for(let i=0;i<n;i++)spine.push(bone(B,-1,[0,0,-i*sp],[0,0,1]));
+ const prof=t=>V.w*(1-t*.55)*(1+.12*Math.sin(t*PI*1.6))*(t<.08?.9:1),rings=[];
+ for(let q=0;q<=2*(n-1);q++){const u=q/2,t=u/(n-1),r=prof(t),flat=.82+R()*.05;rings.push({c:[0,(q%2?.03:0)*V.w,-u*sp],X:[1,0,0],Y:[0,1,0],pts:ring(8,r*1.15,r*flat,.8,PI/8),w:crW(spine,u)})}
+ rings.push({c:[0,0,-(n-1)*sp-sp*.55],X:[1,0,0],Y:[0,1,0],pts:ring(8,prof(1)*.5,prof(1)*.4,.8,PI/8),w:crW(spine,n-1)});rings.reverse();
+ const L=loft(M,rings,{m:MFL,pal:0,cap0:1,cap1:1}),nr=rings.length,ri=q=>nr-1-q;// q — кольцо от головы
+ // голова: морда выдавливанием, глаза, жвалы
+ const H=[...spine.map(()=>0)];const head=spine[0];
+ extrude(M,L.c1,[{d:sp*.3,s:.82,w:crW(spine,0)},{d:sp*.24,s:.66,w:crW(spine,0)},{d:sp*.12,s:.5,w:crW(spine,0),m:MAR,pal:1}]);
+ const mand=[],side=L.side[ri(1)];for(const sx of [-1,1]){const j=sx<0?4:6,f=side[j];const mb=bone(B,head,fC(M,M.F[f].v),[sx*.3,-.2,1]);mand.push(mb);
+  extrude(M,f,[{d:sp*.18,s:.8,r:[0,-sx*.25,0],w:crW([head,mb],.6),m:MAR,pal:1},{d:sp*.3,s:.78,r:[0,-sx*.4,0],w:crW([head,mb],1)},{d:sp*.28,s:.6,r:[.2,-sx*.55,0],w:crW([head,mb],1)},{d:sp*.12,s:.3,r:[0,-sx*.4,0],w:crW([head,mb],1)}])}
+ const eyes=[];for(let e=0;e<V.ne;e++){const f=L.side[ri(1)][e%2?0:2];if(f==null)continue;extrude(M,f,[{d:V.w*.05,s:.7,w:crW(spine,0)},{d:V.w*.06,s:.6,w:crW(spine,0)}],{capM:MGL,capPal:2})}
+ // спина: пластины-сегменты, шипы через один
+ for(let q=2;q<2*(n-1);q+=2){const i=q/2,row=L.side[ri(q)];for(const j of [0,1,2]){const f=row[j];extrude(M,f,[{d:V.w*.07,s:1.06,w:crW(spine,i),m:MAR,pal:1},{d:V.w*.05,s:.86,w:crW(spine,i)}])}
+  if(V.spk&&i%2)extrude(M,row[1],[{d:V.w*.18,s:.6,r:[-.3,0,0],w:crW(spine,i),m:MAR,pal:1},{d:V.w*.2,s:.55,r:[-.35,0,0],w:crW(spine,i)},{d:V.w*.16,s:.4,r:[-.4,0,0],w:crW(spine,i)}])}
+ // лапы: из нижних боковых граней, наружу и вниз (своя кость у каждой)
+ const legs=[];if(V.legs)for(let i=1;i<n-1;i++)for(const sx of [-1,1]){const f=L.side[ri(2*i)][sx<0?3:7],c=fC(M,M.F[f].v),lb=bone(B,spine[i],c,[sx,-.3,0]);legs.push({b:lb,i,sx});
+  extrude(M,f,[{d:V.w*.35,s:.7,w:crW([spine[i],lb],.7)},{d:V.w*.45,s:.75,r:[0,0,0],pull:[[sx*.3,-1,.15],.75],w:crW([spine[i],lb],1)},{d:V.w*.38,s:.55,pull:[[0,-1,.25],.6],w:crW([spine[i],lb],1),m:MAR,pal:1},{d:V.w*.18,s:.3,w:crW([spine[i],lb],1)}])}
+ if(lv)subdiv(M);bumps(M,V.w*.05,9/V.sz,V.sd*40);return{M,B,spine,mand,legs}}
+function buildMedusa(V,R,lv){const M=KM(),B=[],r=V.r,nt=V.nt,ns=nt*2,bell=bone(B,-1,[0,0,0],[0,1,0],[0,0,1]),rings=[];
+ for(let q=0;q<=6;q++){const t=q/6,y=r*(.62-t*.92),rad=r*Math.max(.18,Math.sin(Math.min(1,.18+t*.9)*PI*.5))*(1+.06*Math.sin(t*PI*3)),lob=t>.7?.1:0;rings.push({c:[0,y,0],X:[1,0,0],Y:[0,0,1],pts:ring(ns,rad,rad,1,0,lob),w:{[bell]:1}})}
+ const L=loft(M,rings,{m:MFL,pal:0,cap0:1,cap1:1});
+ // нижняя сторона купола: впадина и светящееся ядро, ротовые руки
+ extrude(M,L.c1,[{d:-r*.32,s:.7,w:{[bell]:1}},{d:-r*.12,s:.65,w:{[bell]:1},m:MGL,pal:2}]);
+ const oral=bone(B,bell,[0,-r*.2,0],[0,-1,0],[0,0,1]);
+ // щупальца: каждое из своей грани края, много шагов вниз с сужением, кости цепочкой
+ const tents=[],steps=V.nb*2,nbn=4;for(let k=0;k<nt;k++){const f=L.side[5][2*k],c=fC(M,M.F[f].v),ch=[bell];let p=c;const dl=.17*V.sz*1.25*V.nb/steps;for(let b=0;b<nbn;b++){ch.push(bone(B,b?ch[b]:bell,p,[0,-1,0],[Math.cos(k/nt*TAU),0,Math.sin(k/nt*TAU)]));p=add(p,[0,-dl*steps/nbn,0])}
+  tents.push(ch);const st=[];for(let s=0;s<steps;s++){const u=.6+s/(steps-1)*(nbn-.6);st.push({d:dl,s:s===0?.7:.9,pull:s<2?[[0,-1,0],.7]:null,r:[0,0,(s%2?.2:-.2)],w:crW(ch,u),m:s>steps-3?MGL:MFL,pal:s>steps-3?2:1})}
+  extrude(M,f,st)}
+ for(let k=0;k<nt;k++){const f=L.side[5][2*k+1];extrude(M,f,[{d:r*.06,s:.7,w:{[bell]:1},m:MGL,pal:2},{d:r*.04,s:.5,w:{[bell]:1}}])}
+ for(let k=0;k<ns;k+=3){const f=L.side[2][k];extrude(M,f,[{d:r*.05,s:1.05,w:{[bell]:1},m:MAR,pal:1},{d:r*.03,s:.8,w:{[bell]:1}}])}
+ if(lv)subdiv(M);bumps(M,r*.03,7,V.sd*30);return{M,B,bell,tents,oral}}
+function buildDrone(V,R,lv){const M=KM(),B=[],r=V.r,body=bone(B,-1,[0,0,0],[0,0,1]),rings=[];
+ for(let q=0;q<=4;q++){const t=q/4,z=r*(1.3-t*2.6),rad=r*(.55+.5*Math.sin(t*PI))*(q===0?.7:1);rings.push({c:[0,0,z],X:[1,0,0],Y:[0,1,0],pts:ring(6,rad,rad*.8,.9,PI/6),w:{[body]:1}})}
+ const L=loft(M,rings,{m:MAR,pal:0,cap0:1,cap1:1});
+ extrude(M,L.c0,[{d:r*.35,s:.75,w:{[body]:1}},{d:r*.2,s:.6,w:{[body]:1}}],{capM:MGL,capPal:2});
+ const wing=[];for(const sx of [-1,1]){const f=L.side[1][sx<0?2:5]??L.side[1][0],c=fC(M,M.F[f].v),wb=bone(B,body,c,[sx,0,0],[0,1,0]);wing.push(wb);
+  extrude(M,f,[{d:r*.15,s:[.5,.9],w:crW([body,wb],.8)},{d:V.wg*.45,s:[.35,1.8],w:{[wb]:1},m:MAR,pal:1},{d:V.wg*.45,s:[.6,1.1],w:{[wb]:1}},{d:V.wg*.2,s:[.5,.5],w:{[wb]:1}}])}
+ for(const j of [3,4])for(const q of [1,2]){const f=L.side[q][j];extrude(M,f,[{d:r*.25,s:.5,w:{[body]:1}},{d:r*.5,s:.6,pull:[[0,-1,-.3],.8],w:{[body]:1}},{d:r*.3,s:.4,w:{[body]:1}}])}
+ for(const j of [0,1]){const f=L.side[0][j];extrude(M,f,[{d:r*.12,s:.5,w:{[body]:1}},{d:r*.6,s:.4,pull:[[0,.4,1],.7],w:{[body]:1}},{d:r*.1,s:1.4,w:{[body]:1},m:MGL,pal:2}])}
+ let tail=-1;if(V.tail){tail=bone(B,body,[0,0,-r*1.3],[0,0,-1],[0,1,0]);extrude(M,L.c1,[{d:r*.4,s:.7,w:crW([body,tail],1)},{d:r*.45,s:.6,r:[.35,0,0],w:{[tail]:1}},{d:r*.4,s:.35,r:[.4,0,0],w:{[tail]:1},m:MGL,pal:2}])}
+ if(lv)subdiv(M);return{M,B,body,wing,tail}}
+function buildStrider(V,R,lv,legsDef){const M=KM(),B=[],hl=V.hl,tor=bone(B,-1,[0,0,0],[0,0,1]),rings=[];
+ for(let q=0;q<=4;q++){const t=q/4,z=hl[2]*(t*2-1),k=.82+.18*Math.sin(t*PI);rings.push({c:[0,(t-.5)*hl[1]*.15,z],X:[1,0,0],Y:[0,1,0],pts:ring(8,hl[0]*k,hl[1]*k,.45,PI/8),w:{[tor]:1}})}
+ const L=loft(M,rings,{m:MAR,pal:0,cap0:1,cap1:1});
+ for(const q of [1,2]){extrude(M,L.side[q][1],[{d:hl[1]*.25,s:[1.05,.95],w:{[tor]:1},m:MAR,pal:1},{d:hl[1]*.18,s:.8,w:{[tor]:1}}]);for(const j of [0,2])extrude(M,L.side[q][j],[{d:hl[1]*.12,s:.9,w:{[tor]:1},m:MAR,pal:1}])}
+ for(const q of [1,2,3])for(const j of [3,7]){const f=L.side[q][j];if(R()<.6)extrude(M,f,[{d:0,s:[.8,.35],w:{[tor]:1}},{d:-hl[0]*.04,s:.9,w:{[tor]:1}}],{capM:MGL,capPal:2});else extrude(M,f,[{d:hl[0]*.06,s:.85,w:{[tor]:1},m:MAR,pal:1},{d:hl[0]*.03,s:.7,w:{[tor]:1}}])}
+ for(let q=0;q<4;q++){const f=L.side[q][1];if(q&&q<3)continue;extrude(M,f,[{d:hl[1]*.15,s:[.5,.6],w:{[tor]:1},m:MAR,pal:1},{d:hl[1]*.25,s:.6,r:[-.3,0,0],w:{[tor]:1}},{d:hl[1]*.2,s:.4,r:[-.3,0,0],w:{[tor]:1}}])}
+ // шея и голова, забрало светится, челюсть отдельной костью
+ const neckC=[0,0,hl[2]],head=bone(B,tor,add(neckC,[0,0,.12]),[0,0,1]);
+ const hr=extrude(M,L.c1,[{d:.12,s:.62,w:crW([tor,head],.6)},{d:.16,s:[1.15,1.05],w:{[head]:1},m:MAR,pal:1},{d:.14,s:.92,w:{[head]:1}},{d:.08,s:.7,w:{[head]:1}},{d:0,s:[.75,.3],w:{[head]:1}},{d:-.04,s:.9,w:{[head]:1}}],{capM:MGL,capPal:2});
+ for(const sx of [-1,1]){const f=M.F.findIndex((f2,i)=>f2.tag&&f2.tag.ex===1&&dot(fN(M,f2.v),[sx*.5,.85,0])>.6);if(f>=0)extrude(M,f,[{d:.06,s:.7,w:{[head]:1},m:MAR,pal:1},{d:.12,s:.7,r:[-.4,0,0],w:{[head]:1}},{d:.1,s:.5,r:[-.5,0,0],w:{[head]:1}},{d:.06,s:.3,w:{[head]:1}}])}
+ const jaw=bone(B,head,hr[2].c,[0,-.4,1]);
+ // ноги: бедро, голень, ступня — каждая своя оболочка, кости по IK
+ const legs=[];for(const ld of legsDef){const hip=[ld.sx*hl[0]*.92,-hl[1]*.3,ld.hz*hl[2]*.8],foot=[ld.sx*(hl[0]+.62*V.sz),-1.05*V.sz,ld.hz*hl[2]*1.15],kn=ik(hip,foot,V.l1,V.l2,[ld.sx*.7,1,0]);
+  const th=bone(B,tor,hip,sub(kn,hip),[0,0,1]),sh=bone(B,th,kn,sub(foot,kn),[0,0,1]),ft=bone(B,sh,foot,[0,0,1],[0,1,0]);legs.push({th,sh,ft,hip,kn,foot});
+  const tube=(a,b,r0,r1,ch,u0,u1,n=6,m=MAR,pal=0)=>{const d=norm(sub(b,a)),x=norm(cross(Math.abs(d[1])>.9?[1,0,0]:UP,d)),y=cross(d,x),R2=[];for(let q=0;q<=4;q++){const t=q/4,rr=lerp1(r0,r1,t)*(1+.25*Math.sin(t*PI));R2.push({c:lerp3(a,b,t),X:x,Y:y,pts:ring(n,rr,rr*.85,.8),w:crW(ch,lerp1(u0,u1,t))})}return loft(M,R2,{m,pal,cap0:1,cap1:1})};
+  const T1=tube(hip,kn,.11*V.sz,.08*V.sz,[tor,th,sh],.6,1.6),T2=tube(kn,foot,.075*V.sz,.05*V.sz,[th,sh,ft],1.2,1.9,6,MAR,1);
+  extrude(M,T1.side[3][1],[{d:.08,s:.6,w:{[th]:1},m:MAR,pal:1},{d:.1,s:.4,r:[0,0,0],w:{[th]:1}}]);
+  const fr=[];for(let q=0;q<=2;q++){fr.push({c:add(foot,[0,.03,(q-1)*.12]),X:[1,0,0],Y:[0,1,0],pts:ring(6,.12*V.sz*(q===1?1:.75),.05,.6,PI/6),w:{[ft]:1}})}const FT=loft(M,fr,{m:MAR,pal:1,cap0:1,cap1:1});
+  for(const j of [0,2])extrude(M,FT.side[1][j]??FT.side[1][0],[{d:.04,s:.7,w:{[ft]:1}},{d:.08,s:.6,pull:[[0,-.3,1],.8],w:{[ft]:1}},{d:.05,s:.3,pull:[[0,-1,.5],.6],w:{[ft]:1},m:STEEL}])}
+ let guns=[];if(V.gun)for(const sx of [-1,1]){const f=L.side[3][sx<0?2:0];extrude(M,f,[{d:.06,s:.6,w:{[tor]:1}},{d:.22,s:.9,pull:[[0,0,1],.9],w:{[tor]:1},m:STEEL},{d:.14,s:.8,w:{[tor]:1}}],{capM:MGL,capPal:2});guns.push(1)}
+ if(lv)subdiv(M);bumps(M,.012,6,V.sd*20);return{M,B,tor,head,jaw,legs}}
+function buildSentinel(V,R,lv){const M=KM(),B=[],r=V.r,core=bone(B,-1,[0,0,0],[0,0,1]),rings=[];
+ for(let q=0;q<=6;q++){const t=q/6,a=(t*.9+.05)*PI,z=-Math.cos(a)*r,rad=Math.sin(a)*r;rings.push({c:[0,0,z],X:[1,0,0],Y:[0,1,0],pts:ring(12,rad,rad),w:{[core]:1}})}
+ const L=loft(M,rings,{m:MAR,pal:0,cap0:1,cap1:1});
+ extrude(M,L.c1,[{d:-r*.14,s:.78,w:{[core]:1},m:MAR,pal:1},{d:r*.03,s:.62,w:{[core]:1},m:MGL,pal:2},{d:-r*.02,s:.4,w:{[core]:1},m:MGL,pal:2}]);
+ const pet=[];for(let j=0;j<12;j+=2){const f=L.side[5][j],c=fC(M,M.F[f].v),pb2=bone(B,core,c,sub(c,[0,0,0]),[0,0,1]);pet.push({b:pb2,a:j/12*TAU});
+  extrude(M,f,[{d:r*.08,s:1.02,w:crW([core,pb2],1),m:MAR,pal:1},{d:r*.22,s:.75,pull:[[0,0,1],.5],w:{[pb2]:1}},{d:r*.2,s:.55,pull:[[0,0,1],.6],w:{[pb2]:1}},{d:r*.1,s:.3,w:{[pb2]:1}}])}
+ for(let q=1;q<=4;q++)for(let j=q%2;j<12;j+=2){const f=L.side[q][j];extrude(M,f,[{d:r*.05,s:.9,w:{[core]:1},m:MAR,pal:q%2?1:0}])}
+ extrude(M,L.c0,[{d:r*.15,s:.7,w:{[core]:1}},{d:r*.18,s:1.15,w:{[core]:1},m:STEEL},{d:r*.06,s:.7,w:{[core]:1},m:MGL,pal:2}]);
+ // кольца: тор из колец (замкнутая труба), шипы через шаг; каждое кольцо — своя кость
+ const rg=[];for(let k=0;k<V.nr;k++){const R2=r*(1.6+k*.5),rb=bone(B,core,[0,0,0],[0,0,1],[0,1,0]),tr=[],nseg=24;rg.push(rb);
+  for(let q=0;q<nseg;q++){const a=q/nseg*TAU,c=[Math.cos(a)*R2,Math.sin(a)*R2,0];tr.push({c,X:[Math.cos(a),Math.sin(a),0],Y:[0,0,1],pts:ring(4,.055,.07,1,PI/4),w:{[rb]:1}})}
+  const T=loft(M,tr,{m:MAR,pal:0,closed:1});
+  const step=Math.max(1,Math.round(nseg/V.nk*2));for(let q=0;q<nseg;q+=step){const f=T.side[q][3];extrude(M,f,[{d:.06,s:.6,w:{[rb]:1},m:q%(step*2)?MAR:MGL,pal:q%(step*2)?1:2},{d:.09,s:.4,w:{[rb]:1}}])}}
+ if(lv)subdiv(M);return{M,B,core,pet,rg}}
+// ---------- сборка вариантов (2 уровня: подробно / клетка) и видеокарта ----------
+const VS_SKIN=`#version 300 es
+layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 aD;layout(location=4)in vec4 aB;layout(location=5)in vec4 aW;
+uniform mat4 uVP;uniform vec4 uBn[144];uniform vec3 uCA,uCB;uniform vec4 uCE;uniform vec3 uFx;
+out vec3 vP;out vec3 vN;out vec2 vU;out vec4 vD;out vec4 vE;out vec2 vFx;
+void main(){vec4 q=vec4(aP,1.);vec3 p=vec3(0),n=vec3(0);
+ for(int k=0;k<4;k++){float w=aW[k];int b=int(aB[k]+.5)*3;vec4 r0=uBn[b],r1=uBn[b+1],r2=uBn[b+2];p+=w*vec3(dot(r0,q),dot(r1,q),dot(r2,q));n+=w*vec3(dot(r0.xyz,aN),dot(r1.xyz,aN),dot(r2.xyz,aN));}
+ vP=p;vN=n;vU=aU;float pl=aD.w;vE=pl>3.5?vec4(.42,.42,.45,0.):pl>2.5?vec4(.075,.07,.065,0.):pl>1.5?uCE:vec4(pl>.5?uCB:uCA,uCE.a*.3);vD=vec4(aD.x,fract(aD.y+uFx.z),aD.z,0.);vFx=uFx.xy;gl_Position=uVP*vec4(p,1.);}`;
+const PSK=prog(VS_SKIN,FS_SCENE),SKIN={},SKB=new Float32Array(48*12);
+function legsDefOf(V){const z=V.nl===2?[0]:V.nl===4?[.7,-.7]:[.8,0,-.8],o=[];for(const sx of [-1,1])for(const hz of z)o.push({sx,hz});return o}
+function skinOf(m){const V=m.V,k=m.sp+':'+V.key;let S=SKIN[k];if(S)return S;const t0=performance.now();S={lods:[]};
+ for(const lv of [1,0]){const R=RNG(V.key*7919+m.sp*131+lv*0),b=m.sp===0?buildCrawler(V,R,lv):m.sp===1?buildMedusa(V,R,lv):m.sp===2?buildDrone(V,R,lv):m.sp===3?buildStrider(V,R,lv,legsDefOf(V)):buildSentinel(V,R,lv);
+  const g=bake6(b.M),vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,g.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i,gl.STATIC_DRAW);
+  const st=80;[[0,3,0],[1,3,12],[2,2,24],[3,4,32],[4,4,48],[5,4,64]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,st,o)});gl.bindVertexArray(null);
+  S.lods.push({vao,vb,ib,n:g.i.length,type:g.i instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,tris:g.tris});if(lv)S.rig=b}
+ S.ms=Math.round(performance.now()-t0);SKIN[k]=S;SKIN.n=(SKIN.n|0)+1;return S}
+function freeSkins(){for(const k in SKIN){const S=SKIN[k];if(!S||!S.lods)continue;for(const L of S.lods){gl.deleteVertexArray(L.vao);gl.deleteBuffer(L.vb);gl.deleteBuffer(L.ib)}delete SKIN[k]}SKIN.n=0}
+// ---------- поза: у каждой кости — поворот от покоя и точка сустава ----------
+const M3=(x,y,z)=>[x,y,z];// столбцы
+const m3v=(R,v)=>[R[0][0]*v[0]+R[1][0]*v[1]+R[2][0]*v[2],R[0][1]*v[0]+R[1][1]*v[1]+R[2][1]*v[2],R[0][2]*v[0]+R[1][2]*v[1]+R[2][2]*v[2]];
+const m3m=(A,B2)=>[m3v(A,B2[0]),m3v(A,B2[1]),m3v(A,B2[2])];
+const axR=(a,t)=>[rotA([1,0,0],a,t),rotA([0,1,0],a,t),rotA([0,0,1],a,t)];
+const ID3=[[1,0,0],[0,1,0],[0,0,1]];
+function fr3(d,u){const z=norm(d);let x=cross(u,z);if(len(x)<1e-5)x=cross([1,0,0],z);x=norm(x);return[x,cross(z,x),z]}
+// поворот, который переводит рамку покоя (d,u) в рамку (D,U): R = Ft·Frᵀ
+function aimR(d,u,D,U){const A=fr3(d,u),T=fr3(D,U);const R=[[0,0,0],[0,0,0],[0,0,0]];for(let c=0;c<3;c++)for(let r=0;r<3;r++)R[c][r]=T[0][r]*A[0][c]+T[1][r]*A[1][c]+T[2][r]*A[2][c];return R}
+function pose6(m,S){const rig=S.rig,B=rig.B,V=m.V,P=B.map(()=>null),t=m.t,yaw=m.yaw,Ry=axR([0,1,0],yaw);
+ const set=(i,R,J,s=1)=>{P[i]={R,J,s}};
+ const child=(i,Rl,sc)=>{const b=B[i],p=P[b.par],R=m3m(p.R,Rl||ID3),J=add(p.J,mul(m3v(p.R,sub(b.p,B[b.par].p)),p.s));set(i,R,J,sc==null?p.s:sc)};
+ if(m.sp===0){const tr=m.tr,k=Math.max(2,Math.round(V.w*1.45/.07)),n=V.n,J=[];
+  for(let i=0;i<n;i++){const q=i===0?m.p:tr[Math.min(i*k,tr.length-1)],y=i===0?m.p[1]:(m.H[i]?m.H[i][1]:V.w);J.push([q[0],y,q[2]])}
+  for(let i=0;i<n;i++){let d=i===0?sub(J[0],J[1]):sub(J[i-1],J[i]);if(len(d)<1e-4)d=[Math.sin(yaw),0,Math.cos(yaw)];const up=rotA(UP,norm(d),Math.sin(t*5-i*.6)*.18);set(rig.spine[i],aimR([0,0,1],UP,d,up),J[i])}
+  const op=m.lg>0?.55:m.rear>0?.4:.08+Math.sin(t*5)*.06;rig.mand.forEach((b,j)=>child(b,axR([0,1,0],(j?-1:1)*op)));
+  for(const L of rig.legs){const ph=t*11-L.i*.8+(L.sx>0?PI:0),sw=Math.sin(ph)*.45,lift=Math.max(0,Math.cos(ph))*.35;child(L.b,m3m(axR([0,1,0],sw*L.sx),axR([0,0,1],-lift*L.sx)))}}
+ else if(m.sp===1){const pu=m.st?.97:1+.07*Math.sin(t*2.6),Rb=m.st?m3m(Ry,axR([1,0,0],clamp((2.3-m.p[1])*.6,0,1.2))):Ry;set(rig.bell,Rb,m.p,pu);child(rig.oral);
+  const vl=m3v([[Ry[0][0],Ry[1][0],Ry[2][0]],[Ry[0][1],Ry[1][1],Ry[2][1]],[Ry[0][2],Ry[1][2],Ry[2][2]]],m.v),limp=m.st?.15:1;
+  rig.tents.forEach((ch,k)=>{const a=k/rig.tents.length*TAU,tan=[-Math.sin(a),0,Math.cos(a)],rad=[Math.cos(a),0,Math.sin(a)];
+   for(let j=1;j<ch.length;j++){const w=(Math.sin(t*2.2-j*.75+k*1.3)*.22*limp+(m.st?.25:0))*(j/ch.length+.3),dr=clamp(-(vl[0]*rad[0]+vl[2]*rad[2])*.12,-.4,.4)*j/ch.length;
+    child(ch[j],m3m(axR(tan,w+dr),axR(rad,Math.cos(t*1.7-j*.6+k*2)*.15*limp)))}})}
+ else if(m.sp===2){let d=len(m.v)>.2?m.v.slice():[Math.sin(yaw),0,Math.cos(yaw)];if(m.dv)d[1]-=.6;const roll=clamp(-(m.v[0]*Math.cos(yaw)-m.v[2]*Math.sin(yaw))*.1,-.6,.6);
+  set(rig.body,aimR([0,0,1],UP,d,rotA(UP,norm(d),roll)),m.p);const fl=m.st?Math.sin(t*9)*.3:Math.sin(t*42+(m.ph||0)*3)*.85;rig.wing.forEach((b,j)=>child(b,axR([0,0,1],(j?-1:1)*fl)));if(rig.tail>=0)child(rig.tail,axR([1,0,0],m.dv?.7:Math.sin(t*3)*.2))}
+ else if(m.sp===3){if(!(m.by>0))m.by=1.05*V.sz;const F0=mFrame(m),tilt=m.st?m.cr*.4:Math.sin(t*2.1)*.03,Rt=m3m(Ry,axR([0,0,1],tilt)),J0=add(m.p,[0,m.by,0]);set(rig.tor,Rt,J0);
+  const c=chest(),la=clamp(angTo(yaw,Math.atan2(c[0]-m.p[0],c[2]-m.p[2])),-.6,.6);child(rig.head,m3m(axR([0,1,0],m.st?0:la),axR([1,0,0],m.cr>0?.25:Math.sin(t*1.3)*.05)));
+  child(rig.jaw,axR([1,0,0],m.cr>0?.55:m.st?.7:.08+Math.max(0,Math.sin(t*1.7))*.1));
+  rig.legs.forEach((L,j)=>{const lg=m.legs[j],b=B[L.th];const hip=add(J0,m3v(Rt,b.p));const foot=lg&&lg.f?lg.f:add(hip,[0,-m.by,0]);const out=mul(F0.x,lg?lg.sx:1);const kn=ik(hip,foot,V.l1,V.l2,add([0,1,0],mul(out,.7)));
+   set(L.th,aimR(B[L.th].d,B[L.th].u,sub(kn,hip),m3v(Rt,B[L.th].u)),hip);set(L.sh,aimR(B[L.sh].d,B[L.sh].u,sub(foot,kn),m3v(Rt,B[L.sh].u)),kn);set(L.ft,Ry,foot)})}
+ else{const c=chest(),sh=m.st?Math.max(.05,m.die/.75):1,d=sub(c,m.p),Rc=aimR([0,0,1],UP,d,UP);set(rig.core,Rc,m.p,sh);
+  const op=m.st?0:Math.min(1,m.ch*1.4)*.75+(m.fire>0?.4:0)+Math.sin(t*1.2)*.06;rig.pet.forEach(P2=>{const tan=[-Math.sin(P2.a),Math.cos(P2.a),0];child(P2.b,axR(tan,-op))});
+  rig.rg.forEach((b,rr)=>{const ax=ringAx(m,rr),sp2=t*(.6+rr*.4)*(rr%2?-1:1),R=aimR([0,0,1],[0,1,0],ax,rotA(fr3(ax,[.3,.8,.2])[1],ax,sp2));set(b,R,m.p,sh)})}
+ // в матрицы кожи: S = [R·s | J − R·s·p]
+ for(let i=0;i<B.length;i++){const q=P[i]||{R:ID3,J:B[i].p,s:1},R=q.R,s=q.s,p=B[i].p,rp=m3v(R,p);for(let r=0;r<3;r++){const o=i*12+r*4;SKB[o]=R[0][r]*s;SKB[o+1]=R[1][r]*s;SKB[o+2]=R[2][r]*s;SKB[o+3]=q.J[r]-rp[r]*s}}
+ return B.length}
+function drawSkins(B){if(!CB.ms.length)return[0,0];gl.useProgram(PSK.p);sceneU(PSK.u);const u=PSK.u;let n=0,tri=0;const maxD=Math.min(60,3.4/Z.zt.fog[3]+10);
+ for(const m of CB.ms){const v=sub(m.p,cam.p),d=len(v);if(d>maxD||(d>3&&dot(v,B.f)<-2.5))continue;if(m.die<0&&m.st)continue;const S=skinOf(m),L=S.lods[d>13?1:0];const nb=pose6(m,S);
+  gl.uniform4fv(u.uBn,SKB,0,nb*12);const V=m.V;gl.uniform3fv(u.uCA,V.fl||V.arm);gl.uniform3fv(u.uCB,V.ac2||V.acc);gl.uniform4f(u.uCE,V.eye[0],V.eye[1],V.eye[2],(m.sp===4?1.6+m.ch*5:m.sp===1?1.4+m.ch*6:2.2)*(m.st?.4:1));
+  const dis=m.st?(m.sp===3?clamp(1-m.die/1.5,0,1)*.85:m.sp===4?clamp(1-m.die/.75,0,1)*.7:m.sp===1?.15:0):0;gl.uniform3f(u.uFx,m.fl,dis,V.sd);
+  gl.bindVertexArray(L.vao);gl.drawElements(gl.TRIANGLES,L.n,L.type,0);n++;tri+=L.tris}
+ return[n,tri]}
+// витрина для бота: существо стоит перед камерой, живёт и дышит, но не ходит
+{const up0=upM;upM=function(m,dt){if(!m.hold)return up0(m,dt);const x=m.p[0],z=m.p[2];up0(m,dt);m.p[0]=x;m.p[2]=z;m.yaw=m.hold.y+Math.sin(m.t*.5)*m.hold.sw;if(m.sp===0&&m.tr){const a=[Math.sin(m.yaw),0,Math.cos(m.yaw)];for(let i=0;i<m.tr.length;i++){m.tr[i]=[x-a[0]*i*.07,m.tr[i][1],z-a[2]*i*.07]}}}}
+function showM(sp,dist,lat,h,yo,sw){CB.ms=[];CB.sp=[];CB.grp=[];CB.pj=[];const f=[Math.sin(pl.yaw),0,Math.cos(pl.yaw)],r=[Math.cos(pl.yaw),0,-Math.sin(pl.yaw)],p=[pl.x+f[0]*dist+r[0]*(lat||0),0,pl.z+f[2]*dist+r[2]*(lat||0)];
+ const m=mkM(sp,p,(Math.random()*1e9)|0);if(h!=null)m.p[1]=h;m.hold={y:pl.yaw+PI+(yo||0),sw:sw==null?.6:sw};m.yaw=m.hold.y;if(sp===2){m.G={c:m.p.slice()};m.rad=0;m.ph=0}return m}
+{const wd0=cbDrawWeapon;cbDrawWeapon=function(B,a,f){return CB.hideW?[0,0]:wd0(B,a,f)}}
+// витрина у горящей лампы: камера смотрит прямо на существо
+function showLit(sp,k,yo){const L=Z.lamps.filter(l=>l.on&&l.p[1]>1.2),l=L[(k|0)%L.length],q=Z.sp.near(l.p[0],l.p[2]),s0=clamp(q.s-[3.6,4.6,2.4,5,6.2][sp],3,Z.L-8);KForge.tp(s0);
+ const a=Z.sp.at(q.s),c=Z.cen(q.s),lat=clamp((l.p[0]-c[0])*a.n[0]+(l.p[2]-c[2])*a.n[2],-1,1)*.35,d=q.s-s0-.6;const m=showM(sp,d,lat,[null,2.1,1.6,null,2.3][sp],yo==null?.6:yo,.5);
+ const tg=[m.p[0],sp===0?.25:sp===3?1:m.p[1],m.p[2]],v=sub(tg,cam.p);pl.ty=pl.yaw=Math.atan2(v[0],v[2]);cam.yaw=pl.yaw;pl.tp=pl.pitch=cam.pitch=Math.atan2(v[1],Math.hypot(v[0],v[2]));CB.hideW=true;return{d,lamp:l.p}}
+function skinDbg(){const o=[];for(const m of CB.ms){const S=skinOf(m),nb=pose6(m,S),rig=S.rig,g=bake6((()=>{const R=RNG(m.V.key*7919+m.sp*131),b=m.sp===0?buildCrawler(m.V,R,0):m.sp===1?buildMedusa(m.V,R,0):m.sp===2?buildDrone(m.V,R,0):m.sp===3?buildStrider(m.V,R,0,legsDefOf(m.V)):buildSentinel(m.V,R,0);return b.M})());
+ let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],rm=[1e9,1e9,1e9],rx=[-1e9,-1e9,-1e9],ws=0,bad=0;const v=g.v;for(let i=0;i<v.length;i+=20){const p=[v[i],v[i+1],v[i+2],1];let q=[0,0,0],sw=0;for(let k=0;k<4;k++){const b=v[i+12+k]|0,w=v[i+16+k];sw+=w;if(b>=nb)bad++;for(let r=0;r<3;r++){const o2=b*12+r*4;q[r]+=w*(SKB[o2]*p[0]+SKB[o2+1]*p[1]+SKB[o2+2]*p[2]+SKB[o2+3])}}ws+=Math.abs(sw-1);
+  for(let r=0;r<3;r++){mn[r]=Math.min(mn[r],q[r]);mx[r]=Math.max(mx[r],q[r]);rm[r]=Math.min(rm[r],p[r]);rx[r]=Math.max(rx[r],p[r])}}
+ o.push({sp:m.sp,nb,mp:m.p.map(x=>+x.toFixed(2)),sk:[mn,mx].map(a=>a.map(x=>+x.toFixed(2))),rest:[rm,rx].map(a=>a.map(x=>+x.toFixed(2))),wsErr:+ws.toFixed(3),bad,mats:[...new Set(Array.from({length:v.length/20},(_,i)=>v[i*20+8]+'/'+v[i*20+11]))]})}return o}
+
+
+// ===================== v0.4 слой: оружие из многих деталей, перезарядка, перегрев, 2 новых выстрела =====================
+// Модель каждого оружия собирается тем же коробочным моделированием (кольца, выдавливание, ряды деталей),
+// подвижные части — свои кости: ствол (крутится, откат), магазин (перезарядка), затвор/цевьё, ядро (пульс).
+// Вид меняется по seed мира: форма корпуса, число стволов/рёбер/катушек, магазин, прицел, цвета.
+WDEF.push({nm:'Рикошет',ds:'диск-пила режет насквозь и трижды отскакивает от стен',k:'disc',cd:.62,v:21,dm:1.5,bnc:3,kick:.8,col:[1,.85,.35],ic:'M3 10h9v7H3zM12 11h5v5h-5zM24 4.5a8.5 8.5 0 1 0 .01 0zM5 17h4l-1 5H4z'},
+ {nm:'Рой ракет',ds:'четыре ракеты сами летят к ближним врагам и рвутся',k:'seek',cd:1.25,n:4,v:9,dm:1.3,rad:1.4,kick:.9,col:[1,.42,.25],ic:'M3 8h17v10H3zM20 9l6 1v2l-6 1zM20 14l6 1v2l-6 1zM6 18h4l-1 4H5z'});
+UNLOCK.push(27,35);for(let k=CB.ws.length;k<WDEF.length;k++){CB.ws.push({cd:0,heat:0,spin:0,ang:0,ch:0,pump:0});CB.shots.push(0)}
+// магазин и время перезарядки (0 — без магазина, у Дуги перегрев)
+const MAG=[14,6,0,5,60,4,3,2],RLT=[.95,1.35,0,1.25,1.6,1.45,1.15,1.5];
+for(let k=0;k<WDEF.length;k++)CB.ws[k].am=MAG[k];
+function wReload(i,force){const ws=CB.ws[i];if(!MAG[i]||ws.rl>0)return;if(!force&&ws.am>0)return;if(force&&ws.am>=MAG[i])return;ws.rl=RLT[i];SND.rl(0)}
+// звук боя по правилу «НИЗКИЕ РАЗНЫЕ ВЫСТРЕЛЫ»: никаких высоких — удар, саб, 808, треск пластинки, скрип, остановка плёнки, стуки
+Object.assign(SND,{
+ crk(dur,vol,lp){const c=this.ctx;if(!c||!this.on)return;const n=c.currentTime,L=Math.max(64,Math.ceil(c.sampleRate*dur)),b=c.createBuffer(1,L,c.sampleRate),d=b.getChannelData(0);
+  for(let k=0;k<L;k++)d[k]=Math.random()<.006?(Math.random()-.5)*2*(1-k/L):0;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=lp||900;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(this.master);s.start(n)},
+ knock(f,v){this.hit(f*(.9+Math.random()*.2),.045,v,'bandpass',6)},
+ sub(f0,f1,d,v){this.tone(f0,f1,d,v,'sine',260)},
+ tape(f,d,v){this.tone(f,f*.2,d,v,'sawtooth',380)},
+ shot(i){const r=this.root||49,j=.92+Math.random()*.16;
+  [()=>{this.knock(420*j,.07);this.sub(r*2.2*j,r*.8,.13,.13);this.crk(.06,.25)},
+   ()=>{this.hit(150*j,.42,.22,'lowpass',.8);this.sub(r*1.6,r*.45,.42,.18);this.crk(.25,.35,700);setTimeout(()=>this.knock(330,.06),330);setTimeout(()=>this.knock(260,.07),450)},
+   ()=>{},
+   ()=>{this.tape(r*3*j,.4,.06);this.hit(210,.3,.1,'lowpass',1);this.crk(.18,.22)},
+   ()=>{this.knock(520*j,.035);this.sub(r*1.8*j,r*.9,.06,.06)},
+   ()=>{this.sub(r*2.4,r*.5,.95,.2);this.hit(120,.55,.16,'lowpass',.7);this.crk(.45,.4,600);setTimeout(()=>this.tape(r*2,.35,.04),80)},
+   ()=>{this.hit(380*j,.16,.07,'bandpass',2);this.tone(r*3*j,r*1.4,.2,.05,'sawtooth',420);this.knock(300,.05)},
+   ()=>{this.hit(240*j,.5,.11,'lowpass',.9);this.sub(r*2,r*.7,.45,.11);for(let k=0;k<4;k++)setTimeout(()=>this.knock(360-k*30,.04),60+k*70)}][i]()},
+ charge(){const r=this.root||49;this.tone(r,r*3,.4,.06,'sine',360);this.crk(.4,.2,500)},
+ rl(k){if(k===0){this.knock(380,.06);setTimeout(()=>this.hit(240,.12,.05,'bandpass',2),150);this.crk(.2,.15,500)}else{this.knock(460,.07);setTimeout(()=>this.knock(300,.08),110);this.sub((this.root||49)*2,(this.root||49)*1.5,.12,.06)}},
+ vent(){this.hit(500,.8,.05,'bandpass',.6);this.tape((this.root||49)*2.5,.7,.05);this.crk(.6,.25,700)},
+ unl(){const r=this.root||49;this.bell(r*3,.06);setTimeout(()=>this.bell(r*4,.05),160)},
+ mdie(sp){const r=this.root||49;[()=>{this.tone(r*3,r*1.5,.5,.08,'sawtooth',500);this.hit(220,.4,.1,'lowpass',1)},()=>{this.tape(r*3,.5,.07);this.crk(.3,.25)},()=>{this.tone(r*3,r*1.2,.32,.05,'triangle',500)},
+  ()=>{this.tone(r*1.5,r*.75,1.3,.12,'sawtooth',320)},()=>{this.tone(r*2,r,1.4,.1,'sawtooth',400)}][sp]()},
+ arc(on){const c=this.ctx;if(!c||!this.on)return;if(on&&CB.ws[2]&&CB.ws[2].ov>0)on=false;
+  if(on&&!this.arcN){const r=this.root||49,g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=4;g.gain.value=0;g.connect(this.master);lp.connect(g);
+   const o1=c.createOscillator(),o2=c.createOscillator(),lf=c.createOscillator(),lg=c.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=r*2;o2.frequency.value=r*3.01;lf.frequency.value=9;lg.gain.value=.03;lf.connect(lg);lg.connect(g.gain);
+   o1.connect(lp);o2.connect(lp);[o1,o2,lf].forEach(o=>o.start());g.gain.setTargetAtTime(.06,c.currentTime,.03);this.arcN={g,os:[o1,o2,lf]}}
+  else if(!on&&this.arcN){const a=this.arcN;this.arcN=null;a.g.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>a.os.forEach(o=>{try{o.stop()}catch(e){}}),400)}}});
+// ---------- модели ----------
+const MW7=13;
+function wbox(M,c,hs,ch,m,pal,w,seg=1){const R=[];for(let q=0;q<=seg;q++){const z=c[2]-hs[2]+2*hs[2]*q/seg;R.push({c:[c[0],c[1],z],X:[1,0,0],Y:[0,1,0],pts:ring(8,hs[0],hs[1],ch,PI/8),w})}return loft(M,R,{m,pal,cap0:1,cap1:1})}
+function wtube(M,a,b,r0,r1,n,m,pal,w,seg=1,lob=0){const d=norm(sub(b,a)),x=norm(cross(Math.abs(d[1])>.9?[1,0,0]:UP,d)),y=cross(d,x),R=[];for(let q=0;q<=seg;q++){const t=q/seg,rr=lerp1(r0,r1,t);R.push({c:lerp3(a,b,t),X:x,Y:y,pts:ring(n,rr,rr,1,0,lob),w})}return loft(M,R,{m,pal,cap0:1,cap1:1})}
+// набор деталей по seed: щели-радиаторы, накладные панели, планка с зубцами, кабель к ядру, ряды заклёпок
+function wKit(M,rc,R,W1,i,ln,th){const n=rc.side.length,pick=()=>rc.side[R.i(0,n-1)][R.i(0,7)];
+ const nv=R.i(1,3);for(let k=0;k<nv;k++){const f=rc.side[R.i(0,n-1)][R.pick([1,2,5,6])];extrude(M,f,[{d:0,s:[.8,.25],w:W1},{d:-.006,s:1,w:W1}])}
+ const np=R.i(1,2);for(let k=0;k<np;k++)extrude(M,pick(),[{d:0,s:.82,w:W1},{d:.005,s:1,w:W1,pal:1}]);
+ if(R.ch(.6)){const z0=-.02,z1=.12,y=.09;wbox(M,[0,y-.004,(z0+z1)/2],[.008,.004,(z1-z0)/2],.5,STEEL,4,W1);for(let z=z0+.006;z<z1;z+=.016)wbox(M,[0,y+.003,z],[.009,.003,.004],1,STEEL,4,W1)}
+ if(R.ch(.55)){const sx=R.ch(.5)?1:-1,a=[sx*.04*th,.0,.0],b=[sx*.05*th,.03,.1*ln],c=[sx*.03*th,.06,.13*ln];wtube(M,a,b,.0045,.0045,5,RUBBER,3,W1,2);wtube(M,b,c,.0045,.0045,5,RUBBER,3,W1,2)}
+ const nr=R.i(0,2);for(let k=0;k<nr;k++){const sx=R.ch(.5)?1:-1,y=R.r(.0,.05);for(let z=-.04;z<.1;z+=.022)wtube(M,[sx*.033*th,y,z],[sx*.039*th,y,z],.0035,.0035,4,STEEL,4,W1)}}
+function buildWeapon(i,V){const M=KM(),B=[],body=bone(B,-1,[0,0,0],[0,0,1]),ln=V.ln,th=V.th,R=RNG(world*977+i*131+5),W1={[body]:1};
+ const bar=bone(B,body,[0,.035,.15],[0,0,1]),mag=bone(B,body,[0,-.03,.05],[0,0,1]),bolt=bone(B,body,[0,.06,0],[0,0,1]),core=bone(B,body,[0,.08,.04],[0,0,1]);
+ const Wb={[bar]:1},Wm={[mag]:1},Wo={[bolt]:1},Wc={[core]:1},ex=R.r(.2,.5);let mz=[0,.035,.33*ln];
+ // рука в перчатке, рукав, рукоять и скоба — общие для всех
+ wtube(M,[0,-.075,-.06],[.07,-.25,-.31],.045,.05,8,RUBBER,3,W1,2);const hand=wbox(M,[0,-.05,-.015],[.036,.046,.042],.5,RUBBER,3,W1);
+ wtube(M,[0,-.012,-.005],[0,-.105,-.04],.02*th,.023*th,6,MW7,0,W1,2);wtube(M,[0,-.04,.03],[0,-.035,.07],.006,.006,5,STEEL,4,W1);
+ let rc=null;if(i===0){rc=wbox(M,[0,.03,.06],[.032*th,.038,.11*ln],ex,MW7,0,W1,3);for(let k=0;k<3+V.fin;k++)extrude(M,rc.side[Math.min(2,k%3)][1],[{d:.008,s:[.25,.9],w:W1,m:STEEL,pal:4}]);
+  wtube(M,[0,.035,.16*ln],[0,.035,.31*ln],.016,.015,10,STEEL,4,Wb,3);const br=wtube(M,[0,.035,.29*ln],[0,.035,.335*ln],.023,.021,8,MW7,1,Wb,1);for(let j=0;j<8;j+=2)extrude(M,br.side[0][j],[{d:-.004,s:.6,w:Wb}]);
+  wtube(M,[-.05*th,0,.05],[.05*th,0,.05],.034,.034,10,MW7,1,Wm,1);wbox(M,[0,.076,-.02],[.016,.012,.03],.5,STEEL,4,Wo);
+  const gs=wbox(M,[.034*th,.03,.07],[.004,.007,.075*ln],1,MGL,2,W1);mz=[0,.035,.34*ln]}
+ else if(i===1){rc=wbox(M,[0,.03,.03],[.046*th,.042,.1],ex,MW7,0,W1,2);wbox(M,[0,.02,-.09],[.03,.034,.045],.6,MW7,1,W1);const nb=V.nb;
+  for(let b=0;b<nb;b++){const x=(b-(nb-1)/2)*.034;wtube(M,[x,.047,.1],[x,.047,.35*ln],.016,.016,8,STEEL,4,Wb,2);wtube(M,[x,.047,.33*ln],[x,.047,.36*ln],.021,.02,8,MW7,1,Wb)}
+  const pm=wbox(M,[0,-.004,.2*ln],[.034,.022,.06],.4,MW7,1,Wo,2);for(let k=0;k<2;k++)extrude(M,pm.side[k][5],[{d:-.004,s:[.9,.3],w:Wo}]);
+  for(let k=0;k<4;k++){const z=-.02+k*.028;wtube(M,[.046*th,.012,z],[.066*th,.012,z],.009,.009,6,MFL,1,Wm);wtube(M,[.066*th,.012,z],[.07*th,.012,z],.007,.006,6,MGL,2,Wm)}mz=[0,.047,.37*ln]}
+ else if(i===2){rc=wbox(M,[0,.03,.04],[.04*th,.04,.1],ex,MW7,0,W1,2);wtube(M,[0,.083,-.02],[0,.083,.1],.021,.021,10,MW7,1,Wc);wtube(M,[0,.083,.1],[0,.083,.11],.014,.008,8,MGL,2,Wc);
+  for(const sx of [-1,1]){let p=[sx*.03,.036,.12];const n=4;for(let k=0;k<n;k++){const q=[sx*(.03-.016*(k+1)/n),.036+(k===n-1?0:.004),.12+(k+1)*(.21*ln)/n];wtube(M,p,q,.008,.007,6,STEEL,4,Wb);p=q}
+   for(let k=0;k<4+V.fin;k++){const z=.15+k*.04*ln,c=[sx*(.028-.012*k/(4+V.fin)),.036,z];wtube(M,add(c,[0,0,-.006]),add(c,[0,0,.006]),.014,.014,8,MGL,2,Wb)}}
+  wtube(M,[0,.036,.18],[0,.036,.22],.018,.018,10,MGL,2,Wc);mz=[0,.036,.35*ln]}
+ else if(i===3){rc=wbox(M,[0,.02,.05],[.046*th,.04,.12],ex,MW7,0,W1,3);const cn=wtube(M,[0,.088,-.03],[0,.088,.09*ln],.042,.042,12,MGL,2,Wc,3,.06);
+  for(let k=0;k<3;k++){const a=k/3*TAU+.5,o=[Math.cos(a)*.048,.088+Math.sin(a)*.048,0];wtube(M,add(o,[0,0,-.035]),add(o,[0,0,.095*ln]),.005,.005,5,STEEL,4,W1)}
+  wtube(M,[0,.025,.14],[0,.025,.34*ln],.02,.017,10,STEEL,4,Wb,2);const cone=wtube(M,[0,.025,.27*ln],[0,.025,.38*ln],.026,.05,12,MW7,1,Wb,2);
+  for(let j=0;j<12;j+=3)extrude(M,cone.side[1][j],[{d:.012,s:.5,w:Wb,m:STEEL,pal:4}]);for(let k=0;k<3;k++)extrude(M,rc.side[k][7],[{d:.006,s:[.4,.8],w:W1,m:MW7,pal:1}]);
+  wbox(M,[.05*th,.0,.04],[.012,.026,.03],.6,MW7,1,Wm);mz=[0,.025,.39*ln]}
+ else if(i===4){rc=wbox(M,[0,.03,0],[.04*th,.04,.08],ex,MW7,0,W1,2);wtube(M,[0,.035,.04],[0,.035,.085],.031,.031,10,MW7,1,Wb);const nb=V.nb;
+  for(let b=0;b<nb;b++){const a=b/nb*TAU,x=Math.cos(a)*.021,y=.035+Math.sin(a)*.021;wtube(M,[x,y,.085],[x,y,.33*ln],.0075,.0075,6,STEEL,4,Wb,2)}
+  for(const z of [.12,.29*ln,.31*ln])wtube(M,[0,.035,z],[0,.035,z+.012],.034,.034,12,z>.3?MGL:MW7,z>.3?2:1,Wb);
+  wtube(M,[-.075*th,0,.02],[-.035*th,0,.02],.04,.04,12,MW7,1,Wm);wtube(M,[-.04,.03,.02],[-.012,.05,.06],.005,.005,5,MFL,1,W1,2);mz=[0,.035,.33*ln]}
+ else if(i===5){rc=wbox(M,[0,.02,.06],[.03*th,.035,.16],ex,MW7,0,W1,3);for(const sx of [-1,1])wbox(M,[sx*.024,.046,.25*ln],[.006,.012,.16*ln],.5,STEEL,4,Wb,2);
+  wbox(M,[0,.046,.25*ln],[.004,.004,.15*ln],1,MGL,2,Wc);for(let k=0;k<5;k++){const z=.14+k*.055*ln;wtube(M,[0,.046,z],[0,.046,z+.01],.036,.036,10,MW7,1,Wb)}
+  if(V.cap){wtube(M,[0,.1,-.01],[0,.1,.12],.018,.018,10,MW7,0,W1);wtube(M,[0,.1,.12],[0,.1,.124],.013,.013,10,MGL,2,W1);wtube(M,[0,.06,.05],[0,.085,.05],.006,.006,5,STEEL,4,W1)}
+  wbox(M,[0,-.02,.08],[.014,.024,.03],.5,MW7,1,Wm);mz=[0,.046,.42*ln]}
+ else if(i===6){rc=wbox(M,[0,.03,.04],[.038*th,.04,.11],ex,MW7,0,W1,2);const dk=[],n=16;for(let q=0;q<=1;q++)dk.push({c:[0,.075,.2*ln+q*.012],X:[1,0,0],Y:[0,1,0],pts:ring(n,.075,.075),w:Wb});
+  const D=loft(M,dk,{m:STEEL,pal:4,cap0:1,cap1:1});for(let j=0;j<n;j+=1)extrude(M,D.side[0][j],[{d:.012,s:[.5,.7],r:[0,0,.3],w:Wb,m:STEEL,pal:4},{d:.008,s:.3,w:Wb}]);
+  wtube(M,[0,.075,.19*ln],[0,.075,.21*ln+.02],.016,.016,8,MGL,2,Wb);wbox(M,[0,.075,.05],[.03,.012,.06],.5,MW7,1,W1);
+  for(let k=0;k<3;k++)wtube(M,[0,.0-.012*k,.02],[0,-.012*k,.11],.05,.05,12,k?STEEL:MW7,k?4:1,Wm);mz=[0,.075,.2*ln+.08]}
+ else{rc=wbox(M,[0,.03,.05],[.05*th,.045,.12],ex,MW7,0,W1,2);for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x=(a-.5)*.04,y=.03+(b-.5)*.04;wtube(M,[x,y,.12],[x,y,.24*ln],.016,.016,8,MW7,1,Wm,2);wtube(M,[x,y,.24*ln],[x,y,.245*ln],.012,.012,8,MGL,2,Wm)}
+  wbox(M,[0,.09,.02],[.012,.012,.05],.5,STEEL,4,W1);wtube(M,[0,.09,.07],[0,.09,.08],.01,.014,8,MGL,2,W1);mz=[0,.03,.26*ln]}
+ if(rc)wKit(M,rc,R,W1,i,ln,th);
+ const g=bake6(M),vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,g.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i,gl.STATIC_DRAW);
+ [[0,3,0],[1,3,12],[2,2,24],[3,4,32],[4,4,48],[5,4,64]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,80,o)});gl.bindVertexArray(null);
+ return{vao,vb,ib,n:g.i.length,type:g.i instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,tris:g.tris,B,mz,bar,mag,bolt,core}}
+const WM={};function wMesh(i){const k=world+':'+i;if(!WM[k]){for(const q in WM)if(q.split(':')[0]!==String(world)){const o=WM[q];gl.deleteVertexArray(o.vao);gl.deleteBuffer(o.vb);gl.deleteBuffer(o.ib);delete WM[q]}WM[k]=buildWeapon(i,CB.wv[i])}return WM[k]}
+// поза оружия: корпус = рамка оружия; части — сдвиг и поворот вокруг своей точки
+function wPut(o,F,Rl,piv,off,s=1){const X=F.x,Y=F.y,Zf=F.z,Rr=Rl||ID3,c=[0,1,2].map(k=>m3v([X,Y,Zf],Rr[k]));const pv=piv||[0,0,0],rp=m3v(Rr,pv),t=add(sub(pv,mul(rp,s)),off||[0,0,0]),T=add(F.o,m3v([X,Y,Zf],t));
+ for(let r=0;r<3;r++){SKB[o+r*4]=c[0][r]*s;SKB[o+r*4+1]=c[1][r]*s;SKB[o+r*4+2]=c[2][r]*s;SKB[o+r*4+3]=T[r]}}
+function drawWpn6(i,F,ws){const W=wMesh(i),V=CB.wv[i],t=tNow,rl=ws.rl>0?1-ws.rl/RLT[i]:0,rp=rl>0?Math.sin(rl*PI):0;
+ // перезарядка: оружие наклоняется, магазин уходит вниз и возвращается; перегрев — щели светятся
+ if(rp>0){const ax=F.z;F={o:add(F.o,mul(F.y,-.03*rp)),x:rotA(F.x,norm(ax),.55*rp),y:rotA(F.y,norm(ax),.55*rp),z:F.z};F={o:F.o,x:F.x,y:rotA(F.y,norm(F.x),.25*rp),z:rotA(F.z,norm(F.x),.25*rp)}}
+ wPut(0,F);const kick=Math.max(0,CB.mfl||0);
+ const spin=i===4?ws.ang:i===6?t*(8+20*ws.spin):0;wPut(W.bar*12,F,spin?axR([0,0,1],spin):null,[0,.035+(i===6?.04:0),0],[0,0,-.012*kick]);
+ const md=rl>0?(rl<.45?ss(0,.45,rl):rl>.6?1-ss(.6,1,rl):1):0;wPut(W.mag*12,F,md?axR([1,0,0],-.5*md):null,[0,-.03,.05],[0,-.11*md,-.02*md]);
+ const bo=i===1?-ws.pump*1.2:-.025*kick;wPut(W.bolt*12,F,null,null,[0,0,bo]);
+ const pu=1+.06*Math.sin(t*5)+ws.heat*.12;wPut(W.core*12,F,null,[0,.083,.04],null,pu);
+ gl.useProgram(PSK.p);sceneU(PSK.u);const u=PSK.u;gl.uniform4fv(u.uBn,SKB,0,W.B.length*12);gl.uniform3fv(u.uCA,V.paint);gl.uniform3fv(u.uCB,V.acc);
+ const gw=i===5?.5+ws.ch*9+Math.sin(t*4)*.15:i===2?1+ws.heat*3:i===3?.7+Math.sin(t*3.2)*.2+ws.heat*2:i===6?.6+ws.spin*2:.6+ws.heat*3;gl.uniform4f(u.uCE,V.gl[0],V.gl[1],V.gl[2],ws.ov>0?2.6+Math.sin(t*20):gw);gl.uniform3f(u.uFx,0,0,V.sd);
+ gl.bindVertexArray(W.vao);gl.drawElements(gl.TRIANGLES,W.n,W.type,0);wModel.mz=W.mz;return[1,W.tris]}
+cbDrawWeapon=function(B,asp,fov){LAY=1;for(const k in MESH)MESH[k].L[1].k=0;const i=CB.cur,F=wFrame(B.f,B.r,B.u,asp,fov),ws=CB.ws[i];if(CB.dead>0||CB.hideW)return[0,0];
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);const r=drawWpn6(i,F,ws);
+ FXB[1].k=0;if(CB.mfl>.05){const mz=wp(F,wModel.mz),c=CB.wv[i].gl;spr(1,mz,mul(c,CB.mfl*1.6),.07+.06*CB.mfl);spr(1,mad(mz,B.f,.05),mul(c,CB.mfl*.8),.13*CB.mfl)}
+ if(i===5&&ws.ch>0)spr(1,wp(F,[0,.046,.3*CB.wv[5].ln]),mul(CB.wv[5].gl,ws.ch*3),.04+ws.ch*.08);return r};
+// ---------- снаряды новых видов: диск отскакивает, ракеты наводятся ----------
+function fire67(i,mzW,f,dir,b){const W=WDEF[i],col=CB.wv[i].gl;
+ if(W.k==='disc'){CB.pj.push({p:mzW.slice(),v:mul(dir,W.v),dm:W.dm,own:0,k:'disc',c:col,life:3.2,sz:.12,bnc:W.bnc,hit:new Map(),an:0});CB.ws[i].spin=1}
+ else for(let n=0;n<W.n;n++){const a=(n/W.n)*TAU,o=add(mul(b[0],Math.cos(a)*.6),mul(b[1],Math.sin(a)*.6+.25));CB.pj.push({p:mzW.slice(),v:mul(norm(add(dir,o)),W.v*.7),dm:W.dm,own:0,k:'seek',c:col,life:3.5,sz:.07,rad:W.rad,dl:.12+n*.05,tg:null})}}
+function wallN(p){const q=Z.sp.near(p[0],p[2]),a=Z.sp.at(q.s),d=latD(p[0],p[2],q);if(p[1]<.05)return[0,1,0];if(p[1]>Z.h*zky(q.s)-.1)return[0,-1,0];
+ for(const o of Z.obs){const dx=p[0]-o.x,dz=p[2]-o.z,dd=Math.hypot(dx,dz);if(dd<o.r+.05)return[dx/dd,0,dz/dd]}if(q.s<.4)return a.t;if(q.s>Z.L-.4)return mul(a.t,-1);return mul(a.n,d>0?-1:1)}
+function proj67(P,p0,dt){if(P.k==='seek'){P.dl-=dt;if(P.dl<=0){if(!P.tg||P.tg.st){let bd=26;P.tg=null;for(const m of CB.ms){if(m.st||!m.H.length)continue;const d=len(sub(m.H[0],P.p));if(d<bd){bd=d;P.tg=m}}}
+   const sp=Math.min(17,len(P.v)+dt*14);let d=norm(P.v);if(P.tg){const h=P.tg.H[0];d=norm(lerp3(d,norm(sub(h,P.p)),1-Math.exp(-dt*5.5)))}P.v=mul(d,sp)}
+  if(Math.random()<dt*50)fx(P.p,mul(P.v,-.05),[.6,.55,.5],.05,.5,{dr:3})}
+ else if(P.k==='disc'){P.an+=dt*40;P.v=mul(P.v,Math.exp(-dt*.25));if(Math.random()<dt*30)fx(P.p,[(Math.random()-.5),.5,(Math.random()-.5)],P.c,.03,.25,{dr:4})}}
+// ---------- ракеты и диск в мире: свои маленькие модели ----------
+let PJM=null;function pjMeshes(){if(PJM)return PJM;const mk=fn=>{const M=KM(),B=[];bone(B,-1,[0,0,0],[0,0,1]);fn(M,{0:1});const g=bake6(M),vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,g.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.i,gl.STATIC_DRAW);
+  [[0,3,0],[1,3,12],[2,2,24],[3,4,32],[4,4,48],[5,4,64]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,80,o)});gl.bindVertexArray(null);return{vao,n:g.i.length,type:g.i instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,tris:g.tris}};
+ PJM={disc:mk((M,w)=>{const R=[];for(let q=0;q<=1;q++)R.push({c:[0,(q-.5)*.02,0],X:[1,0,0],Y:[0,0,1],pts:ring(14,.13,.13),w});const D=loft(M,R,{m:STEEL,pal:4,cap0:1,cap1:1});for(let j=0;j<14;j++)extrude(M,D.side[0][j],[{d:.03,s:[.5,.8],r:[0,0,.4],w,m:STEEL,pal:4},{d:.02,s:.3,w}]);wtube(M,[0,-.016,0],[0,.016,0],.04,.04,10,MGL,2,w)}),
+  seek:mk((M,w)=>{wtube(M,[0,0,-.12],[0,0,.08],.025,.025,8,MW7,0,w,2);wtube(M,[0,0,.08],[0,0,.13],.025,.004,8,MW7,1,w);const t=wtube(M,[0,0,-.14],[0,0,-.12],.018,.025,8,MGL,2,w);
+   for(let k=0;k<4;k++){const a=k/4*TAU;wbox(M,[Math.cos(a)*.035,Math.sin(a)*.035,-.1],[Math.abs(Math.cos(a))*.012+.002,Math.abs(Math.sin(a))*.012+.002,.025],1,MW7,1,w)}})};return PJM}
+function drawProj6(B){const P=pjMeshes();let n=0,tri=0;const L=CB.pj.filter(p=>!p.own&&(p.k==='disc'||p.k==='seek'));if(!L.length)return[0,0];gl.useProgram(PSK.p);sceneU(PSK.u);const u=PSK.u;
+ for(const p of L){const v=sub(p.p,cam.p);if(dot(v,B.f)<-1)continue;const d=len(p.v)>1e-3?norm(p.v):[0,0,1],F=p.k==='disc'?{o:p.p,x:rotA([1,0,0],UP,p.an),y:UP,z:rotA([0,0,1],UP,p.an)}:(()=>{const f=fr3(d,UP);return{o:p.p,x:f[0],y:f[1],z:f[2]}})();
+  wPut(0,F);gl.uniform4fv(u.uBn,SKB,0,12);const V=CB.wv[p.k==='disc'?6:7];gl.uniform3fv(u.uCA,V.paint);gl.uniform3fv(u.uCB,V.acc);gl.uniform4f(u.uCE,p.c[0],p.c[1],p.c[2],2.5);gl.uniform3f(u.uFx,0,0,V.sd);
+  const M=P[p.k];gl.bindVertexArray(M.vao);gl.drawElements(gl.TRIANGLES,M.n,M.type,0);n++;tri+=M.tris}return[n,tri]}
+
+// ---------- выстрел: магазин, перезарядка; новые виды ----------
+{const f0=fire;fire=function(i,mzW,f){const W=WDEF[i],ws=CB.ws[i];if(ws.am==null)ws.am=MAG[i];
+  if(MAG[i]){if(ws.rl>0)return;if(ws.am<=0){wReload(i);return}ws.am--}
+  f0(i,mzW,f);if(W.k==='disc'||W.k==='seek'){const dir=aimDir(f,mzW);fire67(i,mzW,f,dir,basis(dir))}
+  if(MAG[i]&&ws.am<=0)wReload(i)}}
+// Дуга перегревается: после ~3.5 с непрерывного огня — 1.4 с остывания с паром
+{const a0=arcTick;arcTick=function(dt,mzW,f){const ws=CB.ws[2];if(ws.ov>0){CB.arcs=[];SND.arc(false);return}ws.hv=(ws.hv||0)+dt*.29;a0(dt,mzW,f);
+  if(ws.hv>=1){ws.ov=1.4;ws.hv=1;CB.arcs=[];SND.arc(false);SND.vent()}}}
+const PJ7=[];
+function wallN(p,k,v){if(k===1)return[0,1,0];if(k===2)return[0,-1,0];if(k===5)return mul(norm(v),-1);const q=Z.sp.near(p[0],p[2]);
+ if(k===4){for(const o of Z.obs){const dx=p[0]-o.x,dz=p[2]-o.z,d=Math.hypot(dx,dz);if(d<o.r+.05)return[dx/(d||1),0,dz/(d||1)]}}
+ const a=Z.sp.at(q.s);if(q.s<.3)return a.t;if(q.s>Z.L-.3)return mul(a.t,-1);return mul(a.n,latD(p[0],p[2],q)>0?-1:1)}
+function pj7Step(dt){for(const P of PJ7){const p0=P.p;proj67(P,p0,dt);P.p=mad(P.p,P.v,dt);P.life-=dt;if(P.life<=0)continue;
+  if(P.k==='seek'){let hit=null;for(const m of CB.ms){if(m.st)continue;for(const h of m.H)if(segSph(p0,P.p,h,h[3]+.08)>=0){hit=m;break}if(hit)break}
+   if(hit){explode(P.p,P.rad,P.dm,P.c);P.life=-1;continue}}
+  else for(const m of CB.ms){if(m.st)continue;const lt=P.hit.get(m);if(lt!=null&&tNow-lt<.3)continue;for(const h of m.H)if(segSph(p0,P.p,h,h[3]+.1)>=0){dmgM(m,P.dm,P.p.slice(),norm(P.v));P.hit.set(m,tNow);burst(P.p,7,P.c,3,.05,.3);SND.knock(280,.05);break}}
+  const wh=wallHit(P.p);if(wh){if(P.k==='disc'&&P.bnc>0){const n=wallN(P.p,wh,P.v);P.v=mul(sub(P.v,mul(n,2*dot(P.v,n))),.9);P.p=mad(p0,n,.04);P.bnc--;burst(P.p,9,P.c,3.5,.05,.35);flash(P.p,P.c,1.4,4);SND.knock(340,.07);SND.crk(.08,.2)}
+   else{P.life=-1;if(P.k==='seek')explode(p0,P.rad,P.dm,P.c);else{burst(p0,10,P.c,3.5,.06,.4);SND.knock(260,.07)}}}}
+ for(let k=PJ7.length-1;k>=0;k--)if(PJ7[k].life<=0)PJ7.splice(k,1)}
+{const s0=cbStep;cbStep=function(dt){
+  // свои снаряды живут отдельно, но видны и рисуются вместе со всеми
+  for(let k=CB.pj.length-1;k>=0;k--){const P=CB.pj[k];if(P.k==='disc'||P.k==='seek'){if(!PJ7.includes(P))PJ7.push(P);CB.pj.splice(k,1)}}
+  s0(dt);pj7Step(dt);for(const P of PJ7)CB.pj.push(P);
+  for(let i=0;i<WDEF.length;i++){const ws=CB.ws[i];if(ws.am==null)ws.am=MAG[i];if(i!==2&&ws.hv)ws.hv=0;
+   if(i===2&&ws.ov>0){ws.ov-=dt;if(Math.random()<dt*30&&i===CB.cur)fx(mad(CB.mzW,[0,1,0],-.02),[(Math.random()-.5)*.4,.6+Math.random()*.5,(Math.random()-.5)*.4],[.55,.55,.6],.05,.9,{gr:3,dr:1.5});if(ws.ov<=0){ws.ov=0;ws.hv=0}}
+   else if(i===2&&!(CB.trig||keys.has('Space')||CB.aTrig))ws.hv=Math.max(0,(ws.hv||0)-dt*.5);
+   if(ws.rl>0){const h=RLT[i]*.45;const was=ws.rl>h;ws.rl-=dt;if(was&&ws.rl<=h)SND.rl(1);if(ws.rl<=0){ws.rl=0;ws.am=MAG[i]}}}
+  // бот и бездействие: дозарядка, когда врагов рядом нет
+  if(auto&&!CB.busy){const ws=CB.ws[CB.cur];if(MAG[CB.cur]&&ws.am<MAG[CB.cur]*.5)wReload(CB.cur,1)}
+  // если кончились патроны у текущего, а он не перезаряжается
+  const wc=CB.ws[CB.cur];if(MAG[CB.cur]&&wc.am<=0&&!(wc.rl>0))wReload(CB.cur)}}
+addEventListener('keydown',e=>{if(e.code==='KeyR')wReload(CB.cur,1)});
+{const d0=drawSkins;drawSkins=function(B){const a=d0(B),b=drawProj6(B);return[a[0]+b[0],a[1]+b[1]]}}
+
 function drawLayer(l){gl.useProgram(PI2.p);let n=0,tri=0;for(const k in MESH){const M=MESH[k],L=M.L[l];if(!L.k)continue;gl.bindBuffer(gl.ARRAY_BUFFER,L.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,L.d.subarray(0,L.k*24));
   gl.bindVertexArray(L.vao);gl.drawElementsInstanced(gl.TRIANGLES,M.n,gl.UNSIGNED_SHORT,0,L.k);n++;tri+=M.n/3*L.k}return[n,tri]}
 function cbDrawWorld(B){LAY=0;for(const k in MESH)MESH[k].L[0].k=0;const maxD=Math.min(60,3.4/Z.zt.fog[3]+10);
- for(const m of CB.ms){const v=sub(m.p,cam.p),d=len(v);if(d>maxD||(d>3&&dot(v,B.f)<-2.5))continue;drawM(m)}
  for(const g of CB.gb){const ds=ss(g.max*.35,g.max,g.max-g.life),X=rod(g.X,g.ax,g.an),Y=rod(g.Y,g.ax,g.an),Z3=rod(g.Z,g.ax,g.an);put(g.mesh,g.p,X,Y,Z3,Object.assign({},g.o,{d:ds*.95}))}
- doorsDraw(B);gl.useProgram(PI2.p);sceneU(PI2.u);const r=drawLayer(0);CB.draws=r[0];CB.tris=r[1];return r}
+ doorsDraw(B);gl.useProgram(PI2.p);sceneU(PI2.u);const r=drawLayer(0);const k=drawSkins(B);r[0]+=k[0];r[1]+=k[1];CB.draws=r[0];CB.tris=r[1];CB.skin=k;return r}
 function cbDrawWeapon(B,asp,fov){LAY=1;for(const k in MESH)MESH[k].L[1].k=0;const i=CB.cur,F=wFrame(B.f,B.r,B.u,asp,fov),ws=CB.ws[i];
  if(CB.dead>0)return[0,0];wModel.mz=wModel(i,F,CB.wv[i],ws);
  gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PI2.p);sceneU(PI2.u);const r=drawLayer(1);
@@ -1208,7 +2794,7 @@ const fbUp=e=>{CB.trig=false;fbE.classList.remove('on');if(look&&e.pointerId===l
 wbE.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();poke();nextW();wbE.classList.add('tap');setTimeout(()=>wbE.classList.remove('tap'),160)},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&!menu.classList.contains('on'))CB.trig=true},{capture:true});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')CB.trig=false});addEventListener('blur',()=>{CB.trig=false});
-addEventListener('keydown',e=>{if(e.code==='KeyQ'||e.code==='KeyE'||e.code==='Tab'){e.preventDefault();nextW()}const d=/^Digit([1-6])$/.exec(e.code);if(d)select(+d[1]-1);if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.code==='KeyQ'||e.code==='KeyE'||e.code==='Tab'){e.preventDefault();nextW()}const d=/^Digit([1-8])$/.exec(e.code);if(d)select(+d[1]-1);if(e.code==='Space')e.preventDefault()});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(Math.abs(e.deltaY)>4)nextW()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function menuCB(){const mW=document.getElementById('mW'),mE=document.getElementById('mE');if(!mW)return;
@@ -1248,7 +2834,7 @@ function look4(e,yaw,pitch,roll,o){const f=[Math.sin(yaw)*Math.cos(pitch),Math.s
 function mm(a,b,o){for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}}
 const Pm=new Float32Array(16),Vm=new Float32Array(16);
 let last=performance.now(),acc=0,fc=0,qT=0,fpsAvg=60,frameMs=16;
-function step(dt){tNow+=dt;idle+=dt;
+function step(dt){tNow+=dt;idle+=dt;genStep(dt);
  if(!started&&tNow>1.2)hint.classList.add('on');if(!started&&tNow>7){hint.classList.remove('on')}
  if(idle>8&&!auto&&trans===0){auto=true}
  let mx=inp.jx,mz=-inp.jy;
@@ -1293,6 +2879,7 @@ function render(){const t=tNow;resize();
  let draws=0,tri=0;const maxD=Math.min(95,3.4/zt.fog[3]+10);
  for(const c of G.chunks){const v=sub(c.c,cam.p),d=len(v);if(d-c.r>maxD)continue;if(d>c.r&&dot(v,B.f)<-c.r)continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n,c.type,0);draws++;tri+=c.n/3}
  {const r=cbDrawWorld(B);draws+=r[0];tri+=r[1]}
+ gl.useProgram(PS.p);sceneU(PS.u);{const r=genDraw(B,maxD,tri);draws+=r[0];tri+=r[1];STATS.genTri=r[1];STATS.genDraws=r[0]}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.useProgram(PP.p);const s=PP.u;
  gl.uniformMatrix4fv(s.uVP,false,VP);gl.uniform3fv(s.uCam,cam.p);gl.uniform3fv(s.uRt,B.r);gl.uniform3fv(s.uUp,B.u);gl.uniform1f(s.uT,t);gl.uniform4fv(s.uL,uLa);gl.uniform4fv(s.uLC,uLCa);
  if(G.spr){gl.bindVertexArray(G.spr.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,6,G.spr.n);draws++}
@@ -1315,9 +2902,15 @@ function render(){const t=tNow;resize();
 function quality(ms){frameMs+=(ms-frameMs)*.05;qT+=ms/1000;if(qT>2.5){qT=0;const mn=isTouch?.5:.6,mxs=isTouch?.85:.95;
  if(frameMs>21&&scale>mn){scale=Math.max(mn,scale-.08)}else if(frameMs<13.5&&scale<mxs){scale=Math.min(mxs,scale+.04)}}}
 let hidden=false;document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(SND.ctx){if(hidden)SND.ctx.suspend();else if(SND.on)SND.ctx.resume()}last=performance.now()});
-function frame(now){requestAnimationFrame(frame);if(hidden)return;let dt=(now-last)/1000;last=now;if(!(dt>0))return;const ms=dt*1000;dt=Math.min(dt,.05);
+function frame(now){if(DEAD)return;requestAnimationFrame(frame);if(BOOT&&BOOT.lostAt&&!BOOT.rec&&STATS.genMs!=null){BOOT.rec=Math.round(performance.now()-BOOT.lostAt);cv.style.visibility='';setTimeout(()=>{document.body.style.background=''},400)}if(hidden)return;let dt=(now-last)/1000;last=now;if(!(dt>0))return;const ms=dt*1000;dt=Math.min(dt,.05);
  try{step(dt);render()}catch(e){console.error(e);if(!frame.err){frame.err=1;setTimeout(()=>frame.err=0,3000)}}quality(ms)}
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault()});cv.addEventListener('webglcontextrestored',()=>location.reload());
+// видеокарта пропала (телефон, вкладка в фоне): не ждём «restored», сразу новый холст и новая игра с тем же местом
+function respawn(){if(DEAD)return;DEAD=true;
+ const st={w:world,z:zoneType,s:+pl.s.toFixed(1),salt:zoneSalt,view,yaw:pl.yaw,started,cb:{un:CB.un,kills:CB.kills,deaths:CB.deaths,cur:CB.cur,hp:CB.hp,seen:CB.seen&&CB.seen.slice?CB.seen.slice():CB.seen},snd:SND.ctx?{ctx:SND.ctx,master:SND.master,lp:SND.lp,drone:SND.drone,noise:SND.noise,root:SND.root}:null,n:((BOOT&&BOOT.n)|0)+1,lostAt:performance.now()};
+ for(const[t,ty,f,o]of __L)try{t.removeEventListener(ty,f,o)}catch(e){}
+ try{genKill()}catch(e){}
+ const nc=document.createElement('canvas');nc.id='c';nc.style.visibility='hidden';cv.replaceWith(nc);setTimeout(()=>KriegerForge(st),30)}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cv.style.visibility='hidden';try{const f=Z.zt.fog;document.body.style.background='radial-gradient(circle at 50% 45%,rgb('+f.slice(0,3).map(v=>Math.round(Math.min(.45,v*3+.07)*255)).join(',')+'),#0a0706 75%)'}catch(_){}setTimeout(respawn,60)});
 // для бота-проверщика (одно имя, без глобальных переменных игры)
 window.KForge={get samples(){return samples},get seed(){return world},get zone(){return zoneType},stats:()=>Object.assign({},STATS,{scale,frameMs:+frameMs.toFixed(1),lamps:Z.lamps.length,lampsOn:Z.lamps.filter(l=>l.on).length,L:+Z.L.toFixed(1)}),
  go:(t,s)=>{if(s)world=s;enterZone(t)},setView:v=>{view=v},tp:s=>{const a=Z.sp.at(s),c=Z.cen(s);pl.x=c[0];pl.z=c[2];pl.s=s;pl.ty=pl.yaw=Math.atan2(a.t[0],a.t[2]);cam.p=[pl.x,1.65,pl.z];fade=1},
@@ -1329,13 +2922,14 @@ Object.assign(window.KForge,{cb:()=>({hp:+CB.hp.toFixed(1),kills:CB.kills,deaths
  arm:i=>{CB.un=Math.max(CB.un,i+1);CB.cur=i;CB.nextW=-1;CB.swT=0;updWB();menuCB()},unlockAll:()=>{CB.un=6;updWB();menuCB()},god:b=>{CB.god=!!b},auto:b=>{auto=!!b;idle=b?99:0},trig:b=>{CB.trig=!!b},
  spawn:(sp,dist,lat)=>{const s2=Math.min(Z.L-3,Z.sp.near(pl.x,pl.z).s+(dist||6)),a=Z.sp.at(s2),c=Z.cen(s2),x=c[0]+a.n[0]*(lat||0),z=c[2]+a.n[2]*(lat||0);if(sp===2){const G={c:[x,2.1,z],v:[0,0,0],cd:2.5,ms:[]};CB.grp.push(G);for(let i=0;i<6;i++){const m=mkM(2,[x,0,z],i*31+7,{G,ph:i/6*TAU,rad:1.2,dv:0});m.p[1]=2.1;G.ms.push(m)}}else mkM(sp,[x,0,z],(Math.random()*1e9)|0);CB.seen.add(sp);menuCB()},
  clear:()=>{CB.ms=[];CB.sp=[];CB.grp=[];CB.pj=[]},doors:()=>(Z.doors||[]).map(d=>({s:+d.s.toFixed(1),shape:d.shape,mech:d.mech,pattern:d.pattern,open:+d.open.toFixed(2),w:+d.w.toFixed(2),h:+d.h.toFixed(2),parts:d.parts.length})),
- morphInfo:()=>{const ks=[],kys=[],ws=[];for(let s=0;s<Z.L;s+=1){ks.push(Z.kx(s));kys.push(Z.ky(s));ws.push(Z.ww(s))}return{fam:Z.fam.map(f=>TFAM[f].nm),kx:[Math.min(...ks),Math.max(...ks)].map(v=>+v.toFixed(2)),ky:[Math.min(...kys),Math.max(...kys)].map(v=>+v.toFixed(2)),w:[Math.min(...ws),Math.max(...ws)].map(v=>+v.toFixed(2)),Ls:+Z.Ls.toFixed(1)}},rebuild:()=>{zoneSalt++;enterZone(zoneType)},doorLock:(i,b)=>{const d=Z.doors[i];d.lock=!!b;if(b){d.open=0;d.hold=false}},walk:(sec)=>{const n=Math.round(sec*60);inp.jy=-1;for(let i=0;i<n;i++)step(1/60);inp.jy=0;return +pl.s.toFixed(2)},
+ morphInfo:()=>{const ks=[],kys=[],ws=[];for(let s=0;s<Z.L;s+=1){ks.push(Z.kx(s));kys.push(Z.ky(s));ws.push(Z.ww(s))}return{fam:Z.fam.map(f=>TFAM[f].nm),kx:[Math.min(...ks),Math.max(...ks)].map(v=>+v.toFixed(2)),ky:[Math.min(...kys),Math.max(...kys)].map(v=>+v.toFixed(2)),w:[Math.min(...ws),Math.max(...ws)].map(v=>+v.toFixed(2)),Ls:+Z.Ls.toFixed(1)}},rebuild:()=>{zoneSalt++;enterZone(zoneType)},simW:sec=>{const n=Math.round(sec*60);for(let k=0;k<n;k++){tNow+=1/60;step(1/60)}return n},pose6:()=>CB.ms.map(m=>{const S=skinOf(m),nb=pose6(m,S);return{sp:m.sp,p:m.p.map(x=>+x.toFixed(2)),b:Array.from(SKB.slice(0,nb*12)),feet:m.legs?m.legs.map(l=>l.f?+l.f[1].toFixed(3):null):null}}),clearM:()=>{CB.ms=[];CB.sp=[];CB.grp=[];CB.pj=[];PJ7.length=0;return 1},wpn:i=>{CB.hideW=false;CB.un=Math.max(CB.un,i+1);CB.cur=i;CB.nextW=-1;CB.swT=0;updWB();return WDEF[i].nm},wst:()=>CB.ws.map((w,i)=>({am:w.am,rl:+(w.rl||0).toFixed(2),hv:+(w.hv||0).toFixed(2),ov:+(w.ov||0).toFixed(2)})),wtris:()=>{const o={};for(const k in WM)o[k]=WM[k].tris;return o},pj7:()=>PJ7.map(P=>P.k+(P.bnc!=null?P.bnc:'')),skinDbg:()=>skinDbg(),showLit:(sp,k,yo)=>showLit(sp,k,yo),show:(sp,d,lat,h,yo,sw)=>{showM(sp,d,lat,h,yo,sw);return true},skins:()=>{const o={};for(const k in SKIN){const S=SKIN[k];if(S&&S.lods)o[k]={tris:S.lods.map(l=>l.tris),bones:S.rig.B.length,ms:S.ms}}return o},gen:()=>({mode:GEN.mode,stat:JSON.parse(JSON.stringify(GEN.stat)),nodes:[...GEN.nodes.values()].map(n=>({k:n.k,part:n.part,lods:n.lods.map(l=>l?l.reduce((a,c)=>a+c.tris,0):0),cur:n.cur})),wanted:[...GEN.wanted],q:GEN.q.length,busy:!!GEN.busy,ns:GEN.D?GEN.D.ns:0}),genMain:()=>{genFallback();genZone(Z)},genD:()=>GEN.D,genPlans:k=>{const G=genLocal();G.zone(GEN.D);return G.plans(k)},genFieldCheck:()=>{const G=genLocal();G.zone(GEN.D);let e=0;for(let s=0;s<Z.L;s+=.7){const a=G.fieldAt(s);e=Math.max(e,Math.abs(a[0]-Z.kx(s)),Math.abs(a[1]-Z.ky(s)),Math.abs(a[2]-Z.ww(s)))}return e},loseGL:()=>{const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();return !!x},recover:()=>({n:(BOOT&&BOOT.n)|0,ms:BOOT&&BOOT.rec}),doorLock:(i,b)=>{const d=Z.doors[i];d.lock=!!b;if(b){d.open=0;d.hold=false}},walk:(sec)=>{const n=Math.round(sec*60);inp.jy=-1;for(let i=0;i<n;i++)step(1/60);inp.jy=0;return +pl.s.toFixed(2)},
  sim(sec,dtS){dtS=dtS||1/60;let n=Math.round(sec/dtS),zones=0,err=null,lastZ=zoneType,minHp=100;try{for(let i=0;i<n;i++){step(dtS);minHp=Math.min(minHp,CB.hp);if(zoneType!==lastZ){zones++;lastZ=zoneType}}}catch(e){err=String(e&&e.stack||e)}return Object.assign(KForge.cb(),{zones,zone:zoneType,s:+pl.s.toFixed(1),L:+Z.L.toFixed(1),minHp:+minHp.toFixed(0),err})}});
 // после обновления страницы вернуть тот же мир и место
 const HOT=window.claude&&window.claude.hot;
-function boot(d){d=d||{};if(d.w)world=d.w;if(d.z!=null)zoneType=d.z;resize();enterZone(zoneType);if(d.s)KForge.tp(d.s);requestAnimationFrame(frame)}
+function boot(d){d=d||{};if(d.w)world=d.w;if(d.z!=null)zoneType=d.z;if(d.salt!=null)zoneSalt=d.salt;if(d.view)view=d.view;if(d.started)started=true;if(d.snd)Object.assign(SND,d.snd);if(d.cb)Object.assign(CB,d.cb);resize();enterZone(zoneType);if(d.s)KForge.tp(d.s);if(d.yaw!=null){pl.yaw=pl.ty=d.yaw;cam.yaw=d.yaw}if(d.cb){updWB();menuCB()}if(d.lostAt)fade=1;requestAnimationFrame(frame)}
 if(HOT&&HOT.snapshot)HOT.snapshot(()=>({w:world,z:zoneType,s:+pl.s.toFixed(1)}));
-if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data);
+EventTarget.prototype.addEventListener=__ae;
+if(BOOT)boot(BOOT);else if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data);
 })();
 </script>
 </body></html>

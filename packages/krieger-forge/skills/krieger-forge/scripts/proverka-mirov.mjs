@@ -1,6 +1,7 @@
 // Бот Кузницы: 20 миров × 5 зон — проходимость с трансформацией и дверями, треугольники, время сборки,
 // двери (6 механизмов / 6 контуров / 7 узоров, без повторов в зоне), раскладки секторов без повтора подряд,
-// запертая дверь держит, открытая пропускает, перестройка меняет коридор, бот сам играет 5 зон с боем.
+// запертая дверь держит, открытая пропускает, перестройка меняет коридор, бот сам играет 5 зон с боем;
+// v0.4: все 8 видов оружия стреляют, перезарядка и перегрев работают, у всех 5 существ двигаются кости, ноги шагуна на полу.
 // Запуск из packages/krieger-forge/skills/krieger-forge: node scripts/proverka-mirov.mjs assets/kuznica-krigera.html (Playwright; CHROME=путь к chrome-headless-shell, если не стоит браузер Playwright)
 import pw from 'playwright';const {chromium}=pw;
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -14,6 +15,13 @@ const r=await p.evaluate(()=>{const K=KForge,res={zones:0,fail:[],maxTris:0,maxG
  K.go(0,777);K.god(true);K.clear();const d0=K.doors()[0];K.tp(d0.s-4);K.doorLock(0,true);const lock=K.walk(3);K.doorLock(0,false);const open=K.walk(5);
  const f1=K.morphInfo().fam.join();K.rebuild();const f2=K.morphInfo().fam.join();
  K.go(0,4242);K.auto(true);K.god(false);const sim=K.sim(420);
- return{...res,mech:res.mech.size,shape:res.shape.size,pat:res.pat.size,fams:res.fams.size,door:{at:d0.s,lock,open},rebuild:f1!==f2,sim}});
-const ok=!r.fail.length&&r.maxTris<=150000&&r.mech===6&&r.shape===6&&r.pat===7&&!r.dupDoor&&!r.famRepeat&&!r.flat&&!r.noDoor&&r.door.lock<r.door.at&&r.door.open>r.door.at+2&&r.rebuild&&r.sim.zones>=5&&!r.sim.err&&r.sim.shots.every(v=>v>0)&&r.sim.seen.length===5;
+ // оружие: все 8 стреляют, магазины перезаряжаются, Дуга перегревается
+ const W=[];for(let i=0;i<8;i++){K.go(2,777);K.god(true);K.auto(false);K.clearM();K.wpn(i);K.simW(.5);const s0=K.cb().shots[i];K.trig(true);let rl=0,ov=0;
+  for(let t=0;t<16;t++){K.auto(false);K.simW(.5);const w=K.wst()[i];if(w.rl>0)rl=1;if(w.ov>0)ov=1}K.trig(false);W.push({i,shots:+(K.cb().shots[i]-s0).toFixed(1),rl,ov})}
+ // существа: все кости двигаются со временем, ноги шагуна на полу
+ const A=[];for(let sp=0;sp<5;sp++){K.go(3,777);K.clearM();K.show(sp,6,0,null,0,.6);const a=K.pose6()[0].b.slice();K.simW(.4);const c=K.pose6()[0];let d=0;for(let j=0;j<a.length;j++)d+=Math.abs(a[j]-c.b[j]);A.push({sp,bones:a.length/12,d:+d.toFixed(2),feet:c.feet})}
+ const G=K.gen();
+ return{...res,weapons:W,creatures:A,gen:G.mode,mech:res.mech.size,shape:res.shape.size,pat:res.pat.size,fams:res.fams.size,door:{at:d0.s,lock,open},rebuild:f1!==f2,sim}});
+const wOk=r.weapons.every(w=>w.shots>0&&(w.i===2?w.ov:w.rl)),cOk=r.creatures.every(c=>c.d>.05&&(!c.feet||c.feet.some(y=>y!==null&&Math.abs(y)<.05)));
+const ok=wOk&&cOk&&!r.fail.length&&r.maxTris<=150000&&r.mech===6&&r.shape===6&&r.pat===7&&!r.dupDoor&&!r.famRepeat&&!r.flat&&!r.noDoor&&r.door.lock<r.door.at&&r.door.open>r.door.at+2&&r.rebuild&&r.sim.zones>=5&&!r.sim.err&&r.sim.shots.every(v=>v>0)&&r.sim.seen.length===5;
 console.log(JSON.stringify(r),errs.join('\n'));console.log(ok&&!errs.length?'PASS':'FAIL');await b.close();
