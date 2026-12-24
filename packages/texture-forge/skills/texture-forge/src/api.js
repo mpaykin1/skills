@@ -12,15 +12,18 @@
   const LIVE = { breath: 1, bloodBack: 2, scratch: 4, veins: 8, paper: 16, faces: 32, hands: 64, rustGrow: 128, stepCrack: 256, uvBlood: 512, fogText: 1024, eyes: 2048 };
   // диспетчер: один шейдер на все рецепты
   // в switch только то, что включено: лишние ветки (даже пустые заглушки) делают шейдер в 2–3 раза медленнее на слабых видеокартах
+  // слои по порядку; glsl({layers:[...]}) берёт только перечисленные (безопасный запуск включает их по одному)
+  const LAYERS = ['wear', 'holes', 'live', 'weather', 'city', 'beast'].filter(n => n !== 'holes' || 'breach' in GLSL);
+  const LAY = o => LAYERS.filter(n => !(o && o.layers) || o.layers.includes(n)).map(n => 'tf' + n[0].toUpperCase() + n.slice(1) + '(m,s);').join('');
   const DISPATCH = o => 'uniform int uTfRecipe;\nTFm tfRecipe(int r,TFs s){switch(r){' +
     NAMES.concat(o && o.city === false ? [] : CITY, o && o.beast ? BEAST : []).map(n => `case ${ALL.indexOf(n)}:return tf_${n}(s);`).join('') + '}return tf_plaster(s);}\n' +
-    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();tfBsK=0.;TFm m=tfRecipe(uTfRecipe,s);tfWear(m,s);tfLive(m,s);tfWeather(m,s);tfCity(m,s);tfBeast(m,s);return m;}\n';
+    'TFm tfSurface(TFs s){tfUse();tfAtmosUse();tfBsK=0.;TFm m=tfRecipe(uTfRecipe,s);' + LAY(o) + 'return m;}\n';
   // город можно выключить (glsl({city:false})): шейдер меньше и быстрее; городские рецепты тогда рисуют штукатурку, слой города пустой
   const CITY_STUB = 'uniform vec4 uTfCy0,uTfCy1,uTfCy2;uniform vec4 uTfMark[8];void tfCity(inout TFm m,TFs s){}' + CITY.map(n => `TFm tf_${n}(TFs s){return tf_concrete(s);}`).join('');
   // твари и оружие (~29 КБ) включаются только по просьбе: glsl({beast:true}). Без них рецепты 15–20 рисуют бетон, слой tfBeast пустой —
   // и остальные материалы не платят за тварей (большой шейдер медленнее на телефоне даже там, где тварей нет). Глаза в тумане есть всегда.
   const BEAST_STUB = 'uniform vec4 uTfBs0,uTfGun;float tfBsK;void tfBeast(inout TFm m,TFs s){}' + BEAST.map(n => `TFm tf_${n}(TFs s){return tf_concrete(s);}`).join('');
-  const glsl = o => GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + (o && o.city === false ? CITY_STUB : GLSL.city) + '\n' + GLSL.eyes + '\n' + (o && o.beast ? GLSL.beast : BEAST_STUB) + '\n' + DISPATCH(o);
+  const glsl = o => (o && o.lite ? '#define TF_LITE\n' : '') + GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + (o && o.city === false ? CITY_STUB : GLSL.city) + '\n' + GLSL.eyes + '\n' + (o && o.beast ? GLSL.beast : BEAST_STUB) + '\n' + DISPATCH(o);
 
   // детерминированный генератор (mulberry32)
   function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -195,6 +198,43 @@
     uTfLv(it, row) { return [it.prog, it.seenT, it.pass, row || 0]; }
   }
 
+
+  // ===== БЕЗОПАСНЫЙ ЗАПУСК: чёрного экрана не бывает =====
+  // 1) первый кадр — лёгкий шейдер (glsl({layers:[], lite:true})); 2) тяжёлые слои включаются по одному в первые секунды;
+  // 3) слой, на котором шейдер не собрался или пропала видеокарта, выключается только он и запоминается (localStorage);
+  // 4) на webglcontextlost игра сама делает новый холст и рендерер за 0,25–3 с, не ждёт restored и не перезагружает страницу.
+  const SAFE_KEY = 'tf-safe-1';
+  const safe = { cur: null, t: 0,
+    load() { try { return JSON.parse(localStorage.getItem(SAFE_KEY) || '{}'); } catch (e) { return {}; } },
+    save(x) { try { localStorage.setItem(SAFE_KEY, JSON.stringify(x)); } catch (e) { } },
+    isBad(n) { return !!this.load()[n]; }, bad() { return Object.keys(this.load()).filter(k => k[0] !== '_'); },
+    fail(n, why) { const x = this.load(); x[n] = why || 'fail'; delete x._try; this.save(x); if (this.cur === n) this.cur = null; },
+    trying(n) { this.cur = n; this.t = Date.now(); const x = this.load(); x._try = n; this.save(x); },
+    ok(n) { if (this.cur === n) this.cur = null; const x = this.load(); if (x._try === n) { delete x._try; delete x['_d' + n]; } this.save(x); },
+    // видеокарту отняли, пока включался слой и страница видна — виноват этот слой
+    lost() { if (this.cur && document.visibilityState !== 'hidden') this.fail(this.cur, 'lost'); },
+    // прошлый запуск умер на шаге: два раза подряд на одном шаге — шаг выключается (один раз мог быть просто закрытой вкладкой)
+    boot() { const x = this.load(); if (x._try) { const k = '_d' + x._try; x[k] = (x[k] || 0) + 1; if (x[k] >= 2) { x[x._try] = 'crash'; delete x[k]; } delete x._try; this.save(x); } },
+    reset() { this.save({}); } };
+  // новый холст за ms (по умолчанию 0,25 с, не больше 3 с): rebuild() игры создаёт canvas и рендерер заново
+  function guard(canvas, rebuild, ms) { if (!canvas || canvas.__tfGuard) return; canvas.__tfGuard = 1;
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); safe.lost(); if (rebuild) setTimeout(rebuild, Math.min(ms == null ? 250 : ms, 3000)); }, false); }
+  // Three.js: вызвать сразу после создания материалов TF.three и ДО первого кадра
+  function safeStart(THREE, renderer, scene, camera, o) { o = o || {}; safe.boot(); guard(renderer.domElement, o.rebuild, o.ms);
+    let stop = false; renderer.domElement.addEventListener('webglcontextlost', () => { stop = true; }, false);   // старый запуск больше не трогает слои
+    const steps = (o.steps || LAYERS).filter(n => !safe.isBad(n)); three.layers = []; three.lite = true; relayer();
+    let err = false; const prev = renderer.debug.onShaderError; renderer.debug.checkShaderErrors = true;
+    // Three проверяет сборку при первом рисовании, а не в compileAsync: отказ в любой момент шага выключает слой, который сейчас пробуется
+    renderer.debug.onShaderError = function () { if (stop) return; err = true; const n = safe.cur; console.info('texture-forge: слой не собрался и выключен', n); if (n) { safe.fail(n); three.layers = three.layers.filter(x => x !== n); relayer(); } };
+    function relayer() { (three.mats || []).forEach(m => { m.needsUpdate = true; }); }
+    async function next() { if (stop) return; const n = steps.shift(); if (!n) { renderer.debug.onShaderError = prev || null; return; }
+      const before = three.layers; three.layers = before.concat(n); three.lite = false; safe.trying(n); err = false; relayer();
+      try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { err = true; }
+      if (err) { if (safe.isBad(n) === false) safe.fail(n); three.layers = three.layers.filter(x => x !== n); relayer(); setTimeout(next, o.gap || 700); return; }
+      // проверен, когда им нарисовано 20 кадров и прошло 0,9 с (на медленном телефоне — дольше)
+      const f0 = renderer.info.render.frame, t0 = Date.now(), w = () => stop ? 0 : safe.cur !== n ? setTimeout(next, o.gap || 300) : (renderer.info.render.frame - f0 >= 20 && Date.now() - t0 > 900) ? (safe.ok(n), setTimeout(next, o.gap || 300)) : setTimeout(w, 150); w(); }
+    setTimeout(next, o.delay || 600);
+    return { get layers() { return three.layers.slice(); }, bad: () => safe.bad() }; }
   // Подключение к Three.js: MeshStandardMaterial получает рецепт, износ и живые слои.
   // Все материалы делят ОДНУ программу (один ключ кэша), различаются только числами.
   function three(THREE, mat, o) {
@@ -214,14 +254,15 @@
       uTfCy0: { value: new THREE.Vector4(...(o.cy0 || [0, 0, 0, 0])) }, uTfCy1: { value: new THREE.Vector4(...(o.cy1 || [0, 0, 0, 0])) }, uTfCy2: { value: new THREE.Vector4(...(o.cy2 || [0, 0, 0, 0])) },
       uTfBs0: { value: new THREE.Vector4(...((o.beast && o.beast.Bs0) || [0, 0, 0, 0])) }, uTfBs1: { value: new THREE.Vector4(...((o.beast && o.beast.Bs1) || [0, 0, 0, 0])) }, uTfGun: { value: new THREE.Vector4(...((o.beast && o.beast.Gun) || [0, 0, 0, 0])) }, uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
     };
-    mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1;
-    mat.customProgramCacheKey = () => 'texture-forge-1' + (three.city === false ? 'n' : '') + (useB ? 'b' : '');
+    mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1; if (!(three.mats || (three.mats = [])).includes(mat)) three.mats.push(mat);
+    const LY = () => three.layers, has = n => !LY() || LY().includes(n);
+    mat.customProgramCacheKey = () => 'texture-forge-1' + (three.city === false ? 'n' : '') + (useB ? 'b' : '') + (LY() ? 'L' + LY().join('.') : '') + (three.lite ? 'l' : '');
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u, g.u);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uTfScale;varying vec3 vTfL,vTfN,vTfW;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTfL=position*uTfScale;vTfN=normal;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 tw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ntw=instanceMatrix*tw;\n#endif\nvTfW=(modelMatrix*tw).xyz;}');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfL,vTfN,vTfW;uniform float uTfY0,uTfBump;uniform vec3 uTfCamDir,uTfLight,uTfLightDir;uniform vec2 uTfCone;uniform float uTfFov;\n' + glsl({ city: three.city, beast: useB }))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfL,vTfN,vTfW;uniform float uTfY0,uTfBump;uniform vec3 uTfCamDir,uTfLight,uTfLightDir;uniform vec2 uTfCone;uniform float uTfFov;\n' + glsl({ city: three.city, beast: useB && has('beast'), layers: LY(), lite: three.lite }))
         .replace('#include <map_fragment>', `#include <map_fragment>
 float tfWl;vec3 tfn=normalize(vTfN);vec2 tfp=tfPlanar(vTfL,tfn,tfWl);TFs tfs;tfs.p=tfp;tfs.lp=vTfL;tfs.n=tfn;tfs.fw=length(fwidth(vTfL));tfs.wall=tfWl;tfs.y=vTfL.y-uTfY0;
 vec3 tfL=vTfW-uTfLight;float tfd=length(tfL);tfs.beam=smoothstep(uTfCone.x,uTfCone.y,dot(tfL/tfd,uTfLightDir))*clamp(3./(1.+tfd*tfd*.3),0.,1.);
@@ -262,7 +303,7 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
     if (watcher) watcher.steps.forEach((s, i) => u.uTfSteps.value[i].set(s[0], s[1], s[2], s[3]));
   };
 
-  const API = { glsl, NAMES, CITY, BEAST, beast, Heat, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.4.0' };
+  const API = { glsl, LAYERS, safe, guard, safeStart, NAMES, CITY, BEAST, beast, Heat, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.4.2' };
   root.TextureForge = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

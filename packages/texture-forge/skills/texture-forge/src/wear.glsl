@@ -22,8 +22,8 @@ void tfWear(inout TFm m,TFs s){vec2 p=s.p+tfO(30.);float fw=s.fw;bool near=fw<TF
  if(uTfW0.x>.01&&near){float n=tfF01(p*3.2,tfSeed+31.,5,fw*3.2);float ch=tfSt(.8-.2*uTfW0.x,n,fw*3.2*.5);
   float rim=tfSt(.775-.2*uTfW0.x,n,fw)-ch;m.c=mix(m.c,mix(vec3(.38,.36,.33),m.c*.35,.4)*(.85+.3*tfF01(p*30.,tfSeed,3,fw*30.)),ch);m.c+=rim*.05;m.h-=.0015*ch;m.r=mix(m.r,.95,ch);}
  // трещины: тонкие ломаные линии, сеть растёт с силой износа
- if(uTfW0.y>.01&&near){vec2 q=p*1.4+.2*vec2(tfF(p*3.,tfSeed+32.,3,fw*3.),tfF(p*3.+4.,tfSeed+32.,3,fw*3.));vec4 v=tfVor(q,tfSeed+33.,.95);
-  float zone=smoothstep(.62-.3*uTfW0.y,.72-.3*uTfW0.y,tfF01(p*.5,tfSeed+34.,3,fw*.5));float cr=tfLn(v.y/1.4,.0012+.0018*zone,fw)*zone;
+ if(uTfW0.y>.01&&near){vec2 q=p*1.4+.2*vec2(tfF(p*3.,tfSeed+32.,3,fw*3.),tfF(p*3.+4.,tfSeed+32.,3,fw*3.));
+  float zone=smoothstep(.62-.3*uTfW0.y,.72-.3*uTfW0.y,tfF01(p*.5,tfSeed+34.,3,fw*.5));float cr=0.;if(zone>0.){vec4 v=tfVor(q,tfSeed+33.,.95);cr=tfLn(v.y/1.4,.0012+.0018*zone,fw)*zone;}
   m.c*=1.-.88*cr;m.h-=.002*cr;}
  // грязь у пола, копоть сверху, потёки вниз
  if(uTfW0.z>.01){float low=1.-smoothstep(.0,.5+.4*uTfW0.z,s.y);float st=s.wall*smoothstep(.45,.95,tfV(vec2(p.x*6.,p.y*.35),tfSeed+35.))*uTfW0.z;
@@ -46,7 +46,7 @@ void tfWear(inout TFm m,TFs s){vec2 p=s.p+tfO(30.);float fw=s.fw;bool near=fw<TF
  // чёрная плесень: от пола и из сырых пятен, медленно «дышит»
  if(uTfW1.z>.01){float low=1.-smoothstep(.0,1.5,s.y);vec2 q=p*1.3+.04*vec2(sin(uTfTime*.11+p.y*2.),cos(uTfTime*.09+p.x*1.7));
   float n=tfF01(q*1.25,tfSeed+52.,6,fw*1.6)+.22*low*s.wall-.06*(1.-s.wall)+.03*sin(uTfTime*.35+p.x*2.);float mo=tfSt(.88-.25*uTfW1.z,n,fw*1.6*.5);
-  float spots=(1.-tfSt(.15,tfVor(p*22.,tfSeed+53.,1.).x,fw*22.))*smoothstep(.7-.25*uTfW1.z,.86-.25*uTfW1.z,n);
+  float sz=smoothstep(.7-.25*uTfW1.z,.86-.25*uTfW1.z,n),spots=sz>0.?(1.-tfSt(.15,tfVor(p*22.,tfSeed+53.,1.).x,fw*22.))*sz:0.;
   mo=max(mo,spots);m.c=mix(m.c,vec3(.014,.015,.013)*(.7+.6*tfV(p*30.,tfSeed)),mo*.95);m.h+=.0008*mo;m.r=mix(m.r,1.,mo);}
  // ржавые потёки вниз от точек
  if(uTfW1.w>.01){float st=s.wall*smoothstep(.55,.85,tfV(vec2(p.x*10.,p.y*.3),tfSeed+54.))*smoothstep(.4,.7,tfF01(p*vec2(1.,.4),tfSeed+55.,3,fw));
