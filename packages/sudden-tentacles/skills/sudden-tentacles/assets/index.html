@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Живой груз · Щупальца</title>
+<meta name="claude:search" content="Сцены внезапных атак щупалец для игры «Живой груз»: ночная зимняя дорога, машина с сердцем в кузове, туман и снег. Щупальце вырывается из льда, асфальта, окна, стены, крыши, моста, люка, сугроба, разбитой машины, могилы, вагона, красной бочки и тоннеля, обвивает машину кольцами, поднимает и бросает. Можно вырваться выстрелами или нитро; зелёное щупальце-друг сминает тварей в комок.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#151c26;color:#ece4d4;font:16px/1.4 Georgia,'Times New Roman',serif;overscroll-behavior:none;touch-action:none}
+canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}svg{display:block}
+.b{position:absolute;border-radius:50%;display:grid;place-items:center;background:rgba(14,18,25,.5);transition:transform .14s cubic-bezier(.2,.8,.3,1),background .3s}
+.b.dn{transform:scale(.92)}.b svg.i{width:46%;height:46%;stroke:#ecd6aa;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.b svg.r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.r circle{fill:none;stroke-width:4;stroke-linecap:round}.r .bg{stroke:rgba(236,214,170,.16)}
+#fire{width:104px;height:104px;right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}#fire .v{stroke:#ff8a3c;stroke-dasharray:calc(var(--k,0)*100) 100}
+#nitro{width:70px;height:70px;right:calc(132px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}#nitro .v{stroke:#7fd8f0;stroke-dasharray:calc(var(--k,1)*100) 100}
+body.held #fire,body.held #nitro{animation:gl 1s ease-in-out infinite;background:rgba(120,40,14,.6)}@keyframes gl{50%{box-shadow:0 0 34px rgba(255,120,60,.8)}}
+#menu{width:46px;height:46px;z-index:6;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
+#pl{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(66px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:2px}#pl::-webkit-scrollbar{display:none}
+.pb{flex:none;width:46px;height:46px;border-radius:13px;background:rgba(14,18,25,.5);display:grid;place-items:center;touch-action:pan-x}.pb svg{width:28px;height:28px;stroke:#cdbf9f;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pb.on{background:rgba(160,90,30,.75);box-shadow:inset 0 0 0 2px #ffb35a}.pb.on svg{stroke:#fff0d0}
+#side,#rnd{width:58px;height:58px;left:calc(16px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom))}#rnd{left:calc(84px + env(safe-area-inset-left))}
+#side svg{width:62%;height:62%;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke:#ff5a2c}body[data-side=ally] #side svg{stroke:#3fe09a}body[data-side=ally] #side{background:rgba(20,70,50,.6)}body[data-side=enemy] #side{background:rgba(90,24,12,.55)}
+#rnd.on{background:rgba(160,90,30,.75);box-shadow:inset 0 0 0 2px #ffb35a}
+.pan{position:absolute;inset:0;z-index:5;background:rgba(10,13,19,.94);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));display:none}.pan.on{display:block}.pan button{touch-action:manipulation}
+.pan .in{max-width:620px;margin:0 auto}.pan h2{font-size:22px;font-weight:400;margin:22px 0 8px;color:#ffbd72}.pan h2:first-child{margin-top:4px;padding-right:60px}.pan p{margin:6px 0;color:#cfc6b4}.pan p b{font-weight:400;color:#ffcf8a}.pan .sm{font-size:14px;opacity:.75;margin-top:16px}
+.zr{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(236,214,170,.1)}.zr>svg{width:42px;height:42px;flex:none;padding:7px;border-radius:10px;background:rgba(236,214,170,.08);stroke:#ffcf8a;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.zr b{font-weight:400;color:#ffbd72;display:block}.zr span{display:block;color:#cfc6b4;font-size:15px;line-height:1.35}
+.ln{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.ln button{min-height:48px;border-radius:24px;padding:0 18px;background:rgba(236,214,170,.1)}
+.ask{position:absolute;left:50%;top:42%;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(18,22,30,.72);box-shadow:inset 0 0 0 2px #ffb35a;display:grid;place-items:center;animation:ask 1.6s ease-in-out infinite;pointer-events:none}.ask svg{width:54px;height:54px;stroke:#ffcf8a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}@keyframes ask{50%{transform:scale(1.09);box-shadow:inset 0 0 0 2px #ffb35a,0 0 44px rgba(255,150,60,.55)}}.heard .ask{display:none}
+#bot{position:absolute;left:8px;bottom:140px;right:8px;font:12px/1.3 monospace;color:#9fe;background:rgba(0,0,0,.5);padding:4px 6px;display:none;pointer-events:none;z-index:9}
+button:focus-visible{outline:2px solid #ffb35a;outline-offset:2px}@media(prefers-reduced-motion:reduce){.ask,body.held #fire,body.held #nitro{animation:none}}
+@media(max-height:430px){#fire{width:88px;height:88px}#nitro{right:calc(116px + env(safe-area-inset-right))}}
+</style></head><body data-side="enemy">
+<div id="pl"></div>
+<button class="b" id="menu" aria-label="Меню"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="b" id="side" aria-label="Чьё щупальце: враг или друг"><svg viewBox="0 0 24 24"><path d="M7 22c-1-5 1-8 4-9s5-3 4-6-4-3-5-1 1 4 3 3"/></svg></button>
+<button class="b" id="rnd" aria-label="Как в игре: иногда и из разных мест"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01M12 12h.01" stroke-width="3.4"/></svg></button>
+<button class="b" id="nitro" aria-label="Нитро"><svg class="r" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M12 21c-4 0-6-2.6-6-5.6 0-4 3.6-5.2 3.6-9.4C12.5 7 14 9.5 14 11.5c1-.6 1.4-1.6 1.4-2.6 1.7 1.6 2.6 4 2.6 6.2 0 3.3-2 5.9-6 5.9z"/></svg></button>
+<button class="b" id="fire" aria-label="Огонь"><svg class="r" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></svg></button>
+<div class="pan" id="pan"><div class="in"></div></div>
+<div class="ask" role="img" aria-label="Коснитесь экрана, чтобы включить звук"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M18.6 6.5a7.6 7.6 0 010 11"/></svg></div>
+<div id="bot"></div>
+<script>/*__CODE__*/</script>
+</body></html>
