@@ -4,7 +4,7 @@ src,out=sys.argv[1],sys.argv[2]; os.makedirs(out,exist_ok=True)
 R=lambda f:open(os.path.join(src,f),encoding='utf-8').read()
 def mini(g): # убрать комментарии и лишние пробелы (на видеокарту уходит то же самое)
     g=re.sub(r'//[^\n]*','',g); g=re.sub(r'[ \t]+',' ',g); g=re.sub(r'\n\s*\n+','\n',g); return g.strip()
-parts={k:R(k+'.glsl') for k in ['core','recipes','wear','live','atmos','atmos2','city']}
+parts={k:R(k+'.glsl') for k in ['core','recipes','wear','live','atmos','atmos2','city','beast','eyes']}
 api=R('api.js')
 for k,v in parts.items(): api=api.replace("'/*%s*/'"%k.upper(),json.dumps(mini(v),ensure_ascii=False))
 open(os.path.join(out,'texture-forge.js'),'w',encoding='utf-8').write(api)
@@ -25,7 +25,7 @@ live_names={1:('Стены дышат','штукатурка медленно в
 6:('Лица в сырости','видны только краем глаза'),7:('Ладони на стекле','проступают изнутри одна за другой'),8:('Ржавчина ползёт','от места, где коснулись'),
 9:('Трещина за шагами','плитка трескается и бежит следом'),10:('Кровь в луче фонаря','видна только в свете, как под ультрафиолетом'),11:('Надписи на запотевшем стекле','пальцем, буква за буквой'),12:('Сучки-глаза','моргают, жмурятся от фонаря')}
 order=[1,2,3,4,5,6,7,8,9,10,11,12]
-A=parts['atmos']+'\n'+parts['atmos2']+'\n'+parts['city']
+A=parts['atmos']+'\n'+parts['atmos2']+'\n'+parts['city']+'\n'+parts['beast']+'\n'+parts['eyes']
 def fsz(*names):
     t=0
     for n in names:
@@ -63,12 +63,27 @@ fam=[('Мокрое, лёд, грязь, нефть','5 видов поверх�
 ('Ветер в городе','газеты и листья катятся и переворачиваются, в порыв быстрее',fsz('tfCity')//7),
 ('Лучи и блики в городе','тёплые полосы солнца между домами, блик скользит по машине',fsz('tfCity')//7),
 ('Подпалины и пыль','чёрные круги от взрывов с лучами и кольцом пыли',fsz('tfCity')//7),
-('Паутина в городе','через весь проём (подворотни, заброшенные машины), в траве с росой',200)]
+('Паутина в городе','через весь проём (подворотни, заброшенные машины), в траве с росой',200),
+('Мокрая кожа твари','гладкая, бугристая, чешуя, пергамент, рубцы; по ней стекают капли',fsz('tf_skin','tfDrops')),
+('Вены с пульсом','жилы бьются волной от сердца; пульс видно только вблизи',fsz('tfVeins','tfVeinLayer')),
+('Раны и шрамы','рваные раны с потёками, шрамы, зашитые: нитки, крестиком, скобы, бечёвка; швы расходятся',fsz('tfScars')),
+('Шерсть','короткая, пряди, щетина, колтуны, облезлая; плеши с коростой и жилами',fsz('tf_fur')),
+('Иней и снег на шерсти','белые кончики волос, кристаллы, комья снега сверху',fsz('tfFrostSnow')),
+('Гниль, плесень, плеши','губчатые пятна с жёлтым краем, пушистая плесень; у каждой твари свой узор',fsz('tfRotMold')),
+('Клыки','ряд клыков в пасти: гнилые, треснутые, сломанные, иглы; десны, слюна, свет из горла',fsz('tf_fang','tfEnamel')),
+('Горящие глаза','красные, жёлтые, зелёные; щель, козий, крест, бельмо, гроздь; моргают и смотрят',fsz('tf_eye','tfEyeOne')),
+('Глаза в тумане','пары огней между домами, видно сквозь густой туман, моргают и пропадают',fsz('tfEyesFog')),
+('Металл оружия','воронёный, паркеризация, сталь, латунь, краска; стёртые грани, ржавчина в щелях, царапины',fsz('tf_gunmetal')),
+('Заклёпки и болты','кривые, разные: купол, гайка, шлиц, крест; сколы, трещины, часть выпала, ржавые потёки',fsz('tfRivet')),
+('Кровь и грязь на оружии','брызги с хвостами, засохшая и свежая; грязь снизу; отпечатки пальцев',fsz('tfGrime')),
+('Нагрев ствола','побежалость, красное свечение после очереди, пар поднимается, пока остывает',fsz('tfHeatGun')),
+('Рукояти','дерево приклада, резина с насечкой, изолента, кожаная обмотка, бакелит',fsz('tf_grip')),
+('Блики на металле','стёртые грани ловят свет фонаря и мелькают в темноте',fsz('tf_gunmetal')//6)]
 kb=lambda b:('%.1f'%(b/1024)).replace('.',',')
 items=[{'name':n,'desc':d,'kb':kb(recs.get(i+1,0))} for i,(n,d) in enumerate(names)]+[{'name':live_names[k][0],'desc':live_names[k][1],'kb':kb(lv.get(k,0))} for k in order]+[{'name':n,'desc':d,'kb':kb(z)} for n,d,z in fam]
 corekb=len(mini(parts['core']).encode())+len(mini(parts['wear']).encode())
 info={'items':items,'total':'Ядро и износ — %s КБ, вся библиотека — %s КБ.'%(kb(corekb),kb(len(api.encode())))}
 html=R('template.html').replace('/*INFO*/',json.dumps(info,ensure_ascii=False)).replace('/*TF*/',api.replace('</script','<\\/script')).replace('/*DEMO*/',R('demo.js'))
 open(os.path.join(out,'demo.html'),'w',encoding='utf-8').write(html)
-json.dump({'recipes':recs,'live':lv,'atmos':{n:z for n,_,z in fam},'atmos_total':len(mini(A).encode()),'city':len(mini(parts['city']).encode()),'core_wear':corekb,'lib':len(api.encode()),'demo':len(html.encode())},open(os.path.join(out,'sizes.json'),'w'),indent=1)
+json.dump({'recipes':recs,'live':lv,'atmos':{n:z for n,_,z in fam},'atmos_total':len(mini(A).encode()),'city':len(mini(parts['city']).encode()),'beast':len(mini(parts['beast']).encode()),'eyes':len(mini(parts['eyes']).encode()),'core_wear':corekb,'lib':len(api.encode()),'demo':len(html.encode())},open(os.path.join(out,'sizes.json'),'w'),indent=1)
 print(json.dumps({'lib':len(api.encode()),'demo':len(html.encode()),'core_wear':corekb,'recipes':recs,'live':lv}))
