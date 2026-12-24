@@ -40,7 +40,7 @@ function build(c){
     const ni=ri(2,4);P.ins+=ni;for(let k=0;k<ni;k++){const t=ni<2?0:-1+2*k/(ni-1),pi=add3(c1,add3(mul(cr,t*wd*.9),[0,.05,0]));tube(pi,add3(pi,[0,.09,0]),.03,.022,5,1,R())}
     if(a<2){anchors.push(add3(c1,mul(cr,-wd*.92)),add3(c1,mul(cr,wd*.92)))}}}
   if(ty==='lamp'){P.arm=ri(3,5);let p=add3(top,[0,-.2,0]),dir=mul(fw,-1);const segs=P.arm;for(let k=0;k<segs;k++){const t=(k+1)/segs,np=add3(p,add3(mul(dir,.32),[0,.22*(1-t*1.6),0]));tube(p,np,.04,.035,5,1,s);p=np}
-   box(add3(p,[0,-.1,0]),mul(cr,.16),[0,.07,0],mul(fw,.24),4,s);quad(add3(p,[0,-.18,0]),mul(cr,.13),mul(fw,.2),2,R())}
+   box(add3(p,[0,-.1,0]),mul(cr,.16),[0,.07,0],mul(fw,.24),4,s);quad(add3(p,[0,-.18,0]),mul(cr,.13),mul(fw,.2),1,R())}
   if(ty!=='iron'&&R()<.5){const n=R()<.4?2:1;P.poster=n;for(let k=0;k<n;k++){const pd=add3([x,y+rr(1.2,2.2)+k*.42,z],mul(d,-.13)),f=nrm([-d[0],0,-d[2]]);quad(pd,mul(nrm(crs([0,1,0],f)),rr(.17,.28)),[0,rr(.22,.37),0],6,R())}}
   if((ty==='wood'||ty==='h')&&R()<.2){P.tr=1;box(add3(top,[0,-1.6,0]),mul(cr,.22),[0,.32,0],mul(fw,.2),4,s);tube(add3(top,[0,-1.25,0]),add3(top,[0,-.5,0]),.02,.02,3,1,R())}
   if(ty==='wood'&&R()<.35){const n=ri(6,10);P.spikes=n;for(let k=0;k<n;k++){const hy=y+1.6+k*.38,sv=k%2?1:-1,b=[x+(top[0]-x)*(hy-y)/h,hy,z+(top[2]-z)*(hy-y)/h];tube(b,add3(b,mul(cr,.2*sv)),.012,.01,3,1,R())}}
@@ -152,16 +152,44 @@ function build(c){
   for(let n=0,tr=0;n<want&&tr<40;tr++){const i=2+(R()*(rows.length-4)|0),sd=R()<.5?1:-1,{e,d}=edgeAt(i,sd),x=e[0]+d[0]*rr(.9,1.6),z=e[2]+d[2]*rr(.9,1.6);if(!solid(x,z)||!far(x,z))continue;n++;begin();
    const ty=pick(LT),y=HG(x,z)-.05,h=rr(2.8,4.2),s=R(),f=nrm([-d[0],0,-d[2]]),cr=sideOf(d),tp=[x+rr(-.08,.08),y+h,z+rr(-.08,.08)];pass('lamp',ty,{h});(DBG.lamp=DBG.lamp||[]).push([x,z]);
    tube([x,y,z],[x,y+.4,z],.09,.07,6,1,s);tube([x,y+.4,z],tp,.05,.04,6,1,s);
-   const head=(p,o)=>{box(add3(p,[0,-.12,0]),mul(cr,.12),[0,.06,0],mul(o,.18),4,s);if(ty!=='broken')quad(add3(p,[0,-.19,0]),mul(cr,.1),mul(o,.15),2,R());else for(let k=0;k<3;k++){const g=add3(p,[rr(-.1,.1),-.19-rr(0,.05),rr(-.1,.1)]);quad(g,[rr(.02,.05),0,0],[0,rr(.03,.07),0],2,R())}};
-   if(ty==='lantern'){box(add3(tp,[0,.15,0]),[.11,0,0],[0,.16,0],[0,0,.11],2,R());box(add3(tp,[0,.34,0]),[.14,0,0],[0,.03,0],[0,0,.14],4,s);continue}
+   const head=(p,o)=>{box(add3(p,[0,-.12,0]),mul(cr,.12),[0,.06,0],mul(o,.18),4,s);if(ty!=='broken')quad(add3(p,[0,-.19,0]),mul(cr,.1),mul(o,.15),1,R());else for(let k=0;k<3;k++){const g=add3(p,[rr(-.1,.1),-.19-rr(0,.05),rr(-.1,.1)]);quad(g,[rr(.02,.05),0,0],[0,rr(.03,.07),0],1,R())}};
+   if(ty==='lantern'){box(add3(tp,[0,.15,0]),[.11,0,0],[0,.16,0],[0,0,.11],1,R());box(add3(tp,[0,.34,0]),[.14,0,0],[0,.03,0],[0,0,.14],4,s);continue}
    const arms=ty==='double'?[f,mul(f,-1)]:[f];for(const o of arms){let p=tp,dir=[0,1,0];const segs=ty==='goose'?5:3;for(let k=0;k<segs;k++){const t=(k+1)/segs,nd=nrm(add3(mul(dir,1-t),mul(o,t*1.3))),np=add3(p,mul(nd,ty==='goose'?.22:.28));tube(p,np,.035,.03,5,1,s);p=np;dir=nd}
     if(ty==='crook'||ty==='goose')p=add3(p,[0,-.12,0]);head(p,o)}}}
  if(LOG)for(const e of LOG)if(e.tape){e.p+='|'+e.tape.join(',');e.tape=null}
  tape=null;return wires;}
+// палитра игры: насыщенность и светлота краски предметов (материалы игры: 0,05–0,34, почти без цвета)
+const PAL_S='.30',PAL_L='.30';
+// ПАЛИТРА ИГРЫ + ВЕТХОСТЬ (вставляется перед освещением во все виды предметов): ни один предмет не выбивается из цвета игры.
+// 1) краска гасится до палитры: насыщенность ≤ PAL_S, светлота ≤ PAL_L (материалы игры: 0,05–0,34, почти без цвета);
+// 2) металл (виды 1, 3, 4) ржавеет: пятна от краёв, потёки вниз, дыры, съеденные ржавчиной, заклёпки и болты — у каждой копии своё (зерно s).
+// Светятся только угли, огонь, руны, глаза и искры — они добавляются после этого шага.
+const PAL=`{float dk=.25+.75*hash(vec2(s*37.1,3.7));
+ {float lu=dot(c,vec3(.299,.587,.114));c=mix(vec3(lu)*vec3(1.03,1.,.96),c,${PAL_S})*.82;c=min(c,vec3(${PAL_L}));}
+ if(k==1||k==3||k==4){vec2 q=uv;float ed=min(min(q.x,1.-q.x),min(q.y,1.-q.y)),plate=k==1?0.:1.;
+  vec3 rc=mix(vec3(.105,.046,.022),vec3(.20,.085,.035),no(q*37.+s*7.));
+  if(k==3)c=mix(c,c*.55+vec3(.035,.026,.02),.35+.45*dk);
+  float rn=fb(q*vec2(5.,5.)+s*17.)*.7+no(q*23.+s*5.)*.3;
+  float rust=smoothstep(.70-.38*dk,.86-.3*dk,rn+(1.-smoothstep(0.,.2,ed))*.4*dk*plate);
+  float st=smoothstep(.55,.85,no(vec2(q.x*31.+s*9.,q.y*2.3)))*(1.-q.y)*dk;
+  c=mix(c,rc,clamp(max(rust,st*.7),0.,1.));
+  if(plate>.5){float hl=fb(q*8.+s*29.);if(dk>.45&&hl>.86-.16*dk&&rust>.55&&ed>.05)discard;
+   c=mix(c,vec3(.045,.022,.012),smoothstep(.74-.16*dk,.86-.16*dk,hl)*rust*.9);
+   float R=.028+.016*hash(vec2(s,5.)),dd=.06+.035*hash(vec2(s,6.));
+   for(int i=0;i<8;i++){float fi=float(i);vec2 P=i==0?vec2(dd,dd):i==1?vec2(1.-dd,dd):i==2?vec2(1.-dd,1.-dd):i==3?vec2(dd,1.-dd):i==4?vec2(.5,dd):i==5?vec2(.5,1.-dd):i==6?vec2(dd,.5):vec2(1.-dd,.5);
+    float h=hash(vec2(s*13.+fi,fi*7.+1.));if(h<.22)continue;vec2 dq=q-P;float r=length(dq);
+    if(h<.22+.22*dk){if(r<R*.7)discard;c=mix(c,rc*.6,(1.-smoothstep(R*.7,R*1.6,r))*.9);continue;}
+    c=mix(c,rc,exp(-r*r/(R*R*5.))*(.35+.5*dk));
+    if(dq.y<0.&&abs(dq.x)<R*.7)c=mix(c,rc*.8,(1.-smoothstep(0.,.08+.3*dk,-dq.y))*.65*dk);
+    if(r<R){float sh;if(h>.7){float hx=max(abs(dq.x)*.866+abs(dq.y)*.5,abs(dq.y))/R;if(hx>1.)continue;sh=.55+.35*(1.-hx)+.25*sign(dq.y-dq.x)*.4;}
+     else{float rr=r/R,nz=sqrt(max(0.,1.-rr*rr));sh=.45+.55*dot(normalize(vec3(dq/R,nz)),normalize(vec3(-.4,.6,.7)));}
+     c=mix(vec3(.10,.095,.09),rc,.55+.3*dk)*sh*1.4;}}}}
+ c=min(c,vec3(${PAL_L}+.02));}
+ `;
 // кора сухих деревьев (вид 9): почти чёрная, продольные волокна, иней с наветренной стороны — как деревья игры
 const BARK=`else if(k==9){c=vec3(.028,.025,.022)*(.65+.7*no(vec2(uv.x*7.+s*9.,uv.y*26.+s*13.)));float gr=1.-smoothstep(.0,.08,abs(fract(uv.x*9.+.15*no(vec2(uv.y*3.,s)))-.5));c*=1.-.35*gr;
   float fr=(smoothstep(.05,.6,dot(n,normalize(vec3(-.55,.15,.82))))*.75+smoothstep(.5,.9,n.y)*.5)*smoothstep(.35,.66,no(wp.xy*7.+wp.zy*5.));c=mix(c,vec3(.30,.31,.335),fr*.6);
   c+=vec3(.6,.62,.68)*pow(hash(floor(wp.xz*90.+wp.y*40.)),30.)*fr*(1.-smoothstep(.008,.025,fw));}
  `;
-return{build,BARK,version:'1.0.0',kinds:['pole','sign','fence','paper','poster','box','barrel','tire','leaf','rock','icicles','snag','lamp']};
+return{build,BARK,PAL,PAL_S:+PAL_S,PAL_L:+PAL_L,version:'1.1.0',kinds:['pole','sign','fence','paper','poster','box','barrel','tire','leaf','rock','icicles','snag','lamp']};
 })();

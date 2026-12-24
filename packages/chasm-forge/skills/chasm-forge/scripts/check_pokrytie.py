@@ -36,6 +36,8 @@ SYS = [
  ('рисование, отражения, режимы фильм и кадры', '21-risovanie-i-upravlenie.js', ['setMode(', 'poseAt', 'NoirWorld', 'webglError']),
  ('слой текстур TXL: 22 детали кодом', 'txl.js', ['const TXL=']),
  ('Кузница форм: каждая копия предмета своя', 'formy.js', ['const FORMS=']),
+ ('палитра игры и ветхость металла: ржавчина, заклёпки, болты, дыры', 'formy.js', ['const PAL=', 'PAL_S', 'discard']),
+ ('без чёрного экрана: новый холст сам при потере видеокарты', 'bez-chyornogo.js', ['__wnBoot', 'webglcontextlost']),
 ]
 def asm(mode):
     t = os.path.join(tempfile.gettempdir(), f'pokr-{os.getpid()}-{mode or "0"}.html')
@@ -48,7 +50,7 @@ for prohod, mode in enumerate(['', '--tekstury', '--formy'], 1):
     if mode == '' and orig[0] is not None: (print('  оригинал байт в байт: да') if s == orig[0] else bad.append('сборка ≠ оригинал'))
     if mode == '--tekstury' and orig[1] is not None: (print('  версия с текстурами байт в байт: да') if s == orig[1] else bad.append('сборка ≠ v2'))
     for name, part, marks in SYS:
-        if part in ('txl.js',) and not mode or part == 'formy.js' and mode != '--formy': continue
+        if part in ('txl.js',) and not mode or part in ('formy.js', 'bez-chyornogo.js') and mode != '--formy': continue
         miss = [m for m in marks if m not in s]
         pf = os.path.normpath(os.path.join(D, part)); ptxt = open(pf, encoding='utf-8').read() if os.path.exists(pf) else ''
         if not ptxt: miss.append('нет части ' + part)
