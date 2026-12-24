@@ -1,0 +1,117 @@
+[
+[
+"const ChasmForge=(()=>{",
+"@@TXL@@\nconst ChasmForge=(()=>{",
+"слой TXL до первых шейдеров"
+],
+[
+"uniform vec4 uSh[4];out vec4 outC;\nfloat roadShine(",
+"uniform vec4 uSh[4];out vec4 outC;${TXL.gH}\nfloat roadShine(",
+"мир: шапка"
+],
+[
+"float ffog=(mat==M_carpaint",
+"${TXL.gM}\nfloat ffog=(mat==M_carpaint",
+"мир: детали"
+],
+[
+"vec3 c=sky(dir);c=mix(c,vec3(.087",
+"vec3 c=sky(dir);${TXL.sky}c=mix(c,vec3(.087",
+"небо"
+],
+[
+"c+=vec3(1.,.42,.12)*uHeat*(.10+.5*ed);}",
+"${TXL.sw}c+=vec3(1.,.42,.12)*uHeat*(.10+.5*ed);}",
+"меч"
+],
+[
+"float h(float n){return fract(sin(n*91.7)*4375.5);}\nvoid main(){float ph=B.y",
+"float h(float n){return fract(sin(n*91.7)*4375.5);}\n${TXL.lH}void main(){float ph=B.y",
+"листва: шапка"
+],
+[
+"n=normalize(cross(sd,dir));vec3 P=p+(dir*m.x+sd*m.y+n*m.z)",
+"${TXL.lB}n=normalize(cross(sd,dir));vec3 P=p+(dir*m.x+sd*m.y+n*m.z)",
+"птицы: перья"
+],
+[
+"float f=1.-exp(-pow(d*.052,1.7));",
+"${TXL.lC}float f=1.-exp(-pow(d*.052,1.7));",
+"гиганты, птицы"
+],
+[
+"vC=C;gl_Position=uP*vec4(P,1.);}",
+"vC=C;${TXL.lV}gl_Position=uP*vec4(P,1.);}",
+"листва: туман"
+],
+[
+"const LFS = HD + `in vec3 vC;out vec4 o;void main(){o=vec4(pow(vC,vec3(.86)),1.);}`;",
+"const LFS = HD + TXL.lF;",
+"листья: прожилки"
+],
+[
+"const EFS = HD + `in vec2 q;out vec4 o;",
+"const EFS = HD + `${TXL.eH}in vec2 q;out vec4 o;",
+"глаза: шапка"
+],
+[
+"o=vec4(c*uFd,0.);if(dot(q,q)>1.)discard;}",
+"${TXL.eM}o=vec4(c*uFd,0.);if(dot(q,q)>1.)discard;}",
+"глаза"
+],
+[
+"gl.uniform3fv(v.uEc,m.M.eye);gl.uniform4f(v.uHt",
+"gl.uniform3fv(v.uEc,m.M.eye);TXL.mon(gl,PL.p,m);gl.uniform4f(v.uHt",
+"монстр: зерно"
+],
+[
+"gl.uniform3fv(e.uEc,m.M.eye);",
+"gl.uniform3fv(e.uEc,m.M.eye);TXL.mon(gl,PE.p,m);",
+"глаза: зерно"
+],
+[
+"vec3 e=uFP-wp;c+=uFC*exp(-dot(e,e)*.09)*(c*1.7+.012);float fog=smoothstep(3.,31.,length(eye-wp));c=mix(c,sky(-V),fog*.6);o=vec4(c,1.);}`",
+"${TXL.wl}vec3 e=uFP-wp;c+=uFC*exp(-dot(e,e)*.09)*(c*1.7+.012);float fog=smoothstep(3.,31.,length(eye-wp));c=mix(c,sky(-V),fog*.6);o=vec4(c,1.);}`",
+"пропасти: стены"
+],
+[
+"o=vec4(uEm*(.05+.75*r*smoothstep(.35,.65,no(w*.7+t))),1.);return;}",
+"${TXL.mB}",
+"дно бездны"
+],
+[
+"setShared:p=>{p.__uid??='cf'+Math.random();G.shared(p)}",
+"setShared:p=>{p.__uid??='cf'+Math.random();G.shared(p);TXL.cf(gl,p)}",
+"островки: список"
+],
+[
+"uniform vec3 uFP,uFC,uEm;uniform float uDepth;\nvoid main(){",
+"uniform vec3 uFP,uFC,uEm;uniform float uDepth;uniform vec4 uTxI[8];\nvoid main(){",
+"стены: юниформ"
+],
+[
+"u1(geomP,'uPlay',play?1:0);",
+"u1(geomP,'uPlay',play?1:0);if(play)TXL.geo(gl,loc(geomP,'uTxH'),loc(geomP,'uTxP'));",
+"мир: юниформы"
+],
+[
+"drawSword(VP);drawMons(VP,false);",
+"TXL.frame(gl,VP,G,W,v3,prog,common);drawSword(VP);drawMons(VP,false);",
+"предметы и эффекты"
+],
+[
+"recipes:{...RECUSED,...NEW(P)}",
+"recipes:{...RECUSED,...NEW(P),...TXL.fx(P)}",
+"рецепты эффектов"
+],
+[
+"function hurtMon(m,p,dir,dmg,cut){",
+"function hurtMon(m,p,dir,dmg,cut){TXL.tar(FX,v3,p,HG);",
+"смола"
+],
+[
+"FX.play('step',v3(BP[e][0],HG(BP[e][0],BP[e][2])+.04,BP[e][2]),{scale:.7+s*.16});",
+"FX.play('step',v3(BP[e][0],HG(BP[e][0],BP[e][2])+.04,BP[e][2]),{scale:.7+s*.16});TXL.step(FX,v3,BP[e][0],HG(BP[e][0],BP[e][2]),BP[e][2]);",
+"шаг в луже"
+]
+]
