@@ -1,0 +1,46 @@
+// Образец адаптера для scripts/proof.mjs: игра «Живой груз · Ветхий». Для другой игры скопировать и заменить тела функций.
+// prepare — достаёт внутренние переменные игры в window.__V (игра на диске не меняется). start — доводит до игры и останавливает её кадр.
+// PROOF (писать только то, что есть в игре, остальное бот отметит SKIP):
+//  step(сек) · keys({up,left,right}) · state() → {x,y,z,ground,inside} · highPlaces(n) → {x,z,top} · reset(место,угол)
+//  bridges() → [{x,z,width,solid 0…1,look,size}] · copies() → [{type,total,unique}] · nextStop(n) → true доступна, false нет, null пропуск
+//  approach(n), drive(n) → расстояние, dialogue(), hp(), foesNear(), skip(), leave(), attacksOn()
+//  settings() → [{name,low,mid,high}] · view() → {view,hero,fire} · arrow(расстояние, угол) → {size,x,tx,aim}
+import zlib from 'node:zlib';
+export default {
+  prepare(html) {
+    const b = html.match(/[A-Za-z0-9+/=]{200000,}/g).sort((a, c) => c.length - a.length)[0];
+    let s = zlib.inflateRawSync(Buffer.from(b, 'base64')).toString('utf8');
+    s = s.replace('window.__G={', 'window.__V={W,S,ST,CG,cars,input,meta,navE,cam,me:()=>me,step:d=>step(d),draw:()=>draw(),yaw:()=>camYaw,talk:(...a)=>talk(...a),tk:()=>[talkOn,tk],placeStop:()=>placeStop(),foe:o=>foe(o),harm:(...a)=>harm(...a),claw:c=>clawStart(c)};window.__G={');
+    return html.replace(b, zlib.deflateRawSync(Buffer.from(s, 'utf8')).toString('base64'));
+  },
+  async start(page, phone) {
+    await page.waitForFunction('window.__V', null, { timeout: 90000 }); await page.waitForTimeout(3000);
+    if (phone) await page.touchscreen.tap(90, 690); else await page.mouse.click(150, 280);
+    await page.waitForTimeout(900); await page.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelector('#chat .sk')?.click(); });
+  },
+  api() {
+    const { W, S, ST, CG, cars, input, meta, navE, cam, me } = window.__V, X = window.__V, near = o => { const c = me(), x = c.x + W.ox - o.x, z = c.z + W.oz - o.z; return Math.abs(x * o.cs - z * o.sn) < o.hw - .6 && Math.abs(x * o.sn + z * o.cs) < o.hd - .6; };
+    const roofs = () => [...W.chunks.values()].flatMap(q => q.roofs), go = (x, z) => { const c = me(); c.x = x; c.z = z; W.update(x, z, true); }, stop = () => { const b = ST.s; return b ? [b.rx - W.ox, b.rz - W.oz] : [ST.x - W.ox, ST.z - W.oz]; };
+    const clean = () => { const c = me(); Object.assign(c, { dead: false, hp: c.max, held: 0, fly: null, vx: 0, vz: 0, vy: 0, pq: null }); S.over = S.paused = false; document.querySelector('#pan').classList.remove('on'); for (let i = 0; i < 5 && X.tk()[0]; i++) X.tk()[1].drop(); };
+    const G = window.PROOF = {
+      step: d => X.step(d), keys: k => { input.keys = { ...(k.up ? { KeyW: 1 } : {}), ...(k.left ? { KeyA: 1 } : {}), ...(k.right ? { KeyD: 1 } : {}) }; const c = me(); c.hp = c.max; S.grace = 5; if (X.tk()[0] && X.tk()[1]) X.tk()[1].skip(); },
+      state: () => { const c = me(); return { x: c.x + W.ox, y: c.y, z: c.z + W.oz, ground: !S.roof && !c.fly && c.air < .05, inside: !c.fly && roofs().some(o => near(o) && c.y < o.top - 1.5) }; },
+      highPlaces: n => { const c = me(), s = W.roadSpot(c.x, c.z, 120, n * 2.4); if (s && !s.tun && !s.pass) go(s.x, s.z); const L = roofs(); return L.length ? L[n * 37 % L.length] : null; },
+      reset: (o, h) => { clean(); const c = me(); for (const e of [...cars]) if (e !== c) e.dead = true; c.x = o.x - W.ox; c.z = o.z - W.oz; c.y = o.top + .1; c.h = h; S.roof = null; },
+      bridges() { const seen = {}, R = [], c = me(), x0 = c.x, z0 = c.z; for (let i = -9; i < 9; i++) for (let j = -9; j < 9; j++) { W.update(i * 104 - W.ox, j * 104 - W.oz, true); const all = [...W.chunks.values()].flatMap(q => q.items), at = {}; for (const [t, id] of all) if (/^br/.test(t)) { const a = W.pools[t].m.instanceMatrix.array, o = id * 16, k = Math.round(a[o + 12] + W.ox) + ',' + Math.round(a[o + 14] + W.oz); (at[k] || (at[k] = [])).push([t, Math.hypot(a[o + 4], a[o + 5], a[o + 6]).toFixed(3), a, o]); }
+        for (const k in at) { if (seen[k]) continue; const L = at[k].sort((a, b) => a[0] < b[0] ? -1 : 1), b = L.find(q => q[0] === 'bridge'); if (!b) continue; seen[k] = 1; const [, , a, o] = b, x = a[o + 12], z = a[o + 14], r = Math.atan2(a[o + 8], a[o + 10]); let w = 0, n = 0; for (let u = -9; u < 9; u += .1) if (W.deck(x + Math.cos(r) * u, z - Math.sin(r) * u) !== null) w += .1; for (let e = -14; e <= 14; e++) if (W.deck(x + Math.sin(r) * e, z + Math.cos(r) * e) !== null) n++; R.push({ x: x + W.ox, z: z + W.oz, width: w, solid: n / 29, look: L.map(q => q[0]).join(), size: L.map(q => q[1]).join() }); } } go(x0, z0); return R; },
+      copies: () => Object.entries(W.pools).filter(([, p]) => p.used && p.used.size > 1).map(([type, p]) => ({ type, total: p.used.size, unique: new Set([...p.used].map(i => p.l.array[i * 4 + 3].toFixed(4) + p.m.instanceMatrix.array[i * 16].toFixed(4) + p.m.instanceMatrix.array[i * 16 + 5].toFixed(4))).size })),
+      nextStop(n) { const P = W.pass, t = P.S[Math.floor(P.S.length * (n % 10 + .5) / 10)], c = me(); CG.ep = 2; CG.pax = 'girl'; CG.leg = 4; go(t.x - W.ox, t.z - W.oz); c.y = t.y; X.placeStop(); return ST.top ? null : !P.box(ST.x, ST.z); },
+      approach(n) { clean(); const c = me(); if (W.pass && W.pass.box(c.x + W.ox, c.z + W.oz)) { const a = W.pass.S[0]; go(a.x - W.ox, a.z - W.oz - 150); } CG.ep = 1 + n % 4; CG.pax = ['gena', 'girl', 'surgeon', 'sister'][n % 4]; CG.leg = n % 5 === 3 ? 1 : n % 5; X.placeStop(); if (W.pass && W.pass.box(ST.x, ST.z)) return 0; Object.assign(ST, { on: 1, lit: 0, busy: 0, set: 0 }); const e = n % 2 ? 38 : -38; go(ST.x - W.ox + Math.sin(ST.ry) * e, ST.z - W.oz + Math.cos(ST.ry) * e); c.y = W.height(c.x, c.z); for (let i = 0; i < 3; i++) X.foe({ dist: 22 + i * 6 }); if (n % 3 === 0) X.talk([['Я', 'Проверка']], () => {}, ['да', 'нет']); if (n % 3 === 1) X.claw(c); return 1; },
+      drive(n) { const c = me(), [x, z] = stop(), d = Math.hypot(x - c.x, z - c.z); c.h = Math.atan2(x - c.x, z - c.z); if (!c.held && !c.fly && !ST.lit) { const v = Math.min(15, Math.max(2, d * (n % 2 ? .9 : .5))); c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; } if (d > 20) c.hp = Math.max(c.hp, c.max * .6); return d; },
+      dialogue: () => !!(X.tk()[0] && !X.tk()[1].live && ST.lit), hp: () => me().hp, foesNear: () => cars.filter(c => !c.me && !c.dead && !c.rival && Math.hypot(c.x - me().x, c.z - me().z) < 18).length,
+      skip: () => { document.querySelector('#chat .sk')?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); for (let i = 0; i < 4 && X.tk()[0]; i++) { X.tk()[1].skip(); document.querySelector('#tk .ch button')?.click(); } }, leave: () => document.querySelector('#pan.on #drive')?.click(),
+      attacksOn: () => { const h = me().hp; if (S.paused || X.tk()[0] || S.grace > 1.5) return 0; X.harm(me(), 1); const ok = me().hp < h; me().hp = h; return ok ? 1 : 0; },
+      debug: () => { const c = me(), [x, z] = stop(); return JSON.stringify({ d: +Math.hypot(x - c.x, z - c.z).toFixed(1), y: +c.y.toFixed(1), h: +W.height(x, z, c.y + 2).toFixed(1), v: +c.vf.toFixed(1), held: c.held, dead: c.dead, fly: !!c.fly, thr: c.thr, stk: c.stk, stun: c.stun, tru: ST.tru, lit: ST.lit, busy: ST.busy, set: ST.set, talk: X.tk()[0], live: X.tk()[1]?.live, paused: S.paused, grace: +S.grace.toFixed(1), leg: CG.leg, pq: !!c.pq, inT: S.inT, near: W.near(c.x, c.z, 4).map(o => o.t).join() }); },
+      view: () => (S.idle = 0, { view: Math.atan2(cam.matrixWorld.elements[8], cam.matrixWorld.elements[10]) + Math.PI, hero: me().h, fire: !!input.fire }),
+      arrow(d, a) { const c = me(); for (const o of [...cars]) if (o !== c) o.dead = true; if (!ST.ang) { let s = null; for (let k = 0; k < 60 && !s; k++) s = W.roadSpot(ST.x - W.ox, ST.z - W.oz, d, k * .7); Object.assign(c, { x: s.x, z: s.z }); ST.ang = 1; } W.update(c.x, c.z, true); X.step(.033); const [x, z] = stop(), D = Math.hypot(x - c.x, z - c.z) || 1; c.x = x - (x - c.x) / D * d; c.z = z - (z - c.z) / D * d; for (let i = 0; i < 110; i++) { const q = Math.atan2(x - c.x, z - c.z); c.x = x - Math.sin(q) * d; c.z = z - Math.cos(q) * d; c.y = W.height(c.x, c.z, c.y + 3); c.h = q + a; Object.assign(c, { vx: 0, vz: 0, fly: null, held: 0, hp: c.max }); S.grace = 9; X.step(.033); if (X.tk()[0]) X.tk()[1].skip(); }
+        X.draw(); const t = navE.style.transform.match(/translate\(([-\d.]+)px, *([-\d.]+)px\)(?: *scale\(([\d.]+)\))?/), v = cam.position.clone().set(x, c.y + 2, z).project(cam); return { size: 48 * +(t[3] || 1), x: +t[1], tx: innerWidth / 2 * (1 + v.x), aim: navE.classList.contains('rd'), turn: +(X.yaw() - c.h).toFixed(2) }; },
+    };
+    if (window.__G.optSet) G.settings = () => { const o = meta.opt ? { ...meta.opt } : null, set = (k, v) => window.__G.optSet(k, v), hit = v => { set('d', v); const c = me(), h = c.hp = c.max; S.auto = false; X.harm(c, 5); const r = h - c.hp; c.hp = c.max; return r; }, blur = v => { set('b', v); return window.__G.optVal('b'); }, act = v => { set('a', v); return window.__G.optVal('a'); }; ST.tru = 0; for (let i = 0; i < 4 && X.tk()[0]; i++) X.tk()[1].drop(); const R = [['Сложность', hit], ['Размытие', blur], ['Экшен', act]].map(([name, f]) => ({ name, low: f(0), mid: f(.5), high: f(1) })); meta.opt = o || {}; return R; }; else G.settings = () => [];
+  },
+};
