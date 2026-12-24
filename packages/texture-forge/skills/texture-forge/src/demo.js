@@ -73,6 +73,8 @@ void main(){vec2 q=(gl_FragCoord.xy-uRect.xy)/uRect.zw*2.-1.;q.x*=uRect.z/uRect.
  col=aces(col*uExpo);float gr=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)-.5;col+=gr*.016*(.35+col);o=vec4(pow(col,vec3(1./2.2)),1.);}`;
   // твари и оружие — отдельная программа: остальные плитки не платят за их код
   const FSB = FS.split(TF.glsl()).join(TF.glsl({ beast: true }));
+  // дыры, фасады и ели — третья программа
+  const FSH = FS.split(TF.glsl()).join(TF.glsl({ breach: true }));
   const AVS = `#version 300 es
 in vec2 aQ;void main(){gl_Position=vec4(aQ,0.,1.);}`;
   const AFS = `#version 300 es
@@ -136,7 +138,9 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     ...['asphalt', 'roof', 'facade', 'chase', 'carwear', 'neon', 'water', 'lawn', 'season', 'shadetop', 'debris', 'sun', 'scorch', 'webcity'].map(f => ({ fam: f, r: 10, city: 1 })),
     // твари и оружие: 14 семейств + глаза в тумане
     ...['skin', 'veins', 'wounds', 'fur', 'furfrost', 'rot', 'fangs', 'eyes'].map(f => ({ fam: f, r: 15, beast: 1 })), { fam: 'eyesfog', scene: 1 },
-    ...['gun', 'bolts', 'gunblood', 'heat', 'grip', 'glint'].map(f => ({ fam: f, r: 19, beast: 1 }))];
+    ...['gun', 'bolts', 'gunblood', 'heat', 'grip', 'glint'].map(f => ({ fam: f, r: 19, beast: 1 })),
+    // дыры в стенах по 10 параметрам, окна без повторов, ели, разный износ
+    ...['hshape', 'hsize', 'hlayers', 'hwires', 'hedges', 'hinside', 'hmarks', 'hsnow', 'hlive', 'hwall', 'hwin', 'hfir', 'hwear'].map(f => ({ fam: f, r: 21, breach: 1 }))];
   // виды для «6 рядом»: у семейств погоды каждый вид свой
   const FOGS = [.006, .012, .02, .03, .016, .026], CLOUDS = [.25, .5, .75, .95, .4, .85];
   // погода 2 на материалах: рецепты и виды для «6 рядом»
@@ -151,6 +155,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (T.fam === 'web') { o.web = [1, WEBT[v], .55 + .12 * (v % 2), WEBC[v]]; return WEBR[v]; }
     if (T.city) return famCity(T.fam, v, t, o, vi);
     if (T.beast) return famBeast(T.fam, v, t, o, vi);
+    if (T.breach) return famBreach(T.fam, v, t, o, vi);
     return T.r; }
   // город: у каждого семейства 6 видов (зерно меняет остальное)
   const MKB = new Float32Array(32);
@@ -192,9 +197,27 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (f === 'grip') { o.view = .16; o.kind = v % 5; o.gun = [0, v === 5 ? .5 : 0, v === 5 ? .4 : 0, 0]; return 20; }
     if (f === 'glint') { o.view = .35; o.gl = .9; o.kind = [0, 2, 3, 0, 2, 1][v]; o.gun = [0, 0, 0, .9]; return 19; }
     return 15; }
+  // дыры: у каждого семейства 6 видов; зерно меняет всё остальное
+  function famBreach(f, v, t, o, vi) { o.box = BOX; const H = (x, y, z) => { const h = TF.holes(7 + v * 13, x); o.ho0 = h.Ho0; o.ho1 = h.Ho1; o.ho2 = h.Ho2; if (y) Object.assign(o, y); return z; };
+    const P = k => p => { Object.keys(k).forEach(i => { const [a, j] = i.split('.'); p[a][+j] = k[i]; }); }, base = [0, 1, 2, 3, 1, 0][v];
+    if (f === 'hshape') return H({ shape: v, amount: 1, size: .6, groups: 0, clean: 0, inside: .3, marks: .6, life: .2, wires: .4, snow: .4 }, { view: 2.4, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hsize') return H({ amount: 1, size: [.5, .7, .9, 1.1, .6, .8][v], groups: 1, clean: [0, .3, .5, 0, .2, .4][v] }, { view: 6 + v, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hlayers') return H({ section: v % 4, amount: 1, size: .75, groups: 0, shape: [0, 5, 0, 1, 5, 2][v], clean: 0, wires: v === 1 ? .8 : 0 }, { view: 2.2, pmod: P({ 'P0.0': [0, 1, 2, 3, 1, 0][v] }) }, 21);
+    if (f === 'hwires') return H({ amount: 1, size: .8, wires: 1, groups: 0, shape: [0, 1, 5, 0, 1, 5][v], section: [1, 1, 0, 2, 1, 3][v], clean: 0 }, { view: 2.2, pmod: P({ 'P0.0': [1, 1, 0, 2, 1, 3][v] }) }, 21);
+    if (f === 'hedges') return H({ amount: 1, size: .8, age: 1, groups: 0, clean: 0, shape: [0, 1, 5, 0, 4, 1][v] }, { view: 2.6, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hinside') return H({ amount: 1, size: 1, inside: 1, groups: 0, clean: 0, shape: [0, 5, 1, 0, 5, 0][v], wires: 0 }, { view: 2.6, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hmarks') return H({ amount: 1, size: .7, marks: 1, groups: v % 2, clean: 0, shape: [0, 1, 4, 5, 0, 1][v] }, { view: 2.8, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hsnow') return H({ amount: 1, size: .8, snow: 1, groups: 0, clean: 0, shape: [5, 0, 1, 5, 0, 2][v], age: .5 }, { view: 2.6, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hlive') return H({ amount: 1, size: .85, life: 1, wires: .6, groups: 0, clean: 0, shape: [0, 1, 5, 0, 1, 5][v] }, { view: 2.6, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hwall') return H({ amount: .85, size: 1 }, { view: 9 + 2 * v, pmod: P({ 'P0.0': base }) }, 21);
+    if (f === 'hwin') { H({ amount: v > 2 ? .5 : 0, size: .7, groups: .5, clean: .3 }); o.view = 9 + v; o.pmod = P({ 'P0.2': [.2, .5, .9, .6, .8, .35][v], 'P0.3': [0, .3, .5, .7, .9, .1][v], 'P1.3': v % 2 }); return 22; }
+    if (f === 'hfir') { H({ amount: 0 }); const x = [.1, .35, .6, .85, .5, .2][v]; o.pmod = P({ 'P0.0': x }); o.view = (4 + 8 * x) / 1.5; o.borg = [0, 0, 0]; return 23; }
+    if (f === 'hwear') { H({ amount: 0 }); o.view = 1.3; return [3, 2, 1, 3, 2, 1][v]; }
+    return 21; }
   const ACCV = [[1, 0, 0], [9, 1, 0], [4, 2, .5], [6, 3, 0], [4, 0, -1], [2, 1, 0]]; // рецепт, вид налипания, скорость (-1 = ветер то сильнее, то слабее)
   const LAB = /[?&]lab=1/.test(location.search); // проверка слоёв износа по одному (для бота)
   if (LAB) { TILES.length = 0; ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust'].forEach((k, j) => TILES.push({ r: 2, live: 0, only: [k], lab: 1 })); TILES.push({ r: 1, live: L.veins }, { r: 1, live: L.uvBlood }, { r: 3, live: L.paper }); }
+  TILES.forEach(t => { if (t.fam === 'hwear') Object.assign(t, { wear: 1, only: ['cracks', 'claws', 'blood'] }); if (t.fam === 'hwall' || t.fam === 'hwin') t.wear = .35; });
   TILES.forEach((t, i) => { t.i = i; t.info = INFO.items[i] || {}; });
   const tileMesh = G().quad([-.8, 0, 0], [1.6, 0, 0], [0, 1.6, 0], [0, 0, 1]).done();
   // ---------- комната ----------
@@ -230,7 +253,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   const S = { mode: 'gallery', ascii: false, wear: .45, base: 1 + Math.floor(Math.random() * 9000), zoom: -1, scroll: 0, vScroll: 0, expo: 1, expoT: 1, pending: null, t0: performance.now(), q: .8, fps: 60 };
   if (keep) { Object.assign(S, { mode: keep.mode, zoom: keep.zoom, base: keep.base, wear: keep.wear, ascii: keep.ascii }); }
   const cam = { p: [0, 1.62, -.8], yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, man: 0, walk: -.8, dir: -1, lastStep: [0, -.8], ld: [0, 0, -1], idle: 99 };
-  let P = null, PB = null, A = null, SP = null, glyph = null, fbo = null, U = {}, UA = {}, UB = {}, AU = {}, SU = {};
+  let P = null, PB = null, PH = null, UH = {}, A = null, SP = null, glyph = null, fbo = null, U = {}, UA = {}, UB = {}, AU = {}, SU = {};
   const quad = (() => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return vao; })();
   // текстура надписей
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, TF.textCanvas()); gl.generateMipmap(gl.TEXTURE_2D);
@@ -240,7 +263,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
   bar.style.width = '35%';
   prog(VS, FSL, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
-    const UN = ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfBs0', 'uTfBs1', 'uTfGun', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC'];
+    const UN = ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfBs0', 'uTfBs1', 'uTfGun', 'uTfHo0', 'uTfHo1', 'uTfHo2', 'uTfVar', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC'];
     UN.forEach(n => UA[n] = gl.getUniformLocation(p, n)); U = UA; UNL = UN;
     bar.style.width = '70%'; prog(AVS, SFS, sp => { SP = sp; for (const n of ['uRect', 'uRo', 'uF', 'uR', 'uU', 'uFovT', 'uExpo', 'uWet', 'uGl', 'uTfWx', 'uTfB0', 'uTfB1', 'uTfB2', 'uTfHit', 'uTfSteam', 'uTfTime', 'uTfSeed', 'uTfL', 'uTfLc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC', 'uTfEyes', 'uTfBs1']) SU[n] = gl.getUniformLocation(sp, n); });
     bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
@@ -260,7 +283,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); fbo = { f, t, w, h }; }
   // ---------- отрисовка одного предмета ----------
-  const steps0 = new Float32Array(32).fill(-1), Z4 = [0, 0, 0, 0], MK0 = new Float32Array(32).fill(-1);
+  const steps0 = new Float32Array(32).fill(-1), Z4 = [0, 0, 0, 0], HO0 = [0, 1, 0, 0], HO2 = [-1, 0, -1, 0], MK0 = new Float32Array(32).fill(-1);
   function draw(o, t, lv, steps) {
     gl.uniform1i(U.uVoid, o.voidQ ? 1 : 0);
     if (!o.voidQ) { const p = o.P, w = o.Wr;
@@ -270,7 +293,8 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       gl.uniform4fv(U.uTfWx, o.wx || Z4); gl.uniform4fv(U.uTfIce, o.ice || Z4); gl.uniform4fv(U.uTfHeat, o.heat || Z4); gl.uniform4fv(U.uTfSh, o.sh || Z4); gl.uniform4fv(U.uTfShP, o.shp || Z4);
       gl.uniform4fv(U.uTfWeb, o.web || Z4); gl.uniform4fv(U.uTfDust, o.dust || Z4); gl.uniform4fv(U.uTfBox, o.box || BOX); gl.uniform1f(U.uGlint, o.gl || 0);
       gl.uniform1f(U.uView, o.view || 1); gl.uniform4fv(U.uTfCy0, o.cy0 || Z4); gl.uniform4fv(U.uTfCy1, o.cy1 || Z4); gl.uniform4fv(U.uTfCy2, o.cy2 || Z4); gl.uniform4fv(U.uTfMark, o.mark || MK0);
-      gl.uniform4fv(U.uTfBs0, o.bs0 || Z4); gl.uniform4fv(U.uTfBs1, o.bs1 || Z4); gl.uniform4fv(U.uTfGun, o.gun || Z4); }
+      gl.uniform4fv(U.uTfBs0, o.bs0 || Z4); gl.uniform4fv(U.uTfBs1, o.bs1 || Z4); gl.uniform4fv(U.uTfGun, o.gun || Z4);
+      gl.uniform4fv(U.uTfHo0, o.ho0 || HO0); gl.uniform4fv(U.uTfHo1, o.ho1 || Z4); gl.uniform4fv(U.uTfHo2, o.ho2 || HO2); gl.uniform1f(U.uTfVar, o.wearVar != null ? o.wearVar : 1); }
     gl.bindVertexArray(o.m.vao); gl.drawElements(gl.TRIANGLES, o.m.n, gl.UNSIGNED_SHORT, 0);
   }
   // ---------- галерея ----------
@@ -281,20 +305,20 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     const maxS = Math.max(0, Ly.gh + .5 - 2 * hh); if (!drag.on) { S.scroll += S.vScroll * dt; S.vScroll *= Math.exp(-3.5 * dt); } if (S.scroll < 0) S.scroll = damp(S.scroll, 0, 10, dt); if (S.scroll > maxS) S.scroll = damp(S.scroll, maxS, 10, dt);
     const camY = -S.scroll; const VP = ortho(-hw, hw, camY - hh, camY + hh); gl.uniformMatrix4fv(U.uVP, false, VP);
     gl.uniform3fv(U.uCamDir, [0, 0, -1]); gl.uniform3fv(U.uAmb, [.62, .6, .58]); gl.uniform1f(U.uFogK, 0); gl.uniform1f(U.uLightK, 1.5); gl.uniform2f(U.uCone, .86, .975); gl.uniform1f(U.uFov, .5);
-    S.layout = { Ly, hw, hh, camY, top }; let curB = false;
+    S.layout = { Ly, hw, hh, camY, top }; let curB = 0; const PR = () => [P, PB, PH][curB], UM = [UA, UB, UH];
     const frameU = () => { gl.uniform3fv(U.uCamDir, [0, 0, -1]); gl.uniform3fv(U.uAmb, [.62, .6, .58]); gl.uniform1f(U.uFogK, 0); gl.uniform1f(U.uLightK, 1.5); gl.uniform2f(U.uCone, .86, .975); gl.uniform1f(U.uFov, .5);
       gl.uniform1f(U.uTfTime, t); gl.uniform1f(U.uExpo, S.expo); gl.uniform1i(U.uTfText, 0); };
     for (let i = 0; i < Ly.n; i++) {
       const T = S.zoom >= 0 ? TILES[S.zoom] : TILES[i], c = i % Ly.cols, r = Math.floor(i / Ly.cols);
       const x = -Ly.gw / 2 + Ly.cell * (c + .5), y = top - .09 - Ly.cell * (r + 1) + .06; // низ плитки
       if (y + 1.6 < camY - hh || y > camY + hh) continue; // не видно -> не рисуем
-      if (T.scene) { const px = tilePx(x, y, VP); drawScene(px, T.fam, S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0), S.zoom >= 0 ? i : -1, t); gl.useProgram(curB ? PB : P); continue; }
-      const wantB = !!T.beast; if (wantB !== curB) { if (wantB && !PB) continue; gl.useProgram(wantB ? PB : P); U = wantB ? UB : UA; curB = wantB; frameU(); }
+      if (T.scene) { const px = tilePx(x, y, VP); drawScene(px, T.fam, S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0), S.zoom >= 0 ? i : -1, t); gl.useProgram(PR()); continue; }
+      const wantB = T.beast ? 1 : T.breach ? 2 : 0; if (wantB !== curB) { if (![P, PB, PH][wantB]) continue; curB = wantB; gl.useProgram(PR()); U = UM[curB]; frameU(); }
       let TR = T.r, acc = null; if (T.fam === 'acc') { const v = ACCV[S.zoom >= 0 ? i % 6 : 0]; TR = v[0]; acc = [.85, v[1], v[2] < 0 ? .5 + .5 * Math.sin(t * .45) : v[2], .6]; }
       const fx = {}; if (T.fam && !T.scene && T.fam !== 'acc') TR = famMat(T, S.zoom >= 0 ? i % 6 : -1, t, fx);
       const seed = S.base + T.i * 97 + (S.zoom >= 0 ? i * 1009 : 0);
       const o = T.o && T.o.seed === seed && T.o.wl === S.wear && T.o.zi === i && T.o.r === TR ? T.o : (T.o = Object.assign({}, { r: TR, seed, wl: S.wear, zi: i, live: T.live, row: T.row || 0, touch: [0, .8, 0, -1] }));
-      o.acc = acc; Object.assign(o, { wx: null, ice: null, heat: null, sh: null, shp: null, web: null, dust: null, gl: 0, box: null, view: 1, cy0: null, cy1: null, cy2: null, mark: null, pmod: null, bs0: null, bs1: null, gun: null, borg: null, kind: null }, fx); if (!o.P) { o.P = TF.params(TR, seed, o.kind); if (o.pmod) o.pmod(o.P); o.Wr = TF.wear(T.lab ? 1 : (T.live || T.fam) ? (T.wear || 0) : S.wear, seed, T.only || (TR === 9 ? [] : null)); }
+      o.acc = acc; Object.assign(o, { wx: null, ice: null, heat: null, sh: null, shp: null, web: null, dust: null, gl: 0, box: null, view: 1, cy0: null, cy1: null, cy2: null, mark: null, pmod: null, bs0: null, bs1: null, gun: null, borg: null, kind: null, ho0: null, ho1: null, ho2: null }, fx); if (!o.P) { o.P = TF.params(TR, seed, o.kind); if (o.pmod) o.pmod(o.P); o.Wr = TF.wear(T.lab ? 1 : (T.live || T.fam) ? (T.wear || 0) : S.wear, seed, T.only || (TR === 9 ? [] : null)); }
       // живая плитка: прогресс «не смотрят» ходит волной, фонарь гуляет по плитке
       const ph = .5 - .5 * Math.cos(t * .33 + i), lv = [ph, T.live & L.eyes ? (Math.sin(t * .2) > .6 ? 3 : 0) : 0, ph, T.row || (T.live & L.fogText ? 2 : 0)];
       if (T.live & L.rustGrow) o.touch = [Math.sin(i) * .3, .8, 0, Math.max(0, (t * .35 + i) % 4.5 - .5)];
@@ -306,7 +330,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       gl.uniform3fv(U.uLight, lp); gl.uniform3fv(U.uLightDir, norm([mx - lp[0], my - lp[1], -lp[2]])); gl.uniform3fv(U.uCam, [0, .8, 12]);
       gl.uniformMatrix4fv(U.uVP, false, mul(VP, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1]));
       o.txt = [0, 0];
-      if (TR === 9) { draw({ voidQ: 1, m: tileMesh }, t, lv); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+      if (TR === 9 || TR === 23) { draw({ voidQ: 1, m: tileMesh }, t, lv); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
       o.org = o.borg || [0, 0, 0]; o.m = tileMesh; draw(o, t, lv, st); gl.disable(gl.BLEND);
     }
     if (curB) { gl.useProgram(P); U = UA; }
