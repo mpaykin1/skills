@@ -140,7 +140,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     ...['skin', 'veins', 'wounds', 'fur', 'furfrost', 'rot', 'fangs', 'eyes'].map(f => ({ fam: f, r: 15, beast: 1 })), { fam: 'eyesfog', scene: 1 },
     ...['gun', 'bolts', 'gunblood', 'heat', 'grip', 'glint'].map(f => ({ fam: f, r: 19, beast: 1 })),
     // дыры в стенах по 10 параметрам, окна без повторов, ели, разный износ
-    ...['hshape', 'hsize', 'hlayers', 'hwires', 'hedges', 'hinside', 'hmarks', 'hsnow', 'hlive', 'hwall', 'hwin', 'hfir', 'hwear'].map(f => ({ fam: f, r: 21, breach: 1 }))];
+    ...['hshape', 'hsize', 'hlayers', 'hwires', 'hedges', 'hinside', 'hmarks', 'hsnow', 'hlive', 'hwall', 'hwin', 'hfir', 'hwear', 'fface', 'fkid', 'fpaint', 'fstreet'].map(f => ({ fam: f, r: 21, breach: 1 }))];
   // виды для «6 рядом»: у семейств погоды каждый вид свой
   const FOGS = [.006, .012, .02, .03, .016, .026], CLOUDS = [.25, .5, .75, .95, .4, .85];
   // погода 2 на материалах: рецепты и виды для «6 рядом»
@@ -213,11 +213,16 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (f === 'hwin') { H({ amount: v > 2 ? .5 : 0, size: .7, groups: .5, clean: .3 }); o.view = 9 + v; o.pmod = P({ 'P0.2': [.2, .5, .9, .6, .8, .35][v], 'P0.3': [0, .3, .5, .7, .9, .1][v], 'P1.3': v % 2 }); return 22; }
     if (f === 'hfir') { H({ amount: 0 }); const x = [.1, .35, .6, .85, .5, .2][v]; o.pmod = P({ 'P0.0': x }); o.view = (4 + 8 * x) / 1.5; o.borg = [0, 0, 0]; return 23; }
     if (f === 'hwear') { H({ amount: 0 }); o.view = 1.3; return [3, 2, 1, 3, 2, 1][v]; }
+    // лица в сырости, детские рисунки, краска домов: 6 видов в каждом семействе, соседи никогда не совпадают
+    if (f === 'fface') { H({ amount: 0 }); o.fc = [1, 0, 0, .5]; o.view = [4, 5, 6, 4.5, 5.5, 7][v]; o.pmod = P({ 'P0.0': base }); return 21; }
+    if (f === 'fkid') { H({ amount: 0 }); o.fc = [0, 1, 0, [0, .3, .6, 1, .2, .8][v]]; o.view = [1.9, 2.2, 2.5, 2, 2.3, 2.7][v]; o.borg = [0, 0, 0]; o.pmod = P({ 'P0.0': base }); return 21; }
+    if (f === 'fpaint') { H({ amount: 0 }); o.fc = [0, 0, 1 + [0, 3, 6, 9, 2, 10][v], .5]; o.view = 12; o.pmod = P({ 'P0.2': .3, 'P0.3': .2 }); return 22; }
+    if (f === 'fstreet') { H({ amount: .5, size: .7, groups: .5, clean: .4 }); o.fc = [.7, .8, .5, .5]; o.view = 14 + 2 * v; o.pmod = P({ 'P0.2': .6 }); return 22; }
     return 21; }
   const ACCV = [[1, 0, 0], [9, 1, 0], [4, 2, .5], [6, 3, 0], [4, 0, -1], [2, 1, 0]]; // рецепт, вид налипания, скорость (-1 = ветер то сильнее, то слабее)
   const LAB = /[?&]lab=1/.test(location.search); // проверка слоёв износа по одному (для бота)
   if (LAB) { TILES.length = 0; ['chips', 'cracks', 'grime', 'crumble', 'blood', 'claws', 'mold', 'rust'].forEach((k, j) => TILES.push({ r: 2, live: 0, only: [k], lab: 1 })); TILES.push({ r: 1, live: L.veins }, { r: 1, live: L.uvBlood }, { r: 3, live: L.paper }); }
-  TILES.forEach(t => { if (t.fam === 'hwear') Object.assign(t, { wear: 1, only: ['cracks', 'claws', 'blood'] }); if (t.fam === 'hwall' || t.fam === 'hwin') t.wear = .35; });
+  TILES.forEach(t => { if (t.fam === 'hwear') Object.assign(t, { wear: 1, only: ['cracks', 'claws', 'blood'] }); if (t.fam === 'hwall' || t.fam === 'hwin' || t.fam === 'fstreet' || t.fam === 'fpaint') t.wear = .35; });
   TILES.forEach((t, i) => { t.i = i; t.info = INFO.items[i] || {}; });
   const tileMesh = G().quad([-.8, 0, 0], [1.6, 0, 0], [0, 1.6, 0], [0, 0, 1]).done();
   // ---------- комната ----------
@@ -263,7 +268,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
   bar.style.width = '35%';
   prog(VS, FSL, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
-    const UN = ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfBs0', 'uTfBs1', 'uTfGun', 'uTfHo0', 'uTfHo1', 'uTfHo2', 'uTfVar', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC'];
+    const UN = ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfBs0', 'uTfBs1', 'uTfGun', 'uTfHo0', 'uTfHo1', 'uTfHo2', 'uTfVar', 'uTfFc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC'];
     UN.forEach(n => UA[n] = gl.getUniformLocation(p, n)); U = UA; UNL = UN;
     bar.style.width = '70%'; prog(AVS, SFS, sp => { SP = sp; for (const n of ['uRect', 'uRo', 'uF', 'uR', 'uU', 'uFovT', 'uExpo', 'uWet', 'uGl', 'uTfWx', 'uTfB0', 'uTfB1', 'uTfB2', 'uTfHit', 'uTfSteam', 'uTfTime', 'uTfSeed', 'uTfL', 'uTfLc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC', 'uTfEyes', 'uTfBs1']) SU[n] = gl.getUniformLocation(sp, n); });
     bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
@@ -294,7 +299,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
       gl.uniform4fv(U.uTfWeb, o.web || Z4); gl.uniform4fv(U.uTfDust, o.dust || Z4); gl.uniform4fv(U.uTfBox, o.box || BOX); gl.uniform1f(U.uGlint, o.gl || 0);
       gl.uniform1f(U.uView, o.view || 1); gl.uniform4fv(U.uTfCy0, o.cy0 || Z4); gl.uniform4fv(U.uTfCy1, o.cy1 || Z4); gl.uniform4fv(U.uTfCy2, o.cy2 || Z4); gl.uniform4fv(U.uTfMark, o.mark || MK0);
       gl.uniform4fv(U.uTfBs0, o.bs0 || Z4); gl.uniform4fv(U.uTfBs1, o.bs1 || Z4); gl.uniform4fv(U.uTfGun, o.gun || Z4);
-      gl.uniform4fv(U.uTfHo0, o.ho0 || HO0); gl.uniform4fv(U.uTfHo1, o.ho1 || Z4); gl.uniform4fv(U.uTfHo2, o.ho2 || HO2); gl.uniform1f(U.uTfVar, o.wearVar != null ? o.wearVar : 1); }
+      gl.uniform4fv(U.uTfHo0, o.ho0 || HO0); gl.uniform4fv(U.uTfHo1, o.ho1 || Z4); gl.uniform4fv(U.uTfHo2, o.ho2 || HO2); gl.uniform1f(U.uTfVar, o.wearVar != null ? o.wearVar : 1); gl.uniform4fv(U.uTfFc, o.fc || Z4); }
     gl.bindVertexArray(o.m.vao); gl.drawElements(gl.TRIANGLES, o.m.n, gl.UNSIGNED_SHORT, 0);
   }
   // ---------- галерея ----------

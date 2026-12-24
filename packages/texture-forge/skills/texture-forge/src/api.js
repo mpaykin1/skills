@@ -26,7 +26,7 @@
   // и остальные материалы не платят за тварей (большой шейдер медленнее на телефоне даже там, где тварей нет). Глаза в тумане есть всегда.
   const BEAST_STUB = 'uniform vec4 uTfBs0,uTfGun;float tfBsK;void tfBeast(inout TFm m,TFs s){}' + BEAST.map(n => `TFm tf_${n}(TFs s){return tf_concrete(s);}`).join('');
   // дыры, фасад и ели (~N КБ) — тоже только по просьбе: glsl({breach:true})
-  const BREACH_STUB = 'uniform vec4 uTfHo0,uTfHo1,uTfHo2;void tfHoles(inout TFm m,TFs s){}' + BREACH.map(n => `TFm tf_${n}(TFs s){return tf_plaster(s);}`).join('');
+  const BREACH_STUB = 'uniform vec4 uTfHo0,uTfHo1,uTfHo2,uTfFc;void tfHoles(inout TFm m,TFs s){}vec4 tfKidX(vec2 p,float fw,float ecc){return tfKid(p,fw);}void tfFaceX(inout TFm m,TFs s,vec2 p,float fw){tfFace0(m,s,p,fw);}' + BREACH.map(n => `TFm tf_${n}(TFs s){return tf_plaster(s);}`).join('');
   const glsl = o => (o && o.lite ? '#define TF_LITE\n' : '') + GLSL.core + '\n' + GLSL.recipes + '\n' + GLSL.wear + '\n' + GLSL.live + '\n' + GLSL.atmos + '\n' + GLSL.atmos2 + '\n' + (o && o.city === false ? CITY_STUB : GLSL.city) + '\n' + GLSL.eyes + '\n' + (o && o.beast ? GLSL.beast : BEAST_STUB) + '\n' + (o && o.breach ? GLSL.breach : BREACH_STUB) + '\n' + DISPATCH(o);
 
   // детерминированный генератор (mulberry32)
@@ -117,6 +117,10 @@
   function holes(seed, o) { o = o || {}; const r = rng((seed | 0) * 29 + 911), v = (k, a, b) => o[k] != null ? o[k] : R(r, a, b);
     return { Ho0: [v('amount', .55, .95), v('size', .7, 1.3), v('life', .3, 1), v('wires', .3, 1)], Ho1: [v('snow', 0, 1), v('age', .2, 1), v('inside', .4, 1), v('marks', .3, 1)],
       Ho2: [o.section != null ? o.section : -1, v('groups', .4, 1), o.shape != null ? o.shape : -1, v('clean', 0, .5)] }; }
+  // лица в сырости, детские рисунки, краска домов: faces 0..1, kids 0..1, paint (true = по зерну, число = краска 0..11), kidsAge 0..1
+  const wallLife = o => [o.faces === true ? .8 : +o.faces || 0, o.kids === true ? .8 : +o.kids || 0, o.paint === true ? .5 : typeof o.paint === 'number' ? 1 + (((o.paint | 0) % 12) + 12) % 12 : 0, o.kidsAge != null ? o.kidsAge : .5];
+  // номер краски для дома на сетке улиц: соседи по x, y и диагонали никогда не одного цвета (12 красок, шаг 5)
+  const paintIndex = (x, y, s) => { s = (s | 0) % 12; return ((((x + 5 * y + s) % 12 + 12) % 12) * 11 + s * 7) % 12; };
   // износ: уровень 0..1 -> силы слоёв (у каждого зерна своя смесь)
   function wear(level, seed, only) {
     const r = rng((seed | 0) * 13 + 77), f = () => level * R(r, .45, 1);
@@ -257,7 +261,7 @@
     o = Object.assign({ recipe: 'plaster', seed: 1, wear: 0, live: 0, scale: [1, 1, 1], y0: 0, bump: 1, row: 0 }, o);
     const g = three.globals || (three.globals = makeGlobals(THREE));
     const useB = three.beast !== false && (BEAST.includes(typeof o.recipe === 'number' ? ALL[o.recipe] : o.recipe) || !!o.beast);
-    const useH = BREACH.includes(typeof o.recipe === 'number' ? ALL[o.recipe] : o.recipe) || !!o.holes;   // дыры и окна — своя программа
+    const useH = BREACH.includes(typeof o.recipe === 'number' ? ALL[o.recipe] : o.recipe) || !!o.holes || !!o.faces || !!o.kids || o.paint != null;   // дыры и окна — своя программа
     const ho = o.holes ? (o.holes.Ho0 ? o.holes : holes(o.seed, o.holes === true ? {} : o.holes)) : { Ho0: [0, 1, 0, 0], Ho1: [0, 0, 0, 0], Ho2: [-1, 0, -1, 0] };   // твари — своя программа, остальные её не грузят
     const p = params(o.recipe, o.seed, o.kind), w = wear(o.wear, o.seed, o.wearOnly);
     const u = {
@@ -270,7 +274,7 @@
       uTfSh: { value: new THREE.Vector4(...(o.shade || [0, 0, 0, 1])) }, uTfShP: { value: new THREE.Vector4(...(o.shadeP || [0, 0, 0, 0])) },
       uTfWeb: { value: new THREE.Vector4(...(o.web || [0, 0, .5, 0])) }, uTfDust: { value: new THREE.Vector4(...(o.dust || [0, 0, 0, 0])) },
       uTfCy0: { value: new THREE.Vector4(...(o.cy0 || [0, 0, 0, 0])) }, uTfCy1: { value: new THREE.Vector4(...(o.cy1 || [0, 0, 0, 0])) }, uTfCy2: { value: new THREE.Vector4(...(o.cy2 || [0, 0, 0, 0])) },
-      uTfBs0: { value: new THREE.Vector4(...((o.beast && o.beast.Bs0) || [0, 0, 0, 0])) }, uTfBs1: { value: new THREE.Vector4(...((o.beast && o.beast.Bs1) || [0, 0, 0, 0])) }, uTfGun: { value: new THREE.Vector4(...((o.beast && o.beast.Gun) || [0, 0, 0, 0])) }, uTfHo0: { value: new THREE.Vector4(...ho.Ho0) }, uTfHo1: { value: new THREE.Vector4(...ho.Ho1) }, uTfHo2: { value: new THREE.Vector4(...ho.Ho2) }, uTfVar: { value: o.variety === false ? 0 : 1 },
+      uTfBs0: { value: new THREE.Vector4(...((o.beast && o.beast.Bs0) || [0, 0, 0, 0])) }, uTfBs1: { value: new THREE.Vector4(...((o.beast && o.beast.Bs1) || [0, 0, 0, 0])) }, uTfGun: { value: new THREE.Vector4(...((o.beast && o.beast.Gun) || [0, 0, 0, 0])) }, uTfHo0: { value: new THREE.Vector4(...ho.Ho0) }, uTfHo1: { value: new THREE.Vector4(...ho.Ho1) }, uTfHo2: { value: new THREE.Vector4(...ho.Ho2) }, uTfVar: { value: o.variety === false ? 0 : 1 }, uTfFc: { value: new THREE.Vector4(...wallLife(o)) },
       uTfScale: { value: new THREE.Vector3(...o.scale) }, uTfY0: { value: o.y0 }, uTfBump: { value: o.bump }
     };
     mat.userData.tf = u; mat.metalness = 1; mat.roughness = 1; if (!(three.mats || (three.mats = [])).includes(mat)) three.mats.push(mat);
@@ -322,7 +326,7 @@ vec4 tfD0=diffuseColor;TFm tfm=tfSurface(tfs);diffuseColor.rgb*=tfm.c*(1.-.35*tf
     if (watcher) watcher.steps.forEach((s, i) => u.uTfSteps.value[i].set(s[0], s[1], s[2], s[3]));
   };
 
-  const API = { glsl, LAYERS, safe, guard, safeStart, NAMES, CITY, BEAST, BREACH, holes, beast, Heat, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.5.0' };
+  const API = { glsl, LAYERS, safe, guard, safeStart, NAMES, CITY, BEAST, BREACH, holes, wallLife, paintIndex, beast, Heat, LIVE, ACC, SHADE, WEB, DUST, FROST, CRACK, MARK, SEASON, Marks, params, wear, atmos, weather, gust, textCanvas, Watcher, three, rng, version: '1.6.0' };
   root.TextureForge = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
