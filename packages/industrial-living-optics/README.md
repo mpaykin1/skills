@@ -1,0 +1,2 @@
+# Industrial Living Optics
+Reusable original procedural source modules, not a standalone renderer or a public release of the source game. The verified private Winter Night demonstration used a compatible Three.js runtime with scene/semantic helpers; these adapters require that host. No embedded third-party library, game HTML, video reference, user credentials, or unpublished assets are included. Sources are copied from the owner-authorized Winter Noir skill; Three.js is a compatible external MIT-licensed host and not included.
