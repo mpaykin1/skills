@@ -18,5 +18,9 @@ for (const n of ['healthy', 'sick']) {
 }
 if (bad) console.log(s.log.slice(-3500));
 }
+{ // видеокарту отобрали: без лечения доктор обязан упасть, с gl-recover.js — пройти
+  const src = fs.readFileSync(path.join(here, 'traps', 'lost.html'), 'utf8'), help = fs.readFileSync(path.join(here, '../assets/gl-recover.js'), 'utf8');
+  for (const cured of [false, true]) { const f = path.join(tmp, `lost-${cured}.html`), out = path.join(tmp, `lost-${cured}`); fs.writeFileSync(f, cured ? src.replace('/*HELPER*/', () => help) : src); const r = spawnSync('node', [path.join(here, 'doctor.mjs'), f, '--out', out, '--seconds', '4', '--quick'], { encoding: 'utf8', timeout: 400000 }), j = JSON.parse(fs.readFileSync(path.join(out, 'report.json'))); check(cured ? j.metrics.blackout === 'ok' && r.status === 0 : j.findings.some(x => x.id === 'blackout' && x.level === 'FAIL'), cured ? 'gl-recover.js вернул картинку' : 'чёрный экран после потери видеокарты найден'); if (bad) console.log(r.stdout.slice(-900)); }
+}
 const z = run('frozen', '--seconds', '10', '--quick'); check(z.code === 1 && z.j?.findings.some(f => f.id === 'freeze' && /frozen\.html:2/.test(f.text)), 'зависание найдено вместе со строкой, бот не завис');
 if (bad) console.log(z.log.slice(-1200)); console.log(bad ? `ИТОГ: доктор пропустил ${bad}` : 'ИТОГ: доктор исправен'); process.exit(bad ? 1 : 0);

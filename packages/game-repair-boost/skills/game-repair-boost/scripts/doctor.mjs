@@ -211,8 +211,42 @@ if (!quick) {
     }
   }
 }
+await blackout();
 await chrome.close(); srv.close();
 finish();
+
+// ── 5б. Телефон отобрал видеокарту: картинка обязана вернуться сама ─
+// Работающие кнопки не доказывают, что игра видна, поэтому на снимке остаются только холсты. restoreContext() не вызывается: на телефоне его может не быть.
+async function blackout() {
+  if (!P.loaded || !(M.draws > 0)) return;
+  console.log('Отбираем видеокарту: вернётся ли картинка…');
+  const ctx = await chrome.newContext(PHONE), log = newLog();
+  await ctx.addInitScript(() => { const L = window.__gls = [], o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { const g = o.call(this, k, ...a); if (g && /webgl/.test(k) && !L.some(x => x.g === g)) L.push({ g, x: g.getExtension('WEBGL_lose_context') }); return g; }; window.__fs = 0; const P = WebGL2RenderingContext.prototype, ss = P.shaderSource; P.shaderSource = function (s, t) { if (!/SHADER_TYPE Mesh/.test(t) && t.length > __fs) __fs = t.length; return ss.call(this, s, t); }; });
+  const page = await ctx.newPage(); watch(page, log);
+  try {
+    await page.goto(srv.url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(2500);
+    if (scenario?.start) await scenario.start(page, null).catch(() => {}); else await startGame(page, startSel);
+    await page.waitForTimeout(1500);
+    const css = 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}';
+    const look = async name => {
+      const tags = []; for (const f of page.frames()) tags.push(await f.addStyleTag({ content: css }).catch(() => null));
+      const b = await page.screenshot({ timeout: 20000 }); for (const t of tags) if (t) await t.evaluate(e => e.remove()).catch(() => {});
+      if (name) fs.writeFileSync(path.join(out, name + '.png'), b);
+      return judge.evaluate(async d => { const i = new Image(); i.src = d; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const p = x.getImageData(0, 0, 64, 64).data; let s = 0, q = 0; for (let k = 0; k < p.length; k += 4) { const l = p[k] * .3 + p[k + 1] * .6 + p[k + 2] * .1; s += l; q += l * l; } s /= 4096; return Math.sqrt(Math.max(0, q / 4096 - s * s)); }, 'data:image/png;base64,' + b.toString('base64'));
+    };
+    const was = await look(); if (was < 1) { add('SKIP', 'blackout', 'Возврат картинки не проверен: до потери экран был почти одноцветным, дать --start или --scenario', 'gpu-lost'); return; }
+    for (let i = 1; i <= 2; i++) {
+      let n = 0; for (const f of page.frames()) n += await f.evaluate(() => { let n = 0; for (const { g, x } of window.__gls || []) if (x && g.canvas.isConnected && !g.isContextLost()) { x.loseContext(); n++; } return n; }).catch(() => 0);
+      if (!n) { add('SKIP', 'blackout', 'Возврат картинки не проверен: видеокарту не удалось отобрать', 'gpu-lost'); return; }
+      let now = 0; for (let k = 0; k < 7; k++) { await page.waitForTimeout(1000); now = await look('blackout-' + i).catch(() => 0); if (k >= 2 && now >= Math.max(.7, was * .2)) break; }
+      if (now < Math.max(.7, was * .2)) { add('FAIL', 'blackout', `Телефон отобрал видеокарту (${i}-й раз), и картинка не вернулась: кнопки есть, игры не видно`, 'gpu-lost'); return; }
+    }
+    for (const e of uniq(log.err).slice(0, 3)) add('FAIL', 'error', 'После потери видеокарты: ' + e, 'errors');
+    M.blackout = 'ok';
+    const fs1 = Math.max(0, ...await Promise.all(page.frames().map(f => f.evaluate(() => window.__fs || 0).catch(() => 0))));
+    M.shaderChars = fs1; if (fs1 > 14000) add('WARN', 'heavy-shader', `Самый длинный шейдер ${fs1} знаков: iPhone может отказать на нём снова и снова. Первый кадр рисовать лёгким, тяжёлое включать ступенями`, 'gpu-steps');
+  } catch (e) { add('SKIP', 'blackout', 'Проверка возврата картинки оборвалась: ' + e.message.split('\n')[0], 'gpu-lost'); } finally { await ctx.close().catch(() => {}); }
+}
 
 // ── 6. Сравнение «было → стало» и итог ────────────────────────────
 function finish() {
