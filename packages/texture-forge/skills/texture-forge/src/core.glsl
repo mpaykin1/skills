@@ -44,11 +44,21 @@ float tfN(vec2 p,float s){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);
 float tfV(vec2 p,float s){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
  return mix(mix(tfH(i,s).x,tfH(i+vec2(1,0),s).x,u.x),mix(tfH(i+vec2(0,1),s).x,tfH(i+1.,s).x,u.x),u.y);}
 // фрактальный шум с гашением мелких октав по размеру пикселя fw (в тех же единицах, что p)
+// TF_LITE (glsl({lite:true})): первый кадр — не больше 3 октав шума и клетки в один проход
 float tfF(vec2 p,float s,int oc,float fw){float a=.5,r=0.;
+#ifdef TF_LITE
+ oc=min(oc,3);
+#endif
+
  for(int i=0;i<7;i++){if(i>=oc||fw>.6)break;r+=a*tfN(p,s+float(i)*17.)*(1.-smoothstep(.25,.6,fw));p=mat2(1.62,1.18,-1.18,1.62)*p+3.1;fw*=2.;a*=.5;}return r;}
 float tfF01(vec2 p,float s,int oc,float fw){return clamp(tfF(p,s,oc,fw)*.75+.5,0.,1.);}
 // клеточный шум: x=до центра, y=до края клетки, zw=номер клетки
 vec4 tfVor(vec2 p,float s,float jit){vec2 n=floor(p),f=fract(p),mr=vec2(0),mg=vec2(0);float md=8.;
+#ifdef TF_LITE
+ float m2=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),r=g+.5+(tfH(n+g,s).xy-.5)*jit-f;float d=dot(r,r);if(d<md){m2=md;md=d;mg=g;}else if(d<m2)m2=d;}
+ return vec4(sqrt(md),(sqrt(m2)-sqrt(md))*.5,n+mg);
+#endif
+
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),r=g+.5+(tfH(n+g,s).xy-.5)*jit-f;float d=dot(r,r);if(d<md){md=d;mr=r;mg=g;}}
  float ed=8.;
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=mg+vec2(i,j),r=g+.5+(tfH(n+g,s).xy-.5)*jit-f;vec2 dd=r-mr;if(dot(dd,dd)>1e-6)ed=min(ed,dot(.5*(mr+r),normalize(dd)));}

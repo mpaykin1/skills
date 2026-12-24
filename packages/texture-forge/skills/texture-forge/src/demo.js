@@ -1,10 +1,15 @@
 // ===== Демо «Кузница текстур»: галерея, 6 зёрен рядом, комната в износе, вид ASCII =====
-(() => {
+(function boot(keep) {
   'use strict';
-  const TF = window.TextureForge, cv = document.getElementById('c');
+  const TF = window.TextureForge, cv = document.getElementById('c'); let dead = false;
+  if (!keep) TF.safe.boot();
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  const $ = id => document.getElementById(id), bar = $('bar');
+  const $ = id => document.getElementById(id), bar = $('bar') || { style: {} };
   if (!gl) { $('err').hidden = false; return; }
+  // видеокарту отняли: сразу новый холст и всё заново (не ждём restored, страницу не перезагружаем), не позже 3 с
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (dead) return; dead = true; TF.safe.lost();
+    setTimeout(() => { const n = cv.cloneNode(false); cv.replaceWith(n); boot({ mode: S.mode, zoom: S.zoom, base: S.base, wear: S.wear, ascii: S.ascii, boots: BOOTS + 1 }); }, 250); }, false);
+  const BOOTS = (keep && keep.boots) || 0;
   const INFO = window.__TF_INFO || { items: [] };
   // ---------- шейдеры ----------
   const VS = `#version 300 es
@@ -40,7 +45,7 @@ void main(){
   const SFS = `#version 300 es
 precision highp float;precision highp int;out vec4 o;
 uniform vec4 uRect;uniform vec3 uRo,uF,uR,uU;uniform float uFovT,uExpo,uWet,uGl;
-${TF.glsl()}
+${TF.glsl({ layers: [] })}
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 q=(gl_FragCoord.xy-uRect.xy)/uRect.zw*2.-1.;q.x*=uRect.z/uRect.w;vec3 rd=normalize(uF+(q.x*uR+q.y*uU)*uFovT),ro=uRo;
  tfUse();tfAtmosUse();
@@ -76,12 +81,25 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
  float l=dot(c,vec3(.3,.59,.11));float gi=floor(clamp(pow(l,.55)*1.9,0.,.999)*12.);vec2 f=fract(fc/uCell);
  float g=texture(uGlyph,vec2((gi+f.x)/12.,1.-f.y)).r;vec3 cc=c/max(l,.03)*min(l*2.6+.18,1.);o=vec4(cc*g+c*.05,1.);}`;
   function sh(t, s) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
-  function prog(vs, fs, cb) {
+  function prog(vs, fs, cb, bad) {
     const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
     const ext = gl.getExtension('KHR_parallel_shader_compile');
-    const done = () => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const m = gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p); console.error(m); (window.__TF_ERRS || []).push(m); $('err').hidden = false; return; } cb(p); };
+    const done = () => { if (dead) return; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const m = gl.getShaderInfoLog(b) || gl.getProgramInfoLog(p); if (bad) { console.info('texture-forge: слой выключен'); gl.deleteProgram(p); return bad(m); } console.error(m); (window.__TF_ERRS || []).push(m); $('err').hidden = false; return; } cb(p); };
     if (ext) { const wait = () => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) ? done() : requestAnimationFrame(wait); wait(); } else setTimeout(done, 30);
   }
+  // ---------- безопасный запуск: первый кадр лёгкий, тяжёлые слои по одному ----------
+  const FSL = FS.split(TF.glsl()).join(TF.glsl({ layers: [], lite: true }));
+  let UNL = null, LV = [];
+  const mkU = p => { const u = {}; UNL.forEach(n => u[n] = gl.getUniformLocation(p, n)); return u; };
+  const EXTRA = [['beast', () => FS.split(TF.glsl()).join(TF.glsl({ beast: true, layers: LV.concat('beast') })), p => { PB = p; UB = mkU(p); }]];
+  if (typeof FSH !== 'undefined') EXTRA.push(['holes', () => FS.split(TF.glsl()).join(TF.glsl({ breach: true, layers: LV.concat('holes') })), p => { PH = p; UH = mkU(p); }]);
+  let FR = 0; const settle = f => { const f0 = FR, t0 = Date.now(), w = () => dead ? 0 : (FR - f0 >= 20 && Date.now() - t0 > 900) ? f() : setTimeout(w, 150); w(); };
+  function stepUp() { if (dead) return; const n = TF.LAYERS.find(k => k !== 'beast' && k !== 'holes' && !LV.includes(k) && !TF.safe.isBad(k));
+    if (!n) return extra(0); const want = LV.concat(n); TF.safe.trying(n);
+    prog(VS, FS.split(TF.glsl()).join(TF.glsl({ layers: want })), p => { const old = P; P = p; UA = mkU(p); U = UA; LV = want; gl.deleteProgram(old); settle(() => { TF.safe.ok(n); stepUp(); }); },
+      () => { TF.safe.fail(n); stepUp(); }); }
+  function extra(i) { if (dead || i >= EXTRA.length) return; const [n, fs, set] = EXTRA[i]; if (TF.safe.isBad(n)) return extra(i + 1); TF.safe.trying(n);
+    prog(VS, fs(), p => { set(p); settle(() => { TF.safe.ok(n); extra(i + 1); }); }, () => { TF.safe.fail(n); extra(i + 1); }); }
   // ---------- геометрия (вершины сразу в метрах мира) ----------
   function mesh(v, ix) {
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -210,6 +228,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   const watcher = new TF.Watcher();
   // ---------- состояние ----------
   const S = { mode: 'gallery', ascii: false, wear: .45, base: 1 + Math.floor(Math.random() * 9000), zoom: -1, scroll: 0, vScroll: 0, expo: 1, expoT: 1, pending: null, t0: performance.now(), q: .8, fps: 60 };
+  if (keep) { Object.assign(S, { mode: keep.mode, zoom: keep.zoom, base: keep.base, wear: keep.wear, ascii: keep.ascii }); }
   const cam = { p: [0, 1.62, -.8], yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, man: 0, walk: -.8, dir: -1, lastStep: [0, -.8], ld: [0, 0, -1], idle: 99 };
   let P = null, PB = null, A = null, SP = null, glyph = null, fbo = null, U = {}, UA = {}, UB = {}, AU = {}, SU = {};
   const quad = (() => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); return vao; })();
@@ -220,13 +239,12 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     [...' .,:;-=+*#%@'].forEach((ch, i) => g.fillText(ch, i * 32 + 16, 17)); glyph = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, glyph); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); }
   bar.style.width = '35%';
-  prog(VS, FS, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
+  prog(VS, FSL, p => { P = p; gl.bindAttribLocation(p, 0, 'aP');
     const UN = ['uVP', 'uCam', 'uCamDir', 'uLight', 'uLightDir', 'uAmb', 'uAxis', 'uOrg', 'uCone', 'uFov', 'uY0', 'uRad', 'uEcc', 'uExpo', 'uFogK', 'uLightK', 'uMap', 'uVoid', 'uTfTime', 'uTfSeed', 'uTfP0', 'uTfP1', 'uTfC0', 'uTfC1', 'uTfC2', 'uTfW0', 'uTfW1', 'uTfLive', 'uTfLv', 'uTfTouch', 'uTfSteps', 'uTfText', 'uTfRecipe', 'uTfTxt', 'uTfAcc', 'uTilt', 'uGlint', 'uTfWx', 'uTfIce', 'uTfBox', 'uTfHeat', 'uTfSh', 'uTfShP', 'uTfWeb', 'uTfDust', 'uView', 'uTfCy0', 'uTfCy1', 'uTfCy2', 'uTfMark', 'uTfBs0', 'uTfBs1', 'uTfGun', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC'];
-    UN.forEach(n => UA[n] = gl.getUniformLocation(p, n)); U = UA;
-    prog(VS, FSB, pb => { PB = pb; UN.forEach(n => UB[n] = gl.getUniformLocation(pb, n)); });
+    UN.forEach(n => UA[n] = gl.getUniformLocation(p, n)); U = UA; UNL = UN;
     bar.style.width = '70%'; prog(AVS, SFS, sp => { SP = sp; for (const n of ['uRect', 'uRo', 'uF', 'uR', 'uU', 'uFovT', 'uExpo', 'uWet', 'uGl', 'uTfWx', 'uTfB0', 'uTfB1', 'uTfB2', 'uTfHit', 'uTfSteam', 'uTfTime', 'uTfSeed', 'uTfL', 'uTfLc', 'uTfA0', 'uTfA1', 'uTfA2', 'uTfA3', 'uTfSkyC', 'uTfFogC', 'uTfMoonC', 'uTfEyes', 'uTfBs1']) SU[n] = gl.getUniformLocation(sp, n); });
     bar.style.width = '85%'; prog(AVS, AFS, a => { A = a; for (const n of ['uScene', 'uGlyph', 'uRes', 'uCell']) AU[n] = gl.getUniformLocation(a, n); });
-    buildRoom(); setTimeout(() => { $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 900); }, 150); requestAnimationFrame(frame); });
+    buildRoom(); setTimeout(() => { const ld = $('load'); if (!ld) return; ld.style.opacity = 0; setTimeout(() => ld.remove(), 900); }, 150); requestAnimationFrame(frame); setTimeout(stepUp, 400); });
   // ---------- математика ----------
   function persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
   function ortho(l, r, b, t) { return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -.1, 0, -(r + l) / (r - l), -(t + b) / (t - b), 0, 1]; }
@@ -391,7 +409,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   // ---------- кадр ----------
   let last = performance.now(), fpsAcc = 0, fpsN = 0, qT = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
+    if (dead) return; requestAnimationFrame(frame); FR++; if (document.hidden) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - S.t0) / 1000;
     fpsAcc += dt; fpsN++; if (fpsAcc > 1) { S.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; qT++;
       if (qT > 2) { if (S.fps < 42 && S.q > .5) { S.q = Math.max(.5, S.q - .1); qT = 0; } else if (S.fps > 58 && S.q < .9) { S.q = Math.min(.9, S.q + .05); qT = 0; } } }
@@ -406,7 +424,7 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
     if (target) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Wpx, Hpx); gl.disable(gl.DEPTH_TEST); gl.useProgram(A);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, target.t); gl.uniform1i(AU.uScene, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, glyph); gl.uniform1i(AU.uGlyph, 1);
       gl.uniform2f(AU.uRes, Wpx, Hpx); gl.uniform1f(AU.uCell, Math.max(5, Math.round(7 * Math.min(devicePixelRatio || 1, 2) * S.q))); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0); }
-    window.__TF_STATE = { fps: S.fps, q: S.q, mode: S.mode, ascii: S.ascii, zoom: S.zoom, ready: true, t };
+    window.__TF_STATE = { fps: S.fps, q: S.q, mode: S.mode, ascii: S.ascii, zoom: S.zoom, ready: true, t, layers: LV.slice(), beast: !!PB, boots: BOOTS, bad: TF.safe.bad() };
   }
   // ---------- управление ----------
   const drag = { on: false, x: 0, y: 0, sx: 0, sy: 0, t: 0, moved: 0 };
@@ -447,4 +465,4 @@ void main(){vec2 fc=gl_FragCoord.xy,cell=floor(fc/uCell);vec3 c=textureLod(uScen
   if (hot) { hot.snapshot(() => ({ mode: S.mode, base: S.base, wear: S.wear, ascii: S.ascii }));
     hot.ready(d => { if (d && d.base) { S.base = d.base; S.wear = d.wear ?? S.wear; S.ascii = !!d.ascii; S.mode = ['room', 'street'].includes(d.mode) ? d.mode : 'gallery'; $('bt-room').classList.toggle('on', S.mode !== 'gallery'); $('bt-ascii').classList.toggle('on', S.ascii); $('bt-wear').dataset.l = S.wear; TILES.forEach(t => t.o = null); } }); }
   window.__TF_GO = (mode, zoom, seed) => { S.mode = mode; S.zoom = zoom; S.scroll = 0; if (seed) { S.base = seed; TILES.forEach(t => t.o = null); } setBack(); }; // для бота
-})();
+})(null);
