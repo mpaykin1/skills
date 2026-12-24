@@ -3235,7 +3235,7 @@ function atk9(m,dt,dP){const c=chest(),a=m.atk;if(m.acd>0||m.grab)return;
  else if(a==='deb'&&dP<15&&los(m.p,c)){const o=add(m.p,[0,.5,0]),T=.8,v=[(c[0]-o[0])/T,(c[1]-o[1])/T+4.9*T,(c[2]-o[2])/T],k=R9pick(['brick','blade','pipe']);TH9.push({p:o,v,k,life:3,an:0,ax:norm([Math.random(),1,Math.random()])});m.acd=R9(1.8,2.8);SND.knock(120,.06)}
  else if(a==='hum'&&dP<16){HUM9=7;for(const l of Z.lamps){if(l.on&&len(sub(l.p,c))<18){l.on=false;l.hum=7+Math.random()*1.5}}Z.dark=1;m.acd=R9(10,14);SND.sub(46,40,2.8,.14);SND.tone(55,48,2.6,.06,'sawtooth',160);CB.shk=Math.min(1,CB.shk+.2)}
  else if(a==='ram'&&dP<11&&m.p[1]<1.2&&los(m.p,c)){m.ram={d:norm([c[0]-m.p[0],0,c[2]-m.p[2]]),t:0};m.acd=R9(4,5.5);SND.tone(60,90,.5,.07,'sawtooth',300)}
- else if(a==='swarm'&&dP<14){m.acd=R9(9,12);const a2=Z.sp.at(m.s),G={c:add(m.p,[0,.5,0]),v:[0,0,0],cd:2.2,ms:[]};CB.grp.push(G);const n=4+((Math.random()*3)|0);
+ else if(a==='swarm'&&dP<14&&CB.ms.filter(q=>!q.st).length<7){m.acd=R9(9,12);const a2=Z.sp.at(m.s),G={c:add(m.p,[0,.5,0]),v:[0,0,0],cd:2.2,ms:[]};CB.grp.push(G);const n=3+((Math.random()*2)|0);
   for(let i=0;i<n;i++){const d=mkM(2,m.p,(Math.random()*1e9)|0,{G,ph:i/n*TAU,rad:R9(.8,1.5),dv:0});d.p=add(m.p,[R9(-.3,.3),.3,R9(-.3,.3)]);G.ms.push(d)}gore9(m.p,[0,1,0],10,1);SND.knock(80,.08)}
  else if(a==='hand'&&dP<12){const ss=pl.s,nd=S9([pl.x,0,pl.z]).nd,cy=ceilY(ss,nd);m.hand={a:[pl.x,cy-.05,pl.z],u:0,st:'warn',t:0};m.acd=R9(5,7);burst(m.hand.a,14,[.4,.38,.35],1.2,.05,.8,{g:4});SND.crk(.5,.06,500)}
  if(m.ram){}}
@@ -3247,13 +3247,13 @@ function tentPts(m){const G=m.grab,c=chest(),o=add(m.p,[0,.1,0]),e=G.st==='hold'
 // ---------- попадание: кровь, капли, куски, отрыв частей ----------
 const BLD=[];
 function bld9(p,v,life,sz){if(!Z)return;const q=S9(p),a=Z.sp.at(q.s),hw=(Z.hw-.12)*Z.kx(q.s);BLD.push({p:p.slice(),v,life,st:0,sz,n:a.n,p0:p.slice(),nd0:q.nd-Z.ww(q.s),hw,cy:ceilY(q.s,q.nd)-.05})}
-function gore9(p,dir,n,big){n=Math.min(n,Math.max(4,(300-BLD.length)/6|0));for(let i=0;i<n;i++){const d=norm(add(mul(dir,-.4),[Math.random()-.5,Math.random()*.9,Math.random()-.5]));bld9(p,mul(d,2+Math.random()*4.5*(big||1)),6+Math.random()*4,.03+Math.random()*.04)}
- for(let i=0;i<Math.min(14,n);i++)fx(p,mul(norm([Math.random()-.5,Math.random()+.2,Math.random()-.5]),2+Math.random()*3),BLOODK,.07+Math.random()*.06,.5+Math.random()*.4,{g:7,dr:1,b:1});
+function gore9(p,dir,n,big){n=Math.min(n,Math.max(3,(200-BLD.length)/8|0));for(let i=0;i<n;i++){const d=norm(add(mul(dir,-.4),[Math.random()-.5,Math.random()*.9,Math.random()-.5]));bld9(p,mul(d,2+Math.random()*4.5*(big||1)),4+Math.random()*2.5,.03+Math.random()*.04)}
+ for(let i=0;i<Math.min(big?12:5,n);i++)fx(p,mul(norm([Math.random()-.5,Math.random()+.2,Math.random()-.5]),2+Math.random()*3),BLOODK,.07+Math.random()*.06,.5+Math.random()*.4,{g:7,dr:1,b:1});
  flash(p,BLOOD,3.2+(big||0),6+(big||0)*3)}
 const MEATC=[[.3,.05,.04],[.24,.07,.05],[.34,.1,.07],[.2,.12,.08]];
-function meat9(p,dir,n,col){for(let i=0;i<n;i++){const r=.035+Math.random()*.06,cc=Math.random()<.6?R9pick(MEATC):col.map(v=>v*.6);gib(Math.random()<.75?'S':'R',p,[r*1.4,0,0],[0,r*.8,0],[0,0,r],{c:cc.map(v=>v*(.75+Math.random()*.35)),m:MFL,s:Math.random(),tw:1},add(mul(dir,2+Math.random()*3),[(Math.random()-.5)*3,1.5+Math.random()*3,(Math.random()-.5)*3]),6+Math.random()*5)}}
+function meat9(p,dir,n,col){for(let i=0;i<n;i++){const r=.035+Math.random()*.06,cc=Math.random()<.6?R9pick(MEATC):col.map(v=>v*.6);gib(Math.random()<.75?'S':'R',p,[r*1.4,0,0],[0,r*.8,0],[0,0,r],{c:cc.map(v=>v*(.75+Math.random()*.35)),m:MFL,s:Math.random(),tw:1},add(mul(dir,2+Math.random()*3),[(Math.random()-.5)*3,1.5+Math.random()*3,(Math.random()-.5)*3]),3.5+Math.random()*2)}}
 {const dm0=dmgM;dmgM=function(m,dm,p,dir){if(m.st)return dm0(m,dm,p,dir);const d=dir||[0,0,1];
-  gore9(p,d,8+Math.min(12,dm*1.5),0);if(Math.random()<.6)meat9(p,d,1+(Math.random()*2|0),m.V.fl||[.5,.2,.15]);
+  gore9(p,d,4+Math.min(8,dm),0);if(Math.random()<.35)meat9(p,d,1,m.V.fl||[.5,.2,.15]);
   if(m.sp>=5){let best=null,bd=1e9;for(const h of m.H){const dd=len(sub(h,p))-h[3];if(dd<bd){bd=dd;best=h}}const tag=best&&best[4];
    if(tag==='tent'&&m.grab){m.grab.hp-=dm;if(m.grab.hp<=0){const P=tentPts(m);loose9(m,{k:'tent',pts:P,r:.07,col:m.V.fl});m.grab=null;SND.knock(110,.08)}}
    else if(tag==='hand'&&m.hand){m.hand.hp=(m.hand.hp||3)-dm;if(m.hand.hp<=0){loose9(m,{k:'hand',pts:handPts(m),r:.06,col:m.V.pc});m.hand=null}}
@@ -3264,7 +3264,7 @@ const LOOSE=[];
 function loose9(m,o){const c=o.pts.reduce((a,b)=>add(a,b),[0,0,0]).map(v=>v/o.pts.length);LOOSE.push(Object.assign({m,c,rel:o.pts.map(p=>sub(p,c)),v:[R9(-2,2),R9(2,4),R9(-2,2)],ax:norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),an:0,av:R9(-8,8),t:0,life:25,tw:0,ground:0},o))}
 function step9L(dt){for(const L of LOOSE){L.t+=dt;L.life-=dt;L.an+=L.av*dt;L.av*=Math.exp(-dt*1.5);
   const fl=water9()&&overWater(L.c)?-.75:0;if(!L.ground){L.v[1]-=9.8*dt;L.c=mad(L.c,L.v,dt);if(L.c[1]<fl+.08){L.c[1]=fl+.08;L.v=[L.v[0]*.3,0,L.v[2]*.3];L.ground=1;if(fl<0){for(let i=0;i<8;i++)fx([L.c[0],-.5,L.c[2]],[(Math.random()-.5)*2,1.5+Math.random()*2,(Math.random()-.5)*2],[.4,.6,.6],.06,.8,{g:9})}}}
-  else{L.tw-=dt;if(L.tw<=0){L.tw=R9(.25,.9);L.av+=R9(-9,9);L.jit=.12;if(Math.random()<.5&&BLD.length<300)bld9(L.c,[R9(-1,1),R9(.5,1.5),R9(-1,1)],4,.03)}L.jit=Math.max(0,(L.jit||0)-dt);
+  else{L.tw-=dt;if(L.tw<=0){L.tw=R9(.25,.9);L.av+=R9(-9,9);L.jit=.12;if(Math.random()<.5&&BLD.length<180)bld9(L.c,[R9(-1,1),R9(.5,1.5),R9(-1,1)],4,.03)}L.jit=Math.max(0,(L.jit||0)-dt);
    if(fl<0){L.c[1]-=dt*.12;if(Math.random()<dt*4)fx([L.c[0]+R9(-.2,.2),-.5,L.c[2]+R9(-.2,.2)],[0,.4,0],[.5,1,.55],.04,.6,{})}
    const m=L.m;if(m&&!m.st&&L.id&&fl===0){const tg=[m.p[0],.08,m.p[2]],d=sub(tg,L.c),dl=len(d);if(dl<.7){m.cut.delete(L.id);m.ld[L.id]=0;L.life=0;burst(L.c,12,BLOODK,1.5,.05,.4,{g:4});SND.knock(160,.05)}
     else if(dl<14){const k=(.4+.6*Math.max(0,Math.sin(L.t*5)))*.9*dt;L.c=mad(L.c,[d[0],0,d[2]],k/dl)}}}}
@@ -3272,11 +3272,11 @@ function step9L(dt){for(const L of LOOSE){L.t+=dt;L.life-=dt;L.an+=L.av*dt;L.av*
 // капли: летят, прилипают к стенам и стеклу и стекают вниз, на полу — светящиеся пятна
 function step9B(dt){for(const b of BLD){b.life-=dt;if(b.st===0){b.v[1]-=9.8*dt;const np=mad(b.p,b.v,dt),lat=b.nd0+(np[0]-b.p0[0])*b.n[0]+(np[2]-b.p0[2])*b.n[2];if(Math.abs(lat)>b.hw){b.st=1;b.vy=-R9(.05,.25)}else if(np[1]>b.cy){b.st=1;b.vy=-.02;b.p=np}else if(np[1]<.02){b.st=2;b.p=[np[0],.02,np[2]]}else b.p=np}
   else if(b.st===1){b.p[1]+=b.vy*dt*(.6+.4*Math.sin(b.life*7));if(b.p[1]<.05){b.st=2;b.p[1]=.02}}}
- for(let i=BLD.length-1;i>=0;i--)if(BLD[i].life<=0)BLD.splice(i,1);if(BLD.length>320)BLD.splice(0,BLD.length-320)}
+ for(let i=BLD.length-1;i>=0;i--)if(BLD[i].life<=0)BLD.splice(i,1);if(BLD.length>220)BLD.splice(0,BLD.length-220)}
 // подёргивание кусков мяса
 function step9G(dt){for(const g of CB.gb){if(!g.o.tw)continue;if(g.p[1]<=g.r*.62&&Math.random()<dt*2.2){g.v=[R9(-.6,.6),R9(.8,1.6),R9(-.6,.6)];g.av=R9(-12,12)}if(water9()&&overWater(g.p)&&g.p[1]<.3){g.p[1]-=dt*.4;g.v=[0,Math.max(-1,g.v[1]),0]}}}
 // ---------- смерть ----------
-{const k0=kill;kill=function(m,dir){if(m.sp<5){meat9(m.H[0]?m.H[0].slice(0,3):m.p,dir,6,m.V.fl||[.5,.2,.15]);gore9(m.H[0]?m.H[0].slice(0,3):m.p,dir,26,1);return k0(m,dir)}
+{const k0=kill;kill=function(m,dir){if(m.sp<5){meat9(m.H[0]?m.H[0].slice(0,3):m.p,dir,4,m.V.fl||[.5,.2,.15]);gore9(m.H[0]?m.H[0].slice(0,3):m.p,dir,26,1);return k0(m,dir)}
   m.st=1;CB.kills++;SND.mdie(1);m.die=9;m.grab=null;m.hand=null;gore9(add(m.p,[0,.2,0]),dir,34,1);meat9(m.p,dir,7,m.V.fl);
   if(overWater(m.p)||(m.mv==='swim'&&!m.sw)){m.sink=1}else{// разлёт на части: каждая конечность сама по себе, голова моргает
    for(const Lb of m.L){if(m.cut.has(Lb.id))continue;m.cut.add(Lb.id);loose9(m,{k:Lb.k,pts:limbPts(m,Lb),r:Lb.r,col:limbCol(m,Lb),mat:limbMat(m,Lb)})}
