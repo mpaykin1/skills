@@ -37,5 +37,8 @@ console.log(out.join('\n'));
 const tmin = Math.min(...tris), tmax = Math.max(...tris), tav = tris.reduce((a, b) => a + b, 0) / tris.length;
 console.log(`ночей ${NN}; треугольников за ночь: ${tmin}…${tmax}, в среднем ${tav | 0}; виды в шейдере: ${[...kinds].sort((a, b) => a - b).join(',')}; NaN/ошибок: ${bad}`);
 const miss = FORMS.kinds.filter(f => !seen[f]);
-const ok = bad === 0 && rep === 0 && miss.length === 0 && tmax < 16000;
+// палитра игры: краска предметов не ярче и не цветнее материалов игры, ржавчина и заклёпки есть
+const palOk = FORMS.PAL && FORMS.PAL_S <= .35 && FORMS.PAL_L <= .32 && /discard/.test(FORMS.PAL) && /hash\(vec2\(s\*13\.\+fi/.test(FORMS.PAL);
+console.log(`палитра: насыщенность краски ≤ ${FORMS.PAL_S}, светлота ≤ ${FORMS.PAL_L}, ржавчина, дыры и заклёпки по зерну — ${palOk ? 'да' : 'НЕТ'}`);
+const ok = bad === 0 && rep === 0 && miss.length === 0 && tmax < 16000 && palOk;
 console.log(miss.length ? 'не построены: ' + miss.join(', ') : ''); console.log('ИТОГ:', ok ? 'PASS' : 'FAIL'); process.exit(ok ? 0 : 1);

@@ -25,7 +25,12 @@ if tex:
         call = "\n // предметы ночи: Кузница форм (formy.js); без неё — простые копии ниже\n if(typeof FORMS!=='undefined')wires=FORMS.build({R,push,tube,quad,box,nrm,add3,mul,crs,HG,N,solid,far,edgeAt,rows,DBG,ISL,GM,W});else{"
         txl = txl[:i] + call + txl[i:j] + "\n }" + txl[j:]
         txl = put(txl, "\n else{float b=fb(wp.xz*6.+wp.y*4.);", "\n ${typeof FORMS!=='undefined'?FORMS.BARK:''}else{float b=fb(wp.xz*6.+wp.y*4.);", 'кора сухих деревьев')
+        txl = put(txl, "\n c*=lit;if(k==2){", "\n ${typeof FORMS!=='undefined'?FORMS.PAL:''}c*=lit;if(k==2){", 'палитра игры и ветхость')
         txl = rd('formy.js') + '\n' + txl
+    if formy:  # без чёрного экрана: игра — функция GAME(window, document, …), на потерю видеокарты — новый холст сам
+        s = put(s, "const nightSeed=()=>query.get('seed')||", "const nightSeed=()=>(s=>(window.__WN_SEED=0,s))(window.__WN_SEED)||query.get('seed')||", 'зерно ночи после перезапуска')
+        s = put(s, "<script>\n(async()=>{'use strict';", "<script>\nfunction GAME(window,document,requestAnimationFrame,setTimeout,addEventListener,location){return (async()=>{'use strict';", 'игра — функция')
+        s = put(s, "})();</script></body></html>", "})()}\n" + rd('bez-chyornogo.js') + "__wnBoot();</script></body></html>", 'запуск поколения')
     for a, b, name in json.load(open(os.path.join(D, 'txl-yakorya.json'), encoding='utf-8')):
         s = put(s, a, b.replace('@@TXL@@', txl), name)
     t0, t1 = '<title>Winter Noir: Giants</title>', '<title>Winter Noir: Giants · ' + ('формы' if formy else 'текстуры') + '</title>'
