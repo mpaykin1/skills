@@ -2,7 +2,7 @@
 // const steps = gpuSteps({ order: [1, 2, 4, 8], save: o => store('gx', o), load: () => read('gx'),
 //   apply: mask => { MASK = mask; for (const m of materials) m.needsUpdate = true; },   // onBeforeCompile смотрит на MASK
 //   calm: () => !inFight });                                                             // новую ступень пробовать не в бою
-// materials: customProgramCacheKey = () => 'g' + MASK;   onBeforeCompile: if (MASK & 4) вставить слой износа;
+// materials: customProgramCacheKey = () => 'g' + (MASK & его_ступени), needsUpdate только тем, чьи ступени изменились;   onBeforeCompile: if (MASK & 4) вставить слой износа;
 // старт: steps.boot() до первого кадра;  после каждого кадра: steps.frame(gl);
 // webglcontextlost: steps.lost(), затем новый холст и renderer (game-repair-boost/assets/gl-recover.js).
 function gpuSteps({ order, save, load, apply, calm = () => true, tryFrames = 45, warm = 100 }) {

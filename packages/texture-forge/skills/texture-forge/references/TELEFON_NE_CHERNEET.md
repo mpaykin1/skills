@@ -19,7 +19,7 @@ float zn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uNz,(i+
 float zb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*zn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 ```
    В урезанной сборке Three.js может не быть `RedFormat`: текстура молча загрузится пустой, и износ пропадёт. Брать RGBA и проверять снимком.
-6. **`customProgramCacheKey` зависит от набора ступеней**, иначе Three.js вернёт старую программу.
+6. **`customProgramCacheKey` зависит от набора ступеней**, иначе Three.js вернёт старую программу. В ключ брать только те ступени, которые меняют **этот** материал, и `needsUpdate` ставить только таким материалам. Иначе каждая ступень пересобирает всю игру: в «Живом грузе» было 282 сборки при запуске, стало 77.
 
 ## Проверка перед сдачей
 - `node game-repair-boost/scripts/doctor.mjs игра.html --quick`: пункты `blackout` и `heavy-shader`.
