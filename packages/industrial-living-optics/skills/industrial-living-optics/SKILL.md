@@ -144,3 +144,6 @@ Read `portable/m08/M08-MOTIVATED-RELIEF.md`, apply the verified compatible alloc
 
 ## M05 distinct aged metal accents (0.8.28)
 Read [portable/m05/M05-METAL-PATINA.md](portable/m05/M05-METAL-PATINA.md). Preserve actual existing accent meshes and motion; use the measured periodic copper/brass/aluminium texture sampler and two shared atlas sources. Verify each family in original and inspection camera views, native A/B/A, all-world gate; art and physical-device acceptance remain separate.
+
+## M06 worn stencil markings (0.8.29)
+Read [portable/m06/M06-WORN-MARKS.md](portable/m06/M06-WORN-MARKS.md). Original attached physical decals, unique industrial warning types and machine identifiers, deterministic eroded paint within original single 512×256 atlas; native A/B/A and touch inspection, all-world checks. Full art/device acceptance remains separate.

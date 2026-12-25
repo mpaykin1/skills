@@ -1,0 +1,2 @@
+// Host adapter: one atlas, same material and same attached decals; no extra mesh or draw.
+function m06BuildStencil(){const c=document.createElement('canvas'),stats=m06DrawAtlas(c);stencilAudit.erasedPixels=stats;const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());mobile.m06Stencil={tiles:11,atlasPixels:512*256,textureCount:1,rawBytes:512*256*4,stats};return new T.MeshStandardMaterial({map:tex,alphaTest:.35,roughness:.77,metalness:.08,side:T.FrontSide});}
