@@ -36,6 +36,10 @@ vec4 tfKid(vec2 p,float fw){vec2 c=floor(p/.75);vec3 h=tfH(c,tfSeed+71.);if(h.x>
 float tfFace(vec2 l){float e=min(length((l-vec2(-.06,.05))*vec2(1.,1.4)),length((l-vec2(.06,.05))*vec2(1.,1.4)));
  float mo=length((l-vec2(0.,-.08))*vec2(1.4,.75));return max(1.-smoothstep(.0,.065,e),.85*(1.-smoothstep(.0,.075,mo)))*(1.-smoothstep(.12,.22,length(l*vec2(1.,.8))))+.35*(1.-smoothstep(.05,.2,length(l*vec2(1.,.8))));}
 
+void tfFace0(inout TFm m,TFs s,vec2 p,float fw){float damp=smoothstep(.5,.8,tfF01(p*.6,tfSeed+78.,5,fw*.6));vec2 c=floor(s.p/1.1);vec3 h=tfH(c,tfSeed+79.);
+  vec2 l=(s.p-c*1.1-.55-(h.xy-.5)*.3)/(1.2+.5*h.z);float f=h.x<.7?tfFace(l):0.;float vis=smoothstep(.3,.7,s.ecc);
+  damp=max(damp,f*.8);m.c=mix(m.c,m.c*vec3(.5,.5,.42),damp*.65);m.c=mix(m.c,m.c*.12,f*vis);m.wet=max(m.wet,damp*.4);}
+vec4 tfKidX(vec2 p,float fw,float ecc);void tfFaceX(inout TFm m,TFs s,vec2 p,float fw);
 void tfLive(inout TFm m,TFs s){if(uTfLive==0||s.fw>TF_FAR_LIVE)return;vec2 p=s.p+tfO(70.);float fw=s.fw;float pr=clamp(uTfLv.x,0.,1.);
  float beat=pow(.5+.5*sin(uTfTime*2.3),8.)+.6*pow(.5+.5*sin(uTfTime*2.3-.7),12.);
  // 5 обои слезают полосами сверху вниз и от стыков; под ними старые обои с детскими рисунками
@@ -43,7 +47,7 @@ void tfLive(inout TFm m,TFs s){if(uTfLive==0||s.fw>TF_FAR_LIVE)return;vec2 p=s.p
   float lx=abs(l.x-.5);float orn=smoothstep(.05,.0,abs(tfN(vec2(lx,l.y)*vec2(7.,5.),tfSeed+73.)))*(1.-smoothstep(.28,.42,length((l-.5)*vec2(1.,.85))));
   float stripe=step(.86,fract(s.p.x/sw*4.));vec3 top=mix(vec3(.28,.36,.3),vec3(.62,.58,.42),max(orn,stripe*.6))*(.85+.2*tfF01(p*6.,tfSeed+74.,4,fw*6.));
   vec2 lo=fract(s.p*7.);float fl=1.-tfSt(.1,length(lo-.5),fw*7.);vec3 old=mix(vec3(.74,.66,.48),vec3(.55,.36,.32),fl)*(.8+.25*tfF01(p*3.,tfSeed+75.,4,fw*3.));
-  vec4 kid=tfKid(s.p,fw);old=mix(old,kid.rgb,kid.a);
+  vec4 kid=tfKidX(s.p,fw,s.ecc);old=mix(old,kid.rgb,kid.a);
   // каждая полоса отходит сверху на свою длину, край рваный; стык тоже отклеивается
   float hTop=2.9-hs.x*.3,len=(.25+1.9*hs.y)*smoothstep(0.,1.,pr*(.6+.8*hs.z));float edgeY=hTop-len+.12*tfF(vec2(s.p.x*9.,strip),tfSeed+76.,3,fw*9.);
   float seam=min(l.x,1.-l.x)*sw;float seamPeel=(1.-tfSt(.02+.06*pr*hs.z,seam,fw))*step(.35,hs.x)*pr;
@@ -53,10 +57,8 @@ void tfLive(inout TFm m,TFs s){if(uTfLive==0||s.fw>TF_FAR_LIVE)return;vec2 p=s.p
  // 1 стены дышат
  if(tfOn(TF_BREATH)){float b=tfF01(s.p*.7+tfO(77.),tfSeed+77.,3,fw*.7);float br=sin(uTfTime*.55+b*2.)*(.5+.5*sin(uTfTime*.13));
   float amp=(.006+.012*pr)*smoothstep(.35,.8,b);m.h+=amp*br;m.c*=1.-.12*smoothstep(.35,.5,b)*(1.-smoothstep(.5,.8,b))*(.5+.5*br);}
- // 6 лица в пятнах сырости, видны только краем глаза
- if(tfOn(TF_FACES)){float damp=smoothstep(.5,.8,tfF01(p*.6,tfSeed+78.,5,fw*.6));vec2 c=floor(s.p/1.1);vec3 h=tfH(c,tfSeed+79.);
-  vec2 l=(s.p-c*1.1-.55-(h.xy-.5)*.3)/(1.2+.5*h.z);float f=h.x<.7?tfFace(l):0.;float vis=smoothstep(.3,.7,s.ecc);
-  damp=max(damp,f*.8);m.c=mix(m.c,m.c*vec3(.5,.5,.42),damp*.65);m.c=mix(m.c,m.c*.12,f*vis);m.wet=max(m.wet,damp*.4);}
+ // 6 лица в пятнах сырости, видны только краем глаза (с разнообразием — у каждого свой вид)
+ if(tfOn(TF_FACES))tfFaceX(m,s,p,fw);
  // 4 вены в трещинах пульсируют под фонарём
  if(tfOn(TF_VEINS)){vec2 q=p*1.2+.25*vec2(tfF(p*2.,tfSeed+80.,3,fw*2.),tfF(p*2.+5.,tfSeed+80.,3,fw*2.));vec4 v=tfVor(q,tfSeed+81.,.9);
   float zone=smoothstep(.35,.55,tfF01(p*.4,tfSeed+82.,3,fw*.4)+.3*pr);float cr=tfLn(v.y/1.2,.0025,fw)*zone;

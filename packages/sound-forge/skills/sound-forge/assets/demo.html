@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Кузница звука</title>
+<meta name="claude:search" content="Звуковая машина выстрелов и боя: тринадцать кнопок-значков, каждое нажатие синтезирует новый звук оружия — пистолет, винтовка, снайперка, дробовик, очередь, артиллерия, взрыв, рикошет, гильза. Чёрный экран с белой волной как у плеера, меню справа сверху с режимом и эхом места. Похоже на звуковую панель, саундборд, генератор SFX.">
+<style>
+  html,body{margin:0;height:100%;background:#050506;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,system-ui,sans-serif;color:#e8e8ea}
+  body{position:fixed;inset:0}
+  #wave{position:absolute;left:0;top:0;width:100%;height:58%}
+  #pad{position:absolute;left:0;right:0;bottom:0;height:42%;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;align-content:end}
+  @media (min-aspect-ratio:1/1){#pad{grid-template-columns:repeat(7,1fr);height:34%}#wave{height:66%}}
+  .b{position:relative;aspect-ratio:1/1;max-height:92px;border-radius:18px;background:radial-gradient(120% 120% at 50% 0%,#1b1c20,#0d0d10);border:1px solid #26272c;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .4s}
+  .b svg{width:58%;height:58%;fill:none;stroke:#d9d9de;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
+  .b.on{transform:scale(.9);border-color:#8a8a95}.b.on svg{stroke:#fff}
+  .b::after{content:"";position:absolute;inset:-1px;border-radius:18px;box-shadow:0 0 0 0 rgba(255,255,255,.35);opacity:0}
+  .b.pulse::after{animation:ring .7s ease-out}
+  @keyframes ring{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{opacity:0;box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+  #mbtn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:14px;background:#111216;border:1px solid #26272c;display:flex;align-items:center;justify-content:center;z-index:3}
+  #mbtn svg{width:22px;height:22px;stroke:#d9d9de;stroke-width:1.8;stroke-linecap:round;fill:none}
+  #menu{position:absolute;top:0;right:0;bottom:0;width:min(86vw,340px);background:rgba(12,12,15,.97);border-left:1px solid #222;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:2;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 18px 24px;box-sizing:border-box;font-size:15px;line-height:1.4}
+  #menu.open{transform:none}
+  #menu h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8d8d96;margin:18px 0 8px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 12px;border-radius:12px;background:#17181c;border:1px solid #2a2b31;color:#cfcfd6}
+  .chip.sel{background:#e8e8ea;color:#0a0a0c;border-color:#e8e8ea}
+  .lg{display:flex;align-items:center;gap:10px;margin:6px 0;color:#c8c8cf}
+  .lg svg{width:26px;height:26px;flex:none;fill:none;stroke:#c8c8cf;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .note{color:#8d8d96;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="wave"></canvas>
+<div id="pad"></div>
+<div id="mbtn" aria-label="меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+<div id="menu">
+  <h3>Звук</h3>
+  <div class="chips" id="modes"><div class="chip sel" data-m="low">Низкий — по правилу</div><div class="chip" data-m="full">Как в записи</div></div>
+  <div class="note">Низкий: верх срезан на 2 кГц, свиста нет (правило «Низкие разные выстрелы»). Как в записи: щелчки и свист пули как в эталоне.</div>
+  <h3>Место (эхо)</h3>
+  <div class="chips" id="places"></div>
+  <h3>Кнопки</h3>
+  <div id="legend"></div>
+  <div class="note">Каждое нажатие — новый звук из зерна: два одинаковых подряд не бывает. Звук рисует сам браузер, файлов нет.</div>
+</div>
+<script src="sound-forge.js"></script>
+<script>
+(() => {
+  const SF = window.SoundForge;
+  // значки: силуэты, без подписей на экране
+  const IC = {
+    pistol: ['Пистолет', 'M3 9h13l1 2h3v2h-6l-1 2h-2l-1 5H6l1-5H3z M8 13h3'],
+    rifle: ['Винтовка', 'M1 11h15l2-1h5v2h-4l-3 1H9l-2 3H4l1-3H1z M11 13v2'],
+    sniper: ['Снайперка', 'M1 13h15l2-1h5v2h-5l-2 1H9l-2 3H4l1-3H1z M8 8h7v3H8z M11.5 8V6'],
+    heavy: ['Массивный выстрел', 'M2 10h12v4H2z M14 9h3v6h-3z M17 10.5h5v3h-5 M5 14l-2 5h4l2-5 M20 8l2-2 M20 16l2 2 M22 12h1'],
+    shotgun: ['Дробовик', 'M1 10h16v1.5H1z M1 12.5h16v1.5H1z M17 10l5 1v3l-5-0.5 M8 14l-2 4H3l1-4 M11 14v2h3'],
+    burst: ['Очередь', 'M4 7h4v10H4z M10 7h4v10h-4z M16 7h4v10h-4z M4 7l2-3 2 3 M10 7l2-3 2 3 M16 7l2-3 2 3'],
+    range: ['Стрельбище', 'M12 3a9 9 0 1 0 .01 0z M12 7a5 5 0 1 0 .01 0z M12 11a1 1 0 1 0 .01 0z M3 21h18'],
+    artillery: ['Артиллерия', 'M3 15l13-8 2 2-12 8 M8 18a3 3 0 1 0 .01 0z M14 18a3 3 0 1 0 .01 0z M18 7l3-2 M20 9l2-1'],
+    explosion: ['Взрыв', 'M12 2l2 6 6-3-3 6 6 2-6 2 3 6-6-3-2 6-2-6-6 3 3-6-6-2 6-2-3-6 6 3z'],
+    ricochet: ['Рикошет', 'M2 6l9 9 3-6 8 10 M2 21h20 M17 19l5 0-1-4'],
+    reload: ['Затвор и магазин', 'M7 3h7l1 5v13H8z M8 8h7 M10 11h3 M10 14h3 M10 17h3 M17 6h4v3h-4'],
+    casing: ['Гильза падает', 'M8 3h4v3l1 1v12H7V7l1-1z M7 13h6 M16 19a1 1 0 1 0 .01 0z M19 21h3 M16 15l2 1'],
+    battle: ['Артиллерийский бой', 'M2 20h20 M4 20c1-4 3-6 5-6s3 3 3 6 M12 20c1-6 4-9 7-9s3 5 3 9 M7 8a2 2 0 1 0 .01 0z M17 4a2 2 0 1 0 .01 0z M11 5l1-2']
+  };
+  const P_NAMES = { auto: 'Авто', field: 'Поле', forest: 'Лес', hills: 'Холмы', canyon: 'Ущелье', city: 'Город', room: 'Комната', bunker: 'Бункер' };
+  const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const sf = SF.create({ mode: 'low', prewarm: ['pistol', 'rifle', 'sniper', 'heavy', 'shotgun', 'burst', 'range', 'artillery', 'explosion', 'ricochet', 'reload', 'casing', 'battle'] });
+  let place = 'auto';
+  const pad = document.getElementById('pad'), legend = document.getElementById('legend');
+  for (const k of SF.KINDS) {
+    const b = document.createElement('div'); b.className = 'b'; b.innerHTML = svg(IC[k][1]); b.dataset.k = k; pad.appendChild(b);
+    legend.insertAdjacentHTML('beforeend', `<div class="lg">${svg(IC[k][1])}<span>${IC[k][0]}</span></div>`);
+    b.addEventListener('pointerdown', () => b.classList.add('on'));
+    const up = async () => { b.classList.remove('on'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); sf.unlock(); const it = await sf.play(k, place === 'auto' ? {} : { place }); if (it) show(it.buf); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointerleave', () => b.classList.remove('on'));
+  }
+  const pl = document.getElementById('places');
+  for (const k of Object.keys(P_NAMES)) pl.insertAdjacentHTML('beforeend', `<div class="chip${k === place ? ' sel' : ''}" data-p="${k}">${P_NAMES[k]}</div>`);
+  pl.addEventListener('pointerup', e => { const c = e.target.closest('.chip'); if (!c) return; place = c.dataset.p; for (const x of pl.children) x.classList.toggle('sel', x === c); sf.unlock(); });
+  const md = document.getElementById('modes');
+  md.addEventListener('pointerup', e => { const c = e.target.closest('.chip'); if (!c) return; sf.setMode(c.dataset.m); for (const x of md.children) x.classList.toggle('sel', x === c); sf.unlock(); });
+  const menu = document.getElementById('menu');
+  document.getElementById('mbtn').addEventListener('pointerup', () => { menu.classList.toggle('open'); sf.unlock(); });
+  addEventListener('touchend', () => sf.unlock(), { passive: true }); addEventListener('click', () => sf.unlock());
+
+  // волна как у плеера из эталона: белые столбики от центра, текут, а не прыгают
+  const cv = document.getElementById('wave'), g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1;
+  const NB = 72; let bars = new Float32Array(NB), shown = new Float32Array(NB), t0 = 0, len = 1, act = 0;
+  function fit() { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr | 0; cv.height = H * dpr | 0; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  addEventListener('resize', fit); fit();
+  function show(buf) { // пики по столбикам: шаг 8 сэмплов, один раз на звук
+    const d = buf.getChannelData(0), k = buf.sf.gain, per = d.length / NB | 0; let mx = 0;
+    for (let i = 0; i < NB; i++) { let m = 0; for (let j = i * per, e = j + per; j < e; j += 8) { const v = d[j] < 0 ? -d[j] : d[j]; if (v > m) m = v; } bars[i] = Math.pow(m * k, 0.6); if (bars[i] > mx) mx = bars[i]; }
+    for (let i = 0; i < NB; i++) bars[i] /= mx || 1;
+    t0 = performance.now(); len = buf.duration * 1000; act = 1;
+  }
+  function frame(now) {
+    const s = now / 1000; g.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.55, bw = Math.min(10, W / NB * 0.55), gap = Math.min(W * 0.9 / NB, 14), x0 = cx - gap * NB / 2;
+    const p = act ? Math.min(1, (now - t0) / len) : 1; if (act && p >= 1) act = 0;
+    for (let i = 0; i < NB; i++) {
+      const idle = 0.05 + 0.035 * Math.sin(s * 1.3 + i * 0.31) + 0.02 * Math.sin(s * 0.7 - i * 0.17); // дыхание в покое
+      const target = act ? Math.max(idle, bars[i]) : idle;
+      shown[i] += (target - shown[i]) * (target > shown[i] ? 0.35 : 0.06); // быстрый подъём, мягкое опадание
+      const h = Math.max(2, shown[i] * H * 0.42), x = x0 + i * gap, lit = act && i / NB < p;
+      g.fillStyle = lit ? 'rgba(255,255,255,0.97)' : `rgba(220,220,228,${0.35 + 0.4 * shown[i]})`;
+      g.shadowColor = 'rgba(255,255,255,0.6)'; g.shadowBlur = lit ? 12 : 0;
+      const r = bw / 2; g.beginPath(); g.roundRect ? g.roundRect(x, cy - h, bw, h * 2, r) : g.rect(x, cy - h, bw, h * 2); g.fill();
+    }
+    g.shadowBlur = 0;
+    if (act) { g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x0 + gap * NB * p - 1, cy - H * 0.45, 2, H * 0.9); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sf.unlock(); });
+})();
+</script>
+</body>
+</html>
