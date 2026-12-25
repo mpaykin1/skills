@@ -147,3 +147,6 @@ Read [portable/m05/M05-METAL-PATINA.md](portable/m05/M05-METAL-PATINA.md). Prese
 
 ## M06 worn stencil markings (0.8.29)
 Read [portable/m06/M06-WORN-MARKS.md](portable/m06/M06-WORN-MARKS.md). Original attached physical decals, unique industrial warning types and machine identifiers, deterministic eroded paint within original single 512×256 atlas; native A/B/A and touch inspection, all-world checks. Full art/device acceptance remains separate.
+
+## M07 physical pipe joints (0.8.30)
+Read [portable/m07/M07-PIPE-JOINTS.md](portable/m07/M07-PIPE-JOINTS.md). Actual annular profiles and proportionate bolt seating inside original envelopes; use clipped tube triangles and facet-correct bore maths. Fail closed for unsuitable existing bends. Native A/B/A and full-world gates; full art/device remains separate.
