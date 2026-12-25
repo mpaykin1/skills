@@ -24,7 +24,7 @@ if (bad) console.log(s.log.slice(-3500));
 }
 { // бот-прохожий: хорошая игра проходит, больная падает по каждому пункту
   const f = path.join(tmp, 'walk.html'); fs.writeFileSync(f, '<!doctype html><meta charset="utf-8"><body><canvas></canvas>');
-  for (const ill of [0, 1]) { const r = spawnSync('node', [path.join(here, 'proof.mjs'), f, '--adapter', path.join(here, 'traps', ill ? 'walk-sick.mjs' : 'walk-healthy.mjs')], { encoding: 'utf8', timeout: 200000 }); const n = (r.stdout.match(/^FAIL/gm) || []).length; check(ill ? n === 8 : r.status === 0, ill ? `прохожий нашёл все болезни мира (${n} из 8)` : 'прохожий пропускает здоровый мир'); if (ill ? n !== 8 : r.status) console.log(r.stdout, r.stderr.slice(-600)); }
+  for (const ill of [0, 1]) { const r = spawnSync('node', [path.join(here, 'proof.mjs'), f, '--adapter', path.join(here, 'traps', ill ? 'walk-sick.mjs' : 'walk-healthy.mjs')], { encoding: 'utf8', timeout: 200000 }); const n = (r.stdout.match(/^FAIL/gm) || []).length; check(ill ? n === 10 : r.status === 0, ill ? `прохожий нашёл все болезни мира (${n} из 10)` : 'прохожий пропускает здоровый мир'); if (ill ? n !== 10 : r.status) console.log(r.stdout, r.stderr.slice(-600)); }
 }
 const z = run('frozen', '--seconds', '10', '--quick'); check(z.code === 1 && z.j?.findings.some(f => f.id === 'freeze' && /frozen\.html:2/.test(f.text)), 'зависание найдено вместе со строкой, бот не завис');
 if (bad) console.log(z.log.slice(-1200)); console.log(bad ? `ИТОГ: доктор пропустил ${bad}` : 'ИТОГ: доктор исправен'); process.exit(bad ? 1 : 0);
