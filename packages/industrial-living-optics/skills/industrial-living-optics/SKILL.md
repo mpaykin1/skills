@@ -138,3 +138,6 @@ Read `portable/ALL-SCENES-MOBILE-INTEGRATION.md` before combining scenes. `porta
 
 ## M04 local gravity-directed weathering (0.8.26)
 Read `portable/m04/M04-GRAVITY-WEAR.md` and use the exact compatible host adapter, localized A/B/A and original scene preservation. Material evidence is partial, not full art or physical-device acceptance.
+
+## M08 actual caged-fixture relief (0.8.27)
+Read `portable/m08/M08-MOTIVATED-RELIEF.md`, apply the verified compatible allocator preserving actual physical emitter transforms, the existing point-light budget, and all native scenes. Local evidence only; physical phone and full artwork acceptance remain pending.
