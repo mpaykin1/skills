@@ -135,3 +135,6 @@ Mandatory plan: portable/PLAN-MECHANISMS-RU.md. Each applicable pass must produc
 
 ## Single-world mobile integration (0.8.25)
 Read `portable/ALL-SCENES-MOBILE-INTEGRATION.md` before combining scenes. `portable/donor-static-batch.js` is a compatible host adapter; verify exact visual/animation preservation.
+
+## M04 local gravity-directed weathering (0.8.26)
+Read `portable/m04/M04-GRAVITY-WEAR.md` and use the exact compatible host adapter, localized A/B/A and original scene preservation. Material evidence is partial, not full art or physical-device acceptance.
