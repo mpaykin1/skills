@@ -103,5 +103,5 @@ function make(T,opts={}){
  m.name='META object-space engraving';
  return m;
 }
-g.METAEngraving=Object.freeze({make,version:'0.1.3',shaders:Object.freeze({vertex:vs,fragment:fs})});
+g.METAEngraving=Object.freeze({make,version:'0.1.4',shaders:Object.freeze({vertex:vs,fragment:fs})});
 })(typeof globalThis!=='undefined'?globalThis:window);

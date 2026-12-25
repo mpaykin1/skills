@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "scope": "original starter, no off-Patch copy, physical iPhone and Patch setup pending",
   "stages": {
     "A01": "partial",
@@ -27,7 +27,7 @@
     "G15": "pending",
     "G16": "pending",
     "W01": "partial",
-    "W02": "pending",
+    "W02": "partial",
     "W03": "pending",
     "W04": "pending",
     "W05": "partial",
@@ -62,7 +62,7 @@
     "Q11": "pending",
     "Q12": "pending"
   },
-  "next": "W02",
+  "next": "W06",
   "verified": [
     {
       "id": "G01",
@@ -273,6 +273,106 @@
         "Physical iPhone untested.",
         "Placement uses exclusion zones; full scene triangle-level collision not proven."
       ]
+    },
+    {
+      "id": "W02",
+      "baseline_sha256": "f3ea589bb938b79d8495ae51dab33f5c05aa958a0baff82e105185b629976a04",
+      "candidate_sha256": "e28c0f321cc31c347ab7c146b3d28299051d59f36dfc4910850a67070abfb795",
+      "candidate_bytes": 713347,
+      "scope": "Original real detailed masonry and roof in existing scene; native desktop Chromium software WebGL2; model-quality HOLD",
+      "geometry": {
+        "stones": 549,
+        "backings": 193,
+        "arches": 220,
+        "roofTiles": 160,
+        "trim": 160,
+        "buttresses": 64,
+        "steps": 3,
+        "openings": 20,
+        "draws": 8,
+        "parts": 1349,
+        "rawBytes": 5676672,
+        "indexedBytes": 4047656,
+        "rawVertices": 177396,
+        "indexedVertices": 115402,
+        "triangles": 59132
+      },
+      "topology_audit": {
+        "seeds": 12,
+        "parts": 16197,
+        "triangles": 710124,
+        "rawBytes": 68171904,
+        "indexedBytes": 48607112,
+        "nonfinite": 0,
+        "degenerate": 0,
+        "openEdges": 0,
+        "nonmanifold": 0,
+        "wrongVolume": 0,
+        "expansionMismatch": 0,
+        "negative": 6,
+        "minArea": 4.1432727494485455e-05
+      },
+      "rotor_clearance_lower_bound_m": 0.12731349047959983,
+      "swept_envelope_pairs": 74195,
+      "clear_aperture_rays": 40,
+      "static_architecture_max_horizontal_half_extent_m": 2.72,
+      "both_orientations": true,
+      "actual_phases": [
+        0,
+        4,
+        8,
+        16,
+        24,
+        32,
+        40,
+        44
+      ],
+      "scene_objects": 58,
+      "animated_objects": 26,
+      "raw_mesh_indexed_exact": true,
+      "touch_return_exact": true,
+      "pinch_both_orientations": true,
+      "full_pointer_orbit_steps": 4,
+      "raw_vs_batched_shadow_pixel_max": {
+        "portrait": 1,
+        "landscape": 0
+      },
+      "draw_calls": {
+        "portrait": [
+          174,
+          94
+        ],
+        "landscape": [
+          240,
+          160
+        ]
+      },
+      "visible_triangles": {
+        "portrait": [
+          44074,
+          101714
+        ],
+        "landscape": [
+          82660,
+          140300
+        ]
+      },
+      "shadow_calls": {
+        "portrait": [
+          201,
+          27
+        ],
+        "landscape": [
+          201,
+          27
+        ]
+      },
+      "shadow_triangles": 197090,
+      "js_errors": 0,
+      "http": 0,
+      "physical_iphone": false,
+      "sustained_fps": "not measured",
+      "model_quality": "MODEL_QUALITY_HOLD"
     }
   ],
   "limits": [
@@ -285,7 +385,8 @@
     "Original directional cast shadows are verified for starter scene, contact AO/soft shadows and full contour pipeline pending",
     "No full visual similarity score or physical iPhone performance yet",
     "W05 real original foliage improvement is still stylized and sparse; no parity or performance acceptance. Software browser landscape phase delta during short resume test was 0, seek/motion/change exact but sustained FPS not proven. Full model quality release hold.",
-    "W01 true eroded terrain and rock shells verified on desktop; still stylized, no quality parity; software animation resume and physical iPhone not accepted."
+    "W01 true eroded terrain and rock shells verified on desktop; still stylized, no quality parity; software animation resume and physical iPhone not accepted.",
+    "W02 actual local geometry improved and exact lossless indexing tested; current full-world visual gate remains HOLD, full geometry collision and physical iPhone throughput unproven."
   ],
   "model_quality_status": "MODEL_QUALITY_HOLD"
 }

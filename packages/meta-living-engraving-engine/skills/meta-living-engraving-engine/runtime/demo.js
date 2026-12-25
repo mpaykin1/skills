@@ -8,7 +8,8 @@ const C=new T.PerspectiveCamera(46,1,.08,130),look=new T.Vector3(),up=new T.Vect
 const mat=(paper,ink,density,seed,shade=0)=>METAEngraving.make(T,{paper,ink,density,seed,shade,air:0x3e4954,fog:.008});
 const stone=mat(0xc9b6a2,0x171b26,8,1),dark=mat(0x746b61,0x17191f,10,2,.05),gold=mat(0xd5b26b,0x382323,9,3),wood=mat(0x996349,0x201b25,10,4,.08),leaf=mat(0x73896c,0x172c29,10,5),sand=mat(0xa98e6d,0x2c2b29,7,7),copper=mat(0xa86540,0x291c23,14,8);
 const rockMaterials=[mat(0x9a9589,0x20232c,32,21),mat(0xbc9b78,0x382820,35,22),mat(0x8c9a95,0x232d30,39,23)];
-const materials=[stone,dark,gold,wood,leaf,sand,copper,...rockMaterials];leaf.uniforms.uLeaf.value=1;
+const masonryMaterials={stone,stoneDark:mat(0x99816e,0x282027,16,35),stonePale:mat(0xd6c6ac,0x3a2823,15,36),mortar:mat(0x60554a,0x231f26,11,37,.06),copper,roofDark:mat(0x38484f,0x171e26,12,38),roofPale:mat(0x7c938d,0x1c2930,22,39),roof:mat(0x5c7774,0x18262a,18,40)};
+const materials=[stone,dark,gold,wood,leaf,sand,copper,...rockMaterials,...Object.values(masonryMaterials).filter(m=>![stone,copper].includes(m))];leaf.uniforms.uLeaf.value=1;
 for(let m of rockMaterials)m.uniforms.uRock.value=1;
 // GPU projected depth map; real world-space blockers, one reusable target. Refresh only by phase.
 const N=768,sun=new T.Vector3(-1,1.6,.6).normalize();
@@ -37,21 +38,8 @@ let ground=group('Рельеф: охристый перевал'),geo=new T.Plan
 function foundation(p,x,z,w,d,h){box(p,w,h,d,dark,x,h*.5-.8,z)}
 function column(p,x,z,h){let b=cyl(p,.34,.42,h,stone,x,h*.5,z,10);b.rotation.y=.38;cyl(p,.56,.56,.22,dark,x,.11,z,10);cyl(p,.58,.43,.32,gold,x,h-.15,z,10);}
 let tower=group('Ветровая обсерватория',0,0,0);
-foundation(tower,0,0,5.6,5.6,.56);
-for(let k=0;k<5;k++){
- let z=0,y=.75+k*1.18,s=4.3-k*.27;
- // Layered horizontal seams and offset blocks, not a painted facade.
- box(tower,s,1.10,s,stone,0,y,z);
- for(let i=0;i<4;i++){let aa=i*Math.PI/2,ox=Math.sin(aa)*(s*.5+.08),oz=Math.cos(aa)*(s*.5+.08);
-  let sill=box(tower,.93,.14,.22,dark,ox,y-.36,oz);sill.rotation.y=aa;
-  let pane=box(tower,.54,.65,.08,dark,ox,y,oz);pane.rotation.y=aa;
-  let trim=box(tower,.82,.15,.22,gold,ox,y+.40,oz);trim.rotation.y=aa;
- }
- box(tower,s+.18,.10,s+.18,gold,0,y+.58,z);
-}
-for(let x of [-2.1,2.1])for(let z of [-2.1,2.1])column(tower,x,z,5.5);
-let roof=cyl(tower,.15,2.45,2.2,copper,0,6.65,0,8);
-for(let x of [-1.25,1.25])for(let z of [-1.25,1.25])cyl(tower,.10,.18,.9,dark,x,6.3,z,8);
+const masonry=METAAbbeyMasonry.build(T,seed);
+const masonryMeshes={};for(const [k,g] of Object.entries(masonry.geometry))masonryMeshes[k]=mesh(tower,g,masonryMaterials[k]);
 let rotor=new T.Group();rotor.position.set(0,5.5,2.05);tower.add(rotor);shadowMovers.push(rotor);
 cyl(rotor,.28,.28,.5,gold,0,0,0).rotation.x=Math.PI/2;
 for(let k=0;k<6;k++){
@@ -108,7 +96,7 @@ function bakeDepthBatch(nodes,root){
 S.updateMatrixWorld(true);const statics=[],perMover=new Map(shadowMovers.map(g=>[g,[]]));
 S.traverse(o=>{if(!o.isMesh)return;let q=o.parent;while(q&&q!==S&&!movingSet.has(q))q=q.parent;if(movingSet.has(q))perMover.get(q).push(o);else statics.push(o)});
 const staticProof=bakeDepthBatch(statics,null),dynamicProof=shadowMovers.map(g=>bakeDepthBatch(perMover.get(g),g));
-let shadowBatchEnabled=true;
+let shadowBatchEnabled=true,masonryRaw=null;
 function updateDepthBatches(){S.updateMatrixWorld(true);for(let [original,proxy] of shadowBatches){proxy.matrix.copy(original.matrixWorld);proxy.matrixWorldNeedsUpdate=true}}
 let t=0,last=0,seek=false,inspect=null,down=null,az=.5,el=.36,rad=6,picked=0,frames=0;
 const rc=new T.Raycaster();
@@ -117,9 +105,25 @@ addEventListener('resize',resize);resize();
 function selectTreeDetail(g){let q=g.userData.rockDetail;if(q){if(!q.high)q.high=METAErodedStone.build(T,q.seed,q.r,true).geometry;q.rockMesh.geometry=q.high;lastShadow=-99;}let d=g.userData.treeDetail;if(!d)return;if(!d.high){let hi=METAOrganicEngravingTree.build(T,d.seed,d.h,true);d.high=hi.leaves;hi.bark.dispose();}d.foliageMesh.geometry=d.high;lastShadow=-99;}
 function clearInspect(){if(inspect&&inspect.g.userData.rockDetail){let d=inspect.g.userData.rockDetail;d.rockMesh.geometry=d.low;lastShadow=-99;}if(inspect&&inspect.g.userData.treeDetail){let d=inspect.g.userData.treeDetail;d.foliageMesh.geometry=d.low;lastShadow=-99;}inspect=null;}
 function inspectTarget(g){selectTreeDetail(g);const bb=new T.Box3().setFromObject(g);if(bb.isEmpty())return;const size=bb.getSize(new T.Vector3());let center=bb.getCenter(new T.Vector3()),max=Math.max(size.x,size.y,size.z);inspect={g,center,phase:t};az=.5;el=.4;rad=Math.max(.8,max*2.0);picked++}
-R.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,az,el};R.domElement.setPointerCapture(e.pointerId)});
-R.domElement.addEventListener('pointermove',e=>{if(!down||!inspect)return;az=down.az-(e.clientX-down.x)*.009;el=Math.max(-.15,Math.min(1.25,down.el+(e.clientY-down.y)*.007))});
-R.domElement.addEventListener('pointerup',e=>{if(!down)return;let drag=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(drag>7)return;if(inspect){clearInspect();return;}rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);let hits=rc.intersectObjects(sceneObjects,true);for(let h of hits){let p=h.object;while(p.parent&&p.parent!==S)p=p.parent;if(p!==ground&&p.userData.pickName){inspectTarget(p);break}}});
+const pointers=new Map();let pinch=null;
+function pointerGap(){let a=[...pointers.values()];return a.length===2?Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y):0}
+R.domElement.addEventListener('pointerdown',e=>{
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});R.domElement.setPointerCapture(e.pointerId);
+ if(pointers.size===2&&inspect){pinch={gap:Math.max(12,pointerGap()),rad};down=null;return;}
+ if(pointers.size!==1)return;down={id:e.pointerId,x:e.clientX,y:e.clientY,az,el};
+});
+R.domElement.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&inspect){if(pointers.size===2)rad=Math.max(.50,Math.min(60,pinch.rad*pinch.gap/Math.max(12,pointerGap())));return;}
+ if(!down||down.id!==e.pointerId||!inspect)return;az=down.az-(e.clientX-down.x)*.009;el=Math.max(-.15,Math.min(1.25,down.el+(e.clientY-down.y)*.007));
+});
+R.domElement.addEventListener('pointerup',e=>{
+ pointers.delete(e.pointerId);if(pinch){if(!pointers.size)pinch=null;return;}
+ if(!down||down.id!==e.pointerId)return;let drag=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(drag>7)return;
+ if(inspect){clearInspect();return;}rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);let hits=rc.intersectObjects(sceneObjects,true);for(let h of hits){let p=h.object;while(p.parent&&p.parent!==S)p=p.parent;if(p!==ground&&p.userData.pickName){inspectTarget(p);break}}
+});
+R.domElement.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(!pointers.size)pinch=null;if(down?.id===e.pointerId)down=null});
 R.domElement.addEventListener('wheel',e=>{if(inspect){rad=Math.max(.5,Math.min(60,rad*Math.exp(e.deltaY*.001)));e.preventDefault()}},{passive:false});
 function frame(u){
  for(let f of animated)f(u);
@@ -129,6 +133,12 @@ function frame(u){
  C.lookAt(look);R.render(S,C);frames++;
 }
 function tick(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!seek&&!inspect)t+=dt;frame(t);requestAnimationFrame(tick)}
-window.__engraving={rockPoints:()=>sceneObjects.filter(g=>g.userData.rockDetail).map(g=>{const q=new T.Box3().setFromObject(g).getCenter(new T.Vector3()).project(C);return {x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2,z:q.z,seed:g.userData.rockDetail.seed}}).filter(q=>q.z<1&&q.z>-1&&q.x>=0&&q.x<=innerWidth&&q.y>=0&&q.y<=innerHeight),seek:(u)=>{seek=true;t=u;clearInspect();frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,shadowPasses,shadowCalls,shadowTris,shadowOn,treeStats,rockStats,shadowBatchEnabled,rockDetailTriangles:inspect?.g.userData.rockDetail?.rockMesh?.geometry?.index?.count/3||0,detailTriangles:inspect?.g.userData.treeDetail?.foliageMesh?.geometry?.index?.count/3||0,shadowBatchCount:shadowBatches.length+1,shadowBatchVertices:staticProof.vertices+dynamicProof.reduce((a,b)=>a+b.vertices,0),inspect:inspect?.g.userData.pickName??null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of materials)m.uniforms.uHatch.value=v;frame(t);},setShadow:(v)=>{shadowOn=!!v;for(let m of materials)m.uniforms.uShadowOn.value=shadowOn?1:0;lastShadow=-99;frame(t);},setShadowBatch:(v)=>{shadowBatchEnabled=!!v;lastShadow=-99;frame(t);}};
+window.__engraving={setMasonryRaw:(v)=>{if(v&&!masonryRaw)masonryRaw=METAAbbeyMasonry.build(T,seed,{unindexed:true});for(const [k,o] of Object.entries(masonryMeshes))o.geometry=(v?masonryRaw:masonry).geometry[k];lastShadow=-99;frame(t);},masonryAudit:()=>{
+ rotor.updateWorldMatrix(true,true);const inv=rotor.matrixWorld.clone().invert(),v=new T.Vector3(),m=new T.Matrix4();let envelope=[];rotor.traverse(o=>{if(!o.isMesh)return;let a=o.geometry.attributes.position,r=0,z0=Infinity,z1=-Infinity;m.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);r=Math.max(r,Math.hypot(v.x,v.y));z0=Math.min(z0,v.z+rotor.position.z);z1=Math.max(z1,v.z+rotor.position.z);}envelope.push({r,z0,z1});});
+ let clear=Infinity,pairs=0;for(let a of masonry.parts)for(let v of envelope){let radial=Math.hypot(Math.max(a.lo[0],-a.hi[0],0),Math.max(a.lo[1]-rotor.position.y,rotor.position.y-a.hi[1],0))-v.r,axial=Math.max(a.lo[2]-v.z1,v.z0-a.hi[2]);clear=Math.min(clear,Math.max(radial,axial));pairs++;}
+ const ray=new T.Raycaster(),witness=[];for(let a of masonry.voids){let theta=a.side*Math.PI*.5,c=Math.cos(theta),s=Math.sin(theta),dir=new T.Vector3(-s,0,-c);
+  for(let [u,y] of [[a.radius*.38,a.base+(a.center-a.base)*.46],[-a.radius*.38,a.center+a.radius*.44]]){let d=a.half+.3,origin=new T.Vector3(u*c+d*s,y,-u*s+d*c);ray.set(origin,dir);let hits=ray.intersectObjects(Object.values(masonryMeshes),false);let nearest=hits[0]?.distance??Infinity;witness.push({side:a.side,level:a.level,u,y,nearest,clear:nearest>.64});}}
+ return {stats:masonry.stats,parts:masonry.parts,voids:masonry.voids,rotorEnvelope:envelope,rotorPairs:pairs,rotorClearanceLowerBound:clear,openingWitnesses:witness};
+},rockPoints:()=>sceneObjects.filter(g=>g.userData.rockDetail).map(g=>{const q=new T.Box3().setFromObject(g).getCenter(new T.Vector3()).project(C);return {x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2,z:q.z,seed:g.userData.rockDetail.seed}}).filter(q=>q.z<1&&q.z>-1&&q.x>=0&&q.x<=innerWidth&&q.y>=0&&q.y<=innerHeight),seek:(u)=>{seek=true;t=u;clearInspect();frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,shadowPasses,shadowCalls,shadowTris,shadowOn,treeStats,rockStats,masonryStats:masonry.stats,shadowBatchEnabled,rockDetailTriangles:inspect?.g.userData.rockDetail?.rockMesh?.geometry?.index?.count/3||0,detailTriangles:inspect?.g.userData.treeDetail?.foliageMesh?.geometry?.index?.count/3||0,shadowBatchCount:shadowBatches.length+1,shadowBatchVertices:staticProof.vertices+dynamicProof.reduce((a,b)=>a+b.vertices,0),inspect:inspect?.g.userData.pickName??null,inspectionRadius:inspect?rad:null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of materials)m.uniforms.uHatch.value=v;frame(t);},setShadow:(v)=>{shadowOn=!!v;for(let m of materials)m.uniforms.uShadowOn.value=shadowOn?1:0;lastShadow=-99;frame(t);},setShadowBatch:(v)=>{shadowBatchEnabled=!!v;lastShadow=-99;frame(t);}};
 requestAnimationFrame(tick);
 })();
