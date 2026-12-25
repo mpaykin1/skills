@@ -18,7 +18,7 @@ for(let f of F.newFamilies){r.families[f]=[];for(let seed=0;seed<32;seed++){let 
   if(f==='twin-tower'){origin=new T.Vector3(0,.36,p.d+1);dir=new T.Vector3(0,0,-1);dist=p.d*2+1.9;}
   if(f==='raised-gallery'){let x=-p.w+(2*p.w/p.bays)*.5;origin=new T.Vector3(x,.24,-p.d-.30);dir=new T.Vector3(0,0,1);dist=p.d*2+.5;}
   if(f==='corner-inn'){let x=(p.w*.28+p.w)*.5;origin=new T.Vector3(x,.28,p.d+.22);dir=new T.Vector3(0,0,-1);dist=.65;}
-  if(f==='ruined-abbey'){origin=new T.Vector3(p.w+.30,p.h*.80,0);dir=new T.Vector3(-1,0,0);dist=.65;}
+  if(f==='ruined-abbey'){origin=new T.Vector3(p.side*(p.w-.26),.33,-p.d*.43);dir=new T.Vector3(p.side,0,0);dist=.45;}
   ray.set(origin,dir);let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.connectionChecks++;if(D<dist)r.connectionFailures.push({f,seed,high,dist,D});
   if(f==='twin-tower'){let y=p.h*.48+.40;ray.set(new T.Vector3(-p.gap*.5-.35,y,0),new T.Vector3(1,0,0));let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.connectionChecks++;if(D<p.gap+.68)r.connectionFailures.push({f,seed,high,bridge:true,D});}
   if(f==='raised-gallery'){let y=p.h*.57+.41,BZ=p.d+.60,x=-p.w+(2*p.w/p.bays)*(Math.floor(p.bays/2)+.5);

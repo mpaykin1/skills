@@ -7,7 +7,7 @@ function plan(f,seed){
  if(old.families.includes(f))return old.plan(f,seed);
  if(!newFamilies.includes(f)||!Number.isInteger(seed)||seed<0||seed>1000000)throw Error('invalid composition family/seed');
  const q=i=>hash(seed*171.39+i*33.17),ix=newFamilies.indexOf(f),dim=[[2.65,1.25,3.25],[2.85,1.30,2.05],[2.10,1.10,2.15],[2.40,1.72,2.38]][ix];
- return {family:f,seed,w:dim[0]*mix(.89,1.13,q(1)),d:dim[1]*mix(.90,1.12,q(2)),h:dim[2]*mix(.88,1.18,q(3)),r:mix(.63,1.06,q(4)),roof:f==='twin-tower'?(q(5)>.45?'hip+gable':'hip+hip'):f==='raised-gallery'?(q(6)>.5?'gable+arcade':'hip+arcade'):f==='corner-inn'?'gable+lean-annex':'partial-roof',side:q(7)>.5?1:-1,levels:f==='twin-tower'?2+(q(8)>.6?1:0):f==='raised-gallery'?2:1,bays:3+Math.floor(q(9)*3),age:q(10),stonePalette:Math.floor(q(11)*3),roofTone:Math.floor(q(12)*3),annexRatio:mix(.53,.80,q(13)),annexLength:mix(.82,1.30,q(14)),gap:mix(.84,1.30,q(15))};
+ return {family:f,seed,w:dim[0]*mix(.89,1.13,q(1)),d:dim[1]*mix(.90,1.12,q(2)),h:dim[2]*mix(.88,1.18,q(3)),r:mix(.63,1.06,q(4)),roof:f==='twin-tower'?(q(5)>.45?'hip+gable':'hip+hip'):f==='raised-gallery'?(q(6)>.5?'gable+arcade':'hip+arcade'):f==='corner-inn'?'gable+lean-annex':'weathered-gable+bell-roof',side:q(7)>.5?1:-1,levels:f==='twin-tower'?2+(q(8)>.6?1:0):f==='raised-gallery'?2:1,bays:3+Math.floor(q(9)*3),age:q(10),stonePalette:Math.floor(q(11)*3),roofTone:Math.floor(q(12)*3),annexRatio:mix(.53,.80,q(13)),annexLength:mix(.82,1.30,q(14)),gap:mix(.84,1.30,q(15))};
 }
 function build(T,f,seed,opt={}){
  if(old.families.includes(f))return old.build(T,f,seed,opt);
@@ -16,7 +16,7 @@ function build(T,f,seed,opt={}){
  const batches=new Map(),parts=[],openings=[],connections=[],support=[],stats={walls:0,stones:0,arches:0,roof:0,tiles:0,frame:0,doors:0,grates:0,ornament:0,foundation:0,turret:0,chimney:0,moss:0,timber:0,piers:0,decks:0,rail:0,ruins:0,rubble:0};
  const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=v=>mul(v,1/Math.hypot(...v));
  const acc=m=>{if(!batches.has(m))batches.set(m,{p:[],n:[],uv:[]});return batches.get(m)};
- function face(m,a,b,c){const n=cross(sub(b,a),sub(c,a)),L=Math.hypot(...n);if(!(L>1e-10))throw Error('degenerate composition triangle');let g=acc(m);for(let v of [a,b,c]){g.p.push(...v);g.n.push(...mul(n,1/L));g.uv.push(v[0],v[1]);}}
+ function face(m,a,b,c){const n=cross(sub(b,a),sub(c,a)),L=Math.hypot(...n);if(!(L>1e-10))throw Error('degenerate composition triangle');let g=acc(m);for(let v of [a,b,c]){g.p.push(...v);g.n.push(...mul(n,1/L));let a=n.map(Math.abs);g.uv.push(...(a[0]>=a[1]&&a[0]>=a[2]?[v[2],v[1]]:a[1]>=a[2]?[v[0],v[2]]:[v[0],v[1]]));}}
  function solid(poly,depth,bevel,X,m,kind){
   if(poly.length<3||!(depth>0)||bevel<0||bevel*2>=depth)throw Error('invalid prism');
   let g=acc(m),start=g.p.length/9,n=poly.length,c=poly.reduce((a,v)=>[a[0]+v[0]/n,a[1]+v[1]/n],[0,0]),ex=Math.max(...poly.map(v=>Math.hypot(...sub(v,c)))),k=Math.max(.70,1-bevel/ex),rings=(bevel?[[0,k],[bevel,1],[depth-bevel,1],[depth,k]]:[[0,1],[depth,1]]).map(([z,t])=>poly.map(([u,v])=>X(mix(c[0],u,t),mix(c[1],v,t),z)));
@@ -31,6 +31,7 @@ function build(T,f,seed,opt={}){
  function slab(F,o,a,b,c,d,dep,m,kind,bev=.009){if(b-a<.009||d-c<.009||dep<.009)return null;return solid(rect(a,c,b,d,high?bev*.50:0),dep,Math.min(bev,dep*.20),(u,v,z)=>F.X(u,v,o+z),m,kind)}
  function A(u,b,rad,t,type='window',arch=true){return {u,base:b,rad,center:arch?b+t-rad:b+t,y1:b+t,type,arch}}
  function spans(F,aps,ya,yb,lo,hi){let z=aps.map(a=>{let cut=yb<=a.base||ya>=a.y1?0:(!a.arch||ya<=a.center?a.rad+.010:Math.sqrt(Math.max(0,a.rad*a.rad-(ya-a.center)**2))+.010);return [a.u-cut,a.u+cut]}).filter(x=>x[1]-x[0]>.0001).sort((a,b)=>a[0]-b[0]);let s=[],u=lo;for(let [a,b] of z){if(b<=lo||a>=hi)continue;a=Math.max(lo,a);b=Math.min(hi,b);if(a>u+.012)s.push([u,a]);u=Math.max(u,b)}if(u<hi-.012)s.push([u,hi]);return s}
+ function hiFix(){return high?.007:.004}
  function wall(P0,P1,y0,y1,aps=[],profile=null,kind='walls'){
   let F=lineFrame(P0,P1),L=F.L,id=parts.length,segments=profile||[{a:.012,b:L-.012,top:y1}];
   for(let stage of [0,1]){let n=Math.ceil((y1-y0)/(stage===0?(high?.14:.20):high?.18:.37)),dy=(y1-y0)/n;
@@ -38,7 +39,7 @@ function build(T,f,seed,opt={}){
     for(let v of segments){let top=Math.min(v.top,yb);if(top-ya<.017)continue;for(let [a,b] of spans(F,aps,ya,top,v.a,v.b)){
       if(stage===0)slab(F,-th,a,b,ya+.001,top-.001,th-.038,'mortar',kind,0);
       else{let n2=Math.max(1,Math.round((b-a)/(high?.30:.63))),cuts=[a];for(let k=1;k<n2;k++)cuts.push(mix(a,b,k/n2)+(q(id*17+j*27+k*9)-.5)*Math.min(.09,(b-a)/n2*.23));cuts.push(b);
-       for(let k=0;k<n2;k++){let k0=q(id+j*101+9*k),ir=high?.010+.012*p.age:.007;slab(F,-.037,cuts[k]+.005,cuts[k+1]-.005,ya+.006,top-.006,.043+.010*k0,tone(k0),'stones',ir);}
+       for(let k=0;k<n2;k++){let k0=q(id+j*101+9*k),ir=high?.010+.012*p.age:.007;slab(F,-.037,cuts[k]+.005,cuts[k+1]-.005,ya+.006,top-.006,.043+.010*k0,tone(k0),'stones',ir);if(f==='ruined-abbey'||(high&&f==='raised-gallery'))slab(F,-th-.027,cuts[k]+.006,cuts[k+1]-.006,ya+.007,top-.007,.025,tone(q(id+j*71+k*37+99)),'stones',hiFix());}
       }
     }}
    }
@@ -48,7 +49,13 @@ function build(T,f,seed,opt={}){
    if(a.arch){let n=high?13:9;for(let j=0;j<n;j++){let aa=j*PI/n+.014,b=(j+1)*PI/n-.014;solid([[a.u+R*Math.cos(aa),a.center+R*Math.sin(aa)],[a.u+(R+t)*Math.cos(aa),a.center+(R+t)*Math.sin(aa)],[a.u+(R+t)*Math.cos(b),a.center+(R+t)*Math.sin(b)],[a.u+R*Math.cos(b),a.center+R*Math.sin(b)]],.063,.007,(u,v,z)=>F.X(u,v,o+z),j===Math.floor(n/2)?'stonePale':tone(q(id+j*39)),'arches')}}
    else slab(F,o,a.u-R-t,a.u+R+t,a.y1,a.y1+t,.064,'stonePale','frame');
    for(let sign of [-1,1]){let u=a.u+sign*(R+t*.5),n=Math.max(1,Math.ceil((a.center-a.base)/(high?.19:.32)));for(let j=0;j<n;j++)slab(F,o,u-t*.5,u+t*.5,mix(a.base,a.center,j/n)+.005,mix(a.base,a.center,(j+1)/n)-.005,.065,'stonePale','frame',.007)}
-   if(a.type==='window'){slab(F,.014,a.u-R-t-.035,a.u+R+t+.035,a.base-.061,a.base+.010,.088,'stonePale','frame');let n=high?3:1;for(let j=0;j<n;j++){let u=a.u+(j-(n-1)/2)*R*.51;slab(F,-th*.77,u-.019,u+.019,a.base+.014,a.center+R*(a.arch?.70:0)-.03,.031,'iron','grates',.003)}}
+   if(a.type==='window'){slab(F,.014,a.u-R-t-.035,a.u+R+t+.035,a.base-.061,a.base+.010,.088,'stonePale','frame');let n=high?3+(Math.floor(p.age*4)%2):2+(Math.floor(p.age*4)%2);for(let j=0;j<n;j++){let u=a.u+(j-(n-1)/2)*R*(n===4?.40:.51);slab(F,-th*.80,u-.018,u+.018,a.base+.018,a.center+R*(a.arch?.70:0)-.031,.031,'iron','grates',.003)}for(let j=0;j<(high?2:1);j++){let y=mix(a.base,a.center,(j+1)/(high?3:2));slab(F,-th*.78,a.u-R+.028,a.u+R-.028,y-.014,y+.014,.031,'iron','grates',.003)}}
+   if(a.type==='pass'||a.type==='portal'){
+    for(let sign of [-1,1]){let hinge=a.u+sign*(R-.024),L=R*.70,X=(u,v,z)=>F.X(hinge-sign*z,v,-.054+sign*u),from=sign<0?0:-L,to=sign<0?L:0,n=high?6:3;
+     for(let j=0;j<n;j++){let u0=mix(from,to,j/n)+.004,u1=mix(from,to,(j+1)/n)-.004;solid(rect(u0,a.base+.016,u1,a.center-.017,.004),.029,.004,X,'wood','doors');}
+     for(let k of [.22,.72]){let y=mix(a.base,a.center,k);solid(rect(from+.01,y,to-.01,y+.029,.003),.012,.002,(u,v,z)=>X(u,v,.030+z),'iron','frame');}
+    }
+   }
    if(a.type==='door'){let n=high?8:4;for(let j=0;j<n;j++){let x0=-R+2*R*j/n+.005,x1=-R+2*R*(j+1)/n-.005,top=a.arch?a.center+Math.sqrt(Math.max(0,R*R-Math.max(x0*x0,x1*x1)))-.013:a.y1-.012;slab(F,-th*.73,a.u+x0,a.u+x1,a.base+.012,top,.035,'wood','doors',.004)}
     for(let y of [a.base+(a.center-a.base)*.22,a.base+(a.center-a.base)*.76])slab(F,-th*.41,a.u-R+.025,a.u+R-.025,y,y+.036,.024,'iron','frame',.004);}
   }
@@ -74,7 +81,9 @@ function build(T,f,seed,opt={}){
     beam(X(-a,y+.021,sign*b),X(0,top+.025,sign*b),.068,'stonePale','frame');beam(X(a,y+.021,sign*b),X(0,top+.025,sign*b),.068,'stonePale','frame');
    }beam(X(0,top+.025,-b),X(0,top+.025,b),.058,'stonePale','frame');
   }
-  for(let sign of [-1,1])beam(X(sign*a,y+.018,-b),X(sign*a,y+.018,b),.06,'wood','frame');
+  for(let sign of [-1,1]){beam(X(sign*a,y+.018,-b),X(sign*a,y+.018,b),.069,'wood','timber');for(let end of [-1,1]){beam(X(sign*(a-.07),y-.28,end*(b-.07)),X(sign*(a-.07),y+.02,end*(b-.07)),.075,'wood','timber');}}
+  for(let end of [-1,1])beam(X(-a+.04,y+.025,end*(b-.055)),X(a-.04,y+.025,end*(b-.055)),.07,'wood','timber');
+
  }
  function pier(x,z,y0,y1,rad=.17){let row=box(x-rad,x+rad,y0,y1,z-rad,z+rad,'stonePale','piers',.018);for(let y of [y0+.06,y1-.15])box(x-rad-.04,x+rad+.04,y,y+.09,z-rad-.04,z+rad+.04,'stoneDark','frame',.012);return row;}
  function deck(a,b,c,d,y,t=.16,piers=[]){let k=box(a,b,y,y+t,c,d,'stonePale','decks',.012);for(let s of piers){if(!s)continue;support.push({deck:parts.indexOf(k),pier:parts.indexOf(s),gap:y-s.hi[1],overlapX:Math.min(b,s.hi[0])-Math.max(a,s.lo[0]),overlapZ:Math.min(d,s.hi[2])-Math.max(c,s.lo[2])});}return k;}
@@ -122,23 +131,51 @@ function build(T,f,seed,opt={}){
   // Junction proof: no blocking inner wall, from main into lower annex.
   openings.push({...A((x1-x0)*.5,.06,(x1-x0)*.32,Math.max(.45,ay*.7),'junction',false),A:[x0,d],B:[x1,d],length:x1-x0,normal:[0,0,1]});
  }else{
-  // Jagged remaining masonry, incomplete real roof, surviving front portal, selective rubble.
-  baseRect(0,0,w,d);let portalR=w*.29,portalH=h*.68;
-  let Ffront=[[-w,d],[w,d]],nf=8,prof=[];for(let i=0;i<nf;i++){let a=2*w*i/nf+.009,b=2*w*(i+1)/nf-.009,mid=(a+b)*.5;let central=Math.abs(mid-w)<portalR+.28;prof.push({a,b,top:central?h*.91:h*mix(.46,.87,q(41+i))})}
-  wall(...Ffront,.03,h,[A(w,.055,portalR,portalH,'portal')],prof,'ruins');
-  let left=[];for(let i=0;i<7;i++)left.push({a:2*d*i/7+.009,b:2*d*(i+1)/7-.009,top:h*mix(.32,.98,q(81+i))});
-  // Stable back-left surviving roof-bearing wall at full height with one real arched window.
-  for(let i=0;i<3;i++)left[i].top=h;wall([-w,-d],[-w,d],.03,h,[A(d*.36,.54,.20,h*.34,'window')],left,'ruins');
-  let back=[];for(let i=0;i<7;i++){let top=i>3?h:h*mix(.25,.65,q(110+i));back.push({a:2*w*i/7+.009,b:2*w*(i+1)/7-.009,top})}wall([w,-d],[-w,-d],.03,h,[],back,'ruins');
-  let right=[];for(let i=0;i<6;i++)right.push({a:2*d*i/6+.009,b:2*d*(i+1)/6-.009,top:h*mix(.19,.51,q(140+i))});wall([w,d],[w,-d],.03,h,[],right,'ruins');
-  // Surviving rear corner panel is truly supported by the tall masonry and two timber rafters.
-  let z0=-d-.03,z1=-d+Math.min(d*.63,.85),x0=-w-.04,x1=-w+Math.min(w*.48,.78),Y=h+r*.45;
-  beam([x0,h,z0],[x1,Y,z0],.11);beam([x0,h,z1],[x1,Y,z1],.11);beam([x0,h,z0],[x0,h,z1],.13);
-  let roofPier=pier(x1,z1,.025,h,.12);beam([x1,h,z1],[x1,Y,z1],.13,'wood');
-  roofPlane([x0,h,z1],[x0,h,z0],[x1,Y,z0],[x1,Y,z1],'broken');
-  connections.push({kind:'partial-collapsed-roof',supportPier:parts.indexOf(roofPier),survivingPanel:true});
-  // Original convex broken stones; positive volumes, not simply cubes, only near ruined wall bases.
-  for(let j=0;j<(high?27:11);j++){let side=j%3,x=side===0?-w+.30+q(j*83)*.21:side===1?w-.23-q(j*17)*.18:(q(j*21)-.5)*w*1.50,z=side===2?-d+.27:(q(j*41)-.5)*d*1.45,k=.07+q(j*33)*.15,n=6,M=q(j*13)*TAU,poly=Array.from({length:n},(_,i)=>[k*mix(.75,1.20,q(j*17+i))*Math.cos(M+i*TAU/n),k*mix(.75,1.20,q(j*17+i))*Math.sin(M+i*TAU/n)]);solid(poly,.09+q(j*12)*.16,.01,(u,v,y)=>[x+u,.025+y,z-v],tone(q(j*47)),'rubble');}
+  // The owner rejected the previous incomplete shell. This family is now a complete, weathered abbey.
+  // Real pitched roof, doors and grilles on every facade, timber trusses and supported side bell chapel.
+  const H=h*1.19,mainR=w*.27,doorTall=H*.60,winR=.22+.055*p.age,winH=H*.31,side=p.side,tw=w*.26,td=d*.43,tx=side*(w+tw),tz=-d*.43,towerH=H*1.35;
+  baseRect(0,0,w,d);baseRect(tx,tz,tw,td);
+  let aps=[[],[],[],[]];
+  aps[0].push(A(w,.065,mainR,doorTall,'door'),A(w,H*.80,winR*.64,H*.15,'window'));
+  for(let u of [w*.39,w*1.61])aps[0].push(A(u,H*.30,winR,winH,'window'));
+  aps[2].push(A(w,.065,mainR*.76,H*.53,'door'));for(let u of [w*.42,w*1.58])aps[2].push(A(u,H*.39,winR,winH,'window'));
+  for(let s of [1,3]){let inner=s===(side>0?1:3),u=side>0?d-tz:d+tz;
+    if(inner){aps[s].push(A(u,.06,Math.min(td*.55,.42),H*.58,'pass'));let other=2*d-u;aps[s].push(A(other,H*.32,winR,winH,'window'));}
+    else for(let pos of [d*.48,d*1.02,d*1.54])aps[s].push(A(pos,H*.30,winR,winH,'window'));
+  }
+  rectWalls(0,0,w,d,.03,H,aps);roofRect(0,0,w,d,H+.025,r*1.15,'gable',true);
+  // Bell chapel: three exterior sides and a shared lower open connection; upper inner wall only.
+  const corners=[[[tx-tw,tz+td],[tx+tw,tz+td]],[[tx+tw,tz+td],[tx+tw,tz-td]],[[tx+tw,tz-td],[tx-tw,tz-td]],[[tx-tw,tz-td],[tx-tw,tz+td]]];
+  for(let s=0;s<4;s++){let inside=s===(side>0?3:1),W=s%2?td:tw;if(inside){wall(corners[s][0],corners[s][1],H,towerH,[]);}
+   else wall(corners[s][0],corners[s][1],.03,towerH,[A(W,towerH*.62,Math.min(.20,W*.34),towerH*.23,'window'),A(W,H*.18,Math.min(.17,W*.30),H*.28,'window')]);}
+  roofRect(tx,tz,tw,td,towerH+.025,r*.72,'hip');
+  // Real front porch roof, four timber posts/diagonal braces, stone step under each post.
+  let porchW=mainR+.30,porchD=.55,porchY=H*.72;
+  baseRect(0,d+porchD*.50,porchW,porchD*.50);for(let j=0;j<3;j++)box(-mainR-.13,mainR+.13,-.045+j*.03,-.015+j*.03,d+.10+j*.15,d+.25+j*.15,'stonePale','foundation',.012);
+  for(let x of [-porchW+.08,porchW-.08]){
+   beam([x,.025,d+porchD-.08],[x,porchY,d+porchD-.08],.13,'wood','timber');
+   beam([x,porchY-.25,d+porchD-.08],[x,porchY,d+.22],.095,'wood','timber');
+   beam([x,porchY,d+.03],[x,porchY-.12,d+porchD+.06],.11,'wood','timber');
+  }
+  beam([-porchW+.08,porchY,d+porchD-.08],[porchW-.08,porchY,d+porchD-.08],.12,'wood','timber');
+  roofPlane([-porchW-.04,porchY-.07,d+porchD+.06],[porchW+.04,porchY-.07,d+porchD+.06],[porchW+.04,porchY+.14,d+.025],[-porchW-.04,porchY+.14,d+.025]);
+  // Actual timber interior ties and paired rafters, visible through windows/door and under gable.
+  const roofR=r*1.15;
+  for(let j=0;j<4;j++){let x=mix(-w+.21,w-.21,j/3);
+   beam([x,H-.14,-d+.12],[x,H-.14,d-.12],.13,'wood','timber');
+   beam([x,H-.10,-d+.12],[x,H+roofR-.05,0],.092,'wood','timber');
+   beam([x,H-.10,d-.12],[x,H+roofR-.05,0],.092,'wood','timber');
+   beam([x,H-.12,0],[x,H+roofR-.12,0],.096,'wood','timber');
+  }
+  // Weathered exterior posts, metal-grated apertures, corner buttresses and decorative stone lintels.
+  for(let s of [-1,1]){let x=s*(w-.11);for(let z of [-d+.24,d-.24]){beam([x,.18,z],[x,H-.14,z],.14,'wood','timber');}
+   beam([x,H*.70,d+.055],[x*.78,H-.10,d+.055],.091,'wood','timber');
+   for(let k of [0,1,2])box(s>0?w-.22:w*-1-.04,s>0?w+.04:-w+.22,.10+k*.25,.33+k*.25,d+.05,d+.20-k*.025,'stonePale','frame',.018);
+  }
+  for(let k of [0,1]){let z=-d-.018,base=H*.17+k*.17;beam([-w+.12,base,z],[-w+.38,base+.17,z],.069,'wood','timber');beam([w-.12,base,z],[w-.38,base+.17,z],.069,'wood','timber');}
+  if(high)for(let j=0;j<16;j++){let s=j%2?1:-1,x=s*(w-.10+q(j*57)*.08),z=(q(j*71)-.5)*d*1.6,k=.025+q(j*23)*.06,N=5,poly=Array.from({length:N},(_,i)=>[k*mix(.75,1.15,q(j*19+i))*Math.cos(i*TAU/N),k*mix(.75,1.15,q(j*19+i))*Math.sin(i*TAU/N)]);solid(poly,.035+q(j*29)*.05,.006,(u,v,y)=>[x+u,.025+y,z-v],tone(q(j*37)),'rubble');}
+  connections.push({kind:'weathered-complete-abbey',roofIntact:true,sharedBellChapel:true,porch:true,interiorTrussSets:4,oldBareShellRejected:true});
+ 
  }
  // Exact lossless Float32 tuple indexing and material groups; no simplified geometry claims.
  const geometry={};let rawBytes=0,indexedBytes=0,triangles=0,rawVertices=0,indexedVertices=0;
@@ -147,7 +184,7 @@ function build(T,f,seed,opt={}){
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeBoundingBox();g.computeBoundingSphere();geometry[m]=g;
  }
  let lo=[0,1,2].map(i=>Math.min(...parts.map(v=>v.lo[i]))),hi=[0,1,2].map(i=>Math.max(...parts.map(v=>v.hi[i])));
- return {geometry,parts,openings,connections,support,plan:p,bounds:{lo,hi},stats:{...stats,parts:parts.length,triangles,draws:batches.size,rawBytes,indexedBytes,rawVertices,indexedVertices,high}};
+ const model={geometry,parts,openings,connections,support,plan:p,bounds:{lo,hi},stats:{...stats,parts:parts.length,triangles,draws:batches.size,rawBytes,indexedBytes,rawVertices,indexedVertices,high}};model.contract=root.METAArchitectureContract.validate(model);return model;
 }
-root.METAArchitectureForge=Object.freeze({build,plan,families:[...old.families,...newFamilies],newFamilies,version:'0.1.6'});
+root.METAArchitectureForge=Object.freeze({build,plan,families:[...old.families,...newFamilies],newFamilies,version:'0.1.7'});
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -1,6 +1,19 @@
 // Original procedural architecture grammar. No imported model, image, neural inference or network.
 (function(root){'use strict';
 const families=['chapel','cottage','gatehouse','workshop'],PI=Math.PI,TAU=PI*2;
+function architectureGuard(model){
+ if(!model||!model.geometry||!Array.isArray(model.parts)||!Array.isArray(model.openings)||!model.bounds)throw Error('architecture contract: missing actual model');
+ const ps=model.parts,op=model.openings,stats=model.stats||{},lo=model.bounds.lo,hi=model.bounds.hi;
+ const real=p=>p&&p.count>0&&[...p.lo,...p.hi].every(Number.isFinite)&&p.hi.every((v,i)=>v>p.lo[i]+1e-6)&&model.geometry[p.m]?.attributes?.position?.count>0;
+ const windows=op.filter(a=>a.type==='window'&&a.rad>.035),entrances=op.filter(a=>['entry','door','pass','portal'].includes(a.type)&&a.rad>.06),doors=ps.filter(p=>p.kind==='doors'&&p.m==='wood'&&real(p)),bars=ps.filter(p=>p.kind==='grates'&&p.m==='iron'&&real(p)),timber=ps.filter(p=>p.kind==='timber'&&p.m==='wood'&&real(p)&&Math.max(...p.hi.map((v,i)=>v-p.lo[i]))>.13),roofs=ps.filter(p=>p.kind==='roof'&&real(p)),tiles=ps.filter(p=>p.kind==='tiles'&&real(p));
+ // Every family must read as an actual complete inhabited structure, not a blank wall kit.
+ let hits=0;const N=20;for(let x=0;x<N;x++)for(let z=0;z<N;z++){let X=lo[0]+(hi[0]-lo[0])*(x+.5)/N,Z=lo[2]+(hi[2]-lo[2])*(z+.5)/N;if(roofs.some(p=>X>=p.lo[0]&&X<=p.hi[0]&&Z>=p.lo[2]&&Z<=p.hi[2]))hits++}
+ const evidence={windows:windows.length,entries:entrances.length,doorParts:doors.length,grateParts:bars.length,timberBeams:timber.length,roofParts:roofs.length,tileParts:tiles.length,roofProjectionCoverage:hits/(N*N)};
+ if(windows.length<1||entrances.length<1||doors.length<2||bars.length<windows.length*3||timber.length<3||roofs.length<1||tiles.length<8||evidence.roofProjectionCoverage<.30)throw Error('architecture contract: complete windows, doors, timber beams, iron window grilles and substantial roof required '+JSON.stringify(evidence));
+ return evidence;
+}
+root.METAArchitectureContract=Object.freeze({validate:architectureGuard,version:'0.1.7'});
+
 const hash=s=>{let x=Math.sin(s*72.391+77.193)*43758.5453;return x-Math.floor(x)},mix=(a,b,t)=>a+(b-a)*t;
 function plan(family,seed){
  if(!families.includes(family)||!Number.isInteger(seed)||seed<0||seed>1000000)throw Error('invalid family/seed');
@@ -12,7 +25,7 @@ function build(T,family,seed,opt={}){
  const P=plan(family,seed),q=i=>hash(seed*163.731+i*31.773),hi=!!opt.high,footing=opt.footing||0,{w,d,h,r}=P,bs=new Map(),parts=[],openings=[];
  const stats={walls:0,stones:0,arches:0,roof:0,tiles:0,frame:0,doors:0,grates:0,ornament:0,foundation:0,turret:0,chimney:0,moss:0,timber:0};
  const ac=m=>{if(!bs.has(m))bs.set(m,{p:[],n:[],uv:[]});return bs.get(m)},sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a));
- function face(m,a,b,c){let g=ac(m),n=cross(sub(b,a),sub(c,a)),l=Math.hypot(...n);if(!(l>1e-10))throw Error('degenerate facet');n=mul(n,1/l);for(let p of [a,b,c]){g.p.push(...p);g.n.push(...n);g.uv.push(p[0],p[1]);}}
+ function face(m,a,b,c){let g=ac(m),n=cross(sub(b,a),sub(c,a)),l=Math.hypot(...n);if(!(l>1e-10))throw Error('degenerate facet');n=mul(n,1/l);for(let p of [a,b,c]){g.p.push(...p);g.n.push(...n);let a=n.map(Math.abs);g.uv.push(...(a[0]>=a[1]&&a[0]>=a[2]?[p[2],p[1]]:a[1]>=a[2]?[p[0],p[2]]:[p[0],p[1]]));}}
  function solid(poly,depth,bev,X,m,kind){
   if(poly.length<3||depth<=0||bev<0||bev*2>=depth)throw Error('invalid prism');
   const g=ac(m),start=g.p.length/9,n=poly.length,c=poly.reduce((a,p)=>[a[0]+p[0]/n,a[1]+p[1]/n],[0,0]),ex=Math.max(...poly.map(p=>Math.hypot(...sub(p,c)))),sh=Math.max(.70,1-bev/ex);
@@ -47,7 +60,14 @@ function build(T,family,seed,opt={}){
    if(a.arch){let n=hi?13:9;for(let j=0;j<n;j++){let aa=j*PI/n+.016,b=(j+1)*PI/n-.016;solid([[a.u+R*Math.cos(aa),a.center+R*Math.sin(aa)],[a.u+(R+t)*Math.cos(aa),a.center+(R+t)*Math.sin(aa)],[a.u+(R+t)*Math.cos(b),a.center+(R+t)*Math.sin(b)],[a.u+R*Math.cos(b),a.center+R*Math.sin(b)]],.065,.007,xf(s,o+.017),j===Math.floor(n/2)?'stonePale':masonry(q(i*77+j*83)),'arches')}}
    else slab(s,o+.014,a.u-R-t,a.u+R+t,a.y1,a.y1+t,.064,'stonePale','frame');
    for(let sign of [-1,1]){let u=a.u+sign*(R+t*.5),n=Math.max(1,Math.ceil((a.center-a.base)/(hi?.19:.34)));for(let j=0;j<n;j++)slab(s,o+.016,u-t*.5,u+t*.5,mix(a.base,a.center,j/n)+.004,mix(a.base,a.center,(j+1)/n)-.004,.066,'stonePale','frame',.009);}
-   if(a.type==='window'){slab(s,o+.015,a.u-R-t-.045,a.u+R+t+.045,a.base-.06,a.base+.009,.09,'stonePale','frame');let n=hi?3:1;for(let j=0;j<n;j++){let x=a.u+(j-(n-1)/2)*R*.55;slab(s,o-th*.83,x-.018,x+.018,a.base+.018,a.center+R*(a.arch?.78:0)-.035,.033,'iron','grates',.004)}if(hi)slab(s,o-th*.8,a.u-R+.03,a.u+R-.03,(a.base+a.center)*.5-.015,(a.base+a.center)*.5+.015,.031,'iron','grates',.004);}
+   if(a.type==='window'){slab(s,o+.015,a.u-R-t-.045,a.u+R+t+.045,a.base-.06,a.base+.009,.09,'stonePale','frame');let n=hi?3+(P.trim%2):2+(P.trim%2);for(let j=0;j<n;j++){let x=a.u+(j-(n-1)/2)*R*(n===4?.42:.55);slab(s,o-th*.83,x-.016,x+.016,a.base+.018,a.center+R*(a.arch?.73:0)-.035,.033,'iron','grates',.004)}for(let k=0;k<(hi?2:1);k++){let y=mix(a.base,a.center,(k+1)/(hi?3:2));slab(s,o-th*.80,a.u-R+.026,a.u+R-.026,y-.015,y+.015,.031,'iron','grates',.004);}}
+   if((a.type==='entry'||a.type==='pass')&&family==='gatehouse'){
+    // Open hinged gate leaves along reveals, not across the passage center.
+    for(let sign of [-1,1]){let hinge=a.u+sign*(R-.027),L=R*.80,X=(u,v,z)=>xf(s,o)(hinge-sign*z,v,-.055+sign*u),from=sign<0?0:-L,to=sign<0?L:0,n=hi?6:3;
+     for(let j=0;j<n;j++){let u0=mix(from,to,j/n)+.004,u1=mix(from,to,(j+1)/n)-.004;solid(rect(u0,a.base+.016,u1,a.center-.018,.004),.029,.004,X,'wood','doors');}
+     for(let k of [.22,.72]){let y=mix(a.base,a.center,k);solid(rect(from+.01,y,to-.01,y+.030,.003),.012,.002,(u,v,z)=>X(u,v,.030+z),'iron','frame');}
+    }
+   }
    if(a.type==='entry'&&family!=='gatehouse'){let n=hi?9:5;for(let j=0;j<n;j++){let x0=-R+2*R*j/n+.006,x1=-R+2*R*(j+1)/n-.006,y=a.center+Math.sqrt(Math.max(0,R*R-Math.max(x0*x0,x1*x1)))-.015;slab(s,o-th*.70,a.u+x0,a.u+x1,a.base+.014,y,.033,'wood','doors',.004)}for(let y of [a.base+(a.center-a.base)*.23,a.base+(a.center-a.base)*.75]){slab(s,o-th*.41,a.u-R+.035,a.u+R-.035,y,y+.035,.023,'iron','frame',.005);if(hi)for(let j=0;j<7;j++){let u=a.u-R+.06+(2*R-.12)*j/6;slab(s,o-th*.20,u-.013,u+.013,y+.008,y+.025,.012,'brass','ornament',.003)}}}
  }
  if(footing>.015){
@@ -79,7 +99,12 @@ function build(T,family,seed,opt={}){
  for(let xx of [-ex,ex])beam([xx,b+.012,-ez],[xx,b+.012,ez],.065,'wood');
  for(let zz of [-ez,ez])beam([-ex,b+.012,zz],[ex,b+.012,zz],.065,'wood');
  }else{roofPlane([-ex,b,ez],[-ex,b,-ez],[ex,H,-ez],[ex,H,ez]);for(let s of [0,2]){let pp=s===0?[[-w,b],[w,b],[w,H]]:[[-w,b],[w,b],[-w,H]];solid(pp,.10,.007,xf(s,d-.055),'wood','timber')}slab(1,w-.075,-d,d,b,H,.10,'wood','timber',.016);for(let zz of [-ez-.023,ez+.023])beam([-ex,b+.026,zz],[ex,H+.026,zz],.07,'wood');}
- if(family==='cottage'||family==='workshop')for(let s of [1,3])for(let u of [-d+.17,d-.17])slab(s,w+.028,u-.045,u+.045,.12,h-.085,.052,'wood','timber',.007);
+ // Actual exposed beams on every building: end posts, horizontal eave tie and corbel beam ends.
+ for(let s of [1,3]){for(let u of [-d+.17,d-.17])slab(s,w+.032,u-.045,u+.045,.15,h-.10,.058,'wood','timber',.007);
+  slab(s,w+.037,-d+.11,d-.11,h-.15,h-.082,.071,'wood','timber',.008);
+ }
+ for(let s of [0,2]){let end=w-.20;for(let u of [-end,end])slab(s,d+.028,u-.035,u+.035,h*.58,h-.15,.054,'wood','timber',.006);slab(s,d+.034,-end,end,h-.095,h-.031,.065,'wood','timber',.008);}
+
  if(P.turret){let tx=P.side*(w+.23),tz=-d*.64,rad=(family==='chapel'?.36:.42)*mix(.90,1.12,q(103)),n=8,top=h+r*.48,cN=hi?11:6;
   for(let [R,ya,yb] of [[rad+.09,-.48-footing,-.10],[rad+.04,-.10,.027]]){let poly=Array.from({length:8},(_,j)=>[R*Math.cos(j*TAU/8),R*Math.sin(j*TAU/8)]);solid(poly,yb-ya,.015,(u,v,z)=>[tx+u,ya+z,tz-v],'stoneDark','foundation');}
   for(let k=0;k<cN;k++){let ya=.025+k*top/cN,yb=.025+(k+1)*top/cN-.008,rr=rad*(1-.09*k/cN);for(let j=0;j<n;j++){let a=(j+.5)*TAU/n,s=Math.sin(a),c=Math.cos(a),u=rr*Math.sin(PI/n),o=rr*Math.cos(PI/n)-.045;solid(rect(-u+.005,ya,u-.005,yb,hi?.011:0),.115,.008,(x,y,z)=>[tx+x*c+(o+z)*s,y,tz-x*s+(o+z)*c],masonry(q(k*13+j*17)),'turret')}}
@@ -95,7 +120,7 @@ function build(T,family,seed,opt={}){
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeBoundingBox();g.computeBoundingSphere();geometry[m]=g;
  }
  let lo=[0,1,2].map(i=>Math.min(...parts.map(p=>p.lo[i]))),max=[0,1,2].map(i=>Math.max(...parts.map(p=>p.hi[i])));
- return {geometry,parts,openings,plan:P,bounds:{lo,hi:max},stats:{...stats,parts:parts.length,triangles:tris,draws:bs.size,rawBytes,indexedBytes,rawVertices:rv,indexedVertices:iv,high:hi}};
+ const model={geometry,parts,openings,plan:P,bounds:{lo,hi:max},stats:{...stats,parts:parts.length,triangles:tris,draws:bs.size,rawBytes,indexedBytes,rawVertices:rv,indexedVertices:iv,high:hi}};model.contract=architectureGuard(model);return model;
 }
-root.METABuildingForge=Object.freeze({build,plan,families,version:'0.1.5'});
+root.METABuildingForge=Object.freeze({build,plan,families,version:'0.1.7'});
 })(typeof globalThis!=='undefined'?globalThis:window);
