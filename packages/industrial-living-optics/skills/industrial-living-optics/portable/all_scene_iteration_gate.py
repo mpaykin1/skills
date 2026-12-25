@@ -198,6 +198,23 @@ def validate(r, evidence_root):
             require(set(weather.get("metal_families",[])) >= {"copper","brass","aluminium"},"distinct copper/brass/aluminium missing")
             require(weather.get("local_specular_preserved") is True and weather.get("readable_lighting") is True,"surface variation washes out detail or lighting")
             proof(weather.get("closeup_evidence"),"actual grime, worn marks and local material response")
+        reference=mechanisms.get("approved_colossus_reference",{})
+        require(reference.get("applicable") in (True,False),"approved industrial visual reference applicability absent")
+        proof(reference.get("inventory_evidence"),"applicable industrial reference inventory")
+        if reference.get("applicable") is True:
+            require(sha(reference.get("reference_sha256")) and reference.get("owner_approved_reference") is True,"approved reference source absent")
+            for k in ("rounded_cast_casing_geometry","large_physically_attached_stencils","default_view_legibility","actual_closeup_legibility","varied_weathered_metals","moving_clearance_verified","selective_motivated_light","not_a_billboard"):
+                require(reference.get(k) is True,"approved industrial reference criterion failed: "+k)
+            opt=reference.get("atlas_optimization",{})
+            require(opt.get("same_camera_and_quality") is True and opt.get("one_renderer") is True and opt.get("no_second_animation_loop") is True,"atlas comparison or protected rendering invalid")
+            for k in ("textures","atlas_pixels","draw_calls"):
+                before=opt.get(k+"_before");after=opt.get(k+"_after")
+                valid=all(isinstance(v,int) and not isinstance(v,bool) and v>0 for v in (before,after))
+                require(valid,"invalid actual atlas comparison: "+k)
+                if valid:
+                    require(after<=before or opt.get(k+"_increase_justified") is True,"unjustified atlas cost increase: "+k)
+            for k in ("default_frame_evidence","closeup_frame_evidence","other_sides_evidence","surface_geometry_evidence","moving_clearance_evidence","atlas_runtime_evidence"):
+                proof(reference.get(k),"industrial approved reference "+k)
         proof(mechanisms.get("damage_geometry_evidence"),"close-up of actual dents, holes and worn edges")
         for k in ("top_evidence","closeup_evidence","motion_evidence","enhancement_evidence"):
             proof(mechanisms.get(k),"mechanisms "+k)
