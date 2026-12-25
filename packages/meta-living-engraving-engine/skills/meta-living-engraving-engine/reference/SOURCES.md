@@ -1,0 +1,39 @@
+# Источники, разрешения и кандидаты
+## Эталон исследования
+Eldermere, публичная официальная страница https://patch.gg/games/blendi/eldermere . Своё чтение/ремикс внутри Patch предусмотрены правилами https://patch.gg/terms; перенос чужой работы или remix за пределы Patch требует согласия автора. Публичный исходник не означает MIT. Не скачивать полную копию для нашего независимого проекта; не извлекать закрытые материалы, не переносить код/модели/звуки/сюжет/уникальную архитектуру. В опубликованном исходнике автор отмечает three missing private files; не восстанавливать их путём извлечения из игры. Лицензии сторонних компонентов сохраняются. Для собственного проекта — официальный https://docs.patch.gg/quickstart и https://docs.patch.gg/cli; аккаунт и доступ к нему проверяются отдельно. 
+## Независимые инструменты
+Только Three.js в прототипе v0.1 применяется фактически; все остальные ниже — проверяемые кандидаты для следующих этапов. Проверить точный commit, LICENSE, NOTICE и отдельные права на примеры/текстуры/данные до копирования; public visibility не лицензия. Никаких необязательных сетевых зависимостей в автономном HTML.
+- Three.js, MIT: https://github.com/mrdoob/three.js — геометрия, камера, материалы, WebGL. Точная используемая сборка r160, внешний vendor поставляется локально с лицензией. V0.1 оригинальный ShaderMaterial, не код Eldermere.
+- Sketchy (MIT согласно README): https://github.com/otdavies/sketchy — устойчивые штрихи при масштабе, карандашный контур; кандидат G03/G05.
+- Spite Sketch (MIT-код, сторонние примеры/текстуры отдельно): https://github.com/spite/sketch — перекрёстная штриховка и гравюра; профиль G04, проверить Safari и бюджет.
+- Postprocessing: https://github.com/pmndrs/postprocessing — композитор; G05/G07, не тащить целую библиотеку, если независимый проход дешевле.
+- N8AO: https://github.com/N8python/n8ao — контактные тени AO, измерить пользу против лёгкого аналога.
+- Takram Three Geospatial Atmosphere: https://github.com/takram-design-engineering/three-geospatial — атмосферное рассеяние, проверить WebGL совместимость и версию; G08.
+- FastNoiseLite: https://github.com/Auburn/FastNoiseLite — генерация шумов; W01/W05/W07.
+- EZ-Tree MIT: https://github.com/dgreenheck/ez-tree — процедурная лесная геометрия и LOD, проверить Three peer version, совместимость; W05.
+- Rapier: https://github.com/dimforge/rapier — физика, JavaScript bindings, WASM offline; M08.
+- Ozz Animation MIT: https://github.com/guillaumeblanc/ozz-animation — скелетная анимация C++ runtime/toolset, только через реальный совместимый build или CPU-проверку; M03.
+- Acorn MIT: https://github.com/acornjs/acorn — AST доступного разрешённого исходника, статический анализ.
+- Madge: https://github.com/pahen/madge — граф импортов в разрешённых проектах.
+- Spector.js: https://github.com/BabylonJS/Spector.js — диагностика собственного WebGL, shader/texture/drawcall. Не использовать для извлечения закрытых ассетов.
+- meshoptimizer: https://github.com/zeux/meshoptimizer — geometry/compression; Q04.
+- glTF Transform: https://gltf-transform.dev/cli — inspect, сжатие разрешённых 3D-моделей, материалов, анимаций; Q04.
+- Playwright: https://playwright.dev/docs/test-snapshots — реальные browser tests, screenshot diff и ориентации; Q02/Q07.
+## Связь с существующими META
+META Clean Room Engine — происхождение; Cross-Skill Orchestrator — порядок; Code-to-Reference Benchmark — рубрика и evidence; Hand-Drawn Engine — совместимый адаптер; Organic Irregularity и Living Architecture — среда; Texture Integrity — материалы; Animation Quality и Hero Animator — позы; FINISH + Atlas Lithium — optimization; Game Repair/Precision Guard — runtime ошибки; META Skill Sync Everywhere — guarded releases. Каждый вызывается по применимости, реально выполняется или обозначается недоступным. 
+
+## W02 geometry and future high-detail input
+The W02 tower, masonry, measured apertures and roof are independently authored procedural code. Exact full-attribute indexing is original, using only the existing Three.js vendor. No external mesh or texture is embedded. Image-to-3D tools such as TRELLIS may complement author-generated multi-view references; do not confuse a generated GLB with accepted game art. Verify upstream model/code and output licenses, true rear/top detail, texture quality, geometry topology, collision masks, authored animation, and exact offline transport before admission. Preserve the high-resolution original model; use an independently validated LOD/material pipeline rather than replacing the original target with a primitive. Keep private dataset/notebook references out of public source.
+
+## W02B independent procedural building assets
+The original building grammar and GLB exporter are independent authored code. They do not call TRELLIS or load a generated shrine, external textures or any outside game models. Design traits considered: genuine stone courses, blind/through apertures, slate profiles, asymmetric annex/turret, metal and wood trim; these are general architectural ideas. High/low and material semantics remain reusable in our authorized procedural world; original reference, mesh, generated binaries and rendered images are private, not public source. Exported GLB uses vertex colors and scalar standard PBR, not externally baked texture maps.
+
+## W02C original compositional grammar
+The additional tower pairs, open galleries, corner buildings and ruins are independently authored geometry from spatial grammar and general construction principles. Reused only the prior owner-authored Four-family Forge and existing authorized Three.js vendor. No external neural/model assets. Source-only GitHub; private original GLB and real rendered evidence retained separately.
+
+## W02D owner visual correction and procedural PBR maps
+All corrected building geometry, wood beams, doors, iron grilles and the replacement weathered abbey are independently authored procedural construction. The old owner-rejected bare shell is an archived regression negative only. Original deterministic wood grain, masonry/roof microvariations, metal oxidation and moss maps are generated by the local authored PNG encoder from mathematical noise; no external texture/images or protected models. The standard GLB carries original embedded baseColor, normal and metallic-roughness PNG textures and UVs, with actual material connections. Texture output should be inspected in an independent Blender import; this is not a claim of photographic PBR parity.
+
+
+## Existing motion sources — conditional donor route
+Owner-provided Winter Noir combat demo names Mesh2Motion/Quaternius CC0. Official license sources: https://github.com/Mesh2Motion/mesh2motion-assets/blob/main/CC0-packs/Quaternius/License.txt ; https://quaternius.com/packs/universalanimationlibrary.html ; https://github.com/Mesh2Motion/mesh2motion-app/blob/main/LICENSE-CC0.MD . Exact donor track provenance and licensing must be checked per file/asset. No private donor data or third-party movement payload is included here. Existing owner assets first, open motion library second; no invented fallback.

@@ -1,0 +1,31 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert'),path=require('path');if(!process.argv[2])throw Error('Supply authorized Three.js vendor');let c={console};c.globalThis=c;vm.createContext(c);for(let f of [process.argv[2],path.join(__dirname,'../runtime/building-forge.js'),path.join(__dirname,'../runtime/architecture-expansion.js')])vm.runInContext(fs.readFileSync(f,'utf8'),c);const T=c.THREE,F=c.METAArchitectureForge,O=c.METABuildingForge;
+let r={families:{},plans:0,uniquePlans:0,models:0,parts:0,triangles:0,nonfinite:0,degenerate:0,openEdges:0,nonmanifold:0,inverted:0,indexMismatch:0,duplicateFaces:0,negative:0,apertureRays:0,apertureBlocked:[],supportContacts:0,supportFailures:[],oldExact:0,connectionChecks:0,connectionFailures:[],rawBytes:0,indexedBytes:0};
+let keys=new Set();
+for(let f of O.families)for(let high of [false,true]){let a=O.build(T,f,27,{high}),b=F.build(T,f,27,{high});assert.deepEqual(JSON.stringify(a.plan),JSON.stringify(b.plan));for(let k in a.geometry){let x=a.geometry[k],y=b.geometry[k];for(let n of ['position','normal','uv'])assert(Buffer.from(x.attributes[n].array.buffer).equals(Buffer.from(y.attributes[n].array.buffer)));assert(Buffer.from(x.index.array.buffer).equals(Buffer.from(y.index.array.buffer)));}r.oldExact++}
+for(let f of F.newFamilies){r.families[f]=[];for(let seed=0;seed<32;seed++){let p=F.plan(f,seed);keys.add(JSON.stringify([f,p.w,p.d,p.h,p.r,p.roof,p.age,p.stonePalette,p.roofTone,...(f==='twin-tower'?[p.levels,p.gap]:f==='raised-gallery'?[p.bays]:f==='corner-inn'?[p.annexRatio,p.annexLength]:[])]));r.plans++}
+ for(let seed of [3,7,11,27])for(let high of [false,true]){
+  let footing=[.0,.6,1.0,1.2][[3,7,11,27].indexOf(seed)],m=F.build(T,f,seed,{high,footing}),u=F.build(T,f,seed,{high,footing,unindexed:true});r.models++;r.parts+=m.stats.parts;r.triangles+=m.stats.triangles;r.rawBytes+=m.stats.rawBytes;r.indexedBytes+=m.stats.indexedBytes;r.families[f].push({seed,high,plan:m.plan,parts:m.stats.parts,triangles:m.stats.triangles,connections:m.connections,supports:m.support.length,bounds:m.bounds});
+  for(let k in m.geometry){let a=m.geometry[k],b=u.geometry[k],idx=a.index.array,faceSet=new Set();for(let i=0;i<idx.length;i+=3){let key=[idx[i],idx[i+1],idx[i+2]].sort((a,b)=>a-b).join(',');if(faceSet.has(key))r.duplicateFaces++;faceSet.add(key);}for(let s of ['position','normal','uv']){let n=a.attributes[s].itemSize,x=a.attributes[s].array,y=b.attributes[s].array;for(let i=0;i<idx.length;i++)for(let j=0;j<n;j++){if(!Number.isFinite(y[i*n+j]))r.nonfinite++;if(x[idx[i]*n+j]!==y[i*n+j])r.indexMismatch++;}}}
+  for(let p of u.parts){let a=u.geometry[p.m].attributes.position.array,edges=new Map(),cent=p.lo.map((x,k)=>(x+p.hi[k])*.5),vol=0;
+   for(let i=p.start;i<p.start+p.count;i++){let A=[...a.slice(i*9,i*9+3)],B=[...a.slice(i*9+3,i*9+6)],C=[...a.slice(i*9+6,i*9+9)],x=B.map((v,k)=>v-A[k]),y=C.map((v,k)=>v-A[k]),n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];if(!(Math.hypot(...n)>1e-9))r.degenerate++;vol+=A.reduce((s,v,k)=>s+(v-cent[k])*n[k],0)/6;for(let [a,b] of [[A,B],[B,C],[C,A]]){let k=[a.join(','),b.join(',')].sort().join('|');edges.set(k,(edges.get(k)||0)+1)}}
+   if(!(vol>0))r.inverted++;for(let n of edges.values()){if(n===1)r.openEdges++;if(n>2)r.nonmanifold++}
+  }
+  let meshes=Object.values(m.geometry).map(g=>new T.Mesh(g,new T.MeshBasicMaterial())),ray=new T.Raycaster();
+  for(let a of m.openings){let ux=(a.B[0]-a.A[0])/a.length,uz=(a.B[1]-a.A[1])/a.length,normal=a.normal;
+   for(let k of [-1,1]){let u=a.u+k*a.rad*.35,y=a.type==='arcade'?.20:a.base+Math.max(.055,(a.center-a.base)*.35);let origin=new T.Vector3(a.A[0]+u*ux+.24*normal[0],y,a.A[1]+u*uz+.24*normal[2]),dir=new T.Vector3(-normal[0],0,-normal[2]);ray.set(origin,dir);let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.apertureRays++;if(D<.235)r.apertureBlocked.push({f,seed,high,type:a.type,u,y,dist:D});}}
+  for(let a of m.support){r.supportContacts++;if(Math.abs(a.gap)>1e-6||a.overlapX<=0||a.overlapZ<=0)r.supportFailures.push({f,seed,high,...a});}
+  let p=m.plan,origin,dir,dist;
+  if(f==='twin-tower'){origin=new T.Vector3(0,.36,p.d+1);dir=new T.Vector3(0,0,-1);dist=p.d*2+1.9;}
+  if(f==='raised-gallery'){let x=-p.w+(2*p.w/p.bays)*.5;origin=new T.Vector3(x,.24,-p.d-.30);dir=new T.Vector3(0,0,1);dist=p.d*2+.5;}
+  if(f==='corner-inn'){let x=(p.w*.28+p.w)*.5;origin=new T.Vector3(x,.28,p.d+.22);dir=new T.Vector3(0,0,-1);dist=.65;}
+  if(f==='ruined-abbey'){origin=new T.Vector3(p.side*(p.w-.26),.33,-p.d*.43);dir=new T.Vector3(p.side,0,0);dist=.45;}
+  ray.set(origin,dir);let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.connectionChecks++;if(D<dist)r.connectionFailures.push({f,seed,high,dist,D});
+  if(f==='twin-tower'){let y=p.h*.48+.40;ray.set(new T.Vector3(-p.gap*.5-.35,y,0),new T.Vector3(1,0,0));let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.connectionChecks++;if(D<p.gap+.68)r.connectionFailures.push({f,seed,high,bridge:true,D});}
+  if(f==='raised-gallery'){let y=p.h*.57+.41,BZ=p.d+.60,x=-p.w+(2*p.w/p.bays)*(Math.floor(p.bays/2)+.5);
+    for(let [x0,z0,need] of [[0,BZ+.14,.38],[x,p.d+.22,.36]]){ray.set(new T.Vector3(x0,y,z0),new T.Vector3(0,0,-1));let D=ray.intersectObjects(meshes)[0]?.distance??Infinity;r.connectionChecks++;if(D<need)r.connectionFailures.push({f,seed,high,landing:true,D});}
+  }
+  for(let g of Object.values(m.geometry))g.dispose();for(let g of Object.values(u.geometry))g.dispose();for(let m of meshes)m.material.dispose();
+  console.log(f,seed,high,m.stats.triangles,'blocked',r.apertureBlocked.length,'support',r.supportFailures.length,'conn',r.connectionFailures.length,'bad',r.inverted);
+ }}
+for(let args of [[T,'unknown',1],[T,'twin-tower',-1],[T,'raised-gallery',1.4],[T,'corner-inn',1000001],[T,'ruined-abbey',1,null],[null,'twin-tower',1],[T,'raised-gallery',1,{footing:3}]])try{F.build(...args);throw Error('unexpected accepted')}catch(e){if(e.message==='unexpected accepted')throw e;r.negative++}
+r.uniquePlans=keys.size;console.log(JSON.stringify(r));for(let k of ['nonfinite','degenerate','openEdges','nonmanifold','inverted','indexMismatch','duplicateFaces'])assert.equal(r[k],0,k);assert.equal(r.supportFailures.length,0);assert.equal(r.apertureBlocked.length,0);assert.equal(r.connectionFailures.length,0);assert.equal(r.uniquePlans,r.plans);
