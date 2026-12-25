@@ -168,3 +168,6 @@ See [M13-LOSSLESS-LAMP-POOL](portable/m13/M13-LOSSLESS-LAMP-POOL.md). Only pool 
 
 ## M14 scoped native review: organic closed roof snow (0.8.36)
 See [M14-ROOF-DRIFT-REVIEW](portable/m14/M14-ROOF-DRIFT-REVIEW.md). Use independent closed snow drifts anchored to actual sloped roof plane, genuine contact/edge/crown and shared surface microtextures; preserve batch face ranges and all prior buildings, light, movement and route. No new authored human motion, snow response to body heat or precise articulation. Review from above and close. Full final art/device/all-object/global collision acceptance remains HOLD; continue bounded organic terrain and other remaining detail passes.
+
+## M14b organic existing snow terrain (0.8.37)
+See [M14B-ORGANIC-SNOW-TERRAIN](portable/m14b/M14B-ORGANIC-SNOW-TERRAIN.md). Use deterministic correlated wind deformation on the actual indexed terrain only within protected route/near-ground footprints/perimeter masks; reuse existing albedo/roughness canvases and unchanged shared bump, add continuous derivative-filtered nonperiodic optical grain with bounded vertex mask. No new texture, draw, triangle or human motion, no snow/body heat or exact articulation. Check actual top-down/close texture, native 23 phases, exact selection and route/autoplay after every improvement. Full art/physical device/all-object coverage remains HOLD.
