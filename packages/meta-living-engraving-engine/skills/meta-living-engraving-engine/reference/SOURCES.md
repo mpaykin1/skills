@@ -27,3 +27,6 @@ The W02 tower, masonry, measured apertures and roof are independently authored p
 
 ## W02B independent procedural building assets
 The original building grammar and GLB exporter are independent authored code. They do not call TRELLIS or load a generated shrine, external textures or any outside game models. Design traits considered: genuine stone courses, blind/through apertures, slate profiles, asymmetric annex/turret, metal and wood trim; these are general architectural ideas. High/low and material semantics remain reusable in our authorized procedural world; original reference, mesh, generated binaries and rendered images are private, not public source. Exported GLB uses vertex colors and scalar standard PBR, not externally baked texture maps.
+
+## W02C original compositional grammar
+The additional tower pairs, open galleries, corner buildings and ruins are independently authored geometry from spatial grammar and general construction principles. Reused only the prior owner-authored Four-family Forge and existing authorized Three.js vendor. No external neural/model assets. Source-only GitHub; private original GLB and real rendered evidence retained separately.
