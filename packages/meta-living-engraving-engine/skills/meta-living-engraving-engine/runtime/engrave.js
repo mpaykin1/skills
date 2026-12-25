@@ -5,17 +5,19 @@
 const vs=`
 varying vec3 vLocal, vLocalN, vViewN;
 varying float vDepth;
+varying vec2 vLeafUV;
 uniform mat4 uShadowMatrix;
 varying vec4 vShadow;
 void main(){
- vLocal=position; vLocalN=normalize(normal);
+ vLocal=position; vLocalN=normalize(normal); vLeafUV=uv;
  vViewN=normalize(normalMatrix*normal);
  vec4 p=modelViewMatrix*vec4(position,1.);
  vDepth=-p.z; vShadow=uShadowMatrix*modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*p;
 }`;
 const fs=`
 uniform vec3 uPaper, uInk, uSun, uAir;
-uniform float uDensity,uShade,uSeed,uFog,uHatch,uShadowOn,uShadowTexel;
+uniform float uDensity,uShade,uSeed,uFog,uHatch,uShadowOn,uShadowTexel,uLeaf;
+varying vec2 vLeafUV;
 uniform sampler2D uShadowMap;
 varying vec4 vShadow;
 varying vec3 vLocal, vLocalN, vViewN;
@@ -72,6 +74,13 @@ void main(){
  vec3 col=mix(base,uInk*.70,clamp((ink*.83+rim*.20)*uHatch,0.,.92));
  float cut=dot(weight,vec3(line(vLocal.yz,vec2(.96,.28),uDensity*2.7,.032),line(vLocal.xz,vec2(.96,.28),uDensity*2.7,.032),line(vLocal.xy,vec2(.96,.28),uDensity*2.7,.032)));
  col=mix(col,uPaper*.84,cut*.40*smoothstep(.42,.91,shade)*uHatch);
+ if(uLeaf>.5){
+  float midrib=1.-smoothstep(.018,.032+fwidth(vLeafUV.x),abs(vLeafUV.x-.5));
+  float veinPhase=(vLeafUV.y-abs(vLeafUV.x-.5)*.85)*7.;
+  float vein=1.-smoothstep(.025,.065+fwidth(veinPhase),abs(fract(veinPhase+.5)-.5));
+  float taper=smoothstep(.03,.15,vLeafUV.y)*(1.-smoothstep(.78,1.,vLeafUV.y));
+  col=mix(col,uPaper*.8,clamp((midrib*.32+vein*.19)*taper,0.,.47)*uHatch);
+ }
  col=mix(col,uAir,1.-exp(-max(0.,vDepth)*uFog));
  gl_FragColor=vec4(clamp(col,0.,1.),1.);
  #include <colorspace_fragment>
@@ -81,9 +90,9 @@ function make(T,opts={}){
  const num=(x,d,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):d;
  const c=(x,d)=>new T.Color(x===undefined?d:x);
  const m=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,extensions:{derivatives:true},
- uniforms:{uShadowOn:{value:0},uShadowTexel:{value:1/768},uShadowMatrix:{value:new T.Matrix4()},uShadowMap:{value:null},uPaper:{value:c(opts.paper,0xcfa676)},uInk:{value:c(opts.ink,0x241e25)},uSun:{value:new T.Vector3(-1,1.6,.6).normalize()},uAir:{value:c(opts.air,0xc6ad8f)},uDensity:{value:num(opts.density,8,.4,80)},uShade:{value:num(opts.shade,.03,-.2,.5)},uSeed:{value:num(opts.seed,0,-1000,1000)},uFog:{value:num(opts.fog,.012,0,.1)},uHatch:{value:num(opts.hatch,1,0,1)}}});
+ uniforms:{uLeaf:{value:0},uShadowOn:{value:0},uShadowTexel:{value:1/768},uShadowMatrix:{value:new T.Matrix4()},uShadowMap:{value:null},uPaper:{value:c(opts.paper,0xcfa676)},uInk:{value:c(opts.ink,0x241e25)},uSun:{value:new T.Vector3(-1,1.6,.6).normalize()},uAir:{value:c(opts.air,0xc6ad8f)},uDensity:{value:num(opts.density,8,.4,80)},uShade:{value:num(opts.shade,.03,-.2,.5)},uSeed:{value:num(opts.seed,0,-1000,1000)},uFog:{value:num(opts.fog,.012,0,.1)},uHatch:{value:num(opts.hatch,1,0,1)}}});
  m.name='META object-space engraving';
  return m;
 }
-g.METAEngraving=Object.freeze({make,version:'0.1.1',shaders:Object.freeze({vertex:vs,fragment:fs})});
+g.METAEngraving=Object.freeze({make,version:'0.1.2',shaders:Object.freeze({vertex:vs,fragment:fs})});
 })(typeof globalThis!=='undefined'?globalThis:window);

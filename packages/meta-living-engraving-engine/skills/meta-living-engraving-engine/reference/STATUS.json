@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "scope": "original starter, no off-Patch copy, physical iPhone and Patch setup pending",
   "stages": {
     "A01": "partial",
@@ -30,7 +30,7 @@
     "W02": "pending",
     "W03": "pending",
     "W04": "pending",
-    "W05": "pending",
+    "W05": "partial",
     "W06": "pending",
     "W07": "pending",
     "W08": "pending",
@@ -62,7 +62,7 @@
     "Q11": "pending",
     "Q12": "pending"
   },
-  "next": "G03",
+  "next": "W01",
   "verified": [
     {
       "id": "G01",
@@ -141,6 +141,98 @@
       "http": 0,
       "physical_iphone": false,
       "full_reference_score": "not measured"
+    },
+    {
+      "id": "W05",
+      "baseline_sha256": "d85f7185028c4fa4c3a89cc2bce74b1ffeb8957899d26020d88efda1496ea07f",
+      "candidate_sha256": "83ab87ed23491356345217bcac87939ba69a1eb30d2b359212c93511772000a6",
+      "candidate_bytes": 694594,
+      "actual_scene_trees": 25,
+      "actual_leaves": 13434,
+      "actual_limbs": 206,
+      "actual_twigs": 743,
+      "actual_tree_triangles": 93978,
+      "test_seed_low_high": [
+        {
+          "trees": 28,
+          "triangles": 105540,
+          "degenerate": 0,
+          "nonfinite": 0,
+          "minArea": 9.42655231002646e-06,
+          "leafCount": 15042,
+          "limbs": 233,
+          "twigs": 839,
+          "maxBounds": 2.2125553021971105,
+          "variants": {
+            "crooked oak": 10,
+            "wind cedar": 9,
+            "slender willow": 9
+          },
+          "negative": 4
+        },
+        {
+          "trees": 28,
+          "triangles": 406380,
+          "degenerate": 0,
+          "nonfinite": 0,
+          "minArea": 9.42655231002646e-06,
+          "leafCount": 15042,
+          "limbs": 233,
+          "twigs": 839,
+          "maxBounds": 2.2119805834580064,
+          "variants": {
+            "crooked oak": 10,
+            "wind cedar": 9,
+            "slender willow": 9
+          },
+          "negative": 4
+        }
+      ],
+      "touch": {
+        "portrait": {
+          "pick": {
+            "pt": [
+              0.96,
+              0.72
+            ],
+            "name": "Ветвистое дерево",
+            "phase": 4,
+            "detailTriangles": 11232,
+            "shadowCalls": 27
+          },
+          "back": {
+            "inspect": null,
+            "phase": 4
+          },
+          "errs": []
+        },
+        "landscape": {
+          "pick": {
+            "pt": [
+              0.91,
+              0.85
+            ],
+            "name": "Ветвистое дерево",
+            "phase": 4,
+            "detailTriangles": 11232,
+            "shadowCalls": 281
+          },
+          "back": {
+            "inspect": null,
+            "phase": 4
+          },
+          "errs": []
+        }
+      },
+      "shadow_draws": [
+        281,
+        27
+      ],
+      "shadow_triangles": 126574,
+      "repeat_pixel_exact": true,
+      "error_count": 0,
+      "physical_iPhone": false,
+      "model_quality": "HOLD: actual geometry improvement, all-family/visual parity not met"
     }
   ],
   "limits": [
@@ -151,6 +243,8 @@
     "No reference visual score yet",
     "Physical iPhone untested",
     "Original directional cast shadows are verified for starter scene, contact AO/soft shadows and full contour pipeline pending",
-    "No full visual similarity score or physical iPhone performance yet"
-  ]
+    "No full visual similarity score or physical iPhone performance yet",
+    "W05 real original foliage improvement is still stylized and sparse; no parity or performance acceptance. Software browser landscape phase delta during short resume test was 0, seek/motion/change exact but sustained FPS not proven. Full model quality release hold."
+  ],
+  "model_quality_status": "MODEL_QUALITY_HOLD"
 }

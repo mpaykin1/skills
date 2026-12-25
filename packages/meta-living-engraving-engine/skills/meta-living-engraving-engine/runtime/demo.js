@@ -7,7 +7,7 @@ const S=new T.Scene();S.background=new T.Color(0x313c48);
 const C=new T.PerspectiveCamera(46,1,.08,130),look=new T.Vector3(),up=new T.Vector3(0,1,0);
 const mat=(paper,ink,density,seed,shade=0)=>METAEngraving.make(T,{paper,ink,density,seed,shade,air:0x3e4954,fog:.008});
 const stone=mat(0xc9b6a2,0x171b26,8,1),dark=mat(0x746b61,0x17191f,10,2,.05),gold=mat(0xd5b26b,0x382323,9,3),wood=mat(0x996349,0x201b25,10,4,.08),leaf=mat(0x73896c,0x172c29,10,5),sand=mat(0xa98e6d,0x2c2b29,7,7),copper=mat(0xa86540,0x291c23,14,8);
-const materials=[stone,dark,gold,wood,leaf,sand,copper];
+const materials=[stone,dark,gold,wood,leaf,sand,copper];leaf.uniforms.uLeaf.value=1;
 // GPU projected depth map; real world-space blockers, one reusable target. Refresh only by phase.
 const N=768,sun=new T.Vector3(-1,1.6,.6).normalize();
 const shadowCamera=new T.OrthographicCamera(-24,24,24,-24,.1,100);shadowCamera.position.copy(sun).multiplyScalar(42);shadowCamera.lookAt(0,0,0);shadowCamera.updateMatrixWorld(true);
@@ -19,7 +19,7 @@ const depthOnly=new T.MeshDepthMaterial();let lastShadow=-99,shadowOn=true,shado
 for(let m of materials){m.uniforms.uShadowMap.value=shadowRT.depthTexture;m.uniforms.uShadowMatrix.value.copy(shadowMatrix);m.uniforms.uShadowTexel.value=1/N;m.uniforms.uShadowOn.value=1}
 function renderShadow(u){if(!shadowOn||Math.abs(u-lastShadow)<.12)return;
  const prev=R.getRenderTarget(),previous=S.overrideMaterial,bg=S.background;
- S.overrideMaterial=depthOnly;S.background=null;R.setRenderTarget(shadowRT);R.clear(true,true,true);if(shadowBatchEnabled){updateDepthBatches();R.render(shadowScene,shadowCamera);}else R.render(S,shadowCamera);
+ S.overrideMaterial=depthOnly;S.background=null;R.setRenderTarget(shadowRT);R.clear(true,true,true);if(shadowBatchEnabled&&!(inspect&&inspect.g.userData.treeDetail)){updateDepthBatches();R.render(shadowScene,shadowCamera);}else R.render(S,shadowCamera);
  shadowCalls=R.info.render.calls;shadowTris=R.info.render.triangles;R.setRenderTarget(prev);S.overrideMaterial=previous;S.background=bg;lastShadow=u;shadowPasses++;
 }
 
@@ -69,16 +69,12 @@ for(let i=0;i<5;i++){
   box(bridge,2.52,.12,.29,wood,x,.35,z);
  }
 }
+const treeStats=[];
 for(let i=0;i<28;i++){
  let x=(rnd(i+15)-.5)*35,z=(rnd(i+71)-.5)*29;
  if(Math.hypot(x,z)<6|| (z>2&&z<7&&x<1&&x>-13))continue;
- let g=group('Кривое дерево',x,H(x,z),z),h=2.2+rnd(i+90)*2;
- const b=[(rnd(i+21)-.5)*.75,h,(rnd(i+56)-.5)*.6];rod(g,[0,0,0],b,.14,wood);
- for(let j=0;j<5;j++){
-  let ag=j*2.399+i*.6,by=h*(.48+j*.10),ex=Math.cos(ag)*(1.05+rnd(i*7+j)*.60),ez=Math.sin(ag)*(1.05+rnd(i*7+j+9)*.4);
-  rod(g,[b[0]*.6,by,0],[ex,by+.7,ez],.075,wood);
-  let lt=mesh(g,new T.IcosahedronGeometry(.72+rnd(i*7+j+8)*.26,1),leaf,ex,by+.8,ez);lt.scale.set(1.25,.68,1.08);lt.rotation.set(ag,.2,j*.4);
- }
+ let g=group('Ветвистое дерево',x,H(x,z),z),h=2.2+rnd(i+90)*2;
+ const tree=METAOrganicEngravingTree.build(T,i,h);mesh(g,tree.bark,wood);let foliageMesh=mesh(g,tree.leaves,leaf);g.userData.treeDetail={seed:i,h,foliageMesh,low:tree.leaves,high:null};treeStats.push({...tree.stats,x,z,h,i});
  shadowMovers.push(g);animated.push(t=>g.rotation.z=.017*Math.sin(t*.83+i*.53));
 }
 for(let i=0;i<30;i++){let x=(rnd(i+229)-.5)*36,z=(rnd(i+313)-.5)*34;if(Math.hypot(x,z)<5)continue;let g=group('Камень',x,H(x,z),z);let o=mesh(g,new T.DodecahedronGeometry(.20+rnd(i+421)*.6),dark,0,.08,0);o.scale.set(1.3,.62,.85);o.rotation.y=i*1.3}
@@ -105,10 +101,12 @@ let t=0,last=0,seek=false,inspect=null,down=null,az=.5,el=.36,rad=6,picked=0,fra
 const rc=new T.Raycaster();
 function resize(){C.aspect=innerWidth/Math.max(1,innerHeight);C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight,false);}
 addEventListener('resize',resize);resize();
-function inspectTarget(g){const bb=new T.Box3().setFromObject(g);if(bb.isEmpty())return;const size=bb.getSize(new T.Vector3());let center=bb.getCenter(new T.Vector3()),max=Math.max(size.x,size.y,size.z);inspect={g,center,phase:t};az=.5;el=.4;rad=Math.max(.8,max*2.0);picked++}
+function selectTreeDetail(g){let d=g.userData.treeDetail;if(!d)return;if(!d.high){let hi=METAOrganicEngravingTree.build(T,d.seed,d.h,true);d.high=hi.leaves;hi.bark.dispose();}d.foliageMesh.geometry=d.high;lastShadow=-99;}
+function clearInspect(){if(inspect&&inspect.g.userData.treeDetail){let d=inspect.g.userData.treeDetail;d.foliageMesh.geometry=d.low;lastShadow=-99;}inspect=null;}
+function inspectTarget(g){selectTreeDetail(g);const bb=new T.Box3().setFromObject(g);if(bb.isEmpty())return;const size=bb.getSize(new T.Vector3());let center=bb.getCenter(new T.Vector3()),max=Math.max(size.x,size.y,size.z);inspect={g,center,phase:t};az=.5;el=.4;rad=Math.max(.8,max*2.0);picked++}
 R.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,az,el};R.domElement.setPointerCapture(e.pointerId)});
 R.domElement.addEventListener('pointermove',e=>{if(!down||!inspect)return;az=down.az-(e.clientX-down.x)*.009;el=Math.max(-.15,Math.min(1.25,down.el+(e.clientY-down.y)*.007))});
-R.domElement.addEventListener('pointerup',e=>{if(!down)return;let drag=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(drag>7)return;if(inspect){inspect=null;return;}rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);let hits=rc.intersectObjects(sceneObjects,true);for(let h of hits){let p=h.object;while(p.parent&&p.parent!==S)p=p.parent;if(p!==ground&&p.userData.pickName){inspectTarget(p);break}}});
+R.domElement.addEventListener('pointerup',e=>{if(!down)return;let drag=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(drag>7)return;if(inspect){clearInspect();return;}rc.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),C);let hits=rc.intersectObjects(sceneObjects,true);for(let h of hits){let p=h.object;while(p.parent&&p.parent!==S)p=p.parent;if(p!==ground&&p.userData.pickName){inspectTarget(p);break}}});
 R.domElement.addEventListener('wheel',e=>{if(inspect){rad=Math.max(.5,Math.min(60,rad*Math.exp(e.deltaY*.001)));e.preventDefault()}},{passive:false});
 function frame(u){
  for(let f of animated)f(u);
@@ -118,6 +116,6 @@ function frame(u){
  C.lookAt(look);R.render(S,C);frames++;
 }
 function tick(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!seek&&!inspect)t+=dt;frame(t);requestAnimationFrame(tick)}
-window.__engraving={seek:(u)=>{seek=true;t=u;inspect=null;frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,shadowPasses,shadowCalls,shadowTris,shadowOn,shadowBatchEnabled,shadowBatchCount:shadowBatches.length+1,shadowBatchVertices:staticProof.vertices+dynamicProof.reduce((a,b)=>a+b.vertices,0),inspect:inspect?.g.userData.pickName??null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of materials)m.uniforms.uHatch.value=v;frame(t);},setShadow:(v)=>{shadowOn=!!v;for(let m of materials)m.uniforms.uShadowOn.value=shadowOn?1:0;lastShadow=-99;frame(t);},setShadowBatch:(v)=>{shadowBatchEnabled=!!v;lastShadow=-99;frame(t);}};
+window.__engraving={seek:(u)=>{seek=true;t=u;clearInspect();frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,shadowPasses,shadowCalls,shadowTris,shadowOn,treeStats,shadowBatchEnabled,detailTriangles:inspect?.g.userData.treeDetail?.foliageMesh?.geometry?.index?.count/3||0,shadowBatchCount:shadowBatches.length+1,shadowBatchVertices:staticProof.vertices+dynamicProof.reduce((a,b)=>a+b.vertices,0),inspect:inspect?.g.userData.pickName??null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of materials)m.uniforms.uHatch.value=v;frame(t);},setShadow:(v)=>{shadowOn=!!v;for(let m of materials)m.uniforms.uShadowOn.value=shadowOn?1:0;lastShadow=-99;frame(t);},setShadowBatch:(v)=>{shadowBatchEnabled=!!v;lastShadow=-99;frame(t);}};
 requestAnimationFrame(tick);
 })();
