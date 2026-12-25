@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "policy": "Pinned source dependencies; local bundled files are verified; other repositories require source hydration, build and integration. Do not execute unreviewed installers or import unlicensed game assets.",
+  "sources": [
+    {"id":"farbrausch","repo":"farbrausch/fr_public","commit":"8c8f82c2ae01133370e649bbc05916e7aceecadd","license":"Per component: BSD-2-Clause / public-domain; verify data separately","paths":["werkkzeug3_kkrieger","werkkzeug3","altona_wz4","Altona2","genthree","ktg","v2","kkrunchy","kkrunchy_k7","lekktor"],"route":"K001–K082,K089–K094","role":"Original Krieger, operator editors, mesh/bitmap/scene/material/effect generation, KTG texture synthesis, V2 audio, size coding and shader tools"},
+    {"id":"kkrieger-wasm","repo":"MasonDye/kkrieger-wasm","commit":"3bf0ff017372e640e966c2785a4d95a998cec242","license":"Per component; werkkzeug3_kkrieger BSD-2-Clause; audit port and data","paths":["werkkzeug3_kkrieger"],"route":"K001–K008,K025–K034,K075–K076,K092–K094","role":"Native C++/WASM/WebGL2 baseline; KX reader, renderer and browser bridge"},
+    {"id":"engine64","repo":"ctrl-alt-test/engine64","commit":"52428aa707dfde0ce69a9047aeaa5d2fa7e8f7ee","license":"Apache-2.0; check thirdparty","paths":["src","demos/example01","LICENSE"],"route":"K009–K024,K053–K060,K089–K094","role":"Compact procedural engine and generation recipes"},
+    {"id":"demo-archive","repo":"ctrl-alt-test/demo-archive","commit":"26cd27c2bc28e9bfbc8010e4d8e271c5f595a669","license":"Apache-2.0 repository; check assets and third-party subtrees separately","route":"K009–K024,K053–K074","role":"64k demo source; procedural scene, mesh, texture and cinematic techniques"},
+    {"id":"sointu","repo":"vsariola/sointu","commit":"b99036c7d4c87910a870bf95051002a7fab553d6","license":"MIT","route":"K075–K082","role":"Procedural synth-tracker, bytecode and WASM audio compiler"},
+    {"id":"4klang","repo":"gopher-atz/4klang","commit":"7aae64d267b1b8066b9194d865c156da334ab6b5","license":"MIT; per-file audit","route":"K075–K082","role":"Original tiny synth family; reference and native backend alternative"},
+    {"id":"soundbox","repo":"mbitsnbites/soundbox","commit":"0916910e7cb3d40a0e89ad9c9435d7bae09a7e0f","license":"player-small.js: Zlib; editor: GPL-3.0; keep editor separate","paths":["player-small.js","README.md"],"route":"K078–K082","role":"Compact browser tracker playback for original music"},
+    {"id":"material-maker","repo":"RodZill4/material-maker","commit":"8ab66fa760e241a125cfcacf54a204778d349f51","license":"MIT; inspect assets separately","route":"K017–K024","role":"Node-based procedural textures and material authoring; external editor adapter"},
+    {"id":"materialx","repo":"AcademySoftwareFoundation/MaterialX","commit":"0cea7c652bf29b85401724e179c798a15dfa7389","license":"Apache-2.0","route":"K017–K024,K099","role":"Interchange for material graphs and GLSL generation, not automatic native parity"},
+    {"id":"fastnoise","repo":"Auburn/FastNoiseLite","commit":"785f37a9ad76e283586a379675085f2063ae03f7","license":"MIT","paths":["Cpp/FastNoiseLite.h","GLSL/FastNoiseLite.glsl","JavaScript/dist/FastNoiseLite.js","LICENSE"],"route":"K014–K019,K029,K033","role":"Seeded noise for terrain, procedural textures and architectural variety"},
+    {"id":"meshoptimizer","repo":"zeux/meshoptimizer","commit":"67a14bf4845963b35b67f857234ab3baf62260d9","license":"MIT","route":"K089–K094","role":"Mesh index and vertex optimization, LOD and compression with geometry/animation preservation"},
+    {"id":"zzfx","repo":"KilledByAPixel/ZzFX","commit":"ac5a4727a44e5506a12f7340087e0b889cfd69dc","license":"MIT","paths":["ZzFX.js","LICENSE"],"route":"K079–K082","role":"Tiny browser procedural sound effects"},
+    {"id":"zzfxm","repo":"keithclark/ZzFXM","commit":"cb07fa9ca36aefd67a0c8c656d2958b62f8ed9fe","license":"MIT","paths":["zzfx.js","zzfxm.min.js","LICENSE"],"route":"K078–K082","role":"Tiny tracker rendering for original music; browser fallback, not original V2"}
+  ],
+  "bundled": [
+    {"source":"kkrieger-wasm","upstream":"werkkzeug3_kkrieger/wasm/tools/kxread.py","path":"vendor/kkrieger-wasm/kxread.py","blob":"707289151de031304a031f1aa847997f08d583d0"},
+    {"source":"kkrieger-wasm","upstream":"werkkzeug3_kkrieger/LICENSE.txt","path":"vendor/kkrieger-wasm/LICENSE.txt","blob":"86f5974747c8f0d14ce86c149f1f9f8989358b44"},
+    {"source":"zzfxm","upstream":"zzfx.js","path":"vendor/zzfxm/zzfx.js","blob":"0f1db182ee33c6b49936bc1db8b59582882a6810"},
+    {"source":"zzfxm","upstream":"zzfxm.min.js","path":"vendor/zzfxm/zzfxm.min.js","blob":"e739078857bba31f3e4d0c8ecb1fafc74b34d01f"},
+    {"source":"zzfxm","upstream":"LICENSE","path":"vendor/zzfxm/LICENSE","blob":"effe8287c164db226e6bfd3c027b5903386bf085"}
+  ],
+  "excluded": [{"repo":"ConspiracyHu/apEx-public","commit":"fff9223ff22551fbab54b13f2e0eec8040e14c85","reason":"Noncommercial license; no production import"},{"repo":"romland/procedural-textures","commit":"f3cd035578b5927b9aaa731465f596933a6a5e4a","reason":"No verified redistribution license; do not import"}]
+}
