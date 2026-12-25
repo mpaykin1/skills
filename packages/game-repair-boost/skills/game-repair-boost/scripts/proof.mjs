@@ -19,6 +19,10 @@ async function open(phone) {
 const want = (p, id, ...f) => { if (only && !only.includes(id)) return false; const no = f.filter(x => !p.has.includes(x)); if (no.length) { put('SKIP', id, `${id}: в адаптере нет ${no.join(', ')}`); return false; } return true; };
 const P = await open(false);
 
+if (want(P, 'look', 'view', 'step')) {
+  const v = () => P.evaluate(() => { for (let i = 0; i < 45; i++) window.PROOF.step(1 / 30); return window.PROOF.view(); }); const a = await v(); await P.mouse.move(250, 160); await P.mouse.down({ button: 'right' }); await P.mouse.move(420, 170, { steps: 8 }); const b = await v(); await P.mouse.up({ button: 'right' }); await P.evaluate(() => { for (let i = 0; i < 200; i++) { if (i % 20 === 0) window.PROOF.view(); window.PROOF.step(1 / 30); } }); const c = await v();
+  const w = x => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))); put(w(b.view - a.view) > .4 && w(b.hero - a.hero) < .2 && !b.fire && Math.min(w(c.view - c.hero), w(c.view - a.view)) < .5 ? 'OK' : 'FAIL', 'look', `Осмотр правой кнопкой: взгляд повернулся на ${w(b.view - a.view).toFixed(2)}, герой на ${w(b.hero - a.hero).toFixed(2)}`);
+}
 if (want(P, 'roofs', 'highPlaces', 'keys', 'step', 'state', 'reset')) { // заехал наверх — всегда есть выход
   const r = await P.evaluate(async () => { const G = window.PROOF, r = { n: 0, stay: 0, inside: 0, lost: 0, log: [] }, say = (n, t) => r.log.push(t + ' №' + n + (G.debug ? ' ' + G.debug() : ''));
     for (let n = 0; n < 40; n++) { const h = G.highPlaces(n); if (!h) continue; r.n++; G.reset(h, n * 1.7); let off = 0, bad = 0;
@@ -49,9 +53,17 @@ if (want(P, 'settings', 'settings')) {
   const s = await P.evaluate(() => window.PROOF.settings()), bad = s.filter(x => !(x.low < x.mid && x.mid < x.high));
   put(s.length && !bad.length ? 'OK' : 'FAIL', 'settings', `Ползунки: ${s.map(x => `${x.name} ${x.low.toFixed(2)} / ${x.mid.toFixed(2)} / ${x.high.toFixed(2)}`).join('; ') || 'нет'}`);
 }
-if (want(P, 'look', 'view', 'step')) {
-  const v = () => P.evaluate(() => { for (let i = 0; i < 45; i++) window.PROOF.step(1 / 30); return window.PROOF.view(); }); const a = await v(); await P.mouse.move(250, 160); await P.mouse.down({ button: 'right' }); await P.mouse.move(420, 170, { steps: 8 }); const b = await v(); await P.mouse.up({ button: 'right' }); await P.evaluate(() => { for (let i = 0; i < 200; i++) window.PROOF.step(1 / 30); }); const c = await v();
-  const w = x => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))); put(w(b.view - a.view) > .4 && w(b.hero - a.hero) < .2 && !b.fire && Math.min(w(c.view - c.hero), w(c.view - a.view)) < .5 ? 'OK' : 'FAIL', 'look', `Осмотр правой кнопкой: взгляд повернулся на ${w(b.view - a.view).toFixed(2)}, герой на ${w(b.hero - a.hero).toFixed(2)}`);
+const Q = !only || only.includes('dialogues') || only.includes('stops') ? await open(false) : { has: [] }; // своя страница: разговоры не должны мешать другим проверкам
+if (want(Q, 'dialogues', 'talks', 'talkAt')) { // каждый разговор: на своём месте начинается всегда и виден на экране, в чужом месте молчит
+  const bad = []; let n = 0; for (const name of await Q.evaluate(() => window.PROOF.talks())) { const r = { here: 0, hidden: 0, away: 0 }, N = 4;
+    for (let k = 0; k < N; k++) for (const here of [true, false]) { const v = await Q.evaluate(([a, b, c]) => window.PROOF.talkAt(a, b, c), [name, here, k]); if (v == null) continue; n++; if (here) { if (!v) r.here++; else if (v === 'hidden') r.hidden++; } else if (v) r.away++; }
+    if (r.here || r.hidden || r.away) bad.push(`${name}: не начался ${r.here}, не виден ${r.hidden}, начался не там ${r.away} (из ${N})`); }
+  put(n && !bad.length ? 'OK' : 'FAIL', 'dialogues', `Разговоры на своих местах, проверок ${n}${bad.length ? ': ' + bad.join('; ') : ''}`);
+}
+if (want(Q, 'stops', 'parkAt', 'passAt')) { // нет «мёртвой зоны»: где стихли атаки, там и разговор; проскочить станцию нельзя
+  const bad = []; for (const d of [5, 9, 13, 15, 17]) { let ok = 0; for (let k = 0; k < 4; k++) ok += await Q.evaluate(x => window.PROOF.parkAt(...x), [d, k]) ? 1 : 0; if (ok < 4) bad.push(`встал в ${d} м: ${ok} из 4`); }
+  for (const v of [10, 20, 28]) for (const side of [0, 5]) { let ok = 0; for (let k = 0; k < 4; k++) ok += await Q.evaluate(x => window.PROOF.passAt(...x), [v, side, k]) ? 1 : 0; if (ok < 4) bad.push(`проезд ${v} м/с, сбоку ${side} м: ${ok} из 4`); }
+  put(bad.length ? 'FAIL' : 'OK', 'stops', bad.length ? 'Станция молчит: ' + bad.join('; ') : 'Станция отвечает при любой остановке рядом и при проезде на скорости');
 }
 const H = await open(true);
 if (want(H, 'arrow', 'arrow')) { // стрелка: видно цель — вдвое больше и над ней; смотришь верно — красная и ещё в полтора раза
