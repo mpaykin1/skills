@@ -1,5 +1,5 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "scope": "original starter, no off-Patch copy, physical iPhone and Patch setup pending",
   "stages": {
     "A01": "partial",
@@ -26,7 +26,7 @@
     "G14": "pending",
     "G15": "pending",
     "G16": "pending",
-    "W01": "pending",
+    "W01": "partial",
     "W02": "pending",
     "W03": "pending",
     "W04": "pending",
@@ -62,7 +62,7 @@
     "Q11": "pending",
     "Q12": "pending"
   },
-  "next": "W01",
+  "next": "W02",
   "verified": [
     {
       "id": "G01",
@@ -233,6 +233,46 @@
       "error_count": 0,
       "physical_iPhone": false,
       "model_quality": "HOLD: actual geometry improvement, all-family/visual parity not met"
+    },
+    {
+      "id": "W01",
+      "baseline_sha256": "83ab87ed23491356345217bcac87939ba69a1eb30d2b359212c93511772000a6",
+      "candidate_sha256": "f3ea589bb938b79d8495ae51dab33f5c05aa958a0baff82e105185b629976a04",
+      "candidate_bytes": 700205,
+      "scope": "original erosion and rock 3D geometry, native Chromium software renderer; not reference parity",
+      "rock_count": 29,
+      "low_triangles_per_rock": 480,
+      "high_triangles_per_rock": 2288,
+      "shadow_calls_raw": 281,
+      "shadow_calls_batched": 27,
+      "shadow_triangles": 139450,
+      "actual_tree_count": 25,
+      "mesh_audit": {
+        "rocks": 64,
+        "triangles": 88576,
+        "degenerate": 0,
+        "nonfinite": 0,
+        "openEdges": 0,
+        "nonmanifold": 0,
+        "negative": 5,
+        "minArea": 1.9141185733314954e-05,
+        "terrainPoints": 25921,
+        "minHeight": -2.68473131413832,
+        "maxHeight": -0.10610058856633084,
+        "protectedDelta": 0
+      },
+      "animation_resume_short_phase": {
+        "portrait": 0,
+        "landscape": 0
+      },
+      "errors": 0,
+      "http": 0,
+      "limits": [
+        "No measured sustained FPS: software renderer kept phase 0 on short resume.",
+        "Full artistic quality gate remains HOLD; current rocks are still stylized and terrain overly simple.",
+        "Physical iPhone untested.",
+        "Placement uses exclusion zones; full scene triangle-level collision not proven."
+      ]
     }
   ],
   "limits": [
@@ -244,7 +284,8 @@
     "Physical iPhone untested",
     "Original directional cast shadows are verified for starter scene, contact AO/soft shadows and full contour pipeline pending",
     "No full visual similarity score or physical iPhone performance yet",
-    "W05 real original foliage improvement is still stylized and sparse; no parity or performance acceptance. Software browser landscape phase delta during short resume test was 0, seek/motion/change exact but sustained FPS not proven. Full model quality release hold."
+    "W05 real original foliage improvement is still stylized and sparse; no parity or performance acceptance. Software browser landscape phase delta during short resume test was 0, seek/motion/change exact but sustained FPS not proven. Full model quality release hold.",
+    "W01 true eroded terrain and rock shells verified on desktop; still stylized, no quality parity; software animation resume and physical iPhone not accepted."
   ],
   "model_quality_status": "MODEL_QUALITY_HOLD"
 }
