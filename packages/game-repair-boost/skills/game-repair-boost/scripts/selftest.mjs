@@ -26,5 +26,10 @@ if (bad) console.log(s.log.slice(-3500));
   const f = path.join(tmp, 'walk.html'); fs.writeFileSync(f, '<!doctype html><meta charset="utf-8"><body><canvas></canvas>');
   for (const ill of [0, 1]) { const r = spawnSync('node', [path.join(here, 'proof.mjs'), f, '--adapter', path.join(here, 'traps', ill ? 'walk-sick.mjs' : 'walk-healthy.mjs')], { encoding: 'utf8', timeout: 200000 }); const n = (r.stdout.match(/^FAIL/gm) || []).length; check(ill ? n === 8 : r.status === 0, ill ? `прохожий нашёл все болезни мира (${n} из 8)` : 'прохожий пропускает здоровый мир'); if (ill ? n !== 8 : r.status) console.log(r.stdout, r.stderr.slice(-600)); }
 }
+{ // целостность моделей и проваливание: замкнутый куб и стоящий ящик проходят, куб без грани и ящик под полом — нет
+  for (const ill of [0, 1]) { const out = path.join(tmp, 'models-' + ill), r = spawnSync('node', [path.join(here, 'models.mjs'), path.join(here, 'traps', ill ? 'models-sick.html' : 'models-healthy.html'), '--out', out, '--seconds', '5', '--adapter', path.join(here, 'traps', 'models.adapter.mjs')], { encoding: 'utf8', timeout: 200000 });
+    let F = []; try { F = JSON.parse(fs.readFileSync(path.join(out, 'report.json'))).findings; } catch {} const lv = id => (F.find(f => f.id === id) || {}).level;
+    check(ill ? lv('watertight') === 'FAIL' && lv('fall') === 'FAIL' : r.status === 0 && lv('watertight') === 'OK' && lv('fall') === 'OK', ill ? 'найдены дыра в модели и ящик под полом' : 'целые модели и стоящий ящик проходят'); if (bad) console.log(r.stdout.slice(-900), r.stderr.slice(-400)); }
+}
 const z = run('frozen', '--seconds', '10', '--quick'); check(z.code === 1 && z.j?.findings.some(f => f.id === 'freeze' && /frozen\.html:2/.test(f.text)), 'зависание найдено вместе со строкой, бот не завис');
 if (bad) console.log(z.log.slice(-1200)); console.log(bad ? `ИТОГ: доктор пропустил ${bad}` : 'ИТОГ: доктор исправен'); process.exit(bad ? 1 : 0);
