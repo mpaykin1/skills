@@ -150,3 +150,6 @@ Read [portable/m06/M06-WORN-MARKS.md](portable/m06/M06-WORN-MARKS.md). Original 
 
 ## M07 physical pipe joints (0.8.30)
 Read [portable/m07/M07-PIPE-JOINTS.md](portable/m07/M07-PIPE-JOINTS.md). Actual annular profiles and proportionate bolt seating inside original envelopes; use clipped tube triangles and facet-correct bore maths. Fail closed for unsuitable existing bends. Native A/B/A and full-world gates; full art/device remains separate.
+
+## M09 load-coupled pump flywheel (0.8.31)
+Read [portable/m09/M09-PUMP-INERTIA.md](portable/m09/M09-PUMP-INERTIA.md). Actual crank-slider load, periodic inertial energy and pressure response, preserved spatial path and mean cycle period, native world-contact/phase and A/B/A. Full artwork/device acceptance separate. Future applicable architecture: avoid bare wall-shell ruins; incorporate actual doors/windows with grilles and wooden beams. M09 only changes pump motion.
