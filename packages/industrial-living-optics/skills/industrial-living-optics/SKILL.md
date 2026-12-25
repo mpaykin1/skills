@@ -141,3 +141,6 @@ Read `portable/m04/M04-GRAVITY-WEAR.md` and use the exact compatible host adapte
 
 ## M08 actual caged-fixture relief (0.8.27)
 Read `portable/m08/M08-MOTIVATED-RELIEF.md`, apply the verified compatible allocator preserving actual physical emitter transforms, the existing point-light budget, and all native scenes. Local evidence only; physical phone and full artwork acceptance remain pending.
+
+## M05 distinct aged metal accents (0.8.28)
+Read [portable/m05/M05-METAL-PATINA.md](portable/m05/M05-METAL-PATINA.md). Preserve actual existing accent meshes and motion; use the measured periodic copper/brass/aluminium texture sampler and two shared atlas sources. Verify each family in original and inspection camera views, native A/B/A, all-world gate; art and physical-device acceptance remain separate.
