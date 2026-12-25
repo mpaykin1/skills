@@ -62,3 +62,6 @@ Original approved 8-house procedural geometry only; subtractive stone corner def
 
 ### W10-R original roof slate failure geometry
 Three structural closed tile failure types, real source/native baseline geometry and protected original substrate. Existing Q shared procedural atlas reused with no extra texture bytes; native original BYTE_COLOR/UV protected. Actual browser and Blender Cycles CPU/Intel OIDN CPU matched macro evidence, not cross-renderer art parity. Public source-only mirror: no raw GLB, HTML, BLEND, reference frames, or audio.
+
+### W11-S original closed iron/brass weather and material distinction
+Actual three source metal part wear types, no imported mesh/texture, preserves all former roof/masonry/window/door/timber contracts and all world assets. Q texture shared unchanged, physically varying roughness/metalness and localized oxide/patina. Source normal detail camera corrects an actual side-wall occlusion without changing geometry; 8 exact generated native arrays before/after metadata. Native BYTE_COLOR protected and real CPU/Cycles/OIDN matched iron macro; separate neutral diagnostic of actual inset boss. Native overly warm uniform-metal trial rejected and localized corrosion mask corrected. Source-only repo no private HTML, BLEND, media, owner references or audio.
