@@ -1,0 +1,23 @@
+# Источники, разрешения и кандидаты
+## Эталон исследования
+Eldermere, публичная официальная страница https://patch.gg/games/blendi/eldermere . Своё чтение/ремикс внутри Patch предусмотрены правилами https://patch.gg/terms; перенос чужой работы или remix за пределы Patch требует согласия автора. Публичный исходник не означает MIT. Не скачивать полную копию для нашего независимого проекта; не извлекать закрытые материалы, не переносить код/модели/звуки/сюжет/уникальную архитектуру. В опубликованном исходнике автор отмечает three missing private files; не восстанавливать их путём извлечения из игры. Лицензии сторонних компонентов сохраняются. Для собственного проекта — официальный https://docs.patch.gg/quickstart и https://docs.patch.gg/cli; аккаунт и доступ к нему проверяются отдельно. 
+## Независимые инструменты
+Только Three.js в прототипе v0.1 применяется фактически; все остальные ниже — проверяемые кандидаты для следующих этапов. Проверить точный commit, LICENSE, NOTICE и отдельные права на примеры/текстуры/данные до копирования; public visibility не лицензия. Никаких необязательных сетевых зависимостей в автономном HTML.
+- Three.js, MIT: https://github.com/mrdoob/three.js — геометрия, камера, материалы, WebGL. Точная используемая сборка r160, внешний vendor поставляется локально с лицензией. V0.1 оригинальный ShaderMaterial, не код Eldermere.
+- Sketchy (MIT согласно README): https://github.com/otdavies/sketchy — устойчивые штрихи при масштабе, карандашный контур; кандидат G03/G05.
+- Spite Sketch (MIT-код, сторонние примеры/текстуры отдельно): https://github.com/spite/sketch — перекрёстная штриховка и гравюра; профиль G04, проверить Safari и бюджет.
+- Postprocessing: https://github.com/pmndrs/postprocessing — композитор; G05/G07, не тащить целую библиотеку, если независимый проход дешевле.
+- N8AO: https://github.com/N8python/n8ao — контактные тени AO, измерить пользу против лёгкого аналога.
+- Takram Three Geospatial Atmosphere: https://github.com/takram-design-engineering/three-geospatial — атмосферное рассеяние, проверить WebGL совместимость и версию; G08.
+- FastNoiseLite: https://github.com/Auburn/FastNoiseLite — генерация шумов; W01/W05/W07.
+- EZ-Tree MIT: https://github.com/dgreenheck/ez-tree — процедурная лесная геометрия и LOD, проверить Three peer version, совместимость; W05.
+- Rapier: https://github.com/dimforge/rapier — физика, JavaScript bindings, WASM offline; M08.
+- Ozz Animation MIT: https://github.com/guillaumeblanc/ozz-animation — скелетная анимация C++ runtime/toolset, только через реальный совместимый build или CPU-проверку; M03.
+- Acorn MIT: https://github.com/acornjs/acorn — AST доступного разрешённого исходника, статический анализ.
+- Madge: https://github.com/pahen/madge — граф импортов в разрешённых проектах.
+- Spector.js: https://github.com/BabylonJS/Spector.js — диагностика собственного WebGL, shader/texture/drawcall. Не использовать для извлечения закрытых ассетов.
+- meshoptimizer: https://github.com/zeux/meshoptimizer — geometry/compression; Q04.
+- glTF Transform: https://gltf-transform.dev/cli — inspect, сжатие разрешённых 3D-моделей, материалов, анимаций; Q04.
+- Playwright: https://playwright.dev/docs/test-snapshots — реальные browser tests, screenshot diff и ориентации; Q02/Q07.
+## Связь с существующими META
+META Clean Room Engine — происхождение; Cross-Skill Orchestrator — порядок; Code-to-Reference Benchmark — рубрика и evidence; Hand-Drawn Engine — совместимый адаптер; Organic Irregularity и Living Architecture — среда; Texture Integrity — материалы; Animation Quality и Hero Animator — позы; FINISH + Atlas Lithium — optimization; Game Repair/Precision Guard — runtime ошибки; META Skill Sync Everywhere — guarded releases. Каждый вызывается по применимости, реально выполняется или обозначается недоступным. 
