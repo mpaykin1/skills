@@ -53,3 +53,6 @@ Original seeded heightfield, analytic foliage relief, own mesh prototypes and co
 
 ### W07-N original bark + physical root contact response
 Own deterministic path-local radial/arclength grain, anisotropic multiscale fissures and differential bump, non-repeated procedural material. Contact mask uses actual authorized, self-generated accepted trunk/root/stone paths and elevation-gated terrain, no copied visual source or imagery. Original CPU Blender Cycles dielectric PBR and optional explicit paired inspection lamp (not installed in gameplay scene), Intel OIDN 2.3.3 CPU actual. Three.js existing MIT authorized source, no third party picture, model, binary, HTML, audio or original reference frames in source-only mirror.
+
+### W08-P original closed-solid peeling bark
+Independent seeded actual watertight layered bark plate mesh generated locally on the already accepted original path-tube surface and its support triangles; no copied visual assets, reference images or off-platform protected source. Blender actual native BVH, CPU Cycles and Intel OIDN CPU rendered author-generated original scene. Actual WebGL2 locally generated morph mesh with exact UInt16 index narrowing. Public source-only mirror contains recipe and integer accepted triangle indices; private assets, HTMLs, raw model meshes, renders or music are not included.

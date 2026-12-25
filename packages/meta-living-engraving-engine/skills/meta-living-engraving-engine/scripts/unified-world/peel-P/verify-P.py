@@ -1,0 +1,30 @@
+import json,hashlib,re,numpy as np
+from scipy.ndimage import gaussian_filter
+from pathlib import Path
+from PIL import Image
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def data(p):
+ s=Path(p).read_text();return (re.search(r'const DATA=(\[\{.*?\}\]);\n',s).group(1),re.search(r'const CFG=(\{.*?\});\n',s).group(1))
+def im(p):return np.array(Image.open(p).convert('RGB'))
+def diff(a,b):return int(np.any(a!=b,axis=2).sum())
+def ssim(a,b,mask=None):
+ a=a.astype(float)/255;b=b.astype(float)/255;mg=lambda x:gaussian_filter(x,(1.5,1.5,0),truncate=3.333);x=mg(a);y=mg(b);vx=mg(a*a)-x*x;vy=mg(b*b)-y*y;xy=mg(a*b)-x*y;z=(2*x*y+.01**2)*(2*xy+.03**2)/((x*x+y*y+.01**2)*(vx+vy+.03**2));return float(np.mean(z[mask])) if mask is not None else float(np.mean(z))
+qa=json.load(open('P-qa.json'));q16=json.load(open('P16-qa.json'));q32=json.load(open('P32-qa.json'));old=json.load(open('../bark-N/proof-N.json'));assert set(qa)=={'portrait','landscape'} and set(q16)=={'portrait','landscape','master'}
+metrics={};exact={};motion={};delta={};payload={}
+for o in ['landscape','portrait']:
+ q=qa[o];k=q16[o];assert not q['err'] and not q['http'] and not k['err'] and not k['http'];assert q['models']==k['models']==old['browser'][o+'-packed']['models'];assert len(q['touch']['models'])==(11 if o=='landscape' else 3);assert q['stats']['plates']==k['stats']['plates']==1586;assert q['stats']['highTriangles']==80334 and q['stats']['lowTriangles']==53556;assert q['stats']['attributeBytes']-k['stats']['attributeBytes']==(80334+53556)*3*2
+ metrics[o]={};exact[o]={}
+ for n in ['front','ground','overhead','house']:
+  a=im(f'P-{o}-{n}.png');b=im(f'P-{o}-{n}-full.png');m=a.mean(2)<95;nn=b.mean(2)<95;mi=float((m&nn).sum()/(m|nn).sum());z={'ssim':ssim(a,b),'dark_region_ssim':ssim(a,b,m|nn),'dark_geometry_mask_iou':mi,'changed_pixels':diff(a,b),'adaptive':q['views'][n]['peel'],'full':q['views'][n+'-full']['peel']};assert z['ssim']>=.99 and z['dark_region_ssim']>=.99 and mi>=.995,(o,n,z);assert diff(a,im(f'P-{o}-{n}-restore.png'))==0;metrics[o][n]=z
+ for n in ['front','ground','overhead','bark','terrain']:
+  a=im(f'P-{o}-{n}.png');b=im(f'P16-{o}-{n}.png');assert diff(a,b)==0,(o,n,diff(a,b));assert q['views'][n]['tri']==k['views'][n]['tri'];exact[o][n]={'pixels':int(a.shape[0]*a.shape[1]),'pixel_difference':0}
+ a=im(f'P-{o}-bark.png');b=im(f'P-{o}-bark-old.png');assert diff(a,im(f'P-{o}-bark-restore.png'))==0;delta[o]={'same_camera_actual_geometry_toggle_changed_pixels':diff(a,b),'restore_pixel_difference':0};assert delta[o]['same_camera_actual_geometry_toggle_changed_pixels']>0
+ a=im(f'P-{o}-motion0.png');motion[o]={str(t):diff(a,im(f'P-{o}-motion{t}.png')) for t in [3,8]};assert min(motion[o].values())>0
+a=im('P16-master-front.png');b=im('P32-master-front.png');assert diff(a,b)==0 and q16['master']['models']==q32['master']['models'];exact['master']={'front':{'pixels':int(a.shape[0]*a.shape[1]),'pixel_difference':0}}
+for m,suf in [('Mobile','-Mobile'),('Master','')]:
+ p='Violet-Titan-Peel-P16'+suf+'.html';r='Violet-Titan-Peel-P'+suf+'.html';base='mobile-rollback.html' if suf else 'master-rollback.html';assert data(p)==data(r)==data(base);payload[m]={'all_prior_DATA_CFG_exact':True,'sha256':sha(p),'bytes':Path(p).stat().st_size,'rollback_sha256':sha(base),'rollback_bytes':Path(base).stat().st_size,'32bit_candidate_sha256':sha(r)}
+geo=json.load(open('geometry-proof-P.json'));clear=json.load(open('clearance-proof-P.json'));mor=json.load(open('morph-clearance-P.json'));assert all(not v['bad'] and v['minimum_signed_volume_m3']>0 and v['minimum_projected_positive_thickness_m']>0 and v['max_shared_outer_boundary_difference_m']==0 and v['max_morph_low_triangle_centroid_error_m']<1e-8 for v in geo.values());assert all(not v['intersections'] for v in mor.values());assert clear['old_geometry_hash_exact'] and len(clear['ground_contacts'])==11
+seedq=json.load(open('candidate-6417.json'));allow={g['name']:set(g['faces']) for g in json.load(open('accepted-6417.json'))['groups']};rr=[p for g in seedq['records'] for p in g['plates'] if p['fi'] in allow[g['name']]];ranges={k:[min(x[k] for x in rr),max(x[k] for x in rr)] for k in ['width','height','lift','thickness']}
+out={'plate_actual_metric_ranges':ranges,'version':'0.1.14','scope':'actual finite-thickness detached/curling bark lamellae on existing support triangles, original material and previous geometry preserved; one pass','payload':payload,'native_clearance':clear,'geometry':geo,'morph_clearance':mor,'actual_browser':qa,'exact_UInt16_browser':q16,'exact_master_32':q32,'lod_metrics':metrics,'actual_geometry_toggle':delta,'fixed_camera_motion':motion,'exact_UInt16_pixel_checks':exact,'new_index_bytes_saved':(80334+53556)*3*2,'actual_native_render_receipt':json.load(open('oidn-receipt.json')),'actual_native_side_receipt':json.load(open('oidn-side-receipt.json')),'limits':['Native actual mesh BVH samples high/low and 25/50/75 percent morph; not exhaustive continuous trajectory or entire gameplay collision.','Support attachment gap under 2 mm to prevent penetration; visible peeled lip actual finite thickness, no unsupported large floating.','No physical iPhone/WebKit/FPS or artistic Eldermere parity claim.','Native matched macro uses explicit temporary inspection lamp, not world lighting; actual world rendered separately.','Dark-mask IoU measures selected threshold, not reference-image similarity.']}
+if Path('oidn-tree-receipt.json').exists():out['actual_previous_inspection_camera_receipt']=json.load(open('oidn-tree-receipt.json'))
+Path('proof-P.json').write_text(json.dumps(out,indent=2));print('P PROOF',sha('proof-P.json'),'min full SSIM',min(v['ssim'] for a in metrics.values() for v in a.values()),'min dark SSIM',min(v['dark_region_ssim'] for a in metrics.values() for v in a.values()),'min IoU',min(v['dark_geometry_mask_iou'] for a in metrics.values() for v in a.values()),'exact index pixels',sum(x['pixels'] for a in exact.values() for x in a.values()),'delta',delta,'motion',motion,'attribute bytes',qa['landscape']['stats']['attributeBytes'],q16['landscape']['stats']['attributeBytes'])
