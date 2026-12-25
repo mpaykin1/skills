@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ctx=vm.createContext({window:{__mapDonorOnly:true},Math,console});
+vm.runInContext(fs.readFileSync(process.argv[2]||'steel-p10.js','utf8')+'\n'+fs.readFileSync(process.argv[3]||'cylinder-p13.js','utf8'),ctx);
+const c=ctx.window.__industrialCylinder;
+let checks=0,maxEdge=0,maxPeriodic=0,samples=0,profiles=[];
+for(let r of [.17,.52,.99,1.38,1.54,2.6,8])for(let seg of [8,14,24,28,32,42,64])for(let h of [.22,2.12,3.431,7]){
+ let m=c.period(r,seg);assert(m.repeats>=1);let off=[.217,.641],pos=(i,y)=>[r*Math.sin(i*2*Math.PI/seg),y,r*Math.cos(i*2*Math.PI/seg)],normal=i=>[Math.sin(i*2*Math.PI/seg),0,Math.cos(i*2*Math.PI/seg)],edge=(p,q,U,V)=>{let a=Math.hypot(...p.map((x,i)=>x-q[i])),b=Math.hypot(U[0]-V[0],U[1]-V[1])*m.period,err=Math.abs(a-b);maxEdge=Math.max(maxEdge,err);assert(err<1e-10);checks++;};
+ for(let i=0;i<seg;i++){let p=pos(i,h/2),q=pos(i+1,h/2),b=pos(i,-h/2),P=c.uv(p,normal(i),i/seg,m,off),Q=c.uv(q,normal(i+1),(i+1)/seg,m,off),B=c.uv(b,normal(i),i/seg,m,off);edge(p,q,P,Q);edge(p,b,P,B);edge(q,b,Q,B);for(let y of [-1,1]){let x=pos(i,y*h/2),z=pos(i+1,y*h/2),k=[0,y*h/2,0],n=[0,y,0];edge(x,z,c.uv(x,n,0,m,off),c.uv(z,n,0,m,off));edge(x,k,c.uv(x,n,0,m,off),c.uv(k,n,0,m,off));}}
+ let U=c.uv(pos(0,h/2),normal(0),0,m,off),V=c.uv(pos(seg,h/2),normal(seg),1,m,off);assert(Math.abs(V[0]-U[0]-m.repeats)<1e-10);assert.equal(V[1],U[1]);checks++;
+}
+for(let kind of ['riveted','boiler','rolled']){let colors=new Set(),rust=0,scuff=0;for(let i=0;i<37;i++)for(let j=0;j<31;j++){let u=(i+.27)/37,v=(j+.72)/31,q=c.sample(kind,u,v);for(let shift of [[1,0],[0,-1],[-2,3]]){let p=c.sample(kind,u+shift[0],v+shift[1]);for(let key of Object.keys(q)){let a=[q[key]].flat(),b=[p[key]].flat();for(let k=0;k<a.length;k++){let e=Math.abs(a[k]-b[k]);maxPeriodic=Math.max(maxPeriodic,e);assert(e<1e-7);checks++;}}}assert(q.c.every(x=>x>=0&&x<=255));assert(q.height>=0&&q.height<=255&&q.rough>=0&&q.rough<=1&&q.metal>=0&&q.metal<=1);colors.add(q.c.map(Math.round).join(','));if(q.rust>.6)rust++;if(q.scuff>.25)scuff++;samples++;}assert(colors.size>200&&rust>30&&scuff>2);profiles.push({kind,unique:colors.size,rust,scuff});}
+let negatives=[()=>c.period(-1,24),()=>c.period(2,2),()=>c.period(2,2.5),()=>c.period(2,24,0),()=>c.uv([0,0,1],[0,.6,.8],0,c.period(1,24),[0,0]),()=>c.uv([0,0,1],[0,0,1],1.2,c.period(1,24),[0,0]),()=>c.sample('unknown',0,0),()=>c.sample('boiler',NaN,0)];for(let x of negatives)assert.throws(x);
+console.log(JSON.stringify({checks,maxEdge,maxPeriodic,samples,profiles,negatives:negatives.length}));

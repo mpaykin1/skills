@@ -1,0 +1,7 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
+let file=process.argv[2]||(fs.existsSync(path.join(__dirname,'terrain-p7.js'))?path.join(__dirname,'terrain-p7.js'):path.join(__dirname,'../runtime/terrain-p7.js')),src=fs.readFileSync(file,'utf8'),ctx={};vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('function tg7Mix'),src.indexOf('function tg7MeshInfo')),ctx);
+let cases=0,edge=0,limit=0;for(let seed=0;seed<25;seed++){let a=Array.from({length:85},(_,i)=>Math.sin(i*.6+seed)*.16),b=Array.from({length:85},(_,i)=>Math.cos(i*.43+seed)*.12),k=a.map((x,i)=>(x+b[i])/2);for(let i=0;i<84;i++)for(let j=0;j<=12;j++){let x=-42+i+j/12,w=ctx.tg7AtKnots(k,x),aa=ctx.tg7AtKnots(a,x),bb=ctx.tg7AtKnots(b,x);let A=ctx.tg7Height(aa,w,0),B=ctx.tg7Height(bb,w,0);edge=Math.max(edge,Math.abs(A-B));assert.ok(Math.abs(A-B)<1e-12);for(let d of [0,.1,.7,1.5,2,3]){let h=ctx.tg7Height(aa,w,d);assert.ok(h>=Math.min(aa,w)-1e-12&&h<=Math.max(aa,w)+1e-12);if(d>=2)limit=Math.max(limit,Math.abs(h-aa));cases++;}}}
+assert.equal(limit,0);assert.ok(edge<1e-12);
+for(let args of [[NaN,0,1],[1,NaN,1],[1,2,-1],[1,2,1,0]])assert.throws(()=>ctx.tg7Height(...args));
+for(let args of [[[],0],[[0,NaN],1],[[0,1],Infinity]])assert.throws(()=>ctx.tg7AtKnots(...args));assert.throws(()=>ctx.tg7Mix(NaN));
+console.log(JSON.stringify({pass:true,samples:cases,maxEdgeDifference:edge,interiorChange:limit,negative:8}));

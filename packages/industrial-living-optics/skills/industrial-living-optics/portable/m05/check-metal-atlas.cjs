@@ -1,0 +1,8 @@
+const fs=require('fs'),assert=require('assert'),vm=require('vm');let source=fs.readFileSync(__dirname+'/metal-atlas.js','utf8'),ctx=vm.createContext({});vm.runInContext(source+'\nthis.api={m05Sample,m05Atlas,m05UV,M05_PROFILES};',ctx);const {m05Sample,m05Atlas,m05UV}=ctx.api;let count=0,invalid=0;
+const a=m05Atlas(),b=m05Atlas();assert(Buffer.from(a.color).equals(Buffer.from(b.color)));assert(Buffer.from(a.orm).equals(Buffer.from(b.orm)));count+=2;
+for(let k=0;k<3;k++){const uv=m05UV(k),min=uv.offset,max=uv.offset.map((x,i)=>x+uv.repeat[i]);assert(min[0]*128%64===2.5&&min[1]*128%64===2.5&&max[0]*128%64===61.5&&max[1]*128%64===61.5);count+=4;
+for(let y=0;y<60;y++)for(let x=0;x<60;x++){let q=m05Sample(k,x/59,y/59);assert(q.color.every(c=>Number.isFinite(c)&&c>=0&&c<=255)&&q.rough>=.13&&q.rough<=.95&&q.metal>=.08&&q.metal<=.99);count+=5;let i=(((k>>1)*64+y+2)*128+(k%2)*64+x+2)*4;assert(q.color.every((c,j)=>Math.round(c)===a.color[i+j])&&Math.round(q.rough*255)===a.orm[i+1]&&Math.round(q.metal*255)===a.orm[i+2]);count+=5;}
+for(let j=0;j<60;j++){for(let [x,y,xx,yy] of [[0,j/59,1,j/59],[j/59,0,j/59,1]]){let q=m05Sample(k,x,y),r=m05Sample(k,xx,yy);assert(JSON.stringify(q)===JSON.stringify(r));count++;}}
+assert(a.stats[k].oxidized>0&&a.stats[k].polished>0&&a.stats[k].roughMax-a.stats[k].roughMin>.25&&a.stats[k].metalMax-a.stats[k].metalMin>.30);count+=4;}
+for(let f of [()=>m05Sample(-1,0,0),()=>m05Sample(3,0,0),()=>m05Sample(0,NaN,0),()=>m05Sample(0,0,Infinity),()=>m05UV(-1),()=>m05UV(3)]){assert.throws(f);invalid++;}
+console.log(JSON.stringify({checks:count,negative:invalid,sourceAtlases:2,rawBytes:a.color.byteLength+a.orm.byteLength,stats:a.stats}));
