@@ -174,3 +174,6 @@ See [M14B-ORGANIC-SNOW-TERRAIN](portable/m14b/M14B-ORGANIC-SNOW-TERRAIN.md). Use
 
 ## M14c actual organic deciduous branch density (0.8.38)
 See [M14C-ORGANIC-BRANCHES](portable/m14c/M14C-ORGANIC-BRANCHES.md). Grow jointed source-anchored asymmetric forks/twigs inside actual crown and obstacle clearance; metric bark UV and original material batching; unchanged original wind for already animated trees only. Check native overhead/close, actual selection and phase return, all phases and route/autoplay. No new authored human motion, snow/body heat or exact articulation. Full art/physical device/all-object acceptance remains HOLD.
+
+## M14d actual residential apertures and aged trim (0.8.39)
+See [M14D-REAL-RESIDENTIAL-APERTURES](portable/m14d/M14D-REAL-RESIDENTIAL-APERTURES.md). Form actual dimensioned wall apertures around non-overlapping doors/windows, preserve original footprint, roof, facade UV and material families; replace conflicting lower middle window, build recessed existing pane/curtain, varied attached iron grille, chipped lintel and timber jamb, keep shared static batches and precise face ranges. Test actual opening and blocked jamb rays, real both orientation inspection/route/autoplay. Non-residential builder and original animation untouched, no new UI/human motion/snow heat/exact articulation. Full art/device/global acceptance remains HOLD.
