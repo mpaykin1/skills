@@ -37,3 +37,7 @@ All corrected building geometry, wood beams, doors, iron grilles and the replace
 
 ## Existing motion sources — conditional donor route
 Owner-provided Winter Noir combat demo names Mesh2Motion/Quaternius CC0. Official license sources: https://github.com/Mesh2Motion/mesh2motion-assets/blob/main/CC0-packs/Quaternius/License.txt ; https://quaternius.com/packs/universalanimationlibrary.html ; https://github.com/Mesh2Motion/mesh2motion-app/blob/main/LICENSE-CC0.MD . Exact donor track provenance and licensing must be checked per file/asset. No private donor data or third-party movement payload is included here. Existing owner assets first, open motion library second; no invented fallback.
+
+
+### Titan Forge source-only v0.1.9
+Original local procedural mesh/material generator and demo source templates: no external model/image source. Previous original TRELLIS model is archival visual reference only. Existing licensed CC0 1.0 Mesh2Motion donor pinned commit https://github.com/Mesh2Motion/mesh2motion-app/tree/342da14956893dab0d2a4687588c2ce09f423e01/static/assets ; exact private archive retained. MIT meshoptimizer v0.25.0 native encode/decode and Google Draco Apache-2.0 JS; Three.js MIT and fflate MIT authorized local runtime dependencies, no binaries/vendor or private donor/HTML payload in public source. Native Blender/Khronos actual verification. No copied game art or homemade body motion.
