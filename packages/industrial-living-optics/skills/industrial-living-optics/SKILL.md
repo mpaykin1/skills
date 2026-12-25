@@ -159,3 +159,6 @@ Read [portable/m10/M10-ANCHORED-STEAM.md](portable/m10/M10-ANCHORED-STEAM.md). A
 
 ## M11 real industrial entries (0.8.33)
 Read [portable/m11/M11-REAL-ENTRIES.md](portable/m11/M11-REAL-ENTRIES.md). Actual timber doors with grilles and hardware, front/rear transom openings and wood purlins under surviving roof, five existing workshops; per-piece actual machine clearance, original footprint, batched component ray picking. Preserve original steam, light and authored human motion. Full art/device acceptance separate.
+
+## M12 precise native component inspection (0.8.34)
+See [M12-INSPECTION](portable/m12/M12-INSPECTION.md). Preserve actual per-source triangle ranges through static batching and use genuine nearest mesh hits; retain current native transform and original material in temporary isolation only. Support tap, pinch, orbit above/below, long hold isolation and exact phase return. No new menus or authored human animation; no snow reaction to body heat or precise line articulation. Local eligible component proof only; all-object coverage, artwork and physical device acceptance remain HOLD.
