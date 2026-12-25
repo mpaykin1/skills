@@ -133,6 +133,74 @@ def validate(r, evidence_root):
         require(houses.get("new_concrete_enhancement") is True and isinstance(houses.get("enhancement_description"),str) and bool(houses["enhancement_description"].strip()), "every applicable pass must improve the house/mechanism system")
         for k in ("interior_exterior_evidence","motion_clearance_evidence","enhancement_evidence"):
             proof(houses.get(k), "house mechanism "+k)
+    # Explicitly require source-derived standing-pose coverage even on an old mobile anchor.
+    stance=r.get("neutral_stance",{})
+    require(stance.get("present") in (True,False), "humanoid neutral-standing applicability absent")
+    proof(stance.get("inventory_evidence"), "complete humanoid/pose inventory")
+    if stance.get("present") is True:
+        require(stance.get("all_actors_covered") is True and stance.get("authored_modes_reviewed") is True, "standing actor/mode coverage incomplete")
+        require(isinstance(stance.get("neutral_pose_samples"),int) and stance["neutral_pose_samples"]>0,"no actual neutral pose samples")
+        for k,limit in [("max_supporting_knee_flex_deg",15),("max_any_knee_flex_deg",25)]:
+            v=stance.get(k)
+            require(isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) and 0<=v<=limit,f"standing knee limit exceeded: {k}")
+        require(stance.get("grounded_feet_verified") is True and stance.get("no_hyperextension") is True,"standing support/hyperextension unchecked")
+        require(stance.get("intentional_crouch_run_sit_combat_preserved") is True,"authored nonneutral animation regression")
+        proof(stance.get("actual_joint_morph_pose_evidence"), "neutral angles through actual rendered morph/interpolation")
+        proof(stance.get("nonneutral_evidence"), "intentional action/pose regression")
+    facades=r.get("windows_walls",{})
+    require(facades.get("present") in (True,False),"window/wall applicability absent")
+    proof(facades.get("inventory_evidence"),"facade window and wall inventory")
+    if facades.get("present") is True:
+        require(facades.get("real_geometry_and_interior_depth") is True,"window frames or walls are flat visual substitutes")
+        for k in ("frame_families","lighting_states","glazing_states","wall_material_families"):
+            require(isinstance(facades.get(k),int) and facades[k]>=3,f"insufficient variation: {k}")
+        require(facades.get("curtain_applicable") in (True,False),"curtain applicability missing")
+        if facades.get("curtain_applicable") is True:
+            require(isinstance(facades.get("curtain_variants"),int) and facades["curtain_variants"]>=3,"curtain diversity missing")
+        require(facades.get("no_adjacent_visual_duplicates") is True and facades.get("all_sides_top_checked") is True,"repeated or unverified facade sides")
+        require(facades.get("concrete_enhancement") is True,"no facade/window improvement this applicable pass")
+        for k in ("top_side_closeup_evidence","lighting_material_evidence","enhancement_evidence"):
+            proof(facades.get(k),"facade "+k)
+    mechanisms=r.get("mechanism_appearance",{})
+    require(mechanisms.get("present") in (True,False),"mechanism appearance applicability absent")
+    proof(mechanisms.get("inventory_evidence"),"mechanism inventory")
+    if mechanisms.get("present") is True:
+        require(mechanisms.get("real_detail_geometry") is True and mechanisms.get("physically_correct_kinematics") is True,"mechanism real geometry/kinematics absent")
+        require(isinstance(mechanisms.get("material_wear_families"),int) and mechanisms["material_wear_families"]>=4,"insufficient rust/metal/paint/material variation")
+        require(mechanisms.get("top_detail_readable") is True and mechanisms.get("all_sides_inspectable") is True,"mechanism overhead or all-side inspection inadequate")
+        require(mechanisms.get("concrete_enhancement") is True,"no mechanism appearance enhancement this applicable pass")
+        require(mechanisms.get("real_irregular_damage") is True and mechanisms.get("wear_families",0)>=6,"mechanisms lack genuine irregular wear")
+        require(mechanisms.get("kinematic_clearance_preserved") is True,"damage interferes with moving/housed parts")
+        require(mechanisms.get("steam_applicable") in (True,False),"steam leak applicability missing")
+        if mechanisms.get("steam_applicable") is True:
+            require(mechanisms.get("leaking_holes",0)>0 and mechanisms.get("dry_holes",0)>0,"wet and dry damage must be distinct")
+            require(mechanisms.get("steam_source_registered_to_actual_hole") is True and mechanisms.get("steam_motion_verified") is True,"steam not attached to actual opening or not animated")
+            proof(mechanisms.get("steam_evidence"),"actual localized illuminated leaking steam")
+        weather=mechanisms.get("grime_markings_metals",{})
+        require(weather.get("present") in (True,False),"industrial grime/sign/metal applicability missing")
+        proof(weather.get("inventory_evidence"),"industrial surface applicability inventory")
+        if weather.get("present") is True:
+            require(weather.get("same_baseline_and_scale") is True and weather.get("noncompounding_target") is True,"grime baseline or fixed target invalid")
+            require(sha(weather.get("baseline_source_sha256")),"exact prior source baseline absent")
+            for key in ("grime","marks_metal_accents"):
+                m=weather.get(key,{})
+                base=m.get("baseline"); actual=m.get("actual")
+                require(isinstance(m.get("metric"),str) and bool(m["metric"].strip()),"surface metric missing: "+key)
+                valid=all(isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) and v>=0 for v in (base,actual))
+                require(valid,"invalid measured values: "+key)
+                if valid:
+                    if base>0:
+                        require(actual+1e-9>=1.70*base,"owner +70% fixed surface target not met: "+key)
+                    else:
+                        require(actual>0 and m.get("new_population_defined") is True,"zero baseline requires actual new population: "+key)
+                proof(m.get("evidence"),"measured before/after "+key)
+            require(weather.get("diegetic_worn_signs") is True and weather.get("no_ui_labels") is True,"markings must be worn and attached to actual surfaces")
+            require(set(weather.get("metal_families",[])) >= {"copper","brass","aluminium"},"distinct copper/brass/aluminium missing")
+            require(weather.get("local_specular_preserved") is True and weather.get("readable_lighting") is True,"surface variation washes out detail or lighting")
+            proof(weather.get("closeup_evidence"),"actual grime, worn marks and local material response")
+        proof(mechanisms.get("damage_geometry_evidence"),"close-up of actual dents, holes and worn edges")
+        for k in ("top_evidence","closeup_evidence","motion_evidence","enhancement_evidence"):
+            proof(mechanisms.get(k),"mechanisms "+k)
     # User's actual target is authoritative: do not certify a physically reported failure.
     target=r.get("target_device",{})
     require(target.get("physical_required") in (True,False), "target-device acceptance contract absent")
