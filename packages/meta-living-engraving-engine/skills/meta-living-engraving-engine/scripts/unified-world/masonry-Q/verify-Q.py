@@ -1,0 +1,36 @@
+"""Final actual scalar/geometry and raw-vs-indexed frame proof; no art parity claim."""
+import json,re,hashlib,numpy as np
+from pathlib import Path
+from PIL import Image
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def data(p):
+ s=Path(p).read_text();return (re.search(r'const DATA=(\[\{.*?\}\]);\n',s).group(1),re.search(r'const CFG=(\{.*?\});\n',s).group(1))
+def img(o,k,n):return np.array(Image.open(f'Q-{o}-{k}-{n}.png').convert('RGB'))
+def diff(a,b):return int(np.any(a!=b,axis=2).sum())
+qa=json.load(open('Q-qa.json'));oldp=json.load(open('../peel-P/proof-P.json'));geo=json.load(open('geometry-Q-proof.json'));native=json.load(open('native-Q-proof.json'));prot=json.load(open('native-protected-proof.json'));assert len(geo)==48
+seeds={'chapel':27,'cottage':3,'gatehouse':11,'workshop':3,'twin-tower':11,'raised-gallery':27,'corner-inn':3,'ruined-abbey':7}
+rs=[r for a in geo for r in a['records']];assert all(r['newVolume']<r['oldVolume'] and r['maxOutside']<2e-5 and r['depth']<=r['thickness']*.36+1e-8 for r in rs);assert all(v['source_before_native_triangles_exact'] and v['source_after_native_triangles_exact'] and not v['new_external_intersections'] for v in native['houses'].values());assert not native['introduced_house_pairs'];assert prot['max_position_error']==prot['max_uv_error']==prot['max_color_srgb_byte_error']==0;assert all(v['native_color_attribute_restored'] for v in native['houses'].values())
+metrics={};change={};motion={};payload={};mem={}
+for o in ['landscape','portrait']:
+ a,b,c=(qa[o+'-'+k] for k in ['packed','raw','old']);assert not any(x['err'] or x['http'] for x in [a,b,c]);assert len(a['touch']['models'])==(11 if o=='landscape' else 4)
+ # Exactly the prior object identity and all architecture contracts; only stone triangle counts change.
+ def ident(x):return [(m['id'],m['kind'],m.get('contract')) for m in x['models']]
+ assert ident(a)==ident(b)==ident(c);assert [m['triangles'] for m in a['models']]==[m['triangles'] for m in b['models']]
+ assert a['peel']['plates']==b['peel']['plates']==c['peel']['plates']==1586 and a['peel']['highTriangles']==c['peel']['highTriangles']
+ assert a['stats']['baseBytes']==b['stats']['baseBytes']==65536 and a['stats']['sharedTextureCount']==1
+ metrics[o]={};change[o]={}
+ for n in ['front','ground','overhead','chapel-full','chapel-macro','chapel-side','ruined-abbey-full','ruined-abbey-macro','ruined-abbey-side']:
+  x=img(o,'packed',n);y=img(o,'raw',n);z=img(o,'old',n);d=diff(x,y);assert d==0,(o,n,d);assert a['views'][n]['tri']==b['views'][n]['tri'];metrics[o][n]={'pixels':int(x.shape[0]*x.shape[1]),'packed_raw_difference':d};change[o][n]={'intended_old_new_changed_pixels':diff(x,z),'rgb_MAE':float(np.abs(x.astype(float)-z).mean())}
+ for n in ['chapel','ruined-abbey']:
+  assert a['touch']['models'][n]['id']==c['touch']['models'][n]['id']
+  assert abs(a['touch']['models'][n]['r']-c['touch']['models'][n]['r'])<1e-5
+ x=img(o,'packed','motion0');motion[o]={str(t):diff(x,img(o,'packed','motion'+str(t))) for t in [3,8]};assert min(motion[o].values())>0
+ low=sum(x['low']['count'] for x in a['stats']['buildings'].values());assert low==544
+ mem[o]={'low_weathered_parts':low,'low_raw_buffer_bytes':sum(x['low']['memory']['raw'] for x in a['stats']['buildings'].values()),'low_indexed_buffer_bytes':sum(x['low']['memory']['indexed'] for x in a['stats']['buildings'].values()),'low_raw_runtime_bytes':sum(x['low']['memory']['indexed'] for x in b['stats']['buildings'].values()),'atlas_shared_bytes':a['stats']['baseBytes']}
+for m,suff in [('Mobile','-Mobile'),('Master','')]:
+ p='Violet-Titan-Masonry-Q'+suff+'.html';base='mobile-rollback.html' if suff else 'master-rollback.html';assert data(p)==data(base);payload[m]={'all_prior_DATA_and_CFG_exact':True,'sha256':sha(p),'bytes':Path(p).stat().st_size,'rollback_sha256':sha(base),'rollback_bytes':Path(base).stat().st_size}
+assert data('Violet-Titan-Masonry-Q-Raw-Reference.html')==data('mobile-rollback.html')
+agg={'cases':48,'families':8,'seeds_each':3,'low_high':True,'actual_changed_parts':len(rs),'protected_parts':sum(a['protected'] for a in geo),'primary_low':sum(a['weathered'] for a in geo if not a['high'] and a['seed']==seeds[a['family']]),'primary_high':sum(a['weathered'] for a in geo if a['high'] and a['seed']==seeds[a['family']]),'depth_min_local':min(r['depth'] for r in rs),'depth_max_local':max(r['depth'] for r in rs),'corner_min_local':min(r['cornerDisplacement'] for r in rs),'corner_max_local':max(r['cornerDisplacement'] for r in rs),'max_convex_hull_outside_local':max(r['maxOutside'] for r in rs),'max_projected_area_error':max(r['projectedAreaError'] for r in rs),'max_volume_change_local':max(r['newVolume']-r['oldVolume'] for r in rs),'raw_detailed_geometry_proof_sha256':sha('geometry-Q-proof.json'),'cases_detail':[{k:v for k,v in a.items() if k!='records'} for a in geo]}
+out={'version':'0.1.15','scope':'actual subtractive closed-stone chipped corners + irregular recessed cavities in original 8 houses, shared procedural atlas; all other world exact','payload':payload,'geometry':agg,'native':native,'native_protected_nonstone':prot,'native_lighting_audit':{'same_original_lights_and_view':json.load(open('Q-light-old.json'))==json.load(open('Q-light-new.json')),'browser_actual_primary_visual':True,'native_color_attribute_regression_fixed':True,'preserved_or_exact_corner_colors':sum(v['preserved_or_exact_corner_colors'] for v in native['houses'].values()),'new_interpolated_corner_colors':sum(v['new_interpolated_corner_colors'] for v in native['houses'].values()),'native_photometric_parity_claimed':False},'browser':qa,'indexed_raw_exact':metrics,'intentional_old_new_delta':change,'fixed_camera_motion':motion,'atlas_memory':mem,'native_world_receipt':json.load(open('oidn-receipt.json')),'native_geometry_diagnostic_receipt':json.load(open('oidn-clay-receipt.json')),'master_actual':json.load(open('master-Q-proof.json')),'limits':['Actual full browser material and mesh improvement accepted. Initial native brightness regression was traced to a missing original glTF BYTE_COLOR corner attribute and corrected with source colors on exact existing vertices and barycentric colors at actual new cavity vertices; real native matched macro evidence and protected color audit. Native neutral clay diagnostic isolates actual geometry and is explicitly not game lighting. Cross-renderer artistic parity not claimed.','Native protected nonstone 69,308 triangles positions/UV/corner Color sRGB bytes exact; Blender custom normal re-encoding <=0.000335, browser original protected position/normal/UV tuples exactly equal.','48 independently actual generator cases; actual approved eight primary low in native. Collision gate checks new external overlap pairs vs baseline; not exhaustive whole-game physics.','No physical iPhone/WebKit/real FPS or artistic reference parity claim.']}
+assert out['master_actual']['stats']['sharedTextureCount']==1 and not out['master_actual']['err'] and not out['master_actual']['http']
+Path('proof-Q.json').write_text(json.dumps(out,indent=2));print('Q PROOF',sha('proof-Q.json'),'exact pixels',sum(v['pixels'] for a in metrics.values() for v in a.values()),'memory',mem,'motion',motion,'new versus old',change)

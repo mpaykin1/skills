@@ -1,0 +1,3 @@
+import bpy,os,json
+s=bpy.context.scene;d={'world':s.world.name if s.world else None,'view':{k:str(getattr(s.view_settings,k)) for k in ['view_transform','look','exposure','gamma']},'lights':[(o.name,tuple(o.location),tuple(o.rotation_euler),o.data.energy,tuple(o.data.color),o.hide_render) for o in s.objects if o.type=='LIGHT'],'collections':[(x.name,x.hide_render,x.hide_viewport) for x in bpy.data.collections],'mesh':[(o.name,o.hide_render,o.visible_camera,o.visible_shadow) for o in s.objects if o.name.startswith('chapel_')]}
+open('Q-light-'+os.environ['Q_MODE']+'.json','w').write(json.dumps(d,indent=2));print(os.environ['Q_MODE'],len(d['lights']),d['view'])
