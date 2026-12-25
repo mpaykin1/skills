@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "scope": "original starter, no off-Patch copy, physical iPhone and Patch setup pending",
   "stages": {
     "A01": "partial",
@@ -9,14 +9,14 @@
     "A05": "verified",
     "A06": "pending",
     "A07": "pending",
-    "A08": "pending",
+    "A08": "verified",
     "G01": "verified",
-    "G02": "pending",
+    "G02": "verified",
     "G03": "partial",
-    "G04": "pending",
+    "G04": "partial",
     "G05": "pending",
-    "G06": "pending",
-    "G07": "pending",
+    "G06": "partial",
+    "G07": "partial",
     "G08": "pending",
     "G09": "pending",
     "G10": "pending",
@@ -52,17 +52,17 @@
     "Q01": "pending",
     "Q02": "pending",
     "Q03": "pending",
-    "Q04": "pending",
+    "Q04": "partial",
     "Q05": "verified",
     "Q06": "pending",
     "Q07": "partial",
     "Q08": "pending",
     "Q09": "pending",
-    "Q10": "pending",
+    "Q10": "verified",
     "Q11": "pending",
     "Q12": "pending"
   },
-  "next": "G02",
+  "next": "G03",
   "verified": [
     {
       "id": "G01",
@@ -102,15 +102,55 @@
       "bytes": 682236,
       "sha256": "46ce3dc978eda9ff0672d2b3cc88152da659603fbc2531e5829d5acad347c42a",
       "scope": "file:// native Chromium software rendering; physical iPhone untested"
+    },
+    {
+      "id": "G02/G04/G06/G07",
+      "baseline_sha256": "46ce3dc978eda9ff0672d2b3cc88152da659603fbc2531e5829d5acad347c42a",
+      "candidate_sha256": "d85f7185028c4fa4c3a89cc2bce74b1ffeb8957899d26020d88efda1496ea07f",
+      "candidate_bytes": 687277,
+      "real_shadows": true,
+      "shadow_map": 768,
+      "shadow_calls_raw": 506,
+      "shadow_calls_batched": 27,
+      "shadow_triangles": 46796,
+      "both_orientations": true,
+      "repeat_exact": true,
+      "raw_batch_pixel_diff": {
+        "portrait": {
+          "changed": 1,
+          "MAE": 2.3416461772626156e-06,
+          "max": 1,
+          "pixels_gt4": 0
+        },
+        "landscape": {
+          "changed": 2,
+          "MAE": 1.721553854255276e-05,
+          "max": 4,
+          "pixels_gt4": 0
+        }
+      },
+      "shadow_on_off_pixels": {
+        "portrait": 112222,
+        "landscape": 94491
+      },
+      "hatch_on_off_pixels": {
+        "portrait": 207301,
+        "landscape": 218469
+      },
+      "js_errors": 0,
+      "http": 0,
+      "physical_iphone": false,
+      "full_reference_score": "not measured"
     }
   ],
   "limits": [
     "No Eldermere code, source files, game assets, music or closed inputs included",
     "Only Three.js vendor is actually used; all other OSS candidates are planned",
-    "No true cast-shadow maps/advanced contour pass or full world generator yet",
     "Prototype tap and drag orbit tested; two-finger pinch not implemented",
     "No authenticated Patch project yet",
     "No reference visual score yet",
-    "Physical iPhone untested"
+    "Physical iPhone untested",
+    "Original directional cast shadows are verified for starter scene, contact AO/soft shadows and full contour pipeline pending",
+    "No full visual similarity score or physical iPhone performance yet"
   ]
 }

@@ -3,7 +3,7 @@ name: meta-living-engraving-engine
 description: Создавай оригинальные живые 3D-гравюры и сказочные процедурные миры на Three.js, исследуй разрешённые графические технологии и сравнивай реальные эталоны; для гравюрной графики, Minecraft-подобной и рисованной архитектуры, пейзажей, анимаций, Patch.gg и автономного HTML.
 ---
 
-# META Living Engraving Engine 0.1.0
+# META Living Engraving Engine 0.1.1
 
 **Обязательный вход:** [подробный производственный план](reference/PLAN-RU.md), [источники и права](reference/SOURCES.md), [состояние](reference/STATUS.json). Один фактический проход за запуск, один владелец, план с измеримой приёмкой. Продолжай первый непроверенный этап; прежде всего проверяй уже начатую задачу. Не создавать дубль чужой игры: создавать оригинальную генеративную технологию и свои миры сопоставимого художественного качества.
 
@@ -24,3 +24,6 @@ node --check runtime/demo.js
 python3 tests/check_plan.py
 ```
 Первый тестовый мир — оригинальная башня, мост, сухой лес и подвижный ветряной ротор, не локации/герои Eldermere. Следующий этап — реальная художественная калибровка G02/G03; затем контуры, локальный свет, растительность и мир. Состояние STATUS.json фиксирует только то, что действительно исполнено.
+
+## G02/G04/G06/G07 pass 0.1.1 — actual shadow and more expressive engraving
+Read [REFERENCE-RUBRIC.md](reference/REFERENCE-RUBRIC.md): frozen weights and seven categories, no claim of numeric Eldermere similarity. The actual original shader now uses fine irregular object-space line pressure/breaks, dark underpainting, luminous fine cuts, stronger warm/cool color separation. Real 768² projected GPU depth shadows, PCF from observed geometry, world-fixed light. Depth-only vertex/index batches: one static mesh plus one per animated subtree, exact geometry + dynamic source matrices; 506→27 shadow draw calls, 46,796 triangles retained. Same phase raw-vs-batch in two orientations differs only 1/2 pixels (max channel 1/4), A/B/A restored byte exact, no unexplained regression. Shadow on/off 112,222/94,491 changed pixels; hatch on/off 207,301/218,469, movement, tap/orbit/return, zero browser/HTTP errors. Never present 94.66% shadow-draw reduction as full-scene FPS. Additional shadow target/depth batch memory is real; not physically iPhone-tested. See tests/verified-shadow-pass.json. Next G03/G05: temporal stability on moving body, actual depth/normal contours, then geometry detail for original world; preserve this shadow/animation system.

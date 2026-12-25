@@ -3,11 +3,27 @@
 'use strict';
 const T=THREE,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.appendChild(R.domElement);
-const S=new T.Scene();S.background=new T.Color(0xc7a88c);
+const S=new T.Scene();S.background=new T.Color(0x313c48);
 const C=new T.PerspectiveCamera(46,1,.08,130),look=new T.Vector3(),up=new T.Vector3(0,1,0);
-const mat=(paper,ink,density,seed,shade=0)=>METAEngraving.make(T,{paper,ink,density,seed,shade,air:0xc7a88c,fog:.012});
-const stone=mat(0xd4b48a,0x272324,7,1),dark=mat(0x786d57,0x241e24,9,2,.05),gold=mat(0xe0bf84,0x593c2b,8,3),wood=mat(0x9e6948,0x301d22,9,4,.08),leaf=mat(0x586e5e,0x222f27,8,5),sand=mat(0xc2a67b,0x574534,5,7),copper=mat(0xb66b4f,0x4f2a27,12,8);
-const sceneObjects=[],animated=[],solids=[],seed=27;
+const mat=(paper,ink,density,seed,shade=0)=>METAEngraving.make(T,{paper,ink,density,seed,shade,air:0x3e4954,fog:.008});
+const stone=mat(0xc9b6a2,0x171b26,8,1),dark=mat(0x746b61,0x17191f,10,2,.05),gold=mat(0xd5b26b,0x382323,9,3),wood=mat(0x996349,0x201b25,10,4,.08),leaf=mat(0x73896c,0x172c29,10,5),sand=mat(0xa98e6d,0x2c2b29,7,7),copper=mat(0xa86540,0x291c23,14,8);
+const materials=[stone,dark,gold,wood,leaf,sand,copper];
+// GPU projected depth map; real world-space blockers, one reusable target. Refresh only by phase.
+const N=768,sun=new T.Vector3(-1,1.6,.6).normalize();
+const shadowCamera=new T.OrthographicCamera(-24,24,24,-24,.1,100);shadowCamera.position.copy(sun).multiplyScalar(42);shadowCamera.lookAt(0,0,0);shadowCamera.updateMatrixWorld(true);
+const shadowRT=new T.WebGLRenderTarget(N,N,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
+shadowRT.depthTexture=new T.DepthTexture(N,N,T.UnsignedIntType);shadowRT.depthTexture.minFilter=T.NearestFilter;shadowRT.depthTexture.magFilter=T.NearestFilter;
+const bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+const shadowMatrix=bias.clone().multiply(shadowCamera.projectionMatrix).multiply(shadowCamera.matrixWorldInverse);
+const depthOnly=new T.MeshDepthMaterial();let lastShadow=-99,shadowOn=true,shadowPasses=0,shadowCalls=0,shadowTris=0;
+for(let m of materials){m.uniforms.uShadowMap.value=shadowRT.depthTexture;m.uniforms.uShadowMatrix.value.copy(shadowMatrix);m.uniforms.uShadowTexel.value=1/N;m.uniforms.uShadowOn.value=1}
+function renderShadow(u){if(!shadowOn||Math.abs(u-lastShadow)<.12)return;
+ const prev=R.getRenderTarget(),previous=S.overrideMaterial,bg=S.background;
+ S.overrideMaterial=depthOnly;S.background=null;R.setRenderTarget(shadowRT);R.clear(true,true,true);if(shadowBatchEnabled){updateDepthBatches();R.render(shadowScene,shadowCamera);}else R.render(S,shadowCamera);
+ shadowCalls=R.info.render.calls;shadowTris=R.info.render.triangles;R.setRenderTarget(prev);S.overrideMaterial=previous;S.background=bg;lastShadow=u;shadowPasses++;
+}
+
+const sceneObjects=[],animated=[],solids=[],shadowMovers=[],seed=27;
 function rnd(i){let x=Math.sin(i*91.37+seed*44.21)*45387.11;return x-Math.floor(x)}
 function group(name,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);g.userData.pickName=name;S.add(g);sceneObjects.push(g);return g;}
 function mesh(p,geo,m,x=0,y=0,z=0){let o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
@@ -34,7 +50,7 @@ for(let k=0;k<5;k++){
 for(let x of [-2.1,2.1])for(let z of [-2.1,2.1])column(tower,x,z,5.5);
 let roof=cyl(tower,.15,2.45,2.2,copper,0,6.65,0,8);
 for(let x of [-1.25,1.25])for(let z of [-1.25,1.25])cyl(tower,.10,.18,.9,dark,x,6.3,z,8);
-let rotor=new T.Group();rotor.position.set(0,5.5,2.05);tower.add(rotor);
+let rotor=new T.Group();rotor.position.set(0,5.5,2.05);tower.add(rotor);shadowMovers.push(rotor);
 cyl(rotor,.28,.28,.5,gold,0,0,0).rotation.x=Math.PI/2;
 for(let k=0;k<6;k++){
  let g=new T.Group();g.rotation.z=k*Math.PI/3;rotor.add(g);
@@ -63,10 +79,28 @@ for(let i=0;i<28;i++){
   rod(g,[b[0]*.6,by,0],[ex,by+.7,ez],.075,wood);
   let lt=mesh(g,new T.IcosahedronGeometry(.72+rnd(i*7+j+8)*.26,1),leaf,ex,by+.8,ez);lt.scale.set(1.25,.68,1.08);lt.rotation.set(ag,.2,j*.4);
  }
- animated.push(t=>g.rotation.z=.017*Math.sin(t*.83+i*.53));
+ shadowMovers.push(g);animated.push(t=>g.rotation.z=.017*Math.sin(t*.83+i*.53));
 }
 for(let i=0;i<30;i++){let x=(rnd(i+229)-.5)*36,z=(rnd(i+313)-.5)*34;if(Math.hypot(x,z)<5)continue;let g=group('Камень',x,H(x,z),z);let o=mesh(g,new T.DodecahedronGeometry(.20+rnd(i+421)*.6),dark,0,.08,0);o.scale.set(1.3,.62,.85);o.rotation.y=i*1.3}
 let satellite=group('Ветровой маяк',7,H(7,-4),-4);cyl(satellite,.50,.9,2.8,stone,0,1.4,0,8);cyl(satellite,.90,.90,.16,gold,0,2.72,0,8);cyl(satellite,.05,.74,1.0,copper,0,3.42,0,8);
+// Exact depth-only batch of static vertices plus independently transformed animated subtrees.
+const shadowScene=new T.Scene(),movingSet=new Set(shadowMovers),shadowBatches=[];
+function bakeDepthBatch(nodes,root){
+ const pos=[],idx=[],inv=root?root.matrixWorld.clone().invert():new T.Matrix4(),v=new T.Vector3(),m=new T.Matrix4();
+ for(let o of nodes){
+  let attr=o.geometry.attributes.position,index=o.geometry.index,base=pos.length/3;
+  m.multiplyMatrices(inv,o.matrixWorld);if(m.determinant()<=0)throw Error('unsupported mirrored depth geometry');
+  for(let i=0;i<attr.count;i++){v.fromBufferAttribute(attr,i).applyMatrix4(m);pos.push(v.x,v.y,v.z)}
+  if(index)for(let i=0;i<index.count;i++)idx.push(base+index.getX(i));else for(let i=0;i<attr.count;i++)idx.push(base+i);
+ }
+ let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeBoundingSphere();
+ let o=new T.Mesh(geo,depthOnly);o.matrixAutoUpdate=false;shadowScene.add(o);if(root)shadowBatches.push([root,o]);return {vertices:pos.length/3,triangles:idx.length/3};
+}
+S.updateMatrixWorld(true);const statics=[],perMover=new Map(shadowMovers.map(g=>[g,[]]));
+S.traverse(o=>{if(!o.isMesh)return;let q=o.parent;while(q&&q!==S&&!movingSet.has(q))q=q.parent;if(movingSet.has(q))perMover.get(q).push(o);else statics.push(o)});
+const staticProof=bakeDepthBatch(statics,null),dynamicProof=shadowMovers.map(g=>bakeDepthBatch(perMover.get(g),g));
+let shadowBatchEnabled=true;
+function updateDepthBatches(){S.updateMatrixWorld(true);for(let [original,proxy] of shadowBatches){proxy.matrix.copy(original.matrixWorld);proxy.matrixWorldNeedsUpdate=true}}
 let t=0,last=0,seek=false,inspect=null,down=null,az=.5,el=.36,rad=6,picked=0,frames=0;
 const rc=new T.Raycaster();
 function resize(){C.aspect=innerWidth/Math.max(1,innerHeight);C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight,false);}
@@ -78,11 +112,12 @@ R.domElement.addEventListener('pointerup',e=>{if(!down)return;let drag=Math.hypo
 R.domElement.addEventListener('wheel',e=>{if(inspect){rad=Math.max(.5,Math.min(60,rad*Math.exp(e.deltaY*.001)));e.preventDefault()}},{passive:false});
 function frame(u){
  for(let f of animated)f(u);
+ renderShadow(u);
  if(inspect){let q=inspect.center;C.position.set(q.x+rad*Math.cos(el)*Math.sin(az),q.y+rad*Math.sin(el),q.z+rad*Math.cos(el)*Math.cos(az));look.copy(q)}
  else{let a=u*.14+.43,r=C.aspect<1?17.2:13.8;C.position.set(r*Math.sin(a),5.8+Math.sin(u*.13)*1.1,r*Math.cos(a));look.set(0,2.4,0)}
  C.lookAt(look);R.render(S,C);frames++;
 }
 function tick(now){if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(!seek&&!inspect)t+=dt;frame(t);requestAnimationFrame(tick)}
-window.__engraving={seek:(u)=>{seek=true;t=u;inspect=null;frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,inspect:inspect?.g.userData.pickName??null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of [stone,dark,gold,wood,leaf,sand,copper])m.uniforms.uHatch.value=v;frame(t);}};
+window.__engraving={seek:(u)=>{seek=true;t=u;inspect=null;frame(t);return window.__engraving.state()},resume:()=>{seek=false;last=0},state:()=>({version:METAEngraving.version,phase:t,objects:sceneObjects.length,animated:animated.length,triangles:R.info.render.triangles,calls:R.info.render.calls,renderer:R.capabilities.isWebGL2?'WebGL2':'WebGL1',frames,picked,shadowPasses,shadowCalls,shadowTris,shadowOn,shadowBatchEnabled,shadowBatchCount:shadowBatches.length+1,shadowBatchVertices:staticProof.vertices+dynamicProof.reduce((a,b)=>a+b.vertices,0),inspect:inspect?.g.userData.pickName??null,rotor:rotor.rotation.z}),setHatch:(v)=>{for(let m of materials)m.uniforms.uHatch.value=v;frame(t);},setShadow:(v)=>{shadowOn=!!v;for(let m of materials)m.uniforms.uShadowOn.value=shadowOn?1:0;lastShadow=-99;frame(t);},setShadowBatch:(v)=>{shadowBatchEnabled=!!v;lastShadow=-99;frame(t);}};
 requestAnimationFrame(tick);
 })();

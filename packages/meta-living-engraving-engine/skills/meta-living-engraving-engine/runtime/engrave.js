@@ -5,15 +5,19 @@
 const vs=`
 varying vec3 vLocal, vLocalN, vViewN;
 varying float vDepth;
+uniform mat4 uShadowMatrix;
+varying vec4 vShadow;
 void main(){
  vLocal=position; vLocalN=normalize(normal);
  vViewN=normalize(normalMatrix*normal);
  vec4 p=modelViewMatrix*vec4(position,1.);
- vDepth=-p.z; gl_Position=projectionMatrix*p;
+ vDepth=-p.z; vShadow=uShadowMatrix*modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*p;
 }`;
 const fs=`
 uniform vec3 uPaper, uInk, uSun, uAir;
-uniform float uDensity,uShade,uSeed,uFog,uHatch;
+uniform float uDensity,uShade,uSeed,uFog,uHatch,uShadowOn,uShadowTexel;
+uniform sampler2D uShadowMap;
+varying vec4 vShadow;
 varying vec3 vLocal, vLocalN, vViewN;
 varying float vDepth;
 float hash(vec2 p){return fract(sin(dot(p,vec2(143.351,57.179))+uSeed*13.9)*43758.545);}
@@ -22,30 +26,52 @@ float gn(vec2 p){
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
 float line(vec2 p,vec2 d,float spacing,float width){
- // Object-space stable stroke phase; derivative-filtered ink coverage fades to mean when subpixel.
- float phase=dot(p,d)*spacing+.13*(gn(p*2.5)-.5)+.045*sin(dot(p,vec2(3.1,2.3)));
+ // Multiple stable warped bands, each tapered/segmented with deterministic grain.
+ vec2 tangent=vec2(-d.y,d.x);
+ float bend=(gn(p*1.2)-.5)*.32+(gn(p*4.2+17.)-.5)*.09;
+ float phase=dot(p,d)*spacing+bend+.065*sin(dot(p,tangent)*5.3);
  float pix=max(fwidth(phase),.006);
  float dist=abs(fract(phase+.5)-.5);
- float ink=1.-smoothstep(width-pix*.5,width+pix*.5,dist);
- return mix(ink,2.*width,smoothstep(.36,.94,pix));
+ float strip=floor(phase+.5);
+ float pressure=.68+.65*gn(vec2(strip*.13,dot(p,tangent)*2.9));
+ float w=width*pressure;
+ float ink=1.-smoothstep(w-pix*.55,w+pix*.55,dist);
+ float broken=.66+.34*smoothstep(.19,.52,gn(vec2(strip*.7,dot(p,tangent)*12.3)));
+ return mix(ink*broken,2.*w*.85,smoothstep(.31,.92,pix));
 }
 float plate(vec2 p,float s){
- float p0=line(p,normalize(vec2(.93,.36)),uDensity,.115);
- float p1=line(p,normalize(vec2(-.37,.93)),uDensity*.85,.103)*smoothstep(.24,.54,s);
- float p2=line(p,normalize(vec2(.23,-.97)),uDensity*1.48,.085)*smoothstep(.70,.95,s);
- float p3=line(p,normalize(vec2(.84,-.54)),uDensity*.48,.06)*smoothstep(.84,1.,s);
- return (1.-(1.-p0*smoothstep(.10,.35,s))*(1.-p1)*(1.-p2)*(1.-p3));
+ float p0=line(p,normalize(vec2(.96,.29)),uDensity*1.34,.100);
+ float p1=line(p,normalize(vec2(-.47,.88)),uDensity*1.12,.088)*smoothstep(.30,.69,s);
+ float p2=line(p,normalize(vec2(.26,-.96)),uDensity*1.89,.064)*smoothstep(.68,.94,s);
+ return (1.-(1.-p0*smoothstep(.03,.28,s))*(1.-p1)*(1.-p2));
+}
+float shadowTerm(){
+ if(uShadowOn<.5)return 1.;
+ vec3 q=vShadow.xyz/vShadow.w;
+ if(q.x<.001||q.y<.001||q.x>.999||q.y>.999||q.z<0.||q.z>1.)return 1.;
+ float lit=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  float z=texture2D(uShadowMap,q.xy+vec2(float(x),float(y))*uShadowTexel).r;
+  lit+=step(q.z-.0018,z);
+ }
+ return lit/9.;
 }
 void main(){
  vec3 nv=normalize(vViewN),n=normalize(vLocalN),L=normalize((viewMatrix*vec4(uSun,0.)).xyz);
- float light=clamp(dot(nv,L)*.67+.46,0.,1.);
+ float direct=max(0.,dot(nv,L));
+ float visibility=shadowTerm();
+ float light=clamp(.16+.84*direct*visibility,0.,1.);
  float rim=pow(1.-abs(nv.z),2.1);
- float shade=clamp((1.-light)*.86+rim*.24+uShade,0.,1.);
+ float shade=clamp((1.-light)*.94+rim*.18+uShade,0.,1.);
  vec3 weight=pow(abs(n),vec3(5.));weight/=max(.00001,weight.x+weight.y+weight.z);
  float ink=dot(weight,vec3(plate(vLocal.yz,shade),plate(vLocal.xz,shade),plate(vLocal.xy,shade)));
- float grain=.025*(gn(vLocal.xy*26.)-.5);
- vec3 base=uPaper*(.90+.16*light+grain);
- vec3 col=mix(base,uInk,clamp((ink*.86+shade*.23+rim*.14)*uHatch,0.,.96));
+ float grain=.048*(gn(vLocal.xy*28.)-.5)+.028*(gn(vLocal.yz*38.)-.5);
+ // Engraved underpainting plus small light incisions: keep readable shadow detail.
+ float wash=.06+.94*pow(light,1.38);
+ vec3 base=mix(uInk*.72,uPaper,wash)*(1.+grain);
+ vec3 col=mix(base,uInk*.70,clamp((ink*.83+rim*.20)*uHatch,0.,.92));
+ float cut=dot(weight,vec3(line(vLocal.yz,vec2(.96,.28),uDensity*2.7,.032),line(vLocal.xz,vec2(.96,.28),uDensity*2.7,.032),line(vLocal.xy,vec2(.96,.28),uDensity*2.7,.032)));
+ col=mix(col,uPaper*.84,cut*.40*smoothstep(.42,.91,shade)*uHatch);
  col=mix(col,uAir,1.-exp(-max(0.,vDepth)*uFog));
  gl_FragColor=vec4(clamp(col,0.,1.),1.);
  #include <colorspace_fragment>
@@ -55,9 +81,9 @@ function make(T,opts={}){
  const num=(x,d,min,max)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):d;
  const c=(x,d)=>new T.Color(x===undefined?d:x);
  const m=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,extensions:{derivatives:true},
- uniforms:{uPaper:{value:c(opts.paper,0xcfa676)},uInk:{value:c(opts.ink,0x241e25)},uSun:{value:new T.Vector3(-1,1.6,.6).normalize()},uAir:{value:c(opts.air,0xc6ad8f)},uDensity:{value:num(opts.density,8,.4,80)},uShade:{value:num(opts.shade,.03,-.2,.5)},uSeed:{value:num(opts.seed,0,-1000,1000)},uFog:{value:num(opts.fog,.012,0,.1)},uHatch:{value:num(opts.hatch,1,0,1)}}});
+ uniforms:{uShadowOn:{value:0},uShadowTexel:{value:1/768},uShadowMatrix:{value:new T.Matrix4()},uShadowMap:{value:null},uPaper:{value:c(opts.paper,0xcfa676)},uInk:{value:c(opts.ink,0x241e25)},uSun:{value:new T.Vector3(-1,1.6,.6).normalize()},uAir:{value:c(opts.air,0xc6ad8f)},uDensity:{value:num(opts.density,8,.4,80)},uShade:{value:num(opts.shade,.03,-.2,.5)},uSeed:{value:num(opts.seed,0,-1000,1000)},uFog:{value:num(opts.fog,.012,0,.1)},uHatch:{value:num(opts.hatch,1,0,1)}}});
  m.name='META object-space engraving';
  return m;
 }
-g.METAEngraving=Object.freeze({make,version:'0.1.0',shaders:Object.freeze({vertex:vs,fragment:fs})});
+g.METAEngraving=Object.freeze({make,version:'0.1.1',shaders:Object.freeze({vertex:vs,fragment:fs})});
 })(typeof globalThis!=='undefined'?globalThis:window);
