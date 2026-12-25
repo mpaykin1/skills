@@ -5,7 +5,8 @@
 uniform vec4 uTfHo0;  // x сколько дыр, y размер (1 = от кулака до пролома в этаж), z жизнь (пыль, пар, падающие куски), w провода с искрами
 uniform vec4 uTfHo1;  // x снег и мусор, y старость краёв (копоть, ржавчина, мох, иней), z что внутри (мебель, свет, кто-то, глаза), w следы вокруг (трещины, кровь, лапа)
 uniform vec4 uTfHo2;  // x разрез стены (-1 по зерну; 0 штукатурка и кирпич, 1 бетон, арматура, утеплитель, 2 доски и дранка, 3 два ряда кирпича), y группы, z форма (-1 по зерну, 0..5), w пустые стены для контраста
-float tfHoS;          // плавное расстояние до края (для слоёв разреза)
+float tfHoS;
+uniform vec4 uTfFc;void tfWallLife(inout TFm m,TFs s);vec3 tfPaintWall(vec3 c,vec2 p,float fw);          // плавное расстояние до края (для слоёв разреза)
 float tfHz(float fw,float a,float b){return 1.-smoothstep(a,b,fw);}
 // номер вида без повторов у соседей: n видов (n=5,6,7,8), шаг по y — st (взаимно простой с n)
 float tfNoRep(vec2 c,float n,float st,float k){return mod(mod(c.x+st*c.y+floor(tfS(k)*n),n)*(n-1.)+floor(tfS(k+1.)*n),n);}
@@ -33,7 +34,7 @@ float tfPaw(vec2 q){float d=length((q-vec2(0.,-.02))*vec2(1.,1.3))-.035;for(int 
  d=min(d,length(q-o)-.014);d=min(d,tfCap(q,o*1.25,o*1.62,.0035));}return d;}
 
 // ---------- слой дыр поверх любого материала стены ----------
-void tfHoles(inout TFm m,TFs s){if(uTfHo0.x<=0.||s.wall<.5)return;
+void tfHoles(inout TFm m,TFs s){tfWallLife(m,s);if(uTfHo0.x<=0.||s.wall<.5)return;
  float CS=3.4*clamp(uTfHo0.y,.4,2.5),fw=s.fw,t=uTfTime;vec2 p=s.p+tfO(41.);vec2 c=floor(p/CS);
  vec3 h=tfH(c,tfSeed+1201.),h2=tfH(c,tfSeed+1202.),h3=tfH(c,tfSeed+1203.),h4=tfH(c,tfSeed+1204.),h5=tfH(c,tfSeed+1208.);
  // 10 группы: пустые участки стены для контраста и редкие клетки без дыр
@@ -153,7 +154,7 @@ TFm tf_holewall(TFs s){vec2 p=s.p+tfO(21.);float fw=s.fw;int ty=int(tfP0.x);vec3
  else if(ty==2){float b=floor(p.y/.16);c=mix(tfC0,tfC1,tfH(vec2(b,3.),tfSeed).x)*(.7+.4*tfF01(vec2(p.x*2.,p.y*50.),tfSeed+1262.,4,fw*30.));c*=1.-.6*tfLn(abs(fract(p.y/.16)-.03),.006,fw);}
  else if(ty==3){float row=floor(p.y/.075);vec2 b=vec2(p.x/.25+.5*mod(row,2.),p.y/.075);c=mix(tfC0,tfC1,tfH(floor(b),tfSeed+3.).x)*(.8+.3*tfF01(p*30.,tfSeed+1263.,3,fw*30.));
   vec2 f=abs(fract(b)-.5);c=mix(c,tfC2,max(tfLn(.5-f.x,.04,fw/.25),tfLn(.5-f.y,.1,fw/.075))*.9);}
- else{c=mix(tfC0,tfC1,tfF01(p*.5,tfSeed+1264.,5,fw*.5))*(.85+.25*tfF01(p*12.,tfSeed+1265.,3,fw*12.));}
+ else{c=mix(tfC0,tfC1,tfF01(p*.5,tfSeed+1264.,5,fw*.5))*(.85+.25*tfF01(p*12.,tfSeed+1265.,3,fw*12.));c=tfPaintWall(c,p,fw);}
  TFm m=tfBase(c,.85);m.h=.002*tfF(p*8.,tfSeed+1266.,3,fw*8.);return m;}
 
 // ---------- 22 ФАСАД: окна не повторяются — размер, форма, состояние, подоконник и снег у каждого свои ----------
@@ -168,7 +169,7 @@ TFm tf_housefront(TFs s){vec2 p=s.p;float fw=s.fw,t=uTfTime;
  vec3 c=mix(tfC0,tfC1,.35*fh.x+.65*tfF01(p*.4,tfSeed+1305.,5,fw*.4))*(.85+.25*tfF01(p*9.,tfSeed+1306.,3,fw*9.));
  if(tfP1.w>.5){float row=floor(p.y/.075);vec2 b=vec2(p.x/.25+.5*mod(row,2.),p.y/.075);vec2 f=abs(fract(b)-.5);c*=.85+.3*tfH(floor(b),tfSeed+1307.).x;c=mix(c,tfC2,max(tfLn(.5-f.x,.04,fw/.25),tfLn(.5-f.y,.1,fw/.075))*.7);}
  float band=1.-tfSt(.12,lq.y,fw);c=mix(c,c*.7,band);c=mix(c,vec3(.75,.8,.86),tfLn(lq.y-.12,.012,fw)*tfP1.x);
- TFm m=tfBase(c,.88);m.h=-.01*band;
+ c=tfPaintWall(c,p,fw);TFm m=tfBase(c,.88);m.h=-.01*band;
  if(ch.x<.09||fy<0.)return m;   // глухая колонка
  bool stair=ch.x<.2;
  // размер и форма: у дома свой стиль, у окна — свой разброс; верхний этаж и лестница другие
@@ -230,3 +231,112 @@ TFm tf_fir(TFs s){float H=4.+8.*tfP0.x,fw=s.fw/H;vec2 q=s.p/H;float y=q.y,x=q.x;
  float sn=smoothstep(.5,.72,tfF01(vec2(x*9.+tfSeed,y*24.),tfSeed+1324.,3,fw*9.)+.3*(1.-tier)-.1);
  c=mix(c,vec3(.78,.82,.88),sn*tfP1.z*.9);c=mix(c,vec3(.16,.1,.06),max(trunk*(1.-crown),max(sticks,snap*.5)));
  TFm m=tfBase(c,.95);m.a=a;return m;}
+
+// ===== Лица в сырости, детские рисунки, краска домов: 10 параметров у каждого, у соседей не совпадают =====
+// uTfFc: x лица в пятнах сырости, y детские рисунки, z краска домов (0 нет; 0..1 по зерну; 1+N краска номер N из 12), w старость рисунков
+// ---------- краска домов: 12 красок, у соседних секций и домов никогда не одна ----------
+vec3 tfPaintC(float i){i=mod(i,12.);return i<1.?vec3(.62,.5,.3):i<2.?vec3(.62,.42,.38):i<3.?vec3(.44,.56,.48):i<4.?vec3(.42,.5,.6):i<5.?vec3(.56,.31,.22):i<6.?vec3(.67,.63,.52):
+ i<7.?vec3(.47,.47,.46):i<8.?vec3(.45,.46,.31):i<9.?vec3(.5,.44,.56):i<10.?vec3(.5,.24,.2):i<11.?vec3(.25,.37,.3):vec3(.72,.71,.68);}
+vec3 tfPaintAt(vec2 p,float fw){float z=uTfFc.z,sw=8.+9.*tfS(42.),sx=p.x+tfO(43.).x,sec=floor(sx/sw);vec3 hs=tfH(vec2(sec,1.),tfSeed+1451.);
+ float i=mod((z>=1.?z-1.:floor(tfS(41.)*12.))+sec*5.,12.);vec3 c=tfPaintC(i);          // 1 цвет: соседняя секция +5 по кругу из 12 — всегда другой
+ c=mix(c,vec3(dot(c,vec3(.333))),hs.x*.55);c*=.8+.35*hs.y;                              // 2 выгорание и 3 светлее или темнее
+ c*=1.-.18*smoothstep(.2,.9,tfF01(vec2(p.x*.4,p.y*.1),tfSeed+1454.,3,fw*.4))*(.5+hs.z);   // 4 пятнами выгорело на солнце
+ float plh=.4+1.4*hs.z;vec3 pl=mix(tfPaintC(i+3.+floor(hs.x*5.))*.5,vec3(.2,.19,.18),.5);   // 5 цоколь своей краской и своей высоты
+ c=mix(c,pl,1.-tfSt(plh,p.y,fw));c=mix(c,c*.6,tfLn(abs(p.y-plh),.03,fw));
+ vec2 pc=floor((p+tfO(44.))/vec2(2.3,1.6));vec3 ph=tfH(pc,tfSeed+1452.);                // 6 заплатки перекраски другим оттенком
+ if(ph.x<.1+.12*hs.z)c*=vec3(.88+.24*ph.y,.88+.24*ph.z,.9+.15*ph.y);
+ vec3 fh=tfH(vec2(sec,floor(p.y/2.9)),tfSeed+1455.);if(fh.x<.12)c=mix(c,tfPaintC(i+6.),.75);  // 7 один этаж покрасил сосед по-своему
+ float pe=tfF01(p*1.2+tfO(45.),tfSeed+1453.,4,fw*1.2);c=mix(c,tfPaintC(i+7.)*.8,tfSt(.66-.12*hs.x,pe,fw*3.));   // 8 облезло до старой краски
+ c=mix(c,vec3(.43,.41,.38)*(.8+.3*tfF01(p*9.,tfSeed+1456.,3,fw*9.)),tfSt(.77-.1*hs.x,pe,fw*3.));                // и до штукатурки
+ float sd=abs(fract(sx/sw)-.5)*sw;c=mix(c,vec3(.08,.08,.08),(1.-tfSt(.09,sw*.5-sd,fw))*.8);                        // 9 водосток на стыке секций
+ float rs=smoothstep(.6,.9,tfV(vec2(p.x*6.,p.y*.25)+hs.xy*9.,tfSeed+1457.))*smoothstep(.4,.8,tfF01(p*vec2(1.,.3),tfSeed+1458.,3,fw));
+ return mix(c,c*vec3(.55,.45,.38),rs*.6);}                                                                             // 10 потёки вниз
+vec3 tfPaintWall(vec3 c,vec2 p,float fw){if(uTfFc.z<=0.)return c;float t=dot(c,vec3(.333))/max(dot(mix(tfC0,tfC1,.5),vec3(.333)),.05);return tfPaintAt(p,fw)*clamp(t,.3,1.8);}
+
+// ---------- детские рисунки ----------
+vec3 tfCrayon(float i){i=mod(i,8.);return i<1.?vec3(.82,.12,.08):i<2.?vec3(.12,.25,.72):i<3.?vec3(.14,.52,.2):i<4.?vec3(.93,.76,.1):i<5.?vec3(.03):i<6.?vec3(.45,.15,.55):i<7.?vec3(.93,.45,.08):vec3(.88,.42,.56);}
+float tfHeart(vec2 q,float r){vec2 p=q/(r*1.7)+vec2(0.,.55);p.x=abs(p.x);vec2 a=p-vec2(.25,.75),b=p-vec2(0.,1.),e=p-.5*max(p.x+p.y,0.);float d=p.y+p.x>1.?length(a)-.3536:sqrt(min(dot(b,b),dot(e,e)))*sign(p.x-p.y);return d*r*1.7;}
+vec4 tfKidV(vec2 p,float fw,float ecc){vec2 CS=vec2(1.15,1.25),c=floor(p/CS);vec3 h=tfH(c,tfSeed+1401.),g=tfH(c,tfSeed+1402.),q=tfH(c,tfSeed+1403.);
+ if(h.x>.66)return vec4(0);                                                                  // 9 пустые места между рисунками
+ float sz=1.05+.28*mod(2.*c.x+c.y+floor(tfS(31.)*5.),5.)*(.85+.3*g.z);                         // 2 размер: у соседей другой класс
+ vec2 l=(p-(c+.5)*CS-(h.yz-.5)*vec2(.3,.2))/sz;l=tfRot((g.x-.5)*.55)*l;                    // 5 наклон
+ l+=(.004+.012*g.y)*vec2(tfN(l*23.+c,tfSeed+1404.),tfN(l*23.+c+7.,tfSeed+1405.));             // 6 рука дрожит по-своему
+ int k=int(tfNoRep(c,8.,3.,33.)),tool=int(q.x*5.);                                          // 1 сюжет: у соседей всегда другой; 4 чем нарисовано
+ if(tool==3)l.y+=.05*max(0.,tfN(vec2(l.x*24.,c.x),tfSeed+1406.))*step(l.y,.1);              //   пальцем краской — потекло вниз
+ float c1=tfNoRep(c,7.,3.,35.),c2=mod(c1+2.+floor(q.y*5.),8.);if(k==0&&q.y<.6)c1=3.;        // 3 цвета у соседей разные
+ float d=1e5,d2=1e5,dk=1e5,fill=1e5,tall=1e5;
+ if(k==0){float r=length(l);int n=6+int(g.z*7.);d=abs(r-.075);for(int i=0;i<13;i++){if(i>=n)break;float a=float(i)/float(n)*6.283+g.x;vec2 v=vec2(cos(a),sin(a));d=min(d,tfCap(l,v*.1,v*(.15+.05*fract(float(i)*.37+g.y)),0.));}
+  if(q.z>.5){dk=min(length(l-vec2(-.025,.02)),length(l-vec2(.025,.02)))-.008;dk=min(dk,abs(length(l-vec2(0.,.01))-.04)+step(-.01,l.y)*.1);}}   // солнце, иногда с лицом
+ else if(k==1){vec2 a=abs(l-vec2(0.,-.06));d=abs(max(a.x-.12,a.y-.09));d=min(d,tfCap(l,vec2(-.15,.03),vec2(0.,.15),0.));d=min(d,tfCap(l,vec2(.15,.03),vec2(0.,.15),0.));
+  vec2 dr=abs(l-vec2(-.04,-.1));d=min(d,abs(max(dr.x-.025,dr.y-.05)));vec2 w=abs(l-vec2(.06,-.03));d2=abs(max(w.x-.03,w.y-.03));d2=min(d2,max(min(w.x,w.y),max(w.x,w.y)-.03));
+  if(q.z>.6)dk=length(l-vec2(.06,-.025))-.012;d2=min(d2,abs(length(l-vec2(.09,.19+.03*sin(l.x*60.)))-.02));}                                   // дом, в окне кто-то
+ else if(k==2){int n=2+int(g.z*3.);for(int i=0;i<4;i++){if(i>=n)break;float hk=.75+.35*fract(float(i)*.61+g.y);d=min(d,tfStick(l-vec2(-.15+float(i)*.09,-.08),hk));}
+  tall=tfStick(l-vec2(.17,-.1),1.9+.4*g.x);if(q.z>.7)dk=min(tfCap(l,vec2(-.2,-.12),vec2(-.1,.05),0.),tfCap(l,vec2(-.2,.05),vec2(-.1,-.12),0.));}  // семья; рядом высокий чёрный; кто-то зачёркнут
+ else if(k==3){d=tfCap(l,vec2(0.,-.18),vec2(0.,-.02),0.);if(g.z<.5)d2=abs(length((l-vec2(0.,.06))*vec2(1.,1.2))-.1+.012*sin(atan(l.y-.06,l.x)*9.));
+  else{vec2 t=l-vec2(0.,-.04);float y=fract(t.y*9.);d2=abs(abs(t.x)-(.18-t.y)*.5*(.55+.45*y))+step(.2,t.y)+step(t.y,-.02);}}                     // дерево или ёлка
+ else if(k==4){vec2 b=abs(l-vec2(0.,-.06));d=abs(max(b.x-.16,b.y-.04));vec2 cb=abs(l-vec2(-.03,.0));d=min(d,abs(max(cb.x-.08,cb.y-.035)));
+  dk=min(abs(length(l-vec2(-.1,-.11))-.03),abs(length(l-vec2(.1,-.11))-.03));fill=tfHeart(l-vec2(.0,.14),.06);c2=0.;}                             // машина, над ней сердце
+ else if(k==5){float r=length(l*vec2(1.,1.2));d=abs(r-.14-.025*sin(atan(l.y,l.x)*7.+g.x*6.));float ty=-.04;
+  d2=abs(l.y-ty-.025*abs(fract(l.x*25.)-.5)*4.)+step(.1,abs(l.x));int ne=1+int(g.z*4.);for(int i=0;i<5;i++){if(i>=ne)break;vec2 e=vec2(-.06+float(i)*.12/max(float(ne-1),1.),.05+.02*fract(float(i)*.7));dk=min(dk,length(l-e)-.014);}
+  for(int i=0;i<4;i++){float x=-.1+float(i)*.067;d=min(d,tfCap(l,vec2(x,-.12),vec2(x+.03*sign(x),-.22),0.));}c1=q.y<.5?4.:5.;}                 // чудовище: зубы, много глаз, лапы
+ else if(k==6){int n=1+int(g.z*3.);for(int i=0;i<3;i++){if(i>=n)break;vec2 o=vec2(-.1+.1*float(i),.03*sin(float(i)*2.+g.x));fill=min(fill,tfHand((l-o)*tfRot(.3*float(i)-.2)/1.7)*1.7);}}  // ладошки краской
+ else{float r=length(l-vec2(0.,-.14));for(int i=0;i<4;i++){float w=abs(r-.2+float(i)*.035)-.012;if(w<.0&&l.y>-.14){return vec4(tfCrayon(float(i)*2.+c1),(1.-h.y*uTfFc.w*.7)*.85);}}} // радуга
+ // 8 кто-то зачиркал рисунок чёрным
+ if(q.z>.86){float a=atan(l.y,l.x),r=length(l);dk=min(dk,max(abs(fract(r*30.-a/6.283*3.)-.5)/30.*5.,r-.13));}
+ // 9 подпись волной внизу
+ if(g.z>.55)d=min(d,abs(l.y+.24-.012*sin(l.x*70.))+step(.09,abs(l.x+.05)));
+ float w=tool==1?.01:tool==2?.0055:tool==3?.016:tool==4?.0028:.0065,fwl=fw/sz;
+ float tex=tool==0?.6+.4*step(.33,tfV(p*vec2(300.,60.),tfSeed+72.)):tool==1?.35+.35*tfV(p*220.,tfSeed+1407.):tool==4?.5:.95;
+ vec3 col1=tfCrayon(c1),col2=tfCrayon(c2);if(tool==4){col1=mix(col1,vec3(.25),.5);col2=mix(col2,vec3(.25),.5);}if(tool==1){col1=mix(col1,vec3(.85),.35);col2=mix(col2,vec3(.85),.35);}
+ float a1=tfLn(d,w,fwl),a2=tfLn(d2,w,fwl),af=1.-tfSt(0.,fill,fwl),ak=tfLn(dk,w*1.2,fwl),at=tfLn(tall,w*1.3,fwl)*mix(.15,1.,smoothstep(.3,.75,ecc)); // 10 высокий чёрный — краем глаза
+ vec3 col=mix(col1,col2,max(a2,af));float a=max(max(a1,a2),af);col=mix(col,vec3(.02),max(ak,at));a=max(a,max(ak,at));
+ float age=h.y*uTfFc.w;a*=tex*(1.-.6*age)*step(.25+.5*age,tfF01(p*3.+c,tfSeed+1408.,3,fw*3.)+.4);   // 7 старость: выцвело и стёрлось кусками
+ return vec4(col,a);}
+
+// ---------- лица в пятнах сырости ----------
+float tfFaceHead(vec2 l,int sh){vec2 a=l;if(sh==1)a*=vec2(1.3,.78);else if(sh==2)a*=vec2(.82,1.15);
+ float d=length(a*vec2(1.,.82))-.5;if(sh==3)d=min(length((l-vec2(0.,.1))*vec2(1.,.95))-.42,tfBoxW(l-vec2(0.,-.3),vec2(.19,.15))-.05);
+ if(sh==4)d=length(l)-.46;if(sh==5)d=max(d,l.x-.08+.2*l.y);return d;}
+void tfFaceW(inout TFm m,TFs s,vec2 p,float fw,float amt){float t=uTfTime,CS=2.6;vec2 c=floor(p/CS);vec3 h=tfH(c,tfSeed+1421.),g=tfH(c,tfSeed+1422.),q=tfH(c,tfSeed+1423.);
+ float st=tfF01(p*.55+tfO(48.),tfSeed+1424.,5,fw*.55);
+ int G=h.x<.4?0:h.x<.72?1:h.x<.87?2:3;                                                           // 8 группа: пустое пятно, одно лицо, двое, толпа мелких
+ if(h.y>.25+.7*amt)G=0;float own=G>0?1.:0.;
+ float R=CS*(.17+.06*mod(2.*c.x+c.y+floor(tfS(51.)*5.),5.))*(.85+.3*g.z);                         // 2 размер: у соседей другой
+ vec2 ctr=(c+.5)*CS+(h.yz-.5)*CS*.22;vec2 dv=p-ctr;float rr=length(dv)+R*.5*tfN(dv/R*1.1+c*3.,tfSeed+1428.)+R*.12*tfN(dv/R*3.,tfSeed+1429.);
+ float sv=st*.75+.65*own*(1.-smoothstep(R*.4,min(R*1.6,CS*.44),rr)),stain=smoothstep(.4,.9,sv);
+ int tint=int(tfNoRep(c,5.,2.,52.));vec3 tc=tint==0?vec3(.55,.47,.36):tint==1?vec3(.33,.38,.3):tint==2?vec3(.6,.4,.26):tint==3?vec3(.4,.38,.42):vec3(.5,.5,.46);  // 6 цвет пятна
+ float br=1.+.06*sin(t*.21+g.x*9.);stain*=amt;float tide=tfLn(abs(sv-.52),.025,fw*2.)*amt;m.c=mix(m.c,m.c*tc,stain*.65*br);m.c=mix(m.c,m.c*tc*.6,tide*.55);m.wet=max(m.wet,stain*.35);
+ if(tint==4)m.c=mix(m.c,vec3(.8,.79,.74),tfLn(abs(st-.47),.012,fw*2.)*amt*.6);                    //   соляной белый ободок
+ if(G==0)return;
+ int sh=int(tfNoRep(c,6.,3.,53.)),ey=int(tfNoRep(c,5.,2.,54.)),mo=int(tfNoRep(c,5.,2.,55.));         // 1 форма головы, 4 глаза, 3 рот: у соседей разные
+ int vk=int(q.x*3.);float vis=vk==0?smoothstep(.3,.7,s.ecc):vk==1?.35+.65*s.ecc:.25+.75*(1.-smoothstep(.003,.015,fw)); // 9 когда видно
+ vis=clamp(vis,0.,1.);float dark=0.;
+ for(int j=0;j<5;j++){int nf=G==1?1:G==2?2:3+int(g.y*2.99);if(j>=nf)break;
+  vec3 fj=tfH(c+float(j)*7.,tfSeed+1425.);float Rj=G==3?R*(.3+.25*fj.x):G==2&&j==1?R*.72:R;
+  vec2 o=G==3?(fj.yz-.5)*R*1.6:G==2&&j==1?vec2(R*.95,-R*.15):vec2(0.);
+  vec2 l=(p-ctr-o)/Rj;l=tfRot((g.x-.5)*.8+(G==2&&j==1?.45:0.))*l;l.x*=.85+.3*g.y;                 // 5 наклон и сплющено
+  l+=.05*vec2(tfN(l*3.+c,tfSeed+1426.),tfN(l*3.+c+5.,tfSeed+1427.));
+  int shj=G==3?4:sh;float hd=tfFaceHead(l,shj);if(hd>.15)continue;float head=1.-smoothstep(-.12,.08,hd);
+  float blink=step(.025,fract(t*.06+fj.x));float open=.55+.45*sin(t*.11+fj.y*6.);                  // 10 живое: моргает, рот медленно открывается
+  float e=1e5;int ej=G==3?0:ey;vec2 E=vec2(.18,.1);
+  if(ej==0)e=min(length(l-E*vec2(1,1)),length(l-E*vec2(-1,1)))-.08*blink;
+  else if(ej==1)e=length(l-vec2(.0,.1))-.11*blink;
+  else if(ej==2)e=min(min(length(l-E),length(l-E*vec2(-1,1))),length(l-vec2(0.,.28)))-.065*blink;
+  else if(ej==3)e=min(tfCap(l,vec2(.1,.1),vec2(.26,.13),0.),tfCap(l,vec2(-.1,.1),vec2(-.26,.13),0.))-.018;
+  else e=min(length((l-E)*vec2(1.,.8)),length((l-E*vec2(-1,1))*vec2(1.,.8)))-.13;
+  float mm=1e5;int mj=G==3?0:mo;
+  if(mj==0)mm=length((l-vec2(0.,-.24))*vec2(1.,.55/open))-.07;
+  else if(mj==1)mm=abs(length(l-vec2(0.,-.05))-.25)+step(-.18,l.y)*.2+step(.16,abs(l.x))*.2-.012;
+  else if(mj==2)mm=abs(length(l-vec2(0.,-.48))-.22)+step(l.y,-.3)*.2+step(.15,abs(l.x))*.2-.012;
+  else if(mj==3)mm=tfBoxW(l-vec2(0.,-.3-.15*open),vec2(.05,.12+.15*open));
+  else mm=max(abs(l.y+.25)-.01,abs(l.x)-.14);
+  float tear=0.;if(ej==4||q.z>.6){float tx=min(abs(l.x-.18),abs(l.x+.18));tear=tfLn(tx-.01*sin(l.y*30.),.015,fw/Rj)*step(l.y,.05)*(1.-smoothstep(-.1,-.7-.3*fj.z,l.y));}  // 7 потёки из глаз
+  float sf=.05+.05*fj.x,gr=.7+.6*tfF01(l*5.+c,tfSeed+1430.,3,fw/Rj*5.);float f=max(1.-smoothstep(-sf,sf,e),.85*(1.-smoothstep(-sf,sf,mm)));f=max(f,tear*.5);f*=head*gr;dark=max(dark,f*(.6+.35*fj.z)+head*.12*gr);}
+ dark*=amt*vis*smoothstep(.3,.7,stain/max(amt,.01)+.3);m.c=mix(m.c,m.c*.18,clamp(dark,0.,1.)*.85);m.wet=max(m.wet,dark*.3);}
+
+// ---------- на любой стене: лица, рисунки на высоте ребёнка ----------
+void tfWallLife(inout TFm m,TFs s){if(s.wall<.5||(uTfFc.x<=0.&&uTfFc.y<=0.))return;
+ if(uTfFc.y>0.){vec4 k=tfKidV(s.p+tfO(46.),s.fw,s.ecc);k.a*=clamp(uTfFc.y*1.5,0.,1.)*tfSt(.12,s.p.y,s.fw)*(1.-tfSt(1.75,s.p.y,s.fw));m.c=mix(m.c,k.rgb,k.a);m.r=mix(m.r,.95,k.a);}
+ if(uTfFc.x>0.)tfFaceW(m,s,s.p+tfO(47.),s.fw,uTfFc.x);}
+vec4 tfKidX(vec2 p,float fw,float ecc){return uTfVar>0.?tfKidV(p,fw,ecc):tfKid(p,fw);}
+void tfFaceX(inout TFm m,TFs s,vec2 p,float fw){if(uTfVar>0.)tfFaceW(m,s,p,fw,1.);else tfFace0(m,s,p,fw);}
