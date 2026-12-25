@@ -189,3 +189,6 @@ See [M14G-INSPECTION-CAMERA-CLEARANCE](portable/m14g/M14G-INSPECTION-CAMERA-CLEA
 
 ## M14h true irregular roadside snow drift geometry (0.8.43)
 Use [portable/m14h/M14H-ROADSIDE-SNOW-DRIFTS.md](portable/m14h/M14H-ROADSIDE-SNOW-DRIFTS.md). Deterministic irregular closed terrain-supported shapes replace repetitive smooth bank instances; keep all source IDs, actual car clearance and original cinematic motion. Use one indexed batch with accurate source-index ranges and existing M14g inspection clearance. Native frame, exact return, path and autoplay evidence must pass. Preserve no-articulation and no-body-heat-snow restrictions; no invented human motion or UI. Source-only draft; no device FPS or complete art claim.
+
+## M14i actual metric snow powder, ice/crust and grit material (0.8.44)
+Use [portable/m14i/M14I-SNOW-ICE-MICROSURFACE.md](portable/m14i/M14I-SNOW-ICE-MICROSURFACE.md). Original analytic world-metric native powder/crust/ice and grit field on one existing shared bank material, bounded normal microheight with derivative-filtered fine grain; exact 81 source forms, actual support and route. No geometry displacement, new texture, draw or buffer. Native A/B and full source/motion gates. No new UI, exact articulation, snow body heat or invented human motion. Full art/device/global acceptance remains open.
