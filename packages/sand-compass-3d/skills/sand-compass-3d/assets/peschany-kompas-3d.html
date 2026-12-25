@@ -1091,7 +1091,7 @@ function endDraw(x){const t=G.t,d=FX.dpr;x.setTransform(1,0,0,1,0,0);const c=pro
  if(G.t>1.4)$('again').classList.add('on')}
 // ---------- главный цикл ----------
 let last=performance.now(),hidden=false;
-document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=performance.now()});
+document.addEventListener('visibilitychange',()=>{hidden=document.hidden;last=performance.now();const c=AUD.ctx;if(c){try{hidden?c.suspend():AUD.on&&c.resume()}catch(e){}}});   // свёрнутая вкладка — тишина
 function tick(now){requestAnimationFrame(tick);if(hidden)return;let raw=Math.min(.05,(now-last)/1000);last=now;R.tune(raw);
  try{
  G.rt+=raw;if(G.hitstop>0){G.hitstop-=raw;raw*=.08}
