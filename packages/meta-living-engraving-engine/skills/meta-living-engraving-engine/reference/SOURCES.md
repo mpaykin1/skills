@@ -47,3 +47,6 @@ Author-generated parametric tube meshes, deterministic transforms, original mate
 
 ### W06 original unified overgrown world
 Reuses the original approved procedural architecture export, three original procedural titan meshes/atlas and original independent CUDA-generated canopy geometry from this skill. New source-only scene, foliage, terrain, collision and variant pipeline. No closed game assets/reference frame/music/video, raw mesh or HTML here. CPU Blender Cycles render; Intel OIDN 2.3.3 official GitHub release Apache-2.0 actually used for clean candidate images, raw CPU frames retained privately; two interrupted CUDA attempts are not accepted results. Three.js r160 MIT and fflate 0.8.2 MIT, authorized existing Draco decoder (Apache 2.0); no vendor binaries or user assets in this source snapshot.
+
+### W06-M original terrain geometry
+Original seeded heightfield, analytic foliage relief, own mesh prototypes and coordinate-hash materials. No borrowed geometry, terrain photos, music, original video frames or raw private source resources. Native Blender CPU Cycles and official Intel OIDN 2.3.3 CPU, Three.js MIT inherited authorized local input. Public snapshot is source-only; previous exact owner-approved HTMLs and native assets retained privately.

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.11",
+  "version": "0.1.12",
   "scope": "original starter, no off-Patch copy, physical iPhone and Patch setup pending",
   "stages": {
     "A01": "partial",
@@ -750,6 +750,77 @@
       "gpu": "two interrupted CUDA attempts; actual completed CPU + OIDN",
       "physical_iphone": false,
       "quality": "MODEL_QUALITY_HOLD; owner requested further micro/meso terrain roughness and validated optimization"
+    },
+    {
+      "pass": "W06-M",
+      "scope": "actual high/transition/low chunk terrain, original coherent world, seed 9041 + two deterministic variants",
+      "proof": "tests/verified-terrain-M.json",
+      "model_quality_status": "MODEL_QUALITY_HOLD",
+      "physical_iphone": false,
+      "source_preservation": {
+        "Mobile": {
+          "all_original_nonterrain_payloads_equal": true,
+          "untouched_forest_groups": 57,
+          "titans": 3,
+          "building_maps": 10,
+          "bytes": 4935824,
+          "sha256": "2d50430e335dc1887adace35ed87313f126578ef4dcc2abe3d83829ca8e5fca6"
+        },
+        "Master": {
+          "all_original_nonterrain_payloads_equal": true,
+          "untouched_forest_groups": 57,
+          "titans": 3,
+          "building_maps": 10,
+          "bytes": 6634794,
+          "sha256": "7d9fa0f23f66f3668b467d56103446fda65d01f2ce5c113fa6796b3ac39bcef2"
+        }
+      },
+      "native_contact_samples": 55,
+      "native_intersections": [],
+      "max_transition_centroid_error_m": 6.787237438743432e-12,
+      "max_shared_boundary_error_m": 0.0,
+      "actual_frame_metrics": {
+        "landscape": {
+          "front": {
+            "ssim": 0.9998000703791078,
+            "dark_geometry_mask_iou": 0.9998767101928036,
+            "pixel_change": 1474,
+            "mean_error": 0.009743994815084863
+          },
+          "macro": {
+            "ssim": 0.9999195824983494,
+            "dark_geometry_mask_iou": 0.9999332915293584,
+            "pixel_change": 830,
+            "mean_error": 0.0061601247620204965
+          },
+          "overhead": {
+            "ssim": 0.9998623660352594,
+            "dark_geometry_mask_iou": 1.0,
+            "pixel_change": 3165,
+            "mean_error": 0.00951512942034269
+          }
+        },
+        "portrait": {
+          "front": {
+            "ssim": 0.9993820142619707,
+            "dark_geometry_mask_iou": 0.9996118345331859,
+            "pixel_change": 2561,
+            "mean_error": 0.02242828708582133
+          },
+          "macro": {
+            "ssim": 0.9999723833996256,
+            "dark_geometry_mask_iou": 1.0,
+            "pixel_change": 116,
+            "mean_error": 0.0015419740077274324
+          },
+          "overhead": {
+            "ssim": 0.9998429347796725,
+            "dark_geometry_mask_iou": 0.9999006912597669,
+            "pixel_change": 2742,
+            "mean_error": 0.011579440346563634
+          }
+        }
+      }
     }
   ],
   "limits": [
