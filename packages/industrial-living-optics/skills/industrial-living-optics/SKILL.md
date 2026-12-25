@@ -131,3 +131,7 @@ For the current industrial world enrich the previously rejected pristine look: i
 Mandatory see portable/APPROVED-COLOSSUS-STENCIL.md, real attached marks and geometry, same-source runtime optimization and true motion clearance.
 
 Mandatory plan: portable/PLAN-MECHANISMS-RU.md. Each applicable pass must produce a measured real visual improvement under M01–M14, preserve accepted quality and validate plan_pass before declaring acceptance.
+
+
+## Single-world mobile integration (0.8.25)
+Read `portable/ALL-SCENES-MOBILE-INTEGRATION.md` before combining scenes. `portable/donor-static-batch.js` is a compatible host adapter; verify exact visual/animation preservation.
