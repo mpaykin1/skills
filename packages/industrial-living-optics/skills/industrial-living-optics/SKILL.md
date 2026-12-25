@@ -171,3 +171,6 @@ See [M14-ROOF-DRIFT-REVIEW](portable/m14/M14-ROOF-DRIFT-REVIEW.md). Use independ
 
 ## M14b organic existing snow terrain (0.8.37)
 See [M14B-ORGANIC-SNOW-TERRAIN](portable/m14b/M14B-ORGANIC-SNOW-TERRAIN.md). Use deterministic correlated wind deformation on the actual indexed terrain only within protected route/near-ground footprints/perimeter masks; reuse existing albedo/roughness canvases and unchanged shared bump, add continuous derivative-filtered nonperiodic optical grain with bounded vertex mask. No new texture, draw, triangle or human motion, no snow/body heat or exact articulation. Check actual top-down/close texture, native 23 phases, exact selection and route/autoplay after every improvement. Full art/physical device/all-object coverage remains HOLD.
+
+## M14c actual organic deciduous branch density (0.8.38)
+See [M14C-ORGANIC-BRANCHES](portable/m14c/M14C-ORGANIC-BRANCHES.md). Grow jointed source-anchored asymmetric forks/twigs inside actual crown and obstacle clearance; metric bark UV and original material batching; unchanged original wind for already animated trees only. Check native overhead/close, actual selection and phase return, all phases and route/autoplay. No new authored human motion, snow/body heat or exact articulation. Full art/physical device/all-object acceptance remains HOLD.

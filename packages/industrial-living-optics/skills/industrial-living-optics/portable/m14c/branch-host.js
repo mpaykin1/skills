@@ -1,0 +1,18 @@
+function m14cEnrichTrees(){
+ const out={trees:[],forks:0,twigs:0,triangles:0,sourceVertices:0,sourceRngPreserved:true,maxWindContactError:0,minAttachmentMargin:1e9,maxOutside:0,minHeight:1e9,maxObstacleOverlap:0,actualTubeChecks:0,actualVertexChecks:0};
+ S.updateMatrixWorld(true);const skip=new Set([...windDeciduous,mainFir,car,hero.g]),staticBoxes=[];
+ S.traverse(o=>{if(!o.isMesh||o.material?.transparent||!o.geometry?.attributes.position)return;for(let p=o;p&&p!==S;p=p.parent)if(skip.has(p))return;let b=new T.Box3().setFromObject(o);if(!b.isEmpty()&&b.max.y>2.6&&b.min.y<12&&b.max.x-b.min.x<40&&b.max.z-b.min.z<40)staticBoxes.push(b);});
+ const oldBounds=windDeciduous.map(g=>new T.Box3().setFromObject(g)),firBound=new T.Box3().setFromObject(mainFir);
+ for(let i=0;i<windDeciduous.length;i++){let tree=windDeciduous[i],anchors=tree.userData.m14cAnchors,old=oldBounds[i],wind=[0,1,3].includes(i),position=tree.position,local=b=>({min:b.min.clone().sub(position).toArray(),max:b.max.clone().sub(position).toArray()}),bounds=local(old),obs=staticBoxes.filter(b=>b.max.x>old.min.x-.2&&b.min.x<old.max.x+.2&&b.max.z>old.min.z-.2&&b.min.z<old.max.z+.2).map(local);
+ for(let [j,b] of oldBounds.entries())if(j!==i&&b.intersectsBox(old))obs.push(local(b));if(firBound.intersectsBox(old))obs.push(local(firBound));
+ let plan=m14cPlan(anchors,bounds,obs,21831+i*503,wind),pos=[],uv=[],idx=[],forkN=0,twigN=0,contactError=0,margin=1e9;
+ for(let f of plan.forks){let e=wind?m14cWindError(f.sourceA,f.sourceB,f.t):0;if(e+f.paths[0].radii[0]>=f.parentRadius*.95)continue;forkN++;contactError=Math.max(contactError,e);margin=Math.min(margin,f.parentRadius-f.paths[0].radii[0]-e);
+  for(let [j,path] of f.paths.entries()){if(j){let ee=wind?m14cWindError(path.parentSeg[0],path.parentSeg[1],path.parentT):0;if(ee+path.radii[0]>=path.parentRadius*.96)continue;twigN++;contactError=Math.max(contactError,ee);margin=Math.min(margin,path.parentRadius-path.radii[0]-ee);}
+   let q=m14cTube(path,(i*.173+f.anchor*.071+j*.13)%1),off=pos.length/3,verts=[];for(let k=0;k<q.positions.length;k+=3)verts.push(q.positions.slice(k,k+3));let actual=m14cAabb(verts,plan.margin);if(actual.min.some((x,k)=>x<bounds.min[k]-1e-6)||actual.max.some((x,k)=>x>bounds.max[k]+1e-6)||obs.some(o=>m14cHits(actual,o)))throw Error("M14c actual branch clearance");out.actualTubeChecks++;out.actualVertexChecks+=verts.length;pos.push(...q.positions);uv.push(...q.uv);for(let k of q.indices)idx.push(k+off);
+  }
+ }
+ if(pos.length){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();geo.computeBoundingBox();let b=geo.boundingBox;let outside=Math.max(0,...b.min.toArray().map((x,k)=>bounds.min[k]-x),...b.max.toArray().map((x,k)=>x-bounds.max[k]));let min=b.min.y;if(outside>1e-6||min<2.75)throw Error('M14c branch outside protected crown');let m=new T.Mesh(geo,bark);m.castShadow=true;m.receiveShadow=true;m.userData.m14cExtra=true;m.userData.pickName='Новые ветвистые сучья';tree.add(m);out.maxOutside=Math.max(out.maxOutside,outside);out.minHeight=Math.min(out.minHeight,min);out.sourceVertices+=geo.attributes.position.count;out.triangles+=geo.index.count/3;}
+ delete tree.userData.m14cAnchors;out.forks+=forkN;out.twigs+=twigN;out.maxWindContactError=Math.max(out.maxWindContactError,contactError);out.minAttachmentMargin=Math.min(out.minAttachmentMargin,margin);out.trees.push({i,wind,forks:forkN,twigs:twigN,tries:plan.tries,rejected:plan.rejected,obstacles:obs.length,contactError,margin:margin===1e9?null:margin});
+ }
+ out.obstacleBoxes=staticBoxes.length;window.__winterBranchAudit=out;
+}
