@@ -59,3 +59,6 @@ Independent seeded actual watertight layered bark plate mesh generated locally o
 
 ### W09-Q original subtractive masonry + shared weather atlas
 Original approved 8-house procedural geometry only; subtractive stone corner deformation and actual recessed ring/floor, exact source/native triangle validation with copyrighted game assets excluded. One own procedural world-warped atlas, no borrowed texture images. Blender CPU Cycles and official Intel OIDN CPU actual. Native original BYTE_COLOR protected attribute regression detected and corrected by restoring exact unchanged corner source colors and barycentric colors at new eroded geometry; actual paired native render and neutral clay diagnostic explicitly labeled. Browser matched exact visual index gate accepted. Public source-only mirror contains code and summarized geometry proof, never raw private GLB/HTML/BLEND, external reference frames/audio.
+
+### W10-R original roof slate failure geometry
+Three structural closed tile failure types, real source/native baseline geometry and protected original substrate. Existing Q shared procedural atlas reused with no extra texture bytes; native original BYTE_COLOR/UV protected. Actual browser and Blender Cycles CPU/Intel OIDN CPU matched macro evidence, not cross-renderer art parity. Public source-only mirror: no raw GLB, HTML, BLEND, reference frames, or audio.
