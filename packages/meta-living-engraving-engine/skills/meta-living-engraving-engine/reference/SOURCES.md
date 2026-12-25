@@ -50,3 +50,6 @@ Reuses the original approved procedural architecture export, three original proc
 
 ### W06-M original terrain geometry
 Original seeded heightfield, analytic foliage relief, own mesh prototypes and coordinate-hash materials. No borrowed geometry, terrain photos, music, original video frames or raw private source resources. Native Blender CPU Cycles and official Intel OIDN 2.3.3 CPU, Three.js MIT inherited authorized local input. Public snapshot is source-only; previous exact owner-approved HTMLs and native assets retained privately.
+
+### W07-N original bark + physical root contact response
+Own deterministic path-local radial/arclength grain, anisotropic multiscale fissures and differential bump, non-repeated procedural material. Contact mask uses actual authorized, self-generated accepted trunk/root/stone paths and elevation-gated terrain, no copied visual source or imagery. Original CPU Blender Cycles dielectric PBR and optional explicit paired inspection lamp (not installed in gameplay scene), Intel OIDN 2.3.3 CPU actual. Three.js existing MIT authorized source, no third party picture, model, binary, HTML, audio or original reference frames in source-only mirror.
