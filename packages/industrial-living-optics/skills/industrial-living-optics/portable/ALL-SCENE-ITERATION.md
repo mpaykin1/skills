@@ -21,3 +21,5 @@ For the current industrial world enrich the previously rejected pristine look: i
 
 ## Owner approved cast housing and large surface stencils
 Mandatory see APPROVED-COLOSSUS-STENCIL.md, real attached marks and geometry, same-source runtime optimization and true motion clearance.
+
+Mandatory plan: PLAN-MECHANISMS-RU.md. Each applicable pass must produce a measured real visual improvement under M01–M14, preserve accepted quality and validate plan_pass before declaring acceptance.

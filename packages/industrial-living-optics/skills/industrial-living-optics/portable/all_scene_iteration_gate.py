@@ -12,6 +12,7 @@ from math import isfinite
 ROUTES = ("atlas", "lithium", "error_repair", "math_accuracy", "animation_quality")
 METRICS = ("bytes", "draw_calls", "triangles", "frame_ms_p95", "memory_bytes")
 ORIENTATIONS = ("portrait", "landscape")
+MECHANISM_PLAN_STAGES = tuple(f"M{i:02}" for i in range(1,15))
 
 def sha(s):
     return isinstance(s, str) and len(s) == 64 and all(c in "0123456789abcdef" for c in s)
@@ -213,6 +214,29 @@ def validate(r, evidence_root):
                 require(valid,"invalid actual atlas comparison: "+k)
                 if valid:
                     require(after<=before or opt.get(k+"_increase_justified") is True,"unjustified atlas cost increase: "+k)
+            plan=reference.get("plan_pass",{})
+            require(plan.get("schema") == "MECHANISM-PLAN-1","mandatory iterative mechanism plan receipt absent")
+            stage=plan.get("chosen_stage")
+            require(stage in MECHANISM_PLAN_STAGES,"invalid mechanism plan stage")
+            require(plan.get("next_stage") in MECHANISM_PLAN_STAGES,"next mechanism plan stage absent")
+            stages=plan.get("stage_status",{})
+            require(isinstance(stages,dict) and set(stages)==set(MECHANISM_PLAN_STAGES) and all(v in ("not_started","in_progress","blocked","accepted") for v in stages.values()),"full plan progress inventory absent")
+            require(isinstance(plan.get("concrete_visual_change"),str) and len(plan["concrete_visual_change"].strip())>=12,"mechanism visual change absent")
+            require(isinstance(plan.get("mechanism_ids"),list) and bool(plan["mechanism_ids"]) and all(isinstance(x,str) and x.strip() for x in plan["mechanism_ids"]),"affected mechanism IDs absent")
+            require(plan.get("baseline_sha256")==r.get("baseline_sha256") and plan.get("candidate_sha256")==r.get("candidate_sha256") and plan.get("baseline_sha256")!=plan.get("candidate_sha256"),"plan source identity or changed source not proven")
+            require(plan.get("matched_camera_light_phase") is True,"visual comparison conditions unmatched")
+            require(plan.get("visual_improved") is True and plan.get("accepted_features_preserved") is True,"real visual improvement/nonregression absent")
+            require(plan.get("baseline_frame_evidence")!=plan.get("candidate_frame_evidence"),"same frame cannot prove visual improvement")
+            m=plan.get("metric",{})
+            require(isinstance(m.get("name"),str) and bool(m["name"].strip()) and isinstance(m.get("unit"),str) and bool(m["unit"].strip()),"concrete before/after metric absent")
+            before,after=m.get("before"),m.get("after")
+            valid=all(isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) for v in (before,after))
+            require(valid and ((m.get("direction")=="increase" and after>before) or (m.get("direction")=="decrease" and after<before)),"selected visual metric did not improve")
+            if isinstance(stages,dict) and stage in MECHANISM_PLAN_STAGES and stages.get(stage)=="accepted":
+                require(plan.get("stage_criteria_verified") is True,"plan stage accepted without actual criterion verification")
+                proof(plan.get("stage_acceptance_evidence"),"chosen stage acceptance")
+            for k in ("baseline_frame_evidence","candidate_frame_evidence","metric_evidence","motion_collision_evidence","optimization_evidence","progress_evidence"):
+                proof(plan.get(k),"mechanism plan "+k)
             for k in ("default_frame_evidence","closeup_frame_evidence","other_sides_evidence","surface_geometry_evidence","moving_clearance_evidence","atlas_runtime_evidence"):
                 proof(reference.get(k),"industrial approved reference "+k)
         proof(mechanisms.get("damage_geometry_evidence"),"close-up of actual dents, holes and worn edges")

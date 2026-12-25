@@ -1,7 +1,7 @@
 """Synthetic unit fixtures only: these are NOT real rendering/device evidence."""
 import copy,hashlib,tempfile,unittest
 from pathlib import Path
-from all_scene_iteration_gate import validate, ROUTES, METRICS
+from all_scene_iteration_gate import validate, ROUTES, METRICS, MECHANISM_PLAN_STAGES
 class Gate(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);p=self.root/"synthetic-fixture.txt";p.write_bytes(b"unit-test-only")
@@ -15,6 +15,8 @@ class Gate(unittest.TestCase):
         self.r["mechanism_appearance"]={"present":True,"inventory_evidence":d,"real_detail_geometry":True,"physically_correct_kinematics":True,"material_wear_families":4,"real_irregular_damage":True,"wear_families":6,"kinematic_clearance_preserved":True,"steam_applicable":True,"leaking_holes":1,"dry_holes":2,"steam_source_registered_to_actual_hole":True,"steam_motion_verified":True,"steam_evidence":d,"damage_geometry_evidence":d,"top_detail_readable":True,"all_sides_inspectable":True,"concrete_enhancement":True,"top_evidence":d,"closeup_evidence":d,"motion_evidence":d,"enhancement_evidence":d}
         self.r["mechanism_appearance"]["grime_markings_metals"]={"present":True,"inventory_evidence":d,"same_baseline_and_scale":True,"noncompounding_target":True,"baseline_source_sha256":d,"grime":{"metric":"matched surface m2","baseline":10,"actual":17,"evidence":d},"marks_metal_accents":{"metric":"matched explicit attached feature count","baseline":10,"actual":17,"evidence":d},"diegetic_worn_signs":True,"no_ui_labels":True,"metal_families":["copper","brass","aluminium"],"local_specular_preserved":True,"readable_lighting":True,"closeup_evidence":d}
         self.r["mechanism_appearance"]["approved_colossus_reference"]={"applicable":True,"inventory_evidence":d,"reference_sha256":d,"owner_approved_reference":True,"rounded_cast_casing_geometry":True,"large_physically_attached_stencils":True,"default_view_legibility":True,"actual_closeup_legibility":True,"varied_weathered_metals":True,"moving_clearance_verified":True,"selective_motivated_light":True,"not_a_billboard":True,"atlas_optimization":{"same_camera_and_quality":True,"one_renderer":True,"no_second_animation_loop":True,"textures_before":15,"textures_after":1,"atlas_pixels_before":153600,"atlas_pixels_after":131072,"draw_calls_before":150,"draw_calls_after":149},"default_frame_evidence":d,"closeup_frame_evidence":d,"other_sides_evidence":d,"surface_geometry_evidence":d,"moving_clearance_evidence":d,"atlas_runtime_evidence":d}
+        q=self.root/"synthetic-after.txt";q.write_bytes(b"another unit-test-only fixture");n=hashlib.sha256(q.read_bytes()).hexdigest();self.r["evidence"][n]=q.name;self.r["candidate_sha256"]=n
+        self.r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"]={"schema":"MECHANISM-PLAN-1","chosen_stage":"M01","next_stage":"M04","stage_status":{x:"in_progress" if x=="M01" else "not_started" for x in MECHANISM_PLAN_STAGES},"concrete_visual_change":"synthetic fixture change only","mechanism_ids":["pump"],"baseline_sha256":d,"candidate_sha256":n,"matched_camera_light_phase":True,"visual_improved":True,"accepted_features_preserved":True,"baseline_frame_evidence":d,"candidate_frame_evidence":n,"metric":{"name":"synthetic metric","unit":"m2","before":1,"after":2,"direction":"increase"},"metric_evidence":d,"motion_collision_evidence":d,"optimization_evidence":d,"progress_evidence":d}
         for i in ["courtyard","fight","factory"]:self.r["scenes"].append({"id":i,"world_id":"w","source_sha256":d,"native_rendered":True,"autonomous_animation_verified":True,"native_frame_evidence":d,"animation_evidence":d,"orientation_evidence":{"portrait":d,"landscape":d},"graphics_non_regression":True,"animation_non_regression":True,"comparison_evidence":d})
         for a,b in [("courtyard","fight"),("fight","factory")]:self.r["connections"].append({"a":a,"b":b,"continuous_geometry":True,"traversal_evidence":d})
     def tearDown(self):self.tmp.cleanup()
@@ -74,6 +76,16 @@ class Gate(unittest.TestCase):
     def test_approved_body_clearance(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"].update(moving_clearance_verified=False))
     def test_approved_invalid_atlas(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["atlas_optimization"].update(atlas_pixels_after=999999))
     def test_approved_no_real_frames(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"].pop("closeup_frame_evidence"))
+    def test_plan_missing(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"].pop("plan_pass"))
+    def test_plan_invalid_stage(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"].update(chosen_stage="M99"))
+    def test_plan_missing_progress(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"]["stage_status"].pop("M14"))
+    def test_plan_metric_no_gain(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"]["metric"].update(after=1))
+    def test_plan_wrong_direction(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"]["metric"].update(direction="decrease"))
+    def test_plan_unchanged_source(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"].update(candidate_sha256=r["baseline_sha256"]))
+    def test_plan_reused_frame(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"].update(candidate_frame_evidence=self.d))
+    def test_plan_no_visual_gain(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"].update(visual_improved=False))
+    def test_plan_unjustified_acceptance(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"]["stage_status"].update(M01="accepted"))
+    def test_plan_no_optimization_proof(self):self.check(lambda r:r["mechanism_appearance"]["approved_colossus_reference"]["plan_pass"].pop("optimization_evidence"))
     def test_evidence_tampered(self):
         (self.root/"synthetic-fixture.txt").write_bytes(b"altered")
         self.assertTrue(validate(self.r,self.root))
