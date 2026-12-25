@@ -156,3 +156,6 @@ Read [portable/m09/M09-PUMP-INERTIA.md](portable/m09/M09-PUMP-INERTIA.md). Actua
 
 ## M10 anchored environmental steam (0.8.32)
 Read [portable/m10/M10-ANCHORED-STEAM.md](portable/m10/M10-ANCHORED-STEAM.md). Actual selected through-holes, outward normals, sampled mesh clearance at multiple pressures, fail-closed cap, coherent emission-age advection/fade and existing fixture tint in same point batch. Native depth test, no authored human motion or permanent owner exclusions changed. Full humidity art/device acceptance separate.
+
+## M11 real industrial entries (0.8.33)
+Read [portable/m11/M11-REAL-ENTRIES.md](portable/m11/M11-REAL-ENTRIES.md). Actual timber doors with grilles and hardware, front/rear transom openings and wood purlins under surviving roof, five existing workshops; per-piece actual machine clearance, original footprint, batched component ray picking. Preserve original steam, light and authored human motion. Full art/device acceptance separate.
