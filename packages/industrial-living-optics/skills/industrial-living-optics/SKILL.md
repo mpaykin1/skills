@@ -153,3 +153,6 @@ Read [portable/m07/M07-PIPE-JOINTS.md](portable/m07/M07-PIPE-JOINTS.md). Actual 
 
 ## M09 load-coupled pump flywheel (0.8.31)
 Read [portable/m09/M09-PUMP-INERTIA.md](portable/m09/M09-PUMP-INERTIA.md). Actual crank-slider load, periodic inertial energy and pressure response, preserved spatial path and mean cycle period, native world-contact/phase and A/B/A. Full artwork/device acceptance separate. Future applicable architecture: avoid bare wall-shell ruins; incorporate actual doors/windows with grilles and wooden beams. M09 only changes pump motion.
+
+## M10 anchored environmental steam (0.8.32)
+Read [portable/m10/M10-ANCHORED-STEAM.md](portable/m10/M10-ANCHORED-STEAM.md). Actual selected through-holes, outward normals, sampled mesh clearance at multiple pressures, fail-closed cap, coherent emission-age advection/fade and existing fixture tint in same point batch. Native depth test, no authored human motion or permanent owner exclusions changed. Full humidity art/device acceptance separate.
