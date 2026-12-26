@@ -14,13 +14,26 @@ export function furnish(THREE,interior,{seed=1}={}){
  }
  const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),brass);knob.position.set(sign*.1,1.03,.91);door.hinge.add(knob);
  }
+ // Brass escutcheons and hinge barrels, attached to the original door.
+ for(const sign of [-1,1]){
+ box(door.hinge,.014,.19,.085,sign*.082,1.03,.91,brass);
+ for(const yy of [.22,1.82])cylinder(door.hinge,.018,.018,.13,sign*.065,yy,.035,brass);
+ }
  const table=new THREE.Group();table.position.set(4.3,0,z+.95);table.rotation.y=.025*Math.sin(seed+i);root.add(table);
  box(table,.65,.07,1.35,0,.83,0,wood);
  for(const x of [-.25,.25])for(const zz of [-.58,.58])cylinder(table,.035,.023,.79,x,.395,zz,wood);
  box(table,.53,.16,1.2,0,.71,0,wood);
+ for(const zz of [-.3,.3]){
+ box(table,.035,.12,.53,-.28,.71,zz,dark);
+ box(table,.025,.085,.48,-.302,.71,zz,wood);
+ const pull=cylinder(table,.012,.012,.12,-.33,.71,zz,brass);pull.rotation.x=Math.PI/2;
+ }
+ for(const x of [-.25,.25])for(const zz of [-.58,.58])for(const yy of [.12,.56,.73])cylinder(table,.044,.034,.045,x,yy,zz,wood);
  interior.colliders.push(box(table,.58,.65,1.25,0,.33,0,new THREE.MeshBasicMaterial({visible:false})));
  const frame=new THREE.Group();frame.position.set(4.98,1.85,z+.95);frame.rotation.y=Math.PI/2+.035*Math.sin(i+seed);root.add(frame);
  box(frame,.68,.86,.045,0,0,0,dark);box(frame,.55,.72,.048,0,0,.015,wood);
+ for(const x of [-.31,.31])box(frame,.055,.83,.065,x,0,.025,wood);
+ for(const y of [-.4,.4])box(frame,.65,.055,.065,0,y,.025,wood);
  const chair=new THREE.Group();chair.position.set(3.2,0,z-1.3);chair.rotation.y=.18*Math.sin(seed+i);root.add(chair);
  box(chair,.46,.07,.46,0,.48,0,wood);
  for(const x of [-.18,.18])for(const zz of [-.18,.18])cylinder(chair,.025,.019,.46,x,.23,zz,wood);
