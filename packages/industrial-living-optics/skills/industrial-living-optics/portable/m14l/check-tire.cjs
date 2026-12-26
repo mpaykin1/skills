@@ -1,0 +1,7 @@
+const assert=require('assert'),{m14lPlan,m14lArea,m14lClip}=require('./tire-contact.js');
+let seed=0x42af9179,rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};let checks=0,maxPlaneError=0,maxResidual=0,minCoverage=1,neg=0;
+for(let i=0;i<12000;i++){let cx=-12+8*rand(),cz=-145+108*rand(),a=rand()*6.28,hx=.12+.12*rand(),hz=.32+.16*rand(),sx=(rand()-.5)*.20,sz=(rand()-.5)*.18,h=.005+.035*rand(),c=Math.cos(a),s=Math.sin(a),v=(x,z)=>[cx+c*x+s*z,h+sx*x+sz*z,cz-s*x+c*z];let p=[v(-hx*1.5,-hz*1.5),v(hx*1.5,-hz*1.5),v(hx*1.5,hz*1.5),v(-hx*1.5,hz*1.5)],tri=[[p[0],p[1],p[2]],[p[0],p[2],p[3]]];let q=m14lPlan(tri,cx,cz,a,hx,hz);assert(q.active);assert(Math.abs(q.sx-sx)<1e-8&&Math.abs(q.sz-sz)<1e-8);assert(Math.abs(q.h-h-.00045)<1e-8);maxPlaneError=Math.max(maxPlaneError,Math.abs(q.h-h-.00045));maxResidual=Math.max(maxResidual,q.residual);minCoverage=Math.min(minCoverage,q.coverage);checks+=4;
+ for(let k=0;k<8;k++){let x=(rand()*2-1)*hx,z=(rand()*2-1)*hz,road=h+sx*x+sz*z,plane=q.h+q.sx*x+q.sz*z,old=-.018+.10*rand(),after=Math.max(old,plane);assert(after-road>=.00044999);assert(after>=old);checks+=2;}}
+for(let i=0;i<2000;i++){let q=m14lPlan([[[0,0,0],[.1,0,0],[0,0,.1]]],1+i,1,0,.18,.44);assert(!q.active);checks++}
+for(let x of [[[],NaN,0,0,.2,.4],[[],0,0,0,0,.4],[[],0,0,0,.2,-.4],[null,0,0,0,.2,.4]]){assert.throws(()=>m14lPlan(...x));neg++}
+console.log(JSON.stringify({planes:12000,disjoint:2000,checks,negatives:neg,maxPlaneError,maxResidual,minCoverage}));
