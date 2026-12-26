@@ -1,7 +1,7 @@
 import {agedMaterial} from './materials.mjs';
 export function furnish(THREE,interior,{seed=1}={}){
  const wood=agedMaterial(THREE,{seed,kind:'wood'}), dark=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.88}), brass=new THREE.MeshStandardMaterial({color:0x76613a,metalness:.65,roughness:.48});
- const root=interior.root,rockers=[];
+ const root=interior.root,rockers=[],curtains=[],lamps=[];
  const cloth=new THREE.MeshStandardMaterial({color:0x51483e,roughness:1,side:THREE.DoubleSide});
  const rugMat=agedMaterial(THREE,{seed:seed+31});rugMat.color.setHex(0x695047);
  function box(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
@@ -30,7 +30,7 @@ export function furnish(THREE,interior,{seed=1}={}){
  const pendant=new THREE.Group();pendant.position.set(3.15,3.05,z);root.add(pendant);
  cylinder(pendant,.009,.009,.42,0,-.21,0,dark);
  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.075,.24,.18,24,1,true),new THREE.MeshStandardMaterial({color:0x625344,roughness:.85,side:THREE.DoubleSide}));shade.position.y=-.49;pendant.add(shade);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshStandardMaterial({color:0xbda481,emissive:0x9b7040,emissiveIntensity:.3}));bulb.position.y=-.53;pendant.add(bulb);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshStandardMaterial({color:0xbda481,emissive:0x9b7040,emissiveIntensity:.3}));bulb.position.y=-.53;pendant.add(bulb);const warm=new THREE.PointLight(0xffc68a,.7,3,2);warm.position.y=-.58;pendant.add(warm);lamps.push({warm,bulb,phase:i*2.7});
  const cracks=new THREE.BufferGeometry();const lines=[];
  for(let j=0;j<7;j++){const a=j*2.399+i;let y=.18,zz=.12;for(let k=0;k<4;k++){const ny=THREE.MathUtils.clamp(y+Math.sin(a+k*.6)*.13,-.64,.64),nz=THREE.MathUtils.clamp(zz+Math.cos(a+k*.7)*.12,-.55,.55);lines.push(-.016,y,zz,-.016,ny,nz);y=ny;zz=nz;}}
  cracks.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));windowGroup.add(new THREE.LineSegments(cracks,new THREE.LineBasicMaterial({color:0x8d9da4,transparent:true,opacity:.55})));
@@ -73,10 +73,10 @@ export function furnish(THREE,interior,{seed=1}={}){
  }
  const g=new THREE.PlaneGeometry(.72,1.5,32,12),p=g.attributes.position;
  for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j);p.setZ(j,.045*Math.sin(x*55)+.018*Math.sin(y*7+x*12));}g.computeVertexNormals();
- const curtain=new THREE.Mesh(g,cloth);curtain.position.set(4.85,1.85,z-1.35);curtain.rotation.y=-Math.PI/2;root.add(curtain);curtain.castShadow=true;
+ const curtain=new THREE.Mesh(g,cloth);curtain.position.set(4.85,1.85,z-1.35);curtain.rotation.y=-Math.PI/2;root.add(curtain);curtain.castShadow=true;curtains.push({g,p,base:p.array.slice(),phase:i});
 
  }
  const originalUpdate=interior.update.bind(interior);let time=0;
- interior.update=(dt,...args)=>{originalUpdate(dt,...args);time+=Math.max(0,dt);for(const {chair,phase} of rockers){const angle=.035*Math.sin(time*1.6+phase);chair.rotation.x=angle;chair.position.y=.025*Math.abs(Math.sin(angle));}};
+ interior.update=(dt,...args)=>{originalUpdate(dt,...args);time+=Math.max(0,dt);for(const {warm,bulb,phase} of lamps){const v=.75+.15*Math.sin(time*7+phase)+.08*Math.sin(time*19+phase);warm.intensity=v;bulb.material.emissiveIntensity=v*.4;}for(const {g,p,base,phase} of curtains){for(let j=0;j<p.count;j++){const y=base[j*3+1];p.setZ(j,base[j*3+2]+.025*(.75-y)*Math.sin(time*1.8+base[j*3]*9+phase));}p.needsUpdate=true;g.computeVertexNormals();}for(const {chair,phase} of rockers){const angle=.035*Math.sin(time*1.6+phase);chair.rotation.x=angle;chair.position.y=.025*Math.abs(Math.sin(angle));}};
  root.updateMatrixWorld(true);return interior;
 }
