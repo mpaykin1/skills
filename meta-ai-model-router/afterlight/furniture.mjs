@@ -1,0 +1,32 @@
+import {agedMaterial} from './materials.mjs';
+export function furnish(THREE,interior,{seed=1}={}){
+ const wood=agedMaterial(THREE,{seed,kind:'wood'}), dark=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.88}), brass=new THREE.MeshStandardMaterial({color:0x76613a,metalness:.65,roughness:.48});
+ const root=interior.root;
+ function box(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
+ function cylinder(parent,r1,r2,h,x,y,z,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+ for(const [i,door] of interior.doors.entries()){
+ const z=(i+.5)*4.8;
+ for(const sign of [-1,1]){
+ for(const y of [.57,1.59]){
+ box(door.hinge,.018,.82,.78,sign*.048,y,.5,dark);
+ for(const zz of [.12,.88])box(door.hinge,.035,.86,.055,sign*.06,y,zz,wood);
+ for(const yy of [y-.41,y+.41])box(door.hinge,.035,.055,.8,sign*.06,yy,.5,wood);
+ }
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),brass);knob.position.set(sign*.1,1.03,.91);door.hinge.add(knob);
+ }
+ const table=new THREE.Group();table.position.set(4.3,0,z+.95);table.rotation.y=.025*Math.sin(seed+i);root.add(table);
+ box(table,.65,.07,1.35,0,.83,0,wood);
+ for(const x of [-.25,.25])for(const zz of [-.58,.58])cylinder(table,.035,.023,.79,x,.395,zz,wood);
+ box(table,.53,.16,1.2,0,.71,0,wood);
+ interior.colliders.push(box(table,.58,.65,1.25,0,.33,0,new THREE.MeshBasicMaterial({visible:false})));
+ const frame=new THREE.Group();frame.position.set(4.98,1.85,z+.95);frame.rotation.y=Math.PI/2+.035*Math.sin(i+seed);root.add(frame);
+ box(frame,.68,.86,.045,0,0,0,dark);box(frame,.55,.72,.048,0,0,.015,wood);
+ const chair=new THREE.Group();chair.position.set(3.2,0,z-1.3);chair.rotation.y=.18*Math.sin(seed+i);root.add(chair);
+ box(chair,.46,.07,.46,0,.48,0,wood);
+ for(const x of [-.18,.18])for(const zz of [-.18,.18])cylinder(chair,.025,.019,.46,x,.23,zz,wood);
+ for(const x of [-.19,.19])box(chair,.045,.65,.045,x,.81,-.2,wood);
+ for(let j=0;j<3;j++)box(chair,.36,.055,.035,0,.65+j*.18,-.2,wood);
+ interior.colliders.push(box(chair,.46,.48,.46,0,.24,0,new THREE.MeshBasicMaterial({visible:false})));
+ }
+ root.updateMatrixWorld(true);return interior;
+}
