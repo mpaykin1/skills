@@ -78,3 +78,7 @@ Actual source visibility computed from the previously authored W13 window and ar
 
 ## W15 exact authorized model and motion source
 Original user-authorized procedural titan meshes and accepted Mesh2Motion CC0 donor clips (pinned commit 342da14956893dab0d2a4687588c2ce09f423e01) only. Exact GLB digests: mountain 046bfbf43f5a976221412613a6d46e211375e288a6cdf03f2446d276ca42f975, rootwood 45d81c953d49dd2a1d1da542592d82742f3beb04ef6f8a870e0b2ca343bd3213, foundry 21fccb392f118ee3705b332e593ad958f5d5202601c1bd2c1f3a9c4cae381fda. Original user-authorized Archivist HQ SHA d15a0ae9fe96bbb013a93b77af1527f30cab0e985b0ee20272e37d38f2f1f5f3; official decoder reconstruction SHA4676d5c3b372dcc0b4839bba8bb5c12c92845ac80d68134066db6ddb318b62ce. Asset packs private owner Library only; source-only repository contains integration tools and hashes, no raw/encoded asset payload. No third party game assets or music.
+
+
+## W16 exact whole-world pack transport
+All inputs are exact user-authorized W15 original scene data and existing approved renderer, fflate gzip/Base91 and original procedural source. No external source assets, new decoder, donor or generated model. Reversible byte-plane packing and range-guarded typed attributes only. Optional color-only experiment uses original authorized color textures and measured separate candidate; never changes source normal/metal/roughness/emission or body motion. Binary/HTML/native outputs private Library only; source mirror contains scripts, compact measured receipts and source provenance.
