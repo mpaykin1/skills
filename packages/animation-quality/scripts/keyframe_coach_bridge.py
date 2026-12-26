@@ -13,7 +13,7 @@ import bpy
 
 UPSTREAM = "87a7111930880b7cf3ee1e5c5309173e801dd9e5"
 EXPECTED_SHA256 = "fe826504d6b5e3b6a221b079285536e7a691a8909e42c944b7da7599fb2bcdd6"
-VENDOR = Path(__file__).resolve().parent / "vendor" / "keyframe-coach" / "audit.py"
+VENDOR = (Path(__file__).resolve().parents[3] / "integrations" / "yoru-skillvault" / "vendor" / "keyframe-coach" / "scripts" / "audit.py")
 
 
 def run(args):
@@ -35,6 +35,8 @@ def run(args):
             raise ValueError("feet audit requires unparented unconstrained armature object")
         if len(set(args.feet)) != len(args.feet) or any(n not in obj.pose.bones for n in args.feet):
             raise ValueError("feet must be unique existing bone names")
+    if not VENDOR.is_file() or not (VENDOR.parent.parent / "LICENSE").is_file():
+        raise ValueError("shared Keyframe Coach missing; use a complete META skills repository checkout")
     if hashlib.sha256(VENDOR.read_bytes()).hexdigest() != EXPECTED_SHA256:
         raise ValueError("pinned Keyframe Coach source hash mismatch")
     spec = importlib.util.spec_from_file_location("keyframe_coach_pinned", VENDOR)
