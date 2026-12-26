@@ -1,5 +1,6 @@
 # META Asset Evolution
 
-Current candidate: [20261226-corsa-v1](checkpoints/20261226-corsa-v1/README.md).
+Current monster candidate: [Wyvern family](checkpoints/20261226-wyvern-v1/README.md).
+Previous vehicle candidate: [Corsa family](checkpoints/20261226-corsa-v1/README.md).
 
-Next: monster family. Order is monsters, characters, castles, houses, mechanisms, trees, lanterns, vehicles.
+Order: monsters, characters, castles, houses, mechanisms, trees, lanterns, vehicles.
