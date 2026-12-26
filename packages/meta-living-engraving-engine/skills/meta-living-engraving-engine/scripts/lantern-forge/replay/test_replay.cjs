@@ -1,0 +1,6 @@
+const f=require('./lamp-replay'),c=JSON.parse(require('fs').readFileSync(process.argv[2]||'lamp-commands.json')),fs=require('fs');
+let rec=[];for(let [name,data] of Object.entries(c)){let got=f(data),raw=fs.readFileSync((process.argv[3]||'masters')+'/'+name+'-high.glb'),l=raw.readUInt32LE(12),j=JSON.parse(raw.toString('utf8',20,20+l)),b=raw.subarray(l+28);
+ function ac(k,T){let a=j.accessors[k],v=j.bufferViews[a.bufferView],q=b.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);return new T(q.buffer.slice(q.byteOffset,q.byteOffset+q.byteLength))}
+ for(let p of j.meshes[0].primitives){let g=got[p.material],stats={name,material:p.material};for(let [key,t,x] of [['POSITION',Float32Array,g.p],['NORMAL',Float32Array,g.n],['TEXCOORD_0',Float32Array,g.u],['index',Uint32Array,g.f]]){let a=ac(key==='index'?p.indices:p.attributes[key],t);if(a.length!==x.length)throw Error(name+' '+key+' '+a.length+' '+x.length);let max=0,nonzero=0;for(let i=0;i<a.length;i++){let d=Math.abs(a[i]-x[i]);max=Math.max(max,d);if(d)nonzero++}stats[key]={max,nonzero,n:a.length};}rec.push(stats)}
+}
+fs.writeFileSync(process.argv[4]||'lamp-replay-proof.json',JSON.stringify(rec,null,2));for(let k of ['POSITION','NORMAL','TEXCOORD_0','index'])console.log(k,Math.max(...rec.map(x=>x[k].max)),rec.reduce((s,x)=>s+x[k].nonzero,0));
