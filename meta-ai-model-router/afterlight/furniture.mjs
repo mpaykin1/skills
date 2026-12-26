@@ -31,6 +31,9 @@ export function furnish(THREE,interior,{seed=1}={}){
  cylinder(pendant,.009,.009,.42,0,-.21,0,dark);
  const shade=new THREE.Mesh(new THREE.CylinderGeometry(.075,.24,.18,24,1,true),new THREE.MeshStandardMaterial({color:0x625344,roughness:.85,side:THREE.DoubleSide}));shade.position.y=-.49;pendant.add(shade);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshStandardMaterial({color:0xbda481,emissive:0x9b7040,emissiveIntensity:.3}));bulb.position.y=-.53;pendant.add(bulb);
+ const cracks=new THREE.BufferGeometry();const lines=[];
+ for(let j=0;j<7;j++){const a=j*2.399+i;let y=.18,zz=.12;for(let k=0;k<4;k++){const ny=THREE.MathUtils.clamp(y+Math.sin(a+k*.6)*.13,-.64,.64),nz=THREE.MathUtils.clamp(zz+Math.cos(a+k*.7)*.12,-.55,.55);lines.push(-.016,y,zz,-.016,ny,nz);y=ny;zz=nz;}}
+ cracks.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));windowGroup.add(new THREE.LineSegments(cracks,new THREE.LineBasicMaterial({color:0x8d9da4,transparent:true,opacity:.55})));
  const table=new THREE.Group();table.position.set(4.3,0,z+.95);table.rotation.y=.025*Math.sin(seed+i);root.add(table);
  box(table,.65,.07,1.35,0,.83,0,wood);
  for(const x of [-.25,.25])for(const zz of [-.58,.58])cylinder(table,.035,.023,.79,x,.395,zz,wood);
@@ -43,7 +46,15 @@ export function furnish(THREE,interior,{seed=1}={}){
  for(const x of [-.25,.25])for(const zz of [-.58,.58])for(const yy of [.12,.56,.73])cylinder(table,.044,.034,.045,x,yy,zz,wood);
  interior.colliders.push(box(table,.58,.65,1.25,0,.33,0,new THREE.MeshBasicMaterial({visible:false})));
  const frame=new THREE.Group();frame.position.set(4.98,1.85,z+.95);frame.rotation.y=Math.PI/2+.035*Math.sin(i+seed);root.add(frame);
- box(frame,.68,.86,.045,0,0,0,dark);box(frame,.55,.72,.048,0,0,.015,wood);
+ box(frame,.68,.86,.045,0,0,0,dark);const portrait=document.createElement('canvas');portrait.width=128;portrait.height=160;const pc=portrait.getContext('2d');
+ const bg=pc.createRadialGradient(64,55,5,64,80,100);bg.addColorStop(0,'#84735b');bg.addColorStop(1,'#29251e');pc.fillStyle=bg;pc.fillRect(0,0,128,160);
+ pc.fillStyle='#292522';pc.beginPath();pc.ellipse(64,144,43,53,0,0,Math.PI*2);pc.fill();
+ pc.fillStyle='#9b8167';pc.beginPath();pc.ellipse(64,62,20,29,-.08,0,Math.PI*2);pc.fill();
+ pc.fillStyle='#40332b';pc.beginPath();pc.ellipse(62,45,22,15,-.12,0,Math.PI*2);pc.fill();
+ pc.fillStyle='#45392e';pc.fillRect(51,60,7,2);pc.fillRect(69,60,7,2);pc.fillRect(60,78,10,2);
+ for(let j=0;j<300;j++){pc.fillStyle='rgba(40,30,20,.09)';pc.fillRect((j*73+i*19)%128,(j*47)%160,2,3);}
+ const portraitTex=new THREE.CanvasTexture(portrait);portraitTex.colorSpace=THREE.SRGBColorSpace;
+ const portraitMesh=new THREE.Mesh(new THREE.PlaneGeometry(.55,.72),new THREE.MeshStandardMaterial({map:portraitTex,roughness:1}));portraitMesh.position.z=.045;frame.add(portraitMesh);
  for(const x of [-.31,.31])box(frame,.055,.83,.065,x,0,.025,wood);
  for(const y of [-.4,.4])box(frame,.65,.055,.065,0,y,.025,wood);
  const chair=new THREE.Group();chair.position.set(3.2,0,z-1.3);chair.rotation.y=.18*Math.sin(seed+i);root.add(chair);
