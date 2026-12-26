@@ -21,6 +21,16 @@ export function furnish(THREE,interior,{seed=1}={}){
  box(door.hinge,.014,.19,.085,sign*.082,1.03,.91,brass);
  for(const yy of [.22,1.82])cylinder(door.hinge,.018,.018,.13,sign*.065,yy,.035,brass);
  }
+ const windowGroup=new THREE.Group();windowGroup.position.set(4.98,1.95,z-1.35);root.add(windowGroup);
+ const glass=new THREE.MeshStandardMaterial({color:0x263b48,emissive:0x526c85,emissiveIntensity:.35,roughness:.45});
+ box(windowGroup,.025,1.35,1.15,0,0,0,glass);
+ for(const yy of [-.69,0,.69])box(windowGroup,.09,.055,1.23,-.035,yy,0,wood);
+ for(const zz of [-.59,0,.59])box(windowGroup,.09,1.43,.055,-.035,0,zz,wood);
+ const cool=new THREE.PointLight(0x829fbd,2.5,4,2);cool.position.set(-.22,0,0);windowGroup.add(cool);
+ const pendant=new THREE.Group();pendant.position.set(3.15,3.05,z);root.add(pendant);
+ cylinder(pendant,.009,.009,.42,0,-.21,0,dark);
+ const shade=new THREE.Mesh(new THREE.CylinderGeometry(.075,.24,.18,24,1,true),new THREE.MeshStandardMaterial({color:0x625344,roughness:.85,side:THREE.DoubleSide}));shade.position.y=-.49;pendant.add(shade);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshStandardMaterial({color:0xbda481,emissive:0x9b7040,emissiveIntensity:.3}));bulb.position.y=-.53;pendant.add(bulb);
  const table=new THREE.Group();table.position.set(4.3,0,z+.95);table.rotation.y=.025*Math.sin(seed+i);root.add(table);
  box(table,.65,.07,1.35,0,.83,0,wood);
  for(const x of [-.25,.25])for(const zz of [-.58,.58])cylinder(table,.035,.023,.79,x,.395,zz,wood);
