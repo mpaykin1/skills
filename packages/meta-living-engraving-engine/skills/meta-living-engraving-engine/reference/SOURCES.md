@@ -74,3 +74,7 @@ Actual closed thin panes, real folded fabric, interior reveals and native local 
 
 ### W14-V actual aperture visibility and original static exterior depth
 Actual source visibility computed from the previously authored W13 window and architecture triangle arrays; no third-party scene, bitmap, or proprietary resource. Exact source geometry preserved, real native CPU BVH independent aperture rays and exterior receiver depth, native Cycles CPU + actual official pinned Intel OIDN 2.3.3 (Apache-2.0), browser shared R8/RG8 source masks and bounded approximate physical response. Only source code and compact measured checks mirrored; private generated depth data, raw images and native/HTML remain private Library.
+
+
+## W15 exact authorized model and motion source
+Original user-authorized procedural titan meshes and accepted Mesh2Motion CC0 donor clips (pinned commit 342da14956893dab0d2a4687588c2ce09f423e01) only. Exact GLB digests: mountain 046bfbf43f5a976221412613a6d46e211375e288a6cdf03f2446d276ca42f975, rootwood 45d81c953d49dd2a1d1da542592d82742f3beb04ef6f8a870e0b2ca343bd3213, foundry 21fccb392f118ee3705b332e593ad958f5d5202601c1bd2c1f3a9c4cae381fda. Original user-authorized Archivist HQ SHA d15a0ae9fe96bbb013a93b77af1527f30cab0e985b0ee20272e37d38f2f1f5f3; official decoder reconstruction SHA4676d5c3b372dcc0b4839bba8bb5c12c92845ac80d68134066db6ddb318b62ce. Asset packs private owner Library only; source-only repository contains integration tools and hashes, no raw/encoded asset payload. No third party game assets or music.
