@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Кузница визуала · эскизные проезды</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}
+#m{position:fixed;right:10px;top:10px;display:flex;gap:6px}#m button{width:44px;height:44px;border-radius:10px;border:1px solid #6b5a3c;background:#140d09b0;color:#c9b483;font:22px system-ui}</style></head>
+<body><canvas id="c"></canvas><div id="m"><button data-k="tunnel">⌒</button><button data-k="greenhouse">❦</button><button data-k="reservoir">≈</button><button data-k="extractor">✣</button></div>
+<script src="vendor/three.iife.js"></script>
+<script src="sketch-rooms.js"></script>
+<script>(function(){'use strict';
+const T=THREE,cv=document.getElementById('c'),R=new T.WebGLRenderer({canvas:cv,antialias:false});R.setPixelRatio(Math.min(1.5,devicePixelRatio));
+const scene=new T.Scene();scene.background=new T.Color(0x081012);scene.fog=new T.FogExp2(0x0a1416,.032);
+const cam=new T.PerspectiveCamera(56,1,.1,160);let room=null,truck=null,carZ=-6,auto=true,last=performance.now();const CAM={h:8.4,b:9.4,c:8.5,fov:68,ly:.44};
+const sizes={tunnel:{lane:4.26,length:120},greenhouse:{lane:3.99,length:120},reservoir:{lane:2.64,length:120},extractor:{lane:4.75,length:120,landmark:21}};
+function open(kind,z){if(room){scene.remove(room.group);room.dispose();}room=VFSketch.build(T,kind,Object.assign({seed:7},sizes[kind]));scene.add(room.group);
+ if(!truck){truck=VFSketch.truck(T);scene.add(truck);}carZ=z??-6;window.SK.cur=kind;}
+function frame(t){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(auto&&room){carZ-=dt*2.2;if(carZ<-room.plan.length+4)carZ=-4;}
+ truck.position.set(0,0,carZ);VFSketch.materials(T).uniforms.uCutZ.value=carZ-.8;
+ const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ if(cam.fov!==CAM.fov){cam.fov=CAM.fov;cam.updateProjectionMatrix();}cam.position.set(0,CAM.h,carZ+CAM.b);cam.lookAt(0,CAM.ly,carZ-CAM.c);R.render(scene,cam);}
+VFSketch.materials(T).uniforms.uCut.value=1;
+window.SK={open,frame,cam:CAM,set auto(v){auto=v},get stats(){return {calls:R.info.render.calls,tris:R.info.render.triangles,programs:R.info.programs.length}},renderer:R,scene};
+document.querySelectorAll('#m button').forEach(b=>b.onclick=()=>open(b.dataset.k));
+open(location.hash.slice(1)||'tunnel');(function loop(t){frame(t);requestAnimationFrame(loop)})();
+})();</script></body></html>

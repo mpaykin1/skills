@@ -19,6 +19,8 @@ description: Кузница визуала — делает для любой и
 | 6 оружий, 6 выстрелов, стекло: трещина → дыра → осколки | `VF.combat` | references/catalog.md |
 | Снег, метель, ливень, пепел, искры, споры, пыль, гроза, небо | `VF.weather` | references/catalog.md |
 | 9 залов, 9 машин во всю стену, 8 семейств станков, 4 проезда, старение поверхностей | `VF.halls`, `VF.corridor`, `VF.surface` | references/catalog.md |
+| 4 проезда по эскизам Bullet car (арки, бассейн с мостом, оранжерея с маками, зал с вентилятором): 2 шейдера, свет запечён, 3–7 отрисовок | `VF.sketch` (`assets/sketch-rooms.js`) | references/sketch-rooms.md |
+| Шейдеры без зависаний, новый холст при потере видеокарты | `assets/perf-layer.js` | references/sketch-rooms.md |
 | Спрайты, GIF, GLB для 2D-игр, Godot, Unity, Roblox | `scripts/bake.py` | references/engines.md |
 
 Звука в исходном архиве нет, поэтому нет и здесь.
