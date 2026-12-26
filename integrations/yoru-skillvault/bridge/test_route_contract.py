@@ -3,7 +3,7 @@ from route_contract import plan, feedback, motion_diagnostics
 class Gate(unittest.TestCase):
  def test_route(self):
   self.assertEqual(plan('street-lantern','a'*64,'owner-projects')['stage'],'planned_not_executed')
-  for category in ['house','castle','mechanism','tree','vehicle','monster','titan','character']:self.assertEqual(plan(category,'a'*64,'license-cleared')['stage'],'planned_not_executed')
+  for category in ['house','castle','mechanism','tree','vehicle','monster','titan','character','horror-interior']:self.assertEqual(plan(category,'a'*64,'license-cleared')['stage'],'planned_not_executed')
   with self.assertRaises(PermissionError):plan('street-lantern','a'*64,'unknown')
   with self.assertRaises(ValueError):plan('street-lantern','bad','owner-projects')
   with self.assertRaises(ValueError):plan('unknown','a'*64,'owner-projects')

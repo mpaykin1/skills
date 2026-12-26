@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {selectExactTransport,routeComparableScene,measureWebGLFrame} from './evidence-bridge.mjs';
+const [root,routerFile,out]=process.argv.slice(2);
+assert(root&&routerFile&&out);
+const rec=JSON.parse(fs.readFileSync(path.join(root,'route-receipt.json')));
+const dirs={masterDir:path.join(root,'masters'),decodedDir:path.join(root,'decoded-masters'),packedDir:path.join(root,'exact-shared')};
+const actual=selectExactTransport(rec,dirs);
+assert.equal(actual.selected,'atlas-lossless-shared');assert.equal(actual.verified_models,3);assert.equal(actual.hardware_fps,null);
+const bad=structuredClone(rec);bad.packing.models[0].source_sha256='0'.repeat(64);
+assert.throws(()=>selectExactTransport(bad,dirs),/identity/);
+const badSize=structuredClone(rec);badSize.packing.exactSharedBytes-=1;
+assert.throws(()=>selectExactTransport(badSize,dirs),/totals/);
+const r=await import(pathToFileURL(path.resolve(routerFile)).href);
+const input={task:'optimization',budget:0,minQuality:.8,minFPS:30,context:{id:'physical-iphone-unmeasured',hardware:true},candidates:[{id:'actual-asset-only',available:true,licenseApproved:true,geometryValid:true,comparable:true,source:'local asset proof',tasks:['optimization'],verifiedAt:'2026-12-26T10:42:00Z',cost:0,quality:1,fps:null,scope:'asset_only',hardware_measured:false}],now:Date.parse('2026-12-26T11:00:00Z')};
+const blocked=routeComparableScene(r.route,input);assert.equal(blocked.status,'blocked');
+// Pure state-machine unit test, not a GPU or browser benchmark.
+const info={autoReset:true,render:{calls:0,triangles:0},memory:{geometries:2,textures:3},reset(){this.render.calls=0;this.render.triangles=0}};
+let t=0;
+const m=measureWebGLFrame({isWebGLRenderer:true,info},()=>{info.render.calls+=2;info.render.triangles+=24;info.render.calls+=3;info.render.triangles+=36},()=>++t);
+assert.equal(m.draw_calls,5);assert.equal(m.triangles,60);assert.equal(info.autoReset,true);assert.equal(m.hardware_fps,null);
+assert.throws(()=>measureWebGLFrame({isWebGLRenderer:false,info},()=>{}));
+const result={actual_asset_selection:actual,whole_scene_router_actual_evidence:blocked,negative_cases:3,renderer_counter_unit_test:m,renderer_test_scope:'synthetic reset/counter contract; actual WebGL scene capture not executed',note:'No pricing claim, no paid API, no hardware FPS or game-art score.'};
+fs.writeFileSync(out,JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
