@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),crypto=require('crypto'),T=require('./three.cjs'),V=require('./window-light-forge.js');
+const s=fs.readFileSync('master-rollback.html','utf8');vm.runInThisContext(s.slice(s.indexOf('// Original procedural architecture grammar.'),s.indexOf('const DATA=')));for(let name of ['QSTONE','RROOF','SIRON','TWOOD']){let a=s.indexOf('const '+name+'='),b=s.indexOf('})();',a)+5;vm.runInThisContext(s.slice(a,b))}
+const U=require('./previous-source/skills/meta-living-engraving-engine/scripts/unified-world/window-U/window-forge.js'),F=METAArchitectureForge,seeds={'chapel':27,'cottage':3,'gatehouse':11,'workshop':3,'twin-tower':11,'raised-gallery':27,'corner-inn':3,'ruined-abbey':7};
+function signature(m){let h=crypto.createHash('sha256');for(let [k,g]of Object.entries(m.geometry)){h.update(k);for(let a of Object.values(g.attributes))h.update(Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength));if(g.index)h.update(Buffer.from(g.index.array.buffer,g.index.array.byteOffset,g.index.array.byteLength))}h.update(JSON.stringify(m.parts));h.update(JSON.stringify(m.openings));return h.digest('hex')}
+function model(f,sd,hi){let m=F.build(T,f,sd,{high:hi});QSTONE.weather(T,m,sd,hi,false);RROOF.weather(T,m,sd,hi,false);SIRON.weather(T,m,sd,hi,false);TWOOD.weather(T,m,sd,hi,false);m.windowLayer=U.build(T,m,sd,hi,false);Object.assign(m.geometry,m.windowLayer.geometry);return m}
+let proof=[],primary={};for(let [family,seed]of Object.entries(seeds))for(let sd of [seed,seed+307,seed+911])for(let high of [false,true]){
+ let m=model(family,sd,high),h=signature(m),t=performance.now(),a=V.generate(T,m),elapsed=performance.now()-t;assert.equal(signature(m),h);
+ assert.equal(a.length,m.windowLayer.records.filter(r=>r.warm).length);
+ let result=[];for(let r of a){assert.equal(r.rays,576);assert.equal(r.seen+r.miss,r.rays);assert.equal(r.seen,r.clear+r.blocked);assert.equal(Object.values(r.blockers).reduce((s,x)=>s+x,0),r.blocked);assert.equal(Array.from(r.mask).filter(x=>x>0).length,r.clear);assert(r.mask.every(v=>v>=0&&v<=206));assert(m.windowLayer.records.find(x=>x.id===r.id).warm);const {mask,...rest}=r;result.push({...rest,maskSHA256:crypto.createHash('sha256').update(mask).digest('hex'),mask:Array.from(mask)})}
+ proof.push({family,seed:sd,high,sourceGeometryHash:h,allOriginalGeometryUnchanged:true,originalParts:m.parts.length,windowCount:m.windowLayer.records.length,elapsed,records:result});
+ if(sd===seed&&!high)primary[family]=result;
+ console.log(family,sd,high,a.length,a.reduce((s,r)=>s+r.clear,0),a.reduce((s,r)=>s+r.blocked,0),elapsed.toFixed(1));
+}
+fs.writeFileSync('geometry-V-proof.json',JSON.stringify(proof));fs.writeFileSync('primary-V-light.json',JSON.stringify(primary));console.log('TOTAL',proof.length,proof.flatMap(x=>x.records).length);

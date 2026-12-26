@@ -71,3 +71,6 @@ Real split/splinter/knot geometry on allowed original wood parts, exact Q/R/S pr
 
 ### W13-U original aperture-resolved window layer
 Actual closed thin panes, real folded fabric, interior reveals and native local luminous geometry. Original windows/doors/grilles/timber retained. Real initial deck collision rejected; actual structural bands derived from source deck dimensions. Original native geometry/UV/BYTE_COLOR/woodGrain exact before/after saved file, new float color exact. Native Cycles CPU/OIDN, browser alpha/Fresnel approximation; no external textures, private raw inputs or source/game copy in public mirror.
+
+### W14-V actual aperture visibility and original static exterior depth
+Actual source visibility computed from the previously authored W13 window and architecture triangle arrays; no third-party scene, bitmap, or proprietary resource. Exact source geometry preserved, real native CPU BVH independent aperture rays and exterior receiver depth, native Cycles CPU + actual official pinned Intel OIDN 2.3.3 (Apache-2.0), browser shared R8/RG8 source masks and bounded approximate physical response. Only source code and compact measured checks mirrored; private generated depth data, raw images and native/HTML remain private Library.
