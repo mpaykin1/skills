@@ -85,11 +85,11 @@ For an existing authorized `.blend` with an explicit single-slot, single-layer, 
 
 ## Keyframe Coach — совместный Blender-аудит (Yoru/META, первый исполняемый мост)
 
-Источник: [Keyframe Coach в нашем форке](https://github.com/mpaykin1/yoruskills/tree/87a7111930880b7cf3ee1e5c5309173e801dd9e5/skills/keyframe-coach), оригинальный автор Guilherme Mateus, MIT. Единственная локальная копия `scripts/vendor/keyframe-coach/audit.py` и оригинальный LICENSE; SHA256 закреплён в `scripts/keyframe_coach_bridge.py`. Не исполнять код из изменяемой ветки upstream. Никаких платных API; Blender 4.3.2 проверен реально.
+Источник: [Keyframe Coach в нашем форке](https://github.com/mpaykin1/yoruskills/tree/87a7111930880b7cf3ee1e5c5309173e801dd9e5/skills/keyframe-coach), оригинальный автор Guilherme Mateus, MIT. Единый уже существующий источник в общем checkout репозитория: `integrations/yoru-skillvault/vendor/keyframe-coach/scripts/audit.py` и оригинальный LICENSE рядом с папкой scripts. Вторую копию в animation-quality не создавать; SHA256 закреплён в `scripts/keyframe_coach_bridge.py`. Не исполнять код из изменяемой ветки upstream. Никаких платных API; Blender 4.3.2 проверен реально.
 
 **Совместная цепочка:** Monster Anatomy 3D / Hero Animator / Blender Model Animation Enhancer → исходный .blend с исходным asset ID и выбранным Action → Animation Quality (единственный владелец диагностического моста) → локальная правка на копии в профильном скиле → повторный аудит → glTF Quality Gate → META Hybrid Atlas Lithium → META Game Precision Guard. Не заменяет существующие гейты контакта, анатомии, коллизий, визуального качества, FPS и игровых переходов. Для Sprite Stacking экспортировать фактические позы после исправления, не заменять их интерполяцией.
 
-Из корня пакета animation-quality запускать на существующей сцене:
+Из корня пакета animation-quality в полном checkout репозитория mpaykin1/skills запускать на существующей сцене (не из изолированного ZIP пакета):
 ```sh
 blender -b input.blend --python-exit-code 2 -P scripts/keyframe_coach_bridge.py -- --asset-id hero-01 --armature Rig --action Walk --clip loop --travel in-place --feet foot.L foot.R --confirm-origin-floor
 ```
