@@ -53,6 +53,22 @@ description: "Обязательный модуль Skill Nexus для запр�
 - Игровое движение только по вводу, без самопроизвольных атак; честные hitbox/collision, PC и touch controls, sound/autoplay после пользовательского действия, адаптация ландшафт/портрет. Работоспособная сцена важнее витринного GIF.
 - Проверяй конкурирующие renderer loops, shader defines, версии Three.js, Rapier, textures, CSG, lifecycle/cleanup, GPU budgets. Настоящее улучшение измеряется сравнением на исходном и новом арте.
 
+
+### 4.1. Yoru → META: общий маршрут, без второго движка
+
+Источник кандидатов: [наш форк YoruSkills, неизменяемый commit](https://github.com/mpaykin1/yoruskills/tree/87a7111930880b7cf3ee1e5c5309173e801dd9e5), [условия и источники](https://github.com/mpaykin1/yoruskills/blob/87a7111930880b7cf3ee1e5c5309173e801dd9e5/SOURCES.md). Форк не является лицензией на включение каждого файла в коммерческий META. Для всех следующих модулей сначала проверить отдельную лицензию и программные/модельные зависимости; отсутствующая лицензия = только внешний референс без копирования/исполнения в META. Использовать один shared pipeline с постоянным asset_id, осью, единицами, идентичностью материалов и клипов. Любая правка возвращается поставщику ассета, затем повторно проходит потребителей; не создавать циклические зависимости сборки.
+
+| Этап / владелец META | Кандидаты Yoru (16) | Контракт передачи и обратная связь |
+| --- | --- | --- |
+| Геометрия / Blender Model Animation Enhancer, Architecture Forge, Mechanism Forge | blender-image-to-3d, reference-modeling, capybala-object-anatomy, environment-artist, vehicle, model-characters | Референс + требования масштаба → .blend с именованными деталями/источниками → сравнение силуэта и проверка конструктивности; дефекты формы возвращать владельцу, не скрывать текстурой. MIT по индексу, кандидаты. |
+| Поверхности / Game Style Forge | uv-guided-texturing | Собственная UV-развёртка + маски материала → PBR карты, совпадающие с геометрией; исходник невключать без разрешения на повторное использование. Кандидат. |
+| Природа / Hybrid Foliage Engine | lowpoly-tree-generation | Виды, вариативность и бюджет → GLB/атлас и LOD; коммерческое использование результатов и лицензирование самого инструментария различаются. Кандидат, лицензионное ограничение. |
+| Скелет / Monster Anatomy 3D, Hero Animator, Animation Quality | blender-character-workflow, video-model-to-editable-animation, prompt-to-animation, keyframe-coach | .blend с Armature/Action, asset_id, contact/root flags, FPS → редактор движения → единый read-only аудит → исправить в исходном риге; никакой подмены анимации. **Keyframe Coach bridge исполнен**; остальные кандидаты и отдельно проверить права Yoru. |
+| Экспорт / Blender Model Animation Enhancer, glTF Quality Gate, META Hybrid Atlas Lithium | game-asset-modeling, scenario-zbrush-retopology-export | .blend → GLB; проверка UV, топологии, весов, идентичности, pivot, LOD/collider, затем оптимизация; дефекты возвращать владельцу модели. MIT по индексу, ZBrush требует отдельной среды, кандидаты. |
+| Живые эффекты и UI / Game Style Forge, Architecture Interactive HUD | stylized-niagara-vfx, yoru-game-gui | События gameplay + сценовые ассеты → анимированные эффекты и реактивный HUD; измерять видимость, синхронность и бюджет WebGL2; разрешённый Three.js/GLSL путь, не переносить Unreal runtime в HTML. Кандидаты; права оригинальных файлов не подтверждены. |
+
+Первый действующий атом: [Animation Quality / Keyframe Coach](../../../animation-quality/skills/animation-quality/SKILL.md) (путь из корня packages: `animation-quality/skills/animation-quality/SKILL.md`; исполняемый адаптер `animation-quality/scripts/keyframe_coach_bridge.py`). META Game Precision Guard принимает только проверенный игровой экспорт, а не вывод диагностического скрипта. Порядок дальнейших атомов выбирать по дефекту работающего проекта: точность формы → материалы → риг → экспорт/эффекты; переносить одну общую функцию один раз. Не считать 15 кандидатов установленными, пока реальные сборка, визуальные проверки, interop и релиз не подтверждены.
+
 ### 5. Обязательный gate перед публикацией
 
 На локальном/CI авторизованном окружении с реальными исходниками выполни, где применимо:
