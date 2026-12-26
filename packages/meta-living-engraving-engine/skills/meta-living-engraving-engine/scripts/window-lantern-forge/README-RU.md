@@ -1,0 +1,15 @@
+# W20 Source Lantern Reuse — не новый движок
+Модуль применён к точному автономному Violet3. Старый светящийся tapered prism был в 47 оконных нишах; 6 уличных оригинальных фонарей уже присутствовали, но не участвовали в ray pick. W20 заменяет 47 источников реальной исходной геометрией трёх head GLB, регистрирует шесть фонарей как модели, сохраняет прежние точки/сцены/персонажей.
+
+## Фактический путь сборки
+В рабочем проекте организовать папки violet-status-audit/ (точный Violet3.html + исходный decoded part2.js), lantern-gpu-assets/masters/ (проверенные исходные *.glb и их receipts), lantern-gpu-assets/deps/node_modules/meshoptimizer и fflate (тот же исходный пакет), violet-lantern-w20/ (файлы модуля). До исполнения проверить все права/точные SHA оригинальных моделей и хоста.
+1. node pack_heads.cjs — нативный Meshopt low-LOD только для metal; полный исходный head P/N/UV/индекс в head-templates.json.
+2. python validate_fixture_source.py head-templates.json ../lantern-gpu-assets/masters — сверка точного исходного GLB, материй, 3 различных форм, bounds/index/triangles; python -m unittest -v test_fixture_gate.py — 5 positive/negative тестов.
+3. python share_heads.py — remap из исходного full GLB (не новый упрощённый объект), sparse exact overrides, delta-индексы. Выход shared-head-templates.json с тремя исходниками, 60,709 bytes вместо 1,169,187 bytes standalone head-templates.
+4. node verify_shared.cjs — декодирует реальные оригинальные Meshopt payload из Violet3, восстанавливает head P/N/UV/indices и сверяет исходные GLB: все 12 групп, 53,586 tris exact.
+5. python build_w20.py — guarded точный byte identity base SHA, баз91 внутренней сцены, изменяется только нужный part2 (первые два скрипта неизменны). Точечные правки источника оконного света, shared instancing и ray pick. node verify_depth.cjs — реальный браузерный proof, если Chromium доступен. Chromium SwiftShader в облаке не означает физический iPhone FPS.
+6. W14: исходные статические строки внешней глубины отключены (geometry changed), реальные 47 aperture masks пересчитаны. До полного принятия света выполнить новый native external shadow depth bake. Индивидуальная инспекция источника только после актуального ray hit, не через непрозрачные детали. Проверить, что source-only V light и все исходные сцены не регрессировали; если не прошли требования, сохранить candidate в sandbox и не объявлять релиз. На каждой новой версии переносить смысловые anchors на точный источник, не применять слепую подстановку или старые ассеты без подтверждения.
+
+Для прочих семейств обращаться к существующим META Engraving native source model, Atlas Lithium, Yoru, Animation Quality; проверка каждого класса отдельно. Точный модуль фонарей не является доказательством генерации всех моделей мира.
+
+Portable test inputs: set META_FIXTURE_TEMPLATES to the actual uncompressed head-templates.json produced by pack_heads.cjs, and META_LANTERN_MASTERS to authorized source GLB directory; missing input is a hard failure, not a passing test.
