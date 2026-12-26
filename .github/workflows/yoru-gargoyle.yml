@@ -1,0 +1,33 @@
+name: Yoru gargoyle candidate
+on:
+  push:
+    paths:
+      - '.github/workflows/yoru-gargoyle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  optimize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: npm install --prefix "$RUNNER_TEMP/yoru-deps" --no-audit --no-fund @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 gltf-validator@2.0.0-dev.3.10
+      - name: Fetch original and inspect
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 'https://raw.githubusercontent.com/mpaykin1/meta6-lab/fdb4fd8096a5f501bdb7a4c46d28f8193d803dd4/reference/graf-offline/glb/gargoyle.glb' -o "$RUNNER_TEMP/gargoyle.glb"
+          export MESH_PREP_NODE_DEPS="$RUNNER_TEMP/yoru-deps"
+          node integrations/yoru-skillvault/vendor/use-3d-software/scripts/mesh_gltf.mjs inspect "$RUNNER_TEMP/gargoyle.glb"
+      - name: Produce static candidate only
+        run: |
+          export MESH_PREP_NODE_DEPS="$RUNNER_TEMP/yoru-deps"
+          python3 packages/skill-synergy-manager/skills/nexus-bridge-yoru/optimize.py "$RUNNER_TEMP/gargoyle.glb" "$RUNNER_TEMP/gargoyle-candidate.glb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unapproved-gargoyle-candidate
+          path: ${{ runner.temp }}/gargoyle-candidate.glb
+          if-no-files-found: error
