@@ -222,3 +222,7 @@ See [original source adapter and verification](portable/m14r/M14R-STATIC-ARCHITE
 
 ## M14s real source aperture direct light
 See [original source adapter and verification](portable/m14s/M14S-APERTURE-DIRECT-LIGHT.md). Native original fixture core/front face and glass/frame/cloth triangle path ray-baked into one bounded metric sparse linear RGBA field on existing terrain/road/banks; no fake overlay, geometry, extra dynamic light or new motion. Reuse existing source material callbacks and maps, height gate and native actual source ray checks. Ten actual source cores across five industrial shells, 79443 source rays, 15704 lit texels, 393216 B shared texture, packed74472 B. Verify actual lit and unlit/hidden receiver controls, source/route, all 23 phases/18 original scenes and fight, precise touch return. No full GI, moving-shadow, hardware or full art claim.
+
+
+## M14u actual fight model contact and original motion
+See [source adapter and verification](portable/m14u/W38-FIGHT-CONTACT-GATE.md). Real triangulated ground and boot/body mesh contacts, original embedded motions and paths byte exact; 140546→0 vertices penetrating >3mm in 162 actual fight phases; 7→0 sampled projected torso overlaps; 171 idle samples passed official gate; 18 native episodes, 0 JS/GL. Full limb collision and high-detail replacement remain HOLD, no new motion or physical iPhone claim. Apply META READY ARTIFACT SYNC every pass.
