@@ -1,0 +1,2 @@
+# Wyvern topology v2
+Two CPU-generated candidates with independent digit joints and different crest geometry. See manifest.json for measured sizes and hashes. Copy the two changed Python files over the previous Wyvern v1 checkpoint's studio/wyvern files; all remaining source and MIT notices are in the previous checkpoint. Run the documented command in SKILL.md. No animation clips, physics calibration, or runtime acceptance yet. Optimized GLB binaries are saved in the asset library, not yet mirrored in this GitHub checkpoint. Lossless Meshopt/WebP decoded data verified.
