@@ -1,0 +1,6 @@
+const fs=require('fs'),zlib=require('zlib'),path=require('path'),{MeshoptSimplifier}=require(process.env.MESHOPT_MODULE||'meshoptimizer');
+const decode=x=>zlib.gunzipSync(Buffer.from(x,'base64'));
+const typed=(x,T)=>{const b=decode(x);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
+(async()=>{await MeshoptSimplifier.ready; const d=JSON.parse(fs.readFileSync(process.argv[2]));const p=d.find(r=>r.id==='vesper-19').primitives[0],pos=typed(p.position,Float32Array),normal=typed(p.normal,Float32Array),uv=typed(p.uv,Float32Array),ix=new Uint32Array(typed(p.index,Uint16Array)),attr=new Float32Array(pos.length/3*5);
+for(let i=0;i<pos.length/3;i++){attr.set(normal.subarray(i*3,i*3+3),i*5);attr.set(uv.subarray(i*2,i*2+2),i*5+3)}
+const ratio=Number(process.argv[4]),error=Number(process.argv[5]);const [low,e]=MeshoptSimplifier.simplifyWithAttributes(ix,pos,3,attr,5,[1,1,1,.5,.5],null,Math.floor(ix.length*ratio/3)*3,error,[]);if(!low.length||e>error*1.01)throw Error('simplify budget');p.low=zlib.gzipSync(Buffer.from(new Uint16Array(low).buffer)).toString('base64');fs.writeFileSync(process.argv[3],JSON.stringify(d));console.log({orig:ix.length/3,low:low.length/3,error:e,requested:ratio})})().catch(e=>{console.error(e);process.exit(1)})

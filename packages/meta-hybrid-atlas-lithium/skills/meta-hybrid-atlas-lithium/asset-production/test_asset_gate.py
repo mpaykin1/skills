@@ -1,0 +1,20 @@
+import unittest,copy
+from asset_gate import evaluate
+A=dict(master_sha256='a'*64,candidate_sha256='b'*64,provenance='CLEARED',scope='full_model_game_ready',geometry_pass=True,uv_pass=True,all_source_pbr_pass=True,collision_pass=True,original_motion_pass=True,loader_pass=True,world_pass=True,all_six_inspection_pass=True,actual_runtime_pass=True,readback_exact=True,primitive_fallback=False,master_total_bytes=1000,candidate_total_bytes=600,surface_distance_relative=.0006,source_has_motion=True,all_source_poses_pass=True,views=[dict(side=s,iou=.998,ssim=.992) for s in ['front','back','left','right','top','bottom']])
+class Gate(unittest.TestCase):
+ def test_good(self):self.assertEqual(evaluate(A)['decision'],'QUALIFIED_CANDIDATE')
+ def reject(self,**kw):self.assertEqual(evaluate(dict(A,**kw))['decision'],'HOLD_KEEP_MASTER')
+ def test_license(self):self.reject(provenance='UNKNOWN')
+ def test_primitive(self):self.reject(primitive_fallback=True)
+ def test_missing_3_views(self):self.reject(views=A['views'][:3])
+ def test_iou(self):a=copy.deepcopy(A['views']);a[0]['iou']=.98;self.reject(views=a)
+ def test_ssim(self):a=copy.deepcopy(A['views']);a[0]['ssim']=.988;self.reject(views=a)
+ def test_surface(self):self.reject(surface_distance_relative=.01)
+ def test_bake_size(self):self.reject(candidate_total_bytes=1100)
+ def test_motion(self):self.reject(all_source_poses_pass=False)
+ def test_uv(self):self.reject(uv_pass=False)
+ def test_no_runtime(self):self.reject(actual_runtime_pass=False)
+ def test_no_collision(self):self.reject(collision_pass=False)
+ def test_partial(self):self.reject(scope='neutral material three views')
+ def test_bad_hash(self):self.reject(master_sha256='none')
+if __name__=='__main__':unittest.main()
