@@ -1,7 +1,9 @@
 import {agedMaterial} from './materials.mjs';
 export function furnish(THREE,interior,{seed=1}={}){
  const wood=agedMaterial(THREE,{seed,kind:'wood'}), dark=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.88}), brass=new THREE.MeshStandardMaterial({color:0x76613a,metalness:.65,roughness:.48});
- const root=interior.root;
+ const root=interior.root,rockers=[];
+ const cloth=new THREE.MeshStandardMaterial({color:0x51483e,roughness:1,side:THREE.DoubleSide});
+ const rugMat=agedMaterial(THREE,{seed:seed+31});rugMat.color.setHex(0x695047);
  function box(parent,w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
  function cylinder(parent,r1,r2,h,x,y,z,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
  for(const [i,door] of interior.doors.entries()){
@@ -40,6 +42,20 @@ export function furnish(THREE,interior,{seed=1}={}){
  for(const x of [-.19,.19])box(chair,.045,.65,.045,x,.81,-.2,wood);
  for(let j=0;j<3;j++)box(chair,.36,.055,.035,0,.65+j*.18,-.2,wood);
  interior.colliders.push(box(chair,.46,.48,.46,0,.24,0,new THREE.MeshBasicMaterial({visible:false})));
+ const rug=box(root,1.1,.012,2.1,0,.035,z,rugMat);rug.rotation.y=.012*Math.sin(i+seed);
+ if(i%2===0){
+ for(const x of [-.19,.19]){
+ const points=[];for(let j=0;j<=24;j++){const t=(j/24-.5)*1.25;points.push(new THREE.Vector3(x,.045+ .23*t*t,t*.55));}
+ const rail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,.027,8,false),wood);chair.add(rail);
  }
+ rockers.push({chair,phase:i+seed});
+ }
+ const g=new THREE.PlaneGeometry(.72,1.5,32,12),p=g.attributes.position;
+ for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j);p.setZ(j,.045*Math.sin(x*55)+.018*Math.sin(y*7+x*12));}g.computeVertexNormals();
+ const curtain=new THREE.Mesh(g,cloth);curtain.position.set(4.85,1.85,z-1.35);curtain.rotation.y=-Math.PI/2;root.add(curtain);curtain.castShadow=true;
+
+ }
+ const originalUpdate=interior.update.bind(interior);let time=0;
+ interior.update=(dt,...args)=>{originalUpdate(dt,...args);time+=Math.max(0,dt);for(const {chair,phase} of rockers){const angle=.035*Math.sin(time*1.6+phase);chair.rotation.x=angle;chair.position.y=.025*Math.abs(Math.sin(angle));}};
  root.updateMatrixWorld(true);return interior;
 }
