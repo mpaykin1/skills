@@ -1,7 +1,7 @@
 {
   "project_id": "asset-evolution",
-  "current_checkpoint": "checkpoints/20261226-wyvern-topology-v2",
-  "previous_checkpoint": "checkpoints/20261226-wyvern-v1",
+  "current_checkpoint": "checkpoints/20261226-wyvern-contact-gait-v3",
+  "previous_checkpoint": "checkpoints/20261226-wyvern-topology-v2",
   "priority_order": [
     "monsters",
     "characters",
@@ -14,9 +14,9 @@
   ],
   "status": "candidate",
   "active": "monsters",
-  "next_action": "Implement and validate grounded contact gait and flight; continue remaining licensed monster families. Do not advance categories while accessible monster work remains.",
+  "next_action": "Fold wings for forelimb contact, validate wing-supported locomotion, then flight/takeoff/landing; continue other licensed monsters before characters.",
   "pending": [
-    "validated gait/flight animation",
+    "wing-supported gait, flight and physics acceptance",
     "game-runtime validation",
     "mobile LOD and visual fidelity comparison",
     "additional monster topology adapters",
@@ -32,5 +32,13 @@
     "needlewing",
     "crownback",
     "reedclaw"
-  ]
+  ],
+  "gait": {
+    "profiles": 4,
+    "clips_per_profile": 2,
+    "interpolated_samples_per_profile": 193,
+    "max_stance_slip_m": 0.000070133,
+    "max_ground_penetration_m": 0.000050064,
+    "status": "hind-limb kinematic candidate"
+  }
 }
