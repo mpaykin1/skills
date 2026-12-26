@@ -1,6 +1,7 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Afterlight</title><style>body{margin:0;background:#080808;overflow:hidden;touch-action:none}canvas{display:block}button{position:fixed;bottom:24px;background:#252321aa;color:#ddd;border:1px solid #777;border-radius:50%;width:64px;height:64px;font-size:24px}#door{right:20px}#light{right:96px}#move{left:24px;bottom:28px;width:110px;height:110px}#dot{position:fixed;left:50%;top:50%;color:#aaa;pointer-events:none}</style><button id="move">✥</button><button id="light">☼</button><button id="door">↪</button><span id="dot">·</span><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","postprocessing":"https://esm.sh/postprocessing@6.36.6?external=three"}}</script><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import {createPostFX} from './postfx.mjs';
+import {createVolumetric} from './volumetric.mjs';
 let fx=null;
 import {buildInterior} from './architecture.mjs';
 import {furnish} from './furniture.mjs';
@@ -10,6 +11,19 @@ const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.05,60);camer
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
 const world=furnish(THREE,buildInterior(THREE,{rooms:4}));scene.add(world.root);camera.position.copy(world.spawn);
 const lighting=installLighting(THREE,scene,camera);let on=true;
+const depthTarget=new THREE.WebGLRenderTarget(Math.max(1,innerWidth>>1),Math.max(1,innerHeight>>1),{depthBuffer:true});
+depthTarget.depthTexture=new THREE.DepthTexture(depthTarget.width,depthTarget.height);
+const volume=createVolumetric(THREE,{depthTexture:depthTarget.depthTexture,camera,steps:16});
+const volumeScene=new THREE.Scene(),volumeCamera=new THREE.Camera(),lampDirection=new THREE.Vector3();volumeScene.add(volume.mesh);
+const depthMaterial=new THREE.MeshDepthMaterial();
+function drawVolume(){
+ if(!on)return;
+ camera.getWorldDirection(lampDirection);volume.update({position:camera.position,direction:lampDirection});
+ const old=scene.overrideMaterial;scene.overrideMaterial=depthMaterial;
+ renderer.setRenderTarget(depthTarget);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);scene.overrideMaterial=old;
+ const clear=renderer.autoClear;renderer.autoClear=false;renderer.render(volumeScene,volumeCamera);renderer.autoClear=clear;
+}
+addEventListener('resize',()=>depthTarget.setSize(Math.max(1,innerWidth>>1),Math.max(1,innerHeight>>1)));
 const keys=new Set(),box=new THREE.Box3(),p=new THREE.Vector3(),dir=new THREE.Vector3();let yaw=Math.PI,pitch=0,mx=0,my=0,look=null,moveId=null;
 function blocked(x,z){p.set(x,.9,z);for(const m of [...world.colliders,...world.doors.map(d=>d.leaf)]){box.setFromObject(m);if(p.y>=box.min.y&&p.y<=box.max.y&&x>box.min.x-.22&&x<box.max.x+.22&&z>box.min.z-.22&&z<box.max.z+.22)return true;}return false;}
 function interact(){let best=null,dist=2;for(const d of world.doors){const v=d.hinge.position.clone();v.y=camera.position.y;const n=v.distanceTo(camera.position);if(n<dist){dist=n;best=d;}}if(best)best.target=best.target===0?Math.PI/2:0;}
@@ -25,5 +39,5 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  fx=createPostFX({THREE,renderer,scene,camera,postprocessing,N8AOPostPass:n8ao.N8AOPostPass,width:innerWidth,height:innerHeight,mobile:matchMedia('(pointer:coarse)').matches});
  }catch(e){renderer.toneMapping=THREE.ACESFilmicToneMapping;console.warn('Optional AO unavailable',e);}})();
 addEventListener('resize',()=>fx?.resize(innerWidth,innerHeight));
-let last=performance.now();renderer.setAnimationLoop(now=>{const dt=Math.min(.04,(now-last)/1000);last=now;camera.rotation.set(pitch,yaw,0);const f=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)-my,r=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+mx;dir.set(-Math.sin(yaw)*f+Math.cos(yaw)*r,0,-Math.cos(yaw)*f-Math.sin(yaw)*r);if(dir.length()>1)dir.normalize();dir.multiplyScalar(dt*2.2);if(!blocked(camera.position.x+dir.x,camera.position.z))camera.position.x+=dir.x;if(!blocked(camera.position.x,camera.position.z+dir.z))camera.position.z+=dir.z;world.update(dt,(d,a)=>{const old=d.hinge.rotation.y;d.hinge.rotation.y=a;d.hinge.updateMatrixWorld(true);box.setFromObject(d.leaf).expandByScalar(.22);const ok=!box.containsPoint(camera.position);d.hinge.rotation.y=old;d.hinge.updateMatrixWorld(true);return ok;});lighting.update(dt);if(fx)fx.render(dt);else renderer.render(scene,camera);});
+let last=performance.now();renderer.setAnimationLoop(now=>{const dt=Math.min(.04,(now-last)/1000);last=now;camera.rotation.set(pitch,yaw,0);const f=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)-my,r=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+mx;dir.set(-Math.sin(yaw)*f+Math.cos(yaw)*r,0,-Math.cos(yaw)*f-Math.sin(yaw)*r);if(dir.length()>1)dir.normalize();dir.multiplyScalar(dt*2.2);if(!blocked(camera.position.x+dir.x,camera.position.z))camera.position.x+=dir.x;if(!blocked(camera.position.x,camera.position.z+dir.z))camera.position.z+=dir.z;world.update(dt,(d,a)=>{const old=d.hinge.rotation.y;d.hinge.rotation.y=a;d.hinge.updateMatrixWorld(true);box.setFromObject(d.leaf).expandByScalar(.22);const ok=!box.containsPoint(camera.position);d.hinge.rotation.y=old;d.hinge.updateMatrixWorld(true);return ok;});lighting.update(dt);if(fx)fx.render(dt);else renderer.render(scene,camera);drawVolume();});
 </script></html>
