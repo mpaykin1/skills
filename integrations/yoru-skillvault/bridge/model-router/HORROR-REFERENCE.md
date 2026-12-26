@@ -1,0 +1,15 @@
+# Afterlight First-Person Horror — owner’s current video reference
+
+Canonical existing profile: `meta-ai-model-router/profiles/afterlight-first-person.md` in mpaykin1/skills; do not create another horror engine. Reference SHA-256 8949805950c90a03acb744af682a6506dabc144d303956cfbbc11452b6023453. Owner provided screen recording, 416×600, 25.03 s, encoded nominal 30 fps; 13 visual samples approximately every 2 s. No raw video, audio, third-party game resources or screenshot in public repository. Reference-only comparison; create original code & world.
+
+## Visual acceptance matrix — actual video observations
+- Corridor (~0, 2, 14, 16, 18s): narrow long connected first-person hallway; central far door, uneven ceiling damage, runner carpet, debris and picture frames; flashlight bright center but preserves readable nearer silhouette; ghost appears briefly at far door, not constant.
+- Close walls and furnishings (~4s): layered framed portraits in varied heights, console table and small clutter, torn patterned material, shadow falloff on wall and frames.
+- Side rooms (~6–10s): partly draped object and bedside area, room with window mullions and curtains, old clock, rocking chair, rough wood floor, ceiling holes, cold secondary light from window.
+- Surface opening details (~10–12s): aged inset door panels, trim, visibly exposed horizontal laths in irregular plaster holes, not a flat checker patch; wear varies near door and floor.
+- View/interaction (~20–24s): close wall turning with flashlight, hand near door and a door rotating open, continuous perspective. Video alone cannot prove collisions or full hidden map.
+- Color/lighting: desaturated earthy gray/olive/cream, warm localized flashlight pool and darkness with depth, fine shadow relief; no clone of recognizable protected portraits or game layout. Use original furniture, wall art, geometry and textures.
+- Temporal acceptance: visible camera/torch motion, door hinge and hand contact with a compatible approved donor clip, apparition event via visual transform (no invented body motion). Reject broken door penetration, no habitual half-squat, no exact articulation of speech, no snow body heat. No UI/menu buttons in graphic demo.
+
+## Route
+Afterlight Engine and Horror FX (existing) → original layout and real mesh surface damage via Organic Irregularity and approved Yoru modelling techniques → material/texture quality → Living Light (handheld light and secondary sources) → existing source-only Hero Animator and Animation Quality (hands/door contacts if approved clip exists, otherwise HOLD_TRANSFER_TO_CLAUDE) → Precision Guard navigation/door collision → Meta Code-to-Reference Benchmark (matched camera, fixed lighting, actual frames) → Atlas Lithium → repeated whole-scene regression and portrait/landscape checks. Production no Kaggle requirement unless approved separately. Three.js runtime only compatible installed version, not blanket upgrade. No release until actual original scene and native tests. Target 98% on calibrated assessable reference attributes is aspiration, not an achieved score; no footage or provider comparison gives us actual device FPS. 
