@@ -1,0 +1,99 @@
+{
+  "project_id": "asset-evolution",
+  "checkpoint_id": "20261226-corsa-v1",
+  "parent_checkpoint_id": null,
+  "version": "0.1.0",
+  "stage": "candidate",
+  "source": {
+    "repo": "Leonxlnx/Strada",
+    "commit": "49c6e860c5370dbeac152e8b1a59f57cb88c219a",
+    "license": "MIT",
+    "paths": [
+      "art/Verona.blend",
+      "public/models/0.car",
+      "public/models/0-lite.car"
+    ],
+    "hashes": [
+      {
+        "sha256": "939d436e2c6f13562035ba1e2e7f6636535f5175d7de9c5dbf08fcfd785ab4bf",
+        "path": "source/0.car"
+      },
+      {
+        "sha256": "0e22ccb83d7575e876523eb8c217b7c654d2560549bc1ae15866ff322a628502",
+        "path": "source/0-lite.car"
+      },
+      {
+        "sha256": "14d215cd48f8041aad3deade1f355c7e9a2d96d1094b2ba56ed5ab7a1450c928",
+        "path": "source/Verona.blend"
+      }
+    ]
+  },
+  "changed_paths": [
+    {
+      "sha256": "c2d90625cd4fb8733e06052db9dad3a3f56ae3c9f158bdfc4957972740bc09e0",
+      "path": "models/club-sport.car.gz"
+    },
+    {
+      "sha256": "af15e7b61007ca24cf1e0ced6ddd8aa6715ffb3caa16168b692f0852bcce0728",
+      "path": "models/club-sport.glb"
+    },
+    {
+      "sha256": "b9d2ca73619070025f712ab676bc5fc334b471543bbcab1c78fb3a2ec496c357",
+      "path": "models/corsa-hd.car.gz"
+    },
+    {
+      "sha256": "5b3b069cdd1e75a51fb560b4b1e043c82e4971584ea3d61d12ddcb61246a4c35",
+      "path": "models/fastback.car.gz"
+    },
+    {
+      "sha256": "0b5b6f427cd4dbde77fc0dc0b4da0ed9db86c8ee8d5cae86f69bf724c93fc0b6",
+      "path": "models/fastback.glb"
+    },
+    {
+      "sha256": "0343f348ef6308e762b7e08662858ea47ec69716375cc6f74d5ea0ca3c6d2dad",
+      "path": "models/grand-tour.car.gz"
+    },
+    {
+      "sha256": "5d6bd9e7d2e89b97f3d4d2624ffcb2ffc9f18ab80e11ff3e5925a92d4191e1c2",
+      "path": "models/grand-tour.glb"
+    },
+    {
+      "sha256": "13f8175e0232da3ede899cda23f03d1f73504585508ab55dcd8d16e3d1f7c869",
+      "path": "models/original.car.gz"
+    },
+    {
+      "sha256": "eabe0d9ea2f4d039f9c11f53e08d03d7b9cb0871c405a170debb3d94e54519e5",
+      "path": "models/original.glb"
+    }
+  ],
+  "dependencies": [
+    "Python 3",
+    "NumPy"
+  ],
+  "build": "python evolve.py INPUT.car OUTPUT --profile grand-tour",
+  "priority_order": [
+    "monsters",
+    "characters",
+    "castles",
+    "houses",
+    "mechanisms",
+    "trees",
+    "lanterns",
+    "vehicles"
+  ],
+  "completed": [
+    "STR1 parser",
+    "lossless gzip native HD",
+    "three structural mobile variants",
+    "GLB conversion",
+    "Blender 4.3 import and geometry preview"
+  ],
+  "pending": [
+    "source Blender 5.2 compatibility",
+    "HD/mobile rendered visual comparison",
+    "original GLSL-to-GLB material fidelity",
+    "monster family adapter",
+    "remaining categories"
+  ],
+  "next_action": "Start licensed monster family (Tailfin wyvern), verify source compatibility, rig and gait before variants."
+}
