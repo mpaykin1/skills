@@ -1,0 +1,73 @@
+{
+  "first_geometry_candidate": {
+    "compact_sha": "68402f7566a68562f2f941297ea6985584180f19064ec5c74851200610faf06e",
+    "status": "rejected in visual review",
+    "actual_defects": [
+      "horizontal unintended gap under window sill",
+      "large upper end hole"
+    ],
+    "correction": "belt closure with actual closed panel and inner stool; curved end fascia with real louvred vent plus worn route plaque"
+  },
+  "candidate_texture_trial": {
+    "artifact": {
+      "compact": {
+        "bytes": 272856,
+        "sha256": "5af6861887ceae82acebffdcace5500f61cf130daa7f2180cb1c38e6f7e2d4b9"
+      },
+      "hq": {
+        "bytes": 272857,
+        "sha256": "256aea563766a359b9041957736b3b20f7d629f5d8e375c3593e25c0259fc77f"
+      }
+    },
+    "proofSHA256": "28d036dc45d2817e8f2e1a6773c457e67a6d0adecd5a8c9ee5e820edd99f866a",
+    "thresholds": {
+      "minSSIM": 0.995,
+      "maxRGBMAE": 0.5,
+      "silhouetteIoUMin": 0.999,
+      "sourceSpaceMinSSIM": 0.997,
+      "sourceSpaceMaxMAE": 0.2,
+      "sourceSpaceNegativeMAEmin": 0.12
+    },
+    "actualFail": {
+      "metalMacro": {
+        "ssim": 0.98701,
+        "mae": 0.8647
+      },
+      "glassMacro": {
+        "ssim": 0.992303,
+        "mae": 0.5949
+      }
+    },
+    "result": "rejected; 768px HQ texture resolution restored for compact"
+  },
+  "candidate_batch_parent_failure": {
+    "artifact": {
+      "compact": {
+        "bytes": 273036,
+        "sha256": "a2cc71925f4a6f1816a6e2dc998a5d10887cd6d8669aa8a0deba665520d5421f"
+      },
+      "hq": {
+        "bytes": 273037,
+        "sha256": "326b7b88424a5b9fdca91a45ac125ed6ca4ed9b922c293e34a6b164986f46f89"
+      }
+    },
+    "proofSHA256": "1563f1fb25cb3766b0329a76c70a27b1f647b07de09af168ff700319670f039f",
+    "observation": "source-metre A/B translated actual asset+camera but original direct-child donor wheel and floor batches escaped original asset root. The visible result displayed incorrect underframe and wheel relative positions.",
+    "correction": "stop ancestry walk at q; require resulting batch parent q or child of q; no escaped root; actual all variants retested"
+  },
+  "candidate_shadow_diagnostic_failure": {
+    "artifact": {
+      "compact": "4d2d402684a7255e875a12dacb7f58c5bf725f2e5579b51672d8e4e906fbb635",
+      "hq": "0c211bd259339dd9a7316a525d550eb74482aa7723ce993f49ff0df6ddce9da5"
+    },
+    "sourceSpaceFullMAE": 4.166277777777778,
+    "negativeMAE": 9.524743055555556,
+    "causeObserved": "fixed scene/cached directional shadow changes illuminated interior when asset+camera translate; core opaque stain coordinates stable visually but full-frame gate failed",
+    "correction": "explicitly disable both shadow caster and each receiver on diagnostic only, force material program warmup and update matrices before both renders; restore original scene after."
+  },
+  "candidate_portrait_capture_failure": {
+    "observation": "one previous resize captured 960x600 despite requested 390x844",
+    "correction": "explicit wait for actual canvas dimensions after resize; separate exact same-artifact native portrait retest was already pixel-identical; final rerun on latest artifact"
+  },
+  "policy": "All failed variants preserved only as internal proof, no owner art acceptance or public screenshot."
+}
