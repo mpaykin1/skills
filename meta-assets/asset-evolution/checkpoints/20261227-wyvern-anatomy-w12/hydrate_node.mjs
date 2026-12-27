@@ -1,0 +1,7 @@
+import fs from'node:fs';import zlib from'node:zlib';import{decodeFullMapping}from'../w9/generate_horn.mjs';import{hydrateHornJSON}from'../w9/hydrate_horn.mjs';import{decodeMapping as decodeScute,decodeSpec}from'../w10/generate_scute.mjs';import{hydrateScuteJSON}from'../w10/hydrate_scute.mjs';import{decodeMapping}from'./generate_hide.mjs';import{hydrateHideJSON}from'./hydrate_hide.mjs';
+fs.mkdirSync('hydrated/geometry',{recursive:true});
+for(const name of ['Ironback','Needlewing','Crownback','Reedclaw']){
+ let file=name+'-Animated-Atlas.gltf',j=JSON.parse(fs.readFileSync('proc-models/'+file)),b=new Uint8Array(fs.readFileSync('proc-models/'+j.buffers[0].uri)),s=JSON.parse(zlib.inflateSync(fs.readFileSync('../w9/recipes-q13/'+name+'.recipe.deflate'))),m=new Uint8Array(zlib.inflateSync(fs.readFileSync('../w9/recipes-q13/'+name+'.map.deflate'))),a=decodeFullMapping(m,s),h0=hydrateHornJSON(j,b,a),sc=decodeScute(new Uint8Array(zlib.inflateSync(fs.readFileSync('../w10/recipes/'+name+'.scute-map.deflate'))),decodeSpec(new Uint8Array(zlib.inflateSync(fs.readFileSync('../w10/recipes/'+name+'.scute.deflate'))))),h1=hydrateScuteJSON(h0.j,h0.bin,sc);
+ const spec=JSON.parse(zlib.inflateSync(fs.readFileSync('recipes/'+name+'.hide.deflate'))),raw=new Uint8Array(zlib.inflateSync(fs.readFileSync('recipes/'+name+'.hide-map.deflate'))),hide=decodeMapping(raw,spec),h=hydrateHideJSON(h1.j,h1.bin,hide);
+ fs.writeFileSync('hydrated/'+j.buffers[0].uri,h.bin);fs.writeFileSync('hydrated/'+file,JSON.stringify(h.j)); console.log(name,h.bin.length);
+}
