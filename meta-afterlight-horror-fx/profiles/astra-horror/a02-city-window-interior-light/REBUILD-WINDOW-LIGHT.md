@@ -1,0 +1,3 @@
+# Rebuild independent city-window source
+All unchanged source inputs copied exact from R8; original skyline source #372 exact. Run `node city-source-geometry-audit.mjs` with pinned Three r160 (actual independent source runs). Then `python build.py` with the same pinned esbuild and Three dependency paths as R8. Both autonomous HTML are internal technical proof artifacts, not owner release.
+Run `node window-native-proof.cjs`, then `python window-qa.py`. Actual screenshot source files and private reference art remain local only; archive source and numerical proof/manifest hashes. The initial v1 native preview retained as comparison, selected v2 adds only local power/cloth source and compact U16 attribute optimization; no broad house facade rewrite.
