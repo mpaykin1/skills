@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body,canvas{margin:0;display:block;width:512px;height:512px}</style><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from './meshopt_decoder.mjs';
+await MeshoptDecoder.ready;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x303840); const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(512,512);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd3e8ff,0x44352b,2.2));let l=new THREE.DirectionalLight(0xffe2bd,3);l.position.set(5,10,7);scene.add(l);let b=new THREE.DirectionalLight(0x8ebcff,1.6);b.position.set(-7,5,-5);scene.add(b);
+let model, mixer,clips,camera=new THREE.PerspectiveCamera(37,1,.01,1000),center,rad;
+function clear(){if(model){mixer?.stopAllAction();scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(let m of(Array.isArray(o.material)?o.material:[o.material])){for(let x of Object.values(m))if(x?.isTexture)x.dispose();m.dispose()}}});model=null}}
+window.loadModel=async url=>{clear();const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);model=gltf.scene;scene.add(model);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model);center=box.getCenter(new THREE.Vector3());rad=box.getSize(new THREE.Vector3()).length()/2;camera.position.copy(center).add(new THREE.Vector3(1.1,.7,1.1).normalize().multiplyScalar(rad*3.2));camera.near=Math.max(.001,rad/500);camera.far=rad*15;camera.lookAt(center);camera.updateProjectionMatrix();mixer=new THREE.AnimationMixer(model);clips=gltf.animations;
+let verts=0,faces=0,skins=0,imgs=new Set();model.traverse(o=>{if(o.isMesh){verts+=o.geometry.attributes.position.count; faces+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3; if(o.isSkinnedMesh)skins++;for(let m of(Array.isArray(o.material)?o.material:[o.material]))for(let v of Object.values(m))if(v?.isTexture&&v.image)imgs.add(v.image)}});renderer.render(scene,camera);return{clips:clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),verts,faces,skins,images:imgs.size,center:center.toArray(),rad,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)}};
+window.pose=(clip,t,view=0,zoom=3.2)=>{mixer.stopAllAction();const c=clips.find(c=>c.name===clip);if(!c)throw Error('missing clip');const action=mixer.clipAction(c);action.reset().play();mixer.setTime(t);model.updateMatrixWorld(true);model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});camera.position.copy(center).add(new THREE.Vector3(Math.cos(view),.36,Math.sin(view)).normalize().multiplyScalar(rad*zoom));camera.lookAt(center);renderer.render(scene,camera);return{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}};
+
+window.motionSamples=()=>{
+ const bones=[];const morph=[];model.traverse(o=>{if(o.isBone)bones.push(o);if(o.isMesh&&o.morphTargetInfluences)morph.push(o)});
+ let result={bones:bones.map(b=>b.name),morphs:morph.map(b=>b.name),clips:[]};
+ for(const c of clips){let rows=[],times=[],q=new THREE.Quaternion(),v=new THREE.Vector3();
+  mixer.stopAllAction();const action=mixer.clipAction(c);action.reset().setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
+  let count=Math.ceil(c.duration*120);
+  for(let i=0;i<=count;i++){const t=Math.min(c.duration,i/120);mixer.setTime(t);model.updateMatrixWorld(true);
+    const row=[];for(const b of bones){b.getWorldPosition(v);b.getWorldQuaternion(q);row.push(...v.toArray(),...q.normalize().toArray())}
+    for(const b of morph)row.push(...b.morphTargetInfluences);
+    times.push(t);rows.push(row);
+  }result.clips.push({name:c.name,duration:c.duration,times,rows});
+ }return result;
+};
+window.ready=true;
+</script></body></html>
