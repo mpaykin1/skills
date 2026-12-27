@@ -1,0 +1,1202 @@
+{
+  "scope": "Independent warm source only, cold aperture HOLD, immutable R10 #386 base, no R11 integration or full art parity",
+  "base": {
+    "pr": 386,
+    "head": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+    "compactSHA256": "4bb35d722e1aa9475a57a4c822e4dd33af1fb1f31303b51a517b81d1f026383b",
+    "hqSHA256": "cfb44369ea06adae9cd132a1a9c93123660c301ac4612bc9b647e3e2042204ce",
+    "nativeBaselineManifestSHA256": "c13ffb638b53e43e493a3dae13cb5ac7c4285cb40e7818e5c9f2111116c7ccd9"
+  },
+  "claim": "dot-a02-local-source-contrast-20261227",
+  "status": "SCOPED_WARM_POSITIVE",
+  "coldStatus": "HOLD",
+  "artifacts": {
+    "compact": {
+      "localPath": "Drowned-City-Surface-Forge-compact.html",
+      "sha256": "94673b9617e18f1a839f158b8f131cf623669f0f45ccc1f7ae8d72537209f211",
+      "bytes": 368937
+    },
+    "hq": {
+      "localPath": "Drowned-City-Surface-Forge-hq.html",
+      "sha256": "ef2e341aa1de567824d73a9a93af2c1db407423b80cacfe815adfee50a7b15fa",
+      "bytes": 368937
+    }
+  },
+  "selectedModule": {
+    "localPath": "local-source-contrast.mjs",
+    "sha256": "1cd73dd34d8963a9c527f70801bd12f90ea327682b4a21f178a61ee9faad40c0",
+    "bytes": 6074
+  },
+  "hook": {
+    "localPath": "integration-hook.patch",
+    "sha256": "86d90c9bade932db005d007ae8f556b63eeb69ee93a122325978357fd00c78e7",
+    "bytes": 6648
+  },
+  "semantic": {
+    "R10": [
+      {
+        "id": "booth_lamp_interior",
+        "role": "warm-source",
+        "reference": {
+          "mean": 0.17709376825198164,
+          "warm": 0.5597137791286727,
+          "cool": 0.001646403242147923
+        },
+        "candidate": {
+          "mean": 0.18491726231748737,
+          "warm": 0.3041407867494824,
+          "cool": 0.026570048309178744
+        },
+        "flags": [
+          "REGION_WARM"
+        ]
+      },
+      {
+        "id": "cold_city_aperture",
+        "role": "cold-aperture",
+        "reference": {
+          "mean": 0.2629625555021155,
+          "warm": 0.0020144566891811826,
+          "cool": 0.8732965991231189
+        },
+        "candidate": {
+          "mean": 0.21168245643681263,
+          "warm": 0.010604880930007787,
+          "cool": 0.6224930866915457
+        },
+        "flags": [
+          "REGION_COOL"
+        ]
+      },
+      {
+        "id": "dark_arch_intrados",
+        "role": "shadow-pocket",
+        "reference": {
+          "mean": 0.04642298887014232,
+          "warm": 0.0018372971317750333,
+          "cool": 0.0
+        },
+        "candidate": {
+          "mean": 0.11630990630486429,
+          "warm": 0.0,
+          "cool": 0.30979959551388125
+        },
+        "flags": []
+      }
+    ],
+    "R10Flags": [
+      "booth_lamp_interior:REGION_WARM",
+      "cold_city_aperture:REGION_COOL"
+    ],
+    "current": [
+      {
+        "id": "booth_lamp_interior",
+        "role": "warm-source",
+        "reference": {
+          "mean": 0.17709376825198164,
+          "warm": 0.5597137791286727,
+          "cool": 0.001646403242147923
+        },
+        "candidate": {
+          "mean": 0.18717664152424252,
+          "warm": 0.3150448585231194,
+          "cool": 0.026570048309178744
+        },
+        "flags": []
+      },
+      {
+        "id": "cold_city_aperture",
+        "role": "cold-aperture",
+        "reference": {
+          "mean": 0.2629625555021155,
+          "warm": 0.0020144566891811826,
+          "cool": 0.8732965991231189
+        },
+        "candidate": {
+          "mean": 0.21168245643681263,
+          "warm": 0.010604880930007787,
+          "cool": 0.6224930866915457
+        },
+        "flags": [
+          "REGION_COOL"
+        ]
+      },
+      {
+        "id": "dark_arch_intrados",
+        "role": "shadow-pocket",
+        "reference": {
+          "mean": 0.04642298887014232,
+          "warm": 0.0018372971317750333,
+          "cool": 0.0
+        },
+        "candidate": {
+          "mean": 0.11630990630486429,
+          "warm": 0.0,
+          "cool": 0.30979959551388125
+        },
+        "flags": []
+      }
+    ],
+    "currentFlags": [
+      "cold_city_aperture:REGION_COOL"
+    ],
+    "globalLight": {
+      "mean_ratio": 0.8983737914825846,
+      "warm_ratio": 0.4289200732153753,
+      "flags": [],
+      "limits": {
+        "mean_ratio_max": 1.35,
+        "mean_ratio_min": 0.7,
+        "dark_loss_max": 0.2,
+        "warm_growth_max": 1.7,
+        "warm_difference_max": 0.1,
+        "regional_delta_max": 0.12,
+        "warm_y_delta_max": 0.16
+      }
+    },
+    "unchangedThresholdsAndMasks": true
+  },
+  "warmSourceAB": {
+    "source_id": "actual-local-flame-glass-increment",
+    "changed_pixels": 3179,
+    "outside_pixels": 0,
+    "outside_ratio": 0.0,
+    "flags": []
+  },
+  "actualDetailSourceAB": {
+    "on": "c4fa37df088738a42ac29d8408e5ec6659c95850340b47ce9871f4d3f952733a",
+    "off": "97eec71285abb662093bac8e66e3c247a1fd3b7d6fb45be151ae1d977b75dbb3",
+    "reon": "c4fa37df088738a42ac29d8408e5ec6659c95850340b47ce9871f4d3f952733a",
+    "source": "warm",
+    "changed": true,
+    "exact": true,
+    "changedPixels3": 9962,
+    "offExactR10": true
+  },
+  "canonicalFlickerAudit": {
+    "phase": 1.15,
+    "expectedSourceGain": 0.9998914045441142,
+    "actualPaneIntensities": [
+      0.19859923622292858,
+      0.1985000476429366,
+      0.19030141077687157,
+      0.18534928552739993,
+      0.20318155105590513,
+      0.1985023208107189,
+      0.19030406939006184,
+      0.18706254662145222,
+      0.18820059738542172,
+      0.18358011327426554,
+      0.18535294327074792,
+      0.18960419328277922,
+      0.19580968594971357,
+      0.18772283095044057
+    ],
+    "maxError": 0.0,
+    "scope": "actual canonical phase check, not continuous temporal proof"
+  },
+  "sourceGeometryIndependentAudit": [
+    {
+      "point": [
+        -2.4109100002285837,
+        1.5973152185797688,
+        1.357109151990811
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.965068306494546e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 1.1102230246251565e-16,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.058605600524835016
+    },
+    {
+      "point": [
+        -2.4215299997714164,
+        1.727377292148272,
+        0.8428055452191829
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 2.220446049250313e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 1.1102230246251565e-16,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.058506401172244135
+    },
+    {
+      "point": [
+        -2.4215299997714164,
+        2.031033658917745,
+        1.3571701545631885
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.965068306494546e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.05030687387477419
+    },
+    {
+      "point": [
+        -2.4215299997714164,
+        2.161026682591438,
+        0.8428241923832893
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.577566798522237e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.04535421078859685
+    },
+    {
+      "point": [
+        -2.758879276286531,
+        1.5972838498473165,
+        1.9586246184494662
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.965068306494546e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 1.1102230246251565e-16,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.06318841303042484
+    },
+    {
+      "point": [
+        -2.608300681675932,
+        1.7273194369991618,
+        1.8080460238388671
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 0.0,
+      "distanceError": 2.220446049250313e-16,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.05850867458690893
+    },
+    {
+      "point": [
+        -2.971892706830862,
+        2.0310270417094234,
+        2.171638048993797
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.440892098500626e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 1.1102230246251565e-16,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.0503095327767091
+    },
+    {
+      "point": [
+        -2.813842881348384,
+        2.1609257599075633,
+        2.0286071708971884
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.440892098500626e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.04706765795522534
+    },
+    {
+      "point": [
+        -2.5458668072523043,
+        2.031110990579923,
+        1.745612149415239
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.440892098500626e-16,
+      "distanceError": 2.220446049250313e-16,
+      "incidentFacingError": 1.1102230246251565e-16,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.048205832319758835
+    },
+    {
+      "point": [
+        -4.0254779278850545,
+        2.1609959527214366,
+        2.358470000228583
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 1.0877919644084146e-15,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.043584846390529036
+    },
+    {
+      "point": [
+        -3.4229163292431832,
+        2.160975210205714,
+        2.358470000228583
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 6.280369834735101e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.045357868929202294
+    },
+    {
+      "point": [
+        -4.595872138944309,
+        2.1089746665629248,
+        0.22945170876697268
+      ],
+      "mesh": "real retained jagged glass shard",
+      "centroidError": 2.7755575615628914e-17,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.04960958065780704
+    },
+    {
+      "point": [
+        -3.3344726218167944,
+        1.7273217052539187,
+        -0.15847000022858362
+      ],
+      "mesh": "separate aged translucent glazing",
+      "centroidError": 4.965068306494546e-16,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.05581574728623571
+    },
+    {
+      "point": [
+        -3.877134732019505,
+        2.1193743995934726,
+        -0.16319000022858357
+      ],
+      "mesh": "real retained jagged glass shard",
+      "centroidError": 0.0,
+      "distanceError": 0.0,
+      "incidentFacingError": 0.0,
+      "sourceClear": true,
+      "viewClear": true,
+      "increment": 0.047728013995878955
+    }
+  ],
+  "negative": {
+    "negativeEqualsOff": true,
+    "clearEqualsOn": true,
+    "actualTriangle": {
+      "actualTriangle": [
+        [
+          -3.610440952682495,
+          1.5984394282341003,
+          1.1047085951447488
+        ],
+        [
+          -3.6118952746391297,
+          1.5985465601921083,
+          1.0983195219665767
+        ],
+        [
+          -3.6128969190597537,
+          1.5759653603553772,
+          1.0983195219665767
+        ]
+      ],
+      "intersection": [
+        -3.6110855166793048,
+        1.5957115941535558,
+        1.1024159834716607
+      ],
+      "rayDistance": 0.06937660552772301,
+      "recordedDistance": 0.06937660552772257,
+      "pointError": 4.440892098500626e-16,
+      "rayLimit": 1.258908965536897,
+      "blocked": true
+    }
+  },
+  "kioskEmitterDependency": true,
+  "inheritedSourceAB": {
+    "kiosk": {
+      "source_id": "kiosk",
+      "changed_pixels": 8991,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "cold-arch": {
+      "source_id": "cold-arch",
+      "changed_pixels": 60332,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "cold-tram": {
+      "source_id": "cold-tram",
+      "changed_pixels": 38321,
+      "outside_pixels": 770,
+      "outside_ratio": 0.02009342136165549,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "reflection": {
+      "source_id": "reflection",
+      "changed_pixels": 95637,
+      "outside_pixels": 22,
+      "outside_ratio": 0.00023003649215261877,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "transmission": {
+      "source_id": "transmission",
+      "changed_pixels": 95678,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "moon-glint": {
+      "source_id": "moon-glint",
+      "changed_pixels": 11860,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "rain-impact": {
+      "source_id": "rain-impact",
+      "changed_pixels": 122,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    },
+    "wet-bounce": {
+      "source_id": "wet-bounce",
+      "changed_pixels": 71,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true,
+      "actualChanged": true
+    }
+  },
+  "quality": {
+    "matched": {
+      "hero-on": {
+        "ssim": 0.9996270726560377,
+        "mae": 0.03564577489763678,
+        "changedPixels": 30412
+      },
+      "detail-on": {
+        "ssim": 0.9996188920326862,
+        "mae": 0.032298416997130604,
+        "changedPixels": 29012
+      },
+      "deep-on": {
+        "ssim": 0.99930725691216,
+        "mae": 0.060627236676661186,
+        "changedPixels": 50663
+      },
+      "near-on": {
+        "ssim": 0.9975998261506545,
+        "mae": 0.15944723861108426,
+        "changedPixels": 103743
+      },
+      "close-water-on": {
+        "ssim": 0.9957435100278235,
+        "mae": 0.25108650095109136,
+        "changedPixels": 148297
+      }
+    },
+    "minimumSSIM": 0.9957435100278235
+  },
+  "native": {
+    "compact": {
+      "errors": [],
+      "external": [],
+      "heroRepeat": true,
+      "warmPair": {
+        "on": "2bccfb0532d5c65aa7b11e697c66f0c2997c1c6fcdfc93a0c17642a2b97c3926",
+        "off": "f9fb534fc340bf6c7fb8612c107beeb985e554a71c68e91398926208a21152e6",
+        "reon": "2bccfb0532d5c65aa7b11e697c66f0c2997c1c6fcdfc93a0c17642a2b97c3926",
+        "changed": true,
+        "exact": true
+      },
+      "baselineBothOffExactR10": true,
+      "bothReonExact": true,
+      "tap": {
+        "warm": {
+          "hit": {
+            "x": 284,
+            "y": 253,
+            "name": "flooded ticket kiosk / facade and glazing"
+          },
+          "source": {
+            "vertices": 50248,
+            "hash": 265015016,
+            "selected": "flooded ticket kiosk / facade and glazing"
+          },
+          "digest": {
+            "vertices": 50248,
+            "hash": 265015016,
+            "selected": "flooded ticket kiosk / facade and glazing"
+          },
+          "hashes": [
+            "66050ad60c58c5f53c5ef5c8a3b86c77985f586224c948bf59a0bb00a3ce073a",
+            "7ef028b3d3afc5a888137946ebdd36cb6416c1de2fba1ff545eadc7c3859d991",
+            "7bf52f2842548e5bf3a9ea218a142079182e3d4f053eef95f44d32fe994dc4af",
+            "25655f1a444f5f827d54a3a3ea7ce9186fb9a865a44cd45e329096ff4a7f0b2b",
+            "72ce34127ece2e4c56c43ca2ed48dcd2af2527d7681d5ef1feb1c4f70c042ace",
+            "b8b1f4d37a2c73af1051df65786a0f44f386a248c26936e8f6d6a52664094af3"
+          ],
+          "sourceExact": true,
+          "returned": true
+        }
+      },
+      "sourceGeometrySameAcrossModes": true,
+      "wetBounceExactR10": true,
+      "sourceMapsExactR10": true,
+      "contactExactR10": true,
+      "routeExactR10": true,
+      "previewMs": 52303,
+      "readyMs": 123429
+    },
+    "hq": {
+      "errors": [],
+      "external": [],
+      "heroRepeat": true,
+      "warmPair": {
+        "on": "cd32fd8a7400b9a3fbc2d9d3f98478dc0816dfc5e2adc660402da2a4be308771",
+        "off": "25e5b06ffd969ea588016e4535025bd00e02c18cf3316a2b1d6e4028c3175494",
+        "reon": "cd32fd8a7400b9a3fbc2d9d3f98478dc0816dfc5e2adc660402da2a4be308771",
+        "changed": true,
+        "exact": true
+      },
+      "baselineBothOffExactR10": true,
+      "bothReonExact": true,
+      "tap": {},
+      "sourceGeometrySameAcrossModes": true,
+      "wetBounceExactR10": true,
+      "sourceMapsExactR10": true,
+      "contactExactR10": true,
+      "routeExactR10": true,
+      "previewMs": 38077,
+      "readyMs": 95343
+    },
+    "portrait": {
+      "errors": [],
+      "external": [],
+      "heroRepeat": true,
+      "warmPair": {
+        "on": "27dec40dc23d894f324a1adad2a7be4dee173c896203ea6413436a67de813b8f",
+        "off": "7ea656064d5521ec76cf72981401a05cdbf1ee5c1d19e34712cccf83c2dcfc6a",
+        "reon": "27dec40dc23d894f324a1adad2a7be4dee173c896203ea6413436a67de813b8f",
+        "changed": true,
+        "exact": true
+      },
+      "baselineBothOffExactR10": true,
+      "bothReonExact": true,
+      "tap": {
+        "warm": {
+          "hit": {
+            "x": 24,
+            "y": 365,
+            "name": "flooded ticket kiosk / ribbed roof"
+          },
+          "source": {
+            "vertices": 10153,
+            "hash": 3585468524,
+            "selected": "flooded ticket kiosk / ribbed roof"
+          },
+          "digest": {
+            "vertices": 10153,
+            "hash": 3585468524,
+            "selected": "flooded ticket kiosk / ribbed roof"
+          },
+          "hashes": [
+            "88099a7febb9533eb1daed0c51bdb01bd1ae8d0d93592f67a4059fe85f5839b8",
+            "9d8fdb07a240340958c5a8527aba2332e222f8e5177ab920c73788d9f0dce827",
+            "743a0c5b18df56c19712b1765204c6c52e349a1a0db2369e9d1c3415fadb3df7",
+            "bda5cae10a80a532b3d29df826e32768b59fbf65f765b77df81b16cf13ccb833",
+            "abbc9fe0bf95f98cba71c7de613c8577e091b0155dd64080c908a4d7fe9e481b",
+            "25e0c4246af030a024cd31d7ce726a8b6166c6d1826523030f6bde499bc78504"
+          ],
+          "sourceExact": true,
+          "returned": true
+        }
+      },
+      "sourceGeometrySameAcrossModes": true,
+      "wetBounceExactR10": true,
+      "sourceMapsExactR10": true,
+      "contactExactR10": true,
+      "routeExactR10": true,
+      "previewMs": 26638,
+      "readyMs": 73428
+    }
+  },
+  "geometryExactKeys": {
+    "compact": {
+      "arcades": true,
+      "piers": true,
+      "voussoirs": true,
+      "spandrels": true,
+      "trussBays": true,
+      "glassPanes": true,
+      "glassMissing": true,
+      "railCurves": true,
+      "railFasteners": true,
+      "cityBuildings": true,
+      "cityWindows": true,
+      "litWindows": true,
+      "cityTrees": true,
+      "vines": true,
+      "leaves": true,
+      "dressedStones": true,
+      "archBandStones": true,
+      "spandrelStones": true,
+      "peeledShells": true,
+      "trussRivets": true,
+      "railGrade": true,
+      "railRngPreservation": true,
+      "cityRngPreservation": true,
+      "hillCity": true,
+      "rainStreaks": true,
+      "archStoneClones": true
+    },
+    "hq": {
+      "arcades": true,
+      "piers": true,
+      "voussoirs": true,
+      "spandrels": true,
+      "trussBays": true,
+      "glassPanes": true,
+      "glassMissing": true,
+      "railCurves": true,
+      "railFasteners": true,
+      "cityBuildings": true,
+      "cityWindows": true,
+      "litWindows": true,
+      "cityTrees": true,
+      "vines": true,
+      "leaves": true,
+      "dressedStones": true,
+      "archBandStones": true,
+      "spandrelStones": true,
+      "peeledShells": true,
+      "trussRivets": true,
+      "railGrade": true,
+      "railRngPreservation": true,
+      "cityRngPreservation": true,
+      "hillCity": true,
+      "rainStreaks": true,
+      "archStoneClones": true
+    },
+    "portrait": {
+      "arcades": true,
+      "piers": true,
+      "voussoirs": true,
+      "spandrels": true,
+      "trussBays": true,
+      "glassPanes": true,
+      "glassMissing": true,
+      "railCurves": true,
+      "railFasteners": true,
+      "cityBuildings": true,
+      "cityWindows": true,
+      "litWindows": true,
+      "cityTrees": true,
+      "vines": true,
+      "leaves": true,
+      "dressedStones": true,
+      "archBandStones": true,
+      "spandrelStones": true,
+      "peeledShells": true,
+      "trussRivets": true,
+      "railGrade": true,
+      "railRngPreservation": true,
+      "cityRngPreservation": true,
+      "hillCity": true,
+      "rainStreaks": true,
+      "archStoneClones": true
+    }
+  },
+  "sourceFilesExact": {
+    "asset-integration.mjs": true,
+    "tram-module.mjs": true,
+    "kiosk-module.mjs": true,
+    "clock-module.mjs": true,
+    "clock-world-support.mjs": true,
+    "city-hill-source.mjs": true,
+    "architecture-reference.mjs": true,
+    "art-kit.source.js": true,
+    "water-optics.mjs": true,
+    "wet-bounce-source.mjs": true,
+    "surface-forge.mjs": true,
+    "weathered-materials.mjs": true,
+    "material-detail-v2.mjs": true,
+    "prop-weathering.mjs": true,
+    "legacy-material-std08.mjs": true,
+    "roof-rain.mjs": true,
+    "height-depth-fog.mjs": true,
+    "worker.mjs": true,
+    "build.py": true
+  },
+  "weather": {
+    "compact": {
+      "roofExact": true,
+      "fogSourceMetricSameExceptAdditionalReceiverMaterials": {
+        "mode": true,
+        "debug": true,
+        "meshes": true,
+        "instanced": true,
+        "unsupported": true,
+        "waterLevel": true,
+        "tierZ": true,
+        "tierY": true,
+        "rays": true,
+        "scope": true
+      },
+      "oldFogMaterials": 90,
+      "newFogMaterials": 104
+    },
+    "hq": {
+      "roofExact": true,
+      "fogSourceMetricSameExceptAdditionalReceiverMaterials": {
+        "mode": true,
+        "debug": true,
+        "meshes": true,
+        "instanced": true,
+        "unsupported": true,
+        "waterLevel": true,
+        "tierZ": true,
+        "tierY": true,
+        "rays": true,
+        "scope": true
+      },
+      "oldFogMaterials": 90,
+      "newFogMaterials": 104
+    },
+    "portrait": {
+      "roofExact": true,
+      "fogSourceMetricSameExceptAdditionalReceiverMaterials": {
+        "mode": true,
+        "debug": true,
+        "meshes": true,
+        "instanced": true,
+        "unsupported": true,
+        "waterLevel": true,
+        "tierZ": true,
+        "tierY": true,
+        "rays": true,
+        "scope": true
+      },
+      "oldFogMaterials": 90,
+      "newFogMaterials": 104
+    }
+  },
+  "legacy": {
+    "compact": {
+      "mapsExact": true,
+      "roles": {
+        "limestone": {
+          "currentSHA": "a1cc9a0d08779e79e1b6ef37ea2621c83396fe005aa2a8cc658674e8df185349",
+          "oldSHA": "a1cc9a0d08779e79e1b6ef37ea2621c83396fe005aa2a8cc658674e8df185349",
+          "imageExact": true,
+          "returned": true
+        },
+        "lime-shell": {
+          "currentSHA": "fc24c8698fef6d7f7be52250ec4b5b27ab92434f837f6151ec8b7f22fb954476",
+          "oldSHA": "fc24c8698fef6d7f7be52250ec4b5b27ab92434f837f6151ec8b7f22fb954476",
+          "imageExact": true,
+          "returned": true
+        },
+        "mortar": {
+          "currentSHA": "cbd9540a5cd70987c15fd52015d9121b66ed19c2b91ad360659c5de1bbec3dcd",
+          "oldSHA": "cbd9540a5cd70987c15fd52015d9121b66ed19c2b91ad360659c5de1bbec3dcd",
+          "imageExact": true,
+          "returned": true
+        },
+        "roof-iron": {
+          "currentSHA": "c9bd0b8f195047c71b41a7a8787c956d127e96f920eace84e1790ee8d6db5a33",
+          "oldSHA": "c9bd0b8f195047c71b41a7a8787c956d127e96f920eace84e1790ee8d6db5a33",
+          "imageExact": true,
+          "returned": true
+        },
+        "roof-glass": {
+          "currentSHA": "ed3109a644e5924de92a7a93b7fb86e8adae5fbab9ac359c0c3498356b4649eb",
+          "oldSHA": "ed3109a644e5924de92a7a93b7fb86e8adae5fbab9ac359c0c3498356b4649eb",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-web": {
+          "currentSHA": "dbe1e8981ae66cded9f447280bfa43b728f7a2ef639b091b47e7b3fe14884ef8",
+          "oldSHA": "dbe1e8981ae66cded9f447280bfa43b728f7a2ef639b091b47e7b3fe14884ef8",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-fastener": {
+          "currentSHA": "f5768145671619503f01dced8303b6ba0fd6dc1a5c9d07f0596a355732a1fbb7",
+          "oldSHA": "f5768145671619503f01dced8303b6ba0fd6dc1a5c9d07f0596a355732a1fbb7",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-crown": {
+          "currentSHA": "1b95337f6988028695e89bd2c103681888ea4cb475e45cb0f979e7c5e9824631",
+          "oldSHA": "1b95337f6988028695e89bd2c103681888ea4cb475e45cb0f979e7c5e9824631",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-wood": {
+          "currentSHA": "bca7318245e4e917dcb8319a20203c8faa6b2157d0e23ee7a574de88815cea39",
+          "oldSHA": "bca7318245e4e917dcb8319a20203c8faa6b2157d0e23ee7a574de88815cea39",
+          "imageExact": true,
+          "returned": true
+        }
+      }
+    },
+    "hq": {
+      "mapsExact": true,
+      "roles": {
+        "limestone": {
+          "currentSHA": "a1cc9a0d08779e79e1b6ef37ea2621c83396fe005aa2a8cc658674e8df185349",
+          "oldSHA": "a1cc9a0d08779e79e1b6ef37ea2621c83396fe005aa2a8cc658674e8df185349",
+          "imageExact": true,
+          "returned": true
+        },
+        "lime-shell": {
+          "currentSHA": "fc24c8698fef6d7f7be52250ec4b5b27ab92434f837f6151ec8b7f22fb954476",
+          "oldSHA": "fc24c8698fef6d7f7be52250ec4b5b27ab92434f837f6151ec8b7f22fb954476",
+          "imageExact": true,
+          "returned": true
+        },
+        "mortar": {
+          "currentSHA": "cbd9540a5cd70987c15fd52015d9121b66ed19c2b91ad360659c5de1bbec3dcd",
+          "oldSHA": "cbd9540a5cd70987c15fd52015d9121b66ed19c2b91ad360659c5de1bbec3dcd",
+          "imageExact": true,
+          "returned": true
+        },
+        "roof-iron": {
+          "currentSHA": "c9bd0b8f195047c71b41a7a8787c956d127e96f920eace84e1790ee8d6db5a33",
+          "oldSHA": "c9bd0b8f195047c71b41a7a8787c956d127e96f920eace84e1790ee8d6db5a33",
+          "imageExact": true,
+          "returned": true
+        },
+        "roof-glass": {
+          "currentSHA": "ed3109a644e5924de92a7a93b7fb86e8adae5fbab9ac359c0c3498356b4649eb",
+          "oldSHA": "ed3109a644e5924de92a7a93b7fb86e8adae5fbab9ac359c0c3498356b4649eb",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-web": {
+          "currentSHA": "dbe1e8981ae66cded9f447280bfa43b728f7a2ef639b091b47e7b3fe14884ef8",
+          "oldSHA": "dbe1e8981ae66cded9f447280bfa43b728f7a2ef639b091b47e7b3fe14884ef8",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-fastener": {
+          "currentSHA": "f5768145671619503f01dced8303b6ba0fd6dc1a5c9d07f0596a355732a1fbb7",
+          "oldSHA": "f5768145671619503f01dced8303b6ba0fd6dc1a5c9d07f0596a355732a1fbb7",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-crown": {
+          "currentSHA": "1b95337f6988028695e89bd2c103681888ea4cb475e45cb0f979e7c5e9824631",
+          "oldSHA": "1b95337f6988028695e89bd2c103681888ea4cb475e45cb0f979e7c5e9824631",
+          "imageExact": true,
+          "returned": true
+        },
+        "rail-wood": {
+          "currentSHA": "bca7318245e4e917dcb8319a20203c8faa6b2157d0e23ee7a574de88815cea39",
+          "oldSHA": "bca7318245e4e917dcb8319a20203c8faa6b2157d0e23ee7a574de88815cea39",
+          "imageExact": true,
+          "returned": true
+        }
+      }
+    }
+  },
+  "protectedBaselines": {
+    "A03-Abyss": {
+      "actual": "fe4c54ee38e4667813b3e5e4aa1c44a54eab48739ba4f76c02057ab573eb5da8",
+      "R10": "fe4c54ee38e4667813b3e5e4aa1c44a54eab48739ba4f76c02057ab573eb5da8",
+      "exact": true
+    },
+    "A01-Tower-R1": {
+      "actual": "c5743edd92bfcde53cb364bd433db0a9624504aa1de407b4f4cdcbb534033de6",
+      "R10": "c5743edd92bfcde53cb364bd433db0a9624504aa1de407b4f4cdcbb534033de6",
+      "exact": true
+    },
+    "A01-Tower-R1-HQ": {
+      "actual": "eba39d4a2f48ef4092716d35b7451c464c4c3b454eade8fc9bdd5d602e90118d",
+      "R10": "eba39d4a2f48ef4092716d35b7451c464c4c3b454eade8fc9bdd5d602e90118d",
+      "exact": true
+    },
+    "A01-Tower-R2": {
+      "actual": "1ce2122393fc481a2f85a273b81e7ee86165b4c3c2fcd90f6ed9d7b6b4eb3da0",
+      "R10": "1ce2122393fc481a2f85a273b81e7ee86165b4c3c2fcd90f6ed9d7b6b4eb3da0",
+      "exact": true
+    },
+    "A01-Tower-R2-HQ": {
+      "actual": "49a276242debbc80f142021e1853806a4908067ba6245c95f5a29b8fac107bbd",
+      "R10": "49a276242debbc80f142021e1853806a4908067ba6245c95f5a29b8fac107bbd",
+      "exact": true
+    }
+  },
+  "rejectedColdAttempts": [
+    {
+      "attempt": 1,
+      "artifactSHA256": "5937e2f6603ff261ba9ba10b2b5fc10d67bf94a99ff2d6d316963dfbecc6fd27",
+      "moduleSHA256": "12b46526b3aa0e0b8dff2b5ade3d4bbbd559dd9460d690686837851179426aee",
+      "coldAB": {
+        "source_id": "actual-local-sky-receiver-increment",
+        "changed_pixels": 0,
+        "outside_pixels": 0,
+        "outside_ratio": 0.0,
+        "flags": [
+          "SOURCE_LIGHT_INEFFECTIVE"
+        ]
+      },
+      "semanticFlags": [
+        "cold_city_aperture:REGION_COOL"
+      ],
+      "coldFraction": 0.6224930866915457,
+      "negative": null,
+      "status": "REJECTED"
+    },
+    {
+      "attempt": 2,
+      "artifactSHA256": "e308bb0b1ff6c8b7d952c5fa379eb42d935f8fdcce7b9d2ef61fdeb57912e3fb",
+      "moduleSHA256": "e7e1c7b5499d72703ff5127fe60bf0c938be81a3016086c94a8d02217909f3a9",
+      "coldAB": {
+        "source_id": "actual-local-sky-receiver-increment",
+        "changed_pixels": 2,
+        "outside_pixels": 0,
+        "outside_ratio": 0.0,
+        "flags": [
+          "SOURCE_LIGHT_INEFFECTIVE"
+        ]
+      },
+      "semanticFlags": [
+        "cold_city_aperture:REGION_COOL"
+      ],
+      "coldFraction": 0.6224930866915457,
+      "negative": null,
+      "status": "REJECTED"
+    },
+    {
+      "attempt": 3,
+      "artifactSHA256": "a73c5ce4f1a450a6b9876d105d4e8ec2a3209bbd7725e89640e013f5cb846fc6",
+      "moduleSHA256": "153a8b68089fa61449dfab4ab48a39b3d330727903a1b6c906fc13f92fc591aa",
+      "coldAB": {
+        "source_id": "actual-local-sky-receiver-increment",
+        "changed_pixels": 325,
+        "outside_pixels": 0,
+        "outside_ratio": 0.0,
+        "flags": []
+      },
+      "semanticFlags": [
+        "cold_city_aperture:REGION_COOL"
+      ],
+      "coldFraction": 0.6225467822911912,
+      "negative": null,
+      "status": "REJECTED"
+    },
+    {
+      "attempt": 4,
+      "artifactSHA256": "44c01f54ef9f1383d2688a00db0efabc5c296723ef06fbedf9d8803e56c71cc7",
+      "moduleSHA256": "d00b8d9c6741e353372e5bac7f6d3f9355023f1afcb72b323b014a442510077d",
+      "coldAB": {
+        "source_id": "actual-local-sky-receiver-increment",
+        "changed_pixels": 69,
+        "outside_pixels": 0,
+        "outside_ratio": 0.0,
+        "flags": []
+      },
+      "semanticFlags": [
+        "cold_city_aperture:REGION_COOL"
+      ],
+      "coldFraction": 0.6230031948881789,
+      "negative": {
+        "equalsOff": true,
+        "clearEqualsOn": true,
+        "proof": {
+          "actualTriangle": [
+            [
+              5.650148848274053,
+              16.182340197518812,
+              -63.344903267352976
+            ],
+            [
+              11.549851151725946,
+              16.182340197518812,
+              -56.655096732647024
+            ],
+            [
+              5.5505345928656435,
+              16.182340197518812,
+              -56.745655147963205
+            ]
+          ],
+          "intersection": [
+            7.571598581362146,
+            16.182340197518812,
+            -56.74908362000176
+          ],
+          "rayDistance": 0.010117200404575128,
+          "recordedDistance": 0.010117200404575305,
+          "pointError": 1.7763568394002505e-15,
+          "rayLimit": 160.78348837171697,
+          "blocked": true
+        }
+      },
+      "status": "REJECTED"
+    }
+  ],
+  "files": {
+    "local-source-contrast.mjs": {
+      "localPath": "local-source-contrast.mjs",
+      "sha256": "1cd73dd34d8963a9c527f70801bd12f90ea327682b4a21f178a61ee9faad40c0",
+      "bytes": 6074
+    },
+    "entry-head.mjs": {
+      "localPath": "entry-head.mjs",
+      "sha256": "7c86baf4e1b25964ffd3abafc585bd814d9aa9b1ac1172d70dccebc0edcd6224",
+      "bytes": 1481
+    },
+    "entry-tail.mjs": {
+      "localPath": "entry-tail.mjs",
+      "sha256": "a151f239d5fe48961c63a119182796e58c1e4d44e694c018c8d6b4d31f277506",
+      "bytes": 63493
+    },
+    "integration-hook.patch": {
+      "localPath": "integration-hook.patch",
+      "sha256": "86d90c9bade932db005d007ae8f556b63eeb69ee93a122325978357fd00c78e7",
+      "bytes": 6648
+    },
+    "ARCHITECTURE-LOCAL-CONTRAST.md": {
+      "localPath": "ARCHITECTURE-LOCAL-CONTRAST.md",
+      "sha256": "757fba7c2473d9905bdaab07128b84a641296bbd47a038f9e383231d89859b3e",
+      "bytes": 3416
+    },
+    "REBUILD-LOCAL-CONTRAST.md": {
+      "localPath": "REBUILD-LOCAL-CONTRAST.md",
+      "sha256": "cdf9fd584857b4238017e0150df986bae77d4cc355ff23df679ce61122087992",
+      "bytes": 1044
+    },
+    "local-source-contract.json": {
+      "localPath": "local-source-contract.json",
+      "sha256": "ec6960c4d0df3a46b5672ef7ef047cc5d324ab39e549b3f3a95cd2a110e8b696",
+      "bytes": 7373
+    },
+    "verify-local-source.cjs": {
+      "localPath": "verify-local-source.cjs",
+      "sha256": "fee0a91b25c797bb86dea004ed49599543c8e2990fba294db699233c2410d68d",
+      "bytes": 8359
+    },
+    "make-rejected-cold-receipts.py": {
+      "localPath": "make-rejected-cold-receipts.py",
+      "sha256": "a958787c8a33901078421bcdb163f3c9515d415fe1d44d88b27973ad9971c85c",
+      "bytes": 2393
+    },
+    "rejected-cold-receipts.json": {
+      "localPath": "rejected-cold-receipts.json",
+      "sha256": "7d509c4c01dd1fbe00f2f71fec74a41659402b47d545a02d64ac005f8c02f795",
+      "bytes": 35649
+    },
+    "Drowned-City-Surface-Forge-compact.html": {
+      "localPath": "Drowned-City-Surface-Forge-compact.html",
+      "sha256": "94673b9617e18f1a839f158b8f131cf623669f0f45ccc1f7ae8d72537209f211",
+      "bytes": 368937
+    },
+    "Drowned-City-Surface-Forge-hq.html": {
+      "localPath": "Drowned-City-Surface-Forge-hq.html",
+      "sha256": "ef2e341aa1de567824d73a9a93af2c1db407423b80cacfe815adfee50a7b15fa",
+      "bytes": 368937
+    },
+    "local-source-native-proof.json": {
+      "localPath": "local-source-native-proof.json",
+      "sha256": "029b2b9256455133b7e624d191f89e8cb0fade5f0d33ab43fc348c6cab3aaa27",
+      "bytes": 956144
+    },
+    "local-contrast-diagnostics.py": {
+      "localPath": "local-contrast-diagnostics.py",
+      "sha256": "3a17912015b7f98a674bb1f7259251b552a78ec5c59bc8f4e18ffa0f98656eec",
+      "bytes": 8865
+    },
+    "local-contrast-diagnostics.json": {
+      "localPath": "local-contrast-diagnostics.json",
+      "sha256": "c1c4ca8c7422ca5cb1b9328e4b96fbe3994838b6625a9ce372e26fc27f01ed44",
+      "bytes": 28363
+    },
+    "local-contrast-manifest.py": {
+      "localPath": "local-contrast-manifest.py",
+      "sha256": "d321d6ac1b4d287097b3a76ff9273061317a0906660e06e21fa9354ac4573b10",
+      "bytes": 2590
+    },
+    "experiments/cold-v1.mjs": {
+      "localPath": "rejected-v1/local-source-contrast.mjs",
+      "sha256": "12b46526b3aa0e0b8dff2b5ade3d4bbbd559dd9460d690686837851179426aee",
+      "bytes": 8318
+    },
+    "experiments/native-v1.json": {
+      "localPath": "rejected-v1/preview-local-proof.json",
+      "sha256": "942efd6e881841a8880505242cd7e6e3ec8d8d683ca91a6a4a4a79bd76ccf78f",
+      "bytes": 193963
+    },
+    "experiments/cold-v2.mjs": {
+      "localPath": "rejected-v2/local-source-contrast.mjs",
+      "sha256": "e7e1c7b5499d72703ff5127fe60bf0c938be81a3016086c94a8d02217909f3a9",
+      "bytes": 9729
+    },
+    "experiments/native-v2.json": {
+      "localPath": "rejected-v2/preview-local-proof.json",
+      "sha256": "fbb8c86097c1eedb2fa0aeaf0c1111e5ab38871abe1fc60a79a7a9fe90e586f0",
+      "bytes": 234683
+    },
+    "experiments/cold-v3.mjs": {
+      "localPath": "rejected-v3/local-source-contrast.mjs",
+      "sha256": "153a8b68089fa61449dfab4ab48a39b3d330727903a1b6c906fc13f92fc591aa",
+      "bytes": 10584
+    },
+    "experiments/native-v3.json": {
+      "localPath": "rejected-v3/preview-local-proof.json",
+      "sha256": "c72fcfd418c3d50a3dd259aa60fc2725403e08fdbcd03918c7144542accb977b",
+      "bytes": 235367
+    },
+    "experiments/cold-v4.mjs": {
+      "localPath": "rejected-v4/local-source-contrast.mjs",
+      "sha256": "d00b8d9c6741e353372e5bac7f6d3f9355023f1afcb72b323b014a442510077d",
+      "bytes": 10917
+    },
+    "experiments/native-v4.json": {
+      "localPath": "rejected-v4/preview-local-proof.json",
+      "sha256": "85010b26fd6bbc50eb8acbbf11cf9bbd6e6cc4276da7151fa2a1d083548d106e",
+      "bytes": 240401
+    }
+  },
+  "limitations": [
+    "Representative actual pane triangle source/receiver and occlusion checks; bounded transmitted scatter approximation, not full physical glass transport.",
+    "Cold source rejected/disabled. No global tint, no exposure compensation, no mask widening.",
+    "No physical iPhone/FPS, no full every-object dynamic physics, no owner acceptance or full art parity."
+  ]
+}
