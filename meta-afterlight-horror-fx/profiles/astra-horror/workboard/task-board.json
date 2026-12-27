@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 19,
-  "updated_utc": "2026-12-27T12:56:25Z",
+  "revision": 20,
+  "updated_utc": "2026-12-27T13:05:00Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -792,13 +792,25 @@
       "dependencies": [
         "G01"
       ],
-      "note": "Owner rejected first visual candidate: excessive broad brightness, flat city, too clean architecture, clock/tram placement and water. Rework in separate branch; baseline #352 preserved.",
+      "note": "Owner rejected first visual candidate: excessive broad brightness, flat city, too clean architecture, clock/tram placement and water. Rework in separate branch; baseline #352 preserved. R2 native candidate archived and loaded in GPT 0.36.17. Still IN_PROGRESS, material/artist acceptance pending; no physical iPhone claim.",
       "evidence": [
         {
           "type": "github",
           "uri": "https://github.com/mpaykin1/skills/pull/352",
           "commit": "c1643604219188a776a29eb2292b79b41a0fef31",
           "note": "276230B, 5 arches, 95 closed stones, 6 trusses, 35 buildings, real water/rails, 551 clear route, actual taps six sides both orientations; minSSIM .998927, no external parity"
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/356",
+          "commit": "7b21811e8f9e689c08a328ecd404f398748bfc6b",
+          "note": "R2 281846B; 551 clear route probes; 6 prop and 4 merged-object taps six-sided; 743→458 batches; min SSIM .99875108. V1 architecture/light diagnostic flags cleared; water/stone/metal material realism still NEEDS_REWORK; V2 A/B not yet verified."
+        },
+        {
+          "type": "quality-gate",
+          "uri": "https://github.com/mpaykin1/skills/pull/359",
+          "commit": "09c9e1aa9f020a38f6669ca931fad216d25c35d6",
+          "note": "39 tests; required schema2 for subsequent new candidates; source local A/B and art owner decision separate."
         }
       ],
       "owner": "dot-city-reference",
@@ -822,13 +834,25 @@
       "dependencies": [
         "G01"
       ],
-      "note": "Исправлена ошибочная маршрутизация: Tower ранее временно был под A05-PILOT (Cosmic Road). Перенесены точная текущая claim, branch, lease и доказательства без потери истории; A05 Cosmic Road не выполнялся. Данные #351 и текущий Tower round2 остаются в этой задаче.",
+      "note": "Исправлена ошибочная маршрутизация: Tower ранее временно был под A05-PILOT (Cosmic Road). Перенесены точная текущая claim, branch, lease и доказательства без потери истории; A05 Cosmic Road не выполнялся. Данные #351 и текущий Tower round2 остаются в этой задаче. R2 native candidate archived and loaded in GPT 0.36.17. Still IN_PROGRESS, material/artist acceptance pending; no physical iPhone claim.",
       "evidence": [
         {
           "type": "github",
           "uri": "https://github.com/mpaykin1/skills/pull/351",
           "commit": "4a658680c3097e6b547f96052b1ebc48c0245f30",
           "note": "265250B, 1125 closed pieces, four arched stained glass, 29 steps and actual gears, 256 sampled route clear, 3 touch six sides, minSSIM .994864, physical iPhone/external parity open"
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/358",
+          "commit": "42653672ebb39996297a598df882c5b8a966b1a2",
+          "note": "R2 272796B; 1861 manifold plates, 417 glass pieces, true gear/shaft/steps; route 256 clear, six views real portrait touch; 21.46% indexed geometry byte reduction, min SSIM .998319. Local regulator ON/OFF 3712 changed pixels all in right third. Timber/metal/glass and full V2 schema need work; inspection world-coordinate stain shift needs fix."
+        },
+        {
+          "type": "quality-gate",
+          "uri": "https://github.com/mpaykin1/skills/pull/359",
+          "commit": "09c9e1aa9f020a38f6669ca931fad216d25c35d6",
+          "note": "39 tests; required schema2 for subsequent new candidates; source local A/B and art owner decision separate."
         }
       ],
       "owner": "dot-tower-reference",
