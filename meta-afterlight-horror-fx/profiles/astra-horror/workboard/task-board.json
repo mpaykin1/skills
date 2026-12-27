@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 54,
-  "updated_utc": "2026-12-27T18:12:05.064Z",
+  "revision": 55,
+  "updated_utc": "2026-12-27T18:46:48.391Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -792,7 +792,7 @@
       "dependencies": [
         "G01"
       ],
-      "note": "R10 exact R9 #383 + independent #380 rain and #382 above-water fog modules, source-only integration. Preserve 3750 legacy rain RNG draws; remove old rain/mist planes, hook actual final geometry before batching, preserve material wrapper chain/legacyRest, exact R9 water/L12. Separate true triangle contact; rerun actual roof and fog source A/B after merged geometry. If direct water air-path done, split reflection legs and prove no double attenuation; otherwise explicit partial. Keep all85 review and honest art gap, preserve A01/A03, no user visuals until all85. Window local light source separate, do not duplicate.",
+      "note": "R11 integrate exact #384 city-window module and narrow hooks into exact R10 #386. Keep previous 33 buildings/865 windows/878 openings, original PRNG, 26 architecture keys except explicit new receipt; zero outside independent room A/B and actual cavity/contacts, full inherited rain/fog/water/legacy proof. Exclude localized old room glow diagnostic material from normal/off override QA. Preserve masks, thresholds and two R10 semantic failures honestly. No user image/HTML until all 85. Separate localized booth/aperture source investigation; do not duplicate.",
       "evidence": [
         {
           "type": "github",
@@ -913,12 +913,18 @@
           "uri": "https://github.com/mpaykin1/skills/pull/383",
           "commit": "d29353f8845a29e751c1b1d0c0055fe720b13d45",
           "note": "Private Afterlight0.36.29 release splugrel_6b314d5723d881918dee3ab0fab2798b; exact #383 R9 + #382 independent fog 103/103 source bytes read back,4/4 exact/semantic metadata. R9 all85 reviewed,8 scoped pass77 rework; R10 ongoing."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/386",
+          "commit": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+          "note": "58 exact local/remote files independently matched. Compact 366457B SHA4bb35d722e1aa9475a57a4c822e4dd33af1fb1f31303b51a517b81d1f026383b, HQ cfb44369ea06adae9cd132a1a9c93123660c301ac4612bc9b647e3e2042204ce. 85 reviewed10 scoped passes L01/L03/L12/A01/A03/W01/W02/W09/Q01/Q09,75 needs rework. V2 11 flags incl two marginal booth warmth/cold aperture regressions. Rain true 272505 tris/87 blocked/587 water/76 solid/8 anchors/77 rays exact, negative 35–58 blocked. Above-water fog independent height/depth and uniform negative, 8 inherited masks, all new sources exact A/B; 33 HQ minSSIM .9957438258, unbatch .9997369721,18 old macro exact, 26 geometry keys/five protected sources exact, both orientations 8 real touch/root orbits, 0 JS/HTTP. No user visuals."
         }
       ],
-      "owner": "dot-r10-integrator",
-      "branch": "lab/astra-horror-a02-reference-round10",
-      "lease_until": "2026-12-27T22:30:00Z",
-      "claim_id": "dot-a02-ref-r10-20261227"
+      "owner": "dot-r11-integrator",
+      "branch": "lab/astra-horror-a02-reference-round11",
+      "lease_until": "2026-12-28T03:30:00Z",
+      "claim_id": "dot-a02-ref-r11-20261227"
     },
     {
       "id": "A01-STORM-REF",
@@ -1312,6 +1318,37 @@
       "branch": "lab/dot-a02-city-window-interior-light",
       "lease_until": null,
       "claim_id": "dot-a02-window-light-source-20261227"
+    },
+    {
+      "id": "A02-LOCAL-LIGHT-CONTRAST-ASSET",
+      "title": "Локальная контрастность: тёплая будка и холодный проём",
+      "kind": "MODULE",
+      "scope": "A02/standalone-local-source-contrast",
+      "steps": [
+        "Exact R10 #386 immutable source; diagnose two new V2 semantic threshold regressions in booth warmth and aperture cold score with frozen masks, exposure, camera and threshold .25.",
+        "Develop local physically motivated source correction only (actual emitter, receiver, visibility/geometry or local optical material as needed), no global tint, no broad brightness exposure changes, no mask widening or arbitrary fog bypass. Separate source branches and per-source local A/B with zero or previously authorized spill; preserve R10 rain, fog, water, legacyRest and approved assets.",
+        "Independent source exact A/B, true negative occlusion/emitter, near/hero/deep and HQ/compact, frozen source masks, transparent art-gap report."
+      ],
+      "acceptance": [
+        "Both semantic regressions measurably corrected under unchanged masks/thresholds, or explicit HOLD with real negative evidence; no artificial scene-wide fill or false parity."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent from R11 window integration; exact R10 basis. Do not modify R11. No owner screenshots/HTML.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/386",
+          "commit": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+          "note": "R10 V2 warmth ref .559714 vs .304141, cold aperture ref .873297 vs .622493; threshold .25 unchanged."
+        }
+      ],
+      "owner": "dot-a02-local-source-contrast",
+      "branch": "lab/dot-a02-local-source-contrast",
+      "lease_until": "2026-12-28T03:30:00Z",
+      "claim_id": "dot-a02-local-source-contrast-20261227"
     }
   ]
 }
