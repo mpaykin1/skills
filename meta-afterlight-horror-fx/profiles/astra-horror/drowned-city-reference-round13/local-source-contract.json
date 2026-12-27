@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "scope": "Independent local optical source candidate. R10 contract exact unchanged, no owner acceptance. New source spill threshold zero using only existing mask bounds.",
+  "baseContractSHA256": "2c312d2c9eeb23e9f08f3a1fa28f4139041d2ddfab485f7cee5e05272c1559ba",
+  "baseArtifactSHA256": "4bb35d722e1aa9475a57a4c822e4dd33af1fb1f31303b51a517b81d1f026383b",
+  "warm": {
+    "source_id": "actual-local-flame-glass-increment",
+    "intended_masks": [
+      [
+        0.06,
+        0.23,
+        0.4,
+        0.75
+      ],
+      [
+        0.02,
+        0.65,
+        0.43,
+        1.0
+      ]
+    ],
+    "outside_max_ratio": 0,
+    "scope": "Existing kiosk mask and actual reflection only; no expansion."
+  },
+  "cold": {
+    "source_id": "actual-local-sky-receiver-increment",
+    "intended_masks": [
+      [
+        0.48,
+        0.13,
+        0.85,
+        0.37
+      ],
+      [
+        0.28,
+        0.46,
+        0.81,
+        1
+      ],
+      [
+        0,
+        0.72,
+        0.34,
+        1
+      ],
+      [
+        0.77,
+        0.62,
+        1,
+        1
+      ]
+    ],
+    "outside_max_ratio": 0,
+    "scope": "Existing cold aperture bbox and existing true water reflection masks only; no expansion of any original mask."
+  },
+  "semanticThreshold": 0.25,
+  "unchangedExposure": 1.035,
+  "camera": {
+    "landscape": {
+      "viewport": [
+        844,
+        490
+      ],
+      "position": [
+        0.2,
+        1.48,
+        8.45
+      ],
+      "angles": [
+        -0.055,
+        0.034
+      ],
+      "time": 1.15,
+      "fov": 57
+    },
+    "portrait": {
+      "viewport": [
+        390,
+        844
+      ],
+      "position": [
+        0.2,
+        1.48,
+        10.8
+      ],
+      "angles": [
+        0.04,
+        0.035
+      ],
+      "fov": 96
+    }
+  },
+  "inherit": {
+    "physical": [
+      {
+        "source_id": "kiosk",
+        "expected_physical_support": "lamp in glass kiosk and its localized floor reflection only",
+        "intended_masks": [
+          [
+            0.06,
+            0.23,
+            0.4,
+            0.75
+          ],
+          [
+            0.02,
+            0.65,
+            0.43,
+            1.0
+          ]
+        ],
+        "outside_max_ratio": 0.15
+      },
+      {
+        "source_id": "cold-arch",
+        "expected_physical_support": "left stone arch edges with reflection below; no global fill",
+        "intended_masks": [
+          [
+            0.0,
+            0.0,
+            0.46,
+            0.78
+          ],
+          [
+            0.0,
+            0.55,
+            0.48,
+            1.0
+          ]
+        ],
+        "outside_max_ratio": 0.15
+      },
+      {
+        "source_id": "cold-tram",
+        "expected_physical_support": "local cold aperture spill on tram and water to right",
+        "intended_masks": [
+          [
+            0.47,
+            0.23,
+            1.0,
+            0.76
+          ],
+          [
+            0.47,
+            0.61,
+            1.0,
+            1.0
+          ]
+        ],
+        "outside_max_ratio": 0.15
+      }
+    ],
+    "optics": [
+      {
+        "source_id": "reflection",
+        "intended_masks": [
+          [
+            0.28,
+            0.46,
+            0.81,
+            1
+          ],
+          [
+            0,
+            0.72,
+            0.34,
+            1
+          ],
+          [
+            0.77,
+            0.62,
+            1,
+            1
+          ]
+        ],
+        "outside_max_ratio": 0.1,
+        "scope": "real water only visible region, planar source off"
+      },
+      {
+        "source_id": "transmission",
+        "intended_masks": [
+          [
+            0.28,
+            0.46,
+            0.81,
+            1
+          ],
+          [
+            0,
+            0.72,
+            0.34,
+            1
+          ],
+          [
+            0.77,
+            0.62,
+            1,
+            1
+          ]
+        ],
+        "outside_max_ratio": 0.1,
+        "scope": "actual below-water color/depth receiver off only"
+      },
+      {
+        "source_id": "moon-glint",
+        "intended_masks": [
+          [
+            0.55,
+            0.5,
+            0.96,
+            1
+          ]
+        ],
+        "outside_max_ratio": 0.15,
+        "scope": "direct anisotropic physical moon specular from actual moon direction, not global light"
+      },
+      {
+        "source_id": "rain-impact",
+        "intended_masks": [
+          [
+            0.28,
+            0.46,
+            0.81,
+            1
+          ],
+          [
+            0,
+            0.72,
+            0.34,
+            1
+          ],
+          [
+            0.77,
+            0.62,
+            1,
+            1
+          ]
+        ],
+        "outside_max_ratio": 0.1,
+        "scope": "actual optical surface rain events off only, atmospheric rain not altered"
+      }
+    ],
+    "wetBounce": {
+      "source_id": "wet-bounce",
+      "intended_masks": [
+        [
+          0.21407337582102037,
+          0.5126205007346212,
+          0.4740733758210204,
+          0.7726205007346212
+        ],
+        [
+          0.19352898345848016,
+          0.5876443856281439,
+          0.4935289834584802,
+          0.887644385628144
+        ]
+      ],
+      "outside_max_ratio": 0.15,
+      "scope": "independent actual bounded moon-reflected source support from pre-render geometry receipt",
+      "geometryCandidate": {
+        "status": "actual clear incident and receiver rays, bounded local approximation",
+        "tested": 408,
+        "checked": 17,
+        "incidentBlocked": 7,
+        "receiverBlocked": 9,
+        "owner": "flooded ticket kiosk",
+        "mesh": "raised framed lower panel",
+        "sourceTriangle": 10,
+        "patch": [
+          -1.8987632767604208,
+          0.235,
+          0.35603198370674305
+        ],
+        "target": [
+          -2.3283099994021654,
+          0.5984713943099976,
+          1.245879578729471
+        ],
+        "normal": [
+          1,
+          1.6868589711956557e-17,
+          1.1880912427238873e-15
+        ],
+        "incident": [
+          0.40664303380027567,
+          0.35355767560238216,
+          -0.8424003876330712
+        ],
+        "reflected": [
+          -0.40664303380027567,
+          0.35355767560238216,
+          0.8424003876330712
+        ],
+        "rayDistance": 1.0528297981068215,
+        "nominalDistance": 1.0563238195117297,
+        "incidenceCos": 0.35355767560238216,
+        "fresnel": 0.13095876097583128,
+        "sourceIntensity": 0.6,
+        "irradiance": 0.07857525658549877,
+        "emissionIntensity": 0.21560886682519206,
+        "coneAngle": 0.19348434769061393,
+        "receiverRadius": 0.20697133368291054,
+        "normalFacing": 0.40664303380027467,
+        "intendedMasks": [
+          [
+            0.21407337582102037,
+            0.5126205007346212,
+            0.4740733758210204,
+            0.7726205007346212
+          ],
+          [
+            0.19352898345848016,
+            0.5876443856281439,
+            0.4935289834584802,
+            0.887644385628144
+          ]
+        ],
+        "scope": "actual ray-tested single localized reflected light approximated by a range-limited shadowed cone; not full BRDF integration/GI"
+      }
+    }
+  },
+  "negative": "Recompute actual saved blocker triangle ray with independent Three.Ray exact geometry; source must equal off and restore exact.",
+  "noGlobalTint": true
+}
