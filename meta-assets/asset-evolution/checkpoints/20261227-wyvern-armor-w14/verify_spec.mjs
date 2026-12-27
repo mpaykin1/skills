@@ -1,0 +1,3 @@
+import fs from'node:fs';import zlib from'node:zlib';import crypto from'node:crypto';import{decompress}from'../w8/tools/esbuild-local/node_modules/fzstd/esm/index.mjs';import{restoreScuteSpec}from'./spec_codec.mjs';
+const h=b=>crypto.createHash('sha256').update(b).digest('hex'),rows=JSON.parse(fs.readFileSync('recipes/receipt.json'));for(const r of rows){const p=fs.readFileSync('recipes/'+r.name+'.scuteSpec.zst'),x=restoreScuteSpec(decompress(p)),old=zlib.inflateSync(fs.readFileSync('../w10/recipes/'+r.name+'.scute.deflate'));if(h(x)!==h(old))throw Error('spec not exact');r.sourceSpecExact=true;r.sourceSpecRawSHA=h(x);console.log(r.name,r.oldScuteSpecBytes,'->',p.length,'exact')}
+fs.writeFileSync('recipes/receipt.json',JSON.stringify(rows,null,2))
