@@ -1,0 +1,2 @@
+import fs from'node:fs';import{generateMaterial}from'./replay.mjs';
+const r=JSON.parse(fs.readFileSync('recipes.json')),seg=fs.readFileSync('vessels.bin');fs.mkdirSync('js-raw',{recursive:true});for(let i=0;i<4;i++){let start=performance.now();const m=generateMaterial(i,r,seg);for(const [j,k] of ['normal','albedo','rough'].entries())fs.writeFileSync('js-raw/'+(i*3+j)+'.rgba',m[k]);console.log(i,m.size,performance.now()-start)}

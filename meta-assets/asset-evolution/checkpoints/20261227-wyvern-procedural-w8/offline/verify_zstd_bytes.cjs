@@ -1,0 +1,2 @@
+const fs=require('fs'),crypto=require('crypto'),{decompress}=require('../tools/esbuild-local/node_modules/fzstd');
+for(const r of JSON.parse(fs.readFileSync('zstd-receipt.json'))){const d=Buffer.from(decompress(new Uint8Array(fs.readFileSync(r.name+'.zst'))));if(crypto.createHash('sha256').update(d).digest('hex')!==r.sha256)throw Error('checksum '+r.name);console.log(r.name,d.length,'byte exact');}
