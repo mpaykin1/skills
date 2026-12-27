@@ -1,0 +1,4 @@
+import {decodeMorphSet} from './morph_predict.mjs';
+async function fetchBytes(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('missing correction recipe');return new Uint8Array(await r.arrayBuffer())}
+async function dec(bytes){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+self.onmessage=async e=>{try{const t=performance.now(),name=e.data.name;if(!['Ironback','Needlewing','Crownback','Reedclaw'].includes(name))throw Error('unknown correction family');const [s,raw]=await Promise.all([fetchBytes('recipes/'+name+'.morph.deflate').then(dec),fetchBytes('recipes/'+name+'.morph-map.raw')]);const arrays=decodeMorphSet(raw,JSON.parse(new TextDecoder().decode(s)),new Uint32Array(e.data.mapping));self.postMessage({arrays,ms:performance.now()-t},arrays.map(x=>x.buffer))}catch(e){self.postMessage({error:e.message})}};

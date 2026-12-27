@@ -1,0 +1,3 @@
+import {decodeSail} from './generate_sail.mjs';
+async function dec(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('missing source Sail recipe');return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+self.onmessage=async e=>{try{const name=e.data.name;if(!['Ironback','Needlewing','Crownback','Reedclaw'].includes(name))throw Error('unknown source family');const t=performance.now(),[s,m]=await Promise.all([dec('recipes/'+name+'.sail.deflate'),dec('recipes/'+name+'.sail-map.deflate')]);const a=decodeSail(m,JSON.parse(new TextDecoder().decode(s)));self.postMessage({a,ms:performance.now()-t},Object.values(a).map(x=>x.buffer))}catch(e){self.postMessage({error:e.message})}};
