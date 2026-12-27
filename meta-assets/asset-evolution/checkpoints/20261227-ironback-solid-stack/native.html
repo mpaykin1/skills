@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body,canvas{margin:0;display:block;width:512px;height:512px}</style><script type="importmap">{"imports":{"three":"../qa/three/build/three.module.js","three/addons/":"../qa/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from '../qa/meshopt_decoder.mjs';import {hydrateHornJSON} from '../w9/hydrate_horn.mjs';
+await MeshoptDecoder.ready;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x303840); const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(512,512);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd3e8ff,0x44352b,2.2));let l=new THREE.DirectionalLight(0xffe2bd,3);l.position.set(5,10,7);scene.add(l);let b=new THREE.DirectionalLight(0x8ebcff,1.6);b.position.set(-7,5,-5);scene.add(b);
+
+let procCache=null;
+window.textureReceipt=[];
+async function proceduralTextures(){
+ if(procCache)return procCache;
+ const w=new Worker('../w8/proc/texture-worker-q16.mjs',{type:'module'});
+ const data=[];try{for(let index=0;index<4;index++){
+  const m=await new Promise((resolve,reject)=>{w.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);w.onerror=e=>reject(Error(e.message));w.postMessage({index})});
+  const make=(bytes,srgb)=>{const t=new THREE.DataTexture(bytes,m.size,m.size,THREE.RGBAFormat,THREE.UnsignedByteType);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t};
+  data[index]=[make(m.normal,false),make(m.albedo,true),make(m.rough,false)];window.textureReceipt.push({index,size:m.size,ms:m.ms});
+ }}finally{w.terminate()}procCache=data;return data;
+}
+function installTextures(root,tex){const idx={Hide:0,Horn:1,Osteoderms:2,Sail:3};root.traverse(o=>{if(!o.isMesh)return;const m=o.material;const n=idx[m.name];if(n===undefined)return;[m.normalMap,m.map,m.roughnessMap]=tex[n];m.metalnessMap=m.roughnessMap;m.needsUpdate=true})}
+
+window.hornReceipt=[];
+async function loadHornGenerated(url){
+ const rr=await fetch(url);if(!rr.ok)throw Error('missing template');const j=await rr.json();
+ const geometryUrl=new URL(j.buffers[0].uri,new URL(url,location.href));const r=await fetch(geometryUrl);if(!r.ok)throw Error('missing geometry');const bin=new Uint8Array(await r.arrayBuffer());
+ const worker=new Worker('../w9/horn-worker.mjs',{type:'module'});
+ let a;try{a=await new Promise((resolve,reject)=>{worker.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);worker.onerror=e=>reject(Error(e.message));worker.postMessage({name:j.extras.METAHornRecipe.name})})}finally{worker.terminate()}
+ const h=hydrateHornJSON(j,bin,a.a);window.hornReceipt.push({name:j.extras?.METAHornRecipe?.name||url,ms:a.ms,positions:a.a.positions.length/3,generatedAttributes:Object.keys(a.a),colorLength:a.a.colors.length,sourceBinBytes:bin.length,hydratedBytes:h.bin.length});
+ const obj=URL.createObjectURL(new Blob([h.bin],{type:'application/octet-stream'}));h.j.buffers[0].uri=obj;
+ try{return await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(JSON.stringify(h.j),'')}finally{URL.revokeObjectURL(obj)}
+}
+
+let model, mixer,clips,camera=new THREE.PerspectiveCamera(37,1,.01,1000),center,rad;
+function clear(){if(model){mixer?.stopAllAction();scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(let m of(Array.isArray(o.material)?o.material:[o.material])){for(let x of Object.values(m))if(x?.isTexture&&!procCache?.flat().includes(x))x.dispose();m.dispose()}}});model=null}}
+window.loadModel=async url=>{clear();const gltf=await (url.includes('/w9/proc-models/')?loadHornGenerated(url):new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url));model=gltf.scene; if(url.includes('/final-proc/')||url.includes('/w9/proc-models/'))installTextures(model,await proceduralTextures()); scene.add(model);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model);center=box.getCenter(new THREE.Vector3());rad=box.getSize(new THREE.Vector3()).length()/2;camera.position.copy(center).add(new THREE.Vector3(1.1,.7,1.1).normalize().multiplyScalar(rad*3.2));camera.near=Math.max(.001,rad/500);camera.far=rad*15;camera.lookAt(center);camera.updateProjectionMatrix();mixer=new THREE.AnimationMixer(model);clips=gltf.animations;
+let verts=0,faces=0,skins=0,imgs=new Set();model.traverse(o=>{if(o.isMesh){verts+=o.geometry.attributes.position.count; faces+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3; if(o.isSkinnedMesh)skins++;for(let m of(Array.isArray(o.material)?o.material:[o.material]))for(let v of Object.values(m))if(v?.isTexture&&v.image)imgs.add(v.image)}});renderer.render(scene,camera);return{clips:clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),verts,faces,skins,images:imgs.size,center:center.toArray(),rad,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)}};
+window.pose=(clip,t,view=0,zoom=3.2)=>{mixer.stopAllAction();const c=clips.find(c=>c.name===clip);if(!c)throw Error('missing clip');const action=mixer.clipAction(c);action.reset().play();mixer.setTime(t);model.updateMatrixWorld(true);model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});camera.position.copy(center).add(new THREE.Vector3(Math.cos(view),.36,Math.sin(view)).normalize().multiplyScalar(rad*zoom));camera.lookAt(center);renderer.render(scene,camera);return{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}};
+
+window.motionSamples=()=>{
+ const bones=[];const morph=[];model.traverse(o=>{if(o.isBone)bones.push(o);if(o.isMesh&&o.morphTargetInfluences)morph.push(o)});
+ let result={bones:bones.map(b=>b.name),morphs:morph.map(b=>b.name),clips:[]};
+ for(const c of clips){let rows=[],times=[],q=new THREE.Quaternion(),v=new THREE.Vector3();
+  mixer.stopAllAction();const action=mixer.clipAction(c);action.reset().setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
+  let count=Math.ceil(c.duration*120);
+  for(let i=0;i<=count;i++){const t=Math.min(c.duration,i/120);mixer.setTime(t);model.updateMatrixWorld(true);
+    const row=[];for(const b of bones){b.getWorldPosition(v);b.getWorldQuaternion(q);row.push(...v.toArray(),...q.normalize().toArray())}
+    for(const b of morph)row.push(...b.morphTargetInfluences);
+    times.push(t);rows.push(row);
+  }result.clips.push({name:c.name,duration:c.duration,times,rows});
+ }return result;
+};
+
+window.poseMacro=(clip,t,view=0)=>{
+ mixer.stopAllAction();const c=clips.find(c=>c.name===clip);const action=mixer.clipAction(c);action.reset().play();mixer.setTime(t);model.updateMatrixWorld(true);model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update()});
+ const skull=model.getObjectByName('Skull');if(!skull)throw Error('missing Skull');
+ const target=skull.getWorldPosition(new THREE.Vector3());const d=rad*.26;
+ const direction=new THREE.Vector3(Math.cos(view),.25,Math.sin(view)).normalize();camera.position.copy(target).add(direction.multiplyScalar(d));camera.lookAt(target);camera.near=Math.max(.01,d/100);camera.far=rad*8;camera.updateProjectionMatrix();
+ renderer.render(scene,camera);return{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
+};
+
+const sliceR=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});
+sliceR.setPixelRatio(1);sliceR.outputColorSpace=THREE.SRGBColorSpace;sliceR.toneMapping=THREE.ACESFilmicToneMapping;sliceR.localClippingEnabled=true;sliceR.setClearColor(0,0);
+const spriteScene=new THREE.Scene();spriteScene.background=new THREE.Color(0x303840);
+let stack=null;
+function setPose(clip,t){mixer.stopAllAction();const c=clips.find(c=>c.name===clip);mixer.clipAction(c).reset().play();mixer.setTime(t);model.updateMatrixWorld(true);model.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingBox();}})}
+function viewCamera(view,zoom,el=.36){camera.position.copy(center).add(new THREE.Vector3(Math.cos(view),el,Math.sin(view)).normalize().multiplyScalar(rad*zoom));camera.lookAt(center);camera.updateProjectionMatrix()}
+function fillVolume(vox,nx,ny,nz){
+ const count=nx*ny*nz,seen=new Uint8Array(count),queue=new Int32Array(count),stride=nx*ny;let head=0,tail=0;
+ const tryPush=i=>{if(!seen[i]&&!vox[i*4+3]){seen[i]=1;queue[tail++]=i}};
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++){tryPush(z*stride+y*nx);tryPush(z*stride+y*nx+nx-1)}
+ for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){tryPush(z*stride+x);tryPush(z*stride+(ny-1)*nx+x)}
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){tryPush(y*nx+x);tryPush((nz-1)*stride+y*nx+x)}
+ const adjacent=(i,fn)=>{const x=i%nx,y=Math.floor(i/nx)%ny,z=Math.floor(i/stride);if(x)fn(i-1);if(x+1<nx)fn(i+1);if(y)fn(i-nx);if(y+1<ny)fn(i+nx);if(z)fn(i-stride);if(z+1<nz)fn(i+stride)};
+ while(head<tail)adjacent(queue[head++],tryPush);
+ const exterior=tail;let surface=0,interior=0;head=tail=0;
+ for(let i=0;i<count;i++)if(vox[i*4+3]){surface++;queue[tail++]=i}
+ // Propagate actual surface color only into topologically enclosed empty voxels.
+ function add(i,from){if(seen[i]||vox[i*4+3])return;let a=i*4,b=from*4;vox[a]=vox[b];vox[a+1]=vox[b+1];vox[a+2]=vox[b+2];vox[a+3]=255;queue[tail++]=i;interior++}
+ while(head<tail){const k=queue[head++];adjacent(k,i=>add(i,k))}
+ return {surface,interior,exterior,count,unfilled:count-surface-interior-exterior};
+}
+function installVolume(vox,dims,origin,pitch){
+ if(stack){spriteScene.remove(stack);stack.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.uniforms.volume.value.dispose();o.material.dispose()}})}
+ const [nx,ny,nz]=dims;
+ const volume=new THREE.Data3DTexture(vox,nx,ny,nz);volume.format=THREE.RGBAFormat;volume.type=THREE.UnsignedByteType;volume.minFilter=volume.magFilter=THREE.NearestFilter;volume.unpackAlignment=1;volume.needsUpdate=true;
+ const sm=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{volume:{value:volume},eye:{value:new THREE.Vector3()},dims:{value:new THREE.Vector3(...dims)}},vertexShader:`
+ out vec3 vPos;void main(){vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ `,fragmentShader:`
+ precision highp float;precision highp int;precision highp sampler3D;uniform sampler3D volume;uniform vec3 eye;uniform vec3 dims;in vec3 vPos;out vec4 frag;
+ void main(){
+ vec3 ray=normalize(vPos-eye);vec3 safe=vec3(abs(ray.x)<1e-7?1e-7:ray.x,abs(ray.y)<1e-7?1e-7:ray.y,abs(ray.z)<1e-7?1e-7:ray.z);vec3 inv=1./safe;
+ vec3 a=(-.5-eye)*inv,b=(.5-eye)*inv;vec3 lo=min(a,b),hi=max(a,b);float st=max(0.,max(max(lo.x,lo.y),lo.z)),en=min(min(hi.x,hi.y),hi.z);
+ vec3 p=(eye+safe*(st+1e-6)+.5)*dims;ivec3 cell=ivec3(clamp(floor(p),vec3(0.),dims-1.));ivec3 dir=ivec3(sign(safe));vec3 d=safe*dims;vec3 next=(vec3(cell)+step(vec3(0.),safe)-p)/d;vec3 delta=abs(1./d);
+ for(int k=0;k<1024;k++){
+ if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(dims))))break;
+ vec4 col=texelFetch(volume,cell,0);if(col.a>.05){frag=vec4(col.rgb,1.);return;}
+ if(next.x<=next.y&&next.x<=next.z){if(st+next.x>en)break;cell.x+=dir.x;next.x+=delta.x;}
+ else if(next.y<=next.z){if(st+next.y>en)break;cell.y+=dir.y;next.y+=delta.y;}
+ else{if(st+next.z>en)break;cell.z+=dir.z;next.z+=delta.z;}
+ }discard;}
+ `,toneMapped:false});
+ stack=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),sm);stack.scale.set(nx*pitch,ny*pitch,nz*pitch);stack.position.set(origin[0]+nx*pitch*.5,origin[1]+ny*pitch*.5,origin[2]+nz*pitch*.5);spriteScene.add(stack);
+ stack.onBeforeRender=(r,s,c)=>{stack.updateMatrixWorld(true);sm.uniforms.eye.value.copy(c.position);stack.worldToLocal(sm.uniforms.eye.value)};
+}
+window.bakeSolid=(clip,t,res=160,superSample=1,doFill=true)=>{
+ setPose(clip,t);const box=new THREE.Box3().setFromObject(model),sz=box.getSize(new THREE.Vector3());const pitch=Math.max(sz.x,sz.y,sz.z)/(res-4),dims=sz.toArray().map(x=>Math.ceil(x/pitch)+4),origin=box.min.toArray().map(x=>x-2*pitch),mid=origin.map((x,k)=>x+dims[k]*pitch/2);const [nx,ny,nz]=dims;
+ const vox=new Uint8Array(nx*ny*nz*4),hits=new Uint8Array(nx*ny*nz);let passes=[];
+ const materials=new Set();model.traverse(o=>{if(o.isMesh)for(const m of (Array.isArray(o.material)?o.material:[o.material]))materials.add(m)});
+ const saved=[...materials].map(m=>[m,m.clippingPlanes,m.side]);
+ const oldBg=scene.background;scene.background=null;const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ // Three axis-aligned surface projections. Dominant normals on thin panels cannot be edge-on in all three.
+ for(const axis of [0,1,2]){
+  const n=new THREE.Vector3().setComponent(axis,1),up=axis===1?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,n);
+  const ri=axis===0?2:0,ui=axis===1?2:1;
+  const W=dims[ri],H=dims[ui],D=dims[axis],rw=W*superSample,rh=H*superSample;
+  const camera=new THREE.OrthographicCamera(-W*pitch/2,W*pitch/2,H*pitch/2,-H*pitch/2,.001,D*pitch*4+1);
+  camera.position.fromArray(mid).addScaledVector(n,D*pitch*1.5+1);camera.up.copy(up);camera.lookAt(new THREE.Vector3(...mid));camera.updateProjectionMatrix();
+  const lower=new THREE.Plane(n.clone(),0),upper=new THREE.Plane(n.clone().negate(),0);
+  for(const m of materials){m.clippingPlanes=[lower,upper];m.side=THREE.DoubleSide;m.needsUpdate=true}
+  sliceR.setSize(rw,rh);canvas.width=rw;canvas.height=rh;
+  const begun=performance.now();let writes=0;
+  for(let j=0;j<D;j++){
+   const low=origin[axis]+j*pitch;lower.constant=-low;upper.constant=low+pitch;
+   sliceR.render(scene,camera);ctx.clearRect(0,0,rw,rh);ctx.drawImage(sliceR.domElement,0,0);const colors=ctx.getImageData(0,0,rw,rh).data;
+   for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+    let r=0,g=0,b=0,m=0;
+    for(let sy=0;sy<superSample;sy++)for(let sx=0;sx<superSample;sx++){const p=((py*superSample+sy)*rw+px*superSample+sx)*4;if(colors[p+3]>0){r+=colors[p];g+=colors[p+1];b+=colors[p+2];m++}}
+    if(!m)continue;const x=axis===0?j:px,y=axis===1?j:H-1-py,z=axis===0?W-1-px:axis===1?py:j;const v=(z*ny*nx+y*nx+x),o=v*4,k=hits[v];vox[o]=Math.round((vox[o]*k+r/m)/(k+1));vox[o+1]=Math.round((vox[o+1]*k+g/m)/(k+1));vox[o+2]=Math.round((vox[o+2]*k+b/m)/(k+1));vox[o+3]=255;hits[v]=k+1;writes++;
+   }
+  }passes.push({axis,slices:D,writes,ms:performance.now()-begun});
+ }
+ for(const [m,p,side] of saved){m.clippingPlanes=p;m.side=side;m.needsUpdate=true}scene.background=oldBg;
+ const raw=vox.slice(),fill=doFill?fillVolume(vox,nx,ny,nz):null;
+ installVolume(vox,dims,origin,pitch);
+ window.lastSolid={raw,vox,dims,origin,pitch,clip,t,fill,passes};
+ return{clip,t,dims,origin,pitch,fill,passes,bytes:vox.length};
+};
+window.getSolid=()=>{const a=window.lastSolid.vox;const chunks=[];for(let i=0;i<a.length;i+=32768)chunks.push(String.fromCharCode(...a.subarray(i,i+32768)));return btoa(chunks.join(''))};
+window.compareStack=(view,zoom,sprite,el=.36)=>{viewCamera(view,zoom,el);renderer.render(sprite?spriteScene:scene,camera);return{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}};
+window.loadNative=async(row)=>{setPose(row.clip,row.t);const rr=await fetch('conservative-out/'+row.pose+'-'+row.res+'.rgba');if(!rr.ok)throw Error('missing native volume');const vox=new Uint8Array(await rr.arrayBuffer());if(vox.length!==row.dims.reduce((a,b)=>a*b,4))throw Error('native size mismatch');installVolume(vox,row.dims,row.origin,row.pitch);return {bytes:vox.length,missingNativeSurface:row.missingNativeSurface};};window.ready=true;
+</script></body></html>
