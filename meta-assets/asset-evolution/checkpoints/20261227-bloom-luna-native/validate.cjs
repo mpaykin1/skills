@@ -1,0 +1,2 @@
+const fs=require('fs'),v=require('gltf-validator');
+(async()=>{let out={};for(let name of ['Luna-Native-Local-Wings.glb','Luna-Meshopt-Local-Wings.glb']){let r=await v.validateBytes(new Uint8Array(fs.readFileSync(name)),{uri:name,maxIssues:100});out[name]=r.issues;console.log(name,r.issues.numErrors,r.issues.numWarnings);if(r.issues.numErrors)process.exitCode=1}fs.writeFileSync('validator.json',JSON.stringify(out,null,2))})().catch(e=>{console.error(e);process.exit(1)})
