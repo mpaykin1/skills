@@ -1,0 +1,4 @@
+import{decodeMorph16}from'./morph16.mjs';import{decompress}from'../w8/tools/esbuild-local/node_modules/fzstd/esm/index.mjs';
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error('missing W16 corrective source');return new Uint8Array(await r.arrayBuffer())}
+async function spec(u){return JSON.parse(new TextDecoder().decode(await new Response(new Blob([await get(u)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()))}
+self.onmessage=async e=>{try{const t=performance.now(),n=e.data.name,[s,m]=await Promise.all([spec('recipes/'+n+'.morph16.deflate'),get('recipes/'+n+'.morph16-map.zst')]),arrays=decodeMorph16(decompress(m),s,new Uint32Array(e.data.mapping));self.postMessage({arrays,ms:performance.now()-t},arrays.map(x=>x.buffer))}catch(err){self.postMessage({error:err.message})}}
