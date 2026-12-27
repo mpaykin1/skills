@@ -1,0 +1,32 @@
+namespace meta_bake
+
+priv fn run() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let slug = std.sys.Env.arg(0) ?? "cast_iron_painted"
+    let out = std.sys.Env.arg(1) ?? "material.bin"
+    let seed64 = std.num.parse_u64(std.sys.Env.arg(2) ?? "193") ?? std.u64.MAX
+    if seed64 > 4294967295u64 { std.sys.Stdio.eprintln("invalid seed"); return 4 }
+    let seed = seed64.to_u32()
+    let .Some(spec) = materials.find(slug) else { std.sys.Stdio.eprintln("unknown material"); return 2 }
+    let buf = std.bytes.Bytes.new()
+    buf.push_u32_le(256u32)
+    buf.push_u32_le(256u32)
+    buf.push_u32_le(spec.tile_x_m.to_bits())
+    buf.push_u32_le(spec.tile_y_m.to_bits())
+    for y in 0..256 {
+        for x in 0..256 {
+            let sample = materials.eval_recipe(spec.recipe, (x.to_f32()+0.5)/256.0*spec.tile_x_m, (y.to_f32()+0.5)/256.0*spec.tile_y_m, seed)
+            for value in [sample.color.r, sample.color.g, sample.color.b, sample.height_m, sample.roughness, sample.metallic, sample.ao, sample.coat_roughness, sample.coat_height_m, sample.fuzz] {
+                if !std.f32.is_finite(value) { std.sys.Stdio.eprintln("nonfinite sample"); return 3 }
+                buf.push_u32_le(value.to_bits())
+            }
+        }
+    }
+    std.sys.Fs.write_atomic(out, buf.view_of())?
+    std.sys.Stdio.write_out("$slug 256x256 OpenPBR samples\n")?
+    0
+}
+pub fn main() -> u8 {
+    provide { std.sys.SystemFs, std.sys.SystemEnv, std.sys.SystemStdio } {
+        run() catch { std.sys.IoError {kind,path} => { std.sys.Stdio.eprintln("$path: $kind"); 1 } }
+    }
+}
