@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 7,
-  "updated_utc": "2026-12-27T11:12:50Z",
+  "revision": 8,
+  "updated_utc": "2026-12-27T11:36:41Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -665,6 +665,36 @@
       "branch": "lab/astra-horror-abyss-armor-20261227",
       "lease_until": "2026-12-27T15:00:00Z",
       "claim_id": "dot-abyss-armor-20261227"
+    },
+    {
+      "id": "S06-OWNER-WEATHERING",
+      "title": "8 видеоэталонов владельца: фактуры и реальный рельеф",
+      "kind": "MODULE",
+      "scope": "shared/owner-video-weathering",
+      "steps": [
+        "Использовать восемь оригинальных процедурных материалов PR #347; общий S01 не дублировать.",
+        "Сравнить макро и средний план с эталоном, добавить реальные слои штукатурки и локальные микродетали, затем перенос в A02/A03 и другие проекты."
+      ],
+      "acceptance": [
+        "Детерминированный код, новые seed, настоящий рельеф, PBR, HQ/compact с реальными кадрами, проверка натуральности и перенос в сцены без регрессии."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Исполняемый стенд готов; натуральность и полная интеграция требуют проверки. S01 остаётся в работе другого чата.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/347",
+          "commit": "98d154d7c11e3b53f904269fd0fc927627542884",
+          "note": "233259 B final HTML, 8 source-coded material families, min compact/HQ SSIM .99125079, 0 JS/HTTP, real touch return; no physical iPhone or visual parity claim."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-owner-weathered-surfaces",
+      "lease_until": "2026-12-27T15:36:00Z",
+      "claim_id": "dot-owner-weathering-20261227"
     }
   ]
 }
