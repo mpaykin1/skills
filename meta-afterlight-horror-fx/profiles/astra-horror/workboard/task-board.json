@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 49,
-  "updated_utc": "2026-12-27T17:01:00Z",
+  "revision": 50,
+  "updated_utc": "2026-12-27T17:34:12Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1235,22 +1235,28 @@
       "acceptance": [
         "Actual depth/height local evidence and multiple real frames with source and negative cases, no regression; independent module and exact draft source. Full85/owner acceptance independent."
       ],
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "dependencies": [
         "G01"
       ],
-      "note": "Separate source-only A01 atmosphere; R9 water/bounce and R10 rain not edited.",
+      "note": "Independent above-water physical fog source #382. Exact source/geometry state, actual depth and height proof, 7 masks retained, clear close inspection, no direct water air-path or full art claim. Integrate only module after final geometry/materials, remove old mist; preserve shader wrapper chains and treat reflected paths separately.",
       "evidence": [
         {
           "type": "source",
           "uri": "https://github.com/mpaykin1/skills/pull/377",
           "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
           "note": "All85 reviewed, A01 fog artistic/technical remains needs-rework."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/382",
+          "commit": "2a8a39090815dd29b9a0f0a7e0cd0b1fc7f089af",
+          "note": "48 exact paths, module512ea26ac1d61c2e7611f3513454e4c41b2841c1 independently verified. 355893B compact SHA671bfb85ec10b2800b795de89ca74d48258416d200f496ebcf5884968703efc6;68 actual frames+25 exact replay,5/5 physical pairs and7 inherited masks,18 runtime groups exact,5 HQ matched minSSIM .9993404,6 actual tram touch pairs pixel exact R8, 640674 actual depth/height diagnostic pixel errors MAE.293-.427 RGB, matched-range lower-upper contrast >18.93 vs uniform max.425. A01 source-only, reflected cusp .054955, water direct absent, visual parity and device HOLD."
         }
       ],
       "owner": "dot-fog-material",
       "branch": "lab/dot-a02-height-depth-fog",
-      "lease_until": "2026-12-27T21:30:00Z",
+      "lease_until": null,
       "claim_id": "dot-a02-fog-source-20261227"
     }
   ]
