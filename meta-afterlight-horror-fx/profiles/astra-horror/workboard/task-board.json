@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 47,
-  "updated_utc": "2026-12-27T16:57:00Z",
+  "revision": 48,
+  "updated_utc": "2026-12-27T16:58:00Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1215,6 +1215,37 @@
       "branch": "lab/dot-a02-roof-rain-interception",
       "lease_until": null,
       "claim_id": "dot-a02-rain-source-20261227"
+    },
+    {
+      "id": "A02-ATMOSPHERE-FOG-ASSET",
+      "title": "Пространственный туман: влажная глубина и дальний город",
+      "kind": "MODULE",
+      "scope": "A02/standalone-height-distance-fog",
+      "steps": [
+        "Exact R8 #377 read-only source. Independently improve A01 actual height- and distance-dependent fog, density near water and between city tiers, nonuniform depth; preserve architecture, all lights and source masks.",
+        "Actual world height/view depth, physically motivated extinction and restrained source scatter, not a blanket post-tint or hiding geometry. Original shader/source only, no duplicate R9 optics or rain #380.",
+        "Native depth/hero/near/walkthrough fixed poses with A/B source masks and negative uniform fog; preserve clear close inspection, test HQ/compact, both orientations."
+      ],
+      "acceptance": [
+        "Actual depth/height local evidence and multiple real frames with source and negative cases, no regression; independent module and exact draft source. Full85/owner acceptance independent."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Separate source-only A01 atmosphere; R9 water/bounce and R10 rain not edited.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "All85 reviewed, A01 fog artistic/technical remains needs-rework."
+        }
+      ],
+      "owner": "dot-fog-material",
+      "branch": "lab/dot-a02-height-depth-fog",
+      "lease_until": "2026-12-27T21:30:00Z",
+      "claim_id": "dot-a02-fog-source-20261227"
     }
   ]
 }
