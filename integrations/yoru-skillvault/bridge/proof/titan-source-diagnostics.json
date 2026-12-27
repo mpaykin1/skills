@@ -1,0 +1,290 @@
+{
+  "scope": "source action diagnostic only; every alert is a review queue, not a verdict on entire world runtime",
+  "previous_approved_assets_unchanged": true,
+  "no_new_body_motion": true,
+  "models": [
+    {
+      "source": "foundry-109-licensed-walking.glb",
+      "source_sha256": "21fccb392f118ee3705b332e593ad958f5d5202601c1bd2c1f3a9c4cae381fda",
+      "blender": "4.3.2",
+      "keyframe_coach_git_blob": "1f3f0c1f1104fb0d34576f72497970ceefdeb7e7",
+      "source_only": true,
+      "no_new_motion": true,
+      "no_export": true,
+      "rows": [
+        {
+          "clip": "Idle_A",
+          "action": "Idle_A_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            229.35293579101562
+          ],
+          "diagnostics": [
+            "Audit 'Idle_A_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-229 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_thigh, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh, hips",
+            "INTERPOLATION: 6450 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FEET checked: L_foot, R_foot (in-place)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_thigh, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh, hips"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Large",
+          "action": "Walk_Large_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            105.37837219238281
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Large_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-105 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+            "INTERPOLATION: 3010 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 1.963 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 1.419 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+              "FOOT SLIDE (L_foot): planted foot drifts 1.963 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 1.419 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Cautious",
+          "action": "Walk_Cautious_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            133.27264404296875
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Cautious_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-133 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+            "INTERPOLATION: 3784 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 1.913 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 1.191 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+              "FOOT SLIDE (L_foot): planted foot drifts 1.913 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 1.191 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        }
+      ]
+    },
+    {
+      "source": "mountain-17-licensed-walking.glb",
+      "source_sha256": "046bfbf43f5a976221412613a6d46e211375e288a6cdf03f2446d276ca42f975",
+      "blender": "4.3.2",
+      "keyframe_coach_git_blob": "1f3f0c1f1104fb0d34576f72497970ceefdeb7e7",
+      "source_only": true,
+      "no_new_motion": true,
+      "no_export": true,
+      "rows": [
+        {
+          "clip": "Idle_A",
+          "action": "Idle_A_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            259.41937255859375
+          ],
+          "diagnostics": [
+            "Audit 'Idle_A_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-259 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_thigh, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh, hips",
+            "INTERPOLATION: 6450 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FEET checked: L_foot, R_foot (in-place)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_thigh, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh, hips"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Large",
+          "action": "Walk_Large_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            119.19267272949219
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Large_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-119 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+            "INTERPOLATION: 3010 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 2.294 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 1.728 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+              "FOOT SLIDE (L_foot): planted foot drifts 2.294 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 1.728 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Cautious",
+          "action": "Walk_Cautious_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            150.74368286132812
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Cautious_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-150 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+            "INTERPOLATION: 3784 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 2.166 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 1.418 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+              "FOOT SLIDE (L_foot): planted foot drifts 2.166 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 1.418 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        }
+      ]
+    },
+    {
+      "source": "rootwood-83-licensed-walking.glb",
+      "source_sha256": "45d81c953d49dd2a1d1da542592d82742f3beb04ef6f8a870e0b2ca343bd3213",
+      "blender": "4.3.2",
+      "keyframe_coach_git_blob": "1f3f0c1f1104fb0d34576f72497970ceefdeb7e7",
+      "source_only": true,
+      "no_new_motion": true,
+      "no_export": true,
+      "rows": [
+        {
+          "clip": "Idle_A",
+          "action": "Idle_A_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            301.1469421386719
+          ],
+          "diagnostics": [
+            "Audit 'Idle_A_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-301 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh",
+            "INTERPOLATION: 6450 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FEET checked: L_foot, R_foot (in-place)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_forearm, L_upper_arm, R_foot, R_forearm, R_shin, R_thigh"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Large",
+          "action": "Walk_Large_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            138.36480712890625
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Large_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-138 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+            "INTERPOLATION: 3010 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 2.825 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 2.093 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_forearm, L_hand, L_shin, L_shoulder, L_thigh, L_upper_arm, R_foot",
+              "FOOT SLIDE (L_foot): planted foot drifts 2.825 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 2.093 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        },
+        {
+          "clip": "Walk_Cautious",
+          "action": "Walk_Cautious_Neutral humanoid titan semantic rigid bind",
+          "frame_range": [
+            0.0,
+            174.9907989501953
+          ],
+          "diagnostics": [
+            "Audit 'Walk_Cautious_Neutral humanoid titan semantic rigid bind' on Neutral humanoid titan semantic rigid bind: frames 0-174 @ 24 fps, 86 curves",
+            "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+            "INTERPOLATION: 3784 linear/constant keys (fine if blocking or mechanical, otherwise ease them)",
+            "NO OVERLAP: every animated bone is keyed on the same frames; offset follow-through parts 1-3 frames",
+            "FOOT SLIDE (L_foot): planted foot drifts 2.519 units during contact",
+            "FOOT SLIDE (R_foot): planted foot drifts 1.700 units during contact",
+            "FEET checked: L_foot, R_foot (root motion)"
+          ],
+          "feedback": {
+            "alerts": [
+              "LOOP SEAM: start/end value or speed don't match (a Cycles F-curve modifier fixes end handles) on L_foot, L_shin, L_thigh, R_foot, R_forearm, R_hand, R_shin, R_thigh",
+              "FOOT SLIDE (L_foot): planted foot drifts 2.519 units during contact",
+              "FOOT SLIDE (R_foot): planted foot drifts 1.700 units during contact"
+            ],
+            "status": "HOLD_NATIVE_MOTION_REVIEW",
+            "full_motion_acceptance": false,
+            "owner": "Animation Quality + Hero Animator",
+            "action": "validate against actual donor and world contacts; if no accepted compatible clip, HOLD_TRANSFER_TO_CLAUDE"
+          },
+          "scope": "native Blender source motion diagnostic; route warnings to Animation Quality, no generated replacement. Upstream audit floors fractional end frames to integers; loop warnings therefore advisory pending exact terminal-time sample. Foot-slide heuristic not whole-world contact proof."
+        }
+      ]
+    }
+  ],
+  "motion_release": "HOLD_NATIVE_MOTION_REVIEW; no invented motion, existing world baseline preserved"
+}
