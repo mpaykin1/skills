@@ -1,0 +1,3 @@
+import {decodeMapping} from './generate_hide.mjs';
+async function unzip(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('missing source Hide recipe');return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+self.onmessage=async e=>{try{const t=performance.now(),name=e.data.name;if(!['Ironback','Needlewing','Crownback','Reedclaw'].includes(name))throw Error('unknown source profile');const [s,b]=await Promise.all([unzip('recipes/'+name+'.hide.deflate'),unzip('recipes/'+name+'.hide-map.deflate')]);const a=decodeMapping(b,JSON.parse(new TextDecoder().decode(s)));self.postMessage({a,ms:performance.now()-t},Object.values(a).map(x=>x.buffer))}catch(e){self.postMessage({error:e.message})}};
