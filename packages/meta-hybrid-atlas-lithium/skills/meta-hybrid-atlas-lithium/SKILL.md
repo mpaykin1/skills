@@ -39,3 +39,6 @@ Before replacing any geometry, capture its semantic walkable surfaces, portal cl
 
 ## META GPU Rendering — совместимый путь для WebGPU
 При подтверждённом узком месте множества непрозрачных инстансов использовать единый модуль [Game Style Forge GPU visibility](../../../game-style-forge/skills/game-style-forge/templates/meta-gpu-visibility.mjs) (https://github.com/mpaykin1/skills/blob/main/packages/game-style-forge/skills/game-style-forge/templates/meta-gpu-visibility.mjs). Не заменять нативный WebGL2 Atlas или его LOD, чанки и живые анимации. Native WebGPU compute compaction + indexed indirect — нативная WGSL/GPU parity подтверждена на NVIDIA GT 740M через Dawn D3D12, но внедрение в игру и браузерный A/B остаются обязательными; WebGL2 использует CPU visibility reference или существующий renderer. Не копировать адаптер в другие пакеты; оригинальные ID, консервативные bounds, отдельные shadow/reflection проходы и откат обязательны. Реальный FPS только после A/B в игре.
+
+
+WebGL2/Three.js: [meta-three-visibility.mjs](../../../game-style-forge/skills/game-style-forge/templates/meta-three-visibility.mjs) — reversible static opaque CPU compaction, supported original raycast IDs; Violet6 source geometry gate passed, browser/mobile and FPS gate pending. No duplicate code or automatic enable on unapproved groups.
