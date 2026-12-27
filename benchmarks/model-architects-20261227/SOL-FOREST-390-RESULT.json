@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "project": "Violet",
+  "model_label": "Sol (owner label)",
+  "phase": "SOL-VIOLET-05 actual second-chat implementation",
+  "pr": 390,
+  "git_head": "01b0149365c67746692f32e2962a92c17ec31fdb",
+  "source_html_sha256": "923fd4a9c92065529da927d20200dbf85cf90444d13b71d9fc7c5cfae3258a4b",
+  "files": [
+    {
+      "name": "HQ",
+      "bytes": 710215,
+      "sha256": "32c8912dfb9530989f7655f35d68c7febd18041afcd3270cdf999428551092ad",
+      "git_blob": "47149095aa19ded95f426b0607707d1eed4d6257"
+    },
+    {
+      "name": "Compact",
+      "bytes": 245973,
+      "sha256": "59a25f25548da9f9bf5d26d80ea1dc6ac2a0f6d71e5c85a8768745bbbb69f69b",
+      "git_blob": "129240648399f1ac4d78a9135961016734a12bf8"
+    }
+  ],
+  "independent_rebuild_exact": true,
+  "independent_actual_source_geometry": {
+    "donors": 12,
+    "rows": [
+      {
+        "seed": 45173,
+        "trees": 12,
+        "slings": 66,
+        "vines": 741,
+        "vertices": 316076,
+        "triangles": 526364,
+        "anchorMax": 1.4997597826618576e-32,
+        "zeroParents": true,
+        "attachment": 0.008000000000000592
+      },
+      {
+        "seed": 7,
+        "trees": 12,
+        "slings": 64,
+        "vines": 747,
+        "vertices": 316532,
+        "triangles": 527252,
+        "anchorMax": 1.4997597826618576e-32,
+        "zeroParents": true,
+        "attachment": 0.008000000000000146
+      },
+      {
+        "seed": 920104,
+        "trees": 12,
+        "slings": 67,
+        "vines": 749,
+        "vertices": 316772,
+        "triangles": 527724,
+        "anchorMax": 1.4997597826618576e-32,
+        "zeroParents": true,
+        "attachment": 0.008000000000000665
+      }
+    ]
+  },
+  "reported": {
+    "criteria": {
+      "pass": 7,
+      "needs_rework": 2,
+      "blocked": 1
+    },
+    "leaves": 8064,
+    "rootContacts": 72,
+    "rootSamples": 1944,
+    "nearActiveBufferHQ": 18813672,
+    "nearActiveBufferCompact": 16762848,
+    "archMaskIoU": 1,
+    "recordedTemporalFrames": 120,
+    "meanMaxRGBDeltaRange": [
+      0.10596506880144033,
+      0.25919294945987653
+    ],
+    "maxRGBDelta": 69
+  },
+  "review": "Important implementation improvement vs preliminary six-tree files, exact source rebuild and 3 actual seed independent tests. Prior dynamic sling anchor fault fixed (sin^2 both ends, parent motion weights zero), source nearest triangle max8mm all3 seeds. No HUD buttons in new source, interaction code for orbit/zoom/pick. Published front frame visually stronger; no independent full scene native/A-B replay or visual reference parity. Compact 65.37% smaller on disk mostly gzip; near measured active buffers ≈10.9% smaller, full scene/collisions still not complete. Live GPT plugin0.1.29 at check still contained old 6-tree variant; new PR #390 present, new source sync not verified. No comparison to model token/elapsed performance."
+}
