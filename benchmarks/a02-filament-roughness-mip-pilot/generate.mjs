@@ -1,0 +1,4 @@
+import fs from 'node:fs';import crypto from 'node:crypto';import {generateLegacyMaps,LEGACY_ROLES} from '../drowned-city-reference-round10/legacy-material-std08.mjs';
+const proof=JSON.parse(fs.readFileSync('../drowned-city-reference-round10/legacy-direct-map-proof.json'));const role=process.argv[2],seed=51081+LEGACY_ROLES.indexOf(role)*311,size=proof[role].size;const a=generateLegacyMaps(role,seed,size),sha=x=>crypto.createHash('sha256').update(x).digest('hex');let result={role,seed,size,sha:{}};
+for(let k of ['color','orm','normal','alpha']){if(!a[k])continue;result.sha[k]=sha(a[k]);if(result.sha[k]!==proof[role].SHA256[k])throw Error('source hash mismatch '+role+' '+k);if(k==='orm'||k==='normal'||k==='color')fs.writeFileSync('private/'+role+'-'+k+'.rgba',a[k])}
+fs.writeFileSync('private/'+role+'-source-proof.json',JSON.stringify(result,null,2));console.log(result)
