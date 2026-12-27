@@ -19,7 +19,7 @@ for p in f['source_pairs']+f['optics_pairs']:
 optim={'hq_compact':[metric('hq-'+p+'.png','compact-'+p+'.png')for p in ['hero-on','hero-2.25','hero-4.05','near']],'city_batch':metric('unbatched-hero-on.png','compact-hero-on.png')}
 r5=json.load(open(base+'/proof-reference.json'))['compact']['state'];new=orient['compact']['state'];exclude={'cityBuildings','cityWindows','litWindows','cityTrees','hillCity','cityRngPreservation'};pres={k:{'exact':r5['architecture'].get(k)==new['architecture'].get(k)}for k in r5['architecture'] if k not in exclude}
 state_keys=['surfaceDigest','plateStats','clockPierContact','clockRubbleContact','propDetails','debrisGroundContacts','bankCobbles','route','closedMasonryAudit'];protected={k:r5.get(k)==new.get(k)for k in state_keys}
-masks={'hill_core':[.47,.19,.91,.49],'lower_waterfront':[.43,.39,.72,.61]}
+masks=[{'id':'hill-core-descriptive','candidate_bbox':[.47,.19,.91,.49],'reference_bbox':[.47,.19,.91,.49]},{'id':'lower-waterfront-descriptive','candidate_bbox':[.43,.39,.72,.61],'reference_bbox':[.43,.39,.72,.61]}]
 try:
  diagnostics=compare(ref,candidate,masks);diagnostics['r5_same_frozen_pose']=compare(ref,prior,masks)
 except Exception as e:diagnostics={'reason':str(e),'candidate':photo(candidate),'ref':photo(ref),'r5':photo(prior)}
