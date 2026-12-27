@@ -1,0 +1,27 @@
+name: Cheetah Web sandbox
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cheetah-web-build.yml'
+      - 'meta-cheetah-simulation/bootstrap.mjs'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build official Three.js starter
+        env:
+          CI: 'true'
+        run: node meta-cheetah-simulation/bootstrap.mjs cheetah-sandbox
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cheetah-web
+          path: cheetah-sandbox/dist
+          if-no-files-found: error
