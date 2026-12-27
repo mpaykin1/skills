@@ -6,7 +6,7 @@ Source: user-supplied `Violet5-Atlas-Slim(2).html`, SHA-256 `923fd4a9c92065529da
 
 Open `Violet-Forest-SOL05-HQ.html` or `Violet-Forest-SOL05-Compact.html` in a WebGL2 browser. Six camera controls: north/east/south/west/top/under, drag to orbit, wheel to zoom, pause. `?seed=42871` chooses a repeatable forest; `window.Violet05.models` exposes the generated geometry. Both pages contain Three.js extracted from the supplied HTML, original forest-path descriptors, generator and shader. No network requests or external assets.
 
-Reproduce: `python scripts/extract_source.py /path/to/Violet5-Atlas-Slim\(2\).html src/source-forest.json`; `node tests/verify.js`; `node scripts/export_geometry.js`; `blender -b -t 4 --python scripts/render_blender.py`; `python scripts/package.py`. Run from repository root with `sol05/` as here, or adjust script paths. Blender render verifies the same generated vertex/index arrays; browser/WebGL rendering was unavailable in this workspace.
+Reproduce: `python scripts/extract_source.py /path/to/Violet5-Atlas-Slim\(2\).html src/source-forest.json`; `node tests/verify.js`; `node tests/roots_and_anchors.js`; `node scripts/export_geometry.js`; `blender -b -t 4 --python scripts/render_blender.py`; `python scripts/package.py`. Run from repository root with `sol05/` as here, or adjust script paths. Blender render verifies the same generated vertex/index arrays; browser/WebGL rendering was unavailable in this workspace.
 
 ## Construction
 
@@ -18,15 +18,15 @@ Atlas Lithium: four source families reused over six seeded instances, analytic p
 
 | ID | Status | Direct result / remaining gate |
 | --- | --- | --- |
-| V-040 | NEEDS_REWORK | 3 path orders (trunk→arch→secondary) and six view renders; full mesh self/intersection sweep not completed. No claim of zero interpenetrations. |
+| V-040 | NEEDS_REWORK | 3 path orders, six views, 509 source branches checked with 0 free sockets; full mesh intersection sweep not completed. |
 | V-041 | BLOCKED | Six distinct deterministic seeds and four source families confirmed; acceptance requires 12 silhouettes, only six rendered. |
-| V-042 | PASS | 368 vine anchors resolve to exact indexed wood vertices; max analytic socket offset 0 m. Nearest-triangle sweep was not performed. |
+| V-042 | PASS | 368 vine tubes; 776 vine/leaf endpoint anchors checked: all reference wood vertices participating in wood triangles; analytic socket offset 0 m. |
 | V-043 | NEEDS_REWORK | 60 two-socket bridges sag ≥0.702 m; 308 one-socket hanging vines lack a second support and the >80% curvature acceptance was not established. |
 | V-044 | PASS | Wood/vine anchor flex 0; sampled wind tip displacement from rest 0.0323–0.1003 m across recorded sample times, within 0.02–0.15 m; 120-time leaf model samples. Browser motion capture pending. |
 | V-045 | BLOCKED | Render shows spatial overlaps but no ID/depth ROI mask aligned to reference frame; ≥3 layers in the prescribed ROI unmeasured. |
-| V-046 | NEEDS_REWORK | 48 root endpoints match terrain−0.04 m, error <1e−15 m. 1000 terrain-ray samples and full floating-segment gate not yet performed. |
+| V-046 | PASS | 48 root endpoints match terrain−0.04 m; 1008 interpolated center/radius terrain probes yielded 0 floating surface samples (>0.02 m). |
 | V-047 | NEEDS_REWORK | Shader moss depends on surface normal and mottling, but has no explicit humidity/age mask; dry fresh-cut exclusion unproven. |
 | V-048 | PASS | Synchronized Blender HQ/compact silhouette IoU ≥0.99982 across six views and 1.0 at two distances; central arch retained. Browser LOD switch not tested. |
 | V-049 | BLOCKED | 120 model-space samples produce leaf jerk p95 0.02011 m/s³; 120 rendered optical-flow frames were not captured. |
 
-PASS applies only to the stated independent measurements, not to the entire Violet game. `evidence/metrics.json` and `evidence/compare-hq-compact.json` contain numbers; scripts reproduce them. Source-owned material and video are only used from provided files. The source HTML and movie are not included in this module.
+PASS applies only to the stated independent measurements, not to the entire Violet game. `evidence/metrics.json`, `evidence/geometry-gates.json` and `evidence/compare-hq-compact.json` contain numbers; scripts reproduce them. Source-owned material and video are only used from provided files. The source HTML and movie are not included in this module.
