@@ -52,7 +52,7 @@ def gpu_diagnostic(n,pose):
  return {'validatedOpaquePixels':int(mask.sum()),'predictedOpticalRedMAE':float(err.mean()),'predictedOpticalRedP95':float(np.percentile(err,95)),'uniformRedMAE':float(erru.mean()),'matchedRangeBins':bins,'scope':'Actual projected source RGB optical encoding; geometry mask uses independent actual depth pass and world-height consistency, not optical red. Approximate pixel quantization and subpixel MSAA.'}
 raw=json.loads((p/'fog-native-proof.json').read_text());runs=raw['runs'];base=json.loads((p/'../drowned-city-reference-round8/orbit-native-r8.json').read_text());out={}
 for r in runs:
- mode=r['mode'];assert not r['errors'] and not r['external'];assert all(q['exact'] and q['changed'] for q in r['pairs'].values()),r['pairs']
+ mode=r['mode'];assert not r['errors'] and not r['external'];assert all(v['exact'] for v in r.get('replay',{}).values());assert all(q['exact'] and q['changed'] for q in r['pairs'].values()),r['pairs']
  protected={k:r['state'][k]==base[mode]['state'][k] for k in ['route','architecture','staticBatch','cityBatch','surfaceDigest']};protected['assetContacts']=r['state']['contact']==base[mode]['contact'];assert all(protected.values()),protected
  out[mode]={'protected':protected,'nativePairs':r['pairs'],'fogRays':r['rays'],'source':r['state']['fog'],'heroFogDifferential':metric(mode+'-hero-on.png',mode+'-hero-off.png'),'uniformDifferent':r['pairs']['hero']['negativeDifferent']}
  assert r['rays'][0]['physical']>r['rays'][1]['physical']*3 and abs(r['rays'][0]['uniform']-r['rays'][1]['uniform'])<1e-12
