@@ -4,9 +4,10 @@ from scipy.ndimage import gaussian_filter,binary_dilation,binary_erosion
 p=pathlib.Path('.')
 def img(n):return np.asarray(Image.open(p/n).convert('RGB'),dtype=np.float64)
 def sha(n):return hashlib.sha256((p/n).read_bytes()).hexdigest()
-def metric(a,b):
+def metric(a,b,mask=None):
  x=img(a);y=img(b);d=np.abs(x-y);mu=gaussian_filter(x,sigma=(1.5,1.5,0));nu=gaussian_filter(y,sigma=(1.5,1.5,0));v=gaussian_filter(x*x,sigma=(1.5,1.5,0))-mu*mu;w=gaussian_filter(y*y,sigma=(1.5,1.5,0))-nu*nu;c=gaussian_filter(x*y,sigma=(1.5,1.5,0))-mu*nu;ss=((2*mu*nu+6.5025)*(2*c+58.5225))/((mu*mu+nu*nu+6.5025)*(v+w+58.5225))
- return {'ssim':float(ss.mean()),'mae':float(d.mean()),'changedPixels':int(np.any(d>0,axis=2).sum()),'pixels':int(d.shape[0]*d.shape[1])}
+ if mask is None:mask=np.ones(d.shape[:2],bool)
+ return {'ssim':float(ss[mask].mean()),'mae':float(d[mask].mean()),'changedPixels':int(np.any(d>0,axis=2)[mask].sum()),'pixels':int(mask.sum())}
 def source_mask(n,proj):
  a=img('compact-'+n+'-on.png');b=img('compact-'+n+'-off.png');normal=img('compact-'+n+'-water-mask.png')
  H,W=a.shape[:2];expected=np.zeros((H,W),bool);changed=np.max(np.abs(a-b),axis=2)>=3;rows=[]
@@ -16,8 +17,8 @@ def source_mask(n,proj):
   expected[y0:y1,x0:x1]=True;roi=changed[y0:y1,x0:x1];d=(a-b)[y0:y1,x0:x1]
   rows.append({'id':q['id'],'family':q['family'],'projectedPixels':int(roi.size),'changedPixels':int(roi.sum()),'meanPositiveRGB':np.maximum(d,0)[roi].mean(axis=0).tolist()if roi.any()else[0,0,0]})
  water=(normal[:,:,1]>205)&(normal[:,:,1]>normal[:,:,0]+55)&(normal[:,:,1]>normal[:,:,2]+55);water=binary_dilation(water,iterations=3)
- outside=changed&~(expected|water);count=int(changed.sum());ratio=float(outside.sum()/max(1,count))
- return {'changedPixels':count,'outsidePixels':int(outside.sum()),'outsideRatio':ratio,'windowMaskPixels':int(expected.sum()),'waterMaskPixels':int(water.sum()),'visibleRoomSources':sum(q['changedPixels']>=2 for q in rows),'projectedRooms':rows,'scope':'Actual projected physical aperture bounds + actual water normal debug mask, 3 RGB threshold; no assumed global screen rectangle.'}
+ outside=changed&~(expected|water);count=int(changed.sum());ratio=float(outside.sum()/max(1,count));visible=[q for q in rows if q['changedPixels']>=2];colors=np.array([q['meanPositiveRGB']for q in visible]);variation={'families':sorted(set(q['family']for q in visible)),'redRange':[float(colors[:,0].min()),float(colors[:,0].max())]if len(colors)else[],'greenRedRange':[float((colors[:,1]/np.maximum(1e-6,colors[:,0])).min()),float((colors[:,1]/np.maximum(1e-6,colors[:,0])).max())]if len(colors)else[]}
+ return {'changedPixels':count,'outsidePixels':int(outside.sum()),'outsideRatio':ratio,'windowMaskPixels':int(expected.sum()),'waterMaskPixels':int(water.sum()),'visibleRoomSources':len(visible),'visibleVariation':variation,'projectedRooms':rows,'scope':'Actual projected physical aperture bounds + actual water normal debug mask, 3 RGB threshold; no assumed global screen rectangle.'}
 def negative_close():
  a=img('compact-close-on.png');b=img('compact-close-uniform.png');c=img('compact-close-off.png');m=binary_erosion((b[:,:,0]>100)&(b[:,:,0]-b[:,:,1]>20)&(b[:,:,1]-b[:,:,2]>15),iterations=3)
  l=lambda x:np.sum(x*np.array([.2126,.7152,.0722]),axis=2)
@@ -36,6 +37,8 @@ assert all(v['outsideRatio']<=.10 and v['changedPixels']>=41 for v in out['nativ
 out['negativeUniformClose']=negative_close();assert out['negativeUniformClose']['actualFlatPaneMaskPixels']>500 and out['negativeUniformClose']['physicalStd']>10 and out['negativeUniformClose']['uniformStd']<3 and out['negativeUniformClose']['offStd']<5
 out['nativeHQCompact']={n:metric('compact-'+n+'.png','hq-'+n+'.png')for n in ['hero','deep','close','oblique']}
 out['nativeHQCompact']['minimum']=min(v['ssim']for v in out['nativeHQCompact'].values());out['nativeHQCompact']['threshold']=.995;out['nativeHQCompact']['passed']=out['nativeHQCompact']['minimum']>=.995
+neg=img('compact-close-uniform.png');paneMask=binary_erosion((neg[:,:,0]>100)&(neg[:,:,0]-neg[:,:,1]>20)&(neg[:,:,1]-neg[:,:,2]>15),iterations=3)
+out['nativeHQCompactPaneROI']=metric('compact-close.png','hq-close.png',paneMask)
 sys.path.insert(0,'../drowned-city-reference-round8/qa');from art_acceptance import source_differential
 f=json.load(open('../drowned-city-reference-round8/frozen-art-contract-r8.json'));masks=[]
 for q in f['source_pairs']+f['optics_pairs']:
