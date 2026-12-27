@@ -1,0 +1,867 @@
+{
+  "contract": {
+    "scope": "isolated A02 exact R10 material maps only; no city render/edit",
+    "sourceRoles": [
+      "rail-crown",
+      "roof-glass",
+      "limestone"
+    ],
+    "preserveMip0AndOtherChannels": true,
+    "footprintLevels": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "lightAnglesDegrees": [
+      0,
+      5,
+      12,
+      25,
+      45,
+      65
+    ],
+    "viewAnglesDegrees": [
+      0,
+      35
+    ],
+    "requiredMeanNRMSEImprovementPercent": 10,
+    "maximumPerLevelRegressionPercent": 5,
+    "minimumRolesWithBenefit": 1,
+    "note": "Independent high-resolution specular integral error; not final city artistic acceptance. If gate fails, reject/HOLD rather than tune after results."
+  },
+  "roles": {
+    "rail-crown": {
+      "sourceNormalScale": 0.78,
+      "sourceRoughness": {
+        "min": 0.2901960784313726,
+        "median": 0.38823529411764707,
+        "max": 0.6196078431372549,
+        "mean": 0.3888055340137357
+      },
+      "sourceMetalness": {
+        "min": 0.611764705882353,
+        "median": 0.7450980392156863,
+        "max": 0.8588235294117647,
+        "mean": 0.7386253938695702
+      },
+      "baseMapSha256": {
+        "normal": "b69d75e33c4acff956141861b148e2568ce58b55c426bbc33e3122c0cae2052f",
+        "orm": "25eb8a3894fc7041d65f5dfbb7423995c1021d79bcc14fa6045368a949906fb9",
+        "color": "a3c60e248b5ce10ea1946331d90aa39d043e36227d43ef6bb8cb6a45aa87389f"
+      },
+      "levels": [
+        {
+          "level": 2,
+          "size": 192,
+          "normalResultant": {
+            "min": 0.999162198565778,
+            "median": 0.9999780748047771,
+            "max": 1.0,
+            "mean": 0.9999586828776289
+          },
+          "varianceAddAlphaSquared": {
+            "min": 0.0,
+            "median": 1.0962477440848322e-05,
+            "max": 0.00041872568003944733,
+            "mean": 2.0657320504534407e-05
+          },
+          "directToolDelta": {
+            "min": 0.0,
+            "median": 1.4369594638852234e-05,
+            "max": 0.0006544101535113644,
+            "mean": 2.776772930708866e-05
+          },
+          "alphaDomainDelta": {
+            "min": 0.0,
+            "median": 5.2823994724837675e-05,
+            "max": 0.0038139429570033245,
+            "mean": 0.00011250738391801709
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.023237720330521582,
+                "relativeMAE": 0.009720334330301431,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.02264203019131479,
+                "relativeMAE": 0.009487749385084357,
+                "improvementPct": 2.563462038160358
+              },
+              "alpha-domain": {
+                "nrmse": 0.01990149912123633,
+                "relativeMAE": 0.00854965362857242,
+                "improvementPct": 14.35692125489303
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.01990149912123633,
+                "relativeMAE": 0.00854965362857242,
+                "improvementPct": 14.35692125489303
+              }
+            },
+            "wet": {
+              "baseline": {
+                "nrmse": 0.11245543995470765,
+                "relativeMAE": 0.062168746411272624,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.11193669867383291,
+                "relativeMAE": 0.06190533783505375,
+                "improvementPct": 0.4612860712506883
+              },
+              "alpha-domain": {
+                "nrmse": 0.10956346179652628,
+                "relativeMAE": 0.06083876633389868,
+                "improvementPct": 2.5716658610256182
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.09158814730196269,
+                "relativeMAE": 0.052330676610655394,
+                "improvementPct": 18.556054434671577
+              }
+            }
+          }
+        },
+        {
+          "level": 3,
+          "size": 96,
+          "normalResultant": {
+            "min": 0.9993766576529436,
+            "median": 0.999955235302164,
+            "max": 0.9999960211304176,
+            "mean": 0.9999341581706164
+          },
+          "varianceAddAlphaSquared": {
+            "min": 1.989430833368503e-06,
+            "median": 2.2381848015696433e-05,
+            "max": 0.0003115742161659635,
+            "mean": 3.291889657480053e-05
+          },
+          "directToolDelta": {
+            "min": 2.3780867381972826e-06,
+            "median": 2.963696734903376e-05,
+            "max": 0.0004302924269710684,
+            "mean": 4.4238277916868825e-05
+          },
+          "alphaDomainDelta": {
+            "min": 3.7917278696841805e-06,
+            "median": 0.00010845979579190979,
+            "max": 0.002523548656420016,
+            "mean": 0.00017894812565789927
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.03141801973420005,
+                "relativeMAE": 0.01596857661072277,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.030684298691500664,
+                "relativeMAE": 0.015644176924574208,
+                "improvementPct": 2.335351014821274
+              },
+              "alpha-domain": {
+                "nrmse": 0.02728873679345508,
+                "relativeMAE": 0.014290159822435873,
+                "improvementPct": 13.143040126905403
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.02728873679345508,
+                "relativeMAE": 0.014290159822435873,
+                "improvementPct": 13.143040126905403
+              }
+            },
+            "wet": {
+              "baseline": {
+                "nrmse": 0.17867611716742854,
+                "relativeMAE": 0.11003868195713505,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.17775761777194565,
+                "relativeMAE": 0.10951456380064822,
+                "improvementPct": 0.5140582916418612
+              },
+              "alpha-domain": {
+                "nrmse": 0.17352601044307728,
+                "relativeMAE": 0.10735058412987382,
+                "improvementPct": 2.8823699585576734
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.14170474936560484,
+                "relativeMAE": 0.09030567168311422,
+                "improvementPct": 20.69183525360564
+              }
+            }
+          }
+        },
+        {
+          "level": 4,
+          "size": 48,
+          "normalResultant": {
+            "min": 0.9996663431128961,
+            "median": 0.9999366505641458,
+            "max": 0.999987037972868,
+            "mean": 0.9999230901731679
+          },
+          "varianceAddAlphaSquared": {
+            "min": 6.480971564078095e-06,
+            "median": 3.167371482997898e-05,
+            "max": 0.0001668006396733414,
+            "mean": 3.845291901267019e-05
+          },
+          "directToolDelta": {
+            "min": 9.161459070594624e-06,
+            "median": 4.2007321191445124e-05,
+            "max": 0.00028502625217363686,
+            "mean": 5.1556951939945645e-05
+          },
+          "alphaDomainDelta": {
+            "min": 1.3639152958933032e-05,
+            "median": 0.00015306749224971994,
+            "max": 0.0016528898998732222,
+            "mean": 0.00020705407281792663
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.038593232361891563,
+                "relativeMAE": 0.023545560023240153,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.038172228241324394,
+                "relativeMAE": 0.023330391024928242,
+                "improvementPct": 1.0908755105542456
+              },
+              "alpha-domain": {
+                "nrmse": 0.03616713639356377,
+                "relativeMAE": 0.022275745419116616,
+                "improvementPct": 6.286324880948335
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.03616713639356377,
+                "relativeMAE": 0.022275745419116616,
+                "improvementPct": 6.286324880948335
+              }
+            },
+            "wet": {
+              "baseline": {
+                "nrmse": 0.19790984010287752,
+                "relativeMAE": 0.125491794453355,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.1968897476020454,
+                "relativeMAE": 0.12486609122680366,
+                "improvementPct": 0.5154329366856447
+              },
+              "alpha-domain": {
+                "nrmse": 0.19217161780888545,
+                "relativeMAE": 0.12226134448595473,
+                "improvementPct": 2.8994123238183733
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.15613677665408365,
+                "relativeMAE": 0.10173145925696173,
+                "improvementPct": 21.107117982147518
+              }
+            }
+          }
+        },
+        {
+          "level": 5,
+          "size": 24,
+          "normalResultant": {
+            "min": 0.9998142898225661,
+            "median": 0.9999230851128004,
+            "max": 0.9999703965786311,
+            "mean": 0.9999191726306873
+          },
+          "varianceAddAlphaSquared": {
+            "min": 1.4801491613286949e-05,
+            "median": 3.845596496331509e-05,
+            "max": 9.284647145229502e-05,
+            "mean": 4.041186015330354e-05
+          },
+          "directToolDelta": {
+            "min": 1.4043905410932034e-05,
+            "median": 5.036253471193963e-05,
+            "max": 0.00015961631352018335,
+            "mean": 5.4044242011637685e-05
+          },
+          "alphaDomainDelta": {
+            "min": 1.888751574308234e-05,
+            "median": 0.0001774719731864327,
+            "max": 0.0009396882995752476,
+            "mean": 0.00021410967832502552
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.06226227778760615,
+                "relativeMAE": 0.041506503604809813,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.06232887998064004,
+                "relativeMAE": 0.04153137621749228,
+                "improvementPct": -0.10697037660762909
+              },
+              "alpha-domain": {
+                "nrmse": 0.06238294943263635,
+                "relativeMAE": 0.041379814664405754,
+                "improvementPct": -0.1938118059892524
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.06238294943263635,
+                "relativeMAE": 0.041379814664405754,
+                "improvementPct": -0.1938118059892524
+              }
+            },
+            "wet": {
+              "baseline": {
+                "nrmse": 0.18412720096384397,
+                "relativeMAE": 0.11468608353263282,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.1831936631390157,
+                "relativeMAE": 0.11414008108325291,
+                "improvementPct": 0.5070070146841466
+              },
+              "alpha-domain": {
+                "nrmse": 0.1788802470460682,
+                "relativeMAE": 0.11179893040257133,
+                "improvementPct": 2.8496354098198062
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.1458349038535008,
+                "relativeMAE": 0.09376156981291825,
+                "improvementPct": 20.79665411188345
+              }
+            }
+          }
+        }
+      ]
+    },
+    "roof-glass": {
+      "sourceNormalScale": 0.32,
+      "sourceRoughness": {
+        "min": 0.1411764705882353,
+        "median": 0.1411764705882353,
+        "max": 0.7490196078431373,
+        "mean": 0.23584274923619622
+      },
+      "sourceMetalness": {
+        "min": 0.08,
+        "median": 0.08,
+        "max": 0.08,
+        "mean": 0.08
+      },
+      "baseMapSha256": {
+        "normal": "d57a88c3f96e416e13519d80e01786a293e14e5504038d607936b6fe0c071f2e",
+        "orm": "d4fbd7466252abe816454ff2e6b4e1e4baba01361c7e077faeaf65defdc53fab",
+        "color": "67cbe44b9ce231872c7fc656ecc1cce5ac2581b5bdc80d7ee0b011d29fafb9a0"
+      },
+      "levels": [
+        {
+          "level": 2,
+          "size": 192,
+          "normalResultant": {
+            "min": 0.9999824448356167,
+            "median": 0.9999980807498201,
+            "max": 1.0000000000000002,
+            "mean": 0.9999976643946348
+          },
+          "varianceAddAlphaSquared": {
+            "min": 0.0,
+            "median": 9.596241690776615e-07,
+            "max": 8.777505149748248e-06,
+            "mean": 1.1678006470456252e-06
+          },
+          "directToolDelta": {
+            "min": 0.0,
+            "median": 2.4400095204740735e-06,
+            "max": 2.4920682529350202e-05,
+            "mean": 3.1354260010773755e-06
+          },
+          "alphaDomainDelta": {
+            "min": 0.0,
+            "median": 4.5834438738470706e-05,
+            "max": 0.0006211243824626733,
+            "mean": 6.307401622871584e-05
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.03793117652283157,
+                "relativeMAE": 0.027707923853882346,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.037858667682525236,
+                "relativeMAE": 0.02762503531297285,
+                "improvementPct": 0.19115895406693895
+              },
+              "alpha-domain": {
+                "nrmse": 0.03615916802258878,
+                "relativeMAE": 0.025608982163488912,
+                "improvementPct": 4.671641279505745
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.03615916802258878,
+                "relativeMAE": 0.025608982163488912,
+                "improvementPct": 4.671641279505745
+              }
+            }
+          }
+        },
+        {
+          "level": 3,
+          "size": 96,
+          "normalResultant": {
+            "min": 0.9999799941805734,
+            "median": 0.9999959869836361,
+            "max": 0.999999815456158,
+            "mean": 0.999995590977161
+          },
+          "varianceAddAlphaSquared": {
+            "min": 9.227191247185767e-08,
+            "median": 2.0065041559171416e-06,
+            "max": 1.0002809661107057e-05,
+            "mean": 2.2045053328614555e-06
+          },
+          "directToolDelta": {
+            "min": 2.775138913668762e-07,
+            "median": 5.2031295825066826e-06,
+            "max": 2.238048537303583e-05,
+            "mean": 5.8377077436702596e-06
+          },
+          "alphaDomainDelta": {
+            "min": 4.439365839381537e-07,
+            "median": 9.896661958527786e-05,
+            "max": 0.0005454175680418283,
+            "mean": 0.00011474065211896717
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.07956763805005454,
+                "relativeMAE": 0.06251350994604567,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.07948011758438196,
+                "relativeMAE": 0.062373590552275884,
+                "improvementPct": 0.10999505303590507
+              },
+              "alpha-domain": {
+                "nrmse": 0.07738029763976884,
+                "relativeMAE": 0.058931549262324266,
+                "improvementPct": 2.749032727237277
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.07738029763976884,
+                "relativeMAE": 0.058931549262324266,
+                "improvementPct": 2.749032727237277
+              }
+            }
+          }
+        },
+        {
+          "level": 4,
+          "size": 48,
+          "normalResultant": {
+            "min": 0.9999841819795687,
+            "median": 0.9999949046921173,
+            "max": 0.999998629184734,
+            "mean": 0.9999946633351217
+          },
+          "varianceAddAlphaSquared": {
+            "min": 6.854071631942518e-07,
+            "median": 2.547647450961547e-06,
+            "max": 7.908947666167157e-06,
+            "mean": 2.668324645582742e-06
+          },
+          "directToolDelta": {
+            "min": 1.0022255646502387e-06,
+            "median": 6.92938369276086e-06,
+            "max": 1.9999752308597074e-05,
+            "mean": 6.86831463928736e-06
+          },
+          "alphaDomainDelta": {
+            "min": 1.4907629907190412e-06,
+            "median": 0.00013707960623675353,
+            "max": 0.0004297093511346495,
+            "mean": 0.00012883705568626834
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.1384699635167365,
+                "relativeMAE": 0.11089381072064736,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.13844530135400035,
+                "relativeMAE": 0.11078016843521377,
+                "improvementPct": 0.017810478250868123
+              },
+              "alpha-domain": {
+                "nrmse": 0.13767436320641832,
+                "relativeMAE": 0.10785481256877988,
+                "improvementPct": 0.574565263189375
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.13767436320641832,
+                "relativeMAE": 0.10785481256877988,
+                "improvementPct": 0.574565263189375
+              }
+            }
+          }
+        },
+        {
+          "level": 5,
+          "size": 24,
+          "normalResultant": {
+            "min": 0.9999899826621387,
+            "median": 0.9999945347991483,
+            "max": 0.999996480362116,
+            "mean": 0.9999942980928888
+          },
+          "varianceAddAlphaSquared": {
+            "min": 1.7598158450809516e-06,
+            "median": 2.7325929588792574e-06,
+            "max": 5.0086438446495565e-06,
+            "mean": 2.8509450668746084e-06
+          },
+          "directToolDelta": {
+            "min": 1.7409859069950073e-06,
+            "median": 7.366991089899355e-06,
+            "max": 1.3518209045881857e-05,
+            "mean": 7.034373728089943e-06
+          },
+          "alphaDomainDelta": {
+            "min": 2.4705364795041262e-06,
+            "median": 0.00013294231779620302,
+            "max": 0.0002962782599986724,
+            "mean": 0.00012149739360042899
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.23896527485507008,
+                "relativeMAE": 0.20109206645606434,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.23899005092513084,
+                "relativeMAE": 0.20105903718971738,
+                "improvementPct": -0.010368062922871957
+              },
+              "alpha-domain": {
+                "nrmse": 0.23928014138217046,
+                "relativeMAE": 0.19995845672097226,
+                "improvementPct": -0.131762461006657
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.23928014138217046,
+                "relativeMAE": 0.19995845672097226,
+                "improvementPct": -0.131762461006657
+              }
+            }
+          }
+        }
+      ]
+    },
+    "limestone": {
+      "sourceNormalScale": 0.78,
+      "sourceRoughness": {
+        "min": 0.7686274509803922,
+        "median": 0.8431372549019608,
+        "max": 0.9411764705882353,
+        "mean": 0.8474718347354132
+      },
+      "sourceMetalness": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "baseMapSha256": {
+        "normal": "18746f98d6de8e2eb645958dd369ca1eff09400a6ee7f10598f3e1cc152ccd0a",
+        "orm": "0f68275979218109523c6f493744537d3b9afa84575aa2d3a807eaf3eecad510",
+        "color": "73e4864173b09623a74f13a11a791711554a94de1481df08098a5a2c60684f6b"
+      },
+      "levels": [
+        {
+          "level": 2,
+          "size": 192,
+          "normalResultant": {
+            "min": 0.9389959591176894,
+            "median": 0.998868145976622,
+            "max": 0.9999910093421712,
+            "mean": 0.99689569822956
+          },
+          "varianceAddAlphaSquared": {
+            "min": 4.495308706959836e-06,
+            "median": 0.0005656078247903896,
+            "max": 0.029734255700792876,
+            "mean": 0.0015426885261133833
+          },
+          "directToolDelta": {
+            "min": 2.587589193803197e-06,
+            "median": 0.0003326389602418267,
+            "max": 0.018301672609160824,
+            "mean": 0.0009149091893570665
+          },
+          "alphaDomainDelta": {
+            "min": 1.7147372951553663e-06,
+            "median": 0.00023156674524132947,
+            "max": 0.01397745957841634,
+            "mean": 0.0006463155411041371
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.016567780343191382,
+                "relativeMAE": 0.006402367277698793,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.0098565020833955,
+                "relativeMAE": 0.0037022050270103454,
+                "improvementPct": 40.50801085465814
+              },
+              "alpha-domain": {
+                "nrmse": 0.01159959700156829,
+                "relativeMAE": 0.004454842967842427,
+                "improvementPct": 29.987018409890943
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.01159959700156829,
+                "relativeMAE": 0.004454842967842427,
+                "improvementPct": 29.987018409890943
+              }
+            }
+          }
+        },
+        {
+          "level": 3,
+          "size": 96,
+          "normalResultant": {
+            "min": 0.9547215608263306,
+            "median": 0.9974142002215358,
+            "max": 0.9998298604145411,
+            "mean": 0.995416663929443
+          },
+          "varianceAddAlphaSquared": {
+            "min": 8.506255955310995e-05,
+            "median": 0.0012912412383428002,
+            "max": 0.022193906050159615,
+            "mean": 0.002279643615922563
+          },
+          "directToolDelta": {
+            "min": 5.020905056507541e-05,
+            "median": 0.0007612762544926266,
+            "max": 0.012282926243387227,
+            "mean": 0.0013478058963017024
+          },
+          "alphaDomainDelta": {
+            "min": 3.4487141480576966e-05,
+            "median": 0.0005295470148866666,
+            "max": 0.008690485427504946,
+            "mean": 0.0009457121818300007
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.018048635850319246,
+                "relativeMAE": 0.00933162671360109,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.010387752577717927,
+                "relativeMAE": 0.005203775550807648,
+                "improvementPct": 42.44577449583711
+              },
+              "alpha-domain": {
+                "nrmse": 0.012466527352296223,
+                "relativeMAE": 0.0063784973537908815,
+                "improvementPct": 30.92814628383278
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.012466527352296223,
+                "relativeMAE": 0.0063784973537908815,
+                "improvementPct": 30.92814628383278
+              }
+            }
+          }
+        },
+        {
+          "level": 4,
+          "size": 48,
+          "normalResultant": {
+            "min": 0.9737212292303108,
+            "median": 0.9961851708315539,
+            "max": 0.9992448042113271,
+            "mean": 0.994807215150356
+          },
+          "varianceAddAlphaSquared": {
+            "min": 0.000377455636991483,
+            "median": 0.0019038178600368852,
+            "max": 0.012980069703052908,
+            "mean": 0.0025861809450129555
+          },
+          "directToolDelta": {
+            "min": 0.00022429916003841033,
+            "median": 0.0011202947435043353,
+            "max": 0.007862528739772667,
+            "mean": 0.0015262767630535488
+          },
+          "alphaDomainDelta": {
+            "min": 0.0001584280593478482,
+            "median": 0.0007787296405072919,
+            "max": 0.005791523240267216,
+            "mean": 0.0010664071192922726
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.016011189069671992,
+                "relativeMAE": 0.010348727380980846,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.009071261361450521,
+                "relativeMAE": 0.005630181872443606,
+                "improvementPct": 43.34423682102984
+              },
+              "alpha-domain": {
+                "nrmse": 0.011013723656908527,
+                "relativeMAE": 0.006987753718676098,
+                "improvementPct": 31.21233152027131
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.011013723656908527,
+                "relativeMAE": 0.006987753718676098,
+                "improvementPct": 31.21233152027131
+              }
+            }
+          }
+        },
+        {
+          "level": 5,
+          "size": 24,
+          "normalResultant": {
+            "min": 0.9854547865073908,
+            "median": 0.9952232776227993,
+            "max": 0.9983219299048289,
+            "mean": 0.9946535582629371
+          },
+          "varianceAddAlphaSquared": {
+            "min": 0.0008383346068175837,
+            "median": 0.002382738338737415,
+            "max": 0.007221996689016923,
+            "mean": 0.0026649160980027685
+          },
+          "directToolDelta": {
+            "min": 0.0005008592405523205,
+            "median": 0.0013997887538151899,
+            "max": 0.004174876641168113,
+            "mean": 0.0015714766777323586
+          },
+          "alphaDomainDelta": {
+            "min": 0.00035764630374879314,
+            "median": 0.0009754794512383258,
+            "max": 0.00311158185954441,
+            "mean": 0.0010957565620059468
+          },
+          "states": {
+            "dry": {
+              "baseline": {
+                "nrmse": 0.013963999831080997,
+                "relativeMAE": 0.010425704447547212,
+                "improvementPct": 0.0
+              },
+              "tool-direct": {
+                "nrmse": 0.0078078568011244525,
+                "relativeMAE": 0.005537490040769945,
+                "improvementPct": 44.085814268303224
+              },
+              "alpha-domain": {
+                "nrmse": 0.009554273141772871,
+                "relativeMAE": 0.00695240570839095,
+                "improvementPct": 31.579251952531383
+              },
+              "alpha-wet-aware": {
+                "nrmse": 0.009554273141772871,
+                "relativeMAE": 0.00695240570839095,
+                "improvementPct": 31.579251952531383
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "scope": "CPU direct reflection microfacet fixture with actual source maps; not source scene frames, not renderer parity",
+  "decision": {
+    "tool-direct": {
+      "rail-crown": {
+        "meanImprovementPct": 0.9850628126488237,
+        "worstPct": -0.10697037660762909,
+        "passes": false
+      },
+      "roof-glass": {
+        "meanImprovementPct": 0.07714910560771004,
+        "worstPct": -0.010368062922871957,
+        "passes": false
+      },
+      "limestone": {
+        "meanImprovementPct": 42.59595910995708,
+        "worstPct": 40.50801085465814,
+        "passes": true
+      }
+    },
+    "alpha-domain": {
+      "rail-crown": {
+        "meanImprovementPct": 5.599444751247374,
+        "worstPct": -0.1938118059892524,
+        "passes": false
+      },
+      "roof-glass": {
+        "meanImprovementPct": 1.965869202231435,
+        "worstPct": -0.131762461006657,
+        "passes": false
+      },
+      "limestone": {
+        "meanImprovementPct": 30.926687041631602,
+        "worstPct": 29.987018409890943,
+        "passes": true
+      }
+    },
+    "alpha-wet-aware": {
+      "rail-crown": {
+        "meanImprovementPct": 14.343017029883214,
+        "worstPct": -0.1938118059892524,
+        "passes": true
+      },
+      "roof-glass": {
+        "meanImprovementPct": 1.965869202231435,
+        "worstPct": -0.131762461006657,
+        "passes": false
+      },
+      "limestone": {
+        "meanImprovementPct": 30.926687041631602,
+        "worstPct": 29.987018409890943,
+        "passes": true
+      }
+    }
+  }
+}
