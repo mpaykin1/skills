@@ -1,0 +1,2 @@
+# Rebuild
+Run `python build.py` using the same pinned Three package and esbuild used by R6. Single standalone compact/HQ HTML rebuilt from exact source and workers; no external requests. Actual proof uses offline Chromium software WebGL via Playwright, no physical iPhone. Run `verify-r7-water.cjs`, `verify-r7-orbit.cjs`, `key-route-r7.cjs`, then `r7-qa.py`, `owner-standard-partial-r7.py`. Private original owner JPEG, protected read-only originals and raw diagnostic frames are local evidence and not published in draft.
