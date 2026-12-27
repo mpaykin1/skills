@@ -6,3 +6,5 @@ Previous vehicle candidate: [Corsa family](checkpoints/20261226-corsa-v1/README.
 Order: monsters, characters, castles, houses, mechanisms, trees, lanterns, vehicles.
 
 Architecture and Astra Games discovery: [20261226-astra-monster-pipeline-v2](checkpoints/20261226-astra-monster-pipeline-v2/references/ASSET_PIPELINE.md). Existing verified checkpoints remain unchanged. Vesper exact storage optimization candidate: [manifest](checkpoints/20261226-astra-monster-pipeline-v2/vesper-manifest.json). No visual or runtime acceptance implied.
+
+Current source-intake checkpoint: [expanded Astra inventory and Grip School characters](checkpoints/20261227-astra-intake-characters-v1/README.md). Monster development pending; all tree entries audited structurally, rights-blocked assets not acquired.

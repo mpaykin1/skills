@@ -1,7 +1,7 @@
 {
   "project_id": "asset-evolution",
-  "current_checkpoint": "checkpoints/20261227-wyvern-membrane-v5",
-  "previous_checkpoint": "checkpoints/20261226-wyvern-quad-v4",
+  "current_checkpoint": "checkpoints/20261227-astra-intake-characters-v1",
+  "previous_checkpoint": "checkpoints/20261227-wyvern-membrane-v5",
   "priority_order": [
     "monsters",
     "characters",
@@ -13,20 +13,21 @@
     "vehicles"
   ],
   "status": "candidate",
-  "active": "monsters",
-  "next_action": "Reduce remaining folded membrane strain and verify self-intersection and dynamic balance; then flight, takeoff and landing; continue licensed monster families.",
+  "active": "characters_source_intake",
+  "next_action": "Character family generator: use the explicitly CC BY 4.0 Grip School source, preserve LODs/rig, vary body/clothing/equipment and add gait. Monster rights-blocked candidates remain excluded; existing monster compression and animation not accepted.",
   "pending": [
     "remaining membrane strain, self collision, dynamic balance, flight",
     "game-runtime validation",
     "mobile LOD and visual fidelity comparison",
     "additional monster topology adapters",
-    "exhaustive monster asset/license inventory",
     "Vesper original Draco runtime and integration; lossless gzip is storage-only",
-    "publish derived model bytes to shared branch when authorized/possible"
+    "publish derived model bytes to shared branch when authorized/possible",
+    "Character parameterized generator, source/derived visual and functional acceptance",
+    "Monster rights clearance (War of Light, Ossuary, Rex); embedded assets not exhaustively audited"
   ],
   "architecture_checkpoint": "checkpoints/20261226-astra-monster-pipeline-v2",
-  "catalog_open_source_entries": 57,
-  "inspected_candidate_entries": 21,
+  "catalog_open_source_entries": 93,
+  "inspected_candidate_entries": 93,
   "wyvern_profiles": [
     "ironback",
     "needlewing",
@@ -59,5 +60,17 @@
     "max_stretch_after": 2.32011303,
     "status": "corrective candidate, not accepted",
     "metrics": "per-profile JSON"
+  },
+  "character_intake": {
+    "source": "snowmaker/grip-school",
+    "revision": "c06633712730102292b171cd53f78c47ededa55e",
+    "profiles": 11,
+    "lod_files": 33,
+    "bytes": 56536968,
+    "bones_per_file": 60,
+    "clips_per_lod": 156,
+    "lod2_min_bytes": 243268,
+    "lod2_max_bytes": 371184,
+    "status": "source_preserved, original optimization; generator not implemented"
   }
 }
