@@ -2,7 +2,7 @@ import json,copy,unittest
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from board import validate,transition
-B=json.loads(Path(__file__).with_name('task-board.json').read_text());NOW=datetime(2026,12,27,11,tzinfo=timezone.utc)
+B=json.loads(Path(__file__).with_name('test-fixture.json').read_text());NOW=datetime(2026,12,27,11,tzinfo=timezone.utc)
 class Board(unittest.TestCase):
  def change(self,b,id,act,who,**kw):return transition(b,b["revision"],id,act,who,NOW,**kw)
  def test_valid(self):self.assertEqual(len(validate(B)),26)
