@@ -19,6 +19,19 @@ description: Кузница архитектуры — строит для лю�
 7. **Проверить всё:** `arch_bot.mjs` (проходимость, коридор, места), `variant_bot.mjs` (все версии разные), снимки «до/после», затем `game-repair-boost`. Записать в `PROVERKA.md`.
 8. **Отдать** ссылку и 2–4 строки: что нового, сколько КБ, что осталось.
 
+## Размеры проходимых лестниц и дверей — Yoru/Capybala
+
+Для новой геометрии перед построением плана используй общий [architecture_dimensions.py](../../../../integrations/yoru-skillvault/scripts/architecture_dimensions.py) (Python 3, без внешних пакетов). Он вызывает оригинальный MIT-модуль Capybala из единственной vendor-копии, не дублируя формулы. Размеры — эвристика для игры, не строительные нормы. Запуск из корня общего репозитория:
+
+```sh
+python3 integrations/yoru-skillvault/scripts/architecture_dimensions.py --player-height 2.15 --player-radius .28 --side-margin .05 --head-margin .05 stairs --rise 3.2 --width 1 --headroom 2.3 --available-run 6 --max-step .38
+python3 integrations/yoru-skillvault/scripts/architecture_dimensions.py --player-height 2.15 --player-radius .28 --side-margin .05 --head-margin .05 door --profile interior_door
+```
+
+- Подставь фактические размеры и ограничения героя. Для лестницы `--width`, `--headroom` и `--available-run` — реальные свободные габариты выбранного места. Для двери `--clear-width` / `--clear-height` задают утверждённый проём; при конфликте размеры сохраняются, а не исправляются молча.
+- Используй JSON `proposed` и `tread_contacts` как общие входные данные для Three.js и коллизий (локальные X вправо, Y вверх, +Z вверх по лестнице). Верхняя площадка отдельная: `upper_landing_entry`. Высоты/грани не пересчитывай в двух разных подсистемах; Organic Irregularity применяй к видимым краям, не разрушая путь.
+- `candidate` — допускается построение, но не гарантируется проходимость. `blocked` (код 2) — не вставляй этот вариант, измени конфигурацию или явно согласуй изменение исходных габаритов. Прогони существующий `arch_bot.mjs` и коллайдер фактического героя, включая открытие двери, потолок и приземление на верхнюю площадку. Не перегенерируй утверждённую модель по эвристике.
+
 ## Типы (12)
 
 | Тип | Что это | Стиль по умолчанию |
