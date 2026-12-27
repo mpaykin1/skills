@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 8,
-  "updated_utc": "2026-12-27T11:36:41Z",
+  "revision": 9,
+  "updated_utc": "2026-12-27T11:47:14Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -695,6 +695,36 @@
       "branch": "lab/astra-horror-owner-weathered-surfaces",
       "lease_until": "2026-12-27T15:36:00Z",
       "claim_id": "dot-owner-weathering-20261227"
+    },
+    {
+      "id": "A02-OWNER-WEATHER",
+      "title": "Утопленный город: приоритетные фактуры владельца",
+      "kind": "INTEGRATION",
+      "scope": "A02/owner-weathering",
+      "steps": [
+        "Доработать восемь видеотипов, применить к семантически подходящим поверхностям сцены, оставить неизменными геометрию и движение.",
+        "Проверить макро, близкие ракурсы, повторяемость, HQ и компакт, ранний живой запуск."
+      ],
+      "acceptance": [
+        "Нативные кадры при изменяющемся свете, точная сохранность геометрии, 0 ошибок, совпадение HQ/compact без видимой потери; визуальный паритет внешнего видео — отдельно."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Сцена прошла собственные проверки, независимая визуальная оценка и остальные игровые миры не завершены. Новый приоритет: эти восемь эталонов применять первыми.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/348",
+          "commit": "560da4ef64dd5dec089c0b7290ff49cba7130f82",
+          "note": "263659 B HTML; 566 eligible source meshes; 1544 closed plates geometry digest exact; 11 deterministic roles, 9 runtime maps, 10 HQ/compact pairs minSSIM .994390197; native progressive preview 2.526s, full detail 13.385s; physical iPhone and external parity HOLD."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-a02-owner-weathering",
+      "lease_until": "2026-12-27T15:46:00Z",
+      "claim_id": "dot-a02-owner-weathering-20261227"
     }
   ]
 }
