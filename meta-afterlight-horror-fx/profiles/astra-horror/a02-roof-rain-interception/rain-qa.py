@@ -24,6 +24,9 @@ for n in same:
  a=np.asarray(Image.open(p/('hq-'+n+'.png')).convert('RGB'));b=np.asarray(Image.open(p/('compact-'+n+'.png')).convert('RGB'))
  metrics.setdefault('compactComparison',{})[n]={'ssim':float(ssim(a,b,data_range=255,channel_axis=2)),'mae':float(np.abs(a.astype(float)-b.astype(float)).mean())}
 metrics['compactComparison']['minimum']=min(v['ssim'] for v in metrics['compactComparison'].values())
+metrics['compactComparison']['threshold']=.995
+metrics['compactComparison']['passed']=metrics['compactComparison']['minimum']>=.995
+assert metrics['compactComparison']['passed']
 # Source preservation for other exact modules. Compare protected runtime architecture excluding new weather.
 baseline=json.loads((p/'../drowned-city-reference-round7/orbit-native-r7.json').read_text())
 runtime={}
