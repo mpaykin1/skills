@@ -11,7 +11,7 @@ def triangle(p,raw):
  a,b,c=np.array(raw[:9],float).reshape(3,3);p=np.array(p);v0=b-a;v1=c-a;v2=p-a;n=np.cross(v0,v1);norm=np.linalg.norm(n);den=np.dot(v0,v0)*np.dot(v1,v1)-np.dot(v0,v1)**2
  if norm<1e-12 or abs(den)<1e-13:return {'degenerate':True}
  u=(np.dot(v1,v1)*np.dot(v0,v2)-np.dot(v0,v1)*np.dot(v1,v2))/den;v=(np.dot(v0,v0)*np.dot(v1,v2)-np.dot(v0,v1)*np.dot(v0,v2))/den
- return {'planeError':abs(float(np.dot(n,v2)/norm)),'barycentric':[float(1-u-v),float(u),float(v)],'inside':min(1-u-v,u,v)>=-1e-6}
+ return {'planeError':abs(float(np.dot(n,v2)/norm)),'barycentric':[float(1-u-v),float(u),float(v)],'inside':bool(min(1-u-v,u,v)>=-1e-6)}
 r=w['probes'][0]['probe'];anchors=[{'anchor':a['anchor'],'runoffCount':len(a['runoffContacts']),'contact':triangle(a['anchor'],a['triangle']),'topGap':float(a['anchor'][1]-a['top']),'downstreamGap':float(a['top']-a['stop'])}for a in r['anchors']]
 sample=[{'contact':d['contact'],'triangleAudit':triangle(d['contact']['point'],d['triangle'])}for d in r['samples']if d.get('triangle')]
 rain={'source':{k:v for k,v in r.items()if k not in ('anchors','samples')},'anchorAudits':anchors,'sampleAudits':sample,'normalPhases':[{ 'pose':x['n'],'time':x['t'],'active':x['probe']['active'],'drips':x['probe']['dripActive'],'contact':x['probe']['contactsActive'],'leakage':x['probe']['leakage']}for x in w['probes']],'negativePhases':[{ 'time':q['t'],'leakage':q['p']['leakage']}for q in w['negative']],'negativeCleared':{k:w['negativeCleared'][k]for k in ('leakage','negative')},'pairs':{n:diff('weather-'+n+'-on.png','weather-'+n+'-off.png')|w['pairs'][n]for n in w['pairs']},'orientationPairs':{k:v['weather']['pairs']for k,v in o.items()if 'weather'in v},'localSourceResidual':{}}
