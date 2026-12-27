@@ -1,6 +1,12 @@
 import json, pathlib, hashlib, numpy as np
 from PIL import Image
-from skimage.metrics import structural_similarity as ssim
+from scipy.ndimage import gaussian_filter
+def ssim(a,b,**kwargs):
+ x=a.astype(np.float64);y=b.astype(np.float64)
+ mu=gaussian_filter(x,sigma=(1.5,1.5,0));nu=gaussian_filter(y,sigma=(1.5,1.5,0))
+ v=gaussian_filter(x*x,sigma=(1.5,1.5,0))-mu*mu;w=gaussian_filter(y*y,sigma=(1.5,1.5,0))-nu*nu
+ c=gaussian_filter(x*y,sigma=(1.5,1.5,0))-mu*nu
+ return ((2*mu*nu+6.5025)*(2*c+58.5225)/((mu*mu+nu*nu+6.5025)*(v+w+58.5225))).mean()
 p=pathlib.Path('.')
 proof=json.loads((p/'rain-native-proof.json').read_text())
 runs=proof['runs']; metrics={}
