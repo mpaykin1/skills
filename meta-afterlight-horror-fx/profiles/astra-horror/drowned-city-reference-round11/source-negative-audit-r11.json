@@ -1,0 +1,1341 @@
+{
+  "artifact_sha256": "8e9fa54336b57fb9ec638b1d61a8957ae64bc5235f9ffbb17d84b9c4e12366b1",
+  "sourceSHA256": {
+    "architecture-reference.mjs": "5203b7621529829cfbdcb2f2bf695aed1f2d5b16134b726278977367c5858158",
+    "entry-tail.mjs": "023c1142ca33134a0579e34a426da09c7d7088c3188399d3b7475fb935fcf050",
+    "legacy-material-std08.mjs": "e5867e59326ffcca492dc23b91e3ecaf3829792a7c2065107847dd4811c669d6",
+    "water-optics.mjs": "64d24b2a5121d43b43f0de73ae19457280d25ced3d4afc5f75b0bc9b74691f53",
+    "roof-rain.mjs": "efc7eb253c6f12e86374b8d90436a894a685773c24bcf73320b4d6d9048b8346",
+    "height-depth-fog.mjs": "446d483206d64ab6a5b76a2d54a42fff739cfa360423eac9d70309e9930e2d3a",
+    "city-window-interior.mjs": "10a96099e1706ca067559c415d6d59f4f517a48e32a4f0e594d911232336b331",
+    "city-hill-source.mjs": "1e6b87c57bcb15b40fcd36f57afaa9c8acef60399ad1f6d7e43b70c1aae0e2a2"
+  },
+  "checks": [
+    {
+      "id": "A01",
+      "status": "partial",
+      "actualEvidence": [
+        {
+          "line": 24,
+          "source": "float metaFogDensity(vec3 p){"
+        },
+        {
+          "line": 230,
+          "source": "const fogSource=installHeightDepthFog(T,root,{tiers:state.architecture.hillCity.tiers,waterLevel:water.position.y,legacyFog:scene.fog});window.fogSourceMode=v=>{fogSource.mode(v);water.userData.invalidate();};window.fogSourceDebug=v=>{fogSource.debug(v);water.userData.invalidate();};window.fogSourceProbe=()=>fogSource.inspect();window.fogRayProbe=(a,b,m)=>fogSource.probeRay(a,b,m);"
+        }
+      ],
+      "actualSource": {
+        "mode": 1,
+        "debug": 0,
+        "materialCount": 96,
+        "meshes": 20664,
+        "instanced": 10,
+        "unsupported": [],
+        "waterLevel": 0.225,
+        "tierZ": [
+          -33.8,
+          -44.8,
+          -56.1,
+          -70.1
+        ],
+        "tierY": [
+          0.9,
+          4.7,
+          10,
+          16.2
+        ],
+        "rays": {
+          "near": 0.02353875310074771,
+          "low": 0.4879043533155669,
+          "high": 0.04793659338174033,
+          "tier": 0.5519556087345971,
+          "underwater": 0
+        },
+        "scope": "actual opaque/transparent mesh world positions and reflected virtual view folded at water; no direct water surface shader edit, no dynamic local light scattering, custom unwrapped shaders excluded."
+      },
+      "gap": "Metric above-water mesh and folded reflected path, independently toggled. Direct water surface air path and split reflected legs not integrated; no fully calibrated volumetric multiple scattering."
+    },
+    {
+      "id": "A02/A03",
+      "status": "scoped",
+      "actualEvidence": [
+        {
+          "line": 172,
+          "source": "for(let i=0;i<3750;i++)ran();"
+        },
+        {
+          "line": 15,
+          "source": "function index(sx,sz){let grid=new Map();const key=(x,z)=>x+','+z;for(let i=0;i<tri.length;i++){let q=tri[i],xs=[q[0]-sx*q[1],q[3]-sx*q[4],q[6]-sx*q[7]],zs=[q[2]-sz*q[1],q[5]-sz*q[4],q[8]-sz*q[7]];let xmin=Math.floor(Math.min(...xs)/cell),xmax=Math.floor(Math.max(...xs)/cell),zmin=Math.floor(Math.min(...zs)/cell),zmax=Math.floor(Math.max(...zs)/cell);for(let x=xmin;x<=xmax;x++)for(let z=zmin;z<=zmax;z++){let k=key(x,z),r=grid.get(k);if(!r)grid.set(k,r=[]);r.push(i)}}"
+        },
+        {
+          "line": 66,
+          "source": "for(let i=0;i<particles.length;i++){let q=particles[i],ix=indexes[q.j],phase=mod(t+q.phase,q.cycle),head=q.top-q.speed*phase,tail=Math.min(q.top,head+q.len),stop=negative?level:q.stop;let vis=on&&tail>stop+.001,lo=Math.max(stop+.001,head),hi=Math.max(lo,tail),x=q.x+ix.sx*lo,z=q.z+ix.sz*lo;"
+        }
+      ],
+      "actualStreakCount": 750,
+      "actualNegativeBypass": [
+        {
+          "t": 0,
+          "leakage": 35
+        },
+        {
+          "t": 0.4,
+          "leakage": 48
+        },
+        {
+          "t": 0.8,
+          "leakage": 47
+        },
+        {
+          "t": 1.2,
+          "leakage": 44
+        },
+        {
+          "t": 1.6,
+          "leakage": 58
+        }
+      ],
+      "gap": "Local static contact aperture/overhang source, excludes dynamic foliage/distant city; local light falloff approximate, no whole-world rain collision or all-surface wet accumulation."
+    },
+    {
+      "id": "A04/A05",
+      "status": "partial",
+      "actualEvidence": [
+        {
+          "line": 169,
+          "source": "motionObjects.push({update(t){q.rotation.z=.012*Math.sin(t*.79+i*.83);q.rotation.x=.012*Math.cos(t*.61+i*.92);}});"
+        },
+        {
+          "line": 163,
+          "source": "const q=G('rooted hanging ivy cluster '+i,x,y,z),paths=[],samples=[];for(let j=0;j<4;j++){let a=(ran()-.5)*.55,b=(ran()-.5)*.6,hh=l*(.52+ran()*.48),pts=[];for(let k=0;k<15;k++){let t=k/14;pts.push(V(a+.17*Math.sin(t*10+j)*t,-hh*t,b+Math.sin(t*12+j)*.17*t));}"
+        }
+      ],
+      "nativeIvyPhases": [
+        {
+          "t": 0,
+          "found": "rooted hanging ivy cluster 0",
+          "frame": "229f5d14f415b0674ecda05674113674443964793c90e4443446d1499c563974"
+        },
+        {
+          "t": 1.15,
+          "found": "rooted hanging ivy cluster 0",
+          "frame": "b74399ac45b87f39c8c347b3c9676d60c4a57a021de8504c2343d3777da528e2"
+        },
+        {
+          "t": 2.3,
+          "found": "rooted hanging ivy cluster 0",
+          "frame": "e3eb60ec49058230fca1bc5b46f1242d623400eee9665b35f42f7487832e50f6"
+        }
+      ],
+      "gap": "Native source plant phase observed, not complete plant/cable/machine motion coverage."
+    },
+    {
+      "id": "A06",
+      "status": "partial",
+      "actualEvidence": [
+        {
+          "line": 95,
+          "source": "float std08Contact(vec3 p){float n=.5+.5*sin(p.x*8.12+sin(p.z*6.9)+p.z*3.43);float line=1.-smoothstep(.03,.34+.1*n,abs(p.y-.225));float under=1.-smoothstep(.18,.58,p.y);return max(line*.58,under)*std08Wet;}"
+        },
+        {
+          "line": 99,
+          "source": "sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\\nfloat std08MicroFade=std08Fade(vStd08Rest);float std08G=std08MicroFade>0.?std08Grain(vStd08Rest)*std08MicroFade:0.;diffuseColor.rgb*=1.+std08G*'+(role==='roof-glass'?'.09':'.27')+';diffuseColor.rgb*=1.-'+strength.toFixed(3)+'*std08Contact(vStd08Rest);')"
+        },
+        {
+          "line": 96,
+          "source": "float std08Fade(vec3 p){float footprint=max(length(dFdx(p)),length(dFdy(p)));return (1.-smoothstep(.002,.009,footprint))*std08Micro;}"
+        },
+        {
+          "line": 99,
+          "source": "sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\\nfloat std08MicroFade=std08Fade(vStd08Rest);float std08G=std08MicroFade>0.?std08Grain(vStd08Rest)*std08MicroFade:0.;diffuseColor.rgb*=1.+std08G*'+(role==='roof-glass'?'.09':'.27')+';diffuseColor.rgb*=1.-'+strength.toFixed(3)+'*std08Contact(vStd08Rest);')"
+        }
+      ],
+      "gap": "Actual procedural static weather, screen-metric microdetail and water motion; no geometry-resolved moving runoff droplets on all surfaces."
+    },
+    {
+      "id": "L10/L12",
+      "status": "partial",
+      "actualEvidence": [
+        {
+          "line": 139,
+          "source": "const kioskTransmittedGlow=new Set();kiosk.traverse(o=>{if(o.isMesh&&/^aged glass (clear|cloudy)$/.test(o.material?.name||'')){const m=o.material;if(m.emissive){m.emissive.setHex(0xd56b20);m.emissiveIntensity=.14;kioskTransmittedGlow.add(m);}}});"
+        },
+        {
+          "line": 232,
+          "source": "window.semanticSource=(name,on)=>{if(name==='wet-bounce'){if(!wetBounce.light)throw Error('no actual verified wet light path');wetBounce.light.visible=on;water.userData.invalidate();}else if(name==='kiosk'){for(const q of localWarmLights)q.visible=on;for(const m of kioskTransmittedGlow)m.emissiveIntensity=on?.14:0;for(const e of warmEmitters){if(e.mesh)e.mesh.visible=on;else {e.mat.color.copy(on?e.color:new T.Color(0x20201d));if(e.emissive)e.mat.emissive.copy(on?e.emissive:new T.Color(0x000000));}}water.material.uniforms.sourceWarm.value=on?1:0;water.userData.invalidate();}else if(name==='cold-arch'){archLight.visible=on;water.userData.invalidate();}else if(name==='cold-tram'){tramLight.visible=on;water.userData.invalidate();}else throw Error('invalid physical source');return {name,on,camera:camPos.toArray(),angles:[yaw,pitch],time:lastTime,exposure:renderer.toneMappingExposure};};"
+        },
+        {
+          "line": 233,
+          "source": "root.updateMatrixWorld(true);state.assetIntegration={base:'1d07e64608ad55fd660d6b4898c7c8f73f358f35',clock:{contract:clockBuild.contract,stats:clockBuild.stats,materialManifest:clockBuild.materialManifest,terrainContact:state.clockTerrainContact},tram:auditAsset(T,tram,'tram'),kiosk:auditAsset(T,kiosk,'kiosk'),kioskLamp:{anchor:kioskBuild.lamp.position.toArray(),world:kioskBuild.light.getWorldPosition(V(0,0,0)).toArray(),emitterNames:kioskBuild.emitters.map(o=>o.name),transmissionScatterMaterialCount:kioskTransmittedGlow.size,sourceLight:kioskBuild.light.name},preservedOtherProps:'R6 tram/kiosk exact modules; R7 replaces clock and skyline only; no duplicate dressing'};"
+        },
+        {
+          "line": 137,
+          "source": "kioskBuild.light.color.setHex(0xff741d);kioskBuild.light.position.y=kioskBuild.emitters[0].position.y;const localWarmLights=[kioskBuild.light],warmEmitters=kioskBuild.emitters.map(mesh=>({mesh}));"
+        },
+        {
+          "line": 203,
+          "source": "const referenceBounceCamera=new T.PerspectiveCamera(57,844/490,.06,160);referenceBounceCamera.position.set(.20,1.48,8.45);referenceBounceCamera.lookAt(referenceBounceCamera.position.clone().add(V(Math.sin(-.055)*Math.cos(.034),Math.sin(.034),-Math.cos(-.055)*Math.cos(.034))));referenceBounceCamera.updateMatrixWorld(true);const wetBounce=createWetBounce(T,root,scene,referenceBounceCamera,moonPos,cool.intensity,.225);state.wetBounce=wetBounce.receipt;"
+        }
+      ],
+      "actualBounce": {
+        "status": "actual clear incident and receiver rays, bounded local approximation",
+        "tested": 408,
+        "checked": 17,
+        "incidentBlocked": 7,
+        "receiverBlocked": 9,
+        "owner": "flooded ticket kiosk",
+        "mesh": "raised framed lower panel",
+        "sourceTriangle": 10,
+        "patch": [
+          -1.8987632767604208,
+          0.235,
+          0.35603198370674305
+        ],
+        "target": [
+          -2.3283099994021654,
+          0.5984713943099976,
+          1.245879578729471
+        ],
+        "normal": [
+          1,
+          1.6868589711956557e-17,
+          1.1880912427238873e-15
+        ],
+        "incident": [
+          0.40664303380027567,
+          0.35355767560238216,
+          -0.8424003876330712
+        ],
+        "reflected": [
+          -0.40664303380027567,
+          0.35355767560238216,
+          0.8424003876330712
+        ],
+        "rayDistance": 1.0528297981068215,
+        "nominalDistance": 1.0563238195117297,
+        "incidenceCos": 0.35355767560238216,
+        "fresnel": 0.13095876097583128,
+        "sourceIntensity": 0.6,
+        "irradiance": 0.07857525658549877,
+        "emissionIntensity": 0.21560886682519206,
+        "coneAngle": 0.19348434769061393,
+        "receiverRadius": 0.20697133368291054,
+        "normalFacing": 0.40664303380027467,
+        "intendedMasks": [
+          [
+            0.21407337582102037,
+            0.5126205007346212,
+            0.4740733758210204,
+            0.7726205007346212
+          ],
+          [
+            0.19352898345848016,
+            0.5876443856281439,
+            0.4935289834584802,
+            0.887644385628144
+          ]
+        ],
+        "scope": "actual ray-tested single localized reflected light approximated by a range-limited shadowed cone; not full BRDF integration/GI"
+      },
+      "gap": "Actual point lamp/pane-local approximation, planar/ripple reflection and one independently ray-tested local wet bounce if effective; not full BRDF/global GI or physically exact glass transport."
+    },
+    {
+      "id": "Q05",
+      "status": "partial",
+      "actualRoute": {
+        "samples": 551,
+        "collisionHits": 0,
+        "minCenterDistance": 0.9629947353224569,
+        "scope": "camera cylinder vs conservative world AABBs, not complete mesh physics"
+      },
+      "clockTerrain": {
+        "method": "exact projected clock triangle clipped against each intersecting actual pavement/foundation triangle; affine ground height at every clipped vertex",
+        "candidateBefore": 0.0175377221604565,
+        "lift": -0.0160377221604565,
+        "minimumGapAfter": 0.0015000000000000013,
+        "groundTriangles": 165,
+        "clockTriangles": 39820,
+        "pairs": 165926,
+        "contact": {
+          "clock": [
+            -1.9251272083697886,
+            0.0622312538801011,
+            5.017514307147855
+          ],
+          "ground": [
+            -1.9251272083697886,
+            0.0607312538801011,
+            5.017514307147855
+          ],
+          "floorTriangle": [
+            [
+              -2.5756571292877197,
+              0.043313417583703995,
+              4.906009674072266
+            ],
+            [
+              -1.8134193420410156,
+              0.07422811537981033,
+              4.514528274536133
+            ],
+            [
+              -1.8126294612884521,
+              0.05959290266036987,
+              5.24307107925415
+            ]
+          ],
+          "mesh": "Broken flooded paving sector 1"
+        },
+        "actualFinalContact": {
+          "method": "exact projected clock triangle clipped against each intersecting actual pavement/foundation triangle; affine ground height at every clipped vertex",
+          "candidateBefore": 0.0014999999999999875,
+          "lift": 0,
+          "minimumGapAfter": 0.0014999999999999875,
+          "groundTriangles": 165,
+          "clockTriangles": 39820,
+          "pairs": 165926,
+          "contact": {
+            "clock": [
+              -1.9251272083697886,
+              0.06223125388010109,
+              5.017514307147855
+            ],
+            "ground": [
+              -1.9251272083697886,
+              0.0607312538801011,
+              5.017514307147855
+            ],
+            "floorTriangle": [
+              [
+                -2.5756571292877197,
+                0.043313417583703995,
+                4.906009674072266
+              ],
+              [
+                -1.8134193420410156,
+                0.07422811537981033,
+                4.514528274536133
+              ],
+              [
+                -1.8126294612884521,
+                0.05959290266036987,
+                5.24307107925415
+              ]
+            ],
+            "mesh": "Broken flooded paving sector 1"
+          }
+        },
+        "moduleProjectedMin": {
+          "trianglesTested": 39820,
+          "trianglesWithFootprintProjection": 3454,
+          "minY": 0.06223125388010109,
+          "location": [
+            -1.9251272083697886,
+            0.06223125388010109,
+            5.017514307147855
+          ],
+          "hull": [
+            [
+              -2.5756571292877197,
+              4.906009674072266
+            ],
+            [
+              -1.8134193420410156,
+              4.514528274536133
+            ],
+            [
+              -1.8126294612884521,
+              5.24307107925415
+            ]
+          ]
+        },
+        "rootPose": {
+          "position": [
+            -2.15,
+            0.9307032933596432,
+            4.87
+          ],
+          "rotation": [
+            -1.02,
+            0.84,
+            -0.39
+          ],
+          "scale": [
+            1.055,
+            1.055,
+            1.055
+          ]
+        },
+        "trueBounds": {
+          "min": [
+            -2.9567053753545323,
+            0.043962277839543484,
+            3.4765605779900537
+          ],
+          "max": [
+            -1.2977505188223568,
+            1.8797585123406855,
+            5.886342380576364
+          ]
+        },
+        "scope": "actual pavement/foundation projected triangle separation; no arbitrary support object"
+      },
+      "gap": "Native sampled camera corridor and static pair support; not full every-object dynamic narrowphase."
+    },
+    {
+      "id": "Q06",
+      "status": "partial",
+      "actualEvidence": {
+        "compact": {
+          "frames": {
+            "hero": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "weather-on": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "roof-rain-off": "41b5b5178ca7ba8b03c0fdec43286312052f93147d76f096c77b1b3353e72ed5",
+            "roof-rain-reon": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "height-fog-off": "f04024e37872549cefa10673537dbdf7989bdfc8fc2daaee7e84b776336f1663",
+            "height-fog-reon": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "weather-kiosk-both-off": "eef336efba34e34dca13fd1fddcfedb7accce77a44b3f9022ce919432bc351f9",
+            "weather-kiosk-both-reon": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "weather-cold-arch-both-off": "4895382c212389d26a67b888795b8bf45db38df360b42786e8fc1b254c607624",
+            "weather-cold-arch-both-reon": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "weather-cold-tram-both-off": "3235e9311439e953d3444f31d49c183deba8572c2930b672ee3f00acb7bab32d",
+            "weather-cold-tram-both-reon": "31a99353df37ed5b8d2f98276c6eaf8ce41f6bf6b83994e0179ccc8898d897d4",
+            "phase-0": "1557937cd7e368700f9509ba949240696a4d31a5befa99182eaf7adf1997ea40",
+            "phase-2.3": "8f2f260f8c1091de2c5035a9c058915ddc97eff9abaec20f57db2b83fd1cc20a",
+            "near": "a79c4ad876c890aa9da5d71a35f4bfcaa55198a2b7f492dda256de1ed374ce23",
+            "close-water": "43aef536859186a959e569231a8314fefdb5c2ce55adbbb7e708e107cdaa2e3a",
+            "tram-side-0": "c496851f4fa486edc237f69759aba6f965ae5156be7db67a43c94e6b11f9efc1",
+            "tram-side-1": "5472792b2a46af30f9f515075cd301d9d696ba677fc618788377f80e3808a678",
+            "tram-side-2": "3bb18c97395bd2e5ec6f4b81eeba3ed9fa877070d14d72a592872c45aa82f7a0",
+            "tram-side-3": "e94ce99802cda6ec41f803d894ca0d7c31bff6d66e41a1afaa5bd25b7436545d",
+            "tram-side-4": "d49ae305e729c4e727c9b36eacca36363db92884da897fc050e41f56ce52aeb1",
+            "tram-side-5": "8c1ebbfcb312030103bc765f24c1ffeec108dc0f43935ff5d1faf02e6c8312e1",
+            "tram-macro": "9e2fb6633f1f276118aa8d03ac68e6ec7696e29752eee85251ba214a1ccb44fb",
+            "kiosk-side-0": "e7d96dd971a9706bc5474befcd6ca1a44e39042e91b17d1783fb5fd510248b38",
+            "kiosk-side-1": "f636df7d1693d3f6a946ada227a0aa4554d179b8ea5a835c24bd792260bb28ed",
+            "kiosk-side-2": "37d91f97a665b93f86b7b0b55ebd8c236bed84ef9d27c448e91ce75e076cbfde",
+            "kiosk-side-3": "94fdcdd389597648beba598f0a892ff352ee4346b8ab2306d9cdf980a720f5a1",
+            "kiosk-side-4": "c6af50cc15887dee37bf4d0ea9b59b459866dcd4e298759bf018adcc33f0aca2",
+            "kiosk-side-5": "9ae11d8f5d6f0b5af6b44eba59269ef10628fabf277c8d5ffbe9e2fe9dcacb52",
+            "kiosk-macro": "7808a0973837b53eb30bb9ebe8cc15cdacfe5baf3bc366fa7e369a4691b8a3e9",
+            "clock-side-0": "07e4dbaf3a015f93a04a150f3f307e8071ea58ce406f9f22c8b824b37e3072ad",
+            "clock-side-1": "081802210a88747f72416056a946613bb4b5c8d002261ea102154b4efec6eabe",
+            "clock-side-2": "480a71dd17f1e6006e7d8542e99a2d4900c3367bc883b2df1d815fde4735dfc5",
+            "clock-side-3": "332abb911930d71bd62d82919ba45c82ea7afbe0bf2f9d2af47f031baddb19e8",
+            "clock-side-4": "356d4f43ec099de76ae9b9c0b6754afae7ca7de8962fe3b6b48144619b31e397",
+            "clock-side-5": "f4f915b4afa0850fcad079549119da35554f6a4f7714920425d7b92f47b3ff72",
+            "clock-macro": "c7eb9812524bdc6aa6085280fcef19bc574058eb347d7cf13aa773b62017627d",
+            "city-side-0": "ba4363359d637256fd862e89621ef4b433874186fd4ff10c467bff246a3af002",
+            "city-side-1": "34945eff016c6605412d2e0f0b1f89bddcaef71d3dc729f9f0f0dc1468b79897",
+            "city-side-2": "c512a7cbf907a51d78108d294383c8301601492e8f837f2512b08dc8e47923b3",
+            "city-side-3": "0b3ee49f114fef3b02526041aadd0f782623a72dbce2f94ce10c16e59b6bccd3",
+            "city-side-4": "a9d8a479a360ef75a7f6373f7ec60daee69ccfd66cc17cb5e7e478aaf6c4b9df",
+            "city-side-5": "4f334e19ff70aea325838e451eb6290439e3c5ca6eb80fdf01f04c954e831eab",
+            "city-macro": "910f8202dbacfa714170787ff4813a797eaa98fb21e77d2e0465adff7012fc50",
+            "tap-tram-0": "3a11a3a738a6fe69bc52729d7a50d2cdd44073d5ddd136bb0fb6e1f7721a2d77",
+            "tap-tram-1": "7b5a1af76edbb15f892846fa6a779493e53fa00d307b5aa427ce9593874dfd80",
+            "tap-tram-2": "3a00fa7f9e199bf98726546e2bc4866e8df16444c9021bf2ddc6cb82b84a80ea",
+            "tap-tram-3": "70d270b0184b592fe4e267f27a5275ecc606b7f2141105acf141c5e759288c83",
+            "tap-tram-4": "03758223f56f868a1a06ae24c4ab3b8e45997466eceee2a3e276533d3b477670",
+            "tap-tram-5": "fb70d892ace40304a91166a9a5c5f0ffcdade49c3756cd9e1db3b9ef46bd4bcf",
+            "tap-kiosk-0": "90d7868ba79dba27bba52fa41b96fbab4afe37532d1098273d7786c97a04f8f6",
+            "tap-kiosk-1": "73fdb42a191cf7896e56fa6c9a5b49237eb6dfba859931b22f348c8ef9a61658",
+            "tap-kiosk-2": "f8e744a05cba41834dd49d1757df0811258f6d0a20be0cb7d6b101c8e6199a40",
+            "tap-kiosk-3": "5eec87ab2400e6ad9f920acb4ce2d7d60427d9e5e505b623cf8283323c4d9764",
+            "tap-kiosk-4": "627544bc0219932be51ac2f2d0c7604dab5e08a66ea8f71ff2600e8d4a455415",
+            "tap-kiosk-5": "c29ed1df3d9f1cdb7b3b8145fa796708f65af30cb0167f869d60d4862ada06ab",
+            "tap-clock-0": "c2888276b9e29700723a8a7d0dd7ffabf9c6d39ab37e80819004911fbb18df08",
+            "tap-clock-1": "c9e414322d3d7e6a7f265f1596aa7f424d55d249f968f32ecb55e6b9876e5b26",
+            "tap-clock-2": "49c813d8fb5b360bc509f1039f58ae20d7d06204cc5a5b0fd760b11c7668a1d0",
+            "tap-clock-3": "ec8d0b18d026fe805d1666734b40fef3c3928478a3d12483154c1c59aa3867fe",
+            "tap-clock-4": "edb8fc6808527bca15d0c839f45ac9632bbc1295c7d4f626a8ec27505971a531",
+            "tap-clock-5": "51af8de85839f1815dc902e314d2ce69050f29b3c4c3703e5ebac38e86011a6e",
+            "tap-city-0": "99385bfd933095c1af5f7fb2369ec270a3ecaed6c92ed45a1063a1a0df0de891",
+            "tap-city-1": "96fef5d5c3ea186405a6c00bb7ea78f2703caea80e7b0abd8ca5c7678c95928e",
+            "tap-city-2": "a65df65178f68753b4501f87b0266f6cb0d766ac8e57682a6506b9522e60938c",
+            "tap-city-3": "d4580ab79f2872934bac0eecc12bcb2596eec0d4c1edfda5b82762bc460fabf0",
+            "tap-city-4": "36141af1fa5d18726efe01cbd0f734f9986c72c3d2ed6d2c4c927d66294b6fdd",
+            "tap-city-5": "cd3c54a2925e94e1a88b931805eb36078f1786d16bc1628bc3e93f3a6935dd78"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 490
+          }
+        },
+        "hq": {
+          "frames": {
+            "hero": "c7b0d03eb17af1ea5fdddd8c8fb73fdd44d33de3526ff9034f5e5096cff1af3d",
+            "weather-on": "c7b0d03eb17af1ea5fdddd8c8fb73fdd44d33de3526ff9034f5e5096cff1af3d",
+            "roof-rain-off": "d1b194c74eee41383967fa993828c439e3fa0de007c657f5ffc6407010101ff1",
+            "roof-rain-reon": "c7b0d03eb17af1ea5fdddd8c8fb73fdd44d33de3526ff9034f5e5096cff1af3d",
+            "height-fog-off": "aeb81b61def5cc23870e61e4f7a0f6feeeffb8e9fde0493013f8415f6848b2f6",
+            "height-fog-reon": "c7b0d03eb17af1ea5fdddd8c8fb73fdd44d33de3526ff9034f5e5096cff1af3d",
+            "phase-0": "e0adafd204394fba68271042d87cd1a1f28389645a7c24f8dedfcad01539517b",
+            "phase-2.3": "8ade31a829c3aa1bc9dc14f024c6a4d72f1434f079838835d3aae8f313e21cc3",
+            "near": "967d7ff4dfbf8e7fefd760ca8aa8b0c6ae10616e4b6b84397442423b19651312",
+            "close-water": "485195fe4c77160c49bf1d48dfacee658b2b82c02250fa7bb8965181e0a8f685",
+            "tram-side-0": "c496851f4fa486edc237f69759aba6f965ae5156be7db67a43c94e6b11f9efc1",
+            "tram-side-1": "5472792b2a46af30f9f515075cd301d9d696ba677fc618788377f80e3808a678",
+            "tram-side-2": "3bb18c97395bd2e5ec6f4b81eeba3ed9fa877070d14d72a592872c45aa82f7a0",
+            "tram-side-3": "e94ce99802cda6ec41f803d894ca0d7c31bff6d66e41a1afaa5bd25b7436545d",
+            "tram-side-4": "d49ae305e729c4e727c9b36eacca36363db92884da897fc050e41f56ce52aeb1",
+            "tram-side-5": "8c1ebbfcb312030103bc765f24c1ffeec108dc0f43935ff5d1faf02e6c8312e1",
+            "tram-macro": "9e2fb6633f1f276118aa8d03ac68e6ec7696e29752eee85251ba214a1ccb44fb",
+            "kiosk-side-0": "e7d96dd971a9706bc5474befcd6ca1a44e39042e91b17d1783fb5fd510248b38",
+            "kiosk-side-1": "f636df7d1693d3f6a946ada227a0aa4554d179b8ea5a835c24bd792260bb28ed",
+            "kiosk-side-2": "37d91f97a665b93f86b7b0b55ebd8c236bed84ef9d27c448e91ce75e076cbfde",
+            "kiosk-side-3": "94fdcdd389597648beba598f0a892ff352ee4346b8ab2306d9cdf980a720f5a1",
+            "kiosk-side-4": "c6af50cc15887dee37bf4d0ea9b59b459866dcd4e298759bf018adcc33f0aca2",
+            "kiosk-side-5": "9ae11d8f5d6f0b5af6b44eba59269ef10628fabf277c8d5ffbe9e2fe9dcacb52",
+            "kiosk-macro": "7808a0973837b53eb30bb9ebe8cc15cdacfe5baf3bc366fa7e369a4691b8a3e9",
+            "clock-side-0": "07e4dbaf3a015f93a04a150f3f307e8071ea58ce406f9f22c8b824b37e3072ad",
+            "clock-side-1": "081802210a88747f72416056a946613bb4b5c8d002261ea102154b4efec6eabe",
+            "clock-side-2": "480a71dd17f1e6006e7d8542e99a2d4900c3367bc883b2df1d815fde4735dfc5",
+            "clock-side-3": "332abb911930d71bd62d82919ba45c82ea7afbe0bf2f9d2af47f031baddb19e8",
+            "clock-side-4": "356d4f43ec099de76ae9b9c0b6754afae7ca7de8962fe3b6b48144619b31e397",
+            "clock-side-5": "f4f915b4afa0850fcad079549119da35554f6a4f7714920425d7b92f47b3ff72",
+            "clock-macro": "c7eb9812524bdc6aa6085280fcef19bc574058eb347d7cf13aa773b62017627d",
+            "city-side-0": "fad6cadd7b3550bc51c07fa1eb23d17c0119e41e0e8f30662c0747567d9e5433",
+            "city-side-1": "bdc1c858af61107a04af58b3ab51560d80871c4dd0f21c6af1ecc25abfc7d245",
+            "city-side-2": "00014965c6352e23af89da463c40c6489ff481380c2e9c3e6cf52fcea6a2b0fc",
+            "city-side-3": "4c18c8f11fce9daa36721118e5249020e15794e1e8c98091c08bac4ccb23356d",
+            "city-side-4": "3c35ab8ce45e69047f24038b6c902713b7af6b909929a60411e5f74d1ab3d241",
+            "city-side-5": "a76092c3e90761b8c1105b46cb84507ad1f45b9b3927d603870c9f1d10c5281e",
+            "city-macro": "72ad213b684bc778ae60f31f494a58284662fe301b3d29d6a28c4fad202ccb41"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 490
+          }
+        },
+        "portrait": {
+          "frames": {
+            "hero": "e456dcc525447222bf178c1dd091234aab63821a5e8db3970b16ce1f71d75360",
+            "weather-on": "e456dcc525447222bf178c1dd091234aab63821a5e8db3970b16ce1f71d75360",
+            "roof-rain-off": "4f71a7e81a1f7e2ffe9eb978f8c284140843f6682d2a9d90b434ceb4359bae31",
+            "roof-rain-reon": "e456dcc525447222bf178c1dd091234aab63821a5e8db3970b16ce1f71d75360",
+            "height-fog-off": "8779c79af6e6ebdd4001b04ec4f1988e685b477d56fdba07f58187e621b948e1",
+            "height-fog-reon": "e456dcc525447222bf178c1dd091234aab63821a5e8db3970b16ce1f71d75360",
+            "phase-0": "072f2e2dca60a4b796eeb5bd1799205ce4da1272c4383d809dc1d6bfe29f6d52",
+            "phase-2.3": "9c4ca4d82232ca0fd5234b7623bd769ea33f7596f6d5dbb57f9df920a3e3cbe9",
+            "near": "13c34dcb97a189ebd69843b1a2a3a78c51ebe93633ad5489a7d7eccf32fa9fa8",
+            "close-water": "57f4cb0272d337d23be5ac11421317173d2dcdbe856317cd478c9ce98321e887",
+            "tram-side-0": "9c0745451d7ecf7cc901d4551f144de2e93426353da9da64dc62f9b6adf3052b",
+            "tram-side-1": "bffb22368236ebf6ddb20fe825881ce9e570bd2e2d1018acd1efaf9ad286f31b",
+            "tram-side-2": "9ff4924d03ab39af9208dc3a221f2665db639c424421ba96cc199e63d64fef65",
+            "tram-side-3": "dc3a70c91860d7fd6268e27a881e768dd2296c4cf725cc0f96a523024795b11f",
+            "tram-side-4": "52781334e89753e76da2fd1384d479b64df62c6a89734ed6b80e93ff4dde7f6f",
+            "tram-side-5": "a535c5736cc0d573dfadc75b440ece0f01eba758963fd9c290d312feefcde141",
+            "tram-macro": "7792a2bfa76bdfda81ac3298f0e237cdfd74315ce64a8cdc6bf1cbf148458e3f",
+            "kiosk-side-0": "d4f3e8410178f19b66cfc4ee226daebf3ad70202bd79a77e2bda410e8688f49e",
+            "kiosk-side-1": "513f1a13de454839a3a3a50990615087b9649b59cecaf413107d98ac8c3c4494",
+            "kiosk-side-2": "611e4219297875e0bea28c7891b60007685c934b719ae37fc5f93c01882ac90a",
+            "kiosk-side-3": "c20db84807e138247a979751c98329dc01f9915c925b5725a486d25cde8dad08",
+            "kiosk-side-4": "ed34be372639fd6e9e7e95916d59973ecc6d47b0f51207a4174830998028a1ce",
+            "kiosk-side-5": "4b7d14aca40447a7e3c574447eb78d07d66577fc2883bda041eb24a9b45dfec8",
+            "kiosk-macro": "3fadfbc2fab1cfb6c08f2cb1a54ce71c30bd98bba18454582ae82331a97ae735",
+            "clock-side-0": "2f7db3eebcd074bd5aa468b663804c76cb6b65971d42872b763bd8a1892f7fa9",
+            "clock-side-1": "a0da16f43f13d1afa77ea1897bd73034e7cd9099c3ab3af4ffbddaaeb378e836",
+            "clock-side-2": "2ad4c4408439137516a1c8913ee36a54824f5cb98a7540840c54d3c406bad794",
+            "clock-side-3": "ae32beca94115d781d009cf3bfa5a0a3de70ff9bb0953ec24c5f6d3195eb420e",
+            "clock-side-4": "dd9586e523c7fc09cdc083cdc4e6da674f9c61f15aae8887b7a6f308da0b1f5c",
+            "clock-side-5": "fcb8c97eb2baa98c8705177130267795e7fb368855cd0cac02ccf69bce2e0c88",
+            "clock-macro": "9425fc3d94dfc56e53ddd0c07e010b8a95b6f8c3041a0048110d501602a2c565",
+            "city-side-0": "045e113f52be07335f8dd8937ec3ac795d1eb6b6170aea3057114d036ba46a58",
+            "city-side-1": "0a30a41c438525f14661651d8541cdac7d501c2a5377d2fdabe2c0bffb64a57b",
+            "city-side-2": "b75ebc5d07c5f6888823162da3c7d2e8906682f8ab9bfe2ef391219e1f640ed5",
+            "city-side-3": "fd0eebd4654d0e9c78968db0a5bdd39faed58a579a84676d934ad8ea3fc5e2a5",
+            "city-side-4": "39daef7d9d55127a18860291eb544728d550291fe5fca15d920cb3e40022b7b5",
+            "city-side-5": "f862431d474fcdab48ef616ad004db6f7f2bf2fd61b902a85263e7835286aa18",
+            "city-macro": "3dea0a15b2d68242d685a6759317f100457bebc6f59e39a768a916fc84b89eb7",
+            "tap-tram-0": "cc0c6d57f90d7ebca99d3db5326616a3a7abab6c791fb105e186513e529a4808",
+            "tap-tram-1": "6ebd3a4c48ff1e2548d89a3cce77701fd60bc05cef2728895e41d86d7670c324",
+            "tap-tram-2": "cce6bedd0c69d2f1ba32b6ab7165b1fae2c1b8d3a2ca6204a8dc11b45dbb90aa",
+            "tap-tram-3": "e87a3713f2f7c7502df02875c5ceae1e9cba4cf7a178f3ed079a343ec5e895f7",
+            "tap-tram-4": "e6f157c291333097a941961f14ab809ef99355946f94cc7ba226dc3e1e0280ad",
+            "tap-tram-5": "45ece589ead09f285f752c439ed060548c549d1a114e4cc8be67dc8a056f1a9b",
+            "tap-kiosk-0": "a9410d71c2a9a9fda92b4b3121f40a546deb6db7b2529592f4ea379147e2edb2",
+            "tap-kiosk-1": "ac369e8648c78e00663e1fbd469c58e93b4545c3ecdf7f3c779ecd3310ad4af2",
+            "tap-kiosk-2": "00848cb3a4ce40376102e0f59e715585c81946baa21bf58cb6431d72ba9e728e",
+            "tap-kiosk-3": "7a37c054969bdc4781e41aeeeaf66cddd89dd287fcd8729c3290bf04b5702b5c",
+            "tap-kiosk-4": "8820fb81bea204ca94c2531d2833d912ef1e1ff6e0a9f45b254e59d3d0628357",
+            "tap-kiosk-5": "dbc5935575e425198fe67a07fa65424bcf4a0cc14eef9fda80567944fc04030b",
+            "tap-clock-0": "5ede1ce8334918dfa712bd5c65acc90e5d50c9a53cff50d56238c5d9f99b0cd1",
+            "tap-clock-1": "c602dcb655ed69c6a4405780ccbccfb543c9b0f5dcfc53dea84dbbf6287d2d3b",
+            "tap-clock-2": "e75dac18206392e386b09a069cf6df7244630deb37d3c3efa57718aa4eb6f1ad",
+            "tap-clock-3": "0a27ff87d271bcf7f34a1bd3fd530e0687d06d7e8e867cb38aa642910266cb4e",
+            "tap-clock-4": "9cdf347de57147620e8fbbc60775a08790fdc27adb0247ef97ce2bf4a0b01eaf",
+            "tap-clock-5": "2cbd2619aea9828b6fd906c112d6c2b61c7752b27706eb19fb8cae0fe400188d",
+            "tap-city-0": "0ec47237d1790d9f69ed123a812e8c7e3a13231db7145807c69e22312384a42e",
+            "tap-city-1": "e1a4c9b7aee1102d1bc5b00c6d3c1fe53243d1758ffb95cd5bbc15f8b58b70b0",
+            "tap-city-2": "8b5911362c820c3fb72f30f3bc41340c671bc6b62a22473aa700fbc4ad5e17af",
+            "tap-city-3": "e8c496d5008497b781511cd47b830b47c81c6fb959c6dd5c009edc4593378ee6",
+            "tap-city-4": "1d158bbed4f8575ce9506395097c23f4306beb250da9eee09aa2b3088c1da576",
+            "tap-city-5": "5667b50655fbabb5e9589f0447f1c24918a5e8f430a6f8d15f886d916854f269"
+          },
+          "viewport": {
+            "width": 390,
+            "height": 844
+          }
+        },
+        "unbatched": {
+          "frames": {
+            "hero": "bc6ed391c5c890c398f94fa7d9b739b351b6aabafda77d9f3eb46f5f7a905dd6",
+            "phase-0": "71fd35d1912e308a7a76bd5d0a9cba0717e9e7604e307f13e0f9042b68f3a655",
+            "phase-2.3": "cecaa7079e739a2e0b9218a1f7f31ff0a62e109a4056a0a92921e90805692913",
+            "near": "ea681f827382535b463bcb9f518fa2a2dc7c708bb7ce07667212c9b99ca66888",
+            "close-water": "6ee23ee7db4844856c0d7929313d26e4a8cc17f1f4f19fbc565088ea0405c6fd",
+            "tram-side-0": "8e4ec8c2a6224635f2d368cfbb569cd5acb3d47fd2174324cbd72a0f25bd4e58",
+            "tram-side-1": "649ac4b13df544b2a345fc908c58d99582cdf4f27a63d6268c0c2b8a679bc147",
+            "tram-side-2": "5897f62cead30aa40df2e20881579bab667d459b52e490cc3d3f1b2307cb2481",
+            "tram-side-3": "eaf23de93c26e158b0c54308be26cc90601985b87ac4da15e6b0a0953e66c6cd",
+            "tram-side-4": "4a34369ce6c6a0bc1ce1d285c5d2ebf7df81d6abaffd2e18184c976e1ed25516",
+            "tram-side-5": "191bbd7b939ae342deb87f3ee749d80819cc1524352dc6100e37f36fdede58cf",
+            "tram-macro": "12d5890ee7d92ab6b5df043b2d2fd5054a1ef5fea6787651bb2ae652ce99046c",
+            "kiosk-side-0": "5314a849436ea4a0ca62457158e544ee5962c065d468f01aa8df388ac21ee79b",
+            "kiosk-side-1": "132802426de48532299fb6025dbdd65e3f8f54d4f9067831440577d4455f4216",
+            "kiosk-side-2": "7e03c7b9fb86cc0657438f3a5967b9e7e9bfa40ab3b0327cb1954d4f1c17ee9e",
+            "kiosk-side-3": "b6f8a7ccac0a2db706647b247fab2570bfd9298d68af690c1595dcaa9aee6e99",
+            "kiosk-side-4": "31c610011b4005cbb1b3091ed3a97ed3f6ef1c4eb4938cb4e0bcc8fd46af40fc",
+            "kiosk-side-5": "323370e7ec6b317b36a10156901ef11fa8c01e520b1e18a7aa36371d1345ac65",
+            "kiosk-macro": "545a086468af46466cc3ccbf8873369a3aa222519488332fca2ed8abe090f215",
+            "clock-side-0": "f816860d900e910c772fd64260c71a68e439e5ce45bf1e56a1d0aabb3386b45f",
+            "clock-side-1": "394273f1720d902df4043fb0b7a67ae4b0dcf0ddfb08b1a64d61ccd13308e12b",
+            "clock-side-2": "1effa19512f55aa89ec883c2b0034ca021649eca6fd0b5a4fb3587d5801ff14a",
+            "clock-side-3": "b31cf6c758d114ac85024c96d40078b4936e3f38da21ff9e81764630f9061770",
+            "clock-side-4": "ddb421b41a5beab5856e75458f5c3c98509e80d58ef57a967ba716b87afe27d3",
+            "clock-side-5": "f7a6d4eaa2c87afd83213e10e41791540ad3ec5f317de4351a9333f80d77b54f",
+            "clock-macro": "a9f79ad6ac3395fb493a16a01d781eb0f1f8d80e685d02b1f3769da33bffa425",
+            "city-side-0": "7c8e0401fc5c1790fcb6476fc9a14897576da0d9aae033974bf2acdb5884203c",
+            "city-side-1": "6ce95a5d3841a36c76ada3f2607e0885cf7d7a122abdba24ee80ea40d9809764",
+            "city-side-2": "a7abb58a6a41b9f43ee70e841134ca28e707f43b602f4484bd789f285032ecc0",
+            "city-side-3": "1d3b25e061b056f766890a6ed440d716875cc31c6f1ba5df7bdd99f20e0e0409",
+            "city-side-4": "d4d19637c39bba52ee82f96c1b860fef16079d2c9a46ce9f199ab7360d4443e6",
+            "city-side-5": "347c82d8708e5c603244d7ea290cfbf8cda3956bc3044d051abd8bbb72cf6f23",
+            "city-macro": "17dad40870316be71a5ddfbe1bcc0c336d4797a778ca61e4122c46ed90b96676"
+          },
+          "viewport": {
+            "width": 844,
+            "height": 490
+          }
+        }
+      },
+      "gap": "Discrete native motion and both orientations; not full temporal anti-aliasing or physical iPhone."
+    },
+    {
+      "id": "C18/L11",
+      "status": "scoped physical interior/source; full visual art unaccepted",
+      "actualSource": [
+        {
+          "line": 7,
+          "source": "function litMaterial(name,map){const m=new T.MeshBasicMaterial({name,color:0xffffff,map:map??null,vertexColors:true,side:T.FrontSide,toneMapped:true});m.onBeforeCompile=sh=>{sh.uniforms.roomMode=mode;sh.uniforms.roomDirectScale=directScale;sh.vertexShader='attribute vec3 roomDirect; varying vec3 vRoomDirect;\\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\\nvRoomDirect=roomDirect;');sh.fragmentShader='uniform float roomMode,roomDirectScale; varying vec3 vRoomDirect;\\n'+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor+vRoomDirect*roomDirectScale*(1.-step(.5,abs(roomMode-1.)));');};m.customProgramCacheKey=()=> 'city-window-irradiance-v2-'+(compact?'q16':'f32');materialsList.push(m);return m;}"
+        },
+        {
+          "line": 54,
+          "source": "if(compact){let a16=new Uint16Array(ambient.length),d16=new Uint16Array(direct.length);for(let i=0;i<ambient.length;i++){if(ambient[i]>1||direct[i]>8)throw Error('room radiance exceeds q16 bound');a16[i]=Math.round(ambient[i]*65535);d16[i]=Math.round(direct[i]/8*65535);audit.maxQuantError=Math.max(audit.maxQuantError,Math.abs(a16[i]/65535-ambient[i]),Math.abs(d16[i]*8/65535-direct[i]));}geo.setAttribute('color',new T.BufferAttribute(a16,3,true));geo.setAttribute('roomDirect',new T.BufferAttribute(d16,3,true));audit.attributeBytes+=a16.byteLength+d16.byteLength;}else{geo.setAttribute('color',new T.BufferAttribute(ambient,3));geo.setAttribute('roomDirect',new T.BufferAttribute(direct,3));audit.attributeBytes+=ambient.byteLength+direct.byteLength;}audit.floatEquivalentBytes+=ambient.byteLength+direct.byteLength;const uv=geo.attributes.uv;if(uv)for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.8+family*.27,uv.getY(i)*.8+index*.013);"
+        },
+        {
+          "line": 224,
+          "source": "const cityWindowController=root.userData.cityWindowController;window.cityWindowSource=v=>{cityWindowController.setMode(v);water.userData.invalidate();};window.cityWindowProbe=()=>cityWindowController.probe();window.cityWindowProjection=()=>cityWindowController.projection(camera,innerWidth,innerHeight);"
+        },
+        {
+          "line": 239,
+          "source": "window.semanticAssetView=()=>{frozen=true;exitInspect();look();const scene=new T.Scene();scene.background=new T.Color(0x000000);const colors={tram:0xf80000,kiosk:0x00f800,clock:0x0000f8,city:0xf8f800,other:0x505050};const mats=Object.fromEntries(Object.entries(colors).map(([k,c])=>[k,new T.MeshBasicMaterial({color:c,toneMapped:false,side:T.DoubleSide})]));let counts={tram:0,kiosk:0,clock:0,city:0,other:0};const isCity=o=>/^(terraced city house|hilltop civic dome|hillside terrace|distant waterfront masonry colonnade|cypress silhouette)/.test(o.name);root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||!visibleTree(o)||o.material?.transparent||o.material?.name?.startsWith('localized old room glow'))return;let k='other';const spans=cityBatchMeta.get(o);if(spans?.length&&spans.every(s=>isCity(s.owner)))k='city';for(let x=o;x;x=x.parent){if(isCity(x)){k='city';break}if(x===tram){k='tram';break}if(x===kiosk){k='kiosk';break}if(x===fallenClock){k='clock';break}}let q=o.clone(false);q.material=mats[k];q.matrix.copy(o.matrixWorld);q.matrixAutoUpdate=false;scene.add(q);counts[k]++});renderer.render(scene,camera);for(const m of Object.values(mats))m.dispose();return {counts,colors,scope:'visible solid geometry only; water, transparent glass and negative-only old room glow panes excluded',time:lastTime};};"
+        },
+        {
+          "line": 242,
+          "source": "root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||!visible(o)||o.material?.transparent||o.material?.name?.startsWith('localized old room glow')||Array.isArray(o.material)&&o.material.some(m=>m.transparent))return;let q=o.clone(false);q.material=mat;q.matrix.copy(o.matrixWorld);q.matrixAutoUpdate=false;q.castShadow=false;q.receiveShadow=false;view.add(q);n++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});"
+        }
+      ],
+      "windowProof": {
+        "hero": {
+          "changedPixels": 560,
+          "outsidePixels": 0,
+          "outsideRatio": 0.0,
+          "windowMaskPixels": 7461,
+          "waterMaskPixels": 121725,
+          "visibleRoomSources": 12,
+          "visibleVariation": {
+            "families": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "redRange": [
+              13.357142857142858,
+              67.94117647058823
+            ],
+            "greenRedRange": [
+              0.3262032085561497,
+              0.7726574500768049
+            ]
+          },
+          "projectedRooms": [
+            {
+              "id": "1:0:0",
+              "family": 3,
+              "projectedPixels": 441,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "1:2:0",
+              "family": 1,
+              "projectedPixels": 504,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "3:1:1",
+              "family": 4,
+              "projectedPixels": 360,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "6:0:2",
+              "family": 4,
+              "projectedPixels": 525,
+              "changedPixels": 14,
+              "meanPositiveRGB": [
+                13.357142857142858,
+                4.357142857142857,
+                1.2142857142857142
+              ]
+            },
+            {
+              "id": "31:3:0",
+              "family": 4,
+              "projectedPixels": 342,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "34:2:1",
+              "family": 1,
+              "projectedPixels": 357,
+              "changedPixels": 78,
+              "meanPositiveRGB": [
+                65.0,
+                30.41025641025641,
+                9.679487179487179
+              ]
+            },
+            {
+              "id": "35:2:1",
+              "family": 3,
+              "projectedPixels": 340,
+              "changedPixels": 51,
+              "meanPositiveRGB": [
+                67.94117647058823,
+                50.8235294117647,
+                24.823529411764707
+              ]
+            },
+            {
+              "id": "36:2:1",
+              "family": 4,
+              "projectedPixels": 380,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "61:1:1",
+              "family": 0,
+              "projectedPixels": 272,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "61:2:1",
+              "family": 3,
+              "projectedPixels": 272,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "64:2:0",
+              "family": 2,
+              "projectedPixels": 288,
+              "changedPixels": 29,
+              "meanPositiveRGB": [
+                34.6551724137931,
+                15.551724137931034,
+                7.103448275862069
+              ]
+            },
+            {
+              "id": "65:2:1",
+              "family": 1,
+              "projectedPixels": 323,
+              "changedPixels": 8,
+              "meanPositiveRGB": [
+                33.25,
+                18.625,
+                7.875
+              ]
+            },
+            {
+              "id": "66:0:2",
+              "family": 0,
+              "projectedPixels": 324,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "66:2:1",
+              "family": 0,
+              "projectedPixels": 306,
+              "changedPixels": 27,
+              "meanPositiveRGB": [
+                44.148148148148145,
+                17.62962962962963,
+                6.0
+              ]
+            },
+            {
+              "id": "66:2:2",
+              "family": 3,
+              "projectedPixels": 342,
+              "changedPixels": 31,
+              "meanPositiveRGB": [
+                46.38709677419355,
+                31.419354838709676,
+                13.258064516129032
+              ]
+            },
+            {
+              "id": "90:1:0",
+              "family": 3,
+              "projectedPixels": 224,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "93:3:1",
+              "family": 3,
+              "projectedPixels": 224,
+              "changedPixels": 16,
+              "meanPositiveRGB": [
+                55.875,
+                40.0,
+                18.125
+              ]
+            },
+            {
+              "id": "94:1:1",
+              "family": 3,
+              "projectedPixels": 306,
+              "changedPixels": 15,
+              "meanPositiveRGB": [
+                43.4,
+                33.53333333333333,
+                19.4
+              ]
+            },
+            {
+              "id": "199:0:1",
+              "family": 0,
+              "projectedPixels": 399,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "199:1:0",
+              "family": 1,
+              "projectedPixels": 437,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "199:1:2",
+              "family": 0,
+              "projectedPixels": 456,
+              "changedPixels": 93,
+              "meanPositiveRGB": [
+                67.74193548387096,
+                32.086021505376344,
+                10.193548387096774
+              ]
+            },
+            {
+              "id": "199:1:4",
+              "family": 0,
+              "projectedPixels": 396,
+              "changedPixels": 78,
+              "meanPositiveRGB": [
+                65.0,
+                30.41025641025641,
+                9.679487179487179
+              ]
+            },
+            {
+              "id": "221:1:1",
+              "family": 1,
+              "projectedPixels": 289,
+              "changedPixels": 32,
+              "meanPositiveRGB": [
+                43.3125,
+                28.9375,
+                11.9375
+              ]
+            }
+          ],
+          "scope": "Actual projected physical aperture bounds + actual water normal debug mask, 3 RGB threshold; no assumed global screen rectangle."
+        },
+        "deep": {
+          "changedPixels": 2192,
+          "outsidePixels": 0,
+          "outsideRatio": 0.0,
+          "windowMaskPixels": 16107,
+          "waterMaskPixels": 157062,
+          "visibleRoomSources": 13,
+          "visibleVariation": {
+            "families": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "redRange": [
+              23.015,
+              136.3453237410072
+            ],
+            "greenRedRange": [
+              0.3452096458831197,
+              0.7289595758780649
+            ]
+          },
+          "projectedRooms": [
+            {
+              "id": "3:1:1",
+              "family": 4,
+              "projectedPixels": 960,
+              "changedPixels": 200,
+              "meanPositiveRGB": [
+                23.015,
+                7.945,
+                3.0
+              ]
+            },
+            {
+              "id": "31:3:0",
+              "family": 4,
+              "projectedPixels": 806,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "34:2:1",
+              "family": 1,
+              "projectedPixels": 759,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "35:2:1",
+              "family": 3,
+              "projectedPixels": 720,
+              "changedPixels": 135,
+              "meanPositiveRGB": [
+                52.12592592592593,
+                35.733333333333334,
+                15.037037037037036
+              ]
+            },
+            {
+              "id": "36:2:1",
+              "family": 4,
+              "projectedPixels": 780,
+              "changedPixels": 107,
+              "meanPositiveRGB": [
+                25.429906542056074,
+                9.822429906542055,
+                3.588785046728972
+              ]
+            },
+            {
+              "id": "61:1:1",
+              "family": 0,
+              "projectedPixels": 420,
+              "changedPixels": 139,
+              "meanPositiveRGB": [
+                136.3453237410072,
+                80.0431654676259,
+                30.74820143884892
+              ]
+            },
+            {
+              "id": "61:2:1",
+              "family": 3,
+              "projectedPixels": 484,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "64:2:0",
+              "family": 2,
+              "projectedPixels": 500,
+              "changedPixels": 68,
+              "meanPositiveRGB": [
+                38.5,
+                16.11764705882353,
+                6.529411764705882
+              ]
+            },
+            {
+              "id": "65:2:1",
+              "family": 1,
+              "projectedPixels": 525,
+              "changedPixels": 69,
+              "meanPositiveRGB": [
+                51.46376811594203,
+                32.391304347826086,
+                13.507246376811594
+              ]
+            },
+            {
+              "id": "66:0:2",
+              "family": 0,
+              "projectedPixels": 600,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "66:2:1",
+              "family": 0,
+              "projectedPixels": 529,
+              "changedPixels": 42,
+              "meanPositiveRGB": [
+                38.04761904761905,
+                14.69047619047619,
+                3.761904761904762
+              ]
+            },
+            {
+              "id": "66:2:2",
+              "family": 3,
+              "projectedPixels": 625,
+              "changedPixels": 55,
+              "meanPositiveRGB": [
+                26.6,
+                16.09090909090909,
+                5.818181818181818
+              ]
+            },
+            {
+              "id": "90:1:0",
+              "family": 3,
+              "projectedPixels": 340,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "93:3:1",
+              "family": 3,
+              "projectedPixels": 323,
+              "changedPixels": 27,
+              "meanPositiveRGB": [
+                55.888888888888886,
+                40.74074074074074,
+                19.444444444444443
+              ]
+            },
+            {
+              "id": "94:1:1",
+              "family": 3,
+              "projectedPixels": 440,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "199:0:1",
+              "family": 0,
+              "projectedPixels": 1800,
+              "changedPixels": 168,
+              "meanPositiveRGB": [
+                127.63095238095238,
+                72.74404761904762,
+                27.142857142857142
+              ]
+            },
+            {
+              "id": "199:1:0",
+              "family": 1,
+              "projectedPixels": 2346,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "199:1:2",
+              "family": 0,
+              "projectedPixels": 2072,
+              "changedPixels": 589,
+              "meanPositiveRGB": [
+                70.85738539898132,
+                34.63667232597623,
+                11.025466893039049
+              ]
+            },
+            {
+              "id": "199:1:4",
+              "family": 0,
+              "projectedPixels": 1617,
+              "changedPixels": 423,
+              "meanPositiveRGB": [
+                58.29314420803782,
+                28.03309692671395,
+                9.981087470449173
+              ]
+            },
+            {
+              "id": "221:1:1",
+              "family": 1,
+              "projectedPixels": 400,
+              "changedPixels": 21,
+              "meanPositiveRGB": [
+                60.857142857142854,
+                25.19047619047619,
+                6.904761904761905
+              ]
+            }
+          ],
+          "scope": "Actual projected physical aperture bounds + actual water normal debug mask, 3 RGB threshold; no assumed global screen rectangle."
+        },
+        "close": {
+          "changedPixels": 17693,
+          "outsidePixels": 0,
+          "outsideRatio": 0.0,
+          "windowMaskPixels": 39005,
+          "waterMaskPixels": 0,
+          "visibleRoomSources": 1,
+          "visibleVariation": {
+            "families": [
+              0
+            ],
+            "redRange": [
+              83.40451025829424,
+              83.40451025829424
+            ],
+            "greenRedRange": [
+              0.4700537245303169,
+              0.4700537245303169
+            ]
+          },
+          "projectedRooms": [
+            {
+              "id": "34:2:1",
+              "family": 1,
+              "projectedPixels": 2000,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "35:2:1",
+              "family": 3,
+              "projectedPixels": 1849,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "61:1:1",
+              "family": 0,
+              "projectedPixels": 600,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "61:2:1",
+              "family": 3,
+              "projectedPixels": 676,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "64:2:0",
+              "family": 2,
+              "projectedPixels": 868,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "65:2:1",
+              "family": 1,
+              "projectedPixels": 992,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "90:1:0",
+              "family": 3,
+              "projectedPixels": 391,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "93:3:1",
+              "family": 3,
+              "projectedPixels": 440,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "94:1:1",
+              "family": 3,
+              "projectedPixels": 650,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "199:0:1",
+              "family": 0,
+              "projectedPixels": 29949,
+              "changedPixels": 17693,
+              "meanPositiveRGB": [
+                83.40451025829424,
+                39.20460068953823,
+                11.723336912903408
+              ]
+            },
+            {
+              "id": "199:1:2",
+              "family": 0,
+              "projectedPixels": 166,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "221:1:1",
+              "family": 1,
+              "projectedPixels": 598,
+              "changedPixels": 0,
+              "meanPositiveRGB": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "scope": "Actual projected physical aperture bounds + actual water normal debug mask, 3 RGB threshold; no assumed global screen rectangle."
+        }
+      },
+      "gap": "Physical local vertex lighting and real recessed rooms, no dynamic GI; sparse far warm count still above reference and brightness lower. Diagnostic-only old pane excluded from override views."
+    }
+  ],
+  "scope": "Current exact source negative/partial audit; explicit gaps are not positive contact or full acceptance evidence."
+}
