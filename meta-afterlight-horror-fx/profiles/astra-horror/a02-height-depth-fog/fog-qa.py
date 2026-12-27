@@ -59,6 +59,9 @@ for r in runs:
  assert r['rays'][-1]['physical']==0 and out[mode]['uniformDifferent']
 q=runs[0];out['gpuDiagnostics']={n:gpu_diagnostic(n,q['poses'][n]) for n in ['hero','roof','deep']}
 assert all(v['validatedOpaquePixels']>500 and v['predictedOpticalRedMAE']<3.0 and v['uniformRedMAE']<2.5 for v in out['gpuDiagnostics'].values()),out['gpuDiagnostics']
+heroBins=out['gpuDiagnostics']['hero']['matchedRangeBins']
+assert len(heroBins)>=10 and min(x['physicalLowMinusHigh'] for x in heroBins)>5 and max(abs(x['uniformLowMinusHigh']) for x in heroBins)<2
+out['negativeUniformDetector']={'bins':len(heroBins),'minPhysicalLowMinusHigh':min(x['physicalLowMinusHigh'] for x in heroBins),'maxAbsUniformLowMinusHigh':max(abs(x['uniformLowMinusHigh']) for x in heroBins),'pass':True}
 out['nativeHQCompact']={n:metric('compact-'+n+'.png','hq-'+n+'.png') for n in ['hero','near','deep','roof','hero-phase2']}
 out['nativeHQCompact']['minimum']=min(v['ssim'] for v in out['nativeHQCompact'].values());out['nativeHQCompact']['threshold']=.995;out['nativeHQCompact']['passed']=out['nativeHQCompact']['minimum']>=.995
 out['nearFogDetail']=metric('compact-near-on.png','compact-near-off.png')
