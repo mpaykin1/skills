@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 20,
-  "updated_utc": "2026-12-27T13:05:00Z",
+  "revision": 21,
+  "updated_utc": "2026-12-27T13:11:30Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -830,11 +830,11 @@
       "acceptance": [
         "Фактическое художественное сравнение с башней, все route/inspect/native checks, сохранение незадействованных ассетов, реальное owner approval отдельно."
       ],
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "dependencies": [
         "G01"
       ],
-      "note": "Исправлена ошибочная маршрутизация: Tower ранее временно был под A05-PILOT (Cosmic Road). Перенесены точная текущая claim, branch, lease и доказательства без потери истории; A05 Cosmic Road не выполнялся. Данные #351 и текущий Tower round2 остаются в этой задаче. R2 native candidate archived and loaded in GPT 0.36.17. Still IN_PROGRESS, material/artist acceptance pending; no physical iPhone claim.",
+      "note": "Владелец выбрал все виды R1 и R2 для сохранения (17:08:55). Тёплая и холодная версии защищены отдельно; #361, GPT 0.36.18. Приёмка полного совпадения с концептом и техническая мобильная проверка отдельно открыты. R3 приостановлен после «Ой стоп», не менять эти версии.",
       "evidence": [
         {
           "type": "github",
@@ -853,12 +853,19 @@
           "uri": "https://github.com/mpaykin1/skills/pull/359",
           "commit": "09c9e1aa9f020a38f6669ca931fad216d25c35d6",
           "note": "39 tests; required schema2 for subsequent new candidates; source local A/B and art owner decision separate."
+        },
+        {
+          "type": "owner-preservation",
+          "uri": "https://github.com/mpaykin1/skills/pull/361",
+          "commit": "b8e73e311c0320499e1cac4f2009ba9cf2e88379",
+          "note": "Owner chose all pictured R1/R2 versions/views to preserve at 17:08:55 Tbilisi. Four exact standalone HQ/compact HTMLs archived and read back. GPT 0.36.18 installed, all 9 changes verified. Art variants protected; no inferred full parity/physical iPhone approval."
         }
       ],
       "owner": "dot-tower-reference",
       "branch": "lab/astra-horror-a05-reference-round2",
-      "lease_until": "2026-12-27T16:41:00Z",
-      "claim_id": "dot-a05-ref-20261227"
+      "lease_until": null,
+      "claim_id": "dot-a05-ref-20261227",
+      "reviewer": "owner"
     }
   ]
 }
