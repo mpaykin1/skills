@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
+const root=path.resolve(__dirname,'..'),out=path.join(__dirname,'aligned-out');fs.mkdirSync(out,{recursive:true});
+const server=http.createServer((req,res)=>{let p=path.join(root,decodeURIComponent(req.url.split('?')[0]));if(!fs.existsSync(p)||fs.statSync(p).isDirectory()){res.statusCode=404;return res.end('not found')}res.setHeader('content-type',({'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.gltf':'application/json'})[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const b=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+try{const p=await b.newPage({viewport:{width:512,height:512},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:'+server.address().port+'/sprite-test/aligned.html');await p.waitForFunction(()=>window.ready);const model=await p.evaluate(()=>loadModel('/w9/proc-models/Ironback-Animated-Atlas.gltf'));console.log(model);let entries=[];
+for(const c of model.clips){for(const f of [0,.5]){const idx=entries.length;const d=await p.evaluate(([n,t])=>bakeStack(n,t,32,128,"z"),[c.name,c.duration*f]);fs.writeFileSync(path.join(out,idx+'.png'),Buffer.from(d.atlas,'base64'));delete d.atlas;d.pairs=[];
+for(const [v,z] of [[.85,3.2],[.85,1.6],[.85,10]]){const pair={v,z};for(const [kind,sp] of [['3d',false],['stack',true]]){pair[kind]=await p.evaluate(([v,z,s])=>compareStack(v,z,s),[v,z,sp]);const name=idx+'-'+d.pairs.length+'-'+kind+'.png';await p.screenshot({path:path.join(out,name)});pair[kind].file=name;}d.pairs.push(pair);}
+entries.push(d);console.log(idx,c.name,d.bakeMs);fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify({model,entries,errs},null,2));}
+}
+}finally{await b.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exit(1)})
