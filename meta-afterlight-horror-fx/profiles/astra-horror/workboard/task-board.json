@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 39,
-  "updated_utc": "2026-12-27T15:54:00Z",
+  "revision": 40,
+  "updated_utc": "2026-12-27T15:55:00Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1117,6 +1117,37 @@
       "branch": "lab/dot-a02-std08-legacy-materials",
       "lease_until": null,
       "claim_id": "dot-std08-material-source-20261227"
+    },
+    {
+      "id": "A02-STD-09-OPTICS-ASSET",
+      "title": "Натуральная поверхность затопленной улицы: независимая оптика",
+      "kind": "MODULE",
+      "scope": "A02/standalone-water-optics-material",
+      "steps": [
+        "Use exact R5 #369 water geometry and current finished R7 candidate for read-only reference when available. Do not touch parent scene, legacy material module #374 or asset sources.",
+        "Improve existing water, not replace with generic texture: depth, varied waterline, thin local ripple flows, fragmented reflection and fading caustic/refraction; no grid/repeated swirls. Preserve all existing source A/B semantics and true 3D submerged details. Original code only.",
+        "Actual native close, hero, multiple phases and source A/B, matched HQ/compact precision, no global lighting cheat. Analyze existing water V2 material flags, exact reference and describe limits."
+      ],
+      "acceptance": [
+        "A reusable independent source module with native visual/timing/color/geometry proofs and explicit rejection of any lower-quality path. No claim complete STD09 or all85 without integration/owner."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent source only, parent R7 integrating, R8 legacy material next. Do not edit those. No owner previews until all85.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Exact R5 native source masks pass; V2 water material still NEEDS_REWORK."
+        }
+      ],
+      "owner": "dot-water-material",
+      "branch": "lab/dot-a02-std09-natural-water",
+      "lease_until": "2026-12-27T19:00:00Z",
+      "claim_id": "dot-std09-optics-source-20261227"
     }
   ]
 }
