@@ -1,0 +1,31 @@
+import * as T from 'three';
+import {fabrics} from './source/src/surfaces.js';
+import {newton} from './source/src/newton.js';
+import {spruce} from './source/src/spruce.js';
+import {glassware} from './source/src/glass.js';
+import {presents} from './source/src/decor.js';
+import {hunter} from './source/src/hunter.js';
+import {dynamics,STEP} from './source/src/dynamics.js';
+import {director} from './source/src/director.js';
+import {vec,compact} from './source/src/form.js';
+const cv=document.querySelector('canvas'), renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+const scene=new T.Scene(),simulation=new T.Scene(),F=fabrics(),u={time:{value:0},pixels:{value:720}},gift=presents(simulation,F),tree=spruce(simulation,F,u,Array.from({length:7},()=>vec())),glass=glassware(simulation,F,tree),cat=newton(scene,F);
+scene.background=new T.Color(0x17212a);scene.fog=new T.FogExp2(0x17212a,.015);
+const hemi=new T.HemisphereLight(0xc3dfff,0xc68b61,1.08);scene.add(hemi);const key=new T.DirectionalLight(0xffdbb1,2.9);key.position.set(-2,5,3);scene.add(key);const rim=new T.DirectionalLight(0x7fc2ff,2.2);rim.position.set(4,3,-4);scene.add(rim);const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0x343a42,roughness:.93}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+const camera=new T.PerspectiveCamera(36,1,.03,120);camera.layers.enable(1);
+const events=[];let i=0;const emit=(type,v)=>{if(type==='state'||type==='wave'||type==='ending')events.push([i,type,v])};
+const physics=dynamics(tree,glass,emit,gift),beam={position:vec(),ready:()=>false,active:false,stop:()=>{}};const world={cat,tree,physics,gift,fx:{beam}},brain=hunter(world,emit),h=brain.s;
+const g={phase:'title',time:0,elapsed:0,after:0,night:0,wave:1,next:0,ending:null,outcome:null},fresh={...g},alive=()=>glass.list.slice(0,3).filter(o=>!o.loose&&!o.broken).length,seq=director({g,h,brain,physics,world,alive},emit);
+let lastShake=-99,paused=location.hash==='#qa',frames=0,lastState=null,observed=new Set();const nativePose=cat.pose;
+cat.pose=f=>{lastState={s:h.state,frame:{...f,feet:f.feet.toArray(),grip:f.grip?f.grip.toArray():null}};nativePose(f);};
+function reset(){Object.assign(g,fresh);physics.reset();brain.reset();i=0;lastShake=-99;events.length=0;}
+function step(){if(i===240){g.phase='playing';seq.enter()}g.time+=STEP;seq.tick(STEP);if(i>=240&&h.state==='clinging'&&i-lastShake>14){brain.shake('y',((i/15)|0)%2?1:-1);lastShake=i}i++;observed.add(h.state);}
+let angle=-.72,tilt=.22,distance=4.3;const target=vec();
+function render(){brain.draw();floor.position.y=h.surface-.022;target.copy(cat.root.position);target.y+=.72*h.scale;camera.position.copy(target).add(vec(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt)).multiplyScalar(distance*Math.max(1,.94/camera.aspect)));camera.lookAt(target);renderer.render(scene,camera);frames++}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(innerWidth<innerHeight)camera.zoom=.86;else camera.zoom=1;camera.updateProjectionMatrix()};addEventListener('resize',()=>{resize();if(paused)requestAnimationFrame(render)});resize();
+let pointer=new Map(),pinch=0;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pointer.set(e.pointerId,[e.clientX,e.clientY])});cv.addEventListener('pointermove',e=>{if(!pointer.has(e.pointerId))return;const old=pointer.get(e.pointerId);pointer.set(e.pointerId,[e.clientX,e.clientY]);if(pointer.size===1){angle-=(e.clientX-old[0])*.008;tilt=Math.max(-.3,Math.min(1.35,tilt+(e.clientY-old[1])*.008));pinch=0}else{const [a,b]=[...pointer.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)distance=Math.max(1.2,Math.min(10,distance*pinch/d));pinch=d}});for(const type of ['pointerup','pointercancel'])cv.addEventListener(type,e=>{pointer.delete(e.pointerId);pinch=0});cv.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(1.2,Math.min(10,distance*Math.exp(e.deltaY*.001)))},{passive:false});cv.addEventListener('dblclick',()=>{distance=distance>3?2.1:4.3});
+function stats(){let unique=new Set(),meshes=0,verts=0,tris=0,instances=0,shader=0,dynamic=0,texture=new Set();cat.root.traverse(o=>{if(!o.isMesh)return;meshes++;if(o.isInstancedMesh)instances+=o.count;if(o.material.isShaderMaterial)shader++;for(const k in o.material){const t=o.material[k];if(t?.isTexture)texture.add(t)}if(o.material.uniforms)for(const k in o.material.uniforms){const t=o.material.uniforms[k]?.value;if(t?.isTexture)texture.add(t)}if(o.geometry&&!unique.has(o.geometry)){unique.add(o.geometry);verts+=o.geometry.attributes.position.count;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(o.geometry.attributes.position.usage===T.DynamicDrawUsage)dynamic++}});return {ready:true,frames,ticks:i,state:h.state,seen:[...observed],geometry:unique.size,verts,tris,meshes,instances,shader,dynamic,textures:texture.size,drawCalls:renderer.info.render.calls,renderTris:renderer.info.render.triangles,three:T.REVISION,compact,angle,tilt,distance,external:0}}
+function seek(n,view={}){paused=true;reset();for(;i<n;)step();if(view.angle!==undefined)angle=view.angle;if(view.tilt!==undefined)tilt=view.tilt;if(view.distance!==undefined)distance=view.distance;render();return {state:lastState,events:[...events],stats:stats()}}
+function audit(){paused=true;reset();const a=[],saved=cat.pose;cat.pose=f=>a.push({s:h.state,frame:{...f,feet:f.feet.toArray(),grip:f.grip?f.grip.toArray():null}});for(;i<11135;){step();brain.draw()}cat.pose=saved;return a;}
+window.feline={stats,seek,audit,step(n=1){paused=true;for(let j=0;j<n;j++)step();render();return lastState;},pause(){paused=true},play(){paused=false},state:()=>lastState};
+let prev=0,acc=0;function frame(t){requestAnimationFrame(frame);if(paused)return;if(prev)acc+=Math.min(.1,(t-prev)/1000);prev=t;while(acc>=STEP){if(i>=11135)reset();step();acc-=STEP;}render()};render();document.getElementById('status')?.remove();requestAnimationFrame(frame);
