@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 50,
-  "updated_utc": "2026-12-27T17:34:12Z",
+  "revision": 51,
+  "updated_utc": "2026-12-27T17:34:29Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1258,6 +1258,37 @@
       "branch": "lab/dot-a02-height-depth-fog",
       "lease_until": null,
       "claim_id": "dot-a02-fog-source-20261227"
+    },
+    {
+      "id": "A02-L11-WINDOW-LIGHT-ASSET",
+      "title": "Окна города: мотивированный свет, глубина комнат и занавески",
+      "kind": "MODULE",
+      "scope": "A02/standalone-city-window-interior-light",
+      "steps": [
+        "Exact R8 #377 read-only source and exact existing skyline #372. Improve C18/L11: actual recessed rooms, different frames/shutters and warm local light on true internal visible faces, rare varied lamps and color/brightness, no uniform emissive rectangles.",
+        "Keep existing 33 buildings/865 window geometry unless new strictly local interior material/source with explicit unchanged architecture proof; preserve PRNG and existing R8 source mask identities; do not edit R9 water/L12, #380 rain, #382 fog.",
+        "Native close/far/hero and actual local source A/B, shade geometry/room lit negative, exact HQ/compact and no artificial global lighting or overlay."
+      ],
+      "acceptance": [
+        "Original independent source module, actual light/room cavity geometry and separate valid A/B and matched camera proofs, no global spill or full art claim, isolated exact draft."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent C18/L11 window sources, no duplicate parent R9 or future R10 rain/fog integration. No user visuals until all85.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "Exact R8 skyline and material source; C18/L11 currently needs-rework."
+        }
+      ],
+      "owner": "dot-city-window-source",
+      "branch": "lab/dot-a02-city-window-interior-light",
+      "lease_until": "2026-12-27T22:30:00Z",
+      "claim_id": "dot-a02-window-light-source-20261227"
     }
   ]
 }
