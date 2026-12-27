@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "project": "Violet",
+  "model_label": "Sol (owner label)",
+  "phase": "v1.1 independent second-stage audit",
+  "source_ref": "draft/sol-violet-audit-v1-1-0",
+  "plugin_version": "0.1.27",
+  "plugin_release": "splugrel_6b316080f5408191bae70f4d072cb0d8",
+  "files": [
+    {
+      "name": "ARCHITECTURE-STANDARDS.md",
+      "git_blob": "09a2b33f8891a54dd4781e359297f6b559ccb1fa"
+    },
+    {
+      "name": "ATLAS-LITHIUM-STANDARDS.md",
+      "git_blob": "d47ace40e1218078ea381f7d20b79f7b3307e8a0"
+    },
+    {
+      "name": "AUDIT-REPRODUCE.py",
+      "git_blob": "75029536f29bb456d067b58c14a5d312649ff0a8"
+    },
+    {
+      "name": "AUDIT-SOURCE.md",
+      "git_blob": "6ef647bbc1abbf83f627f38853cb7ea8501464c5"
+    },
+    {
+      "name": "COUNTS.json",
+      "git_blob": "2713732dc8a61572b917e346962ba0421a1603d2"
+    },
+    {
+      "name": "EXECUTOR-PROMPTS.md",
+      "git_blob": "7bdf672d8db1099c02e9b27ea626774ddd9800bc"
+    },
+    {
+      "name": "LIGHTING-STANDARDS.md",
+      "git_blob": "7a57626609c80533979fb7aa58b326f53053a09d"
+    },
+    {
+      "name": "MASTER-ARCHITECTURE.md",
+      "git_blob": "9067b66938b0d8c74bf2cc101d912c2befdbf8c0"
+    },
+    {
+      "name": "MATERIALS-STANDARDS.md",
+      "git_blob": "31e1ad23ffd389346075283241cf857b965b31f3"
+    },
+    {
+      "name": "MODEL-ANIMATION-STANDARDS.md",
+      "git_blob": "840341ad1fffa4b5d94ebee35837e84fd09e4451"
+    },
+    {
+      "name": "QUALITY-85.json",
+      "git_blob": "af4a6793c3c0f812d7a497021c00177099732261"
+    },
+    {
+      "name": "QUALITY-85.md",
+      "git_blob": "d67121b8985992ad28ccd9919fbfe06ceab94ae5"
+    },
+    {
+      "name": "QUALITY-GATES.md",
+      "git_blob": "2e51c55814c9aeb7a4f4ca16a43d584946a6f391"
+    },
+    {
+      "name": "SHA256SUMS",
+      "git_blob": "31d9e0b2ff08a75dae690bf37081ff38ce7b5c65"
+    },
+    {
+      "name": "SKILL-INTEGRATION.md",
+      "git_blob": "457b70d897a1a3b26c377d52181a9d1db1b5b439"
+    },
+    {
+      "name": "TASKS.json",
+      "git_blob": "fb0e715954e6a7e14f9110d76aaadd4436f0781a"
+    },
+    {
+      "name": "TERRAIN-VEGETATION-STANDARDS.md",
+      "git_blob": "1047f9c3516c7808c3eaca1e807ee7a048d67c29"
+    },
+    {
+      "name": "VIOLET-REFERENCE-ANALYSIS.md",
+      "git_blob": "dc60b85e53e75884018fa943989e6cca5d5b6435"
+    }
+  ],
+  "totals": {
+    "files": 18,
+    "bytes": 206492,
+    "characters": 164281,
+    "words_approx": 15964,
+    "lines": 3466,
+    "criteria": 85,
+    "tasks": 13,
+    "pass": 5,
+    "needs_rework": 2,
+    "blocked": 78,
+    "game_frames": 0,
+    "reference_frames_extracted_reported": 5
+  },
+  "verified": {
+    "github_gpt_byte_exact": 18,
+    "unique_criterion_ids": true,
+    "unique_task_ids": true,
+    "all_criteria_bound_exactly_once": true,
+    "owner_links_consistent": true,
+    "standard_file_links_resolve": true,
+    "dependency_ids_resolve": true,
+    "root_filename_typo_corrected": true
+  },
+  "limitations": "Five PASS are bounded static metadata/renderer config checks, no in-game proof; V-022/023/070 evidence reports bones/track counts but not all requested name/duration/parent checks, so review scope before relying. Two rework are known static hero and HTML budget. No new actual models/game implementation; 78 BLOCKED, no visual/mobile score. No token use or equal runtime access, do not infer comparative performance. Next useful test: execute one isolated module with real actual native render and independent acceptance, not a repeat architecture package."
+}
