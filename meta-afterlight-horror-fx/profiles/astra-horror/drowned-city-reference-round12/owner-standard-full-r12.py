@@ -17,7 +17,7 @@ M=('near-water-on.png','Actual closeup of wet rail, cobbles and water.')
 D=('near-debug-depth.png','Actual depth receiver visualization, closest surfaces and clipped floor.')
 N=('macro-rail-neutral.png','True isolated neutral light rail macro, real profile.')
 C0=('orbit-native-r12.json','Actual sampled camera vs conservative world AABB route; not full mesh dynamics.')
-A=('art-review-r10-receipt.json','Actual independent frozen source and optical A/B masks with exact on restore.')
+A=('art-review-r12-receipt.json','Actual independent frozen source and optical A/B masks with exact on restore.')
 W=('water-native-proof-r12.json','Actual close/far water and frozen source toggles, rain motion phases and native taps.')
 B=('pixel-proof-r12.json','HQ/compact and batch gates on matched real native frames.')
 F=('frozen-art-contract-r12.json','Frozen original reference SHA, camera/time/exposure and predeclared masks.')
@@ -51,7 +51,7 @@ TH=('derived-hero-thumbnail.png','Derived thumbnail from frozen actual native he
 GS=('derived-hero-grayscale.png','Derived grayscale from frozen actual native hero, no exposure change.')
 DM=('derived-hero-detail-map.png','Actual hero luminance local-gradient density diagnostic, not artistic score.')
 OS=('owner-scope-r12.json','Current exact artifact and protected SHA inventory, explicit no owner acceptance.')
-waterp=json.load(open('water-debug-metric-r12.json'));ar=json.load(open('art-review-r10-receipt.json'));bounce=ar.get('wetBounce');wb=bool(bounce and not bounce.get('flags') and bounce.get('reon_exact') and bounce.get('geometry',{}).get('status','').startswith('actual clear'))
+waterp=json.load(open('water-debug-metric-r12.json'));ar=json.load(open('art-review-r12-receipt.json'));bounce=ar.get('wetBounce');wb=bool(bounce and not bounce.get('flags') and bounce.get('reon_exact') and bounce.get('geometry',{}).get('status','').startswith('actual clear'))
 near=waterp['views']['near'];far=waterp['views']['hero'];close=waterp['views']['close'];npair=waterp['nearPairs']
 w02=far['fresnelEncodedMean']>near['fresnelEncodedMean']+.035 and far['fresnelEncodedMean']>close['fresnelEncodedMean']+.035 and all(npair[k]['changed'] and npair[k]['restored'] for k in ('reflection','transmission'))
 w01=near['depthEncodedP10P90'][1]-near['depthEncodedP10P90'][0]>.015 and near['validRefractionRatio']>.08 and npair['transmission']['changed'] and npair['transmission']['restored']
@@ -153,7 +153,7 @@ for r in rows:
  for kind,item in r['evidence'].items():evidence_kind(R,item,kind)
 m={'schema':1,'standard_catalog_sha256':digest(C),'scene_id':'A02-REF-ARCH-R12','reviewer':'Dot scoped native evidence evaluator; not owner aesthetic reviewer','owner_scope':'Owner requested all 85 criteria before screenshots. Only scoped actual R12 review. Tower/Abyss protected; no modification.', 'artifact':ev('Drowned-City-Surface-Forge-compact.html','Exact native R12 compact.'),'frozen_reference_contract':ev(*F),'owner_art_v2_manifest':ev('owner-art-v2-manifest-private.json','V2 native manifest; private source stays local.'),'feature_inventory':{k:{'state':'present','reason':'Existing R8 preserved feature; inventory not rule acceptance','evidence':ev(*C0)}for k in catalog['features']},'protected_versions':{n:ev(f,'Exact read-only protected baseline, never modified')for n,f in {'A03-Abyss':'baseline/approved-baseline-A03-pressure.html','A01-Tower-R1':'baseline/Storm-Tower-R1.html','A01-Tower-R1-HQ':'baseline/Storm-Tower-R1-HQ.html','A01-Tower-R2':'baseline/Storm-Tower-R2.html','A01-Tower-R2-HQ':'baseline/Storm-Tower-R2-HQ.html'}.items()},'rule_reviews':rows}
 res=evaluate(m,R,v2_script=R/'qa/art_acceptance.py')
-json.dump(m,open('owner-standard-review-r10-private.json','w'),indent=2)
+json.dump(m,open('owner-standard-review-r12-private.json','w'),indent=2)
 pub={'status':res.get('status'),'reason':res.get('reason'),'canonical_result':res,'catalog_sha256':m['standard_catalog_sha256'],'artifact_sha256':sha,'applicable':len(rules),'reviewed':len(rows),'reviewed_observed_pass':sum(r['status']=='observed-pass'for r in rows),'reviewed_needs_rework':sum(r['status']=='needs-rework'for r in rows),'unreviewed_ids':sorted(set(rules)-{r['id']for r in rows}),'reviews':[{'id':r['id'],'status':r['status'],'observation':r['observation'],'evidence_sha256':{k:v['sha256']for k,v in r['evidence'].items()}}for r in rows],'scope':'Actual 85-rule inventory: technical observed-pass scoped only; unmet/negative findings needs-rework. No owner acceptance. All five protected baseline hashes checked read-only; untouched R11/source branch. No owner-facing screenshots before full verified criteria.'}
 json.dump(pub,open('owner-standard-summary-r12.json','w'),indent=2)
 print(json.dumps({k:v for k,v in pub.items()if k!='reviews'},indent=2))
