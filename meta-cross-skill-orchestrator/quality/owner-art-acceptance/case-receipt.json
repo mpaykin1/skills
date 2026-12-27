@@ -1,0 +1,273 @@
+{
+  "A03": {
+    "source_commit": "c16721f391c7dbf8db64b1d962ffcc5733baf065",
+    "artifact_sha256": "fe4c54ee38e4667813b3e5e4aa1c44a54eab48739ba4f76c02057ab573eb5da8",
+    "owner_decision": "accepted",
+    "gate": {
+      "diagnostic_flags": [],
+      "shots": [
+        {
+          "id": "hero",
+          "kind": "hero",
+          "reference": {
+            "mean": 0.15504146770757685,
+            "median": 0.13715215686274507,
+            "p10": 0.04647686274509803,
+            "p90": 0.2799647058823529,
+            "dark": 0.6162962962962963,
+            "bright": 0.013179012345679012,
+            "warm": 0.12259259259259259,
+            "cool": 0.4390432098765432,
+            "left": 0.14825730646332605,
+            "center": 0.14105382628903412,
+            "right": 0.17581327037037037
+          },
+          "candidate": {
+            "mean": 0.11919512602275477,
+            "median": 0.10495686274509802,
+            "p10": 0.02184627450980392,
+            "p90": 0.23460862745098038,
+            "dark": 0.8194753086419753,
+            "bright": 0.03145061728395062,
+            "warm": 0.09845679012345679,
+            "cool": 0.41271604938271605,
+            "left": 0.1361658888888889,
+            "center": 0.12017135816993463,
+            "right": 0.1012481310094408
+          },
+          "landmarks": [
+            {
+              "id": "huge window",
+              "center_delta": 0.0827647267862343,
+              "flag": false,
+              "area_ratio": 0.6980716253443527
+            },
+            {
+              "id": "warm cage",
+              "center_delta": 0.1049952379872535,
+              "flag": false
+            },
+            {
+              "id": "far hatch",
+              "center_delta": 0.062481997407253236,
+              "flag": false
+            }
+          ],
+          "light": {
+            "mean_ratio": 0.7687951345221284,
+            "warm_ratio": 0.8031218529707956,
+            "flags": [],
+            "limits": {
+              "mean_ratio_max": 1.35,
+              "mean_ratio_min": 0.7,
+              "dark_loss_max": 0.2,
+              "warm_growth_max": 1.7,
+              "warm_difference_max": 0.1,
+              "regional_delta_max": 0.12
+            }
+          }
+        }
+      ],
+      "technical_proof_sha256": "00d6a527e6428f64ffcc44fd08b8cada3ac1bf0768492454d99661e9c644075f",
+      "artifact_sha256": "fe4c54ee38e4667813b3e5e4aa1c44a54eab48739ba4f76c02057ab573eb5da8",
+      "visual_parity": "not established by this diagnostic",
+      "disclaimer": "Numerical and manually annotated landmarks are diagnostic, not an aesthetic score; independently verify owner evidence.",
+      "status": "OWNER_ACCEPTED_SCOPED",
+      "reason": "owner accepted this exact build; preserve it; diagnostics are advisory, no production/physical device parity claim"
+    },
+    "scope": "artistic pilot review; no claim of full visual parity"
+  },
+  "A02": {
+    "source_commit": "c1643604219188a776a29eb2292b79b41a0fef31",
+    "artifact_sha256": "4c609dd9e601e5b9b50be695f096f152a9a2cfb55d8388abf7dec1f2bf98439b",
+    "owner_decision": "rejected",
+    "gate": {
+      "diagnostic_flags": [
+        "hero:tram",
+        "hero:kiosk",
+        "hero:GLOBAL_LUMA_DRIFT",
+        "hero:SHADOW_POCKETS_LOST",
+        "hero:WARM_LIGHT_SPREAD",
+        "hero:REGIONAL_LUMA_LEFT",
+        "material:old metallic tram",
+        "material:water",
+        "material:stone"
+      ],
+      "shots": [
+        {
+          "id": "hero",
+          "kind": "hero",
+          "reference": {
+            "mean": 0.1626472459452917,
+            "median": 0.14266901960784314,
+            "p10": 0.04819607843137255,
+            "p90": 0.30026901960784314,
+            "dark": 0.5672222222222222,
+            "bright": 0.011450617283950618,
+            "warm": 0.046141975308641975,
+            "cool": 0.33154320987654323,
+            "left": 0.13753219222948437,
+            "center": 0.17484709135802468,
+            "right": 0.175562454248366
+          },
+          "candidate": {
+            "mean": 0.27341676451222463,
+            "median": 0.2662713725490196,
+            "p10": 0.11935058823529411,
+            "p90": 0.4196164705882353,
+            "dark": 0.18762345679012346,
+            "bright": 0.06802469135802469,
+            "warm": 0.14672839506172838,
+            "cool": 0.6396296296296297,
+            "left": 0.30052553217138706,
+            "center": 0.24553584785766158,
+            "right": 0.27418891350762525
+          },
+          "landmarks": [
+            {
+              "id": "tram",
+              "center_delta": 0.15684705926474998,
+              "flag": true,
+              "area_ratio": 0.40204678362573093
+            },
+            {
+              "id": "clock",
+              "center_delta": 0.08280247580839598,
+              "flag": false,
+              "area_ratio": 0.7240740740740741
+            },
+            {
+              "id": "deep avenue",
+              "center_delta": 0.06324555320336761,
+              "flag": false
+            },
+            {
+              "id": "kiosk",
+              "center_delta": 0.1739798838946618,
+              "flag": true,
+              "area_ratio": 1.212192569335426
+            }
+          ],
+          "light": {
+            "mean_ratio": 1.6810414644474925,
+            "warm_ratio": 3.1799331103678927,
+            "flags": [
+              "GLOBAL_LUMA_DRIFT",
+              "SHADOW_POCKETS_LOST",
+              "WARM_LIGHT_SPREAD",
+              "REGIONAL_LUMA_LEFT"
+            ],
+            "limits": {
+              "mean_ratio_max": 1.35,
+              "mean_ratio_min": 0.7,
+              "dark_loss_max": 0.2,
+              "warm_growth_max": 1.7,
+              "warm_difference_max": 0.1,
+              "regional_delta_max": 0.12
+            }
+          }
+        }
+      ],
+      "technical_proof_sha256": "0a93a6c712c47f7ced499e6cd0c4b93769a0fd0f52067dba1f0305a15221c526",
+      "artifact_sha256": "4c609dd9e601e5b9b50be695f096f152a9a2cfb55d8388abf7dec1f2bf98439b",
+      "visual_parity": "not established by this diagnostic",
+      "disclaimer": "Numerical and manually annotated landmarks are diagnostic, not an aesthetic score; independently verify owner evidence.",
+      "status": "NEEDS_REWORK",
+      "reason": "owner rejected this exact build"
+    },
+    "scope": "artistic pilot review; no claim of full visual parity"
+  },
+  "A05": {
+    "source_commit": "4a658680c3097e6b547f96052b1ebc48c0245f30",
+    "artifact_sha256": "c5743edd92bfcde53cb364bd433db0a9624504aa1de407b4f4cdcbb534033de6",
+    "owner_decision": "rejected",
+    "gate": {
+      "diagnostic_flags": [
+        "hero:sea aperture",
+        "hero:amber lamp",
+        "hero:WARM_LIGHT_SPREAD",
+        "material:aged timber",
+        "material:patinated copper/brass",
+        "material:stained glass"
+      ],
+      "shots": [
+        {
+          "id": "hero",
+          "kind": "hero",
+          "reference": {
+            "mean": 0.1684831341805858,
+            "median": 0.14062588235294118,
+            "p10": 0.045323921568627454,
+            "p90": 0.32928392156862746,
+            "dark": 0.5705555555555556,
+            "bright": 0.027376543209876543,
+            "warm": 0.15308641975308643,
+            "cool": 0.2116358024691358,
+            "left": 0.17422580486564998,
+            "center": 0.18161688939724038,
+            "right": 0.1496067082788671
+          },
+          "candidate": {
+            "mean": 0.17970545703219556,
+            "median": 0.14603529411764707,
+            "p10": 0.03495921568627451,
+            "p90": 0.3759309803921569,
+            "dark": 0.5370370370370371,
+            "bright": 0.048796296296296296,
+            "warm": 0.276358024691358,
+            "cool": 0.28521604938271605,
+            "left": 0.2051698843137255,
+            "center": 0.20287988736383442,
+            "right": 0.13106659941902687
+          },
+          "landmarks": [
+            {
+              "id": "spiral stair",
+              "center_delta": 0.08189169677079595,
+              "flag": false,
+              "area_ratio": 0.637001499250375
+            },
+            {
+              "id": "mechanism",
+              "center_delta": 0.04981214711292823,
+              "flag": false,
+              "area_ratio": 0.8994708994708995
+            },
+            {
+              "id": "sea aperture",
+              "center_delta": 0.14317821063276354,
+              "flag": true
+            },
+            {
+              "id": "amber lamp",
+              "center_delta": 0.19780040444852479,
+              "flag": true
+            }
+          ],
+          "light": {
+            "mean_ratio": 1.0666079896138525,
+            "warm_ratio": 1.8052419354838707,
+            "flags": [
+              "WARM_LIGHT_SPREAD"
+            ],
+            "limits": {
+              "mean_ratio_max": 1.35,
+              "mean_ratio_min": 0.7,
+              "dark_loss_max": 0.2,
+              "warm_growth_max": 1.7,
+              "warm_difference_max": 0.1,
+              "regional_delta_max": 0.12
+            }
+          }
+        }
+      ],
+      "technical_proof_sha256": "e264cfb121d6b1d563a5d038790cd44a4e6a85a949b223c48d98199cd45f8bba",
+      "artifact_sha256": "c5743edd92bfcde53cb364bd433db0a9624504aa1de407b4f4cdcbb534033de6",
+      "visual_parity": "not established by this diagnostic",
+      "disclaimer": "Numerical and manually annotated landmarks are diagnostic, not an aesthetic score; independently verify owner evidence.",
+      "status": "NEEDS_REWORK",
+      "reason": "owner rejected this exact build"
+    },
+    "scope": "artistic pilot review; no claim of full visual parity"
+  }
+}
