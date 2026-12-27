@@ -135,7 +135,7 @@ rows=[
  row('W07','needs-rework','Local wave attenuation near registered anchors; actual phase movement. Full dynamic fluid boundary and clipping negatives not demonstrated.',contact=C0,motion=W),
  row('W08','needs-rework','Real cobbles, sleeper grade and grounded timber visible through water; shore geometry and complete debris physical audit still open.',contact=C0,macro=M),
  row('W09','observed-pass','Seven independently masked frozen source/reflector A/B pairs rerun; all seven exact on restoration and no source spill flags. Scope selected hero only.',**{'reflection-ab':A,'source-ab':A}),
- row('Q01','observed-pass','Exact reference and R4 baseline hashes, frozen pose/time/exposure and candidate SHA anchored; no artistic similarity claim.',**{'frozen-contract':F,'matched-hero':H}),
+ row('Q01','observed-pass','Exact reference and R7 native baseline hashes, frozen pose/time/exposure and candidate SHA anchored; no artistic similarity claim.',**{'frozen-contract':F,'matched-hero':H}),
  row('Q03','needs-rework','Native close/far, neutral macro, orientation and sampled route; continuous traversal and full macro inventory pending.',**{'near-far':M,'macro':N,'walkthrough':W,'portrait':P}),
  row('Q05','needs-rework','551 conservative route samples plus grade contacts; not full mesh or all solid bodies.',contact=C0,walkthrough=W),
  row('Q07','needs-rework','Actual HQ/compact and near batch gates; full all-object mobile LOD and independent run-time GPU performance not proved.',optimization=B,**{'near-far':M}),
