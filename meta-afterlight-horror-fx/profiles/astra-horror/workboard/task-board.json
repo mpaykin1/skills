@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 38,
-  "updated_utc": "2026-12-27T15:37:00Z",
+  "revision": 39,
+  "updated_utc": "2026-12-27T15:54:00Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1094,22 +1094,28 @@
       "acceptance": [
         "Three native variants per accepted family and source-space stability, exact unchanged geometry/route/light except explicitly scoped material effects, actual A/B and matched visual proofs; separate source, not all85 or full STD08 DONE."
       ],
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "dependencies": [
         "G01"
       ],
-      "note": "Independent source scope only. R7 integration will merge clock+skyline, correct camera/lighting; no overlapping edits. No owner screenshot.",
+      "note": "Source-only #374 independent legacy stone/roof/rail. Exact 3 variants, 75 native frames, 65/65 allocation optimization same pixels; 512 rejected close, HQ preserved. Material art flags still open, integrate after R7 exact proof using own wetness, preserve legacyRest and avoid double wet shader. No full STD08 or all85 acceptance.",
       "evidence": [
         {
           "type": "source",
           "uri": "https://github.com/mpaykin1/skills/pull/369",
           "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
           "note": "Exact R5 V2 material flags; candidate only."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/374",
+          "commit": "08a49cd28ec80c1879168d873efb2249c56a4553",
+          "note": "22 exact paths; source module independently verified blob ea50ecd55a55ba7420d62f993003dd44d7997c9d, atlas267315B SHA309f32feb31786a03e60f2147c91d78d9f45f8df50a720288605e86e50bd6366, 3085 meshes/144705 tris geometry exact; 65/65 lossless allocation pixel-exact, 40.108MB retained CPU raw arrays removed at768; 512 near minSSIM .9971453 close .9697093 FAIL. 75 native frames, seven exact re-on, 0 errors. 18 partial source observations, old flags open. No physical iPhone or art parity claim."
         }
       ],
       "owner": "dot-city-material",
       "branch": "lab/dot-a02-std08-legacy-materials",
-      "lease_until": "2026-12-27T18:00:00Z",
+      "lease_until": null,
       "claim_id": "dot-std08-material-source-20261227"
     }
   ]
