@@ -15,6 +15,24 @@ description: "Используй для улучшения 3D-моделей, о
 # Blender Model & Animation Enhancer — v1.9 (Blender + PyMeshLab + Instant Meshes + SkinTokens + Open Mocap + Rigger + Material Maker + glTF Transform + meshoptimizer + glTF Validator)
 
 
+
+## Yoru Reference Modeling — защита пропорций моделей в общем META-конвейере
+
+Единый MIT источник Colin Urban: `integrations/yoru-skillvault/vendor/reference-modeling/scripts/silhouette_metrics.py` и оригинальный LICENSE. Новый read-only `scripts/reference_proportion_bridge.py` использует именно общую копию и проверяет её SHA256. Полный checkout mpaykin1/skills обязателен; не копировать vendor в другие пакеты. Blender 4.3.2 подтверждён локальным запуском.
+
+Порядок совместной работы: утверждённый исходник Monster Anatomy 3D / Architecture Forge / Mechanism Forge → измерение пропорций исходника → улучшение в Blender (не менять ID и базовые единицы) → измерение кандидата → glTF Quality Gate → Atlas Lithium → визуальное сравнение в игровом ракурсе. Возвращать отклонения формы в скилл-владелец, не скрывать их изменением текстур или камеры.
+
+Из корня пакета в полном checkout:
+```sh
+set -o pipefail
+blender -b --factory-startup --python-exit-code 2 -P scripts/reference_proportion_bridge.py -- --asset-id monster-01 --glb approved.glb | python -c 'import sys,json; s=[x.split("=",1)[1] for x in sys.stdin if x.startswith("META_REFERENCE_JSON=")]; assert len(s)==1; print(json.dumps(json.loads(s[0])))' > /tmp/meta-reference.json
+blender -b --factory-startup --python-exit-code 2 -P scripts/reference_proportion_bridge.py -- --asset-id monster-01 --glb candidate.glb --reference /tmp/meta-reference.json --tolerance 0.05
+```
+Заменить имена и допуск фактическими утверждёнными параметрами. При существующем .blend запускать без --glb, с явным --mesh NAME... и одинаковыми кадром/субкадром, единицами, осями, origin и набором mesh ID. GLB импортируется в отдельном процессе, меряются только именованные mesh nodes исходного GLB, а не Blender-helpers. Отсутствие однозначных имён или несогласованность опорных данных блокирует автоматическое сравнение. Запрещены URI и компрессия Meshopt/Draco до независимого полного декодирования (не использовать неизвестный fallback). Результат отражает мировые диапазоны X/Z на **базовых вершинах**, не оценённую позу, глубину Y, силуэт IoU, риг, текстуры, анатомию или визуальную точность. `two_axis_within_tolerance` — только два измерения, не выпуск; `release_gate` всегда not_evaluated. Сохранять SHA входа и использовать согласованный исходник, не сравнивать разные модели. Проверка не заменяет многовидовой контроль и существующий validator.
+
+Фактическая проверка на разрешённом исходном Ironback: 6 mesh nodes, оригинал против повторного импорта — без отклонений; преднамеренная правка масштаба Horn +20% на временной сцене выявлена (допуск 5%). Meshopt-версия заблокирована до декодирования; исходные файлы не изменены и не опубликованы. Настоящая оптимизация и проверка игры ещё не проводились.
+
+
 ## meshoptimizer / gltfpack — v1.8 (ninth open-source integration)
 
 Read `references/MESHOPTIMIZER_BRIDGE.md`. The project `zeux/meshoptimizer` (MIT) adds a second real, optional postprocessor **after** Blender/glTF Transform. It optimizes GLB vertex cache/fetch layout and can opt-in to compressed buffers or smaller web textures. This skill calls the official `gltfpack` native executable; it does not bundle or simulate meshoptimizer.
