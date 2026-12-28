@@ -1,0 +1,1787 @@
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/SOL-A02-WORK.md b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/SOL-A02-WORK.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9dea69d3cc1a39b6dfe6c274a6e9340b02ddebb3
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/SOL-A02-WORK.md
+@@ -0,0 +1,64 @@
++# SOL-A02 · растительность и контактные переходы
++
++Рабочий срез M17, A04 и M16 от коммита R16 `d984ba6f7d7db6f6a77f488e2fbe031dbd295db6`. Вход R16 подключает один модуль. Он хранит старые восемь групп плюща для обратимого переключения, сажает новые ветвящиеся побеги на треугольники опор, выращивает объёмные пучки и корешки на влажных поверхностях, затем добавляет контактное намокание камня и дерева и локальный сток от металлических деталей рельсов.
++
++## Сборка и диагностика
++
++Из распакованного рабочего комплекта установите зависимости командой `npm ci --prefix w12-recovery/w8/tools/esbuild-local`. Затем выполните `python drowned-city-reference-round16/build-sol.py`. Скрипт использует esbuild 0.25.12 и точный встроенный worker R16, пишет HQ перед compact и печатает SHA‑256. Два исходных HTML R16 служат шаблонами и сохраняют прежние хэши.
++
++`?sol-base` запускает сцену со старым плющом. В браузере `solSource(true|false)` переключает модуль, `solRust(true|false)` отключает и возвращает только следы ржавчины. `solProbe()` возвращает факторы роста, координаты, вершины креплений и источники следов. `solCollisionAudit([1.15, 1.6, 2.05, 2.5, 2.95])` запускает диагностические проверки пересечения треугольников. Счётчики треугольных пар не равны количеству уникальных дефектов. Проверка отмечает близость к точкам роста и оставляет соединения при подсчёте пересечений органики.
++
++`node drowned-city-reference-round16/verify-sol.cjs` использует установленный Playwright и Chromium, фиксирует камеры и фазу из контракта R16 и сохраняет кадры и JSON рядом с каталогом сцены. `SOL_QA_MATCH` фильтрует имя прогона, `SOL_QA_HERO_ONLY=1` пропускает дополнительные ракурсы, `SOL_QA_OUTPUT` задаёт каталог результатов, а `SOL_QA_MASKS=1` добавляет восемь кадров с поочерёдно отключёнными источниками для ландшафтного HQ.
++
++## Статус приёмки первого прохода
++
++- **M17 — NEEDS_REWORK.** Требуются карты факторов с фактическими сравнениями в макро при нейтральном свете. Фактор возраста задан по типу поверхности.
++- **A04 — NEEDS_REWORK.** Требуются разделение допустимых и недопустимых контактов, проверка всех зон роста, полный контроль динамики, оптический поток и прохождение Q05.
++- **M16 — NEEDS_REWORK.** Переходы реализованы на выбранных поверхностях. Покрытие контактов всей сцены и отрицательный тест в макро требуют отдельной верификации. Восемь исходных масок на фиксированном ландшафтном HQ проверены.
++
++Проверка BVH охватывает выбранные дискретные фазы и рёбра треугольников. Компланарные пересечения, полное вложение, гибкие и инстансированные объекты и поверхность воды требуют дополнительного контроля. Q10 остаётся художественным подтверждением владельца. Промежуточные кадры сохраняются для внутренней проверки.
++
++## Исходные результаты до исправлений
++
++В Chromium SwiftShader при фиксированной ландшафтной камере R16 образцы HQ ON и reON совпали побитово. OFF отличался от исходного HQ R16 на 1 376 из 413 560 пикселей. Отключение ржавчины изменило 717 пикселей.
++
++Модуль создал 279 участков мха, 21 крепление в восьми группах плюща и 14 источников ржавчины на креплениях рельсов. BVH на пяти фазах зарегистрировал по 1 129 пересекающихся пар треугольников с твёрдой геометрией вне окрестностей точек роста. Среди контактов есть кабельные изоляторы. Q05 остаётся открытым.
++
++Портретная сборка compact инициализировала материалы. Первый кадр не завершился, и Chromium сообщил о NaN в ограничивающей сфере геометрии. Проверки восьми исходных масок и полноценная художественная приёмка остаются открытыми.
++
++## Исправления после первого прогона
++
++Контактные материалы привязываются после штатной пакетной сборки R16. OFF возвращает исходные объекты материалов, сохраняя разбиение на пакеты. В смешанном пакете города контактный слой ограничен диапазонами треугольников исходных опор. После обновления карт исходные и контактные материалы используют актуальные текстуры.
++
++Портрет использует фиксированную фазу 1.15 с из ландшафтного контракта, поскольку в R16 для портрета указаны отдельные камера и FOV, но не отдельное время. В Chromium SwiftShader первые OFF-кадры совпали побитово с R16 в ландшафтном HQ (844×490) и портретном compact (390×844). Кадр ON портретного compact также отрисовался.
++
++Положение побегов, отдельные листья мха и корешки подбираются по пересечениям с действительными треугольниками сцены. Приоритет отдан переносу точки крепления, повороту и изменению изгиба. Все 21 крепление и 279 участков мха сохранены. Эта подгонка — часть генерации, независимый BVH-аудит по-прежнему проверяет результат.
++
++В итоговом HQ на пяти фазах зарегистрировано по 8 пар с твёрдой геометрией вне окрестностей крепления вместо прежних 1 129. Оставшиеся пары относятся к двум локальным контактам мха с каменной геометрией. Пересечения внутри органики включают естественные соединения и ещё требуют попарной квалификации. Q05 остаётся открытым.
++
++Портретный compact повторил исходный кадр после обратного переключения и восстановил ON побитово. При отключении ржавчины изменились 724 пикселя в ландшафтном HQ и 2 346 пикселей в портретном compact. В отрисованных кадрах этих двух прогонов не зарегистрировано ошибок WebGL или внешних HTTP-запросов.
++
++Все восемь источников света и воды прошли пороги масок из замороженного контракта R16 на ландшафтном HQ. Максимальная доля изменённых пикселей за пределами маски составила 1,39% для холодного источника трамвая при лимите 15%. После восстановления восьми источников изображение совпало с ON побитово. Каждый из двух автономных HTML занимает 410 009 байт.
++
++
++## Проверки текущей сборки
++
++- **M17.** Сняты нативные макрокадры той же геометрии R16 и SOL, карты влажности, глубины шва, тени и возраста. Возраст свежего среза определяется по вскрытию реальной грани относительно исходного камня. На 6 свежих и 276 сухих участках из выборки мох отсутствует. Мох появился на 146 из 769 влажных проб и на 86 из 173 проб в углублениях. Карты и образцы хранятся локально.
++- **A04.** 21 крепление в восьми исходных зонах, отдельные трубы стеблей и ветвей, изогнутые листья и корешки. Проверены 35 пар кадров WebGL при 24 кадрах/с с оптическим потоком Лукаса–Канаде. Все 36 кадров различны, 95-й процентиль измеренного потока составил 0,245 пикселя за кадр. По координатам концов 21 побега максимальная скорость 0,069 м/с, максимальный jerk 0,169 м/с³.
++- **M16.** Поочерёдное отключение стока, намокания дерева, намокания камня и грязи изменило 17 868, 33 932, 55 992 и 2 770 пикселей соответственно в фиксированных нейтральных макрокадрах. Каждый восстановленный кадр совпал побитово. Независимая проверка стока дала различимый след на всех 12 изолированных фрагментах каменного приёмника. Грязь рассчитана по 136 влажным углублениям, направление стока связано с нормалью камня и координатами металлического крепления.
++
++На 14 фазах 0–5,4 с, включая промежуточные, нет пересекающихся пар с твёрдыми телами вне допустимой области крепления и нет запрещённых пересечений внутри растительности. Аудит проверяет фактическую геометрию, включая стекло, и проверяет площадь компланарного наложения. Допустимые контакты ветвей и листьев определяются по конкретным родительским деталям и радиусам их стыков. Вода учитывается как полоса фактической амплитуды ±0,01026 м вокруг уровня 0,225 м. Проверка дискретная и не доказывает отсутствие полностью вложенного фрагмента без пересечения поверхностей. Инстансированная и гибкая геометрия вне BVH.
++
++`verify-sol-detail.cjs` пишет нативные доказательства. `python analyze-sol-detail.py <папка>` рассчитывает дифференциалы и оптический поток при установленных NumPy, Pillow и SciPy. `verify-sol-modes.cjs` проверяет фиксированные ракурсы и сенсорный сценарий в Chromium. Ни один из скриптов не публикует кадры. Итоговые HQ и compact весят 417 157 байт каждый. Q10 остаётся отдельной художественной приёмкой владельца.
++
++## Техническая сдача M17, A04 и M16
++
++| Критерий | Статус технической проверки |
++| --- | --- |
++| M17 | PASS. Есть отрисовка фактической геометрии и контроль влажных, сухих, теневых и свежих участков. |
++| A04 | PASS. Все восемь исходных зон сохранены. Оптический поток измерен по нативным кадрам. Аудит органики и твёрдой геометрии дал ноль запрещённых пар на 14 фазах. |
++| M16 | PASS. Проверены сток с металла на камень, намокание дерева и кладки у воды и грязь в швах. Для каждого перехода есть независимое отключение и восстановление. |
++
++OFF совпал с R16 побитово в HQ 844×490 и compact 390×844. Повторный ON совпал с исходным ON. Все восемь масок света и воды уложились в прежние пороги, общий кадр после восстановления источников совпал побитово. Во всех четырёх режимах Chromium сохранены 23 комнаты и точный возврат к исходному ракурсу. В портретном compact реальное касание выбрало крышу киоска, орбита изменила кадр, щипок уменьшил дистанцию с 7,007 до 3,607 м, а выход вернул точные камеру и фазу.
++
++Итоговые файлы доказательств содержат размеры, хэши, измерения и ограничения проверки. Художественная приёмка владельца Q10 и статус остальных критериев A02 остаются отдельными.
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/analyze-sol-detail.py b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/analyze-sol-detail.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5b0ca9ec129df2e6688f14b09770a1c447a789d
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/analyze-sol-detail.py
+@@ -0,0 +1,90 @@
++"""Analyze native local evidence without publishing images."""
++import json
++from math import sin
++from pathlib import Path
++import sys
++
++import numpy as np
++from PIL import Image
++from scipy.ndimage import gaussian_filter
++
++work = Path(sys.argv[1])
++detail = json.loads((work/'detail.json').read_text())
++
++def read(name):
++    return np.asarray(Image.open(work/(name + '.png')).convert('RGB'), dtype=np.float64)
++
++def differential(name, control):
++    a, b, restore = map(read,(name+'-sol',name+'-without-'+control,name+'-restored-'+control))
++    delta = abs(a-b).max(axis=2)
++    return {'changedPixels':int((delta > 0).sum()),'peakChannelDelta':int(delta.max()),
++            'restoredExactly':bool(np.array_equal(a,restore))}
++
++def dense_flow(a, b):
++    """Pyramidal Lucas–Kanade would be excessive at the small measured step."""
++    a = gaussian_filter(a, .8)
++    b = gaussian_filter(b, .8)
++    gy, gx = np.gradient((a+b)/2)
++    gt = b-a
++    xx,yy,xy = (gaussian_filter(q,2) for q in (gx*gx,gy*gy,gx*gy))
++    xt,yt = (gaussian_filter(q,2) for q in (gx*gt,gy*gt))
++    determinant = xx*yy-xy*xy
++    retained = (determinant > .12) & ((xx+yy)>.90)
++    vx = (xy*yt-yy*xt)[retained]/determinant[retained]
++    vy = (xy*xt-xx*yt)[retained]/determinant[retained]
++    return np.hypot(vx,vy)
++
++names = list(detail['motion'])
++shot = [read(name).mean(axis=2) for name in names]
++motion = [dense_flow(a,b) for a,b in zip(shot,shot[1:])]
++usable = [i for i in motion if len(i)]
++velocities = np.concatenate(usable) if usable else np.array([])
++fps = detail['motionFps']
++step = 1/fps
++tracks = []
++for sample in detail['probe']['motionSamples']:
++    x,y,z = sample['point']
++    weight, phase = sample['weight'],sample['phase']
++    def coordinate(t):
++        return np.array([x+weight*(.019*sin(t*1.17+phase)+.009*sin(t*2.03+phase*1.7)),
++                         y,z+weight*.014*sin(t*.93+phase+1.1)])
++    points = np.array([coordinate(detail['frames'][name]['time']) for name in names])
++    tracks.append({
++        'peakSpeedMps':float(np.linalg.norm(np.diff(points,axis=0),axis=1).max()/step),
++        'peakJerkMps3':float(np.linalg.norm(np.diff(points,n=3,axis=0),axis=1).max()/step**3)
++    })
++
++factors = detail['probe']['factors']
++classes = {
++    'fresh':lambda a:a['fresh'],
++    'weathered':lambda a:a['age']>=.85,
++    'dry':lambda a:a['moisture']<=.22,
++    'wet':lambda a:a['moisture']>=.68,
++    'shade':lambda a:a['shade']>=.99,
++    'open':lambda a:a['shade']<=.72,
++    'recessed':lambda a:a['recess']>=.28
++}
++conditions = {}
++for name, condition in classes.items():
++    subset = [x for x in factors if condition(x)]
++    count = sum(x['accepted'] for x in subset)
++    conditions[name] = {'samples':len(subset),'accepted':count,
++        'rate':count/len(subset) if subset else None}
++
++runoff = {}
++for name in detail['frames']:
++    if name.startswith('runoff-') and name[7:-3].isdigit() and name.endswith('-on'):
++        delta = abs(read(name) - read(name[:-2]+'off')).max(axis=2)
++        runoff[name[:-3]] = {'changedPixels':int((delta > 0).sum()),'peakChannelDelta':int(delta.max())}
++
++result = {'isolatedStoneRunoff':runoff,'buildSha256':detail['buildSha256'],'frames':len(detail['frames']),'errors':detail['errors'],
++    'networkRequests':detail['requests'],'conditions':conditions,
++    'contactSources':{name+'/'+role:differential(name,role) for name,role in
++                      [('runoff','rust'),('wood','water'),('stone','water'),('soil','soil')]},
++    'wind':{'fps':fps,'pairs':len(motion),'usablePairs':len(usable),'uniqueFrames':len(set(detail['motion'].values())),
++            'flowPixelsMedian':float(np.median(velocities)) if len(velocities) else None,
++            'flowPixelsP95':float(np.quantile(velocities,.95)) if len(velocities) else None,
++            'tipTracks':tracks},
++    'fixedSourceAudit':detail.get('collision')}
++(work/'detail-analysis.json').write_text(json.dumps(result,indent=2)+'\n')
++print(json.dumps({k:v for k,v in result.items() if k!='fixedSourceAudit'}, indent=2))
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/build-sol.py b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/build-sol.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..78f7bc6499bba51b6214aada89257d4d4ae95daa
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/build-sol.py
+@@ -0,0 +1,28 @@
++"""Produce standalone SOL-A02 builds without overwriting the frozen R16 builds."""
++from pathlib import Path
++import base64
++import gzip
++import hashlib
++import subprocess
++
++scene = Path(__file__).resolve().parent
++tools = scene.parent / 'w12-recovery/w8/tools/esbuild-local'
++esbuild = tools / 'node_modules/esbuild/bin/esbuild'
++if not esbuild.exists():
++    raise SystemExit(f'Install the pinned dependency with npm ci --prefix {tools}')
++
++entry = '\n'.join((scene / name).read_text() for name in
++                  ('entry-head.mjs', 'art-kit.source.js', 'entry-tail.mjs'))
++bundle = subprocess.run(
++    [str(esbuild), '--bundle', '--minify', '--format=iife', '--loader=js', '--sourcefile=entry.mjs'],
++    cwd=scene, input=entry.encode(), capture_output=True, check=True
++).stdout
++packed = base64.b64encode(gzip.compress(bundle, compresslevel=9, mtime=0)).decode()
++for mode in ('hq', 'compact'):
++    original = (scene / f'Drowned-City-Surface-Forge-{mode}.html').read_text()
++    before, packed_original = original.split('const packed="', 1)
++    _, after = packed_original.split('"', 1)
++    output = scene / f'SOL-A02-{mode}.html'
++    data = (before + 'const packed="' + packed + '"' + after).encode()
++    output.write_bytes(data)
++    print(f'{output.name} {len(data)} {hashlib.sha256(data).hexdigest()}')
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-head.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-head.mjs
+index e82bb85103590d0fac728f04dd678405db3e63ce..83115a6cec823936d1c6ac5524b0e63d760181ef 100644
+--- a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-head.mjs
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-head.mjs
+@@ -25,3 +25,5 @@ import {createClockComposition,CLOCK_PLACEMENT,clockLocalIdentity} from './clock
+ import {installHangingCableSource} from './hanging-cable-source.mjs';
+ 
+ import {installTramWeatheredEnamel} from './tram-weathered-enamel.mjs';
++
++import {installSolVegetation} from './sol-vegetation.mjs';
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-tail.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-tail.mjs
+index e1e53f63e53ca3b94a82e33061ddcad39c2e1f77..42375ffdbe06b281ea1589443c539df157bb21b1 100644
+--- a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-tail.mjs
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/entry-tail.mjs
+@@ -60,7 +60,7 @@ function surfaceDigest(){let h=2166136261;for(const o of surf){for(const a of [.
+ function sampleRoute(){let hit=0,min=Infinity;for(let i=0;i<=550;i++){const p=V(-.10,1.52,7.20-i*.05);if(collision(p))hit++;for(const o of colliders){const b=o.userData.aabb;if(!b||p.y+.23<b.min.y||p.y-.82>b.max.y)continue;const dx=Math.max(b.min.x-p.x,0,p.x-b.max.x),dz=Math.max(b.min.z-p.z,0,p.z-b.max.z);min=Math.min(min,Math.hypot(dx,dz))}}return{samples:551,collisionHits:hit,minCenterDistance:min,scope:'camera cylinder vs conservative world AABBs, not complete mesh physics'}}
+ function pickRoot(o){let q=o;while(q){if(componentRoots.has(q)||pickRoots.includes(q)||q.userData.surfaceParts)return q;q=q.parent}return null}
+ function startInspect(hit,force=null){let selected=force||pickRoot(hit.object);if(!selected)return false;let obj,desc;const owner=cityOwner(selected,hit.faceIndex);if(owner){obj=owner.clone(true);obj.visible=true;obj.applyMatrix4(owner.parent.matrixWorld);desc=owner.name}else if(selected.userData.surfaceParts){const ext=extractPlate(T,selected,hit.faceIndex);if(!ext)return false;obj=ext.mesh;obj.applyMatrix4(selected.matrixWorld);desc=selected.name+' / '+ext.part.role}else{obj=selected.clone(true);if(!selected.visible&&root.children.includes(selected))obj.visible=true;obj.applyMatrix4(selected.parent.matrixWorld);desc=selected.name}
+- const saved={pos:camPos.clone(),yaw,pitch,goal:goal?.clone()??null,time:lastTime},bbox=new T.Box3().setFromObject(obj,true),center=bbox.getCenter(new T.Vector3()),size=bbox.getSize(new T.Vector3()).length();obj.position.sub(center);inspectScene.add(obj);inspect={obj,saved,angle:.6,el:.28,dist:Math.max(.48,size*1.65),min:Math.max(.12,size*.32),desc};state.inspect=true;state.selected=desc;return true}
++ const saved={pos:camPos.clone(),yaw,pitch,goal:goal?.clone()??null,time:lastTime},bbox=new T.Box3().setFromObject(obj,true),center=bbox.getCenter(new T.Vector3()),size=bbox.getSize(new T.Vector3()).length();obj.position.sub(center);inspectScene.add(obj);inspect={obj,saved,worldCenter:center,angle:.6,el:.28,dist:Math.max(.48,size*1.65),min:Math.max(.12,size*.32),desc};state.inspect=true;state.selected=desc;return true}
+ function exitInspect(){if(!inspect)return;inspectScene.remove(inspect.obj);camPos.copy(inspect.saved.pos);yaw=inspect.saved.yaw;pitch=inspect.saved.pitch;goal=inspect.saved.goal;lastTime=inspect.saved.time;inspect=null;state.inspect=false;state.selected=null;look()}
+ const ray=new T.Raycaster();function tap(x,y){if(inspect){exitInspect();return}ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),camera);const hits=ray.intersectObjects([...surf,...pickRoots],true).filter(h=>visibleTree(h.object));if(hits.length&&startInspect(hits[0]))return;const ground=new T.Plane(V(0,1,0),-.08),p=new T.Vector3();if(ray.ray.intersectPlane(ground,p)){p.x=T.MathUtils.clamp(p.x,-.95,.95);p.z=T.MathUtils.clamp(p.z,-21.2,11.0);p.y=camPos.y;goal=p}}
+ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=icamera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?96:57;camera.updateProjectionMatrix();icamera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+@@ -71,7 +71,8 @@ canvas.addEventListener('pointerup',e=>{const single=touches.size===1;touches.de
+ canvas.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);pinch=0;drag=touches.size>0});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();if(inspect)inspect.dist=T.MathUtils.clamp(inspect.dist*Math.exp(e.deltaY*.001),inspect.min,50);else{let n=camPos.clone().addScaledVector(V(Math.sin(yaw),0,-Math.cos(yaw)),e.deltaY*.004);if(!collision(n))camPos.copy(n)}},{passive:false});
+ const keys=new Set();addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(e.key==='Escape')exitInspect()});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+-function draw(t,dt=0){renderer.info.reset();if(inspect){icamera.position.set(Math.cos(inspect.angle)*Math.cos(inspect.el)*inspect.dist,Math.sin(inspect.el)*inspect.dist,Math.sin(inspect.angle)*Math.cos(inspect.el)*inspect.dist);icamera.lookAt(0,0,0);renderer.render(inspectScene,icamera);state.frames++;return}
++let setSolInspectionOffset=()=>{};
++function draw(t,dt=0){setSolInspectionOffset(inspect?.worldCenter);renderer.info.reset();if(inspect){icamera.position.set(Math.cos(inspect.angle)*Math.cos(inspect.el)*inspect.dist,Math.sin(inspect.el)*inspect.dist,Math.sin(inspect.angle)*Math.cos(inspect.el)*inspect.dist);icamera.lookAt(0,0,0);renderer.render(inspectScene,icamera);state.frames++;return}
+  lastTime=t;timeUniform.value=t;water.material.uniforms.time.value=t;for(const o of motionObjects)o.update(t);if(dust)dust.position.set(.13*Math.sin(t*.17),.15*Math.sin(t*.13),.21*Math.sin(t*.12));if(dt){let delta=V(0,0,0);if(goal){let a=goal.clone().sub(camPos);if(a.length()<.05)goal=null;else delta.add(a.normalize().multiplyScalar(dt*1.4))}const f=V(Math.sin(yaw),0,-Math.cos(yaw));if(keys.has('w')||keys.has('arrowup'))delta.addScaledVector(f,dt*2.6);if(keys.has('s')||keys.has('arrowdown'))delta.addScaledVector(f,-dt*2.6);if(keys.has('a'))delta.addScaledVector(V(-f.z,0,f.x),-dt*1.8);if(keys.has('d'))delta.addScaledVector(V(-f.z,0,f.x),dt*1.8);const trial=camPos.clone().add(delta);if(!collision(trial))camPos.copy(trial);else goal=null}
+  look();const epoch=Math.floor(t*4);if(epoch!==receiverEpoch){receiverEpoch=epoch;water.userData.invalidate();}water.userData.prepareTransmission(camera);renderer.render(scene,camera);state.frames++;
+ }
+@@ -261,6 +262,17 @@ async function main(){
+  
+  // Exact #380 rain source on final pre-batch geometry and actual named lamps. Own RNG, prior 3750 draws retained.
+  const roofRain=createRoofRain(T,root,scene,{water,lights:[archLight,tramLight,...localWarmLights]});motionObjects.push(roofRain);window.roofRainProbe=()=>roofRain.probe();window.roofRainSource=on=>{roofRain.setEnabled(on);water.userData.invalidate();};window.roofRainNegative=on=>{roofRain.setNegative(on);water.userData.invalidate();};
++ const sol=installSolVegetation(T,root,{water,kiosk,timber:debrisPlanks,stones:rubbleRoot,
++   paving:root.children.filter(o=>/Broken flooded paving sector|solid foundation/.test(o.name)),mergeGeometries,masonryLayers});
++ motionObjects.push(sol);
++ setSolInspectionOffset=sol.setInspectionOffset;
++ window.solSource=on=>{sol.set(on);water.userData.initWater();water.userData.invalidate();};
++ window.solRust=on=>{sol.contactSource('rust',on);water.userData.invalidate();};
++ window.solContactSource=(name,on)=>{sol.contactSource(name,on);water.userData.invalidate();};
++ window.solProbe=()=>sol.probe();
++ window.solCollisionAudit=phases=>sol.audit(phases);
++ window.solDetailNames=()=>sol.detailProof(renderer).names();
++ window.solDetailFrame=(name,time,options)=>{frozen=true;sol.setInspectionOffset();sol.update(time);return sol.detailProof(renderer).capture(name,options);};
+  // Exact #382 fog wrapper, above-water mesh + virtual reflected-path only. No extra water surface attenuation.
+  const fogSource=installHeightDepthFog(T,root,{tiers:state.architecture.hillCity.tiers,waterLevel:water.position.y,legacyFog:scene.fog});window.fogSourceMode=v=>{fogSource.mode(v);water.userData.invalidate();};window.fogSourceDebug=v=>{fogSource.debug(v);water.userData.invalidate();};window.fogSourceProbe=()=>fogSource.inspect();window.fogRayProbe=(a,b,m)=>fogSource.probeRay(a,b,m);
+  state.weatherIntegration={roofRain:roofRain.probe(),fog:fogSource.inspect(),legacyRainDraws:3750,removedMistPlanes:3,waterSurfaceAirPath:'HOLD; reflected virtual path includes front leg, no direct surface fog or double attenuation',base:'d29353f8845a29e751c1b1d0c0055fe720b13d45'};
+@@ -268,7 +280,9 @@ async function main(){
+  window.semanticSource=(name,on)=>{if(name==='wet-bounce'){if(!wetBounce.light)throw Error('no actual verified wet light path');wetBounce.light.visible=on;water.userData.invalidate();}else if(name==='kiosk'){for(const q of localWarmLights)q.visible=on;for(const m of kioskTransmittedGlow)m.emissiveIntensity=on?.14:0;contrast.emitter(on);for(const e of warmEmitters){if(e.mesh)e.mesh.visible=on;else {e.mat.color.copy(on?e.color:new T.Color(0x20201d));if(e.emissive)e.mat.emissive.copy(on?e.emissive:new T.Color(0x000000));}}water.material.uniforms.sourceWarm.value=on?1:0;water.userData.invalidate();}else if(name==='cold-arch'){archLight.visible=on;water.userData.invalidate();}else if(name==='cold-tram'){tramLight.visible=on;water.userData.invalidate();}else throw Error('invalid physical source');return {name,on,camera:camPos.toArray(),angles:[yaw,pitch],time:lastTime,exposure:renderer.toneMappingExposure};};
+  root.updateMatrixWorld(true);state.assetIntegration={base:'1d07e64608ad55fd660d6b4898c7c8f73f358f35',clock:{contract:clockBuild.contract,stats:clockBuild.stats,materialManifest:clockBuild.materialManifest,terrainContact:state.clockTerrainContact},tram:auditAsset(T,tram,'tram'),kiosk:auditAsset(T,kiosk,'kiosk'),kioskLamp:{anchor:kioskBuild.lamp.position.toArray(),world:kioskBuild.light.getWorldPosition(V(0,0,0)).toArray(),emitterNames:kioskBuild.emitters.map(o=>o.name),transmissionScatterMaterialCount:kioskTransmittedGlow.size,sourceLight:kioskBuild.light.name},preservedOtherProps:'R6 tram/kiosk exact modules; R7 replaces clock and skyline only; no duplicate dressing'};
+  for(const x of colliders)x.userData.aabb=new T.Box3().setFromObject(x);state.route=sampleRoute();state.plateStats=surf.map(topology);state.surfaceDigest=surfaceDigest();state.materials=24;state.materialUse={};root.traverse(o=>{if(o.isMesh){const name=o.material?.name||'protected original (glass/brass/special)';state.materialUse[name]=(state.materialUse[name]||0)+1}});if(!new URLSearchParams(location.search).has('unbatched')){for(const o of pickRoots)if(o!==tram&&o!==kiosk&&o!==fallenClock&&!o.name.startsWith('Hanging'))mergeStaticRoot(o);
+- state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;if(!masonryQA){for(const q of masonryLayers.chosen){q.src.dispose();}masonryLayers.chosen.length=0;}water.userData.initWater();state.previewReady=true;look();
++ state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;if(!masonryQA){for(const q of masonryLayers.chosen){q.src.dispose();}masonryLayers.chosen.length=0;}sol.bindReceivers(cityBatchMeta);
++ sol.set(!new URLSearchParams(location.search).has('sol-base'));
++ water.userData.initWater();state.previewReady=true;look();
+  let then=performance.now(),t0=then,lastPreviewDraw=-1000;function tick(now){requestAnimationFrame(tick);let dt=Math.min(.05,(now-then)/1000);then=now;if(!frozen&&(state.ready||now-lastPreviewDraw>150)){lastPreviewDraw=now;draw(inspect?lastTime:(now-t0)/1000,dt)}}requestAnimationFrame(tick)
+  window.pose=(t,xyz,angles)=>{frozen=true;exitInspect();camPos.set(...xyz);yaw=angles[0];pitch=angles[1];water.userData.invalidate();draw(t,0);water.userData.invalidate();draw(t,0);return{stats:{...renderer.info.render},selected:state.selected,colliding:collision(camPos)}};
+  // Three independent actual render passes on the current world geometry: neutral solid, silhouette and metric depth.
+@@ -306,7 +320,7 @@ async function main(){
+   transfer(baseMat,next);if(baseMat.isMeshPhysicalMaterial){baseMat.clearcoatRoughnessMap=next.clearcoatRoughnessMap;}
+   for(const [artKey,kind] of Object.entries(replacements))if(kind===job.key)transfer(art[artKey],next);
+   if(job.key==='deep'){fallenClock.traverse(o=>{if(o.isMesh){for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m?.color?.getHex()===0x9c9d8e){m.map=next.map;m.needsUpdate=true;}}})}
+-  root.traverse(o=>{const m=o.material;if(!m||Array.isArray(m))return;let changed=false;for(const [prop,idx] of [['map',0],['normalMap',1],['roughnessMap',2]])if(m[prop]===oldMaps[idx]&&oldMaps[idx]){m[prop]=next[prop];changed=true;}if(changed)m.needsUpdate=true;});for(const old of new Set(oldMaps))old?.dispose();next.dispose();
++  root.traverse(o=>{const m=sol.originalMaterial(o);if(!m||Array.isArray(m))return;let changed=false;for(const [prop,idx] of [['map',0],['normalMap',1],['roughnessMap',2]])if(m[prop]===oldMaps[idx]&&oldMaps[idx]){m[prop]=next[prop];changed=true;}if(changed)m.needsUpdate=true;});sol.syncMaterials();for(const old of new Set(oldMaps))old?.dispose();next.dispose();
+   water?.userData?.invalidate?.();state.detail.finalSizes[job.key]=job.size;state.detail.progress=++completed;
+   if(completed===jobOrder.length){state.detail.readyMs=performance.now()-initial;state.ready=true;}
+  }
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-collision-audit.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-collision-audit.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0850be70d7c66104a66703928880c1bc3d54239
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-collision-audit.mjs
+@@ -0,0 +1,182 @@
++import { applySolWind, isSolPhysicalMesh } from './sol-contact-fit.mjs';
++
++// Check rendered triangles. Only a part's own seating point or named joint can
++// account for a crossing, and only within its physical attachment radius.
++export function auditSolCollisions(T, root, vegetation, phases, waterLevel) {
++  const point = () => new T.Vector3();
++  const meshBox = o => new T.Box3().setFromObject(o);
++  const query = meshBox(vegetation).expandByScalar(.18);
++  const solids = [];
++  const parts = vegetation.children;
++  function visible(o) {
++    for (let p = o; p; p = p.parent) if (!p.visible) return false;
++    return true;
++  }
++  function triangles(o, time) {
++    const {position, solWind} = o.geometry.attributes;
++    const index = o.geometry.index;
++    const vertex = i => {
++      const out = point().fromBufferAttribute(position, i);
++      if (solWind) {
++        const weight = solWind.getX(i);
++        const phase = solWind.getY(i);
++        applySolWind(out,weight,phase,time);
++      }
++      return out.applyMatrix4(o.matrixWorld);
++    };
++    const vertices = Array.from({length: position.count}, (_, i) => vertex(i));
++    const result = [];
++    const sections = o.userData.solSections ?? [];
++    let sectionIndex = 0;
++    for (let i = 0; i < (index?.count ?? position.count); i += 3) {
++      const ids = [i, i + 1, i + 2].map(j => index ? index.getX(j) : j);
++      const p = ids.map(j => vertices[j]);
++      const box = new T.Box3().setFromPoints(p);
++      if (!box.intersectsBox(query)) continue;
++      const face = i / 3;
++      while (sectionIndex < sections.length - 1 && sections[sectionIndex].end <= face) sectionIndex++;
++      result.push({ids, p, box, o, face, part:sections[sectionIndex]});
++    }
++    return result;
++  }
++  function makeTree(items) {
++    if (!items.length) return null;
++    const box = new T.Box3();
++    for (const item of items) box.union(item.box);
++    if (items.length < 12) return {box,items};
++    const size = box.getSize(point());
++    const axis = size.x >= size.y && size.x >= size.z ? 'x' : size.y >= size.z ? 'y' : 'z';
++    items.sort((a,b) => a.box.min[axis] + a.box.max[axis] - b.box.min[axis] - b.box.max[axis]);
++    const mid = items.length >> 1;
++    return {box, left:makeTree(items.slice(0,mid)), right:makeTree(items.slice(mid))};
++  }
++  function visit(node, box, callback) {
++    if (!node || !node.box.intersectsBox(box)) return;
++    if (node.items) {
++      for (const item of node.items) if (item.box.intersectsBox(box)) callback(item);
++      return;
++    }
++    visit(node.left, box, callback);
++    visit(node.right, box, callback);
++  }
++  const ray = new T.Ray();
++  const dir = point();
++  const hit = point();
++  const normalA = point();
++  const normalB = point();
++  const scratch = point();
++  function coplanarArea(a,b,allowed) {
++    normalA.subVectors(a[1],a[0]).cross(scratch.subVectors(a[2],a[0]));
++    normalB.subVectors(b[1],b[0]).cross(scratch.subVectors(b[2],b[0]));
++    if (normalA.lengthSq() < 1e-18 || normalB.lengthSq() < 1e-18) return false;
++    normalA.normalize();
++    normalB.normalize();
++    if (Math.abs(normalA.dot(normalB)) < 1 - 1e-7 ||
++        b.some(p => Math.abs(normalA.dot(scratch.subVectors(p,a[0]))) > 1e-7)) return false;
++    let drop = 'x';
++    if (Math.abs(normalA.y) > Math.abs(normalA[drop])) drop = 'y';
++    if (Math.abs(normalA.z) > Math.abs(normalA[drop])) drop = 'z';
++    const [x,y] = ['x','y','z'].filter(axis => axis !== drop);
++    const orient = (p,q,r) => (q[x]-p[x])*(r[y]-p[y]) - (q[y]-p[y])*(r[x]-p[x]);
++    const winding = Math.sign(orient(...b));
++    let polygon = a;
++    for (let i = 0; i < 3; i++) {
++      const next = [];
++      const u = b[i];
++      const v = b[(i+1)%3];
++      for (let j = 0; j < polygon.length; j++) {
++        const p = polygon[j];
++        const q = polygon[(j+1)%polygon.length];
++        const dp = orient(u,v,p) * winding;
++        const dq = orient(u,v,q) * winding;
++        if (dp >= 0) next.push(p);
++        if ((dp < 0) !== (dq < 0)) next.push(p.clone().lerp(q,dp/(dp-dq)));
++      }
++      polygon = next;
++      if (polygon.length < 3) return false;
++    }
++    let area = 0;
++    for (let i = 1; i+1 < polygon.length; i++) area += Math.abs(orient(polygon[0],polygon[i],polygon[i+1]))*.5;
++    if (area <= 1e-12) return false;
++    const outside = allowed ? polygon.find(p => !allowed(p)) : polygon[0];
++    if (!outside) return false;
++    hit.copy(outside);
++    return true;
++  }
++  function crossing(a,b,allowed) {
++    for (const [from,to] of [[a,b],[b,a]]) {
++      for (let i = 0; i < 3; i++) {
++        const start = from[i];
++        const length = dir.subVectors(from[(i + 1) % 3], start).length();
++        if (length < 1e-8) continue;
++        ray.set(start, dir.divideScalar(length));
++        if (ray.intersectTriangle(...to, false, hit) && start.distanceToSquared(hit) <= (length + 1e-7) ** 2 &&
++            (!allowed || !allowed(hit))) return true;
++      }
++    }
++    return coplanarArea(a,b,allowed);
++  }
++  root.updateMatrixWorld(true);
++  root.traverse(o => {
++    if (!isSolPhysicalMesh(o) || o.parent === vegetation || !visible(o) || !meshBox(o).intersectsBox(query)) return;
++    solids.push(...triangles(o, 0));
++  });
++  const staticTree = makeTree(solids);
++  return {staticTriangles:solids.length, phases:phases.map(time => {
++    const moving = parts.flatMap(o => triangles(o, time));
++    const organics = makeTree(moving.slice());
++    // The R16 water vertex shader's five wave amplitudes bound its vertical displacement.
++    const waveEnvelopeM = .0039 + .0027 + .0019 + .0012 + .0008 * .70;
++    const submerged = {minY:Infinity, entirelyBelow:0, shoreBand:0};
++    const report = {time, organicTriangles:moving.length, testedPairs:0, nearGrowthAnchor:0,
++      otherSolidCrossings:0, distinctOrganicCrossings:0, deliberateJointPairs:0, rawOrganicPairs:0, bySolid:{}, byOrganic:{}, organicExamples:[], examples:[]};
++    for (const triangle of moving) {
++      submerged.minY = Math.min(submerged.minY,triangle.box.min.y);
++      if (triangle.box.max.y < waterLevel - waveEnvelopeM) submerged.entirelyBelow++;
++      else if (triangle.box.min.y <= waterLevel + waveEnvelopeM) submerged.shoreBand++;
++      const mount = triangle.part?.mount;
++      const anchor = mount ? point().fromArray(mount.point) : null;
++      visit(staticTree, triangle.box, solid => {
++        report.testedPairs++;
++        if (!crossing(triangle.p, solid.p)) return;
++        if (mount && !crossing(triangle.p,solid.p,p => anchor.distanceToSquared(p) <= mount.radius ** 2)) {
++          report.nearGrowthAnchor++;
++          return;
++        }
++        report.otherSolidCrossings++;
++        const label = triangle.o.name + ' / ' + solid.o.name;
++        report.bySolid[label] = (report.bySolid[label] || 0) + 1;
++        if (report.examples.length < 32) report.examples.push({
++          kind:'solid', part:triangle.o.name, other:solid.o.name, point:hit.toArray(),partId:triangle.part?.id,mount:triangle.part?.mount,fitCrossings:triangle.part?.fitCrossings
++        });
++      });
++      visit(organics, triangle.box, other => {
++        if (other.o.id < triangle.o.id || (other.o === triangle.o &&
++            (other.face <= triangle.face || other.ids.some(id => triangle.ids.includes(id))))) return;
++        report.testedPairs++;
++        if (!crossing(triangle.p,other.p)) return;
++        report.rawOrganicPairs++;
++        const a = triangle.part?.joint;
++        const b = other.part?.joint;
++        const joint = a && a.parent === other.part?.id ? a : b && b.parent === triangle.part?.id ? b : null;
++        if (joint) {
++          const attachment = applySolWind(point().fromArray(joint.point),joint.weight,joint.phase,time);
++          if (!crossing(triangle.p,other.p,p => attachment.distanceToSquared(p) <= joint.radius ** 2)) {
++            report.deliberateJointPairs++;
++            return;
++          }
++        }
++        report.distinctOrganicCrossings++;
++        const label = triangle.o.name + ' / ' + other.o.name;
++        report.byOrganic[label] = (report.byOrganic[label] || 0) + 1;
++        if (report.organicExamples.length < 36) report.organicExamples.push({
++          point:hit.toArray(),part:triangle.part,other:other.part,firstFace:triangle.face,secondFace:other.face
++        });
++      });
++    }
++    report.waterContact = {level:waterLevel,waveEnvelopeM,...submerged};
++    return report;
++  }), limitations:['Discrete and intermediate sampled phases', 'Uncrossed triangles entirely inside closed solids are not measured',
++    'Instanced or flexible assets are outside the solid BVH; water is reported as a wave-height envelope',
++    'Seating on one of several surfaces near a mounting point requires manual confirmation']};
++}
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-contact-fit.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-contact-fit.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4196d73e804d68ddfaadd0a1a521266e0672a206
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-contact-fit.mjs
+@@ -0,0 +1,194 @@
++export function isSolPhysicalMesh(mesh) {
++  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++  return mesh.isMesh && !mesh.isInstancedMesh && !mesh.userData.flexible && materials.some(material =>
++    material && !material.isShaderMaterial &&
++    (!material.transparent || /glass|glazing|glazed pane/i.test(material.name)));
++}
++
++// Read the actual pre-batch triangles near a plant, including glass and the cable fittings.
++export function makeSolContactFit(T, root, excluded) {
++  const solids = [];
++  root.updateMatrixWorld(true);
++  root.traverseVisible(mesh => {
++    if (!isSolPhysicalMesh(mesh) || excluded.has(mesh) || excluded.has(mesh.parent)) return;
++    const bounds = new T.Box3().setFromObject(mesh);
++    if (!bounds.isEmpty()) solids.push({mesh, bounds});
++  });
++  const ray = new T.Ray();
++  const direction = new T.Vector3();
++  const intersection = new T.Vector3();
++
++  function triangleEdges(a, b, anchor, allowedRadius) {
++    for (let i = 0; i < 3; i++) {
++      const origin = a[i];
++      const length = direction.subVectors(a[(i + 1) % 3], origin).length();
++      if (length < 1e-8) continue;
++      ray.set(origin, direction.divideScalar(length));
++      if (ray.intersectTriangle(...b, false, intersection) &&
++          origin.distanceToSquared(intersection) <= (length + 1e-7) ** 2 &&
++          (!anchor || anchor.distanceToSquared(intersection) > allowedRadius ** 2)) return true;
++    }
++    return false;
++  }
++
++  function prepare(box) {
++    const nearby = [];
++    for (const {mesh, bounds} of solids) {
++      if (!bounds.intersectsBox(box)) continue;
++      const {position} = mesh.geometry.attributes;
++      const ix = mesh.geometry.index;
++      const a = new T.Vector3();
++      const b = new T.Vector3();
++      const c = new T.Vector3();
++      for (let i = 0; i + 2 < (ix?.count ?? position.count); i += 3) {
++        a.fromBufferAttribute(position, ix ? ix.getX(i) : i).applyMatrix4(mesh.matrixWorld);
++        b.fromBufferAttribute(position, ix ? ix.getX(i + 1) : i + 1).applyMatrix4(mesh.matrixWorld);
++        c.fromBufferAttribute(position, ix ? ix.getX(i + 2) : i + 2).applyMatrix4(mesh.matrixWorld);
++        const triangleBox = new T.Box3().setFromPoints([a,b,c]);
++        if (triangleBox.intersectsBox(box)) {
++          nearby.push({mesh, vertices:[a.clone(),b.clone(),c.clone()], box:triangleBox});
++        }
++      }
++    }
++
++    return function count(geometry, transform, host, anchor, anchorRadius, times = [0], limit = Infinity) {
++      const {position,solWind} = geometry.attributes;
++      const ix = geometry.index;
++      const box = new T.Box3();
++      const vertices = Array.from({length:position.count}, () => new T.Vector3());
++      let conflicts = 0;
++      for (const time of times) {
++        for (let i = 0; i < vertices.length; i++) {
++          const p = vertices[i].fromBufferAttribute(position, i);
++          transform(p);
++          const w = solWind.getX(i);
++          const phase = solWind.getY(i);
++          applySolWind(p, w, phase, time);
++        }
++        for (let face = 0; face < ix.count; face += 3) {
++          const points = [vertices[ix.getX(face)], vertices[ix.getX(face + 1)], vertices[ix.getX(face + 2)]];
++          box.setFromPoints(points);
++          for (const solid of nearby) {
++            if (!box.intersectsBox(solid.box)) continue;
++            const seat = solid.mesh === host ? anchor : null;
++            if (!triangleEdges(points, solid.vertices, seat, anchorRadius) &&
++                !triangleEdges(solid.vertices, points, seat, anchorRadius)) continue;
++            if (++conflicts >= limit) return conflicts;
++          }
++        }
++      }
++      return conflicts;
++    };
++  }
++  return prepare;
++}
++
++// Track the occupied volume of each plant part as it is fitted. The cell index
++// keeps the many small static moss blades out of unrelated vine queries.
++export function makeSolOrganicFit(T) {
++  const cells = new Map();
++  const cellSize = .18;
++  const ray = new T.Ray();
++  const hit = new T.Vector3();
++  const direction = new T.Vector3();
++
++  function visitCells(box, visit) {
++    const min = box.min.clone().divideScalar(cellSize).floor();
++    const max = box.max.clone().divideScalar(cellSize).floor();
++    for (let x = min.x; x <= max.x; x++) {
++      for (let y = min.y; y <= max.y; y++) {
++        for (let z = min.z; z <= max.z; z++) visit(x + ',' + y + ',' + z);
++      }
++    }
++  }
++
++  function edges(from, to, joint, radius) {
++    for (let i = 0; i < 3; i++) {
++      const start = from[i];
++      const length = direction.subVectors(from[(i + 1) % 3], start).length();
++      if (length < 1e-8) continue;
++      ray.set(start, direction.divideScalar(length));
++      if (ray.intersectTriangle(...to, false, hit) && start.distanceToSquared(hit) <= (length + 1e-7) ** 2 &&
++          (!joint || joint.distanceToSquared(hit) > radius * radius)) return true;
++    }
++    return false;
++  }
++
++  function positions(geometry, transform, time, output) {
++    const {position, solWind} = geometry.attributes;
++    for (let i = 0; i < position.count; i++) {
++      const p = (output[i] ??= new T.Vector3()).fromBufferAttribute(position, i);
++      transform(p);
++      applySolWind(p, solWind.getX(i), solWind.getY(i), time);
++    }
++    return output;
++  }
++
++  const identity = p => p;
++  const indices = geometry => Array.from(geometry.index.array);
++
++  function register(geometry) {
++    geometry.computeBoundingBox();
++    const wind = geometry.attributes.solWind;
++    let maxWeight = 0;
++    for (let i = 0; i < wind.count; i++) maxWeight = Math.max(maxWeight, Math.abs(wind.getX(i)));
++    const box = geometry.boundingBox.clone().expandByScalar(maxWeight * .032);
++    const record = {geometry, box, index:indices(geometry), vertices:new Map(), moving:maxWeight > 0};
++    visitCells(box, key => {
++      if (!cells.has(key)) cells.set(key, []);
++      cells.get(key).push(record);
++    });
++  }
++
++  function prepare(box) {
++    const selected = new Set();
++    visitCells(box, key => {
++      for (const record of cells.get(key) ?? []) if (box.intersectsBox(record.box)) selected.add(record);
++    });
++    const nearby = [...selected];
++    const a = [];
++    const boundsA = new T.Box3();
++    const boundsB = new T.Box3();
++    const joint = new T.Vector3();
++    const vertices = [];
++    return function count(geometry, transform, times, limit = Infinity, attachment = null) {
++      if (!nearby.length) return 0;
++      let crossings = 0;
++      const index = geometry.index.array;
++      for (const time of times) {
++        positions(geometry, transform, time, vertices);
++        for (let i = 0; i < index.length; i += 3) {
++          for (let j = 0; j < 3; j++) a[j] = vertices[index[i + j]];
++          boundsA.setFromPoints(a);
++          for (const record of nearby) {
++            if (!record.box.intersectsBox(boundsA)) continue;
++            const key = record.moving ? time : 0;
++            if (!record.vertices.has(key)) record.vertices.set(key, positions(record.geometry, identity, key, []));
++            const other = record.vertices.get(key);
++            const isJoint = attachment?.parent === record.geometry;
++            if (isJoint) {
++              joint.copy(attachment.point);
++              applySolWind(joint, attachment.weight, attachment.phase, time);
++            }
++            for (let j = 0; j < record.index.length; j += 3) {
++              const b = [other[record.index[j]], other[record.index[j+1]], other[record.index[j+2]]];
++              if (!boundsB.setFromPoints(b).intersectsBox(boundsA)) continue;
++              if (!edges(a,b,isJoint ? joint : null,attachment?.radius) &&
++                  !edges(b,a,isJoint ? joint : null,attachment?.radius)) continue;
++              if (++crossings >= limit) return crossings;
++            }
++          }
++        }
++      }
++      return crossings;
++    };
++  }
++
++  return {register,prepare};
++}
++
++export function applySolWind(point, weight, phase, time) {
++  point.x += weight * (.019 * Math.sin(time * 1.17 + phase) + .009 * Math.sin(time * 2.03 + phase * 1.7));
++  point.z += weight * .014 * Math.sin(time * .93 + phase + 1.1);
++  return point;
++}
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-detail-proof.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-detail-proof.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..57551dc045396b7efdb9744bd5a773106be5183a
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-detail-proof.mjs
+@@ -0,0 +1,116 @@
++// Independent local WebGL views. The route camera, scene lights and rain are not modified.
++export function makeSolDetailProof(T, renderer, root, vegetation, samples, zones, sources, waterLevel) {
++  const photo = new T.Scene();
++  photo.background = new T.Color(0x171b20);
++  const hemi = new T.HemisphereLight(0xffffff,0x777777,1.15);
++  const key = new T.DirectionalLight(0xfff8ef,2.1);
++  const fill = new T.DirectionalLight(0xe7efff,.54);
++  const camera = new T.PerspectiveCamera(40,1,.025,12);
++  const objects = new T.Group();
++  photo.add(hemi,key,fill,objects);
++  const offscreen = new T.WebGLRenderTarget(320,320);
++  const rgba = new Uint8Array(320 * 320 * 4);
++  const proofCanvas = document.createElement('canvas');
++  proofCanvas.width = proofCanvas.height = 320;
++  const context = proofCanvas.getContext('2d');
++  const image = context.createImageData(320,320);
++  const factorMaterial = new T.PointsMaterial({size:.017,vertexColors:true,depthTest:false});
++  const factorGeometry = new T.BufferGeometry();
++  const factors = new T.Points(factorGeometry,factorMaterial);
++  factors.renderOrder = 1;
++  photo.add(factors);
++
++  const target = (point, normal, size) => ({point,normal,size});
++  const pick = (filter, rank) => samples.filter(filter).sort((a,b) => rank(b) - rank(a))[0];
++  const soil = pick(q => !q.fresh && q.recess > .28 && q.moisture > .23 && q.surfaceNormal[1] >= -.15,
++    q => q.recess*q.moisture*q.shade);
++  const growth = pick(q => q.accepted, q => q.score + (q.zone === 'arcade pier 1' ? .55 : 0));
++  const dry = pick(q => !q.accepted && q.moisture < .22, q => q.recess - q.shade*.5);
++  const fresh = pick(q => q.fresh, q => q.exposureM);
++  const open = pick(q => !q.accepted && !q.fresh && q.shade < .75, q => q.moisture);
++  const wood = pick(q => q.zone === 'flooded ticket kiosk', q => q.moisture);
++  const stone = pick(q => q.zone === 'arcade pier 1', q => q.moisture);
++  const views = {};
++  for (const [name, q] of Object.entries({growth,dry,fresh,open,wood,stone,soil})) {
++    if (q) views[name] = target(q.point,q.surfaceNormal,name === 'growth' ? .35 : .49);
++  }
++  for (const [i, zone] of zones.filter(q => q.mounts?.length).entries()) {
++    const [x,y,z] = zone.mounts[0].point;
++    views['anchor-'+i] = target([x,y-.17,z], [x < 0 ? 1 : -1,.20,.16], .86);
++  }
++  const mount = zones.find(q => q.name.endsWith('cluster 1'))?.mounts?.[1];
++  if (mount) views.wind = target([mount.point[0],mount.point[1]-.95,mount.point[2]+.15],[1,.02,.18],1.55);
++  const candidates = sources.filter(q => q.receiver.startsWith('Broken') && q.surfaceNormal[1] > .95);
++  for (const [i,source] of candidates.entries()) {
++    const view = target(source.point,[.12,.98,.14],.43);
++    view.receiver = source.receiver;
++    views['runoff-'+i] = view;
++  }
++  if (candidates.length) views.runoff = views['runoff-2'] ?? views['runoff-0'];
++
++  function factorLayer(view, field) {
++    const p = new T.Vector3().fromArray(view.point);
++    const positions = [];
++    const colors = [];
++    for (const row of samples) {
++      const q = new T.Vector3().fromArray(row.point);
++      if (q.distanceToSquared(p) > view.size ** 2) continue;
++      const value = field === 'accepted' ? +row.accepted : +row[field];
++      if (!Number.isFinite(value)) continue;
++      positions.push(...q.toArray());
++      colors.push(.12 + .88 * value,.16 + .55 * (1 - Math.abs(value - .5)*2),.18 + .82 * (1 - value));
++    }
++    factorGeometry.setAttribute('position', new T.Float32BufferAttribute(positions,3));
++    factorGeometry.setAttribute('color', new T.Float32BufferAttribute(colors,3));
++    factorGeometry.computeBoundingSphere();
++    return positions.length/3;
++  }
++
++  function capture(name, {factor, organicsOnly = false, receiverOnly = false, orbit = 0} = {}) {
++    const view = views[name];
++    if (!view) throw Error('Missing SOL local view: '+name);
++    const position = new T.Vector3().fromArray(view.point);
++    const normal = new T.Vector3().fromArray(view.normal).normalize().applyAxisAngle(camera.up,orbit);
++    camera.position.copy(position).addScaledVector(normal,view.size / .68);
++    camera.far = view.size * 4.2;
++    camera.lookAt(position);
++    camera.updateProjectionMatrix();
++    key.position.copy(position).addScaledVector(normal,3).add(new T.Vector3(.36,1.8,.18));
++    key.target.position.copy(position);
++    key.target.updateMatrixWorld();
++    fill.position.copy(position).add(new T.Vector3(-.7,.25,.8));
++    fill.target.position.copy(position);
++    fill.target.updateMatrixWorld();
++    const bounds = new T.Box3().setFromCenterAndSize(position,new T.Vector3().setScalar(view.size * 3));
++    root.updateMatrixWorld(true);
++    root.traverseVisible(source => {
++      if (!source.isMesh || source.isInstancedMesh || source.material?.isShaderMaterial ||
++          source.material?.transparent || source.material?.isMeshBasicMaterial ||
++          (organicsOnly && source.parent !== vegetation) ||
++          (receiverOnly && view.receiver && source.name !== view.receiver)) return;
++      if (!new T.Box3().setFromObject(source).intersectsBox(bounds)) return;
++      const copy = new T.Mesh(source.geometry,source.material);
++      copy.matrix.copy(source.matrixWorld);
++      copy.matrixAutoUpdate = false;
++      objects.add(copy);
++    });
++    factors.visible = !!factor;
++    const factorSamples = factor ? factorLayer(view,factor) : 0;
++    const previousTarget = renderer.getRenderTarget();
++    try {
++      renderer.setRenderTarget(offscreen);
++      renderer.clear();
++      renderer.render(photo,camera);
++      renderer.readRenderTargetPixels(offscreen,0,0,320,320,rgba);
++    } finally {
++      renderer.setRenderTarget(previousTarget);
++      objects.clear();
++    }
++    for (let y=0;y<320;y++) image.data.set(rgba.subarray((319-y)*1280,(320-y)*1280),y*1280);
++    context.putImageData(image,0,0);
++    const metersPerPixel = (2 * camera.position.distanceTo(position) * Math.tan(camera.fov*Math.PI/360))/320;
++    return {image:proofCanvas.toDataURL('image/png').split(',')[1], point:view.point, camera:camera.position.toArray(),
++      metersPerPixel, factorSamples, waterLevel};
++  }
++  return {capture, names:() => Object.keys(views)};
++}
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-surface-fields.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-surface-fields.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2449e8cee6e64766c6df0b2e86453f88958e58d8
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-surface-fields.mjs
+@@ -0,0 +1,36 @@
++// Metric soil field deposited only where the source mesh was sampled in a moist recess.
++export function buildSolSoilField(T, samples, waterLevel) {
++  const min = new T.Vector3(-6.5, waterLevel - .06, -29);
++  const span = new T.Vector3(14.3, 1.45, 37);
++  const width = 160;
++  const height = 64;
++  const depth = 400;
++  const cell = span.clone().divide(new T.Vector3(width,height,depth));
++  const values = new Uint8Array(width * height * depth);
++  let deposits = 0;
++
++  for (const {point,recess,moisture,shade,age} of samples) {
++    if (recess < .28 || moisture < .23 || age < .20) continue;
++    const strength = recess * moisture * shade;
++    deposits++;
++    const dx = (point[0] - min.x)/cell.x - .5;
++    const dy = (point[1] - min.y)/cell.y - .5;
++    const dz = (point[2] - min.z)/cell.z - .5;
++    for (let z = Math.max(0,Math.floor(dz - 1.5)); z <= Math.min(depth - 1,Math.ceil(dz + 1.5)); z++) {
++      for (let y = Math.max(0,Math.floor(dy - 2.5)); y <= Math.min(height - 1,Math.ceil(dy + 2.5)); y++) {
++        for (let x = Math.max(0,Math.floor(dx - 1.5)); x <= Math.min(width - 1,Math.ceil(dx + 1.5)); x++) {
++          const d2 = (x-dx)**2 + ((y-dy)*.60)**2 + (z-dz)**2;
++          const index = (z * height + y) * width + x;
++          values[index] = Math.max(values[index],Math.round(255 * strength * Math.exp(-1.45*d2)));
++        }
++      }
++    }
++  }
++  const texture = new T.Data3DTexture(values,width,height,depth);
++  texture.format = T.RedFormat;
++  texture.minFilter = T.LinearFilter;
++  texture.magFilter = T.LinearFilter;
++  texture.unpackAlignment = 1;
++  texture.needsUpdate = true;
++  return {texture,min,span,deposits};
++}
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-vegetation.mjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-vegetation.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff4660e73aa9c8d4527e0117960f13d1f46a2ee1
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/sol-vegetation.mjs
+@@ -0,0 +1,623 @@
++import { makeSolDetailProof } from './sol-detail-proof.mjs';
++import { buildSolSoilField } from './sol-surface-fields.mjs';
++import { rng } from './surface-forge.mjs';
++import { makeSolContactFit, makeSolOrganicFit } from './sol-contact-fit.mjs';
++import { auditSolCollisions } from './sol-collision-audit.mjs';
++
++export function installSolVegetation(T, root, { water, kiosk, timber, stones, paving, mergeGeometries, masonryLayers }) {
++  const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
++  const random = rng(831792);
++  const ray = new T.Raycaster();
++  const vegetation = new T.Group();
++  vegetation.name = 'SOL-A02 rooted organics';
++  const legacy = root.children.filter(o => o.name.startsWith('rooted hanging ivy cluster'));
++  const piers = root.children.filter(o => /^(arcade pier |near floodgate right eroded stone pier)/.test(o.name));
++  const arches = root.children.filter(o => o.name.startsWith('open stone arcade bay'));
++  const trusses = root.children.filter(o => o.name.startsWith('riveted steel roof truss'));
++  const level = water.position.y;
++  const contactControls = Object.fromEntries(['rust','water','soil'].map(name => [name,{value:1}]));
++  const originalCaps = new Map();
++  for (const {o,src} of masonryLayers?.chosen ?? []) {
++    const original = new T.Mesh(src,o.material);
++    original.matrixWorld.copy(o.matrixWorld);
++    originalCaps.set(o,original);
++  }
++  const windTime = { value: 0 };
++  const inspectOffset = {value:v()};
++  const zones = [];
++  const motionSamples = [];
++  const parts = { stems: [], leaves: [], moss: [] };
++  const organicFit = makeSolOrganicFit(T);
++  const prepareContactFit = makeSolContactFit(T, root, new Set([...legacy,water]));
++  const windPhases = [0, .55, 1.15, 1.375, 1.6, 1.825, 2.05, 2.275, 2.5, 2.725, 2.95, 3.6, 4.5, 5.4];
++  const fitReceipt = {movedVines:0, adjustedMossBlades:0, adjustedRoots:0, adjustedBranches:0, adjustedVineLeaves:0};
++  const fittedPoint = v();
++  const vineMounts = [];
++  const identity = p => p;
++  const upright = v(0,1,0);
++
++  function fittingBounds(geometry, margin) {
++    geometry.computeBoundingBox();
++    return geometry.boundingBox.clone().expandByScalar(margin);
++  }
++
++  function fitRotation(geometry, attachment, linked, bodyClearance, angularSteps, counter) {
++    const count = organicFit.prepare(fittingBounds(geometry, bodyClearance));
++    const solid = prepareContactFit(fittingBounds(geometry, bodyClearance));
++    function score(transform, limit) {
++      const physical = solid(geometry,transform,null,attachment.point,0,windPhases,limit);
++      return physical >= limit ? physical :
++        physical + count(geometry,transform,windPhases,limit - physical,attachment);
++    }
++    let best = score(identity,Infinity);
++    let selected = identity;
++    for (const [axis, angle] of angularSteps) {
++      if (!best) break;
++      const transform = p => p.sub(attachment.point).applyAxisAngle(axis,angle).add(attachment.point);
++      const crossings = score(transform,best);
++      if (crossings < best) {
++        best = crossings;
++        selected = transform;
++      }
++    }
++    if (selected !== identity) {
++      moveGeometry(geometry, selected);
++      for (const child of linked) {
++        moveGeometry(child.geometry, selected);
++        selected(child.attachment.point);
++      }
++      fitReceipt[counter]++;
++    }
++    geometry.userData.solJoint = attachment;
++    organicFit.register(geometry);
++    return best;
++  }
++
++
++  function moveGeometry(geometry, transform) {
++    const positions = geometry.attributes.position;
++    for (let i = 0; i < positions.count; i++) {
++      fittedPoint.fromBufferAttribute(positions, i);
++      transform(fittedPoint);
++      positions.setXYZ(i, fittedPoint.x, fittedPoint.y, fittedPoint.z);
++    }
++    geometry.computeVertexNormals();
++  }
++  const materials = {
++    stems: new T.MeshStandardMaterial({color: 0x493d2a, roughness: .89}),
++    leaves: new T.MeshStandardMaterial({vertexColors: true, roughness: .76, side: T.DoubleSide}),
++    moss: new T.MeshStandardMaterial({vertexColors: true, roughness: .94, side: T.DoubleSide})
++  };
++  for (const [role, material] of Object.entries(materials)) material.name = 'SOL ' + role;
++  function cast(origin, direction, candidates, far) {
++    ray.set(origin, direction);
++    ray.far = far;
++    return ray.intersectObjects(candidates, false)[0];
++  }
++  function meshes(owner, match = () => true) {
++    const list = [];
++    owner.traverse(o => {
++      if (o.isMesh && o.visible && !o.material?.transparent && match(o)) list.push(o);
++    });
++    return list;
++  }
++  function normal(hit) {
++    return hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(hit.object.matrixWorld));
++  }
++  function attributes(geometry, role, weight, phase, colour) {
++    const count = geometry.attributes.position.count;
++    const wind = new Float32Array(count * 2);
++    const colors = new Float32Array(count * 3);
++    for (let i = 0; i < count; i++) {
++      wind.set([weight(i), phase], i * 2);
++      if (colour) colors.set(colour(i).toArray(), i * 3);
++    }
++    geometry.setAttribute('solWind', new T.BufferAttribute(wind, 2));
++    if (colour) geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
++    parts[role].push(geometry);
++  }
++  function stem(points, startRadius, endRadius, weight, phase, shoulder = 0) {
++    const curve = shoulder ? new T.CubicBezierCurve3(...points) : new T.CatmullRomCurve3(points);
++    const rings = (points.length - 1) * 3;
++    const sides = 6;
++    const positions = [];
++    const indices = [];
++    const frames = curve.computeFrenetFrames(rings, false);
++    for (let i = 0; i <= rings; i++) {
++      const t = i / rings;
++      const center = curve.getPointAt(t);
++      const radius = T.MathUtils.lerp(startRadius, endRadius, t) + shoulder * Math.sin(Math.PI * t);
++      for (let j = 0; j < sides; j++) {
++        const angle = Math.PI * 2 * j / sides;
++        positions.push(...center.clone().addScaledVector(frames.normals[i], radius * Math.cos(angle))
++          .addScaledVector(frames.binormals[i], radius * Math.sin(angle)).toArray());
++        if (i === 0) continue;
++        const a = (i - 1) * sides + j;
++        const b = (i - 1) * sides + (j + 1) % sides;
++        indices.push(a, b, a + sides, b, b + sides, a + sides);
++      }
++    }
++    for (let j = 1; j < sides - 1; j++) indices.push(0, j + 1, j, rings * sides, rings * sides + j, rings * sides + j + 1);
++    const geometry = new T.BufferGeometry();
++    geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
++    geometry.setIndex(indices);
++    geometry.computeVertexNormals();
++    attributes(geometry, 'stems', i => weight(Math.floor(i / sides) / rings), phase);
++    return curve;
++  }
++  function leaf(base, direction, length, narrow, weight, phase, age, role = 'leaves') {
++    const axis = direction.clone().normalize();
++    const across = v(axis.z, .25, -axis.x).cross(axis).normalize();
++    const crown = axis.clone().cross(across).normalize();
++    const verts = [];
++    const indices = [];
++    for (let row = 0; row <= 6; row++) {
++      const t = row / 6;
++      const width = (.012 + Math.pow(Math.sin(t * Math.PI), narrow ? 1.7 : .85)) * length * (narrow ? .14 : .31);
++      const center = base.clone().addScaledVector(axis, length * t).addScaledVector(crown, length * .18 * t * t);
++      for (let lane = -1; lane <= 1; lane++) {
++        verts.push(...center.clone().addScaledVector(across, lane * width)
++          .addScaledVector(crown, (1 - Math.abs(lane)) * width * .26).toArray());
++      }
++      if (row) for (let lane = 0; lane < 2; lane++) {
++        const a = (row - 1) * 3 + lane;
++        indices.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
++      }
++    }
++    const geometry = new T.BufferGeometry();
++    geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
++    geometry.setIndex(indices);
++    geometry.computeVertexNormals();
++    const color = new T.Color().setHSL(.16 + age * .12, .28 + age * .25, .16 + age * .13);
++    attributes(geometry, role, i => weight * (1 + i * .006), phase, i =>
++      color.clone().multiplyScalar(i % 3 === 1 ? 1.16 : .76 + .23 * random()));
++    return geometry;
++  }
++
++  function hanging(hit, span, spread, side, label) {
++    const start = hit.point;
++    const beforeStems = parts.stems.length;
++    const beforeLeaves = parts.leaves.length;
++    const n = normal(hit);
++    const phase = random() * Math.PI * 2;
++    const weight = t => Math.max(0, t - .1) ** 2 * span;
++    const points = [start.clone().addScaledVector(n, -.008), start.clone().addScaledVector(n, .04)];
++    for (let i = 1; i <= 9; i++) {
++      const t = i / 9;
++      points.push(start.clone().addScaledVector(n, .055 + .13 * t).add(v(
++        side * (.10 * t + .045 * Math.sin(t * 12) * t),
++        -span * t,
++        spread * t + .12 * Math.sin(t * 6 + phase) * t
++      )));
++    }
++    const main = stem(points, .010 + random() * .008, .003, weight, phase);
++    const mainGeometry = parts.stems.at(-1);
++    const anatomy = [];
++    const branches = 3 + Math.floor(random() * 5);
++    for (let i = 0; i < branches; i++) {
++      const t = .17 + (i + random() * .5) * .71 / branches;
++      const node = main.getPointAt(t);
++      const sign = i % 2 ? -1 : 1;
++      const len = span * (.09 + random() * .11);
++      const tip = node.clone().add(v(side * len * .22, -.66 * len, len * sign));
++      const fork = stem([node, node.clone().lerp(tip, .42).add(v(side * .035, .05, 0)), tip],
++        .005, .0017, a => weight(t) + a * len * .5, phase);
++      const branch = {geometry:parts.stems.at(-1), leaves:[],
++        attachment:{parent:mainGeometry,point:node.clone(),weight:weight(t),phase,radius:.018}};
++      anatomy.push(branch);
++      for (let j = 1; j <= 4; j++) {
++        const a = j / 4.5;
++        const base = fork.getPointAt(a);
++        const load = weight(t) + a * len * .5;
++        const geometry = leaf(base, v(side * (.3 + random()), -.35 + random() * .5, sign * (.4 + random())),
++          .048 + random() * .11, i % 3 === 0, load, phase, random());
++        branch.leaves.push({geometry,attachment:{parent:branch.geometry,point:base.clone(),weight:load,phase,radius:.008}});
++      }
++    }
++    const plant = [...parts.stems.slice(beforeStems), ...parts.leaves.slice(beforeLeaves)];
++    const box = new T.Box3();
++    for (const geometry of plant) {
++      geometry.computeBoundingBox();
++      box.union(geometry.boundingBox);
++    }
++    box.expandByScalar(.49);
++    const count = prepareContactFit(box);
++    const countOccupied = organicFit.prepare(box);
++    let anchor = hit;
++    let delta = v();
++    let best = Infinity;
++    const supports = meshes(hit.object.parent, o => /arch lip|voussoir|lower curved chord/.test(o.name));
++    for (const [dx,dz] of [[0,0],[0,.10],[0,-.10],[.10,0],[-.10,0],[.18,.10],[-.18,-.10],[0,.23],[0,-.23],[.21,.19],[-.21,-.19],[.23,-.08],[-.23,.08]]) {
++      const candidate = dx || dz ? cast(start.clone().add(v(dx,-.42,dz)), v(0,1,0), supports, .84) : hit;
++      if (!candidate || normal(candidate).dot(n) < .85) continue;
++      const sharedSeat = vineMounts.some(point => point.distanceToSquared(candidate.point) < .105 ** 2);
++      const shift = candidate.point.clone().sub(start);
++      const transform = p => p.add(shift);
++      let conflicts = sharedSeat ? 500 : countOccupied(mainGeometry,transform,windPhases,best);
++      for (const geometry of plant) {
++        conflicts += count(geometry, transform, candidate.object, candidate.point, .028, windPhases, best - conflicts);
++        if (conflicts >= best) break;
++      }
++      if (conflicts < best) {
++        best = conflicts;
++        anchor = candidate;
++        delta = shift;
++      }
++      if (best === 0) break;
++    }
++    if (delta.lengthSq() > 0) {
++      for (const geometry of plant) moveGeometry(geometry, p => p.add(delta));
++      fitReceipt.movedVines++;
++    }
++    mainGeometry.userData.solMount = {point:anchor.point.toArray(),radius:.028};
++    organicFit.register(mainGeometry);
++    let internalCrossings = 0;
++    const branchTurns = [[upright,.28],[upright,-.28],[upright,.55],[upright,-.55],[upright,1.05],
++      [upright,-1.05],[v(1,0,0),.38],[v(1,0,0),-.38],[v(0,0,1),.38],[v(0,0,1),-.38],
++      [upright,1.48],[upright,-1.48],[upright,2.1],[upright,-2.1],[v(1,0,0),.78],[v(1,0,0),-.78]];
++    const leafTurns = [...branchTurns,[upright,1.7],[upright,-1.7],[upright,Math.PI]];
++    for (const branch of anatomy) {
++      branch.attachment.point.add(delta);
++      for (const leafPart of branch.leaves) leafPart.attachment.point.add(delta);
++      internalCrossings += fitRotation(branch.geometry,branch.attachment,branch.leaves,.48,branchTurns,'adjustedBranches');
++      for (const leafPart of branch.leaves) {
++        internalCrossings += fitRotation(leafPart.geometry,leafPart.attachment,[],.33,leafTurns,'adjustedVineLeaves');
++      }
++    }
++    vineMounts.push(anchor.point.clone());
++    motionSamples.push({ point: main.getPointAt(1).add(delta).toArray(), weight: weight(1), phase });
++    return {label, owner: anchor.object.parent.name, face: anchor.faceIndex, point: anchor.point.toArray(),
++      span, branches, fitCrossings:best, internalCrossings};
++  }
++
++  root.updateMatrixWorld(true);
++  for (let i = 0; i < legacy.length; i++) {
++    const old = legacy[i];
++    const nearest = list => list.slice().sort((a, b) => Math.abs(a.position.z - old.position.z) - Math.abs(b.position.z - old.position.z))[0];
++    let hits = [];
++    if (old.position.x < 0) {
++      const arch = nearest(arches);
++      const candidates = meshes(arch, o => /arch lip|voussoir/.test(o.name));
++      for (const offset of [-.37, -.04, .32]) {
++        const z = T.MathUtils.lerp(old.position.z, arch.position.z, .65) + offset;
++        const hit = cast(v(arch.position.x + .29, 4.3, z), v(0, 1, 0), candidates, 5);
++        if (hit) hits.push(hit);
++      }
++    } else {
++      const candidates = trusses.flatMap(truss => meshes(truss, o => o.name === 'lower curved chord'));
++      const chords = candidates.filter(o => o.position.x > 5.4 && o.position.x < 6.5)
++        .sort((a, b) => Math.abs(a.position.z - old.position.z) - Math.abs(b.position.z - old.position.z));
++      // The outer chord crosses the solid canopy column. Root on the adjacent inboard span.
++      for (const chord of chords.slice(0, 2)) {
++        const hit = cast(v(chord.position.x, 6.7, chord.position.z), v(0, 1, 0), [chord], 4);
++        if (hit) hits.push(hit);
++      }
++    }
++    const mounts = hits.map((hit, j) => hanging(hit, (.8 + random() * 1.35) * (i === 1 ? 1.36 : 1),
++      (j - 1) * .20, old.position.x < 0 ? 1 : -1, old.name));
++    zones.push({name: old.name, mounts});
++  }
++
++  function fitContact(geometry, count, support, minimumScale, lift, counter, neighboringSurface) {
++    const anchor = support.point;
++    const n = normal(support);
++    const organic = organicFit.prepare(fittingBounds(geometry, .18));
++    function score(candidate, seat, limit) {
++      const root = counter === 'adjustedRoots';
++      const solid = count(geometry, candidate, root ? seat.object : null, seat.point, .007, [0], limit);
++      return solid >= limit ? solid : solid + organic(geometry,candidate,[0],limit - solid);
++    }
++    let best = score(identity,support,Infinity);
++    let transform = identity;
++    let selected = support;
++    if (best) for (const [dx,dy] of [[0,0],[0,.014],[0,-.014],[.015,0],[-.015,0],[.028,.016],[-.028,.016],[.037,-.025],[-.037,-.025],[.049,.032],[-.049,.032],[.068,.048],[-.068,.048],[0,-.066],[0,.066],[.080,-.045],[-.080,-.045],[.094,0],[-.094,0],[0,.091],[0,-.091]]) {
++      const seat = dx || dy ? neighboringSurface(anchor, dx,dy) : support;
++      if (!seat || normal(seat).dot(n) < .82) continue;
++      const outwardNormal = normal(seat);
++      const align = new T.Quaternion().setFromUnitVectors(n, outwardNormal);
++      const pitchAxis = outwardNormal.clone().cross(upright).normalize();
++      for (const [scale, outward, angle = 0, tilt = 0] of [[1,.35],[1,.7],[1,1],[minimumScale,1],
++          [1,.5,.9],[1,.5,-.9],[1,.6,Math.PI],[1,.8,1.7],[1,.8,-1.7],
++          [1,.27,0,.68],[1,.27,0,-.68],[1,.27,1.55,.68],[1,.27,-1.55,-.68]]) {
++        const candidate = p => {
++          const distance = p.distanceTo(anchor);
++          p.sub(anchor).multiplyScalar(scale).applyQuaternion(align).applyAxisAngle(outwardNormal,angle);
++          if (tilt && pitchAxis.lengthSq() > .01) p.applyAxisAngle(pitchAxis,tilt);
++          return p.add(seat.point).addScaledVector(outwardNormal, Math.min(1, distance / .018) * lift * outward);
++        };
++        const crossings = score(candidate,seat,best);
++        if (crossings < best) {
++          best = crossings;
++          transform = candidate;
++          selected = seat;
++        }
++        if (!best) break;
++      }
++      if (!best) break;
++    }
++    if (transform !== identity) {
++      moveGeometry(geometry, transform);
++      fitReceipt[counter]++;
++    }
++    const mount = {point:selected.point.toArray(),radius:.007};
++    geometry.userData.solMount = mount;
++    geometry.userData.solFitCrossings = best;
++    organicFit.register(geometry);
++  }
++
++  const sampled = [];
++  function growth(owner, origin, outward, width, height, count, stone) {
++    const targets = meshes(owner);
++    const sideways = v(outward.z, 0, -outward.x);
++    const zone = {name: owner.name, moss: 0, roots: 0, candidates: 0};
++    for (let i = 0; i < count; i++) {
++      const x = (random() - .5) * width;
++      const y = random() ** 1.65 * height;
++      const from = origin.clone().addScaledVector(sideways, x).add(v(0, y, 0));
++      const inward = outward.clone().negate();
++      const hit = cast(from, inward, targets, 2);
++      if (!hit || hit.point.y < level - .02) continue;
++      const n = normal(hit);
++      if (n.dot(outward) < .35) continue;
++      const edge = cast(from.clone().add(v(0, .038, 0)), inward, targets, 2);
++      const recess = edge ? T.MathUtils.clamp((hit.distance - edge.distance) / .036, 0, 1) : 0;
++      const canopy = cast(hit.point.clone().addScaledVector(n, .01), v(0, 1, 0), targets, .7);
++      const shade = canopy ? 1 : .48 + .18 * (1 - n.y);
++      const moisture = Math.exp(-Math.max(0, hit.point.y - level) / (stone ? .57 : .24));
++      const oldCap = originalCaps.get(hit.object);
++      const priorHit = oldCap ? cast(from,inward,[oldCap],2) : null;
++      const exposureM = priorHit ? Math.max(0,hit.distance - priorHit.distance) : 0;
++      const fresh = exposureM > .009;
++      const weathered = hit.object.material?.userData?.std08?.role;
++      const age = fresh ? .07 : stone && (weathered || /chipped|ashlar|pier|stone|near submerged/.test(hit.object.name || owner.name)) ? .91 : .64;
++      const p = hit.point;
++      const patch = .55 + .45 * Math.sin(p.x * 9 + p.z * 5) * Math.cos(p.y * 17 - p.z * 7);
++      const score = moisture * shade * age * patch * (.18 + .82 * recess);
++      zone.candidates++;
++      const draw = score > .035 ? random() : 1;
++      const accepted = !fresh && moisture > .22 && draw < Math.min(.9, score * 3.2);
++      sampled.push({zone: owner.name, point: p.toArray(), surfaceNormal:n.toArray(), exposureM, fresh, recess, moisture, shade, age, score, accepted});
++      if (!accepted) continue;
++      zone.moss++;
++      const countContacts = prepareContactFit(new T.Box3().setFromCenterAndSize(p, v(.50,.50,.50)));
++      const neighboringSurface = (anchor, dx,dy) =>
++        cast(anchor.clone().addScaledVector(sideways,dx).add(v(0,dy,0))
++          .addScaledVector(outward,.075), inward, targets, .125);
++      for (let j = 0; j < 7; j++) {
++        const angle = (j + random() * .48) * Math.PI * 2 / 7;
++        const tangent = sideways.clone().multiplyScalar(Math.cos(angle)).add(v(0, Math.sin(angle), 0));
++        const base = p.clone().addScaledVector(tangent, .0075);
++        const foothold = cast(base.addScaledVector(n, .036), n.clone().negate(), targets, .056);
++        const support = foothold ?? hit;
++        const hostNormal = normal(support);
++        const tipDirection = hostNormal.clone().addScaledVector(tangent,.3 + random());
++        const basePoint = support.point.clone().addScaledVector(hostNormal,.0015);
++        const size = .009 + random() * .026;
++        const geometry = leaf(basePoint, tipDirection, size, true, 0, 0, age * (.5 + random() * .42), 'moss');
++        fitContact(geometry, countContacts, support, .75, size * .55, 'adjustedMossBlades', neighboringSurface);
++      }
++      if (zone.roots < 5 && recess > .28 && random() < .35) {
++        const anchor = p.clone().addScaledVector(n, -.0008);
++        const tip = p.clone().addScaledVector(sideways, .018 + random() * .075).add(v(0, -.04 - random() * .085, 0))
++          .addScaledVector(n, .011);
++        stem([anchor,anchor.clone().lerp(tip,1/3).addScaledVector(n,.021),
++          anchor.clone().lerp(tip,2/3).addScaledVector(n,.021),tip],.00125,.0009,() => 0,0,.00145);
++        const geometry = parts.stems.at(-1);
++        fitContact(geometry, countContacts, hit, .74, .07, 'adjustedRoots', neighboringSurface);
++        zone.roots++;
++      }
++    }
++    zones.push(zone);
++  }
++  for (const pier of piers) {
++    const right = pier.position.x > 0;
++    growth(pier, pier.position.clone().add(v(right ? -1.15 : 1.14, level - .018, 0)),
++      v(right ? -1 : 1, 0, 0), 1.34, 1.24, 215, true);
++  }
++  for (const axis of [v(1, 0, 0), v(0, 0, 1)]) {
++    growth(kiosk, kiosk.position.clone().addScaledVector(axis, 1.62).add(v(0, level, 0)),
++      axis, 1.04, .39, 150, false);
++  }
++  growth(stones, v(-2.6, level - .01, 5.53), v(1, 0, 0), 1.8, .55, 150, true);
++
++  for (const [role, geometries] of Object.entries(parts)) {
++    if (!geometries.length) continue;
++    const material = materials[role];
++    material.onBeforeCompile = shader => {
++      shader.uniforms.solTime = windTime;
++      shader.vertexShader = 'attribute vec2 solWind; uniform float solTime;\n' + shader.vertexShader.replace(
++        '#include <begin_vertex>', `#include <begin_vertex>
++        transformed.x += solWind.x * (.019*sin(solTime*1.17+solWind.y) + .009*sin(solTime*2.03+solWind.y*1.7));
++        transformed.z += solWind.x * .014*sin(solTime*.93+solWind.y+1.1);`);
++    };
++    material.customProgramCacheKey = () => 'sol-organic-wind-v1';
++    const geometry = mergeGeometries(geometries);
++    const mesh = new T.Mesh(geometry, material);
++    let end = 0;
++    mesh.userData.solSections = geometries.map(part => {
++      const relation = part.userData.solJoint;
++      const start = end;
++      end += part.index.count / 3;
++      return {start,end,id:part.id,mount:part.userData.solMount,fitCrossings:part.userData.solFitCrossings,joint:relation && {
++        parent:relation.parent.id, point:relation.point.toArray(), radius:relation.radius,
++        phase:relation.phase, weight:relation.weight
++      }};
++    });
++    mesh.name = material.name;
++    mesh.receiveShadow = true;
++    mesh.frustumCulled = false;
++    vegetation.add(mesh);
++    geometries.forEach(g => g.dispose());
++  }
++  vegetation.visible = false;
++  root.add(vegetation);
++
++  const soil = buildSolSoilField(T,sampled,level);
++  const sources = [];
++  const rails = root.getObjectByName('curved embedded twin tram rails');
++  const shoes = meshes(rails, o => /corroded (rail shoe|fastening chair)/.test(o.name));
++  const sampledShoes = shoes.filter(o => o.position.z > -6 && o.position.z < 8)
++    .filter((_, i) => i % 3 === 0).slice(0, 14);
++  for (const shoe of sampledShoes) {
++    const box = new T.Box3().setFromObject(shoe, true);
++    const center = box.getCenter(v());
++    const edge = v(box.max.x - .025, box.max.y + .04, center.z);
++    const metal = cast(edge, v(0, -1, 0), [shoe], .12);
++    if (!metal) continue;
++    const receiver = cast(v(box.max.x + .014, metal.point.y + .01, metal.point.z), v(0, -1, 0), paving, .32);
++    if (receiver) {
++      const surfaceNormal = normal(receiver);
++      const downslope = v(0,-1,0).projectOnPlane(surfaceNormal);
++      const direction = (downslope.lengthSq() > .004 ? downslope :
++        receiver.point.clone().sub(metal.point).projectOnPlane(surfaceNormal)).normalize();
++      const across = direction.clone().cross(surfaceNormal).normalize();
++      sources.push({metal: shoe.name, receiver: receiver.object.name, face: receiver.faceIndex,
++        source: metal.point.toArray(), point: receiver.point.toArray(),
++        direction: direction.toArray(), across:across.toArray(), surfaceNormal:surfaceNormal.toArray(),
++        drop:metal.point.y-receiver.point.y});
++    }
++  }
++  const woodMaterials = new Set([
++    ...meshes(timber),
++    ...meshes(rails, o => o.name === 'actual partly buried irregular timber sleeper'),
++    ...meshes(kiosk, o => o.material?.name === 'kiosk-oak')
++  ].map(mesh => mesh.material));
++  const stoneOwners = new Set([...piers, stones]);
++  const pavingMeshes = new Set(paving);
++  const receivers = new Map();
++  const variants = new Map();
++
++  function coat(object, mode) {
++    const original = object.material;
++    if (!original?.isMeshStandardMaterial || original.transparent) return;
++    if (!variants.has(original)) variants.set(original, new Map());
++    const options = variants.get(original);
++    if (!options.has(mode)) {
++      const material = original.clone();
++      const masked = mode === 'masked-stone';
++      const wood = mode === 'wood';
++      const rust = mode === 'stone-runoff';
++      const vec = values => 'vec3(' + values.map(n => n.toFixed(5)).join(',') + ')';
++      const streaks = rust ? sources.map(s => `
++        d = solWorld - ${vec(s.point)};
++        run = dot(d,${vec(s.direction)});
++        crossRun = dot(d,${vec(s.across)});
++        stain = max(stain, exp(-max(run,0.)*6.4+min(run,0.)*35.
++          -abs(crossRun+sin(run*19.)*.012)*22.-abs(dot(d,${vec(s.surfaceNormal)}))*19.) * (0.55+0.45*grain));`)
++        .join('\n') : '';
++      material.customProgramCacheKey = () => original.customProgramCacheKey() + '/sol-contact-' + mode;
++      material.onBeforeCompile = function(shader, renderer) {
++        original.onBeforeCompile.call(this, shader, renderer);
++        shader.uniforms.solRust = contactControls.rust;
++        shader.uniforms.solWater = contactControls.water;
++        shader.uniforms.solSoil = contactControls.soil;
++        shader.uniforms.solSoilTexture = {value:soil.texture};
++        shader.uniforms.solSoilMin = {value:soil.min};
++        shader.uniforms.solSoilSpan = {value:soil.span};
++        shader.uniforms.solInspectOffset = inspectOffset;
++        shader.uniforms.solLevel = {value: level};
++        // Contact fields need world coordinates even in the fog-free neutral view.
++        shader.vertexShader = 'varying vec3 vSolWorld;\n' + shader.vertexShader.replace(
++          '#include <project_vertex>',`#include <project_vertex>
++          vec4 solLocal = vec4(transformed,1.);
++          #ifdef USE_INSTANCING
++            solLocal = instanceMatrix * solLocal;
++          #endif
++          vSolWorld = (modelMatrix * solLocal).xyz;`);
++        if (masked) {
++          shader.vertexShader = 'attribute float solContact; varying float vSolContact;\n' +
++            shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSolContact=solContact;');
++          shader.fragmentShader = 'varying float vSolContact;\n' + shader.fragmentShader;
++        }
++        shader.fragmentShader = 'varying vec3 vSolWorld; uniform float solRust, solWater, solSoil, solLevel;\n' +
++          'uniform highp sampler3D solSoilTexture; uniform vec3 solSoilMin,solSoilSpan,solInspectOffset;\n' +
++          shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
++          if (${masked ? 'vSolContact > .5' : 'true'}) {
++            vec3 solWorld = vSolWorld + solInspectOffset;
++            float grain = .5 + .5*sin(solWorld.x*59.0+sin(solWorld.z*71.0)+solWorld.y*113.);
++            float h = solWorld.y-solLevel + (grain-.5)*.052;
++            float soaked = solWater * (1.0-smoothstep(-.012,${wood ? '.34' : '.21'},h));
++            vec3 soilUVW = (solWorld - solSoilMin) / solSoilSpan;
++            float grit = 0.;
++            if (all(greaterThan(soilUVW,vec3(0.))) && all(lessThan(soilUVW,vec3(1.)))) {
++              grit = solSoil * texture(solSoilTexture,soilUVW).r * (.63+.37*grain);
++            }
++            vec3 d;
++            float stain = 0.0, run, crossRun;
++            ${streaks}
++            diffuseColor.rgb *= (1.0-soaked*${wood ? '.47' : '.32'});
++            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.62,.52,.42), grit*.85);
++            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.23,.069,.024), stain*solRust*.67);
++            roughnessFactor = clamp(roughnessFactor*(1.0-soaked*.28)+grit*.09,0.,1.);
++          }`);
++      };
++      options.set(mode, material);
++    }
++    receivers.set(object, {original, coating: options.get(mode)});
++  }
++
++  function bindReceivers(cityBatchMeta) {
++    // Original material identities, geometry, and draw order are retained throughout R16 batching.
++    root.traverseVisible(object => {
++      if (!object.isMesh) return;
++      if (pavingMeshes.has(object)) return coat(object, 'stone-runoff');
++      if (woodMaterials.has(object.material)) return coat(object, 'wood');
++      const spans = cityBatchMeta.get(object);
++      if (spans) {
++        const selected = spans.filter(span => stoneOwners.has(span.owner));
++        if (!selected.length) return;
++        if (selected.length === spans.length) return coat(object, 'stone');
++        const geometry = object.geometry;
++        const mask = new Uint8Array(geometry.attributes.position.count);
++        for (const {start, end} of selected) {
++          for (let corner = start * 3; corner < end * 3; corner++) {
++            mask[geometry.index ? geometry.index.getX(corner) : corner] = 1;
++          }
++        }
++        geometry.setAttribute('solContact', new T.BufferAttribute(mask, 1));
++        return coat(object, 'masked-stone');
++      }
++      for (let owner = object.parent; owner; owner = owner.parent) {
++        if (stoneOwners.has(owner)) return coat(object, 'stone');
++      }
++    });
++  }
++
++  function set(enabled) {
++    vegetation.visible = enabled;
++    for (const old of legacy) old.visible = !enabled;
++    for (const [mesh, {original, coating}] of receivers) mesh.material = enabled ? coating : original;
++  }
++  function syncMaterials() {
++    for (const [original, options] of variants) {
++      for (const coating of options.values()) {
++        coating.copy(original);
++        coating.needsUpdate = true;
++      }
++    }
++  }
++  let detail;
++  return {
++    set, bindReceivers, syncMaterials,
++    detailProof(renderer) {
++      return detail ??= makeSolDetailProof(T,renderer,root,vegetation,sampled,zones,sources,level);
++    },
++    originalMaterial(mesh) { return receivers.get(mesh)?.original ?? mesh.material; },
++    update(time) { windTime.value = time; },
++    setInspectionOffset(origin) {
++      if (origin) inspectOffset.value.copy(origin);
++      else inspectOffset.value.set(0,0,0);
++    },
++    contactSource(name, enabled) {
++      if (!Object.hasOwn(contactControls,name)) throw Error('Unknown SOL contact source: '+name);
++      contactControls[name].value = enabled ? 1 : 0;
++    },
++    audit(phases) {
++      return auditSolCollisions(T, root, vegetation, phases, level);
++    },
++    probe() {
++      return {zones, sources, fitReceipt, soilDeposits:soil.deposits, receivers: receivers.size, factors: sampled, motionSamples, level,
++        enabled: vegetation.visible, triangles: vegetation.children.reduce((n, o) => n + o.geometry.index.count / 3, 0)};
++    }
++  };
++}
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-detail.cjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-detail.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7410fbb3865093c7883066921ff44bd0a5c49db1
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-detail.cjs
+@@ -0,0 +1,80 @@
++const {chromium} = require('playwright');
++const {createHash} = require('node:crypto');
++const {mkdirSync,readFileSync,writeFileSync} = require('node:fs');
++const {resolve} = require('node:path');
++
++const html = resolve(__dirname,'SOL-A02-hq.html');
++const output = process.env.SOL_QA_OUTPUT || resolve(__dirname,'../sol-detail-verification');
++mkdirSync(output,{recursive:true});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++const report = {buildSha256:sha(readFileSync(html)),errors:[],requests:[],frames:{},motion:{}};
++
++(async () => {
++  const browser = await chromium.launch({executablePath:'/usr/bin/chromium',
++    args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
++  try {
++    const page = await browser.newPage({viewport:{width:844,height:490}});
++    await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
++    const url = 'http://localhost:3819/sol-detail';
++    page.on('request', request => {if (/^https?:/.test(request.url()) && request.url() !== url) report.requests.push(request.url());});
++    page.on('pageerror', error => report.errors.push(error.message));
++    page.on('console', message => {if (message.type() === 'error') report.errors.push(message.text());});
++    await page.route(url, route => route.fulfill({path:html,contentType:'text/html'}));
++    await page.goto(url);
++    await page.waitForFunction(() => window.testState?.ready || window.testState?.error, null,{timeout:180000,polling:250});
++    const error = await page.evaluate(() => window.testState.error);
++    if (error) throw Error(error);
++    report.probe = await page.evaluate(() => window.solProbe());
++    const names = await page.evaluate(() => window.solDetailNames());
++
++    async function capture(label, name, time = 1.15, options = {}) {
++      const {image,...info} = await page.evaluate(args => window.solDetailFrame(...args),[name,time,options]);
++      const bytes = Buffer.from(image,'base64');
++      writeFileSync(resolve(output,label+'.png'),bytes);
++      report.frames[label] = {...info,time,sha256:sha(bytes)};
++    }
++    for (const name of names.filter(name => name !== 'wind' && !/^runoff-[0-9]+$/.test(name))) {
++      await page.evaluate(() => window.solSource(false));
++      await capture(name+'-r16',name);
++      await page.evaluate(() => window.solSource(true));
++      await capture(name+'-sol',name);
++    }
++    for (const factor of ['moisture','recess','shade','age','accepted']) {
++      for (const name of ['growth','dry','fresh','open'].filter(name => names.includes(name))) {
++        await capture(name+'-'+factor,name,1.15,{factor});
++      }
++    }
++    for (const [control,name] of [['rust','runoff'],['water','wood'],['water','stone'],['soil','soil']]) {
++      await page.evaluate(control => window.solContactSource(control,false),control);
++      await capture(name+'-without-'+control,name);
++      await page.evaluate(control => window.solContactSource(control,true),control);
++      await capture(name+'-restored-'+control,name);
++    }
++    for (const name of names.filter(name => /^runoff-[0-9]+$/.test(name))) {
++      await capture(name+'-on',name,1.15,{receiverOnly:true});
++      await page.evaluate(() => window.solContactSource('rust',false));
++      await capture(name+'-off',name,1.15,{receiverOnly:true});
++      await page.evaluate(() => window.solContactSource('rust',true));
++    }
++    for (let side = 0; side < 6; side++) await capture('runoff-side-'+side,'runoff',1.15,{orbit:side * Math.PI / 3});
++    const count = 36;
++    const fps = 24;
++    for (let i = 0; i < count; i++) {
++      const name = 'wind-'+String(i).padStart(2,'0');
++      await capture(name,'wind',1.15+i/fps,{organicsOnly:true});
++      report.motion[name] = report.frames[name].sha256;
++    }
++    report.motionFps = fps;
++    report.collision = await page.evaluate(() => window.solCollisionAudit(
++      [0,.55,1.15,1.375,1.6,1.825,2.05,2.275,2.5,2.725,2.95,3.6,4.5,5.4]));
++  } catch (error) {
++    report.errors.push(error.message);
++  } finally {
++    writeFileSync(resolve(output,'detail.json'),JSON.stringify(report,null,2));
++    await browser.close();
++  }
++  console.log(JSON.stringify({frames:Object.keys(report.frames).length,errors:report.errors,requests:report.requests,
++    collision:report.collision?.phases.map(phase => [phase.time,phase.otherSolidCrossings,phase.distinctOrganicCrossings])}));
++  if (report.errors.length || report.requests.length || !report.collision ||
++      report.collision.phases.some(phase => phase.otherSolidCrossings || phase.distinctOrganicCrossings)) process.exitCode = 1;
++})().catch(error => {console.error(error);process.exitCode = 1;});
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-modes.cjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-modes.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..547c2d5e1d6f44ec7f299a35012911d60600c586
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol-modes.cjs
+@@ -0,0 +1,117 @@
++const {chromium} = require('playwright');
++const {createHash} = require('node:crypto');
++const {readFileSync,writeFileSync,mkdirSync} = require('node:fs');
++const {resolve} = require('node:path');
++const contract = JSON.parse(readFileSync(resolve(__dirname,'frozen-art-contract-r16.json')));
++const output = process.env.SOL_QA_OUTPUT || resolve(__dirname,'../sol-mode-verification');
++mkdirSync(output,{recursive:true});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++
++(async () => {
++  const browser = await chromium.launch({executablePath:'/usr/bin/chromium',
++    args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
++  const report = {};
++  const persist = () => writeFileSync(resolve(output,'mode.json'),JSON.stringify(report,null,2));
++  try {
++    for (const [mode,orientation] of [['hq','landscape'],['compact','landscape'],['hq','portrait'],['compact','portrait']]) {
++      const label = mode+'-'+orientation;
++      if (process.env.SOL_QA_MATCH && !new RegExp(process.env.SOL_QA_MATCH).test(label)) continue;
++      const {viewport,position,angles,time=contract.camera.landscape.time} = contract.camera[orientation];
++      const page = await browser.newPage({viewport:{width:viewport[0],height:viewport[1]},hasTouch:true});
++      const file = resolve(__dirname,'SOL-A02-'+mode+'.html');
++      const entry = report[label] = {sha256:sha(readFileSync(file)),frames:{},errors:[],network:[]};
++      const url = 'http://localhost:3820/'+label;
++      page.on('pageerror',error => entry.errors.push(error.message));
++      page.on('console',message => {if (message.type() === 'error') entry.errors.push(message.text());});
++      page.on('request',request => {if (/^https?:/.test(request.url()) && request.url() !== url) entry.network.push(request.url());});
++      await page.addInitScript(() => {window.requestAnimationFrame = () => 0;});
++      await page.route(url,route => route.fulfill({path:file,contentType:'text/html'}));
++      try {
++        await page.goto(url);
++        await page.waitForFunction(() => window.testState?.ready || window.testState?.error,null,{timeout:180000,polling:250});
++        const error = await page.evaluate(() => window.testState.error);
++        if (error) throw Error(error);
++        entry.sources = await page.evaluate(() => ({windows:window.cityWindowProbe(),contacts:window.assetContactProbe()}));
++        const pose = (p=position,a=angles) => page.evaluate(args => window.pose(...args),[time,p,a]);
++        async function shot(name, details) {
++          const encoded = await page.evaluate(() => document.querySelector('canvas').toDataURL('image/png').split(',')[1]);
++          const bytes = Buffer.from(encoded,'base64');
++          writeFileSync(resolve(output,label+'-'+name+'.png'),bytes);
++          entry.frames[name] = {sha256:sha(bytes),details};
++          persist();
++          return entry.frames[name].sha256;
++        }
++        async function inspectKiosk() {
++          const selected = await page.evaluate(() => window.pickPropTest('flooded ticket kiosk'));
++          if (!selected) throw Error('Kiosk absent from inspect');
++          const dist = await page.evaluate(() => window.cameraState().dist);
++          for (const [i,[a,e]] of [[0,0],[Math.PI/2,0],[Math.PI,0],[-Math.PI/2,0],[0,1.2],[0,-1.2]].entries()) {
++            await page.evaluate(args => window.inspectPose(...args),[a,e,dist]);
++            await shot('kiosk-side-'+i);
++          }
++        }
++        if (process.env.SOL_QA_SIDES_ONLY) {
++          await inspectKiosk();
++          continue;
++        }
++        const start = await shot('hero',await pose());
++        if (orientation === 'landscape') {
++          await shot('near',await pose([.2,1.2,4.5],[.08,-.46]));
++          await shot('water-close',await pose([.10,1.13,2.55],[.02,-.70]));
++          await shot('perspective',await pose([-.82,1.66,6.33],[.21,.30]));
++          await inspectKiosk();
++        }
++        if (orientation === 'portrait' && mode === 'compact') {
++          const before = await page.evaluate(() => window.cameraState());
++          const tap = await page.evaluate(() => {
++            for (let y=20;y<innerHeight-15;y+=13) for (let x=15;x<innerWidth-15;x+=13) {
++              const name = window.probeTap(x,y);
++              if (name?.startsWith('flooded ticket kiosk')) return {x,y,name};
++            }
++            return null;
++          });
++          if (!tap) throw Error('No reachable kiosk touch at frozen portrait pose');
++          await page.touchscreen.tap(tap.x,tap.y);
++          const picked = await page.evaluate(() => window.cameraState());
++          await page.evaluate(() => window.inspectNeutral(.4));
++          const face = await shot('touch-picked',picked);
++          const cdp = await page.context().newCDPSession(page);
++          const touch = (type,points) => cdp.send('Input.dispatchTouchEvent',{
++            type,touchPoints:points.map(([id,x,y]) => ({id,x,y}))
++          });
++          await touch('touchStart',[[1,195,422]]);
++          await touch('touchMove',[[1,248,445]]);
++          await touch('touchEnd',[]);
++          await page.evaluate(() => window.inspectNeutral(.4));
++          const orbit = await shot('touch-orbit',await page.evaluate(() => window.cameraState()));
++          await touch('touchStart',[[1,167,422],[2,223,422]]);
++          await touch('touchMove',[[1,153,422],[2,237,422]]);
++          await touch('touchMove',[[1,127,422],[2,263,422]]);
++          await touch('touchEnd',[]);
++          const zoomed = await page.evaluate(() => window.cameraState());
++          await page.evaluate(() => window.inspectNeutral(.4));
++          await shot('touch-zoom',zoomed);
++          if (zoomed.inspect) await page.touchscreen.tap(195,422);
++          const returned = await page.evaluate(() => ({camera:window.cameraState(),time:window.waterProbe().time}));
++          await page.evaluate(() => window.restoreInspectLights());
++          entry.touch = {picked,zoomed,orbitChanged:face !== orbit,returnPose:JSON.stringify(returned.camera)===JSON.stringify(before),
++            returnTime:returned.time===time};
++        }
++        entry.heroRestored = start === await shot('restored',await pose());
++      } catch (error) {
++        entry.errors.push(error.message);
++      } finally {
++        persist();
++        await page.close();
++      }
++    }
++  } finally {
++    await browser.close();
++  }
++  const summary = Object.fromEntries(Object.entries(report).map(([label,r])=>[label,{
++    frames:Object.keys(r.frames).length,errors:r.errors,network:r.network,heroRestored:r.heroRestored,touch:r.touch
++  }]));
++  console.log(JSON.stringify(summary));
++  if (Object.values(report).some(r=>r.errors.length || r.network.length || (!process.env.SOL_QA_SIDES_ONLY && !r.heroRestored) ||
++      (r.touch && (!r.touch.returnPose || !r.touch.returnTime || !r.touch.orbitChanged || r.touch.zoomed.dist >= r.touch.picked.dist)))) process.exitCode=1;
++})().catch(error => {console.error(error);process.exitCode=1;});
+diff --git a/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol.cjs b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..742625725446bce110a24c8eb60a790d40127f0a
+--- /dev/null
++++ b/meta-afterlight-horror-fx/profiles/astra-horror/drowned-city-reference-round16/verify-sol.cjs
+@@ -0,0 +1,120 @@
++const {chromium} = require('playwright');
++const {createHash} = require('node:crypto');
++const {writeFileSync, readFileSync, mkdirSync} = require('node:fs');
++const {resolve} = require('node:path');
++const contract = JSON.parse(readFileSync(resolve(__dirname, 'frozen-art-contract-r16.json')));
++const sourceControls = [
++  ...contract.source_pairs.map(pair => [pair.source_id,'semanticSource']),
++  ...contract.optics_pairs.map(pair => [pair.source_id,'waterOptics']),
++  [contract.wet_bounce_pair.source_id,'semanticSource']
++];
++const files = process.env.SOL_QA_OUTPUT || resolve(__dirname, '../sol-verification');
++mkdirSync(files, {recursive:true});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++
++(async () => {
++  const browser = await chromium.launch({executablePath: '/usr/bin/chromium', args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
++  const results = {};
++  try {
++    const jobs = ['landscape', 'portrait'].flatMap(orientation =>
++      ['hq', 'compact'].flatMap(mode => [[mode, orientation, true], [mode, orientation, false]]));
++    for (const [mode, orientation, original] of jobs) {
++      const label = [original ? 'original' : 'sol',mode,orientation].join('-');
++      if (process.env.SOL_QA_MATCH && !new RegExp(process.env.SOL_QA_MATCH).test(label)) continue;
++      const {viewport,position,angles,time = contract.camera.landscape.time} = contract.camera[orientation];
++      if (!Number.isFinite(time)) throw Error('Invalid frozen scene time for ' + orientation);
++      const page = await browser.newPage({viewport:{width:viewport[0],height:viewport[1]}, hasTouch:orientation==='portrait'});
++      await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
++      const errors = [];
++      const device = await page.evaluate(() => navigator.userAgent);
++      const requests = [];
++      page.on('pageerror', e => errors.push(e.message));
++      page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
++      page.on('request', request => { if (/^https?:/.test(request.url()) && !request.url().startsWith('http://localhost:3817/')) requests.push(request.url()); });
++      try {
++        const html = original ? `Drowned-City-Surface-Forge-${mode}.html` : `SOL-A02-${mode}.html`;
++        const url = 'http://localhost:3817/' + html;
++        await page.route(url, route => route.fulfill({path:resolve(__dirname, html),contentType:'text/html'}));
++        await page.goto(url);
++        await page.waitForFunction(() => window.testState?.previewReady || window.testState?.error || document.body.dataset.error, null, {timeout:120000,polling:250});
++        console.log(label, 'preview ready');
++        await page.waitForFunction(() => window.testState?.ready || window.testState?.error, null, {timeout:180000,polling:300});
++        const stateError = await page.evaluate(() => window.testState?.error || document.body.dataset.error);
++        if (stateError) throw Error(stateError);
++        console.log(label, 'materials ready');
++        const result = results[label] = {errors,requests,device,frames:{},buildSha256:sha(readFileSync(resolve(__dirname,html)))};
++        async function frame(name, t = time, p = position, a = angles) {
++          let timeout;
++          const capture = page.evaluate(args => {
++            const info = window.pose(...args);
++            const encoded = document.querySelector('canvas').toDataURL('image/png').split(',')[1];
++            return {info,encoded};
++          }, [t,p,a]);
++          const deadline = new Promise((_, reject) => {
++            timeout = setTimeout(() => reject(Error('Frame deadline exceeded: ' + name)),120000);
++          });
++          const {info,encoded} = await Promise.race([capture,deadline]).finally(() => clearTimeout(timeout));
++          const bytes = Buffer.from(encoded,'base64');
++          writeFileSync(resolve(files, label+'-'+name+'.png'),bytes);
++          result.frames[name] = {sha256:sha(bytes), ...info};
++          writeFileSync(resolve(files,'webgl.json'), JSON.stringify(results,null,2));
++        }
++        if (!original) await page.evaluate(() => window.solSource(false));
++        await frame('off');
++        if (!original) {
++          await page.evaluate(() => window.solSource(true));
++          await frame('on');
++          result.probe = await page.evaluate(() => window.solProbe());
++          if (mode === 'hq' && orientation === 'landscape' && !process.env.SOL_QA_SHORT) {
++            result.collision = await page.evaluate(() => window.solCollisionAudit([1.15,1.60,2.05,2.50,2.95]));
++          }
++          if (process.env.SOL_QA_SHORT) continue;
++          await page.evaluate(() => window.solRust(false));
++          await frame('without-rust');
++          await page.evaluate(() => {
++            window.solRust(true);
++            window.solSource(false);
++          });
++          await frame('reoff');
++          await page.evaluate(() => window.solSource(true));
++          await frame('reon');
++          if (process.env.SOL_QA_MASKS && mode === 'hq' && orientation === 'landscape') {
++            for (const [source,control] of sourceControls) {
++              try {
++                await page.evaluate(([id, fn]) => window[fn](id, false), [source,control]);
++                await frame('mask-' + source + '-off');
++              } finally {
++                await page.evaluate(([id, fn]) => window[fn](id, true), [source,control]);
++              }
++            }
++            await frame('masks-restored');
++          }
++          if (process.env.SOL_QA_HERO_ONLY) continue;
++          await frame('phase-2', time + 1.8);
++          const mount = result.probe.zones.flatMap(z => z.mounts || [])[3];
++          if (mount) await frame('branch',time,[mount.point[0]+1.6,mount.point[1]-.8,mount.point[2]+.4],[-1.29,.04]);
++          if (orientation === 'landscape') {
++            await frame('pier', time, [-1.6,.88,4.8],[-1.22,-.17]);
++            await frame('kiosk', time, [-1.35,.84,1.5],[-1.33,-.24]);
++          }
++        }
++        console.log(label, JSON.stringify({errors,requests,frames:result.frames}));
++      } catch (error) {
++        console.error(label, error.message, errors);
++        results[label] = {...results[label], errors,requests,failure:error.message};
++      } finally {
++        await page.close();
++        writeFileSync(resolve(files,'webgl.json'), JSON.stringify(results,null,2));
++      }
++    }
++  } finally { await browser.close(); }
++  for (const [label, result] of Object.entries(results)) {
++    if (result.failure || result.errors.length || result.requests.length) process.exitCode = 1;
++    if (!label.startsWith('sol-') || !result.frames) continue;
++    const {off,on,reoff,reon} = result.frames;
++    const baseline = results[label.replace('sol-', 'original-')]?.frames?.off;
++    if ((baseline && off?.sha256 !== baseline.sha256) ||
++        (!process.env.SOL_QA_SHORT && (off?.sha256 !== reoff?.sha256 || on?.sha256 !== reon?.sha256)) ||
++        result.collision?.phases.some(phase => phase.otherSolidCrossings > 0 || phase.distinctOrganicCrossings > 0)) process.exitCode = 1;
++  }
++})().catch(error => {console.error(error);process.exitCode=1;});
