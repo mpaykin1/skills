@@ -3530,7 +3530,7 @@ function halo10(){for(const u of MUSH){if(!u.vis)continue;spr(0,add(u.p,[0,.12,0
 {const dd0=doorsDraw;doorsDraw=function(B){dd0(B);draw10(B)}}
 // ---------- свет: у героя всегда есть слабый свет у глаз, тёмная зона подстраивает яркость кадра ----------
 function amb10(zt){const a=zt.amb,m=Math.max(a[0],a[1],a[2])||.01,k=Math.max(1.6,.045/m);return [a[0]*k+.004,a[1]*k+.004,a[2]*k+.004]}
-function fill10(zt){const l=zt.lamp,dk=Z&&Z.dark?1.6:1,on=Z&&Z.lamps?Z.lamps.filter(x=>x.on).length:4,lo=on<3?1.35:1;const i=.17*dk*lo;return [(l[0]*.45+.55)*i,(l[1]*.45+.55)*i,(l[2]*.45+.55)*i]}
+const F10={t:-1,v:[0,0,0]};function fill10(zt){if(F10.t===tNow)return F10.v;F10.t=tNow;const l=zt.lamp,dk=Z&&Z.dark?1.6:1;let on=4;if(Z&&Z.lamps){on=0;for(const x of Z.lamps)if(x.on)on++}const i=.17*dk*(on<3?1.35:1),v=F10.v;v[0]=(l[0]*.45+.55)*i;v[1]=(l[1]*.45+.55)*i;v[2]=(l[2]*.45+.55)*i;return v}
 {const fx0=cbFx;cbFx=function(l,B){if(l===0){FXB[0].k=0;FXB[0].keep=1;if(Z&&!(window.K10OFF&4))halo10()}return fx0(l,B)}}
 // туман не чёрный: вдали и в пустоте — тёмная дымка цвета зоны, а не провал (порог 0,03 по самому яркому каналу)
 function fog10(zt){const f=zt.fog,m=Math.max(f[0],f[1],f[2])||.001,a=zt.amb,am=Math.max(a[0],a[1],a[2])||.001;if(m>=.03)return f;const k=.03/m,t=.4;
