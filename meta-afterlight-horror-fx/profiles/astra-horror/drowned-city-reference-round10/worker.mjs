@@ -1,0 +1,3 @@
+import {generateArrays} from './material-detail-v2.mjs';
+import {generateLegacyMaps} from './legacy-material-std08.mjs';
+self.onmessage=e=>{const job=e.data;try{if(job.kind==='std08'){const a=generateLegacyMaps(job.role,job.seed,job.size);const arrays={C:a.color,R:a.orm,M:a.normal,A:a.alpha};self.postMessage({job,arrays},[arrays.C.buffer,arrays.R.buffer,arrays.M.buffer,...(arrays.A?[arrays.A.buffer]:[])]);return;}const arrays=generateArrays(job.role,job.seed,job.size);self.postMessage({job,arrays},[arrays.C.buffer,arrays.R.buffer,arrays.M.buffer,arrays.H.buffer]);}catch(e){self.postMessage({error:e.message})}};

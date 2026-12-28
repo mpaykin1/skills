@@ -1,0 +1,938 @@
+{
+  "schema": 1,
+  "title": "META owner reference standards (all visual passes)",
+  "version": "1.0",
+  "features": [
+    "architecture",
+    "clock",
+    "core",
+    "fog",
+    "glass",
+    "kiosk",
+    "metal",
+    "moving",
+    "props",
+    "rails",
+    "rain",
+    "rubble",
+    "sky",
+    "tram",
+    "vegetation",
+    "water",
+    "wet",
+    "wood"
+  ],
+  "rules": [
+    {
+      "id": "C01",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Камера и кадрирование: закрепить FOV, высоту, наклон, аспект и фазу; в портрете адаптировать композицию без меню и обрезания доминант.",
+      "required_evidence": [
+        "geometry-overlay",
+        "matched-hero",
+        "portrait"
+      ]
+    },
+    {
+      "id": "C02",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Нормализованные bbox, центры, экранные площади и относительный масштаб основных объектов; проверять сопоставимый кадр без заголовков.",
+      "required_evidence": [
+        "geometry-overlay",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "C03",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Контролировать точку схода и реальные пути перспективы, линии рельсов, арок, крыши, горизонта согласованы.",
+      "required_evidence": [
+        "geometry-overlay",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "C04",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Разделить передний, средний и дальний планы по физической глубине, с реальными перекрытиями и свободными промежутками.",
+      "required_evidence": [
+        "depth",
+        "geometry-overlay"
+      ]
+    },
+    {
+      "id": "C05",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Негативное пространство, открытый коридор, доминанты и разделение силуэтов без случайных касаний контуров.",
+      "required_evidence": [
+        "silhouette",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "C06",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Чёткая художественная иерархия, локальные акценты и спокойные области; уменьшенный и монохромный кадры.",
+      "required_evidence": [
+        "thumbnail",
+        "grayscale"
+      ]
+    },
+    {
+      "id": "C07",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Сначала реальная геометрия при нейтральном свете и однотонные силуэты; не прятать примитивы текстурой, туманом или фильтром.",
+      "required_evidence": [
+        "neutral",
+        "silhouette"
+      ]
+    },
+    {
+      "id": "C08",
+      "feature": "core",
+      "domain": "layout",
+      "rule": "Удерживать художественную композицию в движении, не допускать плоских декораций и исчезающих задних стенок.",
+      "required_evidence": [
+        "walkthrough",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "C09",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Массивная настоящая аркада: отдельные проёмы, толщина, глубина сводов, ступенчатые профили, капители, основания, карнизы.",
+      "required_evidence": [
+        "neutral",
+        "macro"
+      ]
+    },
+    {
+      "id": "C10",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Клиновидные камни радиального свода, направленные швы и самостоятельная кладка интрадоса, отдельные внешние фасады.",
+      "required_evidence": [
+        "macro",
+        "geometry-overlay"
+      ]
+    },
+    {
+      "id": "C11",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Сложная кровля из главных и вторичных ферм, диагоналей, поперечин, раскосов, решётки и мощной рамочной балки.",
+      "required_evidence": [
+        "neutral",
+        "macro"
+      ]
+    },
+    {
+      "id": "C12",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Реальные крепления ферм, накладки, фланцы, заклёпки, болты, сварные швы, остатки креплений стекла.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C13",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Видимая толщина стекла, рам, ступеней, металла, камня и кровли; скругления и фаски, не декоративные плоскости.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C14",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Разрушенное остекление: отдельные недостающие панели, остатки осколков, деформированные переплёты; физически правдоподобная прозрачность.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C15",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Сложные самостоятельные, по-разному состаренные секции колонн и капителей, ступенчатый цоколь, трещины и глубина шва.",
+      "required_evidence": [
+        "macro",
+        "neutral"
+      ]
+    },
+    {
+      "id": "C16",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Дома разных этажностей, ярусы холма, выступы, балконы, ниши, разные крыши, купола, башни, дымоходы, парапеты и водостоки.",
+      "required_evidence": [
+        "silhouette",
+        "depth",
+        "macro"
+      ]
+    },
+    {
+      "id": "C17",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Город с подлинными аркадами, промежутками, отдельными улицами, фасадной глубиной; не плоская стена одинаковых окон.",
+      "required_evidence": [
+        "neutral",
+        "depth",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "C18",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Неравномерные окна, рамы, шторы, видимые внутренние комнаты, различная яркость и форма свечения.",
+      "required_evidence": [
+        "macro",
+        "local-light"
+      ]
+    },
+    {
+      "id": "C19",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Иерархия детализации: уникальные близкие фасады и детали, средний план конструктивный, дальние сложные силуэты с лёгким LOD.",
+      "required_evidence": [
+        "near-far",
+        "optimization"
+      ]
+    },
+    {
+      "id": "C20",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Системная асимметрия повреждений и различная степень сохранности объектов; конструктивно обусловленные ремонты и возраст.",
+      "required_evidence": [
+        "neutral",
+        "macro"
+      ]
+    },
+    {
+      "id": "C21",
+      "feature": "props",
+      "domain": "geometry",
+      "rule": "Геометрия предмета обусловлена назначением: детали, петли, защёлки, посадки, направляющие, швы, реальные полости и интерьер.",
+      "required_evidence": [
+        "neutral",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C22",
+      "feature": "clock",
+      "domain": "geometry",
+      "rule": "Тяжёлый литой корпус, составной бронзовый орнамент, выступы, верхнее крепление, разные слои стекла и утопленный циферблат.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C23",
+      "feature": "clock",
+      "domain": "geometry",
+      "rule": "Старинные цифры, декоративные стрелки и шкала, физические повреждения, обод со сколами и патиной; обломки и контакт с наклоном.",
+      "required_evidence": [
+        "macro",
+        "contact"
+      ]
+    },
+    {
+      "id": "C24",
+      "feature": "tram",
+      "domain": "geometry",
+      "rule": "Трамвай — раздельные панели, усилители, планки, швы, заклёпки, дверные направляющие, петли, окна, вентиляция; не сплошная коробка.",
+      "required_evidence": [
+        "neutral",
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "C25",
+      "feature": "tram",
+      "domain": "geometry",
+      "rule": "Наклон/частичное погружение, деформированный кузов и кровля, пустые/разбитые окна и дверные проёмы, сиденья, поручни, перегородки в глубине.",
+      "required_evidence": [
+        "contact",
+        "inspect",
+        "macro"
+      ]
+    },
+    {
+      "id": "C26",
+      "feature": "kiosk",
+      "domain": "geometry",
+      "rule": "Будка трёхмерная, фигурная рёберная крыша, карниз, разные тонкие рамы, состаренные панели/филёнки, предметы внутри и видимый светильник.",
+      "required_evidence": [
+        "macro",
+        "inspect",
+        "local-light"
+      ]
+    },
+    {
+      "id": "C27",
+      "feature": "rubble",
+      "domain": "geometry",
+      "rule": "Рельеф разрушенной мостовой, кромки берега, нерегулярные камни трёх масштабов, неровные высоты, не низкополигональные многогранники.",
+      "required_evidence": [
+        "macro",
+        "contact",
+        "neutral"
+      ]
+    },
+    {
+      "id": "C28",
+      "feature": "rubble",
+      "domain": "geometry",
+      "rule": "Мусор обусловлен развалом и препятствиями: крупные фрагменты, средние куски, мелкие камни, доски, металл; частично погружённые предметы.",
+      "required_evidence": [
+        "contact",
+        "macro"
+      ]
+    },
+    {
+      "id": "C29",
+      "feature": "rails",
+      "domain": "geometry",
+      "rule": "Тонкие ржавые рельсы, местами погружённые и искривлённые, остатки шпал, швы, крепления, обломки; без чистых толстых линий.",
+      "required_evidence": [
+        "macro",
+        "contact"
+      ]
+    },
+    {
+      "id": "C30",
+      "feature": "architecture",
+      "domain": "geometry",
+      "rule": "Остатки столбиков, оград, креплений, свисающих проводов и конструкций в глубине и у воды с разным масштабом.",
+      "required_evidence": [
+        "near-far",
+        "macro"
+      ]
+    },
+    {
+      "id": "M01",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Полный инвентарь видимых поверхностей; физические maps albedo без света, normal/height, roughness/metal/AO, opacity/emission по смыслу.",
+      "required_evidence": [
+        "material-inventory",
+        "macro"
+      ]
+    },
+    {
+      "id": "M02",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Фактура на трёх масштабах: крупные зоны износа, средние сколы/трещины, мелкий рельеф/зерно, не однотонность и не крупные кружки.",
+      "required_evidence": [
+        "macro",
+        "near-far"
+      ]
+    },
+    {
+      "id": "M03",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Естественная вариативность оттенков в пределах одного материала и разных тёмных поверхностей при нейтральном свете.",
+      "required_evidence": [
+        "neutral",
+        "macro"
+      ]
+    },
+    {
+      "id": "M04",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Локальная шероховатость и физическая отражательная способность, полированные выступы, потемневшие углубления, никакого нарисованного постоянного блика.",
+      "required_evidence": [
+        "rotating-light",
+        "macro"
+      ]
+    },
+    {
+      "id": "M05",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Физический размер фактуры в мировых единицах; ориентация вдоль древесных волокон, металлических профилей и кладки.",
+      "required_evidence": [
+        "macro",
+        "near-far"
+      ]
+    },
+    {
+      "id": "M06",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Причинное распределение повреждений: ржавчина на кромках/стыках/сколах покрытия, грязь в углублениях, эрозия по швам, не изотропный случайный шум.",
+      "required_evidence": [
+        "macro",
+        "neutral"
+      ]
+    },
+    {
+      "id": "M07",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Неравномерное старение, сколы и трещины на торцах/боках/нижних гранях; фаски и микроблики по реальным нормалям.",
+      "required_evidence": [
+        "macro",
+        "inspect",
+        "rotating-light"
+      ]
+    },
+    {
+      "id": "M08",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Процедурная уникальная микродеталь при приближении; координаты/seed объекта неизменны при orbit/isolate/return.",
+      "required_evidence": [
+        "near-far",
+        "inspect",
+        "regression"
+      ]
+    },
+    {
+      "id": "M09",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Избегать повторов окон, камней, пятен и текстурных фрагментов; проверка повторяемости реально захваченных кадров/UV/идентификаторов.",
+      "required_evidence": [
+        "repeat-audit",
+        "macro"
+      ]
+    },
+    {
+      "id": "M10",
+      "feature": "architecture",
+      "domain": "materials",
+      "rule": "Слои камень, кирпич, штукатурка, выкрашенные швы, отслоения и обнажение основания; мокрые/сухие области, неровные цвета, рельеф.",
+      "required_evidence": [
+        "macro",
+        "neutral"
+      ]
+    },
+    {
+      "id": "M11",
+      "feature": "metal",
+      "domain": "materials",
+      "rule": "Различные металлы: старое железо, ржавая сталь, бронза/медь/латунь/алюминий по смыслу; патина, полированные места, цветные микроблики.",
+      "required_evidence": [
+        "macro",
+        "rotating-light"
+      ]
+    },
+    {
+      "id": "M12",
+      "feature": "metal",
+      "domain": "materials",
+      "rule": "Металлические заплаты, замены, сварки, остатки краски и затёртых знаков по назначению; разные эпохи ремонта, не равномерная декоративная ржавчина.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "M13",
+      "feature": "wood",
+      "domain": "materials",
+      "rule": "Древесные волокна, трещины, сколы, края, тёмное намокание, многослойные панели и различный мат/блеск.",
+      "required_evidence": [
+        "macro",
+        "rotating-light"
+      ]
+    },
+    {
+      "id": "M14",
+      "feature": "glass",
+      "domain": "materials",
+      "rule": "Стекло с разнообразной прозрачностью, грязью, трещинами, пустыми проёмами, отражением источников и видимой глубиной за ним.",
+      "required_evidence": [
+        "macro",
+        "rotating-light",
+        "inspect"
+      ]
+    },
+    {
+      "id": "M15",
+      "feature": "wet",
+      "domain": "materials",
+      "rule": "Градиенты влажности, старые линии подтопления, потёки от креплений вниз, следы под карнизами, вода в углублениях.",
+      "required_evidence": [
+        "macro",
+        "contact"
+      ]
+    },
+    {
+      "id": "M16",
+      "feature": "wet",
+      "domain": "materials",
+      "rule": "Переходы контактирующих материалов: рыжие потёки металла на камне, потемнение дерева/кладки у воды, грязь/мох в швах.",
+      "required_evidence": [
+        "macro",
+        "contact"
+      ]
+    },
+    {
+      "id": "M17",
+      "feature": "vegetation",
+      "domain": "materials",
+      "rule": "Мох в затенённых влажных швах, разветвлённые лианы, корешки и листья, вариативная густота; не плоские зелёные пятна.",
+      "required_evidence": [
+        "macro",
+        "inspect"
+      ]
+    },
+    {
+      "id": "M18",
+      "feature": "core",
+      "domain": "materials",
+      "rule": "Проверить карты отдельно при нейтральном и вращающемся свете; материал должен сохранять характер блика, структуру и детализацию.",
+      "required_evidence": [
+        "neutral",
+        "rotating-light"
+      ]
+    },
+    {
+      "id": "L01",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Заморозить реальные камеры, время, экспозицию, цветовой transform и настройки; не подгонять пороги задним числом.",
+      "required_evidence": [
+        "frozen-contract",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "L02",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Карта мотивированных источников с направлением, относительной температурой, зоной воздействия и глубиной теней.",
+      "required_evidence": [
+        "local-light",
+        "source-ab"
+      ]
+    },
+    {
+      "id": "L03",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Раздельные ON/OFF пары каждого ключевого источника, реальные маски ожидаемого действия, отсутствие необоснованного глобального пересвета.",
+      "required_evidence": [
+        "source-ab",
+        "semantic-mask"
+      ]
+    },
+    {
+      "id": "L04",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Вертикальные и горизонтальные зоны свет/тень, тёплые/холодные маски, центр теплоты; малая яркая доминанта на приглушённом фоне.",
+      "required_evidence": [
+        "semantic-mask",
+        "grayscale",
+        "thumbnail"
+      ]
+    },
+    {
+      "id": "L05",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Тени в глубине проёмов и вокруг контактов, различная мягкость по расстоянию, читаемый полутон, без искусственного чёрного AO всюду.",
+      "required_evidence": [
+        "macro",
+        "source-ab"
+      ]
+    },
+    {
+      "id": "L06",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Локальные микроблики на фасках/болтах/камнях, направление зависит от источника и камеры.",
+      "required_evidence": [
+        "rotating-light",
+        "macro"
+      ]
+    },
+    {
+      "id": "L07",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Источник ярче окружения, контролируемая экспозиция и bloom без белых пятен/общей засветки, детали светлых поверхностей сохранены.",
+      "required_evidence": [
+        "matched-hero",
+        "local-light"
+      ]
+    },
+    {
+      "id": "L08",
+      "feature": "core",
+      "domain": "lighting",
+      "rule": "Различимость материалов в тени, баланс насыщенности и локального цветового акцента, не красить весь мир одним фильтром.",
+      "required_evidence": [
+        "grayscale",
+        "macro"
+      ]
+    },
+    {
+      "id": "L09",
+      "feature": "sky",
+      "domain": "lighting",
+      "rule": "Пространственный цвет неба/облаков, видимая луна без случайного перекрытия фермами; локальный холодный свет и серебристый блик.",
+      "required_evidence": [
+        "matched-hero",
+        "source-ab"
+      ]
+    },
+    {
+      "id": "L10",
+      "feature": "kiosk",
+      "domain": "lighting",
+      "rule": "Маленькая видимая лампа в будке; отдельный свет через стёкла, рамы и предметы; тёплое отражение на ближайшей воде.",
+      "required_evidence": [
+        "local-light",
+        "source-ab",
+        "macro"
+      ]
+    },
+    {
+      "id": "L11",
+      "feature": "architecture",
+      "domain": "lighting",
+      "rule": "Редкие разнообразные тёплые окна дальнего города, свет на внутренних поверхностях, отдельные оттенки, не одинаковые прямоугольники.",
+      "required_evidence": [
+        "near-far",
+        "local-light"
+      ]
+    },
+    {
+      "id": "L12",
+      "feature": "wet",
+      "domain": "lighting",
+      "rule": "Слабый правдоподобный третичный/отражённый свет от мокрой поверхности на соседних нижних гранях, отдельно от общего ambient.",
+      "required_evidence": [
+        "local-light",
+        "source-ab"
+      ]
+    },
+    {
+      "id": "W01",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Реальный 3D рельеф дна, глубина, мутность и видимость камней/шпал в зависимости от глубины и угла.",
+      "required_evidence": [
+        "depth",
+        "macro",
+        "contact"
+      ]
+    },
+    {
+      "id": "W02",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Fresnel: вблизи частично видно дно, вдали при скользящем угле отражение сильнее; не единая зеркальность.",
+      "required_evidence": [
+        "near-far",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "W03",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Нерегулярная мелкая рябь без сеток/вихревых тайлов и однообразия; длинная рябь на открытом пространстве, локальные волны около препятствий.",
+      "required_evidence": [
+        "macro",
+        "motion",
+        "near-far"
+      ]
+    },
+    {
+      "id": "W04",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Различные реальные отражения: золотая узкая прерывистая дорожка лампы, серебристые блики луны, тёмные вертикальные силуэты архитектуры и трамвая.",
+      "required_evidence": [
+        "reflection-ab",
+        "semantic-mask"
+      ]
+    },
+    {
+      "id": "W05",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Фрагментация отражений рябью, камнями, препятствиями и тенями; разная степень размытия по материалу и форме источника, без нарисованных полос.",
+      "required_evidence": [
+        "reflection-ab",
+        "motion"
+      ]
+    },
+    {
+      "id": "W06",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Контакт воды с телом трамвая/часами/основаниями, неравномерное погружение и физически правдоподобный уровень/линия намокания.",
+      "required_evidence": [
+        "contact",
+        "depth",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "W07",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Волны огибают твёрдые предметы, вода/отражение не проходят через сухую геометрию; проверка реального движения.",
+      "required_evidence": [
+        "contact",
+        "motion"
+      ]
+    },
+    {
+      "id": "W08",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Частично затопленный мусор, доски, шпалы, металл, видимая береговая кромка и неровная мостовая; не однородный плоский бассейн.",
+      "required_evidence": [
+        "contact",
+        "macro"
+      ]
+    },
+    {
+      "id": "W09",
+      "feature": "water",
+      "domain": "water",
+      "rule": "Замороженная независимая A/B проверка конкретного отражателя/источника: выключение меняет соответствующую область отражения, не весь кадр.",
+      "required_evidence": [
+        "reflection-ab",
+        "source-ab"
+      ]
+    },
+    {
+      "id": "A01",
+      "feature": "fog",
+      "domain": "atmosphere",
+      "rule": "Туман высотно и дистанционно неодинаков, гуще возле воды и между дальними домами, не однородная синяя заливка.",
+      "required_evidence": [
+        "depth",
+        "matched-hero",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "A02",
+      "feature": "rain",
+      "domain": "atmosphere",
+      "rule": "Дождь ветром наклонён, различим в освещённых областях, затухает в тенях; разная скорость, нет регулярных полос.",
+      "required_evidence": [
+        "motion",
+        "local-light"
+      ]
+    },
+    {
+      "id": "A03",
+      "feature": "rain",
+      "domain": "atmosphere",
+      "rule": "Открытые участки кровли пропускают дождь, у сохранившихся навесов капли и локальные струи, не проходят через укрытие.",
+      "required_evidence": [
+        "motion",
+        "contact"
+      ]
+    },
+    {
+      "id": "A04",
+      "feature": "vegetation",
+      "domain": "atmosphere",
+      "rule": "Разветвлённые органические лианы/листья/корни, разные зоны роста и лёгкое движение ветра; не одинаковые висящие ленты.",
+      "required_evidence": [
+        "macro",
+        "motion"
+      ]
+    },
+    {
+      "id": "A05",
+      "feature": "moving",
+      "domain": "atmosphere",
+      "rule": "Раздельные скорости живых эффектов, механизмы с реальной анимацией, вторичное движение проводов/свисающих деталей, без синхронных циклов.",
+      "required_evidence": [
+        "motion",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "A06",
+      "feature": "wet",
+      "domain": "atmosphere",
+      "rule": "Мелкие капли, стекающие дорожки, изменяющиеся отражения и локальная влажность процедурно без тяжёлых ненужных текстур.",
+      "required_evidence": [
+        "motion",
+        "rotating-light"
+      ]
+    },
+    {
+      "id": "Q01",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Привязать анализ к точному референсу, фактическому кадру и последнему артефакту SHA; отличать наблюдение, предположение и проектный выбор.",
+      "required_evidence": [
+        "frozen-contract",
+        "matched-hero"
+      ]
+    },
+    {
+      "id": "Q02",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Сравнение маленьких кадров, grayscale, силуэта, глубины и карты плотности деталей по смысловым областям до Atlas.",
+      "required_evidence": [
+        "thumbnail",
+        "grayscale",
+        "silhouette",
+        "depth",
+        "detail-map"
+      ]
+    },
+    {
+      "id": "Q03",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Реальное сравнение дальнего и близкого, нейтральный свет, материал macro, движение, портрет/ландшафт, настоящий рендер, а не нарисованный эскиз.",
+      "required_evidence": [
+        "near-far",
+        "macro",
+        "walkthrough",
+        "portrait"
+      ]
+    },
+    {
+      "id": "Q04",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Каждый объект выбирается и осматривается с шести сторон, camera orbit/zoom/return неизменны; проверять текстурное состояние и rear geometry.",
+      "required_evidence": [
+        "inspect",
+        "regression"
+      ]
+    },
+    {
+      "id": "Q05",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Обязательная проверка столкновений, контактов и пути: никакие твёрдые тела не проходят друг сквозь друга или архитектуру.",
+      "required_evidence": [
+        "contact",
+        "walkthrough"
+      ]
+    },
+    {
+      "id": "Q06",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Мобильные тонкие детали, решётки, рельсы, ветви, стекло не мерцают/не рвутся/не исчезают; проверка кадров движения и обеих ориентаций.",
+      "required_evidence": [
+        "motion",
+        "portrait",
+        "regression"
+      ]
+    },
+    {
+      "id": "Q07",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Сначала HQ с правильной художественной архитектурой; затем Atlas Lithium: LOD, атлас, инстансинг, сжатие, общие буферы, микродетали.",
+      "required_evidence": [
+        "optimization",
+        "near-far"
+      ]
+    },
+    {
+      "id": "Q08",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "После Atlas повторно сверить HQ/compact в тех же кадрах/фазах; мелкие рамы/болты/швы, блики и анимация сохранены; откатить ухудшение.",
+      "required_evidence": [
+        "optimization",
+        "regression",
+        "macro"
+      ]
+    },
+    {
+      "id": "Q09",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Реальные offline HTML без внешних запросов, загрузка/анимация/портрет/горизонтальный; память, размер, кадры отдельно; физический iPhone только если измерен.",
+      "required_evidence": [
+        "native-proof",
+        "motion",
+        "portrait"
+      ]
+    },
+    {
+      "id": "Q10",
+      "feature": "core",
+      "domain": "quality",
+      "rule": "Художественная приёмка только подтверждённая владельцем конкретного SHA; технические метрики не равны совпадению с эталоном, принятые версии неизменны.",
+      "required_evidence": [
+        "owner-scope",
+        "regression"
+      ]
+    }
+  ],
+  "profiles": {
+    "A02-FLOODED-CITY": {
+      "required_features": [
+        "architecture",
+        "clock",
+        "core",
+        "fog",
+        "glass",
+        "kiosk",
+        "metal",
+        "moving",
+        "props",
+        "rails",
+        "rain",
+        "rubble",
+        "sky",
+        "tram",
+        "vegetation",
+        "water",
+        "wet",
+        "wood"
+      ],
+      "preserve": [
+        "A03 owner-approved Abyss",
+        "A01 Storm Tower R1 and R2"
+      ],
+      "current": "NEEDS_REWORK",
+      "latest_native_candidate": "GitHub #362",
+      "protected_hashes": {
+        "A03-Abyss": "fe4c54ee38e4667813b3e5e4aa1c44a54eab48739ba4f76c02057ab573eb5da8",
+        "A01-Tower-R1": "c5743edd92bfcde53cb364bd433db0a9624504aa1de407b4f4cdcbb534033de6",
+        "A01-Tower-R1-HQ": "eba39d4a2f48ef4092716d35b7451c464c4c3b454eade8fc9bdd5d602e90118d",
+        "A01-Tower-R2": "1ce2122393fc481a2f85a273b81e7ee86165b4c3c2fcd90f6ed9d7b6b4eb3da0",
+        "A01-Tower-R2-HQ": "49a276242debbc80f142021e1853806a4908067ba6245c95f5a29b8fac107bbd"
+      }
+    }
+  }
+}
