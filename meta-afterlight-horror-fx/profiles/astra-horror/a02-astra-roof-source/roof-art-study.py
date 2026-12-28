@@ -20,4 +20,10 @@ if 'roofCandidate' in result:
   for field in ['darkArea','strongEdgeFraction']:
    orig=result['original'][zone][field];old=result['R16'][zone][field];new=result['roofCandidate'][zone][field]
    out.setdefault('directionOfChange',{}).setdefault(zone,{})[field]={'beforeAbsGap':abs(old-orig),'candidateAbsGap':abs(new-orig)}
+if 'roofCandidate' in result and (root/'rejected-roof-v1/compact-hero.png').exists():
+ a=np.asarray(Image.open(files['R16']).convert('RGB'));b=np.asarray(Image.open(root/'rejected-roof-v1/compact-hero.png').convert('RGB'));c=np.asarray(Image.open(files['roofCandidate']).convert('RGB'));H,W=a.shape[:2];Y=np.array([.2126,.7152,.0722]);changes={}
+ for n,(l,t,r,h) in zones.items():
+  roi=np.s_[int(H*t):int(H*h),int(W*l):int(W*r)];x=a[roi].astype(float);y=b[roi].astype(float);z=c[roi].astype(float);da=np.max(abs(x-z),2);db=np.max(abs(x-y),2);dark=(x@Y>=.105*255)&(z@Y<.105*255)
+  changes[n]={'totalPixels':int(da.size),'RF1changedPixelCount3':int((db>=3).sum()),'RF2changedPixelCount3':int((da>=3).sum()),'RF2maxDiff':int(da.max()),'RF2changedPixelCountAny':int((da>0).sum()),'RF2newDarkPixels':int(dark.sum())}
+ out['actualScoutAgainstR16']=changes;out['previousRF1']=json.load(open(root/'rejected-roof-v1/roof-art-study.json'))['directionOfChange']
 Path('roof-art-study.json').write_text(json.dumps(out,indent=2))

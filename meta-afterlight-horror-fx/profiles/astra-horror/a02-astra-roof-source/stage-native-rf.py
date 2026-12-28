@@ -2,7 +2,8 @@
 from pathlib import Path
 import hashlib,json,gzip
 p=Path(__file__).resolve().parent
-files=['SHORTLIST-ROOF.md','stage-native-rf.py','trace-macro-visibility.mjs','rf-macro-visibility.json','RF-RESULT.md','R16-roof-integration.patch','Drowned-City-Surface-Forge-compact.html','Drowned-City-Surface-Forge-hq.html','roof-fabric.mjs','audit-fabric.mjs','audit-fabric.json','rebuild-roof.py','evaluate-native-rf.py','verify-roof-native.cjs','roof-art-study.py','roof-art-study.json','roof-rain-fixture.mjs','roof-rain-fixture.json','pack-native-rf.py','unpack-native-rf.py','rf-canvases.json','rf-canvases.bin','rf-native-receipt.json']
+files=['SCOUT-RF2.md','verify-glass-inspection.cjs','SHORTLIST-ROOF.md','stage-native-rf.py','trace-macro-visibility.mjs','rf-macro-visibility.json','RF-RESULT.md','R16-roof-integration.patch','Drowned-City-Surface-Forge-compact.html','Drowned-City-Surface-Forge-hq.html','roof-fabric.mjs','audit-fabric.mjs','audit-fabric.json','rebuild-roof.py','evaluate-native-rf.py','verify-roof-native.cjs','roof-art-study.py','roof-art-study.json','roof-rain-fixture.mjs','roof-rain-fixture.json','pack-native-rf.py','unpack-native-rf.py','rf-canvases.json','rf-canvases.bin','rf-native-receipt.json']
+if (p/'proof-glass-inspection.json').exists():files+=['proof-glass-inspection.json','glass-inspect-side-4.png','glass-inspect-side-2.png']
 files+=['compact-hero.png','compact-bearing-close.png','compact-fastener-macro.png','compact-splice-macro.png','compact-glass-close.png','portrait-hero.png']
 for m in ['compact','hq','portrait','base','reon']:
  src=p/('proof-'+m+'.json');dst=p/('proof-'+m+'.json.gz');dst.write_bytes(gzip.compress(src.read_bytes(),6,mtime=0));files.append(dst.name)
