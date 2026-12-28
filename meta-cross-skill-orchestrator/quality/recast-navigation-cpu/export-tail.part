@@ -1,0 +1,41 @@
+import {installCapitalProfiles} from './capital-profile-source.mjs';
+import {installQuayRemnants} from './quay-remnants-source.mjs';
+import {installCorniceSeat} from './cornice-seat-source.mjs';
+import {installCityPaneThickness} from './city-pane-thickness-source.mjs';
+{
+const c10=installIntradosDepthSource(T,root,{enabled:true}),cap=installCapitalProfiles(T,root,{enabled:true}),quay=installQuayRemnants(T,root,{addProp,colliders,enabled:true}),seat=installCorniceSeat(T,root,{enabled:true}),pane=installCityPaneThickness(T,root,{enabled:true});
+root.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+for(const c of colliders)c.userData.aabb=new T.Box3().setFromObject(c);
+const actualRoute=sampleRoute();if(actualRoute.samples!==551||actualRoute.collisionHits!==0||Math.abs(actualRoute.minCenterDistance-.842758707494253)>1e-8)throw Error('exact inherited actual route guard not reproduced '+JSON.stringify(actualRoute));
+const navBounds={min:[-6.12,-.55,-21.3],max:[6.12,3.3,11.3]},bounds=new T.Box3(V(...navBounds.min),V(...navBounds.max)),collisionSet=new Set(colliders);
+const pathOf=o=>{let n=[];for(let q=o;q&&q!==root;q=q.parent)n.unshift(q.name||q.type);return n.join(' / ')};
+const output='/tmp/meta-recast-a02',fd=fs.openSync(output+'/a02-tris.f32le','w');let chunks=[],nfloat=0,count=0,meshCount=0,instanceCount=0,records=[],excluded={shader:0,diagnostic:0,nonPhysicalTransparent:0,degenerate:0};
+function append(a,b,c){chunks.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);nfloat+=9;count++;if(nfloat>65536){fs.writeSync(fd,Buffer.from(new Float32Array(chunks).buffer));chunks=[];nfloat=0;}}
+function add(o,matrix,instance=-1){let g=o.geometry,p=g.attributes.position,idx=g.index?.array;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox.clone().applyMatrix4(matrix).intersectsBox(bounds))return;
+ let a=V(),b=V(),c=V(),min=V(),max=V(),u=V(),v=V(),N=idx?.length??p.count,start=count,deg=0,down=0,up=0,side=0;let flip=matrix.determinant()<0;
+ for(let k=0;k<N;k+=3){a.fromBufferAttribute(p,idx?idx[k]:k).applyMatrix4(matrix);b.fromBufferAttribute(p,idx?idx[k+(flip?2:1)]:k+(flip?2:1)).applyMatrix4(matrix);c.fromBufferAttribute(p,idx?idx[k+(flip?1:2)]:k+(flip?1:2)).applyMatrix4(matrix);min.copy(a).min(b).min(c);max.copy(a).max(b).max(c);if(max.x<navBounds.min[0]||min.x>navBounds.max[0]||max.y<navBounds.min[1]||min.y>navBounds.max[1]||max.z<navBounds.min[2]||min.z>navBounds.max[2])continue;u.copy(b).sub(a);v.copy(c).sub(a);u.cross(v);let l=u.length();if(l<1e-10){deg++;continue;}let ny=u.y/l;if(ny>.7071)up++;else if(ny<-.7071)down++;else side++;append(a,b,c)}
+ excluded.degenerate+=deg;if(count>start){meshCount++;if(instance>=0)instanceCount++;let box=g.boundingBox.clone().applyMatrix4(matrix);records.push({path:pathOf(o),material:o.material?.name??null,geometry:g.type,collider:collisionSet.has(o),instance,start,count:count-start,up,down,side,box:[box.min.toArray(),box.max.toArray()]});}
+}
+root.traverseVisible(o=>{if(!o.isMesh||!o.geometry?.attributes.position)return;let m=o.material;if(m?.name?.startsWith('localized old room glow')){excluded.diagnostic++;return}if(m?.isShaderMaterial){excluded.shader++;return}if((m?.transparent||Array.isArray(m)&&m.some(x=>x.transparent))&&!collisionSet.has(o)){excluded.nonPhysicalTransparent++;return}if(o.isInstancedMesh){let t=new T.Matrix4();for(let k=0;k<o.count;k++){o.getMatrixAt(k,t);add(o,o.matrixWorld.clone().multiply(t),k);}}else add(o,o.matrixWorld);});
+if(nfloat)fs.writeSync(fd,Buffer.from(new Float32Array(chunks).buffer));fs.closeSync(fd);
+const floorRoots=root.children.filter(o=>/Broken flooded paving sector|solid foundation/.test(o.name)),ray=new T.Raycaster(V(0,2,0),V(0,-1,0),0,4);
+function floorY(x,z){ray.ray.origin.set(x,2,z);const h=ray.intersectObjects(floorRoots,false)[0];return h?{y:h.point.y,part:h.object.name,face:h.faceIndex}:null}
+const route=[];for(let i=0;i<=550;i++){let x=-.10,z=7.2-i*.05,p=V(x,1.52,z),s=floorY(x,z);if(!s)throw Error('known route source has no floor '+i);route.push({i,x,z,floorY:s.y,part:s.part,face:s.face,cameraCollision:collision(p)});}
+const boxes=colliders.filter(o=>o.userData.aabb?.intersectsBox(bounds)).map(o=>({path:pathOf(o),geometry:o.geometry?.type??null,visible:visibleTree(o),min:o.userData.aabb.min.toArray(),max:o.userData.aabb.max.toArray()}));
+let insidePolicyBlocked=[];for(let iz=0;iz<=130;iz++){let z=11.05-iz*.25;for(let x of [-1.10,-.85,-.60,.60,.85,1.10]){let p=V(x,1.52,z),hit=colliders.filter(o=>{const a=o.userData.aabb;return a&&p.x+.24>a.min.x&&p.x-.24<a.max.x&&p.z+.24>a.min.z&&p.z-.24<a.max.z&&p.y+.23>a.min.y&&p.y-.82<a.max.y;});if(hit.length&&collision(p))insidePolicyBlocked.push({x,z,floor:floorY(x,z),hit:hit.map(pathOf).slice(0,8)})}}
+const solidBlocks=[];for(let o of colliders){let a=o.userData.aabb;if(!a||!visibleTree(o)||o.geometry?.type!=='BoxGeometry'||!a.intersectsBox(bounds))continue;const b=o.geometry.boundingBox??(o.geometry.computeBoundingBox(),o.geometry.boundingBox),v=a.getSize(V()),x=(a.min.x+a.max.x)/2,z=(a.min.z+a.max.z)/2,g=floorY(x,z);if(!g||v.x<.6||v.z<.6||v.y<.65||x<bounds.min.x+.4||x>bounds.max.x-.4||z<bounds.min.z+.4||z>bounds.max.z-.4)continue;
+ const p=V(x,g.y+.1,z).applyMatrix4(o.matrixWorld.clone().invert());if(!b.containsPoint(p))continue;
+ const geo=o.geometry,pa=geo.attributes.position,ix=geo.index?.array,N=ix?.length??pa.count,rayProof=[];
+ for(let dir of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){let ray=new T.Ray(p,V(...dir)),ts=[];for(let i=0;i<N;i+=3){let a=V().fromBufferAttribute(pa,ix?ix[i]:i),b=V().fromBufferAttribute(pa,ix?ix[i+1]:i+1),c=V().fromBufferAttribute(pa,ix?ix[i+2]:i+2),hit=ray.intersectTriangle(a,b,c,false,V());if(!hit)continue;let t=hit.distanceTo(p);if(t>1e-9&&!ts.some(z=>Math.abs(z-t)<1e-7))ts.push(t);}ts.sort((a,b)=>a-b);rayProof.push({direction:dir,actualTriangleHits:ts});}
+ if(rayProof.some(r=>r.actualTriangleHits.length%2!==1))throw Error('actual source solid parity negative was not inside closed geometry '+pathOf(o));
+ solidBlocks.push({path:pathOf(o),world:[x,g.y+.1,z],floor:g.y,sourceLocal:p.toArray(),sourceSolidBounds:[b.min.toArray(),b.max.toArray()],aabb:[a.min.toArray(),a.max.toArray()],actualSolidParityRays:rayProof});}
+const receipt={scope:'Actual current R18/R2/K4 + C09/C10/C15/C30/C13 source CPU geometry, exact route guard. Not R19 release. Actual transformed physical triangle soup, all solid/registered glass; shaders and non-physical transparent visual effects excluded. Shallow water permitted for this navigation experiment, no water-depth movement physics inferred.',navBounds,triangles:count,meshRecords:meshCount,instances:instanceCount,excluded,route:actualRoute,routeFloorRange:[Math.min(...route.map(x=>x.floorY)),Math.max(...route.map(x=>x.floorY))],colliderBoxes:boxes.length,insidePolicyBlocked:insidePolicyBlocked.slice(0,30),solidBlocks:solidBlocks.slice(0,24),records};
+fs.writeFileSync(output+'/source-receipt.json',JSON.stringify(receipt,null,2));
+fs.writeFileSync(output+'/nav-records.txt',[
+ [route.length,boxes.length,solidBlocks.length,insidePolicyBlocked.length].join(' '),
+ ...route.map(s=>[s.x,s.floorY,s.z,s.cameraCollision?1:0].join(' ')),
+ ...boxes.map(b=>[...b.min,...b.max].join(' ')),
+ ...solidBlocks.map(b=>b.world.join(' ')),
+ ...insidePolicyBlocked.map(b=>[b.x,b.floor?.y??0,b.z].join(' '))].join('\n')+'\n');
+console.log(JSON.stringify({...receipt,records:undefined,insidePolicyBlocked:receipt.insidePolicyBlocked.slice(0,5),solidBlocks:receipt.solidBlocks.slice(0,8)},null,2));
+}
