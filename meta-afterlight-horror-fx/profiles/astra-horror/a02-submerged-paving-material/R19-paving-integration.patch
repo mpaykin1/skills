@@ -1,0 +1,37 @@
+--- R19-Combined-entry-tail.mjs
++++ R19-paving-entry-tail.mjs
+@@ -163,7 +163,9 @@
+  art.paint.color.setHex(0xb6b1a6);art.wood.color.setHex(0x82735c);
+  for(const o of Object.values(art))if(o.isMeshStandardMaterial||o.isMeshPhysicalMaterial)caustic(o);
+  state.detail={N,previewSize:128,finalSizes:{},progress:0,roles:manifest.map(x=>x[1]),replacements,readyMs:performance.now()-initial,mode:'procedural-only; no video pixels or photographic maps'};
+- floor(slab,back);/* First bay opens into a recessed chamber 3m behind the arch line. Other arches stay visually open. */
++ floor(slab,back);
++ const submergedPaving=installSubmergedPavingMaterial(T,root,slab,{enabled:!new URLSearchParams(location.search).has('submerged-paving-base')});
++/* First bay opens into a recessed chamber 3m behind the arch line. Other arches stay visually open. */
+  wall(-1,-4.25,3.25,0,8.8,9851,stone,plaster,back,-7.32);
+  box(root,back,-6.01,8.75,-.50,2.65,.45,7.70,'deep chamber ceiling behind nearest arch',false);
+  ;const basin=new T.MeshStandardMaterial({color:0x14232a,roughness:.9});box(root,basin,0,-.45,-29,58,.40,92,'continuous submerged riverbed',false);
+@@ -375,6 +377,15 @@
+    paving:root.children.filter(o=>/Broken flooded paving sector|solid foundation/.test(o.name)),mergeGeometries,masonryLayers});
+  motionObjects.push(sol);
+  setSolInspectionOffset=sol.setInspectionOffset;
++ window.submergedPavingMode=on=>{submergedPaving.mode(!!on);water.userData.invalidate();return window.submergedPavingProbe();};
++ window.submergedPavingProbe=()=>({...submergedPaving.probe(),sourceReceiverExact:sol.originalMaterial(submergedPaving.mesh)===submergedPaving.material,sourceMapsSynchronized:submergedPaving.mesh.material.map===submergedPaving.material.map&&submergedPaving.mesh.material.normalMap===submergedPaving.material.normalMap&&submergedPaving.mesh.material.roughnessMap===submergedPaving.material.roughnessMap&&submergedPaving.mesh.material.metalnessMap===submergedPaving.material.metalnessMap,
++ selected:state.selected,geometryDigest:surfaceDigest(),waterReceiverRenderCount:water.userData.waterState.transmissionRenders});
++ if(new URLSearchParams(location.search).has('submerged-paving-proof')){
++ window.submergedPavingInspectionLight=degrees=>{if(!inspect||!state.selected?.startsWith(submergedPaving.mesh.name))throw Error('inspect actual paving first');let a=degrees*Math.PI/180;il.position.set(5*Math.cos(a),7,5*Math.sin(a));draw(lastTime,0);return{light:il.position.toArray(),selected:state.selected,worldCenter:inspect.worldCenter?.toArray()??null};};
++ window.submergedPavingInspectionState=()=>({selected:state.selected,worldCenter:inspect?.worldCenter?.toArray()??null,dist:inspect?.dist??null,view:inspect?{angle:inspect.angle,el:inspect.el}:null,time:lastTime,sourceProbe:submergedPaving.probe()});
++ window.submergedPavingDrawInspection=()=>{if(!inspect)throw Error('no actual inspection');draw(lastTime,0);return window.submergedPavingInspectionState();};
++ }
++
+  window.solSource=on=>{sol.set(on);water.userData.initWater();water.userData.invalidate();};
+  window.solRust=on=>{sol.contactSource('rust',on);water.userData.invalidate();};
+  window.solContactSource=(name,on)=>{sol.contactSource(name,on);water.userData.invalidate();};
+@@ -527,6 +538,7 @@
+  if(job.kind==='std03'){const old=new Set();for(const k of job.keys){const m=tramM[k];for(const prop of ['map','normalMap','roughnessMap','metalnessMap'])if(m[prop])old.add(m[prop]);for(const prop of ['map','normalMap','roughnessMap','metalnessMap','normalScale','roughness','metalness'])m[prop]=next[prop];if(m.isMeshPhysicalMaterial)m.clearcoatRoughnessMap=next.roughnessMap;m.needsUpdate=true;}for(const q of old)q.dispose();next.dispose();water?.userData?.invalidate?.();state.detail.finalSizes[job.key]=job.size;state.detail.progress=++completed;if(completed===jobOrder.length){state.detail.readyMs=performance.now()-initial;state.ready=true;}return;}
+  const baseMat=materials[job.key],oldMaps=[baseMat.map,baseMat.normalMap,baseMat.roughnessMap];
+   transfer(baseMat,next);if(baseMat.isMeshPhysicalMaterial){baseMat.clearcoatRoughnessMap=next.clearcoatRoughnessMap;}
++  if(job.key==='slab')submergedPaving.syncMaps(); // selected source shares all final exact maps, including metal/clearcoat
+   for(const [artKey,kind] of Object.entries(replacements))if(kind===job.key)transfer(art[artKey],next);
+   if(job.key==='deep'){fallenClock.traverse(o=>{if(o.isMesh){for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m?.color?.getHex()===0x9c9d8e){m.map=next.map;m.needsUpdate=true;}}})}
+   root.traverse(o=>{const m=sol.originalMaterial(o);if(!m||Array.isArray(m))return;let changed=false;for(const [prop,idx] of [['map',0],['normalMap',1],['roughnessMap',2]])if(m[prop]===oldMaps[idx]&&oldMaps[idx]){m[prop]=next[prop];changed=true;}if(changed)m.needsUpdate=true;});sol.syncMaterials();for(const old of new Set(oldMaps))old?.dispose();next.dispose();
