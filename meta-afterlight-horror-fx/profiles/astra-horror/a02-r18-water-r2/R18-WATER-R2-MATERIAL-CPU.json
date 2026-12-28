@@ -1,0 +1,20 @@
+{
+  "scope": "Extract exact authored SoL receiver and batching functions in actual Three r160 CPU fixture; no shader compilation or full scene render.",
+  "batchSourceSHA": "f7c69d48296745feb6ee4aa4fabcc11c556424eba171c3da0e221b1e45cdc96e",
+  "receiverSourceSHA": "b3b0951ac43d3130d0e0b720866ebb06d4947ca92c6e1ac4e813a1c99b0d8c15",
+  "actualReceiverCount": 3,
+  "maskSelectedVertices": 24,
+  "maskTotalVertices": 48,
+  "checks": {
+    "exactR17AndR2BatchBodies": true,
+    "selectedVerticesOnlyMask": true,
+    "offOriginalMaterialPointers": true,
+    "mapFinalizationPointers": true,
+    "variantMapSync": true,
+    "enabledUsesCoats": true,
+    "disabledRestoresExactSources": true,
+    "originalGeometryAttributesExact": true,
+    "originalCallbackUnchanged": true
+  },
+  "limit": "Disabled SOL source leaves an extra unused solContact vertex attribute on mixed batches; original attributes/material references unchanged in fixture. Final visible material inventories/shadow/renderer startup remain a matched native check."
+}

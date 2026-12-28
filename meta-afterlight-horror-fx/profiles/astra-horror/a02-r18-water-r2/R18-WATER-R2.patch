@@ -1,0 +1,76 @@
+--- a/water-optics.mjs
++++ b/water-optics.mjs
+@@ -131,9 +131,11 @@
+    float bankAmp=.00065*smoothstep(.025,.14,s0)*exp(-2.9*s0);
+    vec2 bank=dk*bankAmp*(11.4*cos(bankPhase)-2.9*sin(bankPhase));
+    vec2 damping=dk*inheritedWave(p)*.77*6.*fraction*(1.-fraction)/.435;
+-   float shallow=1.-smoothstep(.22,1.4,shore);
+-   vec2 microBands=(g-longG)*(.55+.38*shallow)*smoothstep(.012,.19,shore);
+-   return longG*(.23+.77*edge)+damping+swell+bank+microBands;
++   // Keep the inherited physically sourced capillary/rain-band energy on open water.
++   // Attenuation occurs only at the actual SDF boundary, never by an image-space strip.
++   vec2 microBands=(g-longG)*smoothstep(.012,.19,shore);
++   // inheritedWave already includes legacy contactAtt; use its derivative factor here too.
++   return longG*att*(.23+.77*edge)+damping+swell+bank+microBands;
+  }
+   float linDepth(float d){return nearFar.x*nearFar.y/(nearFar.y-(nearFar.y-nearFar.x)*d);}
+  vec3 validSample(sampler2D sm,vec2 uv,vec3 fallback){float use=step(.001,uv.x)*step(uv.x,.999)*step(.001,uv.y)*step(uv.y,.999);return mix(fallback,texture2D(sm,clamp(uv,.001,.999)).rgb,use);}
+@@ -163,20 +165,25 @@
+  vec2 ruv=vUv.xy/vUv.w+vec2(-projectedGrad.x,projectedGrad.y)*.015;
+  if(solWater>.5){
+    float boundary=1.-smoothstep(.045,.85,shore);
+-   rough=clamp(rough+.052*boundary+.038*smoothstep(.07,.24,length(grad)),.07,.26);
+-   ruv+=vec2(-projectedGrad.x,projectedGrad.y)*(.013+.008*boundary);
++   // Only the true contact edge gets extra roughness. Preserve inherited open-water
++   // anisotropic reflection distortion and material-dependent footprint.
++   rough=clamp(rough+boundary*(.015+.010*smoothstep(.07,.24,length(grad))),.07,.26);
+  }
+  // Short irregular anisotropic real planar-reflection footprint, smaller than R5's broad smearing.
+  float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R;
+  if(solWater>.5 && depthFilter>.5 && useReflection>.5){
+    float centerDepth=linDepth(texture2D(reflectedDepth,clamp(ruv,.001,.999)).x);
+-   vec2 dx=vec2(.44,1.28)*max(spread*j,1./mirrorSize.y);
+-   vec2 dz=vec2(-.83,.31)*max(spread,1./mirrorSize.x);
+-   float wa=.22*mirrorTap(ruv+dx,centerDepth),wb=.22*mirrorTap(ruv-dx,centerDepth);
+-   float wc=.10*mirrorTap(ruv+dz,centerDepth),wd=.10*mirrorTap(ruv-dz,centerDepth);
+-   R=(validSample(tDiffuse,ruv,base)*.48+validSample(tDiffuse,ruv+dx,base)*wa+
+-     validSample(tDiffuse,ruv-dx,base)*wb+validSample(tDiffuse,ruv+dz,base)*wc+
+-     validSample(tDiffuse,ruv-dz,base)*wd)/(.48+wa+wb+wc+wd);
++   // Reuse the four actual inherited anisotropic taps, only reject samples across
++   // reflected depth jumps. On uniform depth the weights/footprint equal the old path.
++   vec2 qa=ruv+vec2(.32,1.1)*spread*j;
++   vec2 qb=ruv-vec2(.41,1.0)*spread*j;
++   vec2 qc=ruv+vec2(-.14,1.8)*spread*j;
++   vec2 qd=ruv+vec2(.15,-1.65)*spread*j;
++   float wa=.16*mirrorTap(qa,centerDepth),wb=.16*mirrorTap(qb,centerDepth);
++   float wc=.10*mirrorTap(qc,centerDepth),wd=.10*mirrorTap(qd,centerDepth);
++   R=(validSample(tDiffuse,ruv,base)*.48+validSample(tDiffuse,qa,base)*wa+
++     validSample(tDiffuse,qb,base)*wb+validSample(tDiffuse,qc,base)*wc+
++     validSample(tDiffuse,qd,base)*wd)/(.48+wa+wb+wc+wd);
+  }else{
+    R=validSample(tDiffuse,ruv,base)*.48;
+    R+=validSample(tDiffuse,ruv+vec2(.32,1.1)*spread*j,base)*.16;
+@@ -210,11 +217,9 @@
+  float lampBreak=smoothstep(.38,.88,lo)*(.64+.36*noise2(p*vec2(19.,23.)-8.2));
+  vec3 mT=hm-N*dot(N,hm),lT=hl-N*dot(N,hl);float mx=dot(mT.xz,moonCross),my=dot(mT.xz,moonAlong),lx=dot(lT.xz,lampCross),ly=dot(lT.xz,lampAlong);
+  float wx=.043+.016*noise2(p*.87),wy=.179+.053*noise2(p*.76+7.);
+- if(solWater>.5){
+-   // Irregular reflected patches come from the wave slopes and real incident light, not strip masks.
+-   moonBreak=.53+.47*smoothstep(.03,.23,length(grad));
+-   lampBreak=.49+.51*smoothstep(.016,.19,length(grad));
+- }
++ // Keep the original world-metric directional, aperiodic fragment gates.
++ // The additional long-wave slopes still modulate their physical half-vector and
++ // the actual incident-source visibility; no nearly constant replacement gate.
+  float micro=exp(-.5*pow(mx/wx,2.)-.5*pow(my/wy,2.))*moonBreak*pow(max(0.,dot(N,hm)),5.);
+  // The transmitting pane is a finite emitter, wider than the original point source.
+  float localCross=solWater>.5?.084:.059,localAlong=solWater>.5?.270:.225;
+@@ -229,7 +234,7 @@
+    local*=mix(.55,1.18,shoreGloss)*reflectionLamp*lit.x;
+  }
+  if(solWater>.5){
+-   C+=vec3(.60,.75,.86)*micro*.32*moonGlint*sourceCold+
++   C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+
+       vec3(.95,.49,.16)*local*1.57*sourceWarm;
+  }else{
+    C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+vec3(.95,.46,.12)*local*.78*sourceWarm;

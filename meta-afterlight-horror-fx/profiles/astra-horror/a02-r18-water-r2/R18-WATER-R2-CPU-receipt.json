@@ -1,0 +1,191 @@
+{
+  "scope": "CPU/source only after actual same-build R1 rejection. Native R2 not run and artistic recovery not claimed.",
+  "originalRejectedArtifact": "e58146f3ec8c448dc23db87eebc2c52b8669deaed23ef44915ac77ce7b5f65f0",
+  "newRuntimeShaderSHA": "d6da8b91c4a0150b1027f0587000f62c421fd09cccfa0cf1fa699509f8a62d84",
+  "changedOnly": "water-optics.mjs",
+  "protectedMJS": {
+    "height-depth-fog.mjs": true,
+    "architecture-reference.mjs": true,
+    "fixture-test.mjs": true,
+    "local-source-contrast.mjs": true,
+    "tram-weathered-enamel.mjs": true,
+    "city-source-geometry-audit.mjs": true,
+    "city-facade-relief-v4-winding-rejected.mjs": true,
+    "sol-collision-audit.mjs": true,
+    "sol-vegetation.mjs": true,
+    "clock-composition.mjs": true,
+    "sol-surface-fields.mjs": true,
+    "tram-module.mjs": true,
+    "legacy-material-std08.mjs": true,
+    "sol-water-contact.mjs": true,
+    "clock-forged-relief.mjs": true,
+    "city-hill-source.mjs": true,
+    "clock-module.mjs": true,
+    "sol-water-light.mjs": true,
+    "legacy-direct-map-proof.mjs": true,
+    "asset-integration.mjs": true,
+    "source-test.mjs": true,
+    "sol-contact-fit.mjs": true,
+    "entry-head.mjs": true,
+    "prop-weathering.mjs": true,
+    "material-detail-v2.mjs": true,
+    "hanging-cable-source.mjs": true,
+    "audit-sol-water-adversarial.mjs": true,
+    "roof-rain.mjs": true,
+    "arcade-masonry-layer.mjs": true,
+    "cable-source-geometry-audit.mjs": true,
+    "weathered-materials.mjs": true,
+    "roof-fabric.mjs": true,
+    "clock-world-support.mjs": true,
+    "city-facade-relief-v5-cap-rejected.mjs": true,
+    "city-relief-source-audit.mjs": true,
+    "worker.mjs": true,
+    "verify-sol-water-contact.mjs": true,
+    "wet-bounce-source.mjs": true,
+    "city-facade-relief-v3-reserve.mjs": true,
+    "surface-forge.mjs": true,
+    "city-facade-relief-v2-reserve.mjs": true,
+    "sol-water-reflection.mjs": true,
+    "city-facade-relief-r17.mjs": true,
+    "sol-detail-proof.mjs": true,
+    "entry-tail.mjs": true,
+    "verify-r18-water-transfer-cpu.mjs": true,
+    "city-window-interior.mjs": true,
+    "kiosk-module.mjs": true,
+    "city-facade-relief-v1-rejected.mjs": true
+  },
+  "patch": {
+    "file": "R18-WATER-R2.patch",
+    "bytes": 4801,
+    "sha256": "d364834349a44df7978c4459852113152d60b4d8aaec05e5c321fe3ad5c4f55a"
+  },
+  "checks": {
+    "float signedShore( unchanged": true,
+    "float inheritedWave( unchanged": true,
+    "vec2 inheritedSlope( unchanged": true,
+    "float openFetch( unchanged": true,
+    "float swellWave( unchanged": true,
+    "float surfaceWave( unchanged": true,
+    "float rainField( unchanged": true,
+    "vec2 rainSlope( unchanged": true,
+    "float mirrorTap( unchanged": true,
+    "inherited exact: if(solWater<.5)return inheritedWave(p);": true,
+    "inherited exact: if(solWater<.5)return g*att;": true,
+    "inherited exact: vec2 ruv=vUv.xy/vUv.w+vec2(-projectedGrad.x,projectedGrad.y)*.015;": true,
+    "inherited exact: float moonBreak=smoothstep(.35,.90,mo)*(.62+.38*noise2(p*vec2(23.,17.)+3.7));": true,
+    "inherited exact: float lampBreak=smoothstep(.38,.88,lo)*(.64+.36*noise2(p*vec2(19.,23.)-8.2));": true,
+    "legacy five-tap OFF branch byte exact": true,
+    "all runtime source toggles, depth attachments and mirror target unchanged": true,
+    "original fragment depth/transmission unchanged": true,
+    "original geometric shadow/incident path untouched": true,
+    "reflection depth uses actual original five anisotropic positions": true,
+    "no added image-space texture/hash inputs": true,
+    "removed only artificial ON constant specular fragment gates": true,
+    "true inherited long-band amplitude derivative factor present": true,
+    "canonical physical open-water micro bands retained": true,
+    "R2 has zero amplitude exactly at contact and exactly inherited at far shore": true,
+    "equal-depth normalized weights equal inherited": true,
+    "cross-edge samples retain lower normalized weight": true,
+    "constant reflected color is conserved under depth-edge filter": true,
+    "all reused physics/batching/source modules exact": true,
+    "single-file restorative patch exact": true
+  },
+  "microAmplitude": [
+    {
+      "shoreM": 0,
+      "R1": 0.0,
+      "R2": 0.0
+    },
+    {
+      "shoreM": 0.012,
+      "R1": 0.0,
+      "R2": 0.0
+    },
+    {
+      "shoreM": 0.04,
+      "R1": 0.061796930077776493,
+      "R2": 0.06644831191158762
+    },
+    {
+      "shoreM": 0.1,
+      "R1": 0.4571632511500507,
+      "R2": 0.4915733883333878
+    },
+    {
+      "shoreM": 0.19,
+      "R1": 0.93,
+      "R2": 1.0
+    },
+    {
+      "shoreM": 0.4,
+      "R1": 0.9061707866919209,
+      "R2": 1.0
+    },
+    {
+      "shoreM": 1.0,
+      "R1": 0.6513930343413884,
+      "R2": 1.0
+    },
+    {
+      "shoreM": 1.4,
+      "R1": 0.55,
+      "R2": 1.0
+    },
+    {
+      "shoreM": 2.0,
+      "R1": 0.55,
+      "R2": 1.0
+    }
+  ],
+  "anisotropicFootprint": {
+    "positions": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.32,
+        1.1
+      ],
+      [
+        -0.41,
+        -1.0
+      ],
+      [
+        -0.14,
+        1.8
+      ],
+      [
+        0.15,
+        -1.65
+      ]
+    ],
+    "uniformDepthWeights": [
+      0.48,
+      0.16,
+      0.16,
+      0.1,
+      0.1
+    ],
+    "mixedDepthWeights": [
+      0.6287660466334818,
+      0.20958868221116062,
+      0.01886298139900445,
+      0.13099292638197538,
+      0.011789363374377781
+    ]
+  },
+  "artifacts": {
+    "SOL-A02-Water-hq.html": {
+      "bytes": 453161,
+      "sha256": "b67840483d580ab81a706791a438840b3029b15a84ae72dd9331f8b6fe9eac15"
+    },
+    "SOL-A02-Water-compact.html": {
+      "bytes": 453161,
+      "sha256": "7e8012aeefd441d33f034e20157c47e34224828dc40171838335376715c109ff"
+    }
+  },
+  "nativeStatus": "NOT_RUN",
+  "oldEightFrozenMasks": "UNCHANGED_NOT_RETESTED",
+  "ownerAcceptance": false
+}
