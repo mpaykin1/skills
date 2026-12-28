@@ -1,0 +1,21 @@
+import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+const { chromium } = require('/opt/node-tools/node_modules/playwright');
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const ROOT = process.argv[2];
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, q.url === '/' ? '/index.html' : q.url); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(d); }); }).listen(0);
+const b = await chromium.launch({ executablePath: '/tmp/spc/chrome/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }); const p = await ctx.newPage();
+await p.addInitScript(() => { window.__rs = 0; const o = HTMLCanvasElement.prototype; });
+await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForTimeout(3000);
+const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+await p.evaluate(() => { __b3d.Q.lock = true; }); await p.waitForTimeout(500);
+const f0 = await p.evaluate(() => [__b3d.frames(), __b3d.Q.pr]); const t0 = Date.now();
+await cdp.send('Profiler.enable'); await cdp.send('Profiler.start');
+await p.waitForTimeout(15000);
+const { profile } = await cdp.send('Profiler.stop');
+const f1 = await p.evaluate(() => [__b3d.frames(), __b3d.Q.pr]);
+console.log('fps', ((f1[0] - f0[0]) / ((Date.now() - t0) / 1000)).toFixed(1), 'pr', f0[1], '→', f1[1]);
+const self = new Map(); const total = profile.samples.length; const cnt = new Map(); for (const s of profile.samples) cnt.set(s, (cnt.get(s) || 0) + 1);
+for (const n of profile.nodes) { const k = n.callFrame.functionName + ' ' + n.callFrame.url.split('/').pop() + ':' + n.callFrame.lineNumber + ':' + n.callFrame.columnNumber; self.set(k, (self.get(k) || 0) + (cnt.get(n.id) || 0)); }
+console.log([...self].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => (v / total * 100).toFixed(1) + '% ' + k).join('\n'));
+await b.close(); srv.close();
