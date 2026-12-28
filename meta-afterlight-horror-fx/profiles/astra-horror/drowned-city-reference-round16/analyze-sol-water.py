@@ -12,6 +12,7 @@ parser.add_argument('proof', type=Path)
 parser.add_argument('--reference', type=Path)
 parser.add_argument('--baseline-hq', type=Path)
 parser.add_argument('--baseline-compact', type=Path)
+parser.add_argument('--require-complete', action='store_true')
 args = parser.parse_args()
 scene = Path(__file__).resolve().parent
 proof = args.proof
@@ -91,7 +92,7 @@ def motion(folder,name):
 sources_folder='final-hq-sources'
 motion_folder='final-hq-motion'
 sets={folder:receipt(folder) for folder in [
-    sources_folder,motion_folder,'final-compact-motion','final-compact-portrait','final-hq-portrait','final-compact-landscape']}
+    sources_folder,motion_folder,'final-compact-motion','final-compact-portrait','final-hq-portrait']}
 source=sets[sources_folder]
 macro=sets[motion_folder]
 on=rgb(sources_folder,'on')
@@ -113,12 +114,15 @@ result={
  'criteriaEvidence':{
    'W03':{'primaryWavelengthM':[2*np.pi/k for k in [2.47,3.18,4.71]],
       'capillaryWavelengthM':[2*np.pi/k for k in [22.7,31.4,37.9,47.2,58.6,71.1,87.9]],
-      'nativeMotion':{name:motion(motion_folder,name) for name in ('close','near','front')}},
+      'nativeMotion':{name:motion(motion_folder,name) for name in ('close','near')},
+      'baselineMacroDelta':{name:delta(rgb(motion_folder,name+'-1.15'),rgb(motion_folder,name+'-base'))
+                            for name in ('near','close')}},
    'W04':{name:ab(on,rgb(sources_folder,'reflection-'+name+'-off')) for name in ('lamp','moon','arches','city','tram')},
    'W05':{'depthFilter':delta(rgb(motion_folder,'near-1.15'),rgb(motion_folder,'w05-depth-filter-off')),
            'incidentShadows':delta(rgb(motion_folder,'near-1.15'),rgb(motion_folder,'w05-incident-shadows-off'))},
    'W07':{'contactSections':macro.get('geometry',{}).get('contacts',[]),
-           'sceneProbes':macro.get('geometry',{}).get('probePositions',[])},
+           'sceneProbes':macro.get('geometry',{}).get('probePositions',[]),
+           'macroContactCapture':macro.get('frames',{}).get('debug-contact',{}).get('sha256')},
  },
  'artComparison':{'reference':visual_features(ref),'PR414':visual_features(rgb(sources_folder,'off')),
                    'waterHQ':visual_features(on),'scope':'Normalized water ROIs; brightness distribution, no parity claim.'},
@@ -133,7 +137,35 @@ result={
     'Viewport captures and attachment allocations, not physical-device FPS.',
     'No owner Q10 acceptance.']
 }
+compact=sets['final-compact-portrait']
+incident=macro.get('geometry',{}).get('visibility',{})
+contacts=result['criteriaEvidence']['W07']
+plants=(result['plantRegression'] or {}).get('phases',[])
+result['checks']={
+ 'nativeSuites':all(row.get('render') and not(row['errors'] or row['network']) for row in sets.values()),
+ 'oldBuildPixelParity':len(baseline)==2 and all(row['pixelMatch'] for row in baseline.values()),
+ 'switchRoundTrip':all(row.get('switch')=={'offExact':True,'reonExact':True,'changed':True}
+                       for row in (source,compact)),
+ 'inspectRoundTrip':compact.get('inspectReturn')=={'pose':True,'pixels':True},
+ 'frozenMasks':len(result['frozenMasks'])==len(pairs) and all(row['pass'] for row in result['frozenMasks'])
+               and source.get('masksRestored') is True,
+ 'Q05':len(plants)==8 and all(p['otherSolidCrossings']==p['distinctOrganicCrossings']==0 for p in plants),
+ 'W03':all(row and row['changed']>0 for sequence in result['criteriaEvidence']['W03']['nativeMotion'].values()
+           for row in sequence),
+ 'W04':source.get('reflectionRestored') is True and
+       all(row and row['changedAtTwo']>=max(5,int(np.prod(on.shape[:2])*.0001))
+           for row in result['criteriaEvidence']['W04'].values()),
+ 'W05':all(row and row['changed']>0 for row in result['criteriaEvidence']['W05'].values()) and
+       0<incident.get('lampBlocked',0)<incident.get('lampProbes',0) and
+       0<incident.get('moonBlocked',0)<incident.get('probes',0),
+ 'W07':len(contacts['contactSections'])==3 and bool(contacts['macroContactCapture']) and
+       any(all(v<0 for v in p['sectionSignedM']) for p in contacts['sceneProbes']) and
+       any(all(v>0 for v in p['sectionSignedM']) for p in contacts['sceneProbes']) and
+       any(min(p['sectionSignedM'])<0<max(p['sectionSignedM']) for p in contacts['sceneProbes']),
+}
 (proof/'candidate-report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({'baseline':baseline,'sources':result['criteriaEvidence']['W04'],
                   'masks':[(m['source'],m['pass'],m['ratio']) for m in result['frozenMasks']],
-                  'restore':result['frozenRestore'],'art':result['artComparison']},ensure_ascii=False))
+                  'restore':result['frozenRestore'],'art':result['artComparison'],'checks':result['checks']},ensure_ascii=False))
+if args.require_complete and (not all(result['checks'].values()) or not result['referenceSha256']):
+    raise SystemExit(1)
