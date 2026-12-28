@@ -1,0 +1,866 @@
+{
+  "scope": "Actual original geometry; continuous conservative capsule plane sweep, 60Hz, initial and final overlap checks, support actual coplanar source faces with exact periodic seam edges. No humanoid, no portal, no arbitrary unrestricted gravity.",
+  "targets": {
+    "terrace": {
+      "id": "lower-terrace-562",
+      "face": 1
+    },
+    "wall": {
+      "id": "twin-arches-593",
+      "face": 5
+    }
+  },
+  "constants": {
+    "DT": 0.016666666666666666,
+    "RADIUS": 0.16,
+    "HALF_SEG": 0.22,
+    "EXTENT": 0.38,
+    "SKIN": 0.006,
+    "PROBE": 0.021,
+    "GRAVITY": 9.81,
+    "ACCEL": 4,
+    "MAX_SPEED": 1.25
+  },
+  "physicalCycles": 6,
+  "baselineTrace": [
+    {
+      "step": 120,
+      "tick": 120,
+      "from": "terrace-wait",
+      "to": "fall-wall",
+      "p": [
+        1.1027250000000002,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        0.16349999999999998,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 166,
+      "tick": 166,
+      "from": "fall-wall",
+      "to": "wall-ascent",
+      "p": [
+        4.1339999999999995,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        3.944304526105059e-31,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 335,
+      "tick": 335,
+      "from": "wall-ascent",
+      "to": "wall-wait",
+      "p": [
+        4.139449999999999,
+        -4.6900309997143275,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.0018347359398591945,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 435,
+      "tick": 435,
+      "from": "wall-wait",
+      "to": "fall-terrace",
+      "p": [
+        4.139449999999999,
+        -4.692755999714327,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.1635,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 482,
+      "tick": 482,
+      "from": "fall-terrace",
+      "to": "terrace-return",
+      "p": [
+        4.139449999999999,
+        -7.813999999999999,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 1.6205339906890543,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 647,
+      "tick": 647,
+      "from": "terrace-return",
+      "to": "terrace-wait",
+      "p": [
+        1.0898566408034818,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        -0.0092421869363368,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 3.7495418678374595,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 767,
+      "tick": 767,
+      "from": "terrace-wait",
+      "to": "fall-wall",
+      "p": [
+        1.0925816408034819,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        0.16349999999999998,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 813,
+      "tick": 813,
+      "from": "fall-wall",
+      "to": "wall-ascent",
+      "p": [
+        4.1339999999999995,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        3.944304526105059e-31,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 982,
+      "tick": 982,
+      "from": "wall-ascent",
+      "to": "wall-wait",
+      "p": [
+        4.139449999999999,
+        -4.6900309997143275,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.0018347359398591945,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 1082,
+      "tick": 1082,
+      "from": "wall-wait",
+      "to": "fall-terrace",
+      "p": [
+        4.139449999999999,
+        -4.692755999714327,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.1635,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 1129,
+      "tick": 1129,
+      "from": "fall-terrace",
+      "to": "terrace-return",
+      "p": [
+        4.139449999999999,
+        -7.813999999999999,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 1.6205339906890543,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 1294,
+      "tick": 1294,
+      "from": "terrace-return",
+      "to": "terrace-wait",
+      "p": [
+        1.0898566408034818,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        -0.0092421869363368,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 3.7495418678374595,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 1414,
+      "tick": 1414,
+      "from": "terrace-wait",
+      "to": "fall-wall",
+      "p": [
+        1.0925816408034819,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        0.16349999999999998,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 1460,
+      "tick": 1460,
+      "from": "fall-wall",
+      "to": "wall-ascent",
+      "p": [
+        4.1339999999999995,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        3.944304526105059e-31,
+        0,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 1629,
+      "tick": 1629,
+      "from": "wall-ascent",
+      "to": "wall-wait",
+      "p": [
+        4.139449999999999,
+        -4.6900309997143275,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.0018347359398591945,
+        0
+      ],
+      "up": [
+        -0.9999999999999999,
+        0,
+        0
+      ],
+      "support": "twin-arches-593",
+      "margin": 0.3599999999999999,
+      "predicted": {
+        "source": "wall",
+        "id": "twin-arches-593",
+        "face": 5,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 47,
+        "landing": [
+          4.1339999999999995,
+          -7.819449999999999,
+          2.45
+        ],
+        "margin": 0.3599999999999999
+      }
+    },
+    {
+      "step": 1729,
+      "tick": 1729,
+      "from": "wall-wait",
+      "to": "fall-terrace",
+      "p": [
+        4.139449999999999,
+        -4.692755999714327,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        -0.1635,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": null,
+      "margin": null,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 1776,
+      "tick": 1776,
+      "from": "fall-terrace",
+      "to": "terrace-return",
+      "p": [
+        4.139449999999999,
+        -7.813999999999999,
+        2.45
+      ],
+      "v": [
+        1.232595164407831e-32,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 1.6205339906890543,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    },
+    {
+      "step": 1941,
+      "tick": 1941,
+      "from": "terrace-return",
+      "to": "terrace-wait",
+      "p": [
+        1.0898566408034818,
+        -7.819449999999999,
+        2.45
+      ],
+      "v": [
+        -0.0092421869363368,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "support": "lower-terrace-562",
+      "margin": 3.7495418678374595,
+      "predicted": {
+        "source": "terrace",
+        "id": "lower-terrace-562",
+        "face": 1,
+        "cell": [
+          "0",
+          "0",
+          "0"
+        ],
+        "steps": 48,
+        "landing": [
+          4.139449999999999,
+          -7.813999999999999,
+          2.45
+        ],
+        "margin": 1.6205339906890543
+      }
+    }
+  ],
+  "largeIndexExactTrajectory": true,
+  "largeIndex": [
+    "1180591620717411303424",
+    "-590295810358705651712",
+    "1180591620717411303424"
+  ],
+  "supportedSteps": 3324,
+  "flightSteps": 558,
+  "maxRelativeStepMetres": 0.12807499999999994,
+  "minActualSupportMarginMetres": 0.3599999999999999,
+  "initialAndFinalOverlaps": 0,
+  "seam": [
+    {
+      "name": "horizontal",
+      "startCell": [
+        "1180591620717411303424",
+        "-590295810358705651712",
+        "1180591620717411303424"
+      ],
+      "endCell": [
+        "1180591620717411303425",
+        "-590295810358705651712",
+        "1180591620717411303424"
+      ],
+      "start": [
+        23.7,
+        -9.113999999999999,
+        11
+      ],
+      "end": [
+        -22.33388888888878,
+        -9.119449999999999,
+        11
+      ],
+      "supportId": "sun-arcade-1",
+      "supportFace": 7,
+      "supportedSteps": 115,
+      "minSupportMargin": 2.76,
+      "collisionEvents": 113,
+      "maxRelativeStep": 0.018333333333334423,
+      "scope": "actual source floor top, exact periodic edge continuation"
+    },
+    {
+      "name": "sideways",
+      "startCell": [
+        "1180591620717411303424",
+        "-590295810358705651712",
+        "1180591620717411303424"
+      ],
+      "endCell": [
+        "1180591620717411303424",
+        "-590295810358705651711",
+        "1180591620717411303424"
+      ],
+      "start": [
+        10.613999999999999,
+        23.7,
+        -11
+      ],
+      "end": [
+        10.619449999999999,
+        -22.33388888888878,
+        -11
+      ],
+      "supportId": "folded-arcade-375",
+      "supportFace": 7,
+      "supportedSteps": 115,
+      "minSupportMargin": 2.76,
+      "collisionEvents": 113,
+      "maxRelativeStep": 0.018333333333334423,
+      "scope": "actual source floor top, exact periodic edge continuation"
+    }
+  ],
+  "negativeRequests": [
+    {
+      "label": "same direction",
+      "reason": "NOT_ORTHOGONAL",
+      "fixedOriginal": true
+    },
+    {
+      "label": "not allowed face",
+      "reason": "INVALID_SOURCE_FACE",
+      "fixedOriginal": true
+    },
+    {
+      "label": "invalid cell",
+      "reason": "INVALID_SOURCE_FACE",
+      "fixedOriginal": true
+    },
+    {
+      "label": "invalid face",
+      "reason": "INVALID_SOURCE_FACE",
+      "fixedOriginal": true
+    },
+    {
+      "label": "distant index",
+      "reason": "OUTSIDE_ADJACENT_CELLS",
+      "fixedOriginal": true
+    },
+    {
+      "label": "valid wall but projected landing misses",
+      "reason": "NO_ACTUAL_LANDING",
+      "fixedOriginal": true
+    },
+    {
+      "label": "rotational swept sphere collides at pillar corner",
+      "reason": "ROTATION_SWEPT_SPHERE_BLOCKED",
+      "fixedOriginal": true
+    },
+    {
+      "label": "adjacent wrong cell same face",
+      "reason": "OTHER_ACTUAL_SUPPORT",
+      "fixedOriginal": true
+    }
+  ],
+  "malformedControlsRejected": 3,
+  "gravityActivationPositionVelocityExact": true,
+  "firstUnsupportedVelocityDeltaExact": true,
+  "checkpointExact": true
+}
