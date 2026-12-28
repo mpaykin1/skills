@@ -1,0 +1,7 @@
+const alphabet91=Array.from({length:94},(_,i)=>String.fromCharCode(i+33)).filter(c=>c!=='"'&&c!=='\\'&&c!=='<').join('');
+const reverse91=new Int16Array(128).fill(-1);for(let i=0;i<91;i++)reverse91[alphabet91.charCodeAt(i)]=i;
+function decode91(s){if(typeof s!=='string')throw Error("invalid packed string");let a=new Uint8Array(Math.ceil(s.length*7/8)),j=0,b=0,n=0,v=-1;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i),x=c<128?reverse91[c]:-1;if(x<0)throw Error("invalid packed alphabet");if(v<0)v=x;else{v+=x*91;b|=v<<n;n+=(v&8191)>88?13:14;while(n>=8){a[j++]=b&255;b>>>=8;n-=8}v=-1}}if(v>=0)a[j++]=(b|v<<n)&255;return a.subarray(0,j)}
+function to64(s,check){let b=checked91(s,check),a='';for(let i=0;i<b.length;i+=8192)a+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(a)}
+
+const crcTable91=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function checked91(s,check){if(!Array.isArray(check)||check.length!==3||typeof s!=='string'||s.length!==check[0])throw Error("packed length");const a=decode91(s);if(a.length!==check[1])throw Error("decoded length");let c=0xffffffff;for(let i=0;i<a.length;i++)c=crcTable91[(c^a[i])&255]^(c>>>8);if(((c^0xffffffff)>>>0)!==check[2])throw Error("packed checksum");if(typeof window!=='undefined'&&window.packReceipt){window.packReceipt.segments++;window.packReceipt.bytes+=a.length}return a}
