@@ -1,0 +1,76 @@
+{
+  "status": "HOLD_ARCHIVED_BASELINE_DIFFERENCE_NOT_CAUSALLY_RESOLVED",
+  "scope": "actual R2 cold all-source OFF, compare archived R17 PNG; no claim of matching fresh renderer startup. The matched native rerun is prepared but not executed. No thresholds widened.",
+  "r2Artifact": "7e8012aeefd441d33f034e20157c47e34224828dc40171838335376715c109ff",
+  "actualR2OFF": "deea77fe9625cf32de70526a6fd81b711d9395b9df91f3993b8858aea9eb759d",
+  "archivedR17": "75510d319d8fa0f40c85173053f6255305947298adeb919a44b4f33271d48596",
+  "actualPixels": {
+    "mae": 0.2887376277525228,
+    "maxChannel": 35,
+    "changedAny": 81321,
+    "changedAt3": 16311,
+    "ssim": 0.9926038688635346
+  },
+  "bootstrap": {
+    "actualErrors": [],
+    "network": [],
+    "readyMs": 87731,
+    "finalRepeatExact": true,
+    "meshStateFlags": {
+      "roof": false,
+      "clock": false,
+      "vegetation": false,
+      "waterEnvelope": 0.01026
+    }
+  },
+  "protectedArchivedFieldsExactlyEqual": {
+    "architecture": true,
+    "cityRelief": true,
+    "route": true,
+    "tramArt": true,
+    "clockTerrain": true,
+    "clockPier": true,
+    "clockRubble": true,
+    "surfaceDigest": true,
+    "asset": true,
+    "windows": true,
+    "legacyMaps": true
+  },
+  "sourceHashes": {
+    "entry-head.mjs": {
+      "R17_Sha256": "3a9aa07250cc6c3c9bd10274e334fe56b517325ce73223388bdf57d00b2a2824",
+      "R2_Sha256": "faed206f2135d49ba0b9cd24a0afbdd7f52f1e455e709eeb7d9c7dd351604de8"
+    },
+    "entry-tail.mjs": {
+      "R17_Sha256": "ac3a18cba195bfec26777c680ed4faf723d56590e593c188aacd22f4e508fb6b",
+      "R2_Sha256": "144b2fd004a7415cdbab8351218426253f4ed91baec622b7950c551f129041d9"
+    },
+    "water-optics.mjs": {
+      "R17_Sha256": "64d24b2a5121d43b43f0de73ae19457280d25ced3d4afc5f75b0bc9b74691f53",
+      "R2_Sha256": "d6da8b91c4a0150b1027f0587000f62c421fd09cccfa0cf1fa699509f8a62d84"
+    },
+    "sol-vegetation.mjs": {
+      "R17_Sha256": null,
+      "R2_Sha256": "8c6f66fd8fdff2f2880cc1388832de90ac422811307dbbbdbf996a76eed95ac7"
+    },
+    "sol-collision-audit.mjs": {
+      "R17_Sha256": null,
+      "R2_Sha256": "55e7cb7f6dbcc67122586f81e3fd058fae379eb63b38c7ce77ea14523d6e3029"
+    },
+    "roof-fabric.mjs": {
+      "R17_Sha256": null,
+      "R2_Sha256": "05ac7924d223331f55a994169b23cff24267bb2dbb20c9c10966bbb7e311d9a6"
+    },
+    "clock-forged-relief.mjs": {
+      "R17_Sha256": null,
+      "R2_Sha256": "1c66af9204a65ad3a7b6efb157c657781f7abc9dd9493cb2c47c4a86865eb341"
+    }
+  },
+  "causalUnknown": [
+    "R17 archive startup froze actual preview pose before final map callbacks; R2 all-OFF probe disabled RAF and froze only once final maps were ready. Fresh process-matched baseline required.",
+    "SOL originally retained original materials/visibility in set(false); receiver variants and geometry attributes are created before map finalization even with OFF, so actual source material inventories and batch receipts require matched check.",
+    "R2 mirror attaches reflected DepthTexture even in OFF. It may alter actual mirrored depth precision and pass scheduling; if fresh R17 and pre-water R18 exact but R2 off differs, isolate this water renderer path. Do not declare cause by source inspection alone.",
+    "Most visible differences are on stone, roof and rail edges, not purely open water. Existing protected geometry/maps/state fields equal; no justification to widen exactness."
+  ],
+  "matchedNext": "verify-r2-matched-baseline.cjs. Two real independent contexts in a single Chromium process, old previewReady\u2192pose\u2192ready\u2192pose. Optional third pre-water R18 only with explicit request."
+}
