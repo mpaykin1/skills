@@ -39,7 +39,7 @@
   // Three independent actual render passes on the current world geometry: neutral solid, silhouette and metric depth.
 --- a/roof-rain.mjs
 +++ b/roof-rain.mjs
-@@ -4,12 +4,12 @@
+@@ -4,13 +4,15 @@
  const winds=[[-.12,.055],[-.075,.025],[-.15,.035]],tri=[],glassEdges=[],objects=[];
  root.updateMatrixWorld(true);
  const a=new T.Vector3(),b=a.clone(),c=a.clone(),box=new T.Box3();
@@ -50,7 +50,11 @@
  let edges=glass?new Map():null;
  for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,idx?idx[i]:i).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(p,idx?idx[i+1]:i+1).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(p,idx?idx[i+2]:i+2).applyMatrix4(o.matrixWorld);if(Math.max(a.y,b.y,c.y)<level)continue;const q=[...a.toArray(),...b.toArray(),...c.toArray(),object];tri.push(q);objects[object].triangles++;
 - if(edges){for(let [v,w]of[[a,b],[b,c],[c,a]]){const k=[v.toArray().map(z=>z.toFixed(5)).join(','),w.toArray().map(z=>z.toFixed(5)).join(',')].sort().join('|');if(edges.has(k))edges.delete(k);else edges.set(k,[v.toArray(),w.toArray(),object,[(a.x+b.x+c.x)/3,(a.y+b.y+c.y)/3,(a.z+b.z+c.z)/3]]);}}
+-}if(edges)glassEdges.push(...edges.values());
 + if(edges&&(!o.userData.roofSheet||o.userData.roofCapFaces.includes(i/3))){for(let [v,w]of[[a,b],[b,c],[c,a]]){const k=[v.toArray().map(z=>z.toFixed(5)).join(','),w.toArray().map(z=>z.toFixed(5)).join(',')].sort().join('|');if(edges.has(k))edges.delete(k);else edges.set(k,[v.toArray(),w.toArray(),object,[(a.x+b.x+c.x)/3,(a.y+b.y+c.y)/3,(a.z+b.z+c.z)/3]]);}}
- }if(edges)glassEdges.push(...edges.values());
++}if(edges){if(o.userData.roofSheet){const exposed=new Set(o.userData.exposedEdgeKeys||[]),mid=e=>e[0].map((v,i)=>(v+e[1][i])/2),pool=[...edges].filter(([k,e])=>exposed.has(k)&&Math.abs(e[0][1]-e[1][1])<.45).map(([,e])=>e).sort((a,b)=>mid(a)[1]-mid(b)[1]),chosen=[];
++  for(const e of pool){let p=mid(e);if(chosen.some(v=>Math.hypot(...p.map((x,i)=>x-mid(v)[i]))<.24))continue;if(chosen.length&&p[1]>mid(chosen[0])[1]+.095)continue;chosen.push(e);if(chosen.length===2)break;}glassEdges.push(...chosen);}
++ else glassEdges.push(...edges.values());}
  });
  function index(sx,sz){let grid=new Map();const key=(x,z)=>x+','+z;for(let i=0;i<tri.length;i++){let q=tri[i],xs=[q[0]-sx*q[1],q[3]-sx*q[4],q[6]-sx*q[7]],zs=[q[2]-sz*q[1],q[5]-sz*q[4],q[8]-sz*q[7]];let xmin=Math.floor(Math.min(...xs)/cell),xmax=Math.floor(Math.max(...xs)/cell),zmin=Math.floor(Math.min(...zs)/cell),zmax=Math.floor(Math.max(...zs)/cell);for(let x=xmin;x<=xmax;x++)for(let z=zmin;z<=zmax;z++){let k=key(x,z),r=grid.get(k);if(!r)grid.set(k,r=[]);r.push(i)}}
+ return {sx,sz,grid,cast(x,z,top=16,bottom=level,skip=-1){let hits=grid.get(key(Math.floor(x/cell),Math.floor(z/cell)))||[],best=bottom,id=-1;for(let i of hits){if(i===skip)continue;let q=tri[i],ax=q[0]-sx*q[1],az=q[2]-sz*q[1],bx=q[3]-sx*q[4]-ax,bz=q[5]-sz*q[4]-az,cx=q[6]-sx*q[7]-ax,cz=q[8]-sz*q[7]-az,det=bx*cz-bz*cx;if(Math.abs(det)<1e-10)continue;let dx=x-ax,dz=z-az,u=(dx*cz-dz*cx)/det,v=(bx*dz-bz*dx)/det;if(u< -1e-7||v< -1e-7||u+v>1+1e-7)continue;let y=q[1]+u*(q[4]-q[1])+v*(q[7]-q[1]);if(y<top-1e-5&&y>best){best=y;id=i}}return {y:best,id,object:id<0?-1:tri[id][9],roof:id>=0&&objects[tri[id][9]].roof};}}

@@ -34,34 +34,47 @@ export function installRoofFabric(T,root,{legacy,addProp,enabled=true}){
  function rod(g,name,a,b,r,m,sides=8){let v=b.clone().sub(a),geo=new T.CylinderGeometry(r,r,v.length(),sides,1,false);geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,v.clone().normalize()));geo.translate(...a.clone().lerp(b,.5).toArray());return mesh(g,name,geo,m)}
  function sheet(g,name,poly,depth,m){let U=poly[1].clone().sub(poly[0]).normalize(),N=U.clone().cross(poly[poly.length-1].clone().sub(poly[0])).normalize(),W=N.clone().cross(U).normalize();
   let profile=poly.map(p=>{let d=p.clone().sub(poly[0]);return[d.dot(U),d.dot(W)]});const o=sweep(g,name,[poly[0].clone().addScaledVector(N,-depth/2),poly[0].clone().addScaledVector(N,depth/2)],profile,()=>[U,W],m);return o}
+ // Through-drilled steel: cap triangulation excludes real bores and each cylindrical inner wall is closed.
+ function drilled(g,name,world,z,d,holes,m){let out=world.map(p=>new T.Vector2(p.x,p.y));
+  const circle=(h)=>Array.from({length:h.s||8},(_,i)=>{let t=-2*Math.PI*i/(h.s||8);return new T.Vector2(h.x+h.r*Math.sin(t),h.y-h.r*Math.cos(t))});
+  if(T.ShapeUtils.area(out)<0)out.reverse();const rings=[out,...holes.map(h=>{let r=circle(h);if(T.ShapeUtils.area(r)>0)r.reverse();return r})],flat=rings.flat(),N=flat.length,xy=flat.map(p=>p.toArray()),pos=[],idx=[];
+  for(let iz of [-1,1])for(let [x,y]of xy)pos.push(x,y,z+iz*d*.5);
+  const faces=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1));for(let [a,b,c]of faces){const A=flat[a],B=flat[b],C=flat[c],area=(B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x);if(area<0)[b,c]=[c,b];idx.push(a,c,b,a+N,b+N,c+N);}
+  let off=0;for(let rr of rings){for(let i=0;i<rr.length;i++){let a=off+i,b=off+(i+1)%rr.length;idx.push(a,b,b+N,a,b+N,a+N);}off+=rr.length;}
+  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setIndex(idx);geom.computeVertexNormals();let o=mesh(g,name,geom,m);o.userData.rfBores=holes.map(h=>({x:h.x,y:h.y,z,r:h.r,d}));return o;
+ }
  function meet(a,b,role){mates.push({a,b,role})}
  const zB=i=>6.15-i*6.25+(i===2?.55:0),P=(k,z,out=false)=>{let a=k*Math.PI/14;return V(1.12+6.01*Math.cos(a),7.85+2.35*Math.sin(a)+(out?.72:0),z)};
  const old=Array.from({length:4},(_,i)=>root.getObjectByName('riveted steel roof truss '+(i+1)));if(old.some(q=>!q))throw Error('Exact four R16 trusses are required');
  root.updateMatrixWorld(true);const ray=new T.Raycaster();
  function hit(origin,dir,items){ray.set(origin,dir);ray.near=0;ray.far=35;let h=ray.intersectObjects(items,false)[0];if(!h)throw Error('Missing physical roof seat '+origin.toArray());return h}
  function bell(g,a,z,idx,host,sign){ // twin scalloped bearing plates sandwich vertical knee web, split collar catches column.
-  let shape=[[-.025,-.22],[.20,-.20],[.54,.19],[.48,.31],[.22,.13],[-.025,.22]].map(([x,y])=>V(a.x+sign*x,a.y+y,z-.086));let m=sheet(g,'Forged scalloped knee clevis',shape,.048,rust);
-  let near=shape.map(p=>p.clone().add(V(0,0,.166)));let m2=sheet(g,'Forged scalloped knee clevis',near,.048,rust);
-  for(let [x,y]of[[.042,-.14],[.062,.112],[.33,.095]]){let p=V(a.x+sign*x,a.y+y,z-.13),pin=rod(g,'Full bearing pin',p,p.clone().add(V(0,0,.26)),.032,hot,8);meet(pin,m,'clevis through bolt');meet(pin,m2,'exit bearing face');let head=rod(g,'Bolted keeper hex nut',p.clone().add(V(0,0,-.005)),p.clone().add(V(0,0,.032)),.052,hot,6);meet(pin,head,'hex nut over shaft')}
+  let shape=[[-.025,-.22],[.20,-.20],[.54,.19],[.48,.31],[.22,.13],[-.025,.22]].map(([x,y])=>V(a.x+sign*x,a.y+y,z-.086));let holes=[[.042,-.14],[.062,.112],[.33,.095]].map(([x,y])=>({x:a.x+sign*x,y:a.y+y,r:.032,s:8}));
+  let m=drilled(g,'Forged scalloped knee clevis',shape,z-.086,.048,holes,rust);
+  let m2=drilled(g,'Forged scalloped knee clevis',shape,z+.080,.048,holes,rust);
+  for(let [x,y]of[[.042,-.14],[.062,.112],[.33,.095]]){let p=V(a.x+sign*x,a.y+y,z-.13),pin=rod(g,'Full bearing pin',p,p.clone().add(V(0,0,.26)),.032,hot,8);meet(pin,m,'clevis through bolt');meet(pin,m2,'exit bearing face');let hw=Array.from({length:6},(_,j)=>V(p.x+.055*Math.cos(j*Math.PI/3),p.y+.055*Math.sin(j*Math.PI/3),0));
+   let head=drilled(g,'Bolted keeper hex nut',hw,z-.126,.032,[{x:p.x,y:p.y,r:.032,s:8}],hot);meet(pin,head,'hex nut over shaft');meet(head,m,'hexagonal keeper seated on drilled clevis')}
   meet(m,host,'bearing shoes seat to column');return [m,m2]
  }
  const oldGlass=[];for(let owner of old)for(let o of owner.children.filter(x=>x.material?.transparent)){let b=new T.Box3().setFromObject(o,true);oldGlass.push(b)}
  for(let i=0;i<4;i++){let z=zB(i),za=zB(i+1),mid=(z+za)/2;
   const g=grp('bearing and tied roof bay '+(i+1)),column=root.getObjectByName('cast iron canopy column '+i);let shaft=column.children[1],colZ=column.position.z;
-  const xReach=4.22+(i%2)*.15,low=hit(V(4,6.22,colZ),V(1,0,0),[shaft]),hi=hit(V(xReach,6,z),up,old[i].children.filter(o=>o.name==='lower curved chord'));
+  const brokenOuterBay=i===2||i===3; if(!brokenOuterBay){const xReach=brokenOuterBay?6.29:4.22+(i%2)*.15,low=hit(V(4,brokenOuterBay?7.085:6.22,colZ),V(1,0,0),[shaft]),hi=hit(V(xReach,6,z),up,old[i].children.filter(o=>o.name==='lower curved chord'));
   const a=low.point.clone().add(V(.024,0,0)),b=hi.point.clone().add(V(0,.023,0)),path=[];for(let j=0;j<=10;j++){let t=j/10;const p=a.clone().lerp(b,t);p.x+=.48*Math.sin(t*Math.PI);p.y-=.12*Math.sin(t*Math.PI);if(i===2)p.z-=.54*Math.sin(Math.PI*t);path.push(p)}
   const brace=section(g,'Cast swept haunch with two flange lips',path,.205,.14,.03,Fe);meet(brace,shaft,'haunch foot to source column');meet(brace,hi.object,'haunch head to original chord');
   rec.bearing.push({bay:i+1,foot:low.point.toArray(),head:hi.point.toArray(),sourceFace:[low.faceIndex,hi.faceIndex]});
   let f=bell(g,a,colZ,i,shaft,-1);meet(brace,f[0],'web held between clevis');meet(brace,f[1],'web held between clevis');
-  for(let j of [3,6,8]){let d=path[j];let top=hit(V(d.x,6,z),up,old[i].children.filter(o=>o.name==='lower curved chord'));const s=section(g,'Graduated haunch stiffener',[d.clone(),top.point.clone().add(V(0,.02,0))],.073,.056,0,rust);meet(s,top.object,'short post bears on lower chord');meet(s,brace,'short post bears on haunch');}
+  for(let j of (brokenOuterBay?[5]:[3,6,8])){let d=path[j];let top=hit(V(d.x,6,z),up,old[i].children.filter(o=>o.name==='lower curved chord'));const s=section(g,'Graduated haunch stiffener',[d.clone(),top.point.clone().add(V(0,.02,0))],.073,.056,0,rust);meet(s,top.object,'short post bears on lower chord');meet(s,brace,'short post bears on haunch');}
+  } // The two storm-stripped far bays retain the actual archived cast head brackets.
   // A flange follows the original lower web at the crown (preserve underside cable anchors).
-  for(let j=0;j<(i===0?14:11);j++){let chord=old[i].children.filter(o=>o.name==='lower curved chord')[j],p=P(j,z),q=P(j+1,z),side=chord.geometry.parameters?.depth/2||.15;
+  for(let j=i===3?4:0;j<(i===0?14:11);j++){let chord=old[i].children.filter(o=>o.name==='lower curved chord')[j],p=P(j,z),q=P(j+1,z),side=chord.geometry.parameters?.depth/2||.15;
    for(let sign of [-1,1]){let o=section(g,'Rolled lap along main chord face',[p.clone().add(V(0,.083,sign*(side+.002))),q.clone().add(V(0,.083,sign*(side+.002)))],.052,.066,0,Fe);meet(o,chord,'flange lapped to source chord');}
   }
   if(i<3){ 
    // One deep, longitudinal lattice eave, with diagonal orientation alternating by bay.
    const edge=grp('longitudinal lattice and repair '+(i+1)),right=P(1,z,true).add(V(.29,-.075,0)),end=P(1,za,true).add(V(.29,-.075,0)),hiPath=[right.clone(),end.clone()],loPath=hiPath.map(v=>v.clone().add(V(0,-.61,0))),u=V(1,0,0);
-   const high=section(edge,'Rolled longitudinal border girder',hiPath,.184,.21,.028,Fe,u),lowBeam=section(edge,'Lower tension rail below eaves',loPath,.128,.118,.022,Fe,u);
+   // The final eave span has fallen away. Its archived primary chords and older purlins remain.
+   if(i!==2){const high=section(edge,'Rolled longitudinal border girder',hiPath,.184,.21,.028,Fe,u),lowBeam=section(edge,'Lower tension rail below eaves',loPath,.128,.118,.022,Fe,u);
    for(let [zz,dz,host]of[[z,-.145,old[i]],[za,.145,old[i+1]]]){const main=host.children.filter(o=>o.name==='upper curved chord')[1],seat0=P(1.20,zz,true);
     const endPos=V(right.x,right.y,zz+dz),sole=section(edge,'Cantilever eaves end bearing shoe',[seat0,endPos],.13,.118,0,Fe,Z);
     meet(sole,main,'eaves shoe on primary chord');meet(sole,high,'end bearing supports longitudinal frame');}
@@ -71,24 +84,25 @@ export function installRoofFabric(T,root,{legacy,addProp,enabled=true}){
      for(let dz of [-.075,.075]){let at=face.clone().add(V(-.022,-.013,dz)),r=rod(edge,'Upset eaves rivet',at,at.clone().add(V(.055,0,0)),.032,hot,8);meet(r,plate,'riveted splice');}
      let p1=face.clone().add(V(-.002,.043,-.14)),p2=p1.clone().add(V(0,0,.28));let bead=rod(edge,'Short repair weld bead',p1,p2,.010,hot,7);meet(bead,plate,'weld at overlap');}
    }
+   }
    // Asymmetric canopy shoulders. A light secondary hoop sweeps to physical purlin lines; low/open central aperture retained.
-   for(let hand of [0,1]){const path=[];let begin=hand?9:0,endK=hand?11:4;for(let k=begin;k<=endK;k++){let at=P(k,mid,true);at.y-=.035;path.push(at)}const half=section(edge,'Secondary half-hoop glazing rafter',path,.095,.135,.019,Fe);
+   for(let hand of (i===2?[1]:[0,1])){const path=[];let begin=hand?9:0,endK=hand?11:4;for(let k=begin;k<=endK;k++){let at=P(k,mid,true);at.y-=.035;path.push(at)}const half=section(edge,'Secondary half-hoop glazing rafter',path,.095,.135,.019,Fe);
     rec.secondary.push({bay:i+1,side:hand?'masonry':'iron',points:path.map(p=>p.toArray())});for(let k=begin;k<=endK;k++){let beams=old[i].children.filter(o=>o.name==='longitudinal roof purlin'&&Math.abs(o.position.x-P(k,mid,true).x)<.015);for(let o of beams)meet(half,o,'secondary rafter on actual longitudinal purlin');}}
   }
  }
  // An oblique wind truss stiffens the surviving headwall: the right near and left distant bearing belong
  // to adjacent real bays. It supplies a strong receding roof edge rather than another front-facing rainbow.
- {const edge=grp('oblique headwall wind truss'),za=zB(3),zb=zB(2),point=(j,lo)=>{let t=j/8,k=8.59-6.96*t,z=za+(zb-za)*t,p=P(k,z,true);let soften=Math.min(1,Math.sin(Math.PI*t)*3.4);p.y-=(lo?.055+.65*soften:.026+.095*soften);return p;};
-  const top=[],bot=[];for(let j=0;j<=8;j++){top.push(point(j,false));bot.push(point(j,true));}
+ {const edge=grp('oblique headwall wind truss'),za=zB(3),zb=zB(2),point=(j,lo)=>{let t=j/5,k=8.59-6.96*t,z=za+(zb-za)*t,p=P(k,z,true);let soften=Math.min(1,Math.sin(Math.PI*t)*3.4);p.y-=(lo?.055+.65*soften:.026+.095*soften);return p;};
+  const top=[],bot=[];for(let j=0;j<=5;j++){top.push(point(j,false));bot.push(point(j,true));}
   const roofUp=section(edge,'Swept I section oblique headwall chord',top,.188,.174,.027,Fe,Z),roofLo=section(edge,'Lower oblique tension chord',bot,.147,.145,.024,Fe,Z);
-  for(let [j,i,k]of[[0,3,8],[8,2,1]]){let host=old[i].children.filter(o=>o.name==='upper curved chord')[k];meet(roofUp,host,'skew upper chord to archived headwall');meet(roofLo,host,'skew lower chord heel to archived headwall');}
-  for(let j=1;j<8;j++){let upright=section(edge,'Headwall vertical strut at a panel point',[bot[j],top[j]],.079,.074,0,rust,V(1,0,0));meet(upright,roofUp,'headwall through web top');meet(upright,roofLo,'headwall through web bottom');
+  for(let [j,i,k]of[[0,3,8],[5,2,1]]){let host=old[i].children.filter(o=>o.name==='upper curved chord')[k];meet(roofUp,host,'skew upper chord to archived headwall');meet(roofLo,host,'skew lower chord heel to archived headwall');}
+  for(let j=1;j<5;j++){let upright=section(edge,'Headwall vertical strut at a panel point',[bot[j],top[j]],.079,.074,0,rust,V(1,0,0));meet(upright,roofUp,'headwall through web top');meet(upright,roofLo,'headwall through web bottom');
    if(j%2){let tie=section(edge,'Headwall diagonal angle at alternate panel',[bot[j],top[j+1]],.067,.067,.013,Fe,Z);meet(tie,roofUp,'wind brace top panel');meet(tie,roofLo,'wind brace bottom panel');}
   }
-  rec.obliqueHeadwall={spanMetres:top[0].distanceTo(top[8]),longitudinalOffset:zb-za,physicalEndBays:[4,3],panels:8,actualChord:top.map(p=>p.toArray())};
+  rec.obliqueHeadwall={spanMetres:top[0].distanceTo(top[5]),longitudinalOffset:zb-za,physicalEndBays:[4,3],panels:5,actualChord:top.map(p=>p.toArray())};
  }
  // A deliberately sparse, broken glazed shoulder. Screen opening follows missing structural infill, not a dark painted pane.
- const layouts=[[0,11,0,2],[0,12,0,1],[0,13,2,1],[0,3,0,1],[1,10,2,2],[1,11,0,1],[1,9,2,1],[1,2,0,1],[2,11,0,1],[2,9,2,2],[2,13,0,1],[2,3,2,1]];
+ const layouts=[[0,11,0,2],[0,12,0,1],[0,13,2,1],[0,3,0,1],[1,10,2,2],[1,11,0,1],[1,9,2,1],[1,2,0,1],[2,11,0,1],[2,9,2,2],[2,13,0,1],[2,10,2,1],[2,11,2,2]];
  for(let [i,k,div,kind] of layouts){const z=zB(i),za=zB(i+1),inward=div===0?-1:1,base=div===0?z:za;
   const pa=P(k,base,true),pb=P(k+1,base,true),dir=pb.clone().sub(pa),len=dir.length();dir.normalize();
   const N=dir.clone().cross(Z);if(N.y<0)N.negate();const A=pa.clone().addScaledVector(N,.122).addScaledVector(Z,inward*.108),depth=Math.min(1.78,Math.abs(za-z)/3-.2);
@@ -101,7 +115,9 @@ export function installRoofFabric(T,root,{legacy,addProp,enabled=true}){
   const shape=kind===2?[[.026,0],[.974,0],[.974,.64],[.80,.69],[.742,.55],[.68,.572],[.614,.362],[.56,.409],[.452,.277],[.369,.453],[.21,.48],[.164,.66],[.026,.66]]:
     [[.026,0],[.974,0],[.974,.39],[.842,.28],[.797,.354],[.68,.184],[.582,.218],[.49,.158],[.398,.30],[.32,.287],[.159,.62],[.026,.57]];
   for(let s=3;s<shape.length-1;s++){const q=shape[s];q[1]+=.047*Math.sin((i+1)*3.11+k*1.37+s*2.11);q[0]+=.006*Math.sin(k*2+s*1.61)}
-  let glass=sheet(G,'Fractured retained crown pane',shape.map(([u,v])=>pp(u,v)),.007,(i+k)%3===0?smoke:clear);glass.userData.roofSheet=true;{const n=shape.length,pa=glass.geometry.attributes.position,hi=pa.getY(n)>pa.getY(0),idx=glass.geometry.index.array;glass.userData.roofCapFaces=[];for(let v=0;v<idx.length;v+=3)if([idx[v],idx[v+1],idx[v+2]].every(j=>hi?j>=n:j<n))glass.userData.roofCapFaces.push(v/3)}meet(glass,c,'sheet captured on lower bevel of lead bar');
+  let glass=sheet(G,'Fractured retained crown pane',shape.map(([u,v])=>pp(u,v)),.007,(i+k)%3===0?smoke:clear);glass.userData.roofSheet=true;{const n=shape.length,pa=glass.geometry.attributes.position,hi=pa.getY(n)>pa.getY(0),idx=glass.geometry.index.array;glass.userData.roofCapFaces=[];for(let v=0;v<idx.length;v+=3)if([idx[v],idx[v+1],idx[v+2]].every(j=>hi?j>=n:j<n))glass.userData.roofCapFaces.push(v/3);
+   const offset=hi?n:0,key=p=>p.toArray().map(z=>z.toFixed(5)).join(',');
+   glass.userData.exposedEdgeKeys=[];for(let j=2;j<n-1;j++){const p=new T.Vector3().fromBufferAttribute(pa,offset+j),q=new T.Vector3().fromBufferAttribute(pa,offset+j+1);glass.userData.exposedEdgeKeys.push([key(p),key(q)].sort().join('|'));}}meet(glass,c,'sheet captured on lower bevel of lead bar');
   for(let t of [.16,.59,.89]){let top=pp(t,.018,.005),bot=pp(t,-.018,.005);let clip=section(G,'Folded copper glazing sprig',[bot,top],.034,.016,0,hot,dir);meet(clip,glass,'sprig retains sheet');meet(clip,c,'sprig foot to bedding')}
   rec.glazing.push({bay:i+1,k,div,thicknessM:.007,projectedGlassArea:Math.abs(T.ShapeUtils.area(shape.map(([u,v])=>new T.Vector2(u*len,v*depth)))),corners:shape.length,crackShape:kind,nominalDepthM:depth});
   glazings.push(glass);seats.push(c)

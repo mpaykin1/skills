@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, binary_dilation
 import numpy as np,json,hashlib,sys,collections
-P=Path('.');base=P.parent/'drowned-city-reference-round16';sys.path.insert(0,str(base/'qa'))
+P=Path.cwd();base=P.parent/'drowned-city-reference-round16';sys.path.insert(0,str(base/'qa'))
 from art_acceptance import semantic_masks,source_differential,photo,compare_light
 sha=lambda f:hashlib.sha256(Path(f).read_bytes()).hexdigest()
 j=lambda f:json.load(open(f))
@@ -18,7 +18,7 @@ exactRef=base/'private/IMG_7683(2).jpeg';assert sha(exactRef)==f['reference_sha2
 R={k:j('proof-'+k+'.json')for k in ['compact','hq','portrait','base','reon']};C=R['compact'];A=j('audit-fabric.json');controls={}
 record('fresh boots/artifact integrity',all(v['sha']==sha(v['file']) and v['state']['ready'] and not v['errors'] and not v['external']for v in R.values()),{k:{'sha':v['sha'],'viewport':v['viewport'],'times':v['times'],'errors':v['errors'],'external':v['external']}for k,v in R.items()})
 record('exact OFF against immutable R16',R['base']['frames']['hero']==sha(base/'compact-hero.png'),{'expected':sha(base/'compact-hero.png'),'actual':R['base']['frames']['hero'],'baselineHTML':sha(base/'Drowned-City-Surface-Forge-compact.html'),'method':'new cold URL roof-base loads old physical geometry and regenerates optics and rain; native bytes compared directly'})
-record('exact independent cold reON',all(R['reon']['frames'][k]==C['frames'][k]for k in ('hero','bearing-close','glass-close','shoulder-close')), {k:[C['frames'][k],R['reon']['frames'][k]] for k in ('hero','bearing-close','glass-close','shoulder-close')})
+record('exact independent cold reON',all(R['reon']['frames'][k]==C['frames'][k]for k in ('hero','bearing-close','glass-close','shoulder-close','fastener-macro','splice-macro')), {k:[C['frames'][k],R['reon']['frames'][k]] for k in ('hero','bearing-close','glass-close','shoulder-close','fastener-macro','splice-macro')})
 protected={k:C['state'].get(k)==R['base']['state'].get(k)for k in ['arch','surface','route','asset','clockTerrain','clockPier','clockRubble','cables','windows','tramMaps','legacyMaps','tramArt','debris','bank','masonry','cityBatch','wetBounce','localContrast','staticBatch']}
 record('existing scene semantic state',all(protected.values()),protected)
 gates=[]
@@ -26,8 +26,8 @@ for p in f['source_pairs']+f['optics_pairs']+[f['wet_bounce_pair'],lc['warm']]:
  n=p['source_id'];key='warm' if p==lc['warm'] else n
  d=source_differential('.',p|{'fixed_camera_time_exposure':True,'on':ev('compact-hero.png'),'off':ev('compact-'+key+'-off.png')});d['restored']=C['source'][key]['exact'];gates.append(d)
 record('eight frozen source gates and additional warm control',all(not d['flags'] and d['restored']for d in gates),gates)
-record('real visual changes roof-only pass',all(dist('compact-'+k+'.png','base-'+k+'.png')['changed3']>0 for k in ('hero','bearing-close','glass-close','shoulder-close')),{k:dist('compact-'+k+'.png','base-'+k+'.png')for k in ('hero','bearing-close','glass-close','shoulder-close')})
-hq={k:dist('compact-'+k+'.png','hq-'+k+'.png')for k in ('hero','bearing-close','glass-close','shoulder-close','glass-face','glass-open','glass-opaque')+tuple('bearing-side-'+str(i)for i in range(6))}
+record('real visual changes roof-only pass',all(dist('compact-'+k+'.png','base-'+k+'.png')['changed3']>0 for k in ('hero','bearing-close','glass-close','shoulder-close','fastener-macro','splice-macro')),{k:dist('compact-'+k+'.png','base-'+k+'.png')for k in ('hero','bearing-close','glass-close','shoulder-close','fastener-macro','splice-macro')})
+hq={k:dist('compact-'+k+'.png','hq-'+k+'.png')for k in ('hero','bearing-close','glass-close','shoulder-close','fastener-macro','splice-macro','glass-face','glass-open','glass-opaque')+tuple('bearing-side-'+str(i)for i in range(6))}
 record('Atlas HQ vs compact',all(v['ssim']>=.995 for v in hq.values()),hq)
 batch={}
 for k in ['hero','bearing-close','glass-close']:batch[k]=dist('compact-'+k+'.png','compact-nonmerged-'+k+'.png')|{'exactReOn':C['source']['batch-'+k]['reonExact']}
@@ -45,7 +45,7 @@ water=binary_dilation((n[:,:,1]>205)&(n[:,:,1]>n[:,:,0]+55)&(n[:,:,1]>n[:,:,2]+5
 record('window own projection plus reachable water only',out==0 and int(changed.sum())>40 and C['state']['windows']['rooms']==23,{'rooms':C['state']['windows']['rooms'],'changed':int(changed.sum()),'outside':out})
 refSem=semantic_masks(exactRef,'base-hero.png',f['semantic_regions']);newSem=semantic_masks(exactRef,'compact-hero.png',f['semantic_regions']);globalLight=compare_light(photo(exactRef),photo('compact-hero.png'),f['frozen_light_tolerances'])
 record('no new existing full-scene reference light flag',not globalLight['flags'] and set(newSem[1])<=set(refSem[1]),{'beforeFlags':refSem[1],'afterFlags':newSem[1],'global':globalLight})
-record('roof physical joints and actual winding',not A['badOriented']and not A['forbiddenHits']and not A['protectedHits']and not A['failures'] and all(n['displacedHits']==0 for n in A['negative']),{'closed':A['orientedCount'],'parts':A['source']['parts'],'triangles':A['source']['triangles'],'joints':A['allJoints'],'negative':A['negative'],'baseGeometry':A['before'],'baseSame':A['sameOriginal'],'rngSame':A['sameRng'],'opaqueAndSortedGlass':A['sourceBatch']})
+record('roof physical joints and actual winding',all(not h['centerBlocked']and h['adjacentRimHits'] for h in A['bore']) and not A['badOriented']and not A['forbiddenHits']and not A['protectedHits']and not A['failures'] and all(n['displacedHits']==0 for n in A['negative']),{'closed':A['orientedCount'],'parts':A['source']['parts'],'triangles':A['source']['triangles'],'joints':A['allJoints'],'actualBores':len(A['bore']),'negative':A['negative'],'baseGeometry':A['before'],'baseSame':A['sameOriginal'],'rngSame':A['sameRng'],'opaqueAndSortedGlass':A['sourceBatch']})
 artifact={'status':'SCOPED_NATIVE_VALIDATED' if all(c['pass']for c in controls.values())else'NEEDS_REWORK','scope':'A02 roof-only on exact R16; not owner acceptance, scene-85 completion, hardware FPS or physical iPhone','refSHA':f['reference_sha256'],'controls':controls,'failed':[k for k,c in controls.items()if not c['pass']]}
 Path('rf-native-receipt.json').write_text(json.dumps(artifact,indent=2))
 print(artifact['status'],artifact['failed']);print('sources',[(g['source_id'],g['changed_pixels'],g['outside_pixels'])for g in gates]);print('roof budget',A['source']['parts'],'meshes:',C['state']['roofBatches']);print('stats',[(k,r['times']) for k,r in R.items()])
