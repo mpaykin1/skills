@@ -1,0 +1,38 @@
+--- C24-exact-entry-tail.mjs
++++ entry-tail.mjs
+@@ -384,6 +384,22 @@
+  const c24Stats=()=>({enabled:c24On,source:c24Proof,oldVisible:c24OrigFrame.visible,activeAlternative:c24AltFrame.parent===tram,alternativeTriangles:(()=>{let n=0;c24AltFrame.traverse(o=>{if(o.isMesh&&visibleTree(o))n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});return n})(),route:state.route});
+  window.tramGuideProbe=c24Stats;
+  window.tramGuideMacroTarget=()=>{tram.updateMatrixWorld(true);const p=new T.Vector3(1.420,1.968,2.76).applyMatrix4(tram.matrixWorld),e=new T.Vector3(1.87,2.045,2.82).applyMatrix4(tram.matrixWorld),d=p.clone().sub(e);return{p:p.toArray(),camera:[1.15,e.toArray(),[Math.atan2(d.x,-d.z),Math.atan2(d.y,Math.hypot(d.x,d.z))]]};};
++ // C25: independent actual interior geometry alternative; original
++ // C24 frame/source is a separate owner and remains untouched.
++ const c25OrigInterior=tram.children.find(g=>g.isGroup&&g.name.includes('/ bench seats, floor, passage and rails'));
++ if(!c25OrigInterior)throw Error('C25 original interior component not registered');
++ const c25Copy=tram.clone(true);const c25OnSrc=installTramInteriorMountC25(T,c25Copy,tramM,{enabled:true});
++ const c25AltInterior=c25Copy.children.find(g=>g.isGroup&&g.name===c25OrigInterior.name);
++ if(!c25AltInterior)throw Error('C25 replacement interior group missing');
++ c25Copy.updateMatrixWorld(true);const c25Colliders=c25OnSrc.parts.map(o=>({userData:{aabb:new T.Box3().setFromObject(o,true)}}));
++ if(!new URLSearchParams(location.search).has('unbatched'))compactAsset(T,mergeGeometries,c25AltInterior,new Set(),N===512);
++ c25AltInterior.removeFromParent();let c25On=false;const c25Proof=c25OnSrc.probe();
++ window.tramInteriorProbe=()=>({enabled:c25On,localSource:c25Proof,originalInteriorVisible:c25OrigInterior.visible,alternativeAttached:c25AltInterior.parent===tram,alternativeTriangles:(()=>{let n=0;c25AltInterior.traverse(o=>{if(o.isMesh&&visibleTree(o))n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});return n})(),newActualColliders:colliders.filter(o=>c25Colliders.includes(o)).length,route:state.route});
++ if(new URLSearchParams(location.search).has('tram-interior-proof')){
++ window.tramInteriorMacroTarget=(kind='ordinary')=>{tram.updateMatrixWorld(true);const z=kind==='bow'?0:1.72,p=new T.Vector3(1.235,kind==='bow'?1.989:1.997,z).applyMatrix4(tram.matrixWorld),e=new T.Vector3(.999,1.815,z+.24).applyMatrix4(tram.matrixWorld),d=p.clone().sub(e);return {p:p.toArray(),camera:[1.15,e.toArray(),[Math.atan2(d.x,-d.z),Math.atan2(d.y,Math.hypot(d.x,d.z))]]};};
++ window.tramInteriorInspectionState=()=>({inspect:!!inspect,selected:state.selected??null,position:camPos.toArray(),yaw,pitch,time:lastTime,goal:goal?.toArray()??null,orbit:inspect?{angle:inspect.angle,el:inspect.el,dist:inspect.dist}:null});
++ window.tramInteriorDrawInspection=()=>{if(inspect){draw(lastTime,0);}else{water.userData.invalidate();draw(lastTime,0);water.userData.invalidate();draw(lastTime,0);}return window.tramInteriorInspectionState();};
++ }
+  root.updateMatrixWorld(true);state.assetIntegration={base:'1d07e64608ad55fd660d6b4898c7c8f73f358f35',clock:{contract:clockBuild.contract,stats:clockBuild.stats,materialManifest:clockBuild.materialManifest,terrainContact:state.clockTerrainContact},tram:auditAsset(T,tram,'tram'),kiosk:auditAsset(T,kiosk,'kiosk'),kioskLamp:{anchor:kioskBuild.lamp.position.toArray(),world:kioskBuild.light.getWorldPosition(V(0,0,0)).toArray(),emitterNames:kioskBuild.emitters.map(o=>o.name),transmissionScatterMaterialCount:kioskTransmittedGlow.size,sourceLight:kioskBuild.light.name},preservedOtherProps:'R6 tram/kiosk exact modules; R7 replaces clock and skyline only; no duplicate dressing'};
+  for(const x of colliders)x.userData.aabb=new T.Box3().setFromObject(x);state.route=sampleRoute();state.plateStats=surf.map(topology);state.surfaceDigest=surfaceDigest();state.materials=24;state.materialUse={};root.traverse(o=>{if(o.isMesh){const name=o.material?.name||'protected original (glass/brass/special)';state.materialUse[name]=(state.materialUse[name]||0)+1}});if(!new URLSearchParams(location.search).has('unbatched')){for(const o of pickRoots)if(o!==tram&&o!==kiosk&&o!==fallenClock&&!o.userData.roofFabric&&!o.name.startsWith('Hanging'))mergeStaticRoot(o);
+  state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;
+@@ -424,6 +440,12 @@
+  else{c24AltFrame.removeFromParent();componentRoots.delete(c24AltFrame);c24OrigFrame.visible=true;for(const o of c24NewColliders){const i=colliders.indexOf(o);if(i>=0)colliders.splice(i,1)}for(let k=0;k<c24Old.length;k++)if(c24OldColliderIndices[k]>=0&&!colliders.includes(c24Old[k]))colliders.splice(c24OldColliderIndices[k],0,c24Old[k]);}
+  root.updateMatrixWorld(true);state.route=sampleRoute();reflectionSources.prepare();water.userData.initWater();water.userData.invalidate();return c24Stats();};
+  if(!new URLSearchParams(location.search).has('tram-guide-base'))window.tramGuideMode(true);
++ window.tramInteriorMode=on=>{on=!!on;if(on===c25On)return window.tramInteriorProbe();c25On=on;
++ if(on){c25OrigInterior.visible=false;tram.add(c25AltInterior);componentRoots.add(c25AltInterior);for(const o of c25Colliders)colliders.push(o);}
++ else{c25AltInterior.removeFromParent();componentRoots.delete(c25AltInterior);c25OrigInterior.visible=true;for(const o of c25Colliders){const i=colliders.indexOf(o);if(i>=0)colliders.splice(i,1)}}
++ root.updateMatrixWorld(true);state.route=sampleRoute();reflectionSources.prepare();water.userData.initWater();water.userData.invalidate();return window.tramInteriorProbe();};
++ if(!new URLSearchParams(location.search).has('tram-interior-base'))window.tramInteriorMode(true);
++
+ 
+ 
+  reflectionSources.prepare();
