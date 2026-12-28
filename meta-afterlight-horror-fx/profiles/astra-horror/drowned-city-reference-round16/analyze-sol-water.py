@@ -72,6 +72,24 @@ def values_in(image,rect):
     x0,y0,x1,y1=rect
     return image[int(y0*h):int(y1*h),int(x0*w):int(x1*w)]
 
+def component_areas(mask):
+    pixels=set(zip(*np.nonzero(mask)))
+    areas=[]
+    offsets=((-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1))
+    while pixels:
+        pending=[pixels.pop()]
+        area=0
+        while pending:
+            y,x=pending.pop()
+            area+=1
+            for dy,dx in offsets:
+                neighbor=(y+dy,x+dx)
+                if neighbor in pixels:
+                    pixels.remove(neighbor)
+                    pending.append(neighbor)
+        areas.append(area)
+    return sorted(areas,reverse=True)
+
 def visual_features(image):
     gold=values_in(image,[.10,.64,.40,.99])
     silver=values_in(image,[.50,.64,.90,.95])
@@ -86,7 +104,8 @@ def visual_features(image):
     silver_pixels=(silver.mean(2)>52)&(s2-s0>0)&(s2-s0<62)
     return {'goldPixelFraction':float(warm.mean()),'rowsWithGold':int(np.count_nonzero(warm.any(1))),
             'maxGoldPixelsInRow':int(warm.sum(1).max()),'nearGoldLaneFraction':float(lane_warm.mean()),
-            'nearGoldLaneRows':int(lane_warm.any(1).sum()),'silverPixelFraction':float(silver_pixels.mean()),
+            'nearGoldLaneRows':int(lane_warm.any(1).sum()),'nearGoldLaneComponents8NeighborPx':component_areas(lane_warm),
+            'silverPixelFraction':float(silver_pixels.mean()),
             'silverLuma95':float(np.quantile(silver.mean(2),.95))}
 
 def motion(folder,name):
