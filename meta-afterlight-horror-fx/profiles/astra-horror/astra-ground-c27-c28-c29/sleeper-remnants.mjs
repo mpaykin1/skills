@@ -1,0 +1,23 @@
+// Local destructive weathering only: all original lower contact vertices and band of both chairs fixed.
+export function sculptSleepers(T,track){
+ const result=[],cl=(a,b,c)=>Math.max(b,Math.min(c,a)),vec=()=>new T.Vector3();let receipt=[];
+ for(let o of track.children.filter(o=>o.material?.userData?.std08?.role==='rail-wood')){let old=o.geometry,A=old.attributes,index=old.index.array,ob=o.material,g=new T.BufferGeometry(),out=[],uv=[],rest=[],colors=[],ix=[],parts=[];if(A.position.count%52||index.length!==A.position.count/52*132)throw Error('sleeper donor layout');o.updateWorldMatrix(true,false);
+ for(let off=0;off<A.position.count;off+=52){let first=ix.length/3,start=out.length/3,get=i=>vec().fromBufferAttribute(A.position,i+off),end1=vec(),end2=vec();for(let i=0;i<8;i++){end1.add(get(i));end2.add(get(i+8))}end1.multiplyScalar(1/8);end2.multiplyScalar(1/8);let ctr=end1.clone().lerp(end2,.5),L=end1.clone().sub(end2);L.y=0;L.normalize();let F=vec().set(-L.z,0,L.x),world=ctr.clone().applyMatrix4(o.matrixWorld),sd=Math.round(1701+world.z*81+world.x*29),H=[],dMax=0,seat=0,foot=0,n=0;
+ for(let j=0;j<52;j++)H.push(get(j).y);let bot=Math.min(...H),h=Math.max(...H)-bot;
+ function getV(i){let j=off+i;let p=get(i),u=new T.Vector2().fromBufferAttribute(A.uv,j),rr=vec().fromBufferAttribute(A.legacyRest,j);return[p,u,rr]}
+ function mix(a,b,c,o1,o2,o3){return a.map((v,i)=>v.clone().multiplyScalar(o1).addScaledVector(b[i],o2).addScaledVector(c[i],o3))}
+ let orig=[];let vertexCache=new Map();function vh(a){const [p,u,r]=a,q=p.clone().sub(ctr),s=q.dot(L),z=q.dot(F),t=cl((p.y-bot)/h,0,1),run=Math.abs(s),band=cl((.565-run)/.105,0,1),end=cl((run-.855)/.081,0,1),fur=.5+.5*Math.sin(202*z+1.6*Math.sin(s*6+sd)+sd*.57),broad=.5+.5*Math.cos(s*(2.9+(sd%9)*.12)+sd*.63);let incision=t*band*h*(.11+.58*broad*(.28+.72*Math.pow(fur,2))),split=t*end*h*(.12+.45*fur),crop=t*cl(run-.855,0,.19)*(.20+.45*fur),cln=p.clone().addScaledVector(L,-Math.sign(s)*crop);cln.y-=incision+split;
+   if(t<.000002)foot=Math.max(foot,cln.distanceTo(p));if(Math.abs(run-.72)<.12)seat=Math.max(seat,cln.distanceTo(p));dMax=Math.max(dMax,incision+split);n++;let key=[cln.x,cln.y,cln.z,u.x,u.y].map(a=>Math.round(a*1e7)).join(',');if(vertexCache.has(key))return vertexCache.get(key);let v=out.length/3,grain=1-.40*band*broad*fur*t-.12*end+.09*Math.sin(155*z+sd)*t;out.push(cln.x,cln.y,cln.z);uv.push(u.x,u.y);const dw=cln.clone().applyMatrix4(o.matrixWorld);rest.push(dw.x,dw.y,dw.z);colors.push(grain*.93,grain*.91,grain*.81);vertexCache.set(key,v);return v;}
+ for(let j=0;j<52;j++)orig.push(getV(j));const K=off/52*132;for(let k=K;k<K+132;k+=3){let [a,b,c]=[0,1,2].map(t=>orig[index[k+t]-off]);let ab=mix(a,b,c,.5,.5,0),bc=mix(a,b,c,0,.5,.5),ca=mix(a,b,c,.5,0,.5);const tris=[[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]];
+    for(let tri of tris){let cells=[tri];const ax=v=>v[0].clone().sub(ctr).dot(L);
+     // Split the actual rendered faces AT both borders of each bearing band.
+     // Pinning only existing vertices let an adjacent gouge slope interpolate under the seat.
+     for(let limit of [-.855,-.565,.565,.855]){let next=[];for(let poly of cells){let a=[],b=[];for(let j=0;j<poly.length;j++){let x=poly[j],y=poly[(j+1)%poly.length],dx=ax(x)-limit,dy=ax(y)-limit;if(dx<=1e-9)a.push(x);if(dx>=-1e-9)b.push(x);if(dx*dy<0&&Math.abs(dx)>1e-9&&Math.abs(dy)>1e-9){let t=dx/(dx-dy),hit=mix(x,y,y,1-t,t,0);a.push(hit);b.push(hit)}}if(a.length>=3)next.push(a);if(b.length>=3)next.push(b);}cells=next;}
+     for(let poly of cells)for(let k=1;k<poly.length-1;k++){let ar=[poly[0],poly[k],poly[k+1]],[a,b,c]=ar,area=b[0].clone().sub(a[0]).cross(c[0].clone().sub(a[0])).lengthSq();if(area<1e-22)continue;if(ar.every(v=>v[0].y>bot+.99*h)){let cent=mix(a,b,c,1/3,1/3,1/3);for(let i=0;i<3;i++)ix.push(vh(ar[i]),vh(ar[(i+1)%3]),vh(cent));}else ix.push(vh(a),vh(b),vh(c));}
+    }}
+
+ parts.push({role:'rotted sleeper remnant / '+sd,start,first,vertices:out.length/3-start,count:ix.length/3-first});receipt.push({seed:sd,world:world.toArray(),faces:parts.at(-1).count,maxRecess:dMax,bottomChange:foot,chairBandChange:seat});
+ }
+ for(let [name,data,size]of[['position',out,3],['uv',uv,2],['legacyRest',rest,3],['color',colors,3]])g.setAttribute(name,new T.Float32BufferAttribute(data,size));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();let m=ob.clone();m.userData={...ob.userData};m.customProgramCacheKey=ob.customProgramCacheKey;m.onBeforeCompile=ob.onBeforeCompile;m.vertexColors=true;m.name='C29 salt-rotted sleeper / STD08 wood';result.push({o,g,m,old,original:ob,parts,was:o.userData.surfaceParts});}
+ if(receipt.length!==31)throw Error('31 measured surviving timber sleepers required');return {result,receipt};
+}

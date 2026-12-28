@@ -1,0 +1,5 @@
+ if(groundProof){const sourceIndices=new Map(shore.roots.map(o=>[o,o.geometry.index])),ids=new Map(shore.records.map(r=>[r.id,r.kind]));window.groundFamilySource=(id,on)=>{
+ if(!['C27','C28','C29'].includes(id)||!groundMode)throw Error('select the live physical candidate first');on=!!on;
+ if(id==='C29'){switchTrack(on);fittings.mode(on);rails.mode(on);}else{if(id==='C27')paving.mode(on);
+ for(let o of shore.roots){let full=sourceIndices.get(o);if(on){o.geometry.setIndex(full);continue;}let ix=[];for(let a of o.userData.surfaceParts){const kind=ids.get(a.role),classes=['bank','flag','wedge'].includes(kind)?'C27':'C28';if(classes===id)continue;for(let i=3*a.first;i<3*(a.first+a.count);i++)ix.push(full.array[i]);}o.geometry.setIndex(ix);}}
+ water.userData.initWater();water.userData.invalidate();return {id,on};};}

@@ -1,0 +1,10 @@
+ root.updateWorldMatrix(true,true);const jr=jointedRails(T,groundTrack,addProp);jr.mode(true);const deckSolids=[],rig=[],feet=[];
+ function pack(o,part,name,id){
+ let g=o.geometry,pos=g.attributes.position,ix=g.index?.array,st=part?.start||0,n=part?.vertices||pos.count,l=part?.first*3||0,t=part?.count*3||ix?.length||pos.count,I=[],P=[],seen=new Map(),remap=[];
+ for(let i=st;i<st+n;i++){let a=V().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).toArray().map(Math.fround),key=a.join(',');if(!seen.has(key)){seen.set(key,P.length);P.push(a)}remap.push(seen.get(key));}for(let k=l;k<l+t;k++)I.push(remap[(ix?ix[k]:k)-st]);
+ return{id,name,p:P,ix:I,bb:[0,1,2].map(k=>[Math.min(...P.map(v=>v[k])),Math.max(...P.map(v=>v[k]))])};}
+ for(let o of actualDeck){const A=o.userData.surfaceParts||[null];for(let a of A)deckSolids.push(pack(o,a,o.name,a?.seed||'foundation'))}
+ for(let [mi,v] of jr.pairs.entries())for(let [j,a]of v.parts.entries()){const id='track-'+mi+'-'+j;rig.push(pack(v.o,a,'rail',id));const at=v.g.attributes.position;for(let i=a.start+12;i<a.start+a.vertices;i+=12){const p=[i-12,i-1,i+11,i].map(k=>V().fromBufferAttribute(at,k).applyMatrix4(v.o.matrixWorld).toArray().map(Math.fround));feet.push({id:id+'@'+i,p});}}
+ for(let v of jr.sleepers.result)for(let [i,a]of v.parts.entries())rig.push(pack(v.o,a,'wood',a.role));for(let m of fittings.roots)for(let a of m.userData.surfaceParts)rig.push(pack(m,a,a.role.replace(/ [0-9]+.*$/,''),a.role));
+ fs.writeFileSync('axis-physical-bed-input.json',JSON.stringify({deck:deckSolids,rig,feet}));console.log('actual physical geometry',deckSolids.length,rig.length,feet.length);
+ }import fs from 'node:fs';main().catch(e=>{console.error(e);process.exitCode=1});

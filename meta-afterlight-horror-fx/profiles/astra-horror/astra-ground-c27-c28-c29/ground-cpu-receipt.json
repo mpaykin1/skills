@@ -1,0 +1,1759 @@
+{
+  "finalFractureAudit": {
+    "sources": 402,
+    "allPairs": 80601,
+    "actualWorldOverlappingBoxes": [],
+    "perPartFaces": {
+      "fallstone": {
+        "n": 21,
+        "max": 2336,
+        "min": 384,
+        "sum": 21328
+      },
+      "flag": {
+        "n": 10,
+        "max": 544,
+        "min": 96,
+        "sum": 2682
+      },
+      "bank": {
+        "n": 296,
+        "max": 904,
+        "min": 166,
+        "sum": 98262
+      },
+      "wedge": {
+        "n": 51,
+        "max": 544,
+        "min": 96,
+        "sum": 9836
+      },
+      "lath": {
+        "n": 16,
+        "max": 176,
+        "min": 176,
+        "sum": 2816
+      },
+      "channel": {
+        "n": 3,
+        "max": 252,
+        "min": 252,
+        "sum": 756
+      },
+      "iron": {
+        "n": 5,
+        "max": 156,
+        "min": 112,
+        "sum": 648
+      }
+    },
+    "method": "Independently computed actual transformed Float32 bounds, iterated over every pair of newly made hard solids. If a nonempty set, confirm exact mesh intersections rather than equating every conservative bounds hit with penetration."
+  },
+  "which": "native Three.js production geometry, actual R16 transforms, full collision fixtures. No GPU. Original 2D canvas pixels are not evaluated here.",
+  "railFixtureAudit": {
+    "before": {
+      "tag": "R16 source before",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 972,
+          "penetratingFixtures": 108,
+          "penetratingAxes": 870,
+          "worstM": 0.034000001847744224
+        },
+        "bed-shoe": {
+          "fixtures": 46,
+          "examinedAxes": 414,
+          "penetratingFixtures": 19,
+          "penetratingAxes": 118,
+          "worstM": 0.021999999880790932
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 224,
+          "penetratingFixtures": 48,
+          "penetratingAxes": 130,
+          "worstM": 0.0419999994337561
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "intermediate": {
+      "tag": "new rail/old fixtures",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 972,
+          "penetratingFixtures": 108,
+          "penetratingAxes": 870,
+          "worstM": 0.034000001847744224
+        },
+        "bed-shoe": {
+          "fixtures": 46,
+          "examinedAxes": 414,
+          "penetratingFixtures": 19,
+          "penetratingAxes": 118,
+          "worstM": 0.021999999880790932
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 224,
+          "penetratingFixtures": 48,
+          "penetratingAxes": 96,
+          "worstM": 0.0419999994337561
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "after": {
+      "tag": "new machined fixture on new rail",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 712,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        },
+        "bed-shoe": {
+          "fixtures": 46,
+          "examinedAxes": 363,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 196,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "topologyBad": [],
+    "topologyN": 480,
+    "bearingKeys": [
+      {
+        "id": 0,
+        "role": "contact bearing shim 0",
+        "world": [
+          -2.9517649317475847,
+          0.12415636578806932,
+          15.468757622174246
+        ],
+        "areaM2": 0.0035665005101108704,
+        "minThickness": 0.0029616299609658003,
+        "maxThickness": 0.003430593025330858,
+        "lower": 16,
+        "upper": 47,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 1,
+        "role": "contact bearing shim 1",
+        "world": [
+          -1.5307593286954084,
+          0.12415636578806932,
+          15.701873636412484
+        ],
+        "areaM2": 0.0034774069054748225,
+        "minThickness": 0.002810841182031412,
+        "maxThickness": 0.0033483252736519337,
+        "lower": 19,
+        "upper": 47,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 2,
+        "role": "contact bearing shim 2",
+        "world": [
+          -2.8320929808057578,
+          0.12251222216348116,
+          14.763881832250657
+        ],
+        "areaM2": 0.0006611495702522063,
+        "minThickness": 0.003097809087689196,
+        "maxThickness": 0.003241676079250966,
+        "lower": 20,
+        "upper": 119,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 3,
+        "role": "contact bearing shim 3",
+        "world": [
+          -1.4137686086025925,
+          0.12251222216348116,
+          15.012791404614791
+        ],
+        "areaM2": 0.002630907900124768,
+        "minThickness": 0.002737558020871042,
+        "maxThickness": 0.002899452125083149,
+        "lower": 15,
+        "upper": 119,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 4,
+        "role": "contact bearing shim 4",
+        "world": [
+          -2.7036192085889867,
+          0.11579193783004478,
+          14.053938385304772
+        ],
+        "areaM2": 0.0025083046931051456,
+        "minThickness": 0.003223437147982247,
+        "maxThickness": 0.0036582883720844006,
+        "lower": 20,
+        "upper": 190,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 5,
+        "role": "contact bearing shim 5",
+        "world": [
+          -1.287950061765839,
+          0.11579193783004478,
+          14.317530621026958
+        ],
+        "areaM2": 0.0022950644029915424,
+        "minThickness": 0.0021929513137128043,
+        "maxThickness": 0.0027107441093388446,
+        "lower": 15,
+        "upper": 191,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 6,
+        "role": "contact bearing shim 6",
+        "world": [
+          -2.551962575954035,
+          0.10531141460044652,
+          13.262837809661429
+        ],
+        "areaM2": 0.003362279871723217,
+        "minThickness": 0.0026333165252681173,
+        "maxThickness": 0.0032746048353042845,
+        "lower": 16,
+        "upper": 263,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 7,
+        "role": "contact bearing shim 7",
+        "world": [
+          -1.1391283111262527,
+          0.10531141460044652,
+          13.541224842636277
+        ],
+        "areaM2": 0.0034892987183381408,
+        "minThickness": 0.0027623620141172117,
+        "maxThickness": 0.003564220108047536,
+        "lower": 19,
+        "upper": 263,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 8,
+        "role": "contact bearing shim 8",
+        "world": [
+          -2.4076123083565575,
+          0.1089301910853091,
+          12.546494111309162
+        ],
+        "areaM2": 0.0033398936653252775,
+        "minThickness": 0.002609428200516614,
+        "maxThickness": 0.003452479272927314,
+        "lower": 16,
+        "upper": 335,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 9,
+        "role": "contact bearing shim 9",
+        "world": [
+          -0.9971699686012527,
+          0.1089301910853091,
+          12.836756761723546
+        ],
+        "areaM2": 0.0025558600208448468,
+        "minThickness": 0.00336610598002543,
+        "maxThickness": 0.00401619114515453,
+        "lower": 15,
+        "upper": 335,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 20,
+        "role": "contact bearing shim 20",
+        "world": [
+          -1.4097963863102356,
+          0.08035005165725553,
+          8.08726268311388
+        ],
+        "areaM2": 0.0034632906360956284,
+        "minThickness": 0.00253887654865656,
+        "maxThickness": 0.0029409154997730932,
+        "lower": 16,
+        "upper": 790,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 21,
+        "role": "contact bearing shim 21",
+        "world": [
+          -0.007567705192133012,
+          0.08035005165725553,
+          8.414912993429292
+        ],
+        "areaM2": 0.002185033229001293,
+        "minThickness": 0.0021706638427869476,
+        "maxThickness": 0.002531345552207659,
+        "lower": 15,
+        "upper": 790,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 24,
+        "role": "contact bearing shim 24",
+        "world": [
+          -1.068491821137351,
+          0.07382465012835693,
+          6.623711062039199
+        ],
+        "areaM2": 0.0035524850175776557,
+        "minThickness": 0.0028249932034674213,
+        "maxThickness": 0.0030821452638031474,
+        "lower": 16,
+        "upper": 934,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 25,
+        "role": "contact bearing shim 25",
+        "world": [
+          0.33430659882897823,
+          0.07382465012835693,
+          6.948913449699514
+        ],
+        "areaM2": 0.004213193287728734,
+        "minThickness": 0.0027963754292127455,
+        "maxThickness": 0.003092010275933886,
+        "lower": 19,
+        "upper": 934,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 26,
+        "role": "contact bearing shim 26",
+        "world": [
+          -0.9128204149386883,
+          0.080785693950259,
+          5.948518220984475
+        ],
+        "areaM2": 0.002517725504537438,
+        "minThickness": 0.0018392671806084296,
+        "maxThickness": 0.0024683930539267512,
+        "lower": 20,
+        "upper": 983,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 27,
+        "role": "contact bearing shim 27",
+        "world": [
+          0.49081624200280866,
+          0.080785693950259,
+          6.2700833548066885
+        ],
+        "areaM2": 0.0033828021563901967,
+        "minThickness": 0.0023805100684684555,
+        "maxThickness": 0.0029944636921764786,
+        "lower": 19,
+        "upper": 983,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 28,
+        "role": "contact bearing shim 28",
+        "world": [
+          -0.7492003954168213,
+          0.09777997389584853,
+          5.228009019688118
+        ],
+        "areaM2": 0.0022390525480653345,
+        "minThickness": 0.0034237420586115397,
+        "maxThickness": 0.0040593222971824355,
+        "lower": 16,
+        "upper": 1078,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 29,
+        "role": "contact bearing shim 29",
+        "world": [
+          0.6557100043133558,
+          0.09777997389584853,
+          5.543962764293232
+        ],
+        "areaM2": 0.003214462995394074,
+        "minThickness": 0.0025465175603730378,
+        "maxThickness": 0.003397167082918373,
+        "lower": 19,
+        "upper": 1055,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 30,
+        "role": "contact bearing shim 30",
+        "world": [
+          -0.577144740491897,
+          0.11521904327545913,
+          4.453097587532102
+        ],
+        "areaM2": 0.003807227388658019,
+        "minThickness": 0.002559036192343489,
+        "maxThickness": 0.0033015783812159055,
+        "lower": 16,
+        "upper": 1150,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 31,
+        "role": "contact bearing shim 31",
+        "world": [
+          0.8295406293176184,
+          0.11521904327545913,
+          4.761052568598925
+        ],
+        "areaM2": 0.004322266017749321,
+        "minThickness": 0.0023868731380682906,
+        "maxThickness": 0.0031683515866427203,
+        "lower": 19,
+        "upper": 1150,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 32,
+        "role": "contact bearing shim 32",
+        "world": [
+          -0.42178525007840617,
+          0.1237692685610465,
+          3.732462773946849
+        ],
+        "areaM2": 0.0032797567347090384,
+        "minThickness": 0.0029317829458036793,
+        "maxThickness": 0.0029821826174947774,
+        "lower": 16,
+        "upper": 1222,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 33,
+        "role": "contact bearing shim 33",
+        "world": [
+          0.986887811238795,
+          0.1237692685610465,
+          4.031193767181942
+        ],
+        "areaM2": 0.0030470732448482085,
+        "minThickness": 0.00294975805870544,
+        "maxThickness": 0.0029943508180248074,
+        "lower": 19,
+        "upper": 1222,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 34,
+        "role": "contact bearing shim 34",
+        "world": [
+          -0.25975576822947677,
+          0.12276376374814348,
+          2.9526524447390883
+        ],
+        "areaM2": 0.002341546077599843,
+        "minThickness": 0.0029521704466633075,
+        "maxThickness": 0.003051989342072556,
+        "lower": 16,
+        "upper": 1295,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 35,
+        "role": "contact bearing shim 35",
+        "world": [
+          1.1513801444963416,
+          0.12276376374814348,
+          3.239524255510853
+        ],
+        "areaM2": 0.003069193179129792,
+        "minThickness": 0.002984476357467722,
+        "maxThickness": 0.003079228774817949,
+        "lower": 19,
+        "upper": 1294,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 36,
+        "role": "contact bearing shim 36",
+        "world": [
+          -0.11060578295820755,
+          0.11938620126706027,
+          2.201369855496491
+        ],
+        "areaM2": 0.0027202466130020198,
+        "minThickness": 0.0028549071839089057,
+        "maxThickness": 0.0031920582979104856,
+        "lower": 16,
+        "upper": 1367,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 37,
+        "role": "contact bearing shim 37",
+        "world": [
+          1.3031487604016694,
+          0.11938620126706027,
+          2.475045011711492
+        ],
+        "areaM2": 0.001359215942591252,
+        "minThickness": 0.0028193050307485784,
+        "maxThickness": 0.0031012008890630577,
+        "lower": 19,
+        "upper": 1366,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 38,
+        "role": "contact bearing shim 38",
+        "world": [
+          0.01928432188689211,
+          0.1187982792889889,
+          1.5130621745561537
+        ],
+        "areaM2": 0.0020386742117263915,
+        "minThickness": 0.0030171641052836318,
+        "maxThickness": 0.003038248248723119,
+        "lower": 16,
+        "upper": 1439,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 39,
+        "role": "contact bearing shim 39",
+        "world": [
+          1.435592688846092,
+          0.1187982792889889,
+          1.7731979269650928
+        ],
+        "areaM2": 0.0026624093113178926,
+        "minThickness": 0.0030214494097824673,
+        "maxThickness": 0.0030433940413215482,
+        "lower": 19,
+        "upper": 1438,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 40,
+        "role": "contact bearing shim 40",
+        "world": [
+          0.1518560504247961,
+          0.11446631438093449,
+          0.767730085223156
+        ],
+        "areaM2": 0.0014948355653473036,
+        "minThickness": 0.0025909625797943397,
+        "maxThickness": 0.003342582921456713,
+        "lower": 16,
+        "upper": 1510,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 41,
+        "role": "contact bearing shim 41",
+        "world": [
+          1.571031787210324,
+          0.11446631438093449,
+          1.0117387492481316
+        ],
+        "areaM2": 0.0021765503681976384,
+        "minThickness": 0.0019495916439364602,
+        "maxThickness": 0.0025069166580090896,
+        "lower": 15,
+        "upper": 1511,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 42,
+        "role": "contact bearing shim 42",
+        "world": [
+          0.2758844946468888,
+          0.10127843837930767,
+          0.01907095087221855
+        ],
+        "areaM2": 0.0030704676307147815,
+        "minThickness": 0.0022975084779886246,
+        "maxThickness": 0.003432472163995795,
+        "lower": 16,
+        "upper": 1583,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 43,
+        "role": "contact bearing shim 43",
+        "world": [
+          1.697976932846519,
+          0.10127843837930767,
+          0.24546241982683836
+        ],
+        "areaM2": 0.0025478699374378855,
+        "minThickness": 0.0026381263647306252,
+        "maxThickness": 0.0037446489204261413,
+        "lower": 19,
+        "upper": 1583,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 44,
+        "role": "contact bearing shim 44",
+        "world": [
+          0.3896669738826516,
+          0.08939588563757694,
+          -0.7270182245735688
+        ],
+        "areaM2": 0.004315597981814051,
+        "minThickness": 0.00278402841591556,
+        "maxThickness": 0.0032866924072420117,
+        "lower": 16,
+        "upper": 1655,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 45,
+        "role": "contact bearing shim 45",
+        "world": [
+          1.814630383150401,
+          0.08939588563757694,
+          -0.5194627326008607
+        ],
+        "areaM2": 0.0037796243823216003,
+        "minThickness": 0.002826407495186492,
+        "maxThickness": 0.003268482743572332,
+        "lower": 19,
+        "upper": 1655,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 58,
+        "role": "contact bearing shim 58",
+        "world": [
+          0.8647211532256319,
+          0.0819754622957035,
+          -5.71525669854693
+        ],
+        "areaM2": 0.0013025412575480289,
+        "minThickness": 0.003085766610781665,
+        "maxThickness": 0.0031061345255893186,
+        "lower": 17,
+        "upper": 2158,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 59,
+        "role": "contact bearing shim 59",
+        "world": [
+          2.303420910711374,
+          0.0819754622957035,
+          -5.6540765726034
+        ],
+        "areaM2": 0.0025318760906971605,
+        "minThickness": 0.00305685154471759,
+        "maxThickness": 0.003096050479224982,
+        "lower": 19,
+        "upper": 2158,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 60,
+        "role": "contact bearing shim 60",
+        "world": [
+          0.8910185043188602,
+          0.10261706558112378,
+          -6.480823340851923
+        ],
+        "areaM2": 0.0026829012902744864,
+        "minThickness": 0.002384441747257396,
+        "maxThickness": 0.003987785185479029,
+        "lower": 16,
+        "upper": 2231,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 61,
+        "role": "contact bearing shim 61",
+        "world": [
+          2.3305246969728746,
+          0.10261706558112378,
+          -6.443114968959953
+        ],
+        "areaM2": 0.0022302599176740046,
+        "minThickness": 0.0021944254422680692,
+        "maxThickness": 0.0036806711218907995,
+        "lower": 19,
+        "upper": 2230,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 64,
+        "role": "contact bearing shim 64",
+        "world": [
+          0.9070496401134035,
+          0.12580722366791855,
+          -7.910741749481208
+        ],
+        "areaM2": 0.0021492013979420577,
+        "minThickness": 0.0028095347088740313,
+        "maxThickness": 0.0036381753263313166,
+        "lower": 16,
+        "upper": 2374,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 65,
+        "role": "contact bearing shim 65",
+        "world": [
+          2.347040476072723,
+          0.12580722366791855,
+          -7.915879098328697
+        ],
+        "areaM2": 0.002685114698840252,
+        "minThickness": 0.002502284795653273,
+        "maxThickness": 0.003328890006206592,
+        "lower": 19,
+        "upper": 2374,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 66,
+        "role": "contact bearing shim 66",
+        "world": [
+          0.8997092827957908,
+          0.11683443416896278,
+          -8.607488491015989
+        ],
+        "areaM2": 0.0028989471614258022,
+        "minThickness": 0.0032993940200410493,
+        "maxThickness": 0.00385699305423505,
+        "lower": 20,
+        "upper": 2446,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 67,
+        "role": "contact bearing shim 67",
+        "world": [
+          2.3394878842533875,
+          0.11683443416896278,
+          -8.632738813485336
+        ],
+        "areaM2": 0.0015612161346716391,
+        "minThickness": 0.0021022460612699773,
+        "maxThickness": 0.0025347693039081687,
+        "lower": 15,
+        "upper": 2446,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 68,
+        "role": "contact bearing shim 68",
+        "world": [
+          0.8808124993645919,
+          0.11201339198868245,
+          -9.36480223218281
+        ],
+        "areaM2": 0.003031264295651148,
+        "minThickness": 0.002755370501454038,
+        "maxThickness": 0.003092727505229903,
+        "lower": 16,
+        "upper": 2518,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 69,
+        "role": "contact bearing shim 69",
+        "world": [
+          2.320066461294059,
+          0.11201339198868245,
+          -9.411149109858997
+        ],
+        "areaM2": 0.0028090380643792656,
+        "minThickness": 0.0028812505625009366,
+        "maxThickness": 0.003138156166844139,
+        "lower": 19,
+        "upper": 2518,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 74,
+        "role": "contact bearing shim 74",
+        "world": [
+          0.764180465912908,
+          0.08964668719626061,
+          -11.593378601079786
+        ],
+        "areaM2": 0.0019265349433563728,
+        "minThickness": 0.0026631699666457287,
+        "maxThickness": 0.002853880779128501,
+        "lower": 12,
+        "upper": 2735,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 75,
+        "role": "contact bearing shim 75",
+        "world": [
+          2.200522666543696,
+          0.08964668719626061,
+          -11.695950930131561
+        ],
+        "areaM2": 0.002086292038168125,
+        "minThickness": 0.00270370539065129,
+        "maxThickness": 0.002895319442183339,
+        "lower": 15,
+        "upper": 2735,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 82,
+        "role": "contact bearing shim 82",
+        "world": [
+          0.49651727699831716,
+          0.08366722613960398,
+          -14.485623520849208
+        ],
+        "areaM2": 0.0026462416346717532,
+        "minThickness": 0.0029651223817089706,
+        "maxThickness": 0.0030209016739994043,
+        "lower": 20,
+        "upper": 3022,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 83,
+        "role": "contact bearing shim 83",
+        "world": [
+          1.927649439195612,
+          0.08366722613960398,
+          -14.64518772211157
+        ],
+        "areaM2": 0.0026128768840010252,
+        "minThickness": 0.003013139051753322,
+        "maxThickness": 0.003079635550161955,
+        "lower": 19,
+        "upper": 3022,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 90,
+        "role": "contact bearing shim 90",
+        "world": [
+          0.1206989732134246,
+          0.12305804742578275,
+          -17.462795239188296
+        ],
+        "areaM2": 0.003018176265565886,
+        "minThickness": 0.0023519607126379766,
+        "maxThickness": 0.003571274410454739,
+        "lower": 16,
+        "upper": 3311,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 91,
+        "role": "contact bearing shim 91",
+        "world": [
+          1.5470730986082466,
+          0.12305804742578275,
+          -17.660423310079445
+        ],
+        "areaM2": 0.0027840907573004614,
+        "minThickness": 0.002092904355094835,
+        "maxThickness": 0.003314189695307765,
+        "lower": 19,
+        "upper": 3311,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 92,
+        "role": "contact bearing shim 92",
+        "world": [
+          0.025435040117618435,
+          0.12941329201036023,
+          -18.13997997140383
+        ],
+        "areaM2": 0.0024497126379699335,
+        "minThickness": 0.002865807813906593,
+        "maxThickness": 0.002914301479260445,
+        "lower": 20,
+        "upper": 3382,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 93,
+        "role": "contact bearing shim 93",
+        "world": [
+          1.4509884361932313,
+          0.12941329201036023,
+          -18.343443764097483
+        ],
+        "areaM2": 0.0021880526735476025,
+        "minThickness": 0.0029172459804006484,
+        "maxThickness": 0.0029690406278550796,
+        "lower": 19,
+        "upper": 3382,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 96,
+        "role": "contact bearing shim 96",
+        "world": [
+          -0.197418291148433,
+          0.12481779707471406,
+          -19.661596294550392
+        ],
+        "areaM2": 0.0009841697483619072,
+        "minThickness": 0.0027776735237962646,
+        "maxThickness": 0.0028345560719154755,
+        "lower": 13,
+        "upper": 3527,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 97,
+        "role": "contact bearing shim 97",
+        "world": [
+          1.2267290402949573,
+          0.12481779707471406,
+          -19.87467932611947
+        ],
+        "areaM2": 0.0024330358507338445,
+        "minThickness": 0.002705384320658713,
+        "maxThickness": 0.0028239630324610743,
+        "lower": 15,
+        "upper": 3527,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 98,
+        "role": "contact bearing shim 98",
+        "world": [
+          -0.3168597039232966,
+          0.1230323142195277,
+          -20.45340358132358
+        ],
+        "areaM2": 0.0010683668926705359,
+        "minThickness": 0.0033172570235147636,
+        "maxThickness": 0.0035411738333487597,
+        "lower": 17,
+        "upper": 3599,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 99,
+        "role": "contact bearing shim 99",
+        "world": [
+          1.1068004027835365,
+          0.1230323142195277,
+          -20.669717937230647
+        ],
+        "areaM2": 0.004027782663708734,
+        "minThickness": 0.002825458177215162,
+        "maxThickness": 0.00354686394374594,
+        "lower": 19,
+        "upper": 3599,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 100,
+        "role": "contact bearing shim 100",
+        "world": [
+          -0.42710879592208684,
+          0.12340906500858034,
+          -21.175412802452502
+        ],
+        "areaM2": 0.0044189458647263535,
+        "minThickness": 0.002647007742377999,
+        "maxThickness": 0.003388568347392734,
+        "lower": 16,
+        "upper": 3671,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 101,
+        "role": "contact bearing shim 101",
+        "world": [
+          0.9962488631751681,
+          0.12340906500858034,
+          -21.393708414614505
+        ],
+        "areaM2": 0.0044317328268501655,
+        "minThickness": 0.0027491799685924467,
+        "maxThickness": 0.003485907152411552,
+        "lower": 19,
+        "upper": 3671,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 102,
+        "role": "contact bearing shim 102",
+        "world": [
+          -0.5495350124040178,
+          0.11616556075234645,
+          -21.971125462813713
+        ],
+        "areaM2": 0.0035937566771151452,
+        "minThickness": 0.0025815624899982598,
+        "maxThickness": 0.0029741995125968507,
+        "lower": 16,
+        "upper": 3766,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 103,
+        "role": "contact bearing shim 103",
+        "world": [
+          0.8736378438902624,
+          0.11616556075234645,
+          -22.190622663495592
+        ],
+        "areaM2": 0.0035242358243117167,
+        "minThickness": 0.002715096087002461,
+        "maxThickness": 0.003103863224089329,
+        "lower": 19,
+        "upper": 3766,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 104,
+        "role": "contact bearing shim 104",
+        "world": [
+          -0.660246990097829,
+          0.11269809361182564,
+          -22.688294000563335
+        ],
+        "areaM2": 0.0038540485929354773,
+        "minThickness": 0.002487683883488051,
+        "maxThickness": 0.003576671189652894,
+        "lower": 16,
+        "upper": 3838,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      },
+      {
+        "id": 105,
+        "role": "contact bearing shim 105",
+        "world": [
+          0.7628831267715979,
+          0.11269809361182564,
+          -22.90806813566392
+        ],
+        "areaM2": 0.0020559644677842215,
+        "minThickness": 0.0017710493293980056,
+        "maxThickness": 0.002477848508274774,
+        "lower": 15,
+        "upper": 3838,
+        "wood": "actual partly buried irregular timber sleeper",
+        "rail": "true closed weathered I-section rail from shared arclength"
+      }
+    ],
+    "bearingContacts": [
+      {
+        "id": 0,
+        "station": 0,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.157000356106664e-09,
+        "minimumThickness": 0.003133982303410221
+      },
+      {
+        "id": 1,
+        "station": 1,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.380701718569412e-09,
+        "minimumThickness": 0.0030093004600753037
+      },
+      {
+        "id": 2,
+        "station": 2,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.0444949344611274e-09,
+        "minimumThickness": 0.0031479706865016333
+      },
+      {
+        "id": 3,
+        "station": 3,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.198768805390273e-09,
+        "minimumThickness": 0.0028042602621702883
+      },
+      {
+        "id": 4,
+        "station": 4,
+        "actualRays": 7,
+        "missing": 0,
+        "worst": 5.804025038358418e-09,
+        "minimumThickness": 0.0033926073890946373
+      },
+      {
+        "id": 5,
+        "station": 5,
+        "actualRays": 7,
+        "missing": 0,
+        "worst": 3.620008751092918e-09,
+        "minimumThickness": 0.002334610617216848
+      },
+      {
+        "id": 6,
+        "station": 6,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 8.522568428759314e-09,
+        "minimumThickness": 0.0028428567432685625
+      },
+      {
+        "id": 7,
+        "station": 7,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.489810856960318e-09,
+        "minimumThickness": 0.003017938085465355
+      },
+      {
+        "id": 8,
+        "station": 8,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.0255685179447767e-09,
+        "minimumThickness": 0.0029657459583085632
+      },
+      {
+        "id": 9,
+        "station": 9,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.499613265844914e-09,
+        "minimumThickness": 0.003517326017784095
+      },
+      {
+        "id": 10,
+        "station": 20,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.6854142526057103e-09,
+        "minimumThickness": 0.002707229569448577
+      },
+      {
+        "id": 11,
+        "station": 21,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.30488272912055e-09,
+        "minimumThickness": 0.0023359408318890384
+      },
+      {
+        "id": 12,
+        "station": 24,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.2733136767195674e-09,
+        "minimumThickness": 0.0029331312729410364
+      },
+      {
+        "id": 13,
+        "station": 25,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.0211547163407886e-09,
+        "minimumThickness": 0.002912201654007962
+      },
+      {
+        "id": 14,
+        "station": 26,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.0126182942448168e-09,
+        "minimumThickness": 0.0021141215398301494
+      },
+      {
+        "id": 15,
+        "station": 27,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.900423761749039e-09,
+        "minimumThickness": 0.0026370241024813446
+      },
+      {
+        "id": 16,
+        "station": 28,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.970228368288531e-09,
+        "minimumThickness": 0.003640080854566685
+      },
+      {
+        "id": 17,
+        "station": 29,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.815767646824341e-09,
+        "minimumThickness": 0.0028454119233962683
+      },
+      {
+        "id": 18,
+        "station": 30,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.2469271776515143e-08,
+        "minimumThickness": 0.0028430355781350336
+      },
+      {
+        "id": 19,
+        "station": 31,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.9882427260142777e-08,
+        "minimumThickness": 0.0026849394573376095
+      },
+      {
+        "id": 20,
+        "station": 32,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.6243791584334986e-09,
+        "minimumThickness": 0.002949255796215189
+      },
+      {
+        "id": 21,
+        "station": 33,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.809767669058715e-09,
+        "minimumThickness": 0.0029644898109453255
+      },
+      {
+        "id": 22,
+        "station": 34,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 7.471310237150419e-10,
+        "minimumThickness": 0.0029869913158473427
+      },
+      {
+        "id": 23,
+        "station": 35,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.0910297110200418e-09,
+        "minimumThickness": 0.003018018092277641
+      },
+      {
+        "id": 24,
+        "station": 36,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.0837980224962536e-09,
+        "minimumThickness": 0.0029756556911162413
+      },
+      {
+        "id": 25,
+        "station": 37,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.0837980224962536e-09,
+        "minimumThickness": 0.002917160543435493
+      },
+      {
+        "id": 26,
+        "station": 38,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 6.179112110871188e-09,
+        "minimumThickness": 0.003024526233541769
+      },
+      {
+        "id": 27,
+        "station": 39,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.969244101118761e-09,
+        "minimumThickness": 0.0030292601494903426
+      },
+      {
+        "id": 28,
+        "station": 40,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.8763980086665697e-09,
+        "minimumThickness": 0.002842801572066289
+      },
+      {
+        "id": 29,
+        "station": 41,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.644151481101531e-09,
+        "minimumThickness": 0.002178725532938852
+      },
+      {
+        "id": 30,
+        "station": 42,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.7549160730444555e-09,
+        "minimumThickness": 0.0026302579737873533
+      },
+      {
+        "id": 31,
+        "station": 43,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.6696045096752385e-09,
+        "minimumThickness": 0.003048799393224888
+      },
+      {
+        "id": 32,
+        "station": 44,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.602488363174672e-09,
+        "minimumThickness": 0.002957486326324643
+      },
+      {
+        "id": 33,
+        "station": 45,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.602488141130067e-09,
+        "minimumThickness": 0.0029880162539011046
+      },
+      {
+        "id": 34,
+        "station": 58,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 1.3054197722794925e-09,
+        "minimumThickness": 0.0030943910176985945
+      },
+      {
+        "id": 35,
+        "station": 59,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.3873924231688761e-09,
+        "minimumThickness": 0.0030710888349338994
+      },
+      {
+        "id": 36,
+        "station": 60,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 7.883134145458826e-09,
+        "minimumThickness": 0.002948083905042642
+      },
+      {
+        "id": 37,
+        "station": 61,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.7811194741312875e-09,
+        "minimumThickness": 0.0027081100668446823
+      },
+      {
+        "id": 38,
+        "station": 64,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.41094166630873e-07,
+        "minimumThickness": 0.0031146632681946507
+      },
+      {
+        "id": 39,
+        "station": 65,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.9720295391388873e-09,
+        "minimumThickness": 0.002781562014405159
+      },
+      {
+        "id": 40,
+        "station": 66,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.598417703225664e-09,
+        "minimumThickness": 0.0034922478108430077
+      },
+      {
+        "id": 41,
+        "station": 67,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.1655273957653662e-09,
+        "minimumThickness": 0.0022525927757419684
+      },
+      {
+        "id": 42,
+        "station": 68,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.9853226701505022e-09,
+        "minimumThickness": 0.0028666215128467787
+      },
+      {
+        "id": 43,
+        "station": 69,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.985322892195107e-09,
+        "minimumThickness": 0.0029736847094501417
+      },
+      {
+        "id": 44,
+        "station": 74,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.0122897787254743e-09,
+        "minimumThickness": 0.0027320453786545684
+      },
+      {
+        "id": 45,
+        "station": 75,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 3.1503415431899384e-09,
+        "minimumThickness": 0.002758495408733408
+      },
+      {
+        "id": 46,
+        "station": 82,
+        "actualRays": 7,
+        "missing": 0,
+        "worst": 2.73661404648351e-09,
+        "minimumThickness": 0.002981131390913827
+      },
+      {
+        "id": 47,
+        "station": 83,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 3.5180023338909905e-09,
+        "minimumThickness": 0.0030355985247525474
+      },
+      {
+        "id": 48,
+        "station": 90,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.0799451473086918e-06,
+        "minimumThickness": 0.002792727719545418
+      },
+      {
+        "id": 49,
+        "station": 91,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.0309946729680775e-06,
+        "minimumThickness": 0.002505226462885757
+      },
+      {
+        "id": 50,
+        "station": 92,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.9261539857827756e-09,
+        "minimumThickness": 0.0028812905881487882
+      },
+      {
+        "id": 51,
+        "station": 93,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.695657475015878e-09,
+        "minimumThickness": 0.0029348276364302706
+      },
+      {
+        "id": 52,
+        "station": 96,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 2.115701391858238e-09,
+        "minimumThickness": 0.0027971347607287367
+      },
+      {
+        "id": 53,
+        "station": 97,
+        "actualRays": 7,
+        "missing": 0,
+        "worst": 3.940483273012774e-09,
+        "minimumThickness": 0.0027460775986798414
+      },
+      {
+        "id": 54,
+        "station": 98,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 4.341885295744419e-09,
+        "minimumThickness": 0.0034039820278417565
+      },
+      {
+        "id": 55,
+        "station": 99,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 9.855566140970495e-09,
+        "minimumThickness": 0.003035251603174416
+      },
+      {
+        "id": 56,
+        "station": 100,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 6.1754401592395425e-09,
+        "minimumThickness": 0.002891072188837107
+      },
+      {
+        "id": 57,
+        "station": 101,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 4.242018292188732e-09,
+        "minimumThickness": 0.0030650673351328983
+      },
+      {
+        "id": 58,
+        "station": 102,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 4.089831806552979e-09,
+        "minimumThickness": 0.0027107872677205602
+      },
+      {
+        "id": 59,
+        "station": 103,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 2.881922228636924e-09,
+        "minimumThickness": 0.0028592470685615545
+      },
+      {
+        "id": 60,
+        "station": 104,
+        "actualRays": 5,
+        "missing": 0,
+        "worst": 1.0634655156493977e-08,
+        "minimumThickness": 0.002857010784772962
+      },
+      {
+        "id": 61,
+        "station": 105,
+        "actualRays": 6,
+        "missing": 0,
+        "worst": 8.785792315890717e-09,
+        "minimumThickness": 0.002038186178148882
+      }
+    ]
+  },
+  "baseHash": "a4cc8f60134e073fceb5402836c66471b6362f69a809486416950247c7d40a87",
+  "reference": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239",
+  "attempts": 2422,
+  "atlas": {
+    "before": 1654896,
+    "after": 827448,
+    "worstComponent": 1.5259223814290124e-05,
+    "positionIndicesChanged": false
+  },
+  "paving": {
+    "modified": 128,
+    "all": 376,
+    "maxDepth": 0.044910786868786225,
+    "closed": true,
+    "bad": []
+  },
+  "changedDonor": false,
+  "counts": {
+    "channel": 3,
+    "fallstone": 21,
+    "flag": 10,
+    "lath": 16,
+    "iron": 5,
+    "bank": 296,
+    "wedge": 51
+  },
+  "scales": {
+    "lodged channel": 3,
+    "large": 21,
+    "flag": 3,
+    "detached fixture": 21,
+    "small": 312,
+    "medium": 42
+  },
+  "causes": {
+    "dislodged-track-seat": 1,
+    "column-sill-scrap": 1,
+    "kiosk-sill-scrap": 1,
+    "foreground-collapse": 11,
+    "clock-bank": 35,
+    "arcade-bank": 32,
+    "kiosk-sill": 42,
+    "iron-column": 47,
+    "second-arch": 37,
+    "tram-bed": 52,
+    "third-arch": 47,
+    "track-ballast": 35,
+    "clock-toe-wash": 43,
+    "arch-wash": 18
+  },
+  "emergent": 20,
+  "allWet": 382,
+  "routeBefore": {
+    "samples": 551,
+    "collisionHits": 0,
+    "minCenterDistance": 0.842758707494253,
+    "scope": "camera cylinder vs conservative world AABBs, not complete mesh physics"
+  },
+  "routeAfter": {
+    "samples": 551,
+    "collisionHits": 0,
+    "minCenterDistance": 0.842758707494253,
+    "scope": "camera cylinder vs conservative world AABBs, not complete mesh physics"
+  },
+  "allDirected": true,
+  "railDirected": true,
+  "minVolume": 7.411064612907883e-06,
+  "closedNegatives": [],
+  "railNegatives": [],
+  "fullClosureSource": 402,
+  "sleepers": {
+    "count": 31,
+    "allClosed": true,
+    "badSleeperTopology": [],
+    "maxBottomMotion": 0,
+    "maxChairBandMotion": 0,
+    "maxRecess": 0.04350586164314223,
+    "minRecess": 0.010046572747069058
+  },
+  "jointedSolids": 26,
+  "railTri": [
+    8872
+  ],
+  "unbatchedExactRestore": true,
+  "crownVsWater": {
+    "under": 205,
+    "over": 121,
+    "missing": 4
+  },
+  "totalBearings": 1206,
+  "floatContact": {
+    "all": true,
+    "boundaryClosestUsed": 8,
+    "worstDistance": 8.954001113892218e-07,
+    "negativeDrop2mmWouldViolate": true
+  },
+  "contactFailures": 0,
+  "rejects": {},
+  "railJoints": {
+    "n": 24,
+    "pass": 24
+  },
+  "ironOpenEyes": 7,
+  "directContact": {
+    "count": 1198,
+    "misses": 8,
+    "maxError": 8.954001113892218e-07
+  },
+  "roof": {
+    "old": {
+      "openWater": 586,
+      "otherSolid": 77,
+      "drips": 8
+    },
+    "new": {
+      "openWater": 585,
+      "otherSolid": 78,
+      "drips": 8
+    },
+    "wetBounceSame": true
+  },
+  "comfort90cm": false,
+  "provenance": {
+    "cpu-proof.json": "a3d141bdc50e1d570ecba685fadf994e9a6cea72c3323160d9a4daa2521816db",
+    "cpu-physical-paths.json": "9ee125035fed88575fbe4b16d3bce6c7f796b3bd5095c76bb8cc206dfe2093ca",
+    "Drowned-City-Surface-Forge-compact.html": "081641a0f30d323f61c76281de39fbbd34bd39ca771c7503f03998c5f1b5937d",
+    "Drowned-City-Surface-Forge-hq.html": "2f1825774f12042f3ed4ebb6af2224a9a04355c1f9f697a787b0cfde75c2ebad"
+  },
+  "status": "CPU source proof; independent native visual evidence required for C27/C28/C29"
+}
