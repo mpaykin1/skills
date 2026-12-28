@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import * as T from '../abyss-recovery/triage/deps/node_modules/three/build/three.module.js';
 import {buildWaterLightVisibility,selectTransmittedLamp} from './sol-water-light.mjs';
 import {buildWaterContact} from './sol-water-contact.mjs';
+
+const T = await import(process.env.SOL_THREE_MODULE ||
+  '../abyss-recovery/triage/deps/node_modules/three/build/three.module.js');
 
 const scene = new T.Group();
 const source = (name,size,position,angle=0) => {
