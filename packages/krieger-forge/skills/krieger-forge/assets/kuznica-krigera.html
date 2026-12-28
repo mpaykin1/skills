@@ -3532,6 +3532,10 @@ function halo10(){for(const u of MUSH){if(!u.vis)continue;spr(0,add(u.p,[0,.12,0
 function amb10(zt){const a=zt.amb,m=Math.max(a[0],a[1],a[2])||.01,k=Math.max(1.6,.045/m);return [a[0]*k+.004,a[1]*k+.004,a[2]*k+.004]}
 function fill10(zt){const l=zt.lamp,dk=Z&&Z.dark?1.6:1,on=Z&&Z.lamps?Z.lamps.filter(x=>x.on).length:4,lo=on<3?1.35:1;const i=.17*dk*lo;return [(l[0]*.45+.55)*i,(l[1]*.45+.55)*i,(l[2]*.45+.55)*i]}
 {const fx0=cbFx;cbFx=function(l,B){if(l===0){FXB[0].k=0;FXB[0].keep=1;if(Z&&!(window.K10OFF&4))halo10()}return fx0(l,B)}}
+// туман не чёрный: вдали и в пустоте — тёмная дымка цвета зоны, а не провал (порог 0,03 по самому яркому каналу)
+function fog10(zt){const f=zt.fog,m=Math.max(f[0],f[1],f[2])||.001,a=zt.amb,am=Math.max(a[0],a[1],a[2])||.001;if(m>=.03)return f;const k=.03/m,t=.4;
+ return [f[0]*k*(1-t)+a[0]/am*.03*t,f[1]*k*(1-t)+a[1]/am*.03*t,f[2]*k*(1-t)+a[2]/am*.03*t,f[3]]}
+function clear10(zt){const f=fog10(zt);return f.slice(0,3).map(c=>{c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return Math.pow(Math.min(1,Math.max(0,c)),.4545)})}
 
 function drawLayer(l){gl.useProgram(PI2.p);let n=0,tri=0;for(const k in MESH){const M=MESH[k],L=M.L[l];if(!L.k)continue;gl.bindBuffer(gl.ARRAY_BUFFER,L.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,L.d.subarray(0,L.k*24));
   gl.bindVertexArray(L.vao);gl.drawElementsInstanced(gl.TRIANGLES,M.n,gl.UNSIGNED_SHORT,0,L.k);n++;tri+=M.n/3*L.k}return[n,tri]}
@@ -3642,11 +3646,11 @@ function lightsFor(t){const L=Z.lamps,c=[];for(const l of L){if(!l.on)continue;i
  if(FL.i>.03){uLa.set([FL.p[0],FL.p[1],FL.p[2],FL.r],8);uLCa.set([FL.c[0],FL.c[1],FL.c[2],FL.i],8)}
  const g=Z.goal,pu=.82+.18*Math.sin(t*1.7)+.06*Math.sin(t*7.3);uLa.set([g.p[0],g.p[1],g.p[2],g.r],12);uLCa.set([g.c[0],g.c[1],g.c[2],g.i*pu],12)}
 function sceneU(u){const t=tNow,zt=Z.zt;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,cam.p);gl.uniform1f(u.uT,t);gl.uniform1f(u.uZone,Z.type);gl.uniform1f(u.uFloorC,Z.floorC);gl.uniform1f(u.uScat,zt.scat);gl.uniform1f(u.uFloorK,Z.floorK);gl.uniform1f(u.uHatch,HATCH[Z.type]);
- gl.uniform4fv(u.uL,uLa);gl.uniform4fv(u.uLC,uLCa);gl.uniform4fv(u.uFog,zt.fog);gl.uniform3fv(u.uAmb,amb10(zt));gl.uniform3fv(u.uFill,fill10(zt));gl.uniform1f(u.uStat,u===PS.u?1:0);gl.uniform3fv(u.uPal,zt.pal.flat());gl.uniform4f(u.uGoal,Z.goal.p[0],Z.goal.p[1],Z.goal.p[2],1);gl.uniform3fv(u.uGoalC,zt.goal);}
+ gl.uniform4fv(u.uL,uLa);gl.uniform4fv(u.uLC,uLCa);gl.uniform4fv(u.uFog,fog10(zt));gl.uniform3fv(u.uAmb,amb10(zt));gl.uniform3fv(u.uFill,fill10(zt));gl.uniform1f(u.uStat,u===PS.u?1:0);gl.uniform3fv(u.uPal,zt.pal.flat());gl.uniform4f(u.uGoal,Z.goal.p[0],Z.goal.p[1],Z.goal.p[2],1);gl.uniform3fv(u.uGoalC,zt.goal);}
 function render(){const t=tNow;resize();
  const asp=RT.w/RT.h,fov=asp<1?1.25:1.13-.1*Math.min(1,(asp-1));persp(fov,asp,.06,140,Pm);const B=look4(cam.p,cam.yaw,cam.pitch,pl.roll,Vm);mm(Pm,Vm,VP);lightsFor(t);
  const zt=Z.zt;
- gl.bindFramebuffer(gl.FRAMEBUFFER,MS?MS.f:RT.f);gl.viewport(0,0,RT.w,RT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,MS?MS.f:RT.f);gl.viewport(0,0,RT.w,RT.h);{const cc=clear10(Z.zt);gl.clearColor(cc[0],cc[1],cc[2],1)}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
  gl.useProgram(PS.p);sceneU(PS.u);
  let draws=0,tri=0;const maxD=Math.min(95,3.4/zt.fog[3]+10);
