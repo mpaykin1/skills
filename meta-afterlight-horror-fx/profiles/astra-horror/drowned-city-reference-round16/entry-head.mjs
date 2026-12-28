@@ -27,3 +27,5 @@ import {installHangingCableSource} from './hanging-cable-source.mjs';
 import {installTramWeatheredEnamel} from './tram-weathered-enamel.mjs';
 
 import {installSolVegetation} from './sol-vegetation.mjs';
+
+import {makeWaterReflectionSources} from './sol-water-reflection.mjs';

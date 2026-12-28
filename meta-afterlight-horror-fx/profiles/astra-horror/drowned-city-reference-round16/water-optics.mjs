@@ -1,16 +1,39 @@
+import {buildWaterLightVisibility,selectTransmittedLamp} from './sol-water-light.mjs';
+import {buildWaterContact} from './sol-water-contact.mjs';
 // A02 original depth-aware calm rain-flooded basin. Three r160 Reflector remains the optical source.
 // Actual below-water color/depth prior to blending, common clock driving geometry and normal.
 export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  const level=.225,near=opts.camera.near,far=opts.camera.far,V=(x,y,z)=>new T.Vector3(x,y,z);
  const waterState={model:'STD09 natural aperiodic gravity-capillary waves, depth-constrained Snell screen refraction',level,transmission:true,reflection:true,rain:true,moonGlint:true,impact:false,transmissionSamples:[],reflectionSamples:[],transmissionRenders:0,reflectionRenders:0,depthTarget:null,reflectionTarget:{width:640,height:640,approxRGBA16FBytes:640*640*8,approxDepthBytes:640*640*4,scope:'attachment byte estimate only, not measured GPU allocation'},submergedDrawMeshes:0};
+ // Read the live object transforms before batching so open spans and distinct solids remain distinct.
+ const contact=buildWaterContact(T,root,level);
+ waterState.contact=contact.receipt;
+ // The opaque lower wall fully occludes the direct lamp at water height.
+ // Reuse the existing transmitting pane as the secondary areal emitter.
+ const windowLight=selectTransmittedLamp(T,opts.kiosk,opts.glazing,opts.reflectionGuide,opts.lampPosition);
+ const visibility=buildWaterLightVisibility(T,root,level,windowLight.point,opts.moonPosition,opts.lampFixture);
+ waterState.transmittedLamp={...windowLight,point:windowLight.point.toArray()};
+ waterState.visibility=visibility.receipt;
  const rects=opts.contacts.map(o=>{const b=new T.Box3().setFromObject(o);return new T.Vector4(b.min.x,b.min.z,b.max.x,b.max.z)}).slice(0,8);
  while(rects.length<8)rects.push(new T.Vector4(400,400,401,401));
  const uniforms={color:{value:new T.Color(0x102029)},tDiffuse:{value:null},textureMatrix:{value:new T.Matrix4()},time:{value:0},
  tBelow:{value:null},tBelowDepth:{value:null},screenSize:{value:new T.Vector2(844,490)},nearFar:{value:new T.Vector2(near,far)},stdProjection:{value:new T.Matrix4()},sourceWarm:{value:1},sourceCold:{value:1},
+ solWater:{value:1},depthFilter:{value:1},useIncident:{value:1},solContact:{value:contact.texture},solOrigin:{value:new T.Vector2(...contact.origin)},
+ solSpan:{value:new T.Vector2(...contact.span)},solSwell:{value:contact.swell},
+ incidentLight:{value:visibility.texture},incidentOrigin:{value:new T.Vector2(...visibility.origin)},
+ incidentSpan:{value:new T.Vector2(...visibility.span)},reflectedDepth:{value:null},mirrorSize:{value:new T.Vector2(640,640)},reflectionLamp:{value:1},reflectionMoon:{value:1},
  debugMode:{value:0},useReflection:{value:1},useTransmission:{value:1},rainEnabled:{value:1},moonGlint:{value:1},contactRects:{value:rects},
- lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
+ transmittedLampPosition:{value:windowLight.point},lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
  // Same low-band field in vertex and pixel. World XZ, real meters, finite depth ~0.18m.
  const low=`
+ uniform float solWater,solSwell; uniform sampler2D solContact; uniform vec2 solOrigin,solSpan;
+ float signedShore(vec2 p,float wave){
+   vec2 uv=(p-solOrigin)/solSpan;
+   if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 2.;
+   vec3 s=(texture2D(solContact,uv).rgb-.5)*4.;
+   float f=clamp(wave/solSwell,-1.,1.);
+   return f<0.?mix(s.g,s.r,-f):mix(s.g,s.b,f);
+ }
  uniform float time; uniform vec4 contactRects[8];uniform float rainEnabled;uniform vec4 impact;
  float contactD(vec2 p){float d=10.;for(int j=0;j<8;j++){vec4 q=contactRects[j];vec2 a=max(max(q.xy-p,p-q.zw),vec2(0.));d=min(d,length(a));}return d;}
  float contactAtt(vec2 p){return .22+.78*smoothstep(.035,.78,contactD(p));}
@@ -20,22 +43,44 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  vec2 warpWater(vec2 p){return p+vec2(.36*(wn(p*.29+vec2(11.,3.))-.5),.26*(wn(p*.34+vec2(-7.,19.))-.5));}
  float packet(vec2 p,vec2 d,float k,float omega,float phase,float a,float e){return a*e*sin(dot(p,d)*k-time*omega+phase);}
  vec2 packetSlope(vec2 p,vec2 d,float k,float omega,float phase,float a,float e){return a*e*k*d*cos(dot(p,d)*k-time*omega+phase);}
- float longWave(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return contactAtt(p)*(
+ float inheritedWave(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return contactAtt(p)*(
  packet(q,vec2(.29,.957),3.91,5.08,.71,.0039,a)+packet(q,vec2(-.61,.792),5.63,6.45,2.4,.0027,b)+
  packet(q,vec2(.86,.51),8.27,8.90,-1.65,.0019,a)+packet(q,vec2(-.91,.414),11.4,10.42,4.3,.0012,b)+
  packet(q,vec2(.48,-.877),15.31,12.25,.32,.0008,.70));}
- vec2 longSlope(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return
+ vec2 inheritedSlope(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return
  packetSlope(q,vec2(.29,.957),3.91,5.08,.71,.0039,a)+packetSlope(q,vec2(-.61,.792),5.63,6.45,2.4,.0027,b)+
  packetSlope(q,vec2(.86,.51),8.27,8.90,-1.65,.0019,a)+packetSlope(q,vec2(-.91,.414),11.4,10.42,4.3,.0012,b)+
  packetSlope(q,vec2(.48,-.877),15.31,12.25,.32,.0008,.70);}
+ float openFetch(vec2 q,float shore){
+   float shield=signedShore(q-vec2(.17,.67),0.);
+   return smoothstep(.18,1.65,shore)*mix(.55,1.,smoothstep(-.02,.66,shield));
+ }
+ float swellWave(vec2 p,float shore){
+   vec2 q=warpWater(p);
+   float f=openFetch(p,shore);
+   float a=.57+.43*wn(p*.32+vec2(12.1,8.));
+   return f*(packet(q,vec2(.16,.987),2.47,3.83,.17,.0028,a)+
+     packet(q,vec2(-.42,.907),3.18,4.52,1.92,.0017,1.)+
+     packet(q,vec2(.58,.815),4.71,5.92,-.81,.0011,a));
+ }
+ float surfaceWave(vec2 p){
+   if(solWater<.5)return inheritedWave(p);
+   float shore=signedShore(p,0.);
+   float edge=smoothstep(-.015,.42,shore);
+   float distanceToBank=max(0.,shore);
+   float backWave=.00065*smoothstep(.025,.14,distanceToBank)*exp(-2.9*distanceToBank)*
+     sin(distanceToBank*11.4-time*9.7+wn(p*.72+vec2(7.1,2.4))*2.8);
+   return inheritedWave(p)*(.23+.77*edge) + swellWave(p,shore) + backWave;
+ }
 
  `;
  const shader={name:'Depth-resolved actual floodwater with Fresnel and local rain',uniforms,vertexShader:low+`
  uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 wp;varying float vd;
- void main(){vec3 q=position;vec3 wr=(modelMatrix*vec4(q,1.)).xyz;q.z+=longWave(wr.xz);wp=(modelMatrix*vec4(q,1.)).xyz;vec4 v=modelViewMatrix*vec4(q,1.);vd=-v.z;vUv=textureMatrix*vec4(q,1.0);gl_Position=projectionMatrix*v;}
+ void main(){vec3 q=position;vec3 wr=(modelMatrix*vec4(q,1.)).xyz;q.z+=surfaceWave(wr.xz);wp=(modelMatrix*vec4(q,1.)).xyz;vec4 v=modelViewMatrix*vec4(q,1.);vd=-v.z;vUv=textureMatrix*vec4(q,1.0);gl_Position=projectionMatrix*v;}
  `,fragmentShader:low+`
- uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
- uniform float sourceWarm,sourceCold,useReflection,useTransmission,moonGlint,waterLevel,debugMode;uniform vec3 lampPosition,moonPosition;
+ uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth,reflectedDepth; uniform vec2 mirrorSize;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
+ uniform sampler2D incidentLight; uniform vec2 incidentOrigin,incidentSpan;
+ uniform float reflectionLamp,reflectionMoon,depthFilter,useIncident,sourceWarm,sourceCold,useReflection,useTransmission,moonGlint,waterLevel,debugMode;uniform vec3 lampPosition,moonPosition,transmittedLampPosition;
  varying vec4 vUv;varying vec3 wp;varying float vd;
  float h12(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
  float noise2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),f.x),mix(h12(i+vec2(0.,1.)),h12(i+1.),f.x),f.y);}
@@ -57,7 +102,7 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  return g*rainEnabled;
  }
  float waveAA(float k,float footprint){return 1.-smoothstep(.82,2.65,k*footprint);}
- vec2 slope(vec2 p){float att=contactAtt(p),footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 q=warpWater(p),g=longSlope(p);
+ vec2 slope(vec2 p,float shore){float att=contactAtt(p),footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 q=warpWater(p),longG=inheritedSlope(p),g=longG;
  // Independent, directional gravity-capillary packet bands, each with different local phase/amplitude.
  // Slow envelope derivative neglected; no claim full fluid solver.
  float e0=.42+.58*noise2(p*.77+vec2(5.1,-6.2)),e1=.42+.58*noise2(p*.93+vec2(-10.,13.));
@@ -69,29 +114,76 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  g+=packetSlope(q,vec2(-.73,.684),58.6,24.34,.75-phase*.37,.00047,e1*waveAA(58.6,footprint));
  g+=packetSlope(q,vec2(.35,-.937),71.1,27.13,3.4+phase*.6,.00032,e2*waveAA(71.1,footprint));
  g+=packetSlope(q,vec2(-.52,-.854),87.9,30.36,-2.1+phase*.3,.00022,e0*waveAA(87.9,footprint));
- g+=rainSlope(p)*(.96*waveAA(73.,footprint));vec2 delta=p-impact.xy;float r=length(delta),age=time-impact.z,front=r-.45*age,env=exp(-pow(front/.028,2.)-max(0.,age)*2.5)*smoothstep(0.,.045,age)*(1.-smoothstep(.7,1.,age));g+=delta/max(.001,r)*impact.w*.0025*env*(-2.*front/(.028*.028)*cos(front*125.)-125.*sin(front*125.));return g*att;}
+ g+=rainSlope(p)*(.96*waveAA(73.,footprint));vec2 delta=p-impact.xy;float r=length(delta),age=time-impact.z,front=r-.45*age,env=exp(-pow(front/.028,2.)-max(0.,age)*2.5)*smoothstep(0.,.045,age)*(1.-smoothstep(.7,1.,age));g+=delta/max(.001,r)*impact.w*.0025*env*(-2.*front/(.028*.028)*cos(front*125.)-125.*sin(front*125.));if(solWater<.5)return g*att;
+   // Analytical spatial slopes of the same waves; slow noise envelopes are locally constant.
+   const float stepM=.08333333;
+   vec2 dk=vec2(signedShore(p+vec2(stepM,0.),0.)-signedShore(p-vec2(stepM,0.),0.),
+     signedShore(p+vec2(0.,stepM),0.)-signedShore(p-vec2(0.,stepM),0.)) / (2.*stepM);
+   float s0=max(0.,signedShore(p,0.));
+   float edge=smoothstep(-.015,.42,s0);
+   float fraction=clamp((s0+.015)/.435,0.,1.);
+   float fetch=openFetch(p,s0);
+   float a=.57+.43*wn(p*.32+vec2(12.1,8.));
+   vec2 swell=fetch*(packetSlope(q,vec2(.16,.987),2.47,3.83,.17,.0028,a)+
+     packetSlope(q,vec2(-.42,.907),3.18,4.52,1.92,.0017,1.)+
+     packetSlope(q,vec2(.58,.815),4.71,5.92,-.81,.0011,a));
+   float bankPhase=s0*11.4-time*9.7+wn(p*.72+vec2(7.1,2.4))*2.8;
+   float bankAmp=.00065*smoothstep(.025,.14,s0)*exp(-2.9*s0);
+   vec2 bank=dk*bankAmp*(11.4*cos(bankPhase)-2.9*sin(bankPhase));
+   vec2 damping=dk*inheritedWave(p)*.77*6.*fraction*(1.-fraction)/.435;
+   float shallow=1.-smoothstep(.22,1.4,shore);
+   vec2 microBands=(g-longG)*(.55+.38*shallow)*smoothstep(.012,.19,shore);
+   return longG*(.23+.77*edge)+damping+swell+bank+microBands;
+ }
   float linDepth(float d){return nearFar.x*nearFar.y/(nearFar.y-(nearFar.y-nearFar.x)*d);}
  vec3 validSample(sampler2D sm,vec2 uv,vec3 fallback){float use=step(.001,uv.x)*step(uv.x,.999)*step(.001,uv.y)*step(uv.y,.999);return mix(fallback,texture2D(sm,clamp(uv,.001,.999)).rgb,use);}
+ float mirrorTap(vec2 q,float centerDepth){
+   float tapDepth=linDepth(texture2D(reflectedDepth,clamp(q,.001,.999)).x);
+   // Reflected depth is obliquely clipped. The depth ratio is an edge cue, not metric range.
+   float delta=abs(tapDepth-centerDepth)/max(.1,centerDepth);
+   return 1.-.91*smoothstep(.025,.19,delta);
+ }
  void main(){
  vec2 p=wp.xz,sp=gl_FragCoord.xy/screenSize;
+ float shore=2.;
+ if(solWater>.5){
+   shore=signedShore(p,wp.y-waterLevel);
+   if(shore<.004)discard;
+ }
  vec3 V=normalize(cameraPosition-wp),I=-V;
  // The actual depth receiver establishes local geometric thickness before estimating refracted path.
  float rayScale=clamp(vd/max(.02,length(cameraPosition-wp)),.18,1.);
  float d0=linDepth(texture2D(tBelowDepth,clamp(sp,.001,.999)).x),path0=clamp((d0-vd)/rayScale,.015,3.5);
  float verticalDepth=clamp(path0*abs(I.y),.018,.86);
  float depthDamp=.52+.48*smoothstep(.035,.17,verticalDepth);
- vec2 grad=slope(p)*depthDamp;
+ vec2 grad=slope(p,shore)*depthDamp;
  vec3 N=normalize(vec3(-grad.x,1.,-grad.y));float nv=max(.0,dot(N,V));float fresnel=.02037+.97963*pow(1.-nv,5.);
  vec2 camX=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])),camZ=vec2(-camX.y,camX.x);
  vec2 projectedGrad=vec2(dot(grad,camX),dot(grad,camZ));float rough=.082+.095*noise2(p*.81)+.033*(1.-contactAtt(p));
  vec2 ruv=vUv.xy/vUv.w+vec2(-projectedGrad.x,projectedGrad.y)*.015;
+ if(solWater>.5){
+   float boundary=1.-smoothstep(.045,.85,shore);
+   rough=clamp(rough+.052*boundary+.038*smoothstep(.07,.24,length(grad)),.07,.26);
+   ruv+=vec2(-projectedGrad.x,projectedGrad.y)*(.013+.008*boundary);
+ }
  // Short irregular anisotropic real planar-reflection footprint, smaller than R5's broad smearing.
- float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R=validSample(tDiffuse,ruv,base)*.48;
- R+=validSample(tDiffuse,ruv+vec2(.32,1.1)*spread*j,base)*.16;
- R+=validSample(tDiffuse,ruv-vec2(.41,1.0)*spread*j,base)*.16;
- R+=validSample(tDiffuse,ruv+vec2(-.14,1.8)*spread*j,base)*.10;
- R+=validSample(tDiffuse,ruv+vec2(.15,-1.65)*spread*j,base)*.10;
- // Retain actual reflected energy; slight local capillary coverage, not a global darkening.
+ float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R;
+ if(solWater>.5 && depthFilter>.5 && useReflection>.5){
+   float centerDepth=linDepth(texture2D(reflectedDepth,clamp(ruv,.001,.999)).x);
+   vec2 dx=vec2(.44,1.28)*max(spread*j,1./mirrorSize.y);
+   vec2 dz=vec2(-.83,.31)*max(spread,1./mirrorSize.x);
+   float wa=.22*mirrorTap(ruv+dx,centerDepth),wb=.22*mirrorTap(ruv-dx,centerDepth);
+   float wc=.10*mirrorTap(ruv+dz,centerDepth),wd=.10*mirrorTap(ruv-dz,centerDepth);
+   R=(validSample(tDiffuse,ruv,base)*.48+validSample(tDiffuse,ruv+dx,base)*wa+
+     validSample(tDiffuse,ruv-dx,base)*wb+validSample(tDiffuse,ruv+dz,base)*wc+
+     validSample(tDiffuse,ruv-dz,base)*wd)/(.48+wa+wb+wc+wd);
+ }else{
+   R=validSample(tDiffuse,ruv,base)*.48;
+   R+=validSample(tDiffuse,ruv+vec2(.32,1.1)*spread*j,base)*.16;
+   R+=validSample(tDiffuse,ruv-vec2(.41,1.0)*spread*j,base)*.16;
+   R+=validSample(tDiffuse,ruv+vec2(-.14,1.8)*spread*j,base)*.10;
+   R+=validSample(tDiffuse,ruv+vec2(.15,-1.65)*spread*j,base)*.10;
+ }
  vec2 rq=vec2(dot(p,camX)*6.9,dot(p,camZ)*29.3)+vec2(.61*noise2(p*.91),.47*noise2(p*1.07));
  float coverage=.90+.10*smoothstep(.25,.82,noise2(rq+vec2(time*.13,-time*.17)));
  R=mix(base,R,useReflection)*(.82+.04*(1.-smoothstep(.10,.22,rough)))*coverage;
@@ -110,7 +202,7 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  vec3 scatter=vec3(.010,.018,.019);vec3 Cbelow=mix(scatter,below*(.75+.035*(1.-smoothstep(.16,.72,waterPath))),T);Cbelow=mix(scatter,Cbelow,useTransmission);
  vec3 C=mix(Cbelow,R,fresnel);
  // Actual directional/point-light half-vector; aperiodic crosswise streak breakup from world metric field.
- vec3 lm=normalize(moonPosition-wp),hm=normalize(lm+V),ld=lampPosition-wp;float ld2=max(.16,dot(ld,ld));vec3 ll=normalize(ld),hl=normalize(ll+V);
+ vec3 lm=normalize(moonPosition-wp),hm=normalize(lm+V),ld=(solWater>.5?transmittedLampPosition:lampPosition)-wp;float ld2=max(.16,dot(ld,ld));vec3 ll=normalize(ld),hl=normalize(ll+V);
  vec2 moonAlong=normalize(lm.xz),moonCross=vec2(-moonAlong.y,moonAlong.x),lampAlong=normalize(ll.xz),lampCross=vec2(-lampAlong.y,lampAlong.x);
  vec2 mp=vec2(dot(p,moonCross)*7.9,dot(p,moonAlong)*29.4),lp=vec2(dot(p,lampCross)*8.7,dot(p,lampAlong)*25.3);
  float mo= noise2(mp+vec2(.63*noise2(p*1.13),.42*noise2(p*.83))+vec2(time*.11,-time*.16)),lo=noise2(lp+vec2(.65*noise2(p*1.29),.4*noise2(p*.94))+vec2(-time*.13,time*.08));
@@ -118,9 +210,30 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  float lampBreak=smoothstep(.38,.88,lo)*(.64+.36*noise2(p*vec2(19.,23.)-8.2));
  vec3 mT=hm-N*dot(N,hm),lT=hl-N*dot(N,hl);float mx=dot(mT.xz,moonCross),my=dot(mT.xz,moonAlong),lx=dot(lT.xz,lampCross),ly=dot(lT.xz,lampAlong);
  float wx=.043+.016*noise2(p*.87),wy=.179+.053*noise2(p*.76+7.);
+ if(solWater>.5){
+   // Irregular reflected patches come from the wave slopes and real incident light, not strip masks.
+   moonBreak=.53+.47*smoothstep(.03,.23,length(grad));
+   lampBreak=.49+.51*smoothstep(.016,.19,length(grad));
+ }
  float micro=exp(-.5*pow(mx/wx,2.)-.5*pow(my/wy,2.))*moonBreak*pow(max(0.,dot(N,hm)),5.);
- float local=exp(-.5*pow(lx/.059,2.)-.5*pow(ly/.225,2.))/(1.+ld2*.18)*lampBreak*pow(max(0.,dot(N,hl)),5.);
- C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+vec3(.95,.46,.12)*local*.78*sourceWarm;
+ // The transmitting pane is a finite emitter, wider than the original point source.
+ float localCross=solWater>.5?.084:.059,localAlong=solWater>.5?.270:.225;
+ float local=exp(-.5*pow(lx/localCross,2.)-.5*pow(ly/localAlong,2.))/(1.+ld2*.18)*lampBreak*pow(max(0.,dot(N,hl)),5.);
+ if(solWater>.5){
+   // The half-vector and generated wave normals split the highlights; retain spatially varying energy.
+   float shoreGloss=smoothstep(.045,.25,shore);
+   vec2 lightUV=(p-incidentOrigin)/incidentSpan;
+   vec2 inner=smoothstep(vec2(0.),vec2(.025),lightUV)*(vec2(1.)-smoothstep(vec2(.975),vec2(1.),lightUV));
+   vec2 lit=mix(vec2(1.),texture2D(incidentLight,clamp(lightUV,0.,1.)).rg,inner.x*inner.y*useIncident);
+   micro*=mix(.65,1.10,shoreGloss)*reflectionMoon*lit.y;
+   local*=mix(.55,1.18,shoreGloss)*reflectionLamp*lit.x;
+ }
+ if(solWater>.5){
+   C+=vec3(.60,.75,.86)*micro*.32*moonGlint*sourceCold+
+      vec3(.95,.49,.16)*local*1.57*sourceWarm;
+ }else{
+   C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+vec3(.95,.46,.12)*local*.78*sourceWarm;
+ }
  // Quiet dark troughs; do not draw bright circular crest texture independently of actual illumination.
  float crest=smoothstep(.10,.22,length(grad))*smoothstep(.61,.93,noise2(p*vec2(18.,41.)+time*.10));
  C+=vec3(.032,.050,.057)*crest*.055;
@@ -129,12 +242,43 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  if(debugMode==3.){gl_FragColor=vec4(N*.5+.5,1.);return;}
  if(debugMode==4.){gl_FragColor=vec4(R,1.);return;}
  if(debugMode==5.){gl_FragColor=vec4(Cbelow,1.);return;}
+ if(debugMode==7.){gl_FragColor=vec4(vec3(clamp(shore*.52,0.,1.)),1.);return;}
+ if(debugMode==8.){gl_FragColor=vec4(local*sourceWarm,micro*moonGlint,0.,1.);return;}
  if(debugMode==6.){gl_FragColor=vec4(.5+(refr-sp)*18.,valid,1.);return;}
  gl_FragColor=vec4(C,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`};
  const o=new Reflector(new T.PlaneGeometry(60,98,96,140),{color:0x425e69,textureWidth:640,textureHeight:640,multisample:0,clipBias:.004,shader});o.name='depth-resolved shallow rain basin actual planar reflector';o.rotation.x=-Math.PI/2;o.position.set(0,level,-28);o.material.transparent=false;o.material.depthWrite=true;o.renderOrder=8;scene.add(o);
+ const mirror=o.getRenderTarget();
+ mirror.depthTexture=new T.DepthTexture(mirror.width,mirror.height,T.UnsignedIntType);
+ mirror.depthTexture.minFilter=T.NearestFilter;
+ mirror.depthTexture.magFilter=T.NearestFilter;
+ o.material.uniforms.reflectedDepth.value=mirror.depthTexture;
+ function waveMode(on){
+   o.material.uniforms.solWater.value=on?1:0;
+   // Sum of absolute wave amplitudes, including the largest local envelope.
+   waterState.waveEnvelopeM=on?.01651:.01026;
+   const size=on&&opts.compact?576:640;
+   if(mirror.width!==size)mirror.setSize(size,size);
+   o.material.uniforms.mirrorSize.value.set(size,size);
+   waterState.reflectionTarget={width:size,height:size,approxRGBA16FBytes:size*size*8,
+      approxDepthBytes:size*size*4,scope:'attachment byte estimate, not measured GPU allocation'};
+ }
+ waveMode(!new URLSearchParams(location.search).has('water-base'));
+ o.userData.solContactAt=contact.sample;
+ o.userData.solWaterMode=on=>{waveMode(on);o.userData.invalidate();};
+ o.userData.solWaterFeature=(name,on)=>{
+   if(name!=='depthFilter'&&name!=='useIncident')throw Error('Unknown water feature '+name);
+   o.material.uniforms[name].value=on?1:0;
+   o.userData.invalidate();
+ };
+ o.userData.reflectionSource=(name,on)=>{
+   opts.reflectionSources.hideSource(name,on);
+   if(name==='lamp')o.material.uniforms.reflectionLamp.value=on?1:0;
+   if(name==='moon')o.material.uniforms.reflectionMoon.value=on?1:0;
+   o.userData.invalidate();
+ };
  // Main receiver pass is clipped to below water, projects the actual scene into a color target plus real depth attachment.
  const target=new T.WebGLRenderTarget(400,250,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,type:T.UnsignedByteType,format:T.RGBAFormat,depthBuffer:true,stencilBuffer:false});
  target.depthTexture=new T.DepthTexture(400,250,T.UnsignedIntType);target.depthTexture.minFilter=T.NearestFilter;target.depthTexture.magFilter=T.NearestFilter;
@@ -151,8 +295,9 @@ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
  if(waterState.transmissionSamples.length<300)waterState.transmissionSamples.push(performance.now()-t);
  };
  // Reflector owns actual mirrored virtual camera/clipping. The actual moon's directional specular above replaces only the disc in the mirrored target, avoiding double count; sky remains.
- const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
- o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
+ const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();
+ const restore=opts.reflectionSources.apply();try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;restore();}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
+ o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='debug-contact')u.debugMode.value=on?7:0;else if(name==='debug-glints')u.debugMode.value=on?8:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
  o.userData.invalidate=()=>{lastKey='';};o.userData.waterState=waterState;
  return o;
 }
