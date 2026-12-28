@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 85,
-  "updated_utc": "2026-12-28T09:12:04.066Z",
+  "revision": 86,
+  "updated_utc": "2026-12-28T09:16:08.701Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -1846,6 +1846,37 @@
           "note": "412529B, CPU checks and recessed oak 16/16; native and art pending, not accepted."
         }
       ]
+    },
+    {
+      "id": "A02-SOL-WATER-W03-W04-W05-W07",
+      "title": "Соль: живая оптика затопленной улицы (W03, W04, W05, W07)",
+      "kind": "ASSET",
+      "scope": "A02/W03+W04+W05+W07/water-only",
+      "steps": [
+        "Ответвиться от результата собственного PR #414 (25001a260c5fe71063e0489d815993f065aa06cd) на R16, использовать имеющиеся water-optics, rain, fog, real source lights, контакты M16/M17/A04; не начинать заново.",
+        "Улучшить мелкую рябь и огибание существующих препятствий, мотивированные реальные отражения и их фрагментацию; W06/W08 не заявлять, геометрию рельсов/мостовой/часов/будки/крыши не удваивать.",
+        "Проверить HQ→compact на одинаковых native фазах, восемь замороженных masks, OFF/ON/reON, масштаб, touch, контакты; подготовить отдельный water-only patch и машиночитаемые доказательства."
+      ],
+      "acceptance": [
+        "Конкретные W03/W04/W05/W07 отдельно, фактический исходник и эталон, причинная связь с реальной геометрией и источниками; не ослаблять прежние проверки, не объявлять Q10."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "sol-owner-assignment",
+      "branch": "lab/sol-a02-water-w03-w04-w05-w07",
+      "claim_id": "sol-a02-water-20261228",
+      "note": "Владелец 13:15 попросил следующий участок Солю с максимальным переиспользованием. Не дублирует ground, roof, clock, kiosk, R17; W06/W08 остаются после их объединения.",
+      "evidence": [
+        {
+          "type": "prior-accepted-technical-source",
+          "uri": "https://github.com/mpaykin1/skills/pull/414",
+          "commit": "25001a260c5fe71063e0489d815993f065aa06cd",
+          "note": "Root independently reproduced both 417157B builds; preserve M16/M17/A04 and all successful gates."
+        }
+      ],
+      "lease_until": "2026-12-29T09:15:00Z"
     }
   ]
 }
