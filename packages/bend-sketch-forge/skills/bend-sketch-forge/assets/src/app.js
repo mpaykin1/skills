@@ -3,7 +3,7 @@
 // SketchCNN (MIT, Microsoft) — направление штрихов как поле, по которому восстанавливается поверхность;
 // BendSketch (статья SIGGRAPH 2017) — редкие штрихи изгиба внутри контура задают выпуклости, впадины и складки, патчи с разных ракурсов.
 // Код написан заново: всё тяжёлое — шейдеры, процессор только собирает точки штрихов и один раз обводит контур рисунка.
-const RES=192, GRID=161, LEVELS=[24,48,96,RES], ITERS=[160,60,30,24], BUDGET=48;
+const RES=192, GRID=161, LEVELS=[24,48,96,RES], ITERS=[160,60,30,24], BUDGET=28;
 const PAL=[[.92,.86,.78],[.95,.72,.62],[.66,.86,.84],[.80,.74,.92],[.90,.82,.55],[.70,.82,.95]];
 const TOOL={contour:0,ridge:1,valley:2,fold:3,bend:5,orbit:9};
 const S={patches:[],undo:[],tool:'contour',foldSign:-1,sheet:false,images:[],nextId:1,t:0,frames:0,
@@ -71,11 +71,11 @@ function patchSDF(p){const gl=R.gl,g=gpu(p);let segs=[];for(const L of p.loops)f
 const KCH={1:[1,0,0,0],2:[0,1,0,0],3:[0,0,1,0],4:[0,0,0,1]};
 function patchSrc(p){const gl=R.gl,g=gpu(p);R.G.target(g.src);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);
   const pr=R.P.brush.use();gl.bindVertexArray(R.segVao);
-  for(const s of p.strokes){if(!KCH[s.k]||s.pts.length<2)continue;const a=segArr(s.pts,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,R.segBuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);
+  for(const s of p.strokes){if(!KCH[s.k]||s.pts.length<2)continue;if(!s.arr||s.arrN!==s.pts.length){s.arr=segArr(s.pts,0,0);s.arrN=s.pts.length;}const a=s.arr;gl.bindBuffer(gl.ARRAY_BUFFER,R.segBuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);
     pr.f('uW',s.k>=3?.022:.035).f('uSharp',s.k>=3?1:0).f('uCh',...KCH[s.k]);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,a.length/6);R.G.draws++;}
   gl.disable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.bindTexture(gl.TEXTURE_2D,g.src.t);gl.generateMipmap(gl.TEXTURE_2D);}
 function segArr(pts,kind,age,closed){const n=pts.length-(closed?0:1),a=new Float32Array(Math.max(0,n)*6);for(let i=0;i<n;i++){const A=pts[i],B=pts[(i+1)%pts.length];a.set([A[0],A[1],B[0],B[1],kind,age],i*6);}return a;}
-function ribbons(p){const gl=R.gl,g=gpu(p);let parts=[];for(const L of p.loops)parts.push(segArr(L,0,p.born,true));for(const s of p.strokes)parts.push(segArr(s.pts,s.k,s.t));
+function ribbons(p){const gl=R.gl,g=gpu(p);if(!p.loopArr)p.loopArr=p.loops.map(L=>segArr(L,0,p.born,true));let parts=p.loopArr.slice();for(const s of p.strokes){if(!s.rib||s.ribN!==s.pts.length){s.rib=segArr(s.pts,s.k,s.t);s.ribN=s.pts.length;}parts.push(s.rib);}
   let n=0;parts.forEach(a=>n+=a.length);const all=new Float32Array(n);let o=0;parts.forEach(a=>{all.set(a,o);o+=a.length});
   if(!g.rib)g.rib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,g.rib);gl.bufferData(gl.ARRAY_BUFFER,all,gl.DYNAMIC_DRAW);g.ribN=n/6;g.ribDirty=0;}
 function patchImg(p){const g=gpu(p),im=p.img&&p.img.ref;if(!im||!im.gpu||im.gpu.gen!==R.gen)return;const G=R.G;
