@@ -147,10 +147,14 @@ contacts=result['criteriaEvidence']['W07']
 plants=(result['plantRegression'] or {}).get('phases',[])
 result['checks']={
  'nativeSuites':all(row.get('render') and not(row['errors'] or row['network']) for row in sets.values()),
+ 'nativeArtifactHashes':all(row.get('artifact')==result['artifacts'][f"SOL-A02-Water-{row['mode']}.html"]['sha256']
+                            for row in sets.values() if row) and len(native_hdr)==len(sets),
  'oldBuildPixelParity':len(baseline)==2 and all(row['pixelMatch'] for row in baseline.values()),
  'switchRoundTrip':all(row.get('switch')=={'offExact':True,'reonExact':True,'changed':True}
                        for row in (source,compact)),
  'inspectRoundTrip':compact.get('inspectReturn')=={'pose':True,'pixels':True},
+ 'compactMirrorTarget':macro.get('render',{}).get('reflection',{}).get('width')==640 and
+                       compact.get('render',{}).get('reflection',{}).get('width')==576,
  'frozenMasks':len(result['frozenMasks'])==len(pairs) and all(row['pass'] for row in result['frozenMasks'])
                and source.get('masksRestored') is True,
  'Q05':len(plants)==8 and all(p['otherSolidCrossings']==p['distinctOrganicCrossings']==0 for p in plants),
