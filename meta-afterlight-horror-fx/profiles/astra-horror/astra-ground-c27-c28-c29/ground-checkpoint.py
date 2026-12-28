@@ -1,0 +1,6 @@
+import json,hashlib,os
+from pathlib import Path
+p=Path(__file__).parent
+q=json.loads((p/'cpu-proof.json').read_text());w=json.loads((p/'cpu-physical-paths.json').read_text())
+res={k:v for k,v in q.items()if k not in ['records','directActualContactRays','sourceJoints','jointGapRays','perforationAxes','oldGrade','unchanged']};res['railJoints']={'n':len(q['jointGapRays']),'pass':sum(a['correct'] for a in q['jointGapRays'])};res['ironOpenEyes']=len(q['perforationAxes']);res['directContact']=dict(count=q['directActualContactRays']['count'],misses=q['directActualContactRays']['misses'],maxError=q['directActualContactRays']['maxError']);res['roof']={'old':{k:w['prior']['receipt'][k] for k in ['openWater','otherSolid','drips']},'new':{k:w['after']['receipt'][k] for k in ['openWater','otherSolid','drips']},'wetBounceSame':w['wetExact']};res['comfort90cm']=False
+res['provenance']={f:hashlib.sha256((p/((os.getenv('ART_PREFIX','') if f.endswith('.html') else '')+f)).read_bytes()).hexdigest() for f in ['cpu-proof.json','cpu-physical-paths.json','Drowned-City-Surface-Forge-compact.html','Drowned-City-Surface-Forge-hq.html']};res['status']='CPU source proof; independent native visual evidence required for C27/C28/C29';(p/'ground-cpu-receipt.json').write_text(json.dumps(res,indent=2))

@@ -1,3 +1,4 @@
+import {sculptSleepers} from './sleeper-remnants.mjs';
 import {PRECHECKED,EXPECTED_COUNT} from './ground-placement-mask.mjs';
 // A02 / C27 C28 C29. Original metre-space geometry; no reference pixels, copied silhouettes or runtime fetch.
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sin=Math.sin,cos=Math.cos,med=(a,b,t)=>a+(b-a)*t;
@@ -95,7 +96,7 @@ export function jointedRails(T,track,add){
   }
   const g=new T.BufferGeometry();for(const [k,data,c]of [['position',ps2,3],['uv',uv,2],['color',col,3],['legacyRest',ps2,3]])g.setAttribute(k,new T.Float32BufferAttribute(data,c));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();const original=o.material,m=original.clone();m.userData={...original.userData};m.customProgramCacheKey=original.customProgramCacheKey;m.onBeforeCompile=original.onBeforeCompile;m.vertexColors=true;m.name='C29 jointed weathered rail / actual STD08';counts.push({spins,oldVerts:ps.count,verts:ps2.length/3,tri:ix.length/3,sections});pairs.push({o,g,old,m,original,parts:sections.map((s,i)=>({...s,role:'corroded jointed I-rail '+(pairs.length+1)+' / span '+(i+1)})),was:o.userData.surfaceParts});
  }
- if(joints.length!==24)throw Error('expected 24 fabricated joints not '+joints.length);return {pairs,joints,caps,counts,priorCrown,mode(on){for(let q of pairs){q.o.geometry=on?q.g:q.old;q.o.material=on?q.m:q.original;if(on)q.o.userData.surfaceParts=q.parts;else if(q.was)q.o.userData.surfaceParts=q.was;else delete q.o.userData.surfaceParts;}for(let q of priorCrown)q.visible=!on}};
+ if(joints.length!==24)throw Error('expected 24 fabricated joints not '+joints.length);const sleepers=sculptSleepers(T,track);return {pairs,sleepers,joints,caps,counts,priorCrown,mode(on){for(let q of [...pairs,...sleepers.result]){q.o.geometry=on?q.g:q.old;q.o.material=on?q.m:q.original;if(on)q.o.userData.surfaceParts=q.parts;else if(q.was)q.o.userData.surfaceParts=q.was;else delete q.o.userData.surfaceParts;}for(let q of priorCrown)q.visible=!on}};
 }
 export function preparePaving(T,root,deck){
  root.updateMatrixWorld(true);const obs=obstacleIndex(T,root,deck),pairs=[],all=[];for(let mesh of deck.filter(o=>o.userData.surfaceParts)){
