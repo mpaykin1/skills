@@ -1,0 +1,7 @@
+# K3 native HOLD — never round the immutable threshold
+
+Exact candidate SHA `6f7f067969e98da26ddbb92ca8136db3548ea39fe86c2bd9eb4c1f1d267ae0d5`, frozen R16 contract unchanged. Native cold landscape: real Chromium/SwiftShader offline, 0 JS/HTTP. L12 actual A/B changed **41** pixels at ≥3 RGB, 164 pixels any channel, zero spill, exact reON. R16 was 71; rejected K2 19. The unmodified minimum is 41.356 (therefore at least 42 integer pixels). **K3 FAIL**, despite the independently confirmed CPU 33/34 exact old cone samples and 97.895% weighted discretized retention. Do not integrate or claim any canonical PASS.
+
+The gate deliberately stopped before baseline module OFF/restoration, legacy #391 and other source masks, HQ/compact or portrait; none of those were newly confirmed in K3. The compositor and source geometry receipt were loaded correctly. Two true repaired painted surfaces retained exactly as in K3 CPU. Native proof hashes and independent original Python mask evaluator result are saved, no screenshot published to the owner. Chromium released 10:53:13Z.
+
+Next CPU-only candidate should determine physical aperture clearance from the sole remaining measured old ray hitting a new rim (i=3,j=-3), preserve original material/UV/plane and all 16 real recesses, retain actual source geometry and all thresholds. Do not recolor or boost an arbitrary light to add a pixel; if physically necessary clearance exceeds valid frame geometry, remain HOLD. A perfect CPU ray count is not a native pass.
