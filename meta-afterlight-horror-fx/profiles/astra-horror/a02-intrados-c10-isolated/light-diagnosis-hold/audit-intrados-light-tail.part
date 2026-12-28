@@ -1,0 +1,46 @@
+import {buildWaterContact} from './sol-water-contact.mjs';
+const amb=new T.HemisphereLight(0xb3bbc4,0x4b4940,.90);scene.add(amb);
+const ctrl=installIntradosDepthSource(T,root,{enabled:true});root.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+const contact=buildWaterContact(T,root,.225),level=.225,cam=referenceBounceCamera.position.clone(),ray=new T.Raycaster(),R=new T.Ray(),rgb=c=>c.toArray(),sat=x=>Math.max(0,Math.min(1,x)),sstep=(a,b,x)=>{let t=sat((x-a)/(b-a));return t*t*(3-2*t)},LUMA=[.2126,.7152,.0722];
+const lum=c=>c.reduce((s,v,i)=>s+v*LUMA[i],0),addRGB=(a,b,f=1)=>a.map((v,i)=>v+b[i]*f),mult=(a,b)=>a.map((v,i)=>v*b[i]);
+const matSide=new Map(),objects=[];
+const owner=o=>{let n=o;while(n.parent&&n.parent!==root)n=n.parent;return n.name};
+const visible=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true;};
+root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes.position||!visible(o)||o.userData.flexible)return;const m=o.material;if(!m||Array.isArray(m)||m.isShaderMaterial||m.isMeshBasicMaterial||m.name?.startsWith('localized old room glow'))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();let box=new T.Box3().setFromObject(o,true);if(box.isEmpty())return;
+ // Physical closed geometry from either side; original material side restored at end.
+ if(!matSide.has(m)){matSide.set(m,m.side);m.side=T.DoubleSide;}objects.push({o,box});
+});
+function hits(origin,direction,max){ray.set(origin,direction);ray.near=.0012;ray.far=max;R.set(origin,direction);let cand=objects.filter(v=>R.intersectsBox(v.box)&&v.box.distanceToPoint(origin)<=max+.01).map(v=>v.o),a=ray.intersectObjects(cand,false);
+ let blocker=null,glass=new Set(),other=[];for(let h of a){if(h.distance>max)continue;let m=h.object.material;if(m.transparent){glass.add(h.object);continue;}blocker={owner:owner(h.object),name:h.object.name,point:h.point.toArray(),distance:h.distance};break;}return {blocked:!!blocker,blocker,glass:glass.size,glassOwners:[...glass].map(owner),transmission:blocker?0:Math.pow(.62,glass.size)};}
+const lights=[['sun',sun],['cool',cool],['arch-spot',archLight],['tram-spot',tramLight],['fill-point',fill],['clock-spot',clockLight],['kiosk-flame',kioskBuild.light],['kiosk-small-secondary',localWarmLights[1]]];
+function illumination(P,N){let rows=[],sum=[0,0,0];let a=amb.groundColor.clone().lerp(amb.color,sat(.5+.5*N.y)).toArray().map(x=>x*amb.intensity);sum=addRGB(sum,a);for(let [name,l] of lights){if(!l||l.intensity<=0)continue;let j=l.getWorldPosition(V()),D=l.isDirectionalLight?j.sub(l.target.getWorldPosition(V())).normalize():j.sub(P),distance=l.isDirectionalLight?200:D.length(),L=D.clone().normalize(),cos=Math.max(0,N.dot(L)),cone=1,decay=1;
+ if(l.isSpotLight){let axis=l.target.getWorldPosition(V()).sub(l.getWorldPosition(V())).normalize();cone=sstep(Math.cos(l.angle),Math.cos(l.angle*(1-l.penumbra)),axis.dot(L.clone().negate()));}
+ if(!l.isDirectionalLight){decay=1/Math.max(Math.pow(distance,l.decay),.01);if(l.distance>0)decay*=Math.pow(Math.max(0,1-Math.pow(distance/l.distance,4)),2);}
+ let E=l.intensity*cos*cone*decay,vis={blocked:null,transmission:null};if(E>1e-8){vis=hits(P.clone().addScaledVector(N,.0018),L,l.isDirectionalLight?125:Math.max(0,distance-.025));sum=addRGB(sum,l.color.toArray(),E*vis.transmission);}
+ rows.push({name,cosine:cos,cone,attenuation:decay,preOcclusion:E,actualOcclusion:vis,contribution:E*(vis.transmission??0),lightPosition:l.getWorldPosition(V()).toArray()});}
+ return {ambient:a,rows,sum};
+}
+function reflectMoon(P,N){
+ const mirrored=P.clone();mirrored.y=2*level-P.y;const t=(level-mirrored.y)/(moonPos.y-mirrored.y),patch=mirrored.clone().lerp(moonPos,t),water=contact.sample(patch.x,patch.z),inDomain=patch.x>-30&&patch.x<30&&patch.z>-77&&patch.z<21;
+ const fromWater=moonPos.clone().sub(patch).normalize(),toReceiver=P.clone().sub(patch).normalize(),facing=Math.max(0,N.dot(toReceiver.clone().negate())),cos=fromWater.y,fresnel=.02037+.97963*Math.pow(1-cos,5),perfectE=cool.intensity*fresnel*facing;
+ const eligible=inDomain&&Math.min(...water)>.06&&facing>0,p0=patch.clone().add(V(0,.018,0)),d1=P.clone().sub(p0),dist=d1.length();
+ let inc=eligible?hits(p0,fromWater,moonPos.distanceTo(p0)-.20):null,recv=eligible?hits(p0,d1.clone().normalize(),dist-.003):null;
+ return {patch:patch.toArray(),directionIn:fromWater.toArray(),directionOut:toReceiver.toArray(),waterSignedDistances:water,inDomain,eligible,facing,cos,fresnel,perfectSpecularUpperAtReceiver:perfectE,actualIncident:inc,actualReceiverPath:recv,uncollidedFlatWaterPotential:eligible?perfectE*inc.transmission*recv.transmission:0};
+}
+function sampleTex(m,uv,tex){if(!tex?.image?.data)return null;const im=tex.image,x=((uv.x%1)+1)%1,y=((uv.y%1)+1)%1,idx=4*(Math.min(im.height-1,Math.floor(y*im.height))*im.width+Math.min(im.width-1,Math.floor(x*im.width)));return Array.from(im.data.slice(idx,idx+4),v=>v/255);}
+const linear=x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
+function materialInfo(o,ids){const g=o.geometry,m=o.material,uv=new T.Vector2();for(let i of ids)uv.add(new T.Vector2().fromBufferAttribute(g.attributes.uv,i));uv.multiplyScalar(1/3);let vc=[1,1,1];if(m.vertexColors&&g.attributes.color)vc=[0,1,2].map(k=>ids.reduce((a,i)=>a+g.attributes.color.array[i*3+k],0)/3);const mtex=sampleTex(m,uv,m.map),orm=sampleTex(m,uv,m.roughnessMap),normal=sampleTex(m,uv,m.normalMap),albedo=mult(mult(m.color.toArray(),vc),mtex?mtex.slice(0,3).map(linear):[1,1,1]);
+ return{material:m.name,uv:uv.toArray(),baseLinear:m.color.toArray(),vertexColor:vc,sourceTextureRGB:mtex,orm,normalMap:normal,physicalMetalness:m.metalness*(orm?.[2]??1),roughness:m.roughness*(orm?.[1]??1),albedoLinear:albedo};
+}
+const rows=[];
+for(const q of ctrl.chosen){const o=q.o,g=q.dst,ix=g.index.array,first=q.r.original-10,candidates=[];
+ for(let k=first;k<ix.length/3;k++){const ids=Array.from(ix.slice(k*3,k*3+3)),local=ids.map(i=>V().fromBufferAttribute(g.attributes.position,i)),pts=local.map(x=>x.clone().applyMatrix4(o.matrixWorld)),N=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])),area=N.length()*.5,P=pts[0].clone().add(pts[1]).add(pts[2]).multiplyScalar(1/3),z=local.reduce((s,v)=>s+v.z,0)/3;N.normalize();candidates.push({k,ids,area,N,P,z});}
+ const a=candidates.filter(x=>x.area>.0002&&Math.abs(x.z-q.r.centreZ)<q.r.widthM*.60).sort((a,b)=>b.area-a.area).slice(0,3),large=candidates.sort((a,b)=>b.area-a.area).slice(0,2);
+ for(let c of [...new Map([...a,...large].map(x=>[x.k,x])).values()]){let col=materialInfo(o,c.ids),direct=illumination(c.P,c.N),bounce=reflectMoon(c.P,c.N),rough=col.roughness,lighting=lum(mult(col.albedoLinear,direct.sum)),project=c.P.clone().project(referenceBounceCamera);
+ rows.push({owner:q.r.owner,ordinal:q.r.ordinal,triangle:c.k,point:c.P.toArray(),normal:c.N.toArray(),area:c.area,localZ:c.z,screen:[(project.x+1)*.5,(1-project.y)*.5],cameraFacing:c.N.dot(cam.clone().sub(c.P).normalize()),direct,material:col,lightingPotential:lighting,moonWater:bounce});}
+}
+for(let [m,side]of matSide)m.side=side;
+const positive=rows.filter(r=>r.moonWater.uncollidedFlatWaterPotential>.0001),group={};for(let r of rows){let a=group[r.owner]??={samples:0,paths:0,max:0,minDirect:1e9,maxDirect:0,ambient:0};a.samples++;if(r.moonWater.uncollidedFlatWaterPotential>.0001)a.paths++;a.max=Math.max(a.max,r.moonWater.uncollidedFlatWaterPotential);a.minDirect=Math.min(a.minDirect,r.lightingPotential);a.maxDirect=Math.max(a.maxDirect,r.lightingPotential);a.ambient+=lum(r.direct.ambient);}
+const top=positive.sort((a,b)=>b.moonWater.uncollidedFlatWaterPotential-a.moonWater.uncollidedFlatWaterPotential).slice(0,8).map(r=>({owner:r.owner,ordinal:r.ordinal,point:r.point,normal:r.normal,potential:r.moonWater,lighting:r.lightingPotential,ambient:lum(r.direct.ambient),material:r.material}));
+const out={status:'CPU light-path diagnosis only',sourceGeometry:ctrl.probe().wedgeMeshes,actualSamples:rows.length,physicalBlockerMeshes:objects.length,realWaterContact:contact.receipt,clearFlatMoonPaths:positive.length,group,top,macro:rows.filter(r=>r.owner==='open stone arcade bay 2'&&r.ordinal===8),rows,scope:'actual candidate triangle geometry, native source light properties and original 128px material arrays; flat specular path is only geometric upper envelope, not actual water microfacet/time-domain irradiance; transparent glass uses conservative .62 transmission; no shader change or criterion pass'};
+fs.writeFileSync('actual-C10-light-source-paths.json',JSON.stringify(out,null,1));console.log(JSON.stringify({samples:rows.length,clear:positive.length,group,top:top.slice(0,2),macro:out.macro.map(r=>({normal:r.normal,ambient:lum(r.direct.ambient),metal:r.material.physicalMetalness,direct:r.direct.rows.map(l=>[l.name,l.preOcclusion,l.contribution]),moon:r.moonWater,lighting:r.lightingPotential}))}));

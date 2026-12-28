@@ -1,0 +1,38 @@
+// Same physically observed source scene and actual verified mesh; finite rough-water quadrature.
+// No ambient multiplier, image sampling, unverified material replacement or global light.
+const targets=[[8,122],[9,134],[10,172],[11,134],[11,175]];
+const step=1.65,cellArea=step*step,alphaX=Math.SQRT2*.043,alphaY=Math.SQRT2*.179,sourceI=cool.intensity,sourceColor=cool.color.toArray(),level0=.225;
+function microfacet(P,N,p){
+ const L=moonPos.clone().sub(p).normalize(),Vout=P.clone().sub(p).normalize(),r=P.distanceTo(p),NL=L.y,NV=Vout.y,face=Math.max(0,N.dot(Vout.clone().negate()));if(NL<=0||NV<=0||face<=0)return null;
+ const H=L.clone().add(Vout).normalize(),NH=H.y,LDH=Math.max(1e-6,L.dot(H)),VDH=Math.max(1e-6,Vout.dot(H));if(NH<=0)return null;
+ const a=new T.Vector2(L.x,L.z).normalize(),cr=new T.Vector2(-a.y,a.x),hx=new T.Vector2(H.x,H.z).dot(cr)/NH,hy=new T.Vector2(H.x,H.z).dot(a)/NH;
+ const D=Math.exp(-((hx/alphaX)**2+(hy/alphaY)**2))/(Math.PI*alphaX*alphaY*NH**4),G=Math.min(1,2*NH*NL/LDH,2*NH*NV/VDH),F=.02037+.97963*(1-LDH)**5,BRDF=D*G*F/(4*NL*NV),potential=sourceI*BRDF*NL*NV*face*cellArea/(r*r);
+ return {L,Vout,r,face,NL,NV,H,D,G,F,potential};
+}
+function integrate(P,N,offset=0){const mirror=P.clone();mirror.y=2*level0-P.y;const t=(level0-mirror.y)/(moonPos.y-mirror.y),center=mirror.clone().lerp(moonPos,t),L=moonPos.clone().sub(center).normalize(),along=new T.Vector3(L.x,0,L.z).normalize(),cross=new T.Vector3(-along.z,0,along.x);let E=0,maxF=0,maxFace=0,unoccludedBound=0,rows=[],counts={total:0,outOfWater:0,tooSmall:0,incidentBlocked:0,receiverBlocked:0,clear:0};
+ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){counts.total++;let p=center.clone().addScaledVector(cross,(i+offset)*step).addScaledVector(along,(j+offset)*step);p.y=level0+.020;const w=contact.sample(p.x,p.z);if(p.x< -30||p.x>30||p.z< -77||p.z>21||Math.min(...w)<.06){counts.outOfWater++;continue;}let a=microfacet(P,N,p);if(!a||a.potential<1e-8){counts.tooSmall++;continue;}unoccludedBound+=a.potential;maxF=Math.max(maxF,a.F);maxFace=Math.max(maxFace,a.face);
+ let inc=hits(p,a.L,moonPos.distanceTo(p)-.20);if(inc.blocked||inc.glass){counts.incidentBlocked++;continue;}
+ let recv=hits(p,a.Vout,a.r-.0035);if(recv.blocked||recv.glass){counts.receiverBlocked++;continue;}
+ E+=a.potential;counts.clear++;rows.push({p:p.toArray(),realSignedWater:w,actualRayPotential:a.potential,F:a.F,D:a.D,NV:a.NV,receiverCos:a.face,sourceClear:!inc.blocked&&inc.glass===0,receiverClear:!recv.blocked&&recv.glass===0,distance:a.r});
+ }
+ const bound=sourceI*maxF*maxFace;return{integral:E,conservativeEnergyBound:bound,limited:Math.min(E,bound),unoccludedLobeUpper:unoccludedBound,counts,clearPatches:rows.slice().sort((a,b)=>b.actualRayPotential-a.actualRayPotential),specularPatch:center.toArray(),sampleOffset:offset};
+}
+const selected=[],all=[];
+for(let [ord,ti]of targets){const q=ctrl.chosen.find(q=>q.r.owner==='open stone arcade bay 2'&&q.r.ordinal===ord),g=q.dst,ix=g.index.array,start=ti*3,ids=Array.from(ix.slice(start,start+3)),P=ids.map(i=>V().fromBufferAttribute(g.attributes.position,i).applyMatrix4(q.o.matrixWorld)),N=P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).normalize(),area=P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).length()*.5;
+ const test=[[1/3,1/3,1/3],[.88,.06,.06],[.06,.88,.06],[.06,.06,.88]].map(w=>{let p=P[0].clone().multiplyScalar(w[0]).addScaledVector(P[1],w[1]).addScaledVector(P[2],w[2]);return {weights:w,point:p.toArray(),a:integrate(p,N),b:integrate(p,N,.37)};});
+ // A source coefficient is accepted only if all four actual interior points are lit in both
+ // independent grid phases. The lesser numerical integral is used, not brightened arbitrarily.
+ const minimum=Math.min(...test.flatMap(k=>[k.a.limited,k.b.limited])),maximum=Math.max(...test.flatMap(k=>[k.a.limited,k.b.limited]));
+ let source={owner:q.r.owner,ordinal:ord,triangle:ti,vertices:P.map(x=>x.toArray()),normal:N.toArray(),area,coefficient:minimum,maximum,ratio:minimum/Math.max(maximum,1e-12),test};
+ all.push(source);if(minimum>=.0005&&minimum/Math.max(maximum,1e-12)>=.25){
+  // Reciprocal barycentric bases for precisely the original planar triangle interior.
+  const u=P[1].clone().sub(P[0]),v=P[2].clone().sub(P[0]),uu=u.dot(u),uv=u.dot(v),vv=v.dot(v),den=uu*vv-uv*uv;
+  if(den<1e-14)throw Error('degenerate receiver');
+  const dualU=u.clone().multiplyScalar(vv).addScaledVector(v,-uv).multiplyScalar(1/den),dualV=v.clone().multiplyScalar(uu).addScaledVector(u,-uv).multiplyScalar(1/den);
+  selected.push({owner:source.owner,ordinal:ord,triangle:ti,vertices:source.vertices,normal:source.normal,area,irradiance:minimum,dualU:dualU.toArray(),dualV:dualV.toArray()});
+ }
+ console.log('C10 real water integral',ord,ti,minimum,maximum,source.ratio);
+}
+for(const [m,side]of matSide)m.side=side;
+const sum={selected:selected.length,attempted:all.length,allPhysicalWaterSamples:all.reduce((n,x)=>n+x.test.reduce((m,k)=>m+k.a.counts.total+k.b.counts.total,0),0),actuallyClearWaterPairs:all.reduce((n,x)=>n+x.test.reduce((m,k)=>m+k.a.counts.clear+k.b.counts.clear,0),0),blockedSourcePairs:all.reduce((n,x)=>n+x.test.reduce((m,k)=>m+k.a.counts.incidentBlocked+k.b.counts.incidentBlocked,0),0),blockedReceiverPairs:all.reduce((n,x)=>n+x.test.reduce((m,k)=>m+k.a.counts.receiverBlocked+k.b.counts.receiverBlocked,0),0),sourceEnergy:sourceI,exactSourceColor:sourceColor,alphaX,alphaY,cellArea,scope:'Finite rough-water anisotropic Beckmann quadrature of real physical patches, actual two-leg source/contact geometry; alpha uses original water shader minimum directional Gaussian widths; no arbitrary multiplier; static time-averaged approximation, not source GLSL temporal wave parity.',selectedCoefficients:selected.map(q=>[q.ordinal,q.triangle,q.irradiance])};
+fs.writeFileSync('/tmp/c10-reflection-integral-full.json',JSON.stringify({sum,all,selected},null,1));fs.writeFileSync('C10-reflection-integral-summary.json',JSON.stringify({...sum,selected,all:all.map(z=>({owner:z.owner,ordinal:z.ordinal,triangle:z.triangle,minimum:z.coefficient,maximum:z.maximum,ratio:z.ratio,tests:z.test.map(t=>({point:t.point,a:{E:t.a.limited,counts:t.a.counts},b:{E:t.b.limited,counts:t.b.counts}}))}))},null,2));console.log(JSON.stringify(sum));
