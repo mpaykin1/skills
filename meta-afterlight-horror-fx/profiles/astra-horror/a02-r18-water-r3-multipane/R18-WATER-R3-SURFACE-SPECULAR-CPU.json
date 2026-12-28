@@ -1,0 +1,517 @@
+{
+  "scope": "Actual #426 native source geometry and exact #424 normal/coverage reused because R3 areaOFF matches R2 full pixels; static geometry unchanged. CPU physically motivated lobe diagnosis only, no art acceptance/new threshold or runtime edit.",
+  "artifact": "ab32c0968b62fdefeb2539f8de50258a6fc982ae5b3a9f6b42fe3ff639a90556",
+  "actualNormalPixels": 117131,
+  "actualVisibleCoveragePixels": 118524,
+  "actualIdealMirrorPoints": [
+    {
+      "medoidPane": 7,
+      "weight": 0.15377513364550133,
+      "worldEmitter": [
+        -2.749970115293786,
+        2.0309290906151136,
+        1.9675628319673368
+      ],
+      "nominalMirrorPoint": [
+        -1.0095061287256797,
+        0.2250000000000001,
+        5.792160368619934
+      ],
+      "pixel": [
+        243.0005207452616,
+        472.08549291370844
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": true,
+      "distanceToVisibleWaterPixels": 0.0
+    },
+    {
+      "medoidPane": 18,
+      "weight": 0.09764970611476986,
+      "worldEmitter": [
+        -4.951089999771416,
+        1.5972690446496007,
+        0.842826574929953
+      ],
+      "nominalMirrorPoint": [
+        -2.260584675512482,
+        0.2250000000000001,
+        4.816187670080742
+      ],
+      "pixel": [
+        148.12202470181364,
+        412.7180993978185
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": false,
+      "distanceToVisibleWaterPixels": 26.30589287593181
+    },
+    {
+      "medoidPane": 32,
+      "weight": 0.15625556805690657,
+      "worldEmitter": [
+        -2.8124539385095426,
+        2.0309528633316356,
+        0.1699533448169067
+      ],
+      "nominalMirrorPoint": [
+        -1.0351152930576402,
+        0.2250000000000001,
+        5.055155643937491
+      ],
+      "pixel": [
+        283.623205987922,
+        426.3703157363173
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": true,
+      "distanceToVisibleWaterPixels": 0.0
+    },
+    {
+      "medoidPane": 16,
+      "weight": 0.14873036669336026,
+      "worldEmitter": [
+        -4.547580512148818,
+        2.030935133433342,
+        2.030012204524732
+      ],
+      "nominalMirrorPoint": [
+        -1.7465337496595854,
+        0.2250000000000001,
+        5.817770196984176
+      ],
+      "pixel": [
+        120.35872044991426,
+        470.9102526227603
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": true,
+      "distanceToVisibleWaterPixels": 0.0
+    },
+    {
+      "medoidPane": 1,
+      "weight": 0.12149551821564694,
+      "worldEmitter": [
+        -2.408910000228584,
+        1.727377292148272,
+        0.8428055452191829
+      ],
+      "nominalMirrorPoint": [
+        -0.9874262037372328,
+        0.2250000000000001,
+        4.987641378299799
+      ],
+      "pixel": [
+        292.85960693281083,
+        423.279056099655
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": true,
+      "distanceToVisibleWaterPixels": 0.0
+    },
+    {
+      "medoidPane": 25,
+      "weight": 0.15139898094853665,
+      "worldEmitter": [
+        -4.547511518071238,
+        2.038776465218266,
+        0.16324371338328658
+      ],
+      "nominalMirrorPoint": [
+        -1.7415317546615872,
+        0.2250000000000001,
+        5.061066574063977
+      ],
+      "pixel": [
+        192.53728502735382,
+        424.78459272132477
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": false,
+      "distanceToVisibleWaterPixels": 2.23606797749979
+    },
+    {
+      "medoidPane": 10,
+      "weight": 0.12157462863249288,
+      "worldEmitter": [
+        -3.422954019197226,
+        1.7273212480862932,
+        2.3710899997714154
+      ],
+      "nominalMirrorPoint": [
+        -1.448994398910976,
+        0.2250000000000001,
+        5.6831725744391335
+      ],
+      "pixel": [
+        181.93975857481456,
+        462.0672152034815
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": true,
+      "distanceToVisibleWaterPixels": 0.0
+    },
+    {
+      "medoidPane": 27,
+      "weight": 0.04912009769278572,
+      "worldEmitter": [
+        -3.4228775286062563,
+        1.5973250359614686,
+        -0.17108999977141598
+      ],
+      "nominalMirrorPoint": [
+        -1.530547700100983,
+        0.2250000000000001,
+        4.331945400123001
+      ],
+      "pixel": [
+        259.20017553301966,
+        396.4949455196427
+      ],
+      "insideViewport": true,
+      "observedVisibleWaterAtPixel": false,
+      "distanceToVisibleWaterPixels": 12.36931687685298
+    }
+  ],
+  "sourceWeightSum": 1.0000000000000002,
+  "sourceLobeWidths": [
+    0.084,
+    0.27
+  ],
+  "sourceRoughnessObservation": "Current shader rough = .082+.095 noise + .033(1-contactAtt), plus SDF-edge term; it determines mirror footprint, while the analytic golden local lobe remains fixed .084/.270, independent of roughness. Any change must preserve energy and not bypass actual visibility.",
+  "equalIntegralMath": {
+    "analyticInfiniteBaseline": 0.14250264276683303,
+    "gaussianNumericalRadius100": 0.14250263979802796,
+    "heavyTailNumericalRadius100": 0.14247414496844008,
+    "heavyTailRelativeFiniteRadiusError": 0.00019996001216731658,
+    "note": "heavy tail (1+q\u00b2/2)^-2 same integral and peak in tangent plane; full GGX BRDF needs separate hemisphere/Fresnel/visibility derivation, not claimed."
+  },
+  "scopes": {
+    "allVisibleExactNormal": {
+      "pixels": 117131,
+      "actualLampChangedAt3": 4922,
+      "actualLampPositiveLumaMean": 0.3627652713628331,
+      "observedNormalSlopeX": {
+        "0.1": -0.019607843137254832,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.019607843137254943,
+        "0.95": 0.027450980392156876,
+        "0.99": 0.043137254901960735
+      },
+      "observedNormalSlopeZ": {
+        "0.1": -0.02745098039215677,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.027450980392156876,
+        "0.95": 0.03529411764705881,
+        "0.99": 0.05882352941176472
+      },
+      "resolvedSlopeSigmaX": {
+        "0.1": 0.0024648602394302574,
+        "0.5": 0.005780609656392794,
+        "0.9": 0.011362444279220264,
+        "0.95": 0.013387617861208845,
+        "0.99": 0.01751612308692092
+      },
+      "resolvedSlopeSigmaZ": {
+        "0.1": 0.0036972903591453044,
+        "0.5": 0.008267392575603555,
+        "0.9": 0.01877181632116607,
+        "0.95": 0.022624409561215135,
+        "0.99": 0.029896903629924913
+      },
+      "nearestLobeCrossTangentMismatch": {
+        "0.1": 0.04671497269456202,
+        "0.5": 0.5164136056717448,
+        "0.9": 0.6714253239929618,
+        "0.95": 0.6882460340416388,
+        "0.99": 0.712005157280139
+      },
+      "nearestLobeAlongTangentMismatch": {
+        "0.1": 0.030222410207694225,
+        "0.5": 0.5973013549947166,
+        "0.9": 0.9077107088137681,
+        "0.95": 0.9530893485529095,
+        "0.99": 0.9931320415669675
+      },
+      "nearestLobeNormalizedResidualSquared": {
+        "0.1": 0.4290336454286074,
+        "0.5": 43.98422516982935,
+        "0.9": 67.71435388052964,
+        "0.95": 70.68032961125829,
+        "0.99": 74.58530743634113
+      },
+      "geometryEnvelopeSum": {
+        "baseline": 681.1855025436456,
+        "equalIntegralHeavyTail": 594.0905263391573,
+        "measuredLocalCovarianceConvolution": 680.592925261434
+      },
+      "geometryEnvelopeRatio": {
+        "heavyTail": 0.8721420583978036,
+        "covarianceConvolution": 0.9991300794277053
+      },
+      "scope": "actual decoded normals and source/camera geometry, nominal water level; no live visibility, actual directional power atlas, inherited noise or radiometric BRDF, thus diagnostic only"
+    },
+    "gold": {
+      "pixels": 20581,
+      "actualLampChangedAt3": 4537,
+      "actualLampPositiveLumaMean": 1.9034130217190612,
+      "observedNormalSlopeX": {
+        "0.1": -0.019607843137254832,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.019607843137254943,
+        "0.95": 0.019607843137254943,
+        "0.99": 0.03529411764705881
+      },
+      "observedNormalSlopeZ": {
+        "0.1": -0.02745098039215677,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.02745098039215688,
+        "0.95": 0.043137254901960735,
+        "0.99": 0.05882352941176472
+      },
+      "resolvedSlopeSigmaX": {
+        "0.1": 0.0024648602394302106,
+        "0.5": 0.005372038346813935,
+        "0.9": 0.011756634042032237,
+        "0.95": 0.013556731316866272,
+        "0.99": 0.017645713927073266
+      },
+      "resolvedSlopeSigmaZ": {
+        "0.1": 0.003697290359145286,
+        "0.5": 0.00826739257560357,
+        "0.9": 0.018650051903296504,
+        "0.95": 0.022489739260242197,
+        "0.99": 0.0300622018486455
+      },
+      "nearestLobeCrossTangentMismatch": {
+        "0.1": 0.007471578963085264,
+        "0.5": 0.04556453602248398,
+        "0.9": 0.20165625248546526,
+        "0.95": 0.27795007933957827,
+        "0.99": 0.42313687598131466
+      },
+      "nearestLobeAlongTangentMismatch": {
+        "0.1": 0.009137786392313288,
+        "0.5": 0.04811655250727458,
+        "0.9": 0.16365457575520226,
+        "0.95": 0.31898766030100933,
+        "0.99": 0.9154519577614291
+      },
+      "nearestLobeNormalizedResidualSquared": {
+        "0.1": 0.03801233438558901,
+        "0.5": 0.378482650468201,
+        "0.9": 7.386078736170897,
+        "0.95": 13.96137927675376,
+        "0.99": 28.551277989881164
+      },
+      "geometryEnvelopeSum": {
+        "baseline": 631.6116465650969,
+        "equalIntegralHeavyTail": 544.7348737172823,
+        "measuredLocalCovarianceConvolution": 630.9594640621585
+      },
+      "geometryEnvelopeRatio": {
+        "heavyTail": 0.8624522310184148,
+        "covarianceConvolution": 0.9989674311636191
+      },
+      "scope": "actual decoded normals and source/camera geometry, nominal water level; no live visibility, actual directional power atlas, inherited noise or radiometric BRDF, thus diagnostic only"
+    },
+    "nearGold": {
+      "pixels": 17223,
+      "actualLampChangedAt3": 3432,
+      "actualLampPositiveLumaMean": 1.7491375137896998,
+      "observedNormalSlopeX": {
+        "0.1": -0.019607843137254832,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.019607843137254943,
+        "0.95": 0.027450980392156876,
+        "0.99": 0.03529411764705881
+      },
+      "observedNormalSlopeZ": {
+        "0.1": -0.03529411764705892,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.03529411764705881,
+        "0.95": 0.04313725490196074,
+        "0.99": 0.05882352941176472
+      },
+      "resolvedSlopeSigmaX": {
+        "0.1": 0.0032607036050317137,
+        "0.5": 0.0061621505985755545,
+        "0.9": 0.012262524862283476,
+        "0.95": 0.014319543987063157,
+        "0.99": 0.018486451795726732
+      },
+      "resolvedSlopeSigmaZ": {
+        "0.1": 0.0036972903591453044,
+        "0.5": 0.00826739257560366,
+        "0.9": 0.018892795981419446,
+        "0.95": 0.02282492523522226,
+        "0.99": 0.030062201848645453
+      },
+      "nearestLobeCrossTangentMismatch": {
+        "0.1": 0.00779602478612742,
+        "0.5": 0.04966241880985185,
+        "0.9": 0.26353136205325445,
+        "0.95": 0.31043563711863104,
+        "0.99": 0.38168915717161095
+      },
+      "nearestLobeAlongTangentMismatch": {
+        "0.1": 0.00853128509433547,
+        "0.5": 0.04495588187999673,
+        "0.9": 0.1060763401161983,
+        "0.95": 0.12181017283404169,
+        "0.99": 0.14852777903660694
+      },
+      "nearestLobeNormalizedResidualSquared": {
+        "0.1": 0.03929687247261057,
+        "0.5": 0.3950194587933411,
+        "0.9": 9.983017865721882,
+        "0.95": 13.725994994535025,
+        "0.99": 20.690938572063153
+      },
+      "geometryEnvelopeSum": {
+        "baseline": 503.40809386394017,
+        "equalIntegralHeavyTail": 436.0161265023911,
+        "measuredLocalCovarianceConvolution": 502.97663476116696
+      },
+      "geometryEnvelopeRatio": {
+        "heavyTail": 0.8661285581559132,
+        "covarianceConvolution": 0.9991429237868197
+      },
+      "scope": "actual decoded normals and source/camera geometry, nominal water level; no live visibility, actual directional power atlas, inherited noise or radiometric BRDF, thus diagnostic only"
+    },
+    "silver": {
+      "pixels": 48730,
+      "actualLampChangedAt3": 0,
+      "actualLampPositiveLumaMean": 0.0,
+      "observedNormalSlopeX": {
+        "0.1": -0.019607843137254832,
+        "0.5": 0.0039215686274509665,
+        "0.9": 0.019607843137254943,
+        "0.95": 0.027450980392156876,
+        "0.99": 0.03529411764705881
+      },
+      "observedNormalSlopeZ": {
+        "0.1": -0.02745098039215677,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.027450980392156876,
+        "0.95": 0.03529411764705881,
+        "0.99": 0.05098039215686279
+      },
+      "resolvedSlopeSigmaX": {
+        "0.1": 0.0024648602394302375,
+        "0.5": 0.005780609656392758,
+        "0.9": 0.011160129389861074,
+        "0.95": 0.01333076997017716,
+        "0.99": 0.017341828969178512
+      },
+      "resolvedSlopeSigmaZ": {
+        "0.1": 0.0036972903591453027,
+        "0.5": 0.00835874775305043,
+        "0.9": 0.01971888191544181,
+        "0.95": 0.023706266681891856,
+        "0.99": 0.03115392232107976
+      },
+      "nearestLobeCrossTangentMismatch": {
+        "0.1": 0.4160226510053694,
+        "0.5": 0.6184304388064559,
+        "0.9": 0.6913869002866561,
+        "0.95": 0.7022776549139107,
+        "0.99": 0.718980859235137
+      },
+      "nearestLobeAlongTangentMismatch": {
+        "0.1": 0.2391912853110536,
+        "0.5": 0.6857558830829112,
+        "0.9": 0.8833907108166704,
+        "0.95": 0.9121389330692531,
+        "0.99": 0.936483593205907
+      },
+      "nearestLobeNormalizedResidualSquared": {
+        "0.1": 35.11577220889264,
+        "0.5": 60.07701461849402,
+        "0.9": 71.33600499347874,
+        "0.95": 73.37356689062806,
+        "0.99": 75.72495162960772
+      },
+      "geometryEnvelopeSum": {
+        "baseline": 1.1409041269338167e-07,
+        "equalIntegralHeavyTail": 0.2307578712264728,
+        "measuredLocalCovarianceConvolution": 1.332236550762816e-07
+      },
+      "geometryEnvelopeRatio": {
+        "heavyTail": 2022587.7510552553,
+        "covarianceConvolution": 1.1677024557209779
+      },
+      "scope": "actual decoded normals and source/camera geometry, nominal water level; no live visibility, actual directional power atlas, inherited noise or radiometric BRDF, thus diagnostic only"
+    },
+    "rightStripe": {
+      "pixels": 25079,
+      "actualLampChangedAt3": 0,
+      "actualLampPositiveLumaMean": 0.0,
+      "observedNormalSlopeX": {
+        "0.1": -0.019607843137254832,
+        "0.5": 0.0039215686274509665,
+        "0.9": 0.019607843137254943,
+        "0.95": 0.02745098039215688,
+        "0.99": 0.04313725490196074
+      },
+      "observedNormalSlopeZ": {
+        "0.1": -0.03529411764705892,
+        "0.5": -0.0039215686274509665,
+        "0.9": 0.02745098039215688,
+        "0.95": 0.03529411764705881,
+        "0.99": 0.05882352941176472
+      },
+      "resolvedSlopeSigmaX": {
+        "0.1": 0.003260703605031742,
+        "0.5": 0.006403894752374205,
+        "0.9": 0.011561219312785713,
+        "0.95": 0.013330769970177302,
+        "0.99": 0.016717495506100976
+      },
+      "resolvedSlopeSigmaZ": {
+        "0.1": 0.0036972903591453326,
+        "0.5": 0.009139946389282332,
+        "0.9": 0.020622500333244868,
+        "0.95": 0.024924356681612407,
+        "0.99": 0.03182916316819113
+      },
+      "nearestLobeCrossTangentMismatch": {
+        "0.1": 0.4305035139601543,
+        "0.5": 0.6256211371638487,
+        "0.9": 0.6720888834457714,
+        "0.95": 0.6807681702710303,
+        "0.99": 0.6940249600883888
+      },
+      "nearestLobeAlongTangentMismatch": {
+        "0.1": 0.5844388440049367,
+        "0.5": 0.6946464541852779,
+        "0.9": 0.88146358455899,
+        "0.95": 0.9064759165470214,
+        "0.99": 0.928259366978982
+      },
+      "nearestLobeNormalizedResidualSquared": {
+        "0.1": 36.91383296734578,
+        "0.5": 61.85704394233969,
+        "0.9": 68.79405539305483,
+        "0.95": 70.32984344014935,
+        "0.99": 72.89674513386504
+      },
+      "geometryEnvelopeSum": {
+        "baseline": 1.7846161573123697e-09,
+        "equalIntegralHeavyTail": 0.03167351141151171,
+        "measuredLocalCovarianceConvolution": 1.8331108701900169e-09
+      },
+      "geometryEnvelopeRatio": {
+        "heavyTail": 17748080.60642687,
+        "covarianceConvolution": 1.0271737497606657
+      },
+      "scope": "actual decoded normals and source/camera geometry, nominal water level; no live visibility, actual directional power atlas, inherited noise or radiometric BRDF, thus diagnostic only"
+    }
+  },
+  "limitations": [
+    "Nominal water plane intersection uncertainty +/-0.01651m, actual depth and normal marker quantization.",
+    "R2 marker support/normal reused following exact R3 areaOFF and unchanged geometry source; no new R3 marker passes.",
+    "No physical full scene area atlas values recorded in native receipt; approximate unoccluded geometry envelope only; no synthetic image or quantitative art acceptance.",
+    "CPU local 3x3 resolved slope covariance is diagnostic proxy, not subpixel roughness estimate."
+  ]
+}

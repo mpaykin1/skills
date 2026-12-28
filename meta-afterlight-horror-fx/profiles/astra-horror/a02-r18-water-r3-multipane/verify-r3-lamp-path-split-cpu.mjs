@@ -1,0 +1,17 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const source=fs.readFileSync('lamp-path-dispatch-diagnostic.js','utf8');
+const hidden=new Set(),calls=[];let invalidations=0;
+const opts={reflectionSources:{hideSource(n,on){if(on)hidden.delete(n);else hidden.add(n);calls.push([n,on])},probe(){return{hidden:[...hidden]}}}};
+const o={userData:{invalidate(){invalidations++;}},material:{uniforms:{reflectionLamp:{value:1},reflectionMoon:{value:1}}}};
+new Function('o','opts',source)(o,opts);const f=o.userData.reflectionSource,state=()=>f('lamp-path-split-state');
+const checks={};
+checks.defaultExact=JSON.stringify(state())===JSON.stringify({mirrorEnabled:true,localEnabled:true})&&invalidations===0&&calls.length===0;
+f('lamp-mirror-diagnostic',false);checks.mirrorOnly=state().mirrorEnabled===false&&state().localEnabled===true&&invalidations===1&&hidden.has('lamp');
+f('lamp-mirror-diagnostic',true);checks.mirrorRestore=state().mirrorEnabled===true&&state().localEnabled===true&&invalidations===2&&hidden.size===0;
+f('lamp-local-diagnostic',false);checks.localOnly=state().mirrorEnabled===true&&state().localEnabled===false&&invalidations===3&&hidden.size===0&&calls.length===2;
+f('lamp-mirror-diagnostic',false);checks.splitBothOff=state().mirrorEnabled===false&&state().localEnabled===false&&invalidations===4;
+f('lamp',true);checks.originalCombinedRestore=state().mirrorEnabled===true&&state().localEnabled===true&&invalidations===5&&hidden.size===0;
+f('lamp',false);checks.originalCombinedOff=state().mirrorEnabled===false&&state().localEnabled===false&&invalidations===6;
+f('lamp',true);f('moon',false);checks.originalMoonIndependent=o.material.uniforms.reflectionMoon.value===0&&state().mirrorEnabled&&state().localEnabled&&hidden.has('moon');
+f('moon',true);checks.allRestored=o.material.uniforms.reflectionMoon.value===1&&state().mirrorEnabled&&state().localEnabled&&hidden.size===0;
+assert(Object.values(checks).every(Boolean));console.log(JSON.stringify({scope:'Exact extracted source diagnostic dispatcher mock; CPU semantics only, no native rendering.',checks,calls,invalidations},null,2));
