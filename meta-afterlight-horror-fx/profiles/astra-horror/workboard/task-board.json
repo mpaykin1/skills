@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 94,
-  "updated_utc": "2026-12-28T17:00:00Z",
+  "revision": 95,
+  "updated_utc": "2026-12-28T17:04:05Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -2050,6 +2050,36 @@
           "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
           "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
           "note": "C24/C25 remaining canonical plan."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-LIGHT-L05-L06",
+      "title": "Астра: физический полутон и микроблики L05/L06",
+      "kind": "MODULE",
+      "scope": "A02/L05+L06/local-source-material-light-only",
+      "steps": [
+        "Измерить exact R18/K4 actual source ROI and current shader, determine a concrete physically justified missing mechanism, not blanket amplification or changing source radiance.",
+        "Implement source and camera dependent local specular/penumbra with actual material normal/roughness and measured visibility; retain all old source masks and protected geometry/water source. Stop if no valid physical route."
+      ],
+      "acceptance": [
+        "Actual independent source A/B, rotating-light or camera, macro and native proof, no global adjustment or threshold widening; preserve old8 and exact OFF. No full art claim without reference."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-light-local",
+      "branch": "lab/astra-a02-light-l05-l06",
+      "claim_id": "dot-astra-a02-light-20261228",
+      "lease_until": "2026-12-29T17:05:00Z",
+      "note": "Independent CPU-first source-local light, outside current water/clock/kiosk/arcade/tram geometry. No changes to approved light sources.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "note": "L05/L06 remaining plan."
         }
       ]
     }
