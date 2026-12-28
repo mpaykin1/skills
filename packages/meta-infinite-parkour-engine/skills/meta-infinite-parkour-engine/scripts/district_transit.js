@@ -26,7 +26,7 @@ function dpCarMesh(axis){if(DP.meshes.has(axis))return DP.meshes.get(axis);const
  const m=scUpload(g);DP.meshes.set(axis,m);return m;
 }
 function dpInstall(C){const g=new Geo(),i=C.i,j=C.j,x=i*64,z=34+j*64;
- C.transit={lines:[],draw:null};const add=(l)=>{if(!l)return;const p=DRT.pose(l,DP.clock),F=frame6(p,l.axis==='E'?Math.PI/2:0);
+ C.transit={lines:[],draw:null};const solved=DRT.cellState(i,j);C.roofHistory=solved;for(const r of C.ropes)if(r.streamTop){r.districtId=[i,j];r.districtKey='ladder:'+C.ropes.indexOf(r);r.done=solved.ladders.includes(r.districtKey)}const add=(l)=>{if(!l)return;const p=DRT.pose(l,DP.clock),F=frame6(p,l.axis==='E'?Math.PI/2:0);
  const s=dpSupport(C,{F,x:0,z:0,hx:.8,hz:1.70,top:0,y0:-.25,tag:'districtFerry'});s.ferry=l;for(const end of [-1,1])dpSupport(C,{F,x:0,z:end*1.55,hx:.77,hz:.052,top:.74,y0:.01,noStand:true,tag:'districtEndRail'});
  const v={l,F,s};C.transit.lines.push(v);DP.lines.set(l.id,v);registerParkour('district:'+l.id,'frame',F);
  dpStation(C,g,l,0);dpStation(C,g,l,1);
@@ -58,13 +58,13 @@ function dpInstall(C){const g=new Geo(),i=C.i,j=C.j,x=i*64,z=34+j*64;
  for(let k=0;k<3;k++){F.p[k]=p[k];F.v[k]=dt>1e-6?(p[k]-F.pp[k])/dt:0}}
  return r}}
 function dpEnd(ok,why){const u=DP.run;if(!u)return;const act=u.l.axis==='E'?(u.side?'W':'E'):(u.side?'S':'N');
- DRT.note(act,ok,Math.max(.01,DP.clock-u.t));dpEvt(ok?'completed':'failed',{act,id:u.l.id,reason:why,travel:+u.distance.toFixed(2)});DP.run=null;DP.nextPlan=0}
+ DRT.note(act,ok,Math.max(.01,DP.clock-u.t));if(ok){DRT.cellMark(u.l.i,u.l.j,'rides',u.l.id+':'+u.side);DRT.cellMark(u.l.i+u.l.di,u.l.j+u.l.dj,'rides',u.l.id+':'+u.side)}dpEvt(ok?'completed':'failed',{act,id:u.l.id,reason:why,travel:+u.distance.toFixed(2)});DP.run=null;DP.nextPlan=0}
 function dpObserve(dt){
  const p=H.p,s=PK.sup,d=s?.dock,l=s?.ferry,now=DP.clock,live=PK.mode==='run'&&!H.air;
  if(!SC.active){if(DP.run)dpEnd(false,'left-district');DP.lastDock=null;DP.ped=null;DP.cell='';return}
  DRT.memory.clock=now;const [i,j]=scCell(p[0],p[2]),cell=scKey(i,j);
  if(cell!==DP.cell){DRT.visit(i,j);DP.cell=cell;DP.nextPlan=0}
- if(!DP.plan||now>=DP.nextPlan){DP.plan=DRT.plans(i,j,now,2)[0]||null;DP.nextPlan=now+2.0}
+ if(!DP.plan||now>=DP.nextPlan){DP.plan=DRT.plans(i,j,now,2,p)[0]||null;DP.nextPlan=now+2.0}
  if(PK.rsp>=0){if(DP.run)dpEnd(false,'respawn');DP.ped=null;DP.lastDock=null;return}
  if(l&&live&&!DP.run&&DP.lastDock&&DP.lastDock.id===l.id&&now-DP.lastDock.t<2.3){
  const side=DP.lastDock.side,pos=DRT.pose(l,now),end=side?l.b:l.a;if(Math.hypot(pos[0]-end[0],pos[2]-end[2])<=1.8){DP.run={l,side,t:now,last:p.slice(),distance:0};dpEvt('boarded',{id:l.id,side})}}

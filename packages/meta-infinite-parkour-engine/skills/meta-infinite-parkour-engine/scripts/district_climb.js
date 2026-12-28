@@ -18,14 +18,14 @@ MODES.districtMount=function(dt){const v=DCL.blend;if(!v)return;v.t+=dt;const t=
 }}
 {const old=climbMove;climbMove=function(dt,up,J){const R=PK.rope;if(!SC.active||!R?.streamTop)return old(dt,up,J);
  const ex=R.exit;R.exit=null;try{old(dt,up,J)}finally{R.exit=ex}
- if(PK.mode==='climb'&&PK.u>=.999&&up>0&&ex){const target=ex();dcStart(R,target.p,'crest',()=>{PK.mode='run';H.air=false;PK.rope=null;PK.sup=target.s||null;PK.ropeCool=.35;go('land',.12)})}
+ if(PK.mode==='climb'&&PK.u>=.999&&up>0&&ex){const target=ex();dcStart(R,target.p,'crest',()=>{PK.mode='run';H.air=false;PK.rope=null;PK.sup=target.s||null;PK.ropeCool=.35;R.done=true;if(R.districtId)DRT.cellMark(...R.districtId,'ladders',R.districtKey);go('land',.12)})}
  }}
 {const h=heroTick;heroTick=function(dt){const v=h(dt);if(!SC.active||PK.rsp>=0){DCL.blend=null;DCL.loop=null;return v}
  if(DCL.loop){if(PK.mode==='run'&&PK.sup?.tag==='streamWalk')DCL.loop.bridge=true;
  if(DCL.lastMode==='climb'&&PK.mode==='run'&&H.p[1]<.1){
  const r=DCL.loop;const n=SC.tiles.get(scKey(...scCell(H.p[0],H.p[2])))?.ropes.find(R=>R.streamBottom&&dist6(R.streamBottom,H.p)<.30);
  const ok=!!(n&&n!==r.first&&r.bridge);
- DRT.note('R',ok,Math.max(.01,DP.clock-r.t));if(ok)DCL.passed++;dpEvt(ok?'roof-loop':'roof-aborted',{reason:ok?'separate-ladders-and-bridge':'no-bridge-or-same-ladder'});DCL.loop=null
+ DRT.note('R',ok,Math.max(.01,DP.clock-r.t));if(ok){DCL.passed++;if(n?.districtId)DRT.cellMark(...n.districtId,'roofs')}dpEvt(ok?'roof-loop':'roof-aborted',{reason:ok?'separate-ladders-and-bridge':'no-bridge-or-same-ladder'});DCL.loop=null
  }else if(DP.clock-DCL.loop.t>110){DRT.note('R',false,DP.clock-DCL.loop.t);DCL.loop=null}}
  DCL.lastMode=PK.mode;return v}}
 
