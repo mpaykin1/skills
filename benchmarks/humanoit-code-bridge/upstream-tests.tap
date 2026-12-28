@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: sparse payload preserves independent twist and every mask bit, clears prior poses
+ok 1 - sparse payload preserves independent twist and every mask bit, clears prior poses
+  ---
+  duration_ms: 4.927547
+  type: 'test'
+  ...
+# Subtest: shared motion allows forward and backward aliases, promotes contact and twist differences
+ok 2 - shared motion allows forward and backward aliases, promotes contact and twist differences
+  ---
+  duration_ms: 2.08269
+  type: 'test'
+  ...
+# Subtest: full-density and exceptional rows round trip without clipping or scratch aliasing
+ok 3 - full-density and exceptional rows round trip without clipping or scratch aliasing
+  ---
+  duration_ms: 4.522547
+  type: 'test'
+  ...
+# Subtest: reject invalid geometry, corrupted headers, aliases, masks and truncated rows
+ok 4 - reject invalid geometry, corrupted headers, aliases, masks and truncated rows
+  ---
+  duration_ms: 0.923412
+  type: 'test'
+  ...
+# Subtest: one parent carries identical followers and stops until there is relative motion
+ok 5 - one parent carries identical followers and stops until there is relative motion
+  ---
+  duration_ms: 53.517478
+  type: 'test'
+  ...
+# Subtest: a moving collar wakes just the supported lock, promotes it and releases cleanly
+ok 6 - a moving collar wakes just the supported lock, promotes it and releases cleanly
+  ---
+  duration_ms: 41.528294
+  type: 'test'
+  ...
+# Subtest: edge and middle probes detect contacts that centers alone miss
+ok 7 - edge and middle probes detect contacts that centers alone miss
+  ---
+  duration_ms: 7.313755
+  type: 'test'
+  ...
+# Subtest: pinned roots and tie points stay fixed. Snapshots preserve continued dynamics
+ok 8 - pinned roots and tie points stay fixed. Snapshots preserve continued dynamics
+  ---
+  duration_ms: 18.543074
+  type: 'test'
+  ...
+# Subtest: root, scalp and ear constraints never launch fibers after contact
+ok 9 - root, scalp and ear constraints never launch fibers after contact
+  ---
+  duration_ms: 1.728866
+  type: 'test'
+  ...
+# Subtest: a ringlet preserves its helical offsets and axis lengths through a gust and sudden stop
+ok 10 - a ringlet preserves its helical offsets and axis lengths through a gust and sudden stop
+  ---
+  duration_ms: 6.669815
+  type: 'test'
+  ...
+# Subtest: a boundary checkpoint recovers the same support and velocity during a continuing contact
+ok 11 - a boundary checkpoint recovers the same support and velocity during a continuing contact
+  ---
+  duration_ms: 11.500446
+  type: 'test'
+  ...
+# Subtest: loop join reduces a discontinuity without welding moving keys or sliding roots
+ok 12 - loop join reduces a discontinuity without welding moving keys or sliding roots
+  ---
+  duration_ms: 0.817342
+  type: 'test'
+  ...
+# Subtest: simplifyGeometry reduces triangles and compacts skinning and morph attributes
+ok 13 - simplifyGeometry reduces triangles and compacts skinning and morph attributes
+  ---
+  duration_ms: 12.940647
+  type: 'test'
+  ...
+# Subtest: simplifyGeometry skips multi-material grouped meshes and rejects invalid options
+ok 14 - simplifyGeometry skips multi-material grouped meshes and rejects invalid options
+  ---
+  duration_ms: 2.015748
+  type: 'test'
+  ...
+# Subtest: optimizeGameScene deduplicates shared geometries and records LOD metadata
+ok 15 - optimizeGameScene deduplicates shared geometries and records LOD metadata
+  ---
+  duration_ms: 4.20616
+  type: 'test'
+  ...
+# Subtest: game LOD keeps localized expression deltas on their original vertices
+ok 16 - game LOD keeps localized expression deltas on their original vertices
+  ---
+  duration_ms: 2.89205
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 489.728904
