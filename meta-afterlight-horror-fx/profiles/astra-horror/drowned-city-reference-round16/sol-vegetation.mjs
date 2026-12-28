@@ -613,7 +613,7 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       contactControls[name].value = enabled ? 1 : 0;
     },
     audit(phases) {
-      return auditSolCollisions(T, root, vegetation, phases, level);
+      return auditSolCollisions(T, root, vegetation, phases, level, water.userData.waterState.waveEnvelopeM);
     },
     probe() {
       return {zones, sources, fitReceipt, soilDeposits:soil.deposits, receivers: receivers.size, factors: sampled, motionSamples, level,

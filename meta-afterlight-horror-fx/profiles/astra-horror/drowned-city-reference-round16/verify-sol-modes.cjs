@@ -18,7 +18,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
       if (process.env.SOL_QA_MATCH && !new RegExp(process.env.SOL_QA_MATCH).test(label)) continue;
       const {viewport,position,angles,time=contract.camera.landscape.time} = contract.camera[orientation];
       const page = await browser.newPage({viewport:{width:viewport[0],height:viewport[1]},hasTouch:true});
-      const file = resolve(__dirname,'SOL-A02-'+mode+'.html');
+      const file = resolve(__dirname,(process.env.SOL_QA_WATER ? 'SOL-A02-Water-' : 'SOL-A02-')+mode+'.html');
       const entry = report[label] = {sha256:sha(readFileSync(file)),frames:{},errors:[],network:[]};
       const url = 'http://localhost:3820/'+label;
       page.on('pageerror',error => entry.errors.push(error.message));

@@ -2,7 +2,7 @@ import { applySolWind, isSolPhysicalMesh } from './sol-contact-fit.mjs';
 
 // Check rendered triangles. Only a part's own seating point or named joint can
 // account for a crossing, and only within its physical attachment radius.
-export function auditSolCollisions(T, root, vegetation, phases, waterLevel) {
+export function auditSolCollisions(T, root, vegetation, phases, waterLevel, waveEnvelopeM = .01026) {
   const point = () => new T.Vector3();
   const meshBox = o => new T.Box3().setFromObject(o);
   const query = meshBox(vegetation).expandByScalar(.18);
@@ -125,8 +125,6 @@ export function auditSolCollisions(T, root, vegetation, phases, waterLevel) {
   return {staticTriangles:solids.length, phases:phases.map(time => {
     const moving = parts.flatMap(o => triangles(o, time));
     const organics = makeTree(moving.slice());
-    // The R16 water vertex shader's five wave amplitudes bound its vertical displacement.
-    const waveEnvelopeM = .0039 + .0027 + .0019 + .0012 + .0008 * .70;
     const submerged = {minY:Infinity, entirelyBelow:0, shoreBand:0};
     const report = {time, organicTriangles:moving.length, testedPairs:0, nearGrowthAnchor:0,
       otherSolidCrossings:0, distinctOrganicCrossings:0, deliberateJointPairs:0, rawOrganicPairs:0, bySolid:{}, byOrganic:{}, organicExamples:[], examples:[]};
