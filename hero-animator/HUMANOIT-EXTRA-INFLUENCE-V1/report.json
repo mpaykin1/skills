@@ -1,0 +1,53 @@
+{
+  "status": "CPU_SCOPED_NON_BIT_EXACT_FIRST_WEIGHT_RENORMALIZATION",
+  "upstream": {
+    "commit": "b802c2a8429c640fa871c23e3491e76a5778f9f4",
+    "sourceBlob": "3b7bbe86ab691d120c3b3e403589487d8c527a41",
+    "sourceSHA256": "559352ccc060c1d041c379319e8f59f6f468ba6d0b620ed2740f709561f41060",
+    "threeRevision": "187"
+  },
+  "gnmBody": {
+    "vertices": 37105,
+    "deformationJoints": 88,
+    "originalNonzeroWeights": 72748,
+    "overFourVertices": 544,
+    "tailNonzeroWeights": 550,
+    "maxTailMass": 0.06505689769983292,
+    "sourceRecipeDiagnosticSHA256": "90a14f26d06b610c1fc23bfa31210229e02777ddb5df46d066afc53bcaab238a",
+    "originalSumError": 1.3154931366443634e-7,
+    "tailAndAllJointArraysBitExact": true,
+    "fullWeightSlots": 296840,
+    "fullWeightSlotsBitExact": 292496,
+    "fullWeightSlotsNotBitExact": 4344,
+    "maxWeightError": 1.1920928955078125e-7,
+    "maxSumError": 4.470348358154297e-8,
+    "maxOldFirstWeightError": 0.0384100079536438,
+    "repeatInstallNoMutation": true,
+    "diagnosticAnchorTranslationMaxErrorM": 1.768758251954626e-7,
+    "firstFourTruncationMaxErrorM": 0.0019362238599118225
+  },
+  "gnmHead": {
+    "vertices": 17821,
+    "deformationJoints": 4,
+    "sourceRecipeDiagnosticSHA256": "9175f8ce2210776b427b9767dba30e8fa564df09889757f4d1db9772eeffbafc",
+    "unchangedNoAdapter": true
+  },
+  "shaderStringInjection": [
+    "surface",
+    "depth",
+    "distance"
+  ],
+  "negatives": [
+    "excess tail",
+    "nonfinite",
+    "negative",
+    "empty first set"
+  ],
+  "limitations": [
+    "Actual GNM authorized source weights and control-joint bind anchors; not body surface geometry",
+    "Controlled diagnostic bone translations only; not GNM helper rig animation or authored game motion",
+    "First-four weights not bit-exact, no geometry deformation or rendered parity claim",
+    "Three r187 locally available, not previously pinned r181.2",
+    "No browser shader compilation, GLTF import/export, hardware or stylized/four-arm compatibility verified"
+  ]
+}
