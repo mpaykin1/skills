@@ -65,9 +65,10 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
           await page.evaluate(() => window.solSource(true));
           await frame('on');
           result.probe = await page.evaluate(() => window.solProbe());
-          if (mode === 'hq' && orientation === 'landscape') {
+          if (mode === 'hq' && orientation === 'landscape' && !process.env.SOL_QA_SHORT) {
             result.collision = await page.evaluate(() => window.solCollisionAudit([1.15,1.60,2.05,2.50,2.95]));
           }
+          if (process.env.SOL_QA_SHORT) continue;
           await page.evaluate(() => window.solRust(false));
           await frame('without-rust');
           await page.evaluate(() => {
@@ -112,7 +113,8 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
     if (!label.startsWith('sol-') || !result.frames) continue;
     const {off,on,reoff,reon} = result.frames;
     const baseline = results[label.replace('sol-', 'original-')]?.frames?.off;
-    if ((baseline && off?.sha256 !== baseline.sha256) || off?.sha256 !== reoff?.sha256 || on?.sha256 !== reon?.sha256 ||
-        result.collision?.phases.some(phase => phase.otherSolidCrossings > 0)) process.exitCode = 1;
+    if ((baseline && off?.sha256 !== baseline.sha256) ||
+        (!process.env.SOL_QA_SHORT && (off?.sha256 !== reoff?.sha256 || on?.sha256 !== reon?.sha256)) ||
+        result.collision?.phases.some(phase => phase.otherSolidCrossings > 0 || phase.distinctOrganicCrossings > 0)) process.exitCode = 1;
   }
 })().catch(error => {console.error(error);process.exitCode=1;});

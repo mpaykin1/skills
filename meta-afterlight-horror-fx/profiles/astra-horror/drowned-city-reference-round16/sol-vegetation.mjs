@@ -1,8 +1,10 @@
+import { makeSolDetailProof } from './sol-detail-proof.mjs';
+import { buildSolSoilField } from './sol-surface-fields.mjs';
 import { rng } from './surface-forge.mjs';
-import { makeSolContactFit } from './sol-contact-fit.mjs';
+import { makeSolContactFit, makeSolOrganicFit } from './sol-contact-fit.mjs';
 import { auditSolCollisions } from './sol-collision-audit.mjs';
 
-export function installSolVegetation(T, root, { water, kiosk, timber, stones, paving, mergeGeometries }) {
+export function installSolVegetation(T, root, { water, kiosk, timber, stones, paving, mergeGeometries, masonryLayers }) {
   const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const random = rng(831792);
   const ray = new T.Raycaster();
@@ -13,17 +15,64 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
   const arches = root.children.filter(o => o.name.startsWith('open stone arcade bay'));
   const trusses = root.children.filter(o => o.name.startsWith('riveted steel roof truss'));
   const level = water.position.y;
-  const enableRust = { value: 1 };
+  const contactControls = Object.fromEntries(['rust','water','soil'].map(name => [name,{value:1}]));
+  const originalCaps = new Map();
+  for (const {o,src} of masonryLayers?.chosen ?? []) {
+    const original = new T.Mesh(src,o.material);
+    original.matrixWorld.copy(o.matrixWorld);
+    originalCaps.set(o,original);
+  }
   const windTime = { value: 0 };
+  const inspectOffset = {value:v()};
   const zones = [];
   const motionSamples = [];
   const parts = { stems: [], leaves: [], moss: [] };
+  const organicFit = makeSolOrganicFit(T);
   const prepareContactFit = makeSolContactFit(T, root, new Set([...legacy,water]));
-  const windPhases = [0, 1.15, 1.6, 2.05, 2.5, 2.95];
-  const fitReceipt = {movedVines:0, adjustedMossBlades:0, adjustedRoots:0};
+  const windPhases = [0, .55, 1.15, 1.375, 1.6, 1.825, 2.05, 2.275, 2.5, 2.725, 2.95, 3.6, 4.5, 5.4];
+  const fitReceipt = {movedVines:0, adjustedMossBlades:0, adjustedRoots:0, adjustedBranches:0, adjustedVineLeaves:0};
   const fittedPoint = v();
   const vineMounts = [];
-  const growthMounts = [];
+  const identity = p => p;
+  const upright = v(0,1,0);
+
+  function fittingBounds(geometry, margin) {
+    geometry.computeBoundingBox();
+    return geometry.boundingBox.clone().expandByScalar(margin);
+  }
+
+  function fitRotation(geometry, attachment, linked, bodyClearance, angularSteps, counter) {
+    const count = organicFit.prepare(fittingBounds(geometry, bodyClearance));
+    const solid = prepareContactFit(fittingBounds(geometry, bodyClearance));
+    function score(transform, limit) {
+      const physical = solid(geometry,transform,null,attachment.point,0,windPhases,limit);
+      return physical >= limit ? physical :
+        physical + count(geometry,transform,windPhases,limit - physical,attachment);
+    }
+    let best = score(identity,Infinity);
+    let selected = identity;
+    for (const [axis, angle] of angularSteps) {
+      if (!best) break;
+      const transform = p => p.sub(attachment.point).applyAxisAngle(axis,angle).add(attachment.point);
+      const crossings = score(transform,best);
+      if (crossings < best) {
+        best = crossings;
+        selected = transform;
+      }
+    }
+    if (selected !== identity) {
+      moveGeometry(geometry, selected);
+      for (const child of linked) {
+        moveGeometry(child.geometry, selected);
+        selected(child.attachment.point);
+      }
+      fitReceipt[counter]++;
+    }
+    geometry.userData.solJoint = attachment;
+    organicFit.register(geometry);
+    return best;
+  }
+
 
   function moveGeometry(geometry, transform) {
     const positions = geometry.attributes.position;
@@ -68,7 +117,7 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
     parts[role].push(geometry);
   }
   function stem(points, startRadius, endRadius, weight, phase, shoulder = 0) {
-    const curve = new T.CatmullRomCurve3(points);
+    const curve = shoulder ? new T.CubicBezierCurve3(...points) : new T.CatmullRomCurve3(points);
     const rings = (points.length - 1) * 3;
     const sides = 6;
     const positions = [];
@@ -142,6 +191,8 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       )));
     }
     const main = stem(points, .010 + random() * .008, .003, weight, phase);
+    const mainGeometry = parts.stems.at(-1);
+    const anatomy = [];
     const branches = 3 + Math.floor(random() * 5);
     for (let i = 0; i < branches; i++) {
       const t = .17 + (i + random() * .5) * .71 / branches;
@@ -151,10 +202,16 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       const tip = node.clone().add(v(side * len * .22, -.66 * len, len * sign));
       const fork = stem([node, node.clone().lerp(tip, .42).add(v(side * .035, .05, 0)), tip],
         .005, .0017, a => weight(t) + a * len * .5, phase);
+      const branch = {geometry:parts.stems.at(-1), leaves:[],
+        attachment:{parent:mainGeometry,point:node.clone(),weight:weight(t),phase,radius:.018}};
+      anatomy.push(branch);
       for (let j = 1; j <= 4; j++) {
         const a = j / 4.5;
-        leaf(fork.getPointAt(a), v(side * (.3 + random()), -.35 + random() * .5, sign * (.4 + random())),
-          .048 + random() * .11, i % 3 === 0, weight(t) + a * len * .5, phase, random());
+        const base = fork.getPointAt(a);
+        const load = weight(t) + a * len * .5;
+        const geometry = leaf(base, v(side * (.3 + random()), -.35 + random() * .5, sign * (.4 + random())),
+          .048 + random() * .11, i % 3 === 0, load, phase, random());
+        branch.leaves.push({geometry,attachment:{parent:branch.geometry,point:base.clone(),weight:load,phase,radius:.008}});
       }
     }
     const plant = [...parts.stems.slice(beforeStems), ...parts.leaves.slice(beforeLeaves)];
@@ -163,7 +220,9 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       geometry.computeBoundingBox();
       box.union(geometry.boundingBox);
     }
-    const count = prepareContactFit(box.expandByScalar(.49));
+    box.expandByScalar(.49);
+    const count = prepareContactFit(box);
+    const countOccupied = organicFit.prepare(box);
     let anchor = hit;
     let delta = v();
     let best = Infinity;
@@ -174,7 +233,7 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       const sharedSeat = vineMounts.some(point => point.distanceToSquared(candidate.point) < .105 ** 2);
       const shift = candidate.point.clone().sub(start);
       const transform = p => p.add(shift);
-      let conflicts = sharedSeat ? 500 : 0;
+      let conflicts = sharedSeat ? 500 : countOccupied(mainGeometry,transform,windPhases,best);
       for (const geometry of plant) {
         conflicts += count(geometry, transform, candidate.object, candidate.point, .028, windPhases, best - conflicts);
         if (conflicts >= best) break;
@@ -190,10 +249,25 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       for (const geometry of plant) moveGeometry(geometry, p => p.add(delta));
       fitReceipt.movedVines++;
     }
+    mainGeometry.userData.solMount = {point:anchor.point.toArray(),radius:.028};
+    organicFit.register(mainGeometry);
+    let internalCrossings = 0;
+    const branchTurns = [[upright,.28],[upright,-.28],[upright,.55],[upright,-.55],[upright,1.05],
+      [upright,-1.05],[v(1,0,0),.38],[v(1,0,0),-.38],[v(0,0,1),.38],[v(0,0,1),-.38],
+      [upright,1.48],[upright,-1.48],[upright,2.1],[upright,-2.1],[v(1,0,0),.78],[v(1,0,0),-.78]];
+    const leafTurns = [...branchTurns,[upright,1.7],[upright,-1.7],[upright,Math.PI]];
+    for (const branch of anatomy) {
+      branch.attachment.point.add(delta);
+      for (const leafPart of branch.leaves) leafPart.attachment.point.add(delta);
+      internalCrossings += fitRotation(branch.geometry,branch.attachment,branch.leaves,.48,branchTurns,'adjustedBranches');
+      for (const leafPart of branch.leaves) {
+        internalCrossings += fitRotation(leafPart.geometry,leafPart.attachment,[],.33,leafTurns,'adjustedVineLeaves');
+      }
+    }
     vineMounts.push(anchor.point.clone());
     motionSamples.push({ point: main.getPointAt(1).add(delta).toArray(), weight: weight(1), phase });
     return {label, owner: anchor.object.parent.name, face: anchor.faceIndex, point: anchor.point.toArray(),
-      span, branches, fitCrossings:best};
+      span, branches, fitCrossings:best, internalCrossings};
   }
 
   root.updateMatrixWorld(true);
@@ -227,23 +301,31 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
   function fitContact(geometry, count, support, minimumScale, lift, counter, neighboringSurface) {
     const anchor = support.point;
     const n = normal(support);
-    const identity = p => p;
-    let best = count(geometry, identity, support.object, anchor, .007);
+    const organic = organicFit.prepare(fittingBounds(geometry, .18));
+    function score(candidate, seat, limit) {
+      const root = counter === 'adjustedRoots';
+      const solid = count(geometry, candidate, root ? seat.object : null, seat.point, .007, [0], limit);
+      return solid >= limit ? solid : solid + organic(geometry,candidate,[0],limit - solid);
+    }
+    let best = score(identity,support,Infinity);
     let transform = identity;
     let selected = support;
-    if (best) for (const [dx,dy] of [[0,0],[0,.014],[0,-.014],[.015,0],[-.015,0],[.028,.016],[-.028,.016],[.037,-.025],[-.037,-.025],[.049,.032],[-.049,.032],[.068,.048],[-.068,.048],[0,-.066],[0,.066]]) {
+    if (best) for (const [dx,dy] of [[0,0],[0,.014],[0,-.014],[.015,0],[-.015,0],[.028,.016],[-.028,.016],[.037,-.025],[-.037,-.025],[.049,.032],[-.049,.032],[.068,.048],[-.068,.048],[0,-.066],[0,.066],[.080,-.045],[-.080,-.045],[.094,0],[-.094,0],[0,.091],[0,-.091]]) {
       const seat = dx || dy ? neighboringSurface(anchor, dx,dy) : support;
       if (!seat || normal(seat).dot(n) < .82) continue;
       const outwardNormal = normal(seat);
       const align = new T.Quaternion().setFromUnitVectors(n, outwardNormal);
-      for (const [scale, outward, angle = 0] of [[1,.35],[1,.7],[1,1],[minimumScale,1],
-          [1,.5,.9],[1,.5,-.9],[1,.6,Math.PI]]) {
+      const pitchAxis = outwardNormal.clone().cross(upright).normalize();
+      for (const [scale, outward, angle = 0, tilt = 0] of [[1,.35],[1,.7],[1,1],[minimumScale,1],
+          [1,.5,.9],[1,.5,-.9],[1,.6,Math.PI],[1,.8,1.7],[1,.8,-1.7],
+          [1,.27,0,.68],[1,.27,0,-.68],[1,.27,1.55,.68],[1,.27,-1.55,-.68]]) {
         const candidate = p => {
           const distance = p.distanceTo(anchor);
-          return p.sub(anchor).multiplyScalar(scale).applyQuaternion(align).applyAxisAngle(outwardNormal,angle).add(seat.point)
-            .addScaledVector(outwardNormal, Math.min(1, distance / .018) * lift * outward);
+          p.sub(anchor).multiplyScalar(scale).applyQuaternion(align).applyAxisAngle(outwardNormal,angle);
+          if (tilt && pitchAxis.lengthSq() > .01) p.applyAxisAngle(pitchAxis,tilt);
+          return p.add(seat.point).addScaledVector(outwardNormal, Math.min(1, distance / .018) * lift * outward);
         };
-        const crossings = count(geometry, candidate, seat.object, seat.point, .007, [0], best);
+        const crossings = score(candidate,seat,best);
         if (crossings < best) {
           best = crossings;
           transform = candidate;
@@ -257,7 +339,10 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       moveGeometry(geometry, transform);
       fitReceipt[counter]++;
     }
-    growthMounts.push({point:selected.point.toArray(),radius:.007});
+    const mount = {point:selected.point.toArray(),radius:.007};
+    geometry.userData.solMount = mount;
+    geometry.userData.solFitCrossings = best;
+    organicFit.register(geometry);
   }
 
   const sampled = [];
@@ -279,13 +364,19 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       const canopy = cast(hit.point.clone().addScaledVector(n, .01), v(0, 1, 0), targets, .7);
       const shade = canopy ? 1 : .48 + .18 * (1 - n.y);
       const moisture = Math.exp(-Math.max(0, hit.point.y - level) / (stone ? .57 : .24));
-      const age = stone && /chipped|ashlar|pier|stone|near submerged/.test(hit.object.name || owner.name) ? .91 : .64;
+      const oldCap = originalCaps.get(hit.object);
+      const priorHit = oldCap ? cast(from,inward,[oldCap],2) : null;
+      const exposureM = priorHit ? Math.max(0,hit.distance - priorHit.distance) : 0;
+      const fresh = exposureM > .009;
+      const weathered = hit.object.material?.userData?.std08?.role;
+      const age = fresh ? .07 : stone && (weathered || /chipped|ashlar|pier|stone|near submerged/.test(hit.object.name || owner.name)) ? .91 : .64;
       const p = hit.point;
       const patch = .55 + .45 * Math.sin(p.x * 9 + p.z * 5) * Math.cos(p.y * 17 - p.z * 7);
       const score = moisture * shade * age * patch * (.18 + .82 * recess);
       zone.candidates++;
-      const accepted = score > .035 && random() < Math.min(.9, score * 3.2);
-      sampled.push({zone: owner.name, point: p.toArray(), recess, moisture, shade, age, score, accepted});
+      const draw = score > .035 ? random() : 1;
+      const accepted = !fresh && moisture > .22 && draw < Math.min(.9, score * 3.2);
+      sampled.push({zone: owner.name, point: p.toArray(), surfaceNormal:n.toArray(), exposureM, fresh, recess, moisture, shade, age, score, accepted});
       if (!accepted) continue;
       zone.moss++;
       const countContacts = prepareContactFit(new T.Box3().setFromCenterAndSize(p, v(.50,.50,.50)));
@@ -295,7 +386,7 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       for (let j = 0; j < 7; j++) {
         const angle = (j + random() * .48) * Math.PI * 2 / 7;
         const tangent = sideways.clone().multiplyScalar(Math.cos(angle)).add(v(0, Math.sin(angle), 0));
-        const base = p.clone().addScaledVector(tangent, .0035);
+        const base = p.clone().addScaledVector(tangent, .0075);
         const foothold = cast(base.addScaledVector(n, .036), n.clone().negate(), targets, .056);
         const support = foothold ?? hit;
         const hostNormal = normal(support);
@@ -309,7 +400,8 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
         const anchor = p.clone().addScaledVector(n, -.0008);
         const tip = p.clone().addScaledVector(sideways, .018 + random() * .075).add(v(0, -.04 - random() * .085, 0))
           .addScaledVector(n, .011);
-        stem([anchor, p.clone().addScaledVector(n, .022), tip], .00125, .0009, () => 0, 0, .00145);
+        stem([anchor,anchor.clone().lerp(tip,1/3).addScaledVector(n,.021),
+          anchor.clone().lerp(tip,2/3).addScaledVector(n,.021),tip],.00125,.0009,() => 0,0,.00145);
         const geometry = parts.stems.at(-1);
         fitContact(geometry, countContacts, hit, .74, .07, 'adjustedRoots', neighboringSurface);
         zone.roots++;
@@ -341,6 +433,16 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
     material.customProgramCacheKey = () => 'sol-organic-wind-v1';
     const geometry = mergeGeometries(geometries);
     const mesh = new T.Mesh(geometry, material);
+    let end = 0;
+    mesh.userData.solSections = geometries.map(part => {
+      const relation = part.userData.solJoint;
+      const start = end;
+      end += part.index.count / 3;
+      return {start,end,id:part.id,mount:part.userData.solMount,fitCrossings:part.userData.solFitCrossings,joint:relation && {
+        parent:relation.parent.id, point:relation.point.toArray(), radius:relation.radius,
+        phase:relation.phase, weight:relation.weight
+      }};
+    });
     mesh.name = material.name;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -350,6 +452,7 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
   vegetation.visible = false;
   root.add(vegetation);
 
+  const soil = buildSolSoilField(T,sampled,level);
   const sources = [];
   const rails = root.getObjectByName('curved embedded twin tram rails');
   const shoes = meshes(rails, o => /corroded (rail shoe|fastening chair)/.test(o.name));
@@ -362,8 +465,17 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
     const metal = cast(edge, v(0, -1, 0), [shoe], .12);
     if (!metal) continue;
     const receiver = cast(v(box.max.x + .014, metal.point.y + .01, metal.point.z), v(0, -1, 0), paving, .32);
-    if (receiver) sources.push({metal: shoe.name, receiver: receiver.object.name, face: receiver.faceIndex,
-      source: metal.point.toArray(), point: receiver.point.toArray()});
+    if (receiver) {
+      const surfaceNormal = normal(receiver);
+      const downslope = v(0,-1,0).projectOnPlane(surfaceNormal);
+      const direction = (downslope.lengthSq() > .004 ? downslope :
+        receiver.point.clone().sub(metal.point).projectOnPlane(surfaceNormal)).normalize();
+      const across = direction.clone().cross(surfaceNormal).normalize();
+      sources.push({metal: shoe.name, receiver: receiver.object.name, face: receiver.faceIndex,
+        source: metal.point.toArray(), point: receiver.point.toArray(),
+        direction: direction.toArray(), across:across.toArray(), surfaceNormal:surfaceNormal.toArray(),
+        drop:metal.point.y-receiver.point.y});
+    }
   }
   const woodMaterials = new Set([
     ...meshes(timber),
@@ -385,34 +497,58 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       const masked = mode === 'masked-stone';
       const wood = mode === 'wood';
       const rust = mode === 'stone-runoff';
-      const streaks = rust ? sources.map(s => {
-        const [x, y, z] = s.point.map(n => n.toFixed(5));
-        return `d = solWorld - vec3(${x},${y},${z});
-          stain = max(stain, exp(-abs(d.x)*6.2-abs(d.z+sin(d.x*18.)*.018)*17.-abs(d.y)*9.) * (0.6+0.4*grain));`;
-      }).join('\n') : '';
+      const vec = values => 'vec3(' + values.map(n => n.toFixed(5)).join(',') + ')';
+      const streaks = rust ? sources.map(s => `
+        d = solWorld - ${vec(s.point)};
+        run = dot(d,${vec(s.direction)});
+        crossRun = dot(d,${vec(s.across)});
+        stain = max(stain, exp(-max(run,0.)*6.4+min(run,0.)*35.
+          -abs(crossRun+sin(run*19.)*.012)*22.-abs(dot(d,${vec(s.surfaceNormal)}))*19.) * (0.55+0.45*grain));`)
+        .join('\n') : '';
       material.customProgramCacheKey = () => original.customProgramCacheKey() + '/sol-contact-' + mode;
       material.onBeforeCompile = function(shader, renderer) {
         original.onBeforeCompile.call(this, shader, renderer);
-        shader.uniforms.solRust = enableRust;
+        shader.uniforms.solRust = contactControls.rust;
+        shader.uniforms.solWater = contactControls.water;
+        shader.uniforms.solSoil = contactControls.soil;
+        shader.uniforms.solSoilTexture = {value:soil.texture};
+        shader.uniforms.solSoilMin = {value:soil.min};
+        shader.uniforms.solSoilSpan = {value:soil.span};
+        shader.uniforms.solInspectOffset = inspectOffset;
         shader.uniforms.solLevel = {value: level};
+        // Contact fields need world coordinates even in the fog-free neutral view.
+        shader.vertexShader = 'varying vec3 vSolWorld;\n' + shader.vertexShader.replace(
+          '#include <project_vertex>',`#include <project_vertex>
+          vec4 solLocal = vec4(transformed,1.);
+          #ifdef USE_INSTANCING
+            solLocal = instanceMatrix * solLocal;
+          #endif
+          vSolWorld = (modelMatrix * solLocal).xyz;`);
         if (masked) {
           shader.vertexShader = 'attribute float solContact; varying float vSolContact;\n' +
             shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSolContact=solContact;');
           shader.fragmentShader = 'varying float vSolContact;\n' + shader.fragmentShader;
         }
-        shader.fragmentShader = 'uniform float solRust, solLevel;\n' +
+        shader.fragmentShader = 'varying vec3 vSolWorld; uniform float solRust, solWater, solSoil, solLevel;\n' +
+          'uniform highp sampler3D solSoilTexture; uniform vec3 solSoilMin,solSoilSpan,solInspectOffset;\n' +
           shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           if (${masked ? 'vSolContact > .5' : 'true'}) {
-            vec3 solWorld = vMetaFogWorld;
+            vec3 solWorld = vSolWorld + solInspectOffset;
             float grain = .5 + .5*sin(solWorld.x*59.0+sin(solWorld.z*71.0)+solWorld.y*113.);
             float h = solWorld.y-solLevel + (grain-.5)*.052;
-            float soaked = 1.0-smoothstep(-.012,${wood ? '.34' : '.21'},h);
+            float soaked = solWater * (1.0-smoothstep(-.012,${wood ? '.34' : '.21'},h));
+            vec3 soilUVW = (solWorld - solSoilMin) / solSoilSpan;
+            float grit = 0.;
+            if (all(greaterThan(soilUVW,vec3(0.))) && all(lessThan(soilUVW,vec3(1.)))) {
+              grit = solSoil * texture(solSoilTexture,soilUVW).r * (.63+.37*grain);
+            }
             vec3 d;
-            float stain = 0.0;
+            float stain = 0.0, run, crossRun;
             ${streaks}
             diffuseColor.rgb *= (1.0-soaked*${wood ? '.47' : '.32'});
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19,.061,.023), stain*solRust*.64);
-            roughnessFactor *= (1.0-soaked*.28);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.62,.52,.42), grit*.85);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.23,.069,.024), stain*solRust*.67);
+            roughnessFactor = clamp(roughnessFactor*(1.0-soaked*.28)+grit*.09,0.,1.);
           }`);
       };
       options.set(mode, material);
@@ -460,17 +596,27 @@ export function installSolVegetation(T, root, { water, kiosk, timber, stones, pa
       }
     }
   }
+  let detail;
   return {
     set, bindReceivers, syncMaterials,
+    detailProof(renderer) {
+      return detail ??= makeSolDetailProof(T,renderer,root,vegetation,sampled,zones,sources,level);
+    },
     originalMaterial(mesh) { return receivers.get(mesh)?.original ?? mesh.material; },
     update(time) { windTime.value = time; },
-    rust(enabled) { enableRust.value = enabled ? 1 : 0; },
+    setInspectionOffset(origin) {
+      if (origin) inspectOffset.value.copy(origin);
+      else inspectOffset.value.set(0,0,0);
+    },
+    contactSource(name, enabled) {
+      if (!Object.hasOwn(contactControls,name)) throw Error('Unknown SOL contact source: '+name);
+      contactControls[name].value = enabled ? 1 : 0;
+    },
     audit(phases) {
-      const fixed = zones.flatMap(z => z.mounts ?? []).map(m => ({point:m.point,radius:.028}));
-      return auditSolCollisions(T, root, vegetation, [...fixed, ...growthMounts], phases);
+      return auditSolCollisions(T, root, vegetation, phases, level);
     },
     probe() {
-      return {zones, sources, fitReceipt, receivers: receivers.size, factors: sampled, motionSamples, level,
+      return {zones, sources, fitReceipt, soilDeposits:soil.deposits, receivers: receivers.size, factors: sampled, motionSamples, level,
         enabled: vegetation.visible, triangles: vegetation.children.reduce((n, o) => n + o.geometry.index.count / 3, 0)};
     }
   };
