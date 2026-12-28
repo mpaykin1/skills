@@ -1,0 +1,1 @@
+W20 passed fresh native comparison vs W19, all 96 uninstrumented PNG hashes, 24 diagnostic macro pairs, 3288 pose hashes and 16 original clips, 4+4 cold software portrait starts, 4 manual touch/landscape/portrait. Earlier CPU HOLD README is historical. No speedup or physical iPhone claim. See proof.json.
