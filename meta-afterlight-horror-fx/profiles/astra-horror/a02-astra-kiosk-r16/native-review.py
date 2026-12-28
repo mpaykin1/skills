@@ -39,6 +39,7 @@ for id in ('hq','portrait'):
     if Path('native-frozen-'+id+'.json').exists():
         v=J('native-frozen-'+id+'.json');report[id]={k:v.get(k)for k in ('artifact','frames','errors','external','returnExact','returnFrameExact','modeRepeat','blocker')}
         if Path(id+'-hero-off.png').exists():report[id]['offExactR16']=comp(id+'-hero-off.png',base/(id+'-hero.png'))
+if Path('native-portrait-blocked.json').exists() and not Path('native-frozen-portrait.json').exists():report['portrait']=J('native-portrait-blocked.json')
 if Path('hq-hero.png').exists() and Path('frozen-hero.png').exists():
     report['compactHQ']={n:comp('frozen-'+n+'.png','hq-'+n+'.png')for n in ['hero','macro','wholeMacro',*['side'+str(i)for i in range(6)],*['whole'+str(i)for i in range(6)]] if Path('frozen-'+n+'.png').exists()and Path('hq-'+n+'.png').exists()}
 Path('native-review.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items()if k not in ('semantic','nativeFrozen')},indent=2))
