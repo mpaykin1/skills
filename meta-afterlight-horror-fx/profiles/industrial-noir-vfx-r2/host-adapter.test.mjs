@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {IndustrialVFXTimeline,createIndustrialVFX} from './industrial-vfx.mjs';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.1,100);
+camera.position.set(0,1.5,7);camera.lookAt(0,1,0);camera.updateMatrixWorld(true);
+const before=scene.children.length, fx=createIndustrialVFX(T,scene,{timeline:new IndustrialVFXTimeline({seed:197,maxParticles:512,maxLights:2})});
+fx.add({kind:'rollingFire',position:[0,1,0],anchorId:'test'});
+const q=fx.update(.45,{camera});assert.ok(q.particles>0&&q.lights>0);assert.equal(fx.mesh.geometry.instanceCount,q.particles);assert.equal(scene.children.length,before+1);
+fx.setEnabled(false);assert.equal(fx.mesh.visible,false);assert.ok(fx.lights.every(l=>l.intensity===0));fx.setEnabled(true);fx.update(.1,{camera});assert.equal(fx.mesh.visible,true);
+fx.dispose();assert.equal(scene.children.length,before);assert.equal(fx.timeline.events.length,0);fx.dispose();
+console.log(JSON.stringify({status:'PASS',threeRevision:T.REVISION,hostCPU:true,particles:q.particles,lights:q.lights,disposed:true}));
