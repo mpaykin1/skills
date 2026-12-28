@@ -1,0 +1,20 @@
+--- water-optics.mjs
++++ water-optics.coverage-diagnostic.mjs
+@@ -250,6 +250,8 @@
+  if(debugMode==7.){gl_FragColor=vec4(vec3(clamp(shore*.52,0.,1.)),1.);return;}
+  if(debugMode==8.){gl_FragColor=vec4(local*sourceWarm,micro*moonGlint,0.,1.);return;}
+  if(debugMode==6.){gl_FragColor=vec4(.5+(refr-sp)*18.,valid,1.);return;}
++ if(debugMode==9.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
++ if(debugMode==10.){gl_FragColor=vec4(1.,1.,1.,1.);return;}
+  gl_FragColor=vec4(C,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+@@ -302,7 +304,7 @@
+  // Reflector owns actual mirrored virtual camera/clipping. The actual moon's directional specular above replaces only the disc in the mirrored target, avoiding double count; sky remains.
+  const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();
+  const restore=opts.reflectionSources.apply(o.material.uniforms.solWater.value > .5);try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;restore();}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
+- o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='debug-contact')u.debugMode.value=on?7:0;else if(name==='debug-glints')u.debugMode.value=on?8:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
++ o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='debug-contact')u.debugMode.value=on?7:0;else if(name==='debug-glints')u.debugMode.value=on?8:0;else if(name==='debug-coverage-black')u.debugMode.value=on?9:0;else if(name==='debug-coverage-white')u.debugMode.value=on?10:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
+  o.userData.invalidate=()=>{lastKey='';};o.userData.waterState=waterState;
+  return o;
+ }
