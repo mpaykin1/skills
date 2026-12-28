@@ -1,0 +1,33 @@
+# SOL A02 Water · CPU-hardening after exact #418 — NOT native acceptance
+
+Parent is immutable ecf80ff9cfadeca8be49b6760a0510738854b886 (#418), on SoL authored #414 25001a260c5fe71063e0489d815993f065aa06cd. Original authoring, scene geometry, asset licences and prior source history are preserved. No new third-party asset or renderer; the existing pinned Three r160 (MIT) and esbuild 0.25.12 toolchain remain unchanged. This package does not redistribute owner's reference, native screenshots or any new binary model. W03/W04/W05/W07 remain open until actual frames.
+
+## Why the change was necessary
+The authored contact-angle and wave source from SoL is not replaced. Only sol-water-contact.mjs and sol-water-reflection.mjs changed runtime behavior. The old scanline paired everything in one mesh by parity. A real Three test containing two unrelated open panels incorrectly drained 144 pixels per slice; two overlapping closed volumes in one mesh left the overlap falsely wet (center +.2117647 m). The corrected source tracks actual horizontal line endpoints at 10 μm, follows triangle orientation, rejects open branches/imbalanced contour networks and fills using nonzero winding. Separate closed volumes now union rather than XOR, while opposite winding of a genuine pipe bore leaves the center wet. Result: false dry panels 144→0; overlapping center +.21176→−.462745 m; genuine bore unchanged. The three height sections, 8.33 cm atlas cells, texture format and signed distance sampling remain.
+The mixed reflection batch filter cache originally omitted tram from its key. A real three-owner indexed mesh gave 108 indices with tram OFF instead of 72, and re-enabling tram while city remained OFF reused stale 36. Corrected key includes all geometry source domains. Reprepare clears old span/index caches; exact source index pointer and visibility/material intensity restored. Non-indexed combined geometry reverts to null index. It remains an independent reflected geometry control, not a new reflection renderer.
+**Actual old→new tests:** 9/9 candidate (5 old failures reproduced). Exact original verify-sol-water-contact.mjs output matches candidate byte-for-byte. In the authentic R16 arch/city/cable source fixture, 18,963 meshes / 506,946 triangles preserved, source digest be3e730d2ba6e936131b21a4bef8c36030d7d05b3c8cbb41fb4dcabddcc8448d. 286 physically eligible meshes. All 720×1176×4 = 3,386,880 contact texture bytes across three sections exactly match the authored old source in that fixture: 0 new-dry, 0 new-open, 0 changed bytes. This fixture excludes full terrain props, SOL growth, the kiosk/tram/clock lights, full world movement and renderer. Build time one local CPU case ~579→652 ms, not a frame-rate claim.
+Original exact HTML HQ/compact 424697 B; hardened 425789 B (delta +1092). SHA hashes and exact reproducible patches are in SOL-A02-WATER-HARDENING-receipt.json. No compiled artifact is published in this source-only branch.
+
+## Recovery and reproduction
+With source tree at exact #414, apply SOL-A02-WATER-ECF80FF.patch using patch -p1. The verified original 14 files' sizes/Git SHA/SHA-256 are in SOL-A02-WATER-exact-source.json. Original patch: SHA 69149769ed0412a553b7ff8b46f3720c062e8ff634716f0011f8c790aeca4bdf; verified all target files identical. Then apply SOL-A02-WATER-HARDENING.patch (9,296 B, SHA b56fd08863dfe0490d97cb6013c88ecf7e20a39af0c29f2d4e14aae469a894c1); verified two target bytes. Or check out the separately published candidate commit directly, without overwriting immutable donor.
+Run:
+  node verify-sol-water-contact.mjs
+  node audit-sol-water-adversarial.mjs
+  SOL_WATER_ORIGINAL=file:///absolute/path/to/exact-418/sol-water-contact.mjs node verify-sol-water-scene-cpu.mjs
+  python build-sol.py --water --only hq
+  python build-sol.py --water --only compact
+No external dependency downloads were needed for our test. The original negative and candidate positive results are preserved as JSON.
+
+## Native QA handoff, NOT executed on this CPU stage
+Do not launch Chromium until the exclusive slot is assigned. The extra driver verify-sol-water-offline.cjs uses actual file:// with offline context, fixed R16 camera/phase/exposure and two settled draws for every recorded pose. The original verify-sol-water.cjs and analyze-sol-water.py are preserved. Report the exact file SHA, native PNGs/receipt locally; do not send owner screenshots before the all-85 decision.
+
+Use separate WATER_PROOF subdirectories (SOL_CHROMIUM defaults to the already installed /tmp/chromium, can point to equivalent pinned Chromium executable):
+  WATER_PROOF=proof/final-hq-sources WATER_MODE=hq WATER_ORIENTATION=landscape WATER_SUITE=sources node verify-sol-water-offline.cjs
+  WATER_PROOF=proof/final-hq-motion WATER_MODE=hq WATER_ORIENTATION=landscape WATER_SUITE=motion node verify-sol-water-offline.cjs
+  WATER_PROOF=proof/final-compact-portrait WATER_MODE=compact WATER_ORIENTATION=portrait WATER_SUITE=switch node verify-sol-water-offline.cjs
+  WATER_PROOF=proof/final-compact-motion WATER_MODE=compact WATER_ORIENTATION=landscape WATER_SUITE=codec node verify-sol-water-offline.cjs
+  WATER_PROOF=proof/final-hq-portrait WATER_MODE=hq WATER_ORIENTATION=portrait WATER_SUITE=hero node verify-sol-water-offline.cjs
+  python analyze-sol-water-guarded.py proof --reference /authorized/local/reference.jpeg --parent-receipt SOL-A02-verification.json --require-complete
+
+Only the exact #414 donor receipt can be used via --parent-receipt; file SHA pinned and verified. Standalone water OFF must equal the actual published prior ON PNG hashes for equivalent orientations. For R18 or other integrated builds, **use freshly captured exact ancestor baseline files** via --baseline-hq and --baseline-compact; do not reuse the older #414 hashes. Never change masks/camera/exposure to obtain a pass. The original eight frozen thresholds remain identical. The guarded adapter additionally requires matched real captures and SHA verification, actual water-only source reflection negatives, world-normal near/far phase motion, W05 feature OFF and exact reON, 14 inherited Q05 contact phases, all seven matched HQ/Compact pairs ≥.995 SSIM (prior project gate), actual touchscreen selection/6 unique orientations and exact return. These are additional diagnostics/requirements, not replacements for artistic judgement.
+Important remaining limitations: signed contact atlas static, approximated 8.33 cm and three Y samples, depth test needed for thin geometry, damped analytic wave packets and approximate normals not a CFD solver, exact HQ/compact and full-scene art/collision/FPS/iPhone remain untested. Keep all criteria open until actual evidence.

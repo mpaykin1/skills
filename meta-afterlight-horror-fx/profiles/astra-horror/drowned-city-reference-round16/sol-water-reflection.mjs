@@ -1,7 +1,7 @@
 // Diagnostic isolation occurs solely inside the already existing mirrored render.
 export function makeWaterReflectionSources(T, root, cityBatchMeta, props) {
   const hidden = new Set();
-  const filters = new WeakMap();
+  let filters = new WeakMap();
   const owners = new Map();
   function role(object) {
     for (let node = object; node && node !== root; node = node.parent) {
@@ -18,6 +18,8 @@ export function makeWaterReflectionSources(T, root, cityBatchMeta, props) {
     else hidden.add(name);
   }
   function prepare() {
+    // Reinstallation after a source replacement must not reuse obsolete owner/index caches.
+    owners.clear();filters=new WeakMap();
     root.traverseVisible(mesh => {
       if (!mesh.isMesh) return;
       const spans = cityBatchMeta.get(mesh);
@@ -47,7 +49,7 @@ export function makeWaterReflectionSources(T, root, cityBatchMeta, props) {
   function apply(calibrateGlazing) {
     if (!hidden.size && !calibrateGlazing) return () => {};
     const hideLamp = hidden.has('lamp');
-    const key = [...hidden].filter(s=>s==='arches'||s==='city').sort().join('|');
+    const key = [...hidden].filter(s=>s==='arches'||s==='city'||s==='tram').sort().join('|');
     const restore = [];
     if (hideLamp) {
       for (const object of [props.lamp,...props.emitters]) {

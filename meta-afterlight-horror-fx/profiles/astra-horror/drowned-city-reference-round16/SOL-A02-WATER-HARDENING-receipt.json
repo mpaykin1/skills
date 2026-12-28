@@ -1,0 +1,343 @@
+{
+  "scope": "CPU only. Native suites have not run; W03/W04/W05/W07 not closed; no owner approval. The original SoL #418 is unchanged, candidate staged separately.",
+  "baseCommit": "ecf80ff9cfadeca8be49b6760a0510738854b886",
+  "olderParent": "25001a260c5fe71063e0489d815993f065aa06cd",
+  "onlyRuntimeFiles": {
+    "sol-water-contact.mjs": {
+      "oldSHA": "12a32b7c00bee5cdddfdc5502b6bafb5bd7c22b68e30e92c1eff62fdf56ccb6f",
+      "newSHA": "5724b8389f878805d9ac64c591068775d424504b05bbcc83121c5bc97350102b"
+    },
+    "sol-water-reflection.mjs": {
+      "oldSHA": "9595c2ad7973e714134a2e54a30d5e64818cd215dc89f211d935d3b50722933d",
+      "newSHA": "b7a39a1f35387a5db988b3a30fac6a2daa62d40b38d73ec99629de455e46b165"
+    }
+  },
+  "patch": {
+    "file": "SOL-A02-WATER-HARDENING.patch",
+    "sha256": "b56fd08863dfe0490d97cb6013c88ecf7e20a39af0c29f2d4e14aae469a894c1",
+    "bytes": 9296,
+    "allPostPatchBytesExact": true
+  },
+  "donorBuilds": {
+    "SOL-A02-Water-hq.html": {
+      "bytes": 424697,
+      "sha256": "b7dd6dd5eef385c40b72fe95ca74d1a48e457b5ad7d65684116f2d1f3962dfea"
+    },
+    "SOL-A02-Water-compact.html": {
+      "bytes": 424697,
+      "sha256": "8db5f8532fd1af4bbae4932317ceabc564e13d6d05325d0fd0e59f1ee8fc9307"
+    }
+  },
+  "candidateBuilds": {
+    "SOL-A02-Water-hq.html": {
+      "bytes": 425789,
+      "sha256": "12a93b13c9359912a126fa94ea37a60e9db718dfd01e821fabdbb8e654ad9b3a"
+    },
+    "SOL-A02-Water-compact.html": {
+      "bytes": 425789,
+      "sha256": "7e8e59403aaecdd35a7902e560a0c6928dd168cbb0032c5f8d3ff9c9e66ed203"
+    }
+  },
+  "originalQA": {
+    "equalOutput": true,
+    "originalResult": [
+      {
+        "slices": [
+          {
+            "level": 0.20701000000000003,
+            "occupied": 288,
+            "segments": 23
+          },
+          {
+            "level": 0.22501000000000002,
+            "occupied": 291,
+            "segments": 24
+          },
+          {
+            "level": 0.24301,
+            "occupied": 343,
+            "segments": 27
+          }
+        ],
+        "dry": [
+          -0.4784313725490197,
+          -0.4784313725490197,
+          -0.4784313725490197
+        ],
+        "open": [
+          0.3686274509803922,
+          0.3686274509803922,
+          0.3686274509803922
+        ],
+        "tide": [
+          2,
+          2,
+          -0.21176470588235285
+        ],
+        "moved": [
+          -0.4784313725490197,
+          -0.4784313725490197,
+          -0.4784313725490197
+        ]
+      },
+      {
+        "incident": {
+          "bytes": 32768,
+          "meshQueries": 2590,
+          "occluderMeshes": 1,
+          "probes": 8192,
+          "lampBlocked": 1157,
+          "moonBlocked": 270,
+          "lampProbes": 3463,
+          "moonTraceLimitM": 64,
+          "lampBlockers": {
+            "": 1157
+          }
+        },
+        "unblocked": 255,
+        "blocked": 0
+      }
+    ]
+  },
+  "adversarial": {
+    "disconnected open sheets do not create volume": {
+      "old": false,
+      "fixed": true
+    },
+    "same-owner overlapping solids union, not XOR": {
+      "old": false,
+      "fixed": true
+    },
+    "nested genuine hole remains open": {
+      "old": true,
+      "fixed": true
+    },
+    "mixed batch tram isolation and exact restoration": {
+      "old": false,
+      "fixed": true
+    },
+    "two source combination in mixed batch and glass intensity restored": {
+      "old": true,
+      "fixed": true
+    },
+    "cache key includes reenabled tram independently of city": {
+      "old": false,
+      "fixed": true
+    },
+    "lamp and glazing state exact restore": {
+      "old": true,
+      "fixed": true
+    },
+    "reprepare uses actual replacement indices": {
+      "old": false,
+      "fixed": true
+    },
+    "non-indexed mixed batch restore stays null": {
+      "old": true,
+      "fixed": true
+    }
+  },
+  "actualSourceArchitecture": {
+    "scope": "Actual arch/city/cable R16 source geometry, no full scene furniture/transmission/lighting/vegetation/native. Occupancy compares sign bytes; changed regions require integration native validation.",
+    "before": {
+      "meshes": 18963,
+      "triangles": 506946,
+      "sha256": "be3e730d2ba6e936131b21a4bef8c36030d7d05b3c8cbb41fb4dcabddcc8448d"
+    },
+    "after": {
+      "meshes": 18963,
+      "triangles": 506946,
+      "sha256": "be3e730d2ba6e936131b21a4bef8c36030d7d05b3c8cbb41fb4dcabddcc8448d"
+    },
+    "exactSource": true,
+    "old": {
+      "candidateMeshes": 286,
+      "atlasBytes": 3386880,
+      "slices": [
+        {
+          "level": 0.20701000000000003,
+          "segments": 2377,
+          "openRows": 1,
+          "occupied": 160680,
+          "owners": 252,
+          "ownersHash": "65cbdbf536c70d1b55a9f34c5b0e0d4274c625f017e9d2069431e9674746e37d"
+        },
+        {
+          "level": 0.22501000000000002,
+          "segments": 2283,
+          "openRows": 1,
+          "occupied": 154909,
+          "owners": 250,
+          "ownersHash": "6c2064cf335e4d57be03cce7887a3718cb0a2d7a21b35022abdbd12368080f89"
+        },
+        {
+          "level": 0.24301,
+          "segments": 2292,
+          "openRows": 1,
+          "occupied": 150292,
+          "owners": 256,
+          "ownersHash": "6fc6bc068d9cdc2f676ec66e660cacfb6d012a28c025838705649dfde22a4993"
+        }
+      ]
+    },
+    "next": {
+      "candidateMeshes": 286,
+      "atlasBytes": 3386880,
+      "slices": [
+        {
+          "level": 0.20701000000000003,
+          "segments": 2370,
+          "openRows": 1,
+          "closedContours": 269,
+          "rejectedSegments": 7,
+          "cancelledSegments": 0,
+          "occupied": 160680,
+          "owners": 252,
+          "ownersHash": "65cbdbf536c70d1b55a9f34c5b0e0d4274c625f017e9d2069431e9674746e37d"
+        },
+        {
+          "level": 0.22501000000000002,
+          "segments": 2276,
+          "openRows": 1,
+          "closedContours": 266,
+          "rejectedSegments": 7,
+          "cancelledSegments": 0,
+          "occupied": 154909,
+          "owners": 250,
+          "ownersHash": "6c2064cf335e4d57be03cce7887a3718cb0a2d7a21b35022abdbd12368080f89"
+        },
+        {
+          "level": 0.24301,
+          "segments": 2282,
+          "openRows": 1,
+          "closedContours": 268,
+          "rejectedSegments": 10,
+          "cancelledSegments": 0,
+          "occupied": 150292,
+          "owners": 256,
+          "ownersHash": "6fc6bc068d9cdc2f676ec66e660cacfb6d012a28c025838705649dfde22a4993"
+        }
+      ]
+    },
+    "changed": [
+      {
+        "section": 0,
+        "newDry": 0,
+        "newOpen": 0,
+        "byteChanges": 0,
+        "examples": []
+      },
+      {
+        "section": 1,
+        "newDry": 0,
+        "newOpen": 0,
+        "byteChanges": 0,
+        "examples": []
+      },
+      {
+        "section": 2,
+        "newDry": 0,
+        "newOpen": 0,
+        "byteChanges": 0,
+        "examples": []
+      }
+    ],
+    "cpuMs": {
+      "old": 578.681590000001,
+      "new": 652.3433969999987
+    },
+    "pointSamples": [
+      {
+        "x": -3.68,
+        "z": 1.1,
+        "old": [
+          2,
+          2,
+          2
+        ],
+        "new": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "x": -4.1,
+        "z": 3.5,
+        "old": [
+          -0.3686274509803922,
+          -0.3686274509803922,
+          -0.3686274509803922
+        ],
+        "new": [
+          -0.3686274509803922,
+          -0.3686274509803922,
+          -0.3686274509803922
+        ]
+      },
+      {
+        "x": 6.1,
+        "z": -6.6,
+        "old": [
+          0.6666666666666665,
+          0.6666666666666665,
+          0.6666666666666665
+        ],
+        "new": [
+          0.6666666666666665,
+          0.6666666666666665,
+          0.6666666666666665
+        ]
+      },
+      {
+        "x": -0.1,
+        "z": 1,
+        "old": [
+          2,
+          2,
+          2
+        ],
+        "new": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "x": 0.2,
+        "z": -22,
+        "old": [
+          0.9803921568627452,
+          2,
+          2
+        ],
+        "new": [
+          0.9803921568627452,
+          2,
+          2
+        ]
+      },
+      {
+        "x": 2.8,
+        "z": 3.2,
+        "old": [
+          2,
+          2,
+          2
+        ],
+        "new": [
+          2,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "nativeHarness": {
+    "source": "verify-sol-water-offline.cjs",
+    "analysis": "analyze-sol-water-guarded.py",
+    "syntaxChecked": true,
+    "fullNativeRun": false,
+    "frozenReferenceSHA": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239"
+  }
+}
