@@ -1,0 +1,10 @@
+# Approved scenes — exact transport, 28 Dec 2026
+This is a separate approved-baseline transport candidate, not an artistic change or new A02 acceptance. Owner requested maximal safe optimization of previously accepted Tower and Abyss. Original approved HTMLs remain immutable:
+- Warm and Cold Tower: #361 b8e73e311c0320499e1cac4f2009ba9cf2e88379, source pins #351/#358.
+- Abyss: #357 66e2ad7f83ce527fc6eeacb4c0abc5cadc4455ad.
+Use build_portable.py with a workspace root containing the three original files at paths specified in exact-receipt.json (rename downloaded A03 archival file to approved-baseline-A03-pressure.html). No geometry, lighting, material, texture, animation or quality settings changed. Original JS worker and runtime decoded bytes are identical. Compress combined worker/runtime with smallest tested standard gzip, encode Base91 using HTML-safe alphabet and CRC32/length guards; original startup worker is restored before executing source runtime. No network external deps.
+- Warm 265250→242906 B, cold 272796→249903 B, Abyss 277254→254046 B.
+- Native Chromium software file:// 6 cold contexts, actual worker/runtime hashes equal. 9 matched screenshots: 7 exact; cold landscape 50 and 34 pixels differ by at most 1/255; no claim beyond negligible observed renderer difference. Every scene changes actual pixels between phases. Native portrait/landscape and no JS/HTTP. Physical iPhone and GPU FPS not verified; no model reduction. Use archive originals as fallback.
+The actual QA script originally executed with same named baseline paths and output directory; raw screenshots kept private, hashes in native-receipt.json. Reproducing node verify-native.cjs requires Playwright and Chromium (adjust /tmp/chromium path to existing binary), sequential browser.
+
+Owner device report 28 Dec 12:53 Tbilisi: warm Tower opened; cold Tower initially displayed a white screen, then opened. Owner explicitly cancelled repair. Startup compatibility is observational only, not a timed or performance test. Future delivery filenames should use brief English versions, e.g. Tower1-v2.html. No approved source was modified.
