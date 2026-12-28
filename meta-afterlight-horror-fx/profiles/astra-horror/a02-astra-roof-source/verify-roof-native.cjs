@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),cry
 const angles=[[0,0],[Math.PI/2,0],[Math.PI,0],[-Math.PI/2,0],[0,1.32],[0,-1.32]],time=1.15;
 const aim=(eye,at)=>{const d=at.map((x,i)=>x-eye[i]);return [time,eye,[Math.atan2(d[0],-d[2]),Math.asin(d[1]/Math.hypot(...d))]]};
 const hall=[time,[.2,1.48,8.45],[-.055,.034]],portrait=[time,[.2,1.48,10.8],[.04,.035]],close=aim([5.1,6.3,2.85],[6.28,7.9,-.10]),glass=aim([-.72,8.32,-3.33],[-2.18,10.6,-5.25]),roof=aim([.48,5.8,4.88],[1,10.2,-.10]);
-const fastener=aim([6.86,6.285,-.85],[6.90,6.218,-.215]),splice=aim([6.66,9.12,-2.72],[7.18,9.0,-2.95]);
+const fastener=aim([6.69,6.32,-.925],[6.89,6.22,-.225]),splice=aim([6.531,8.824,-2.89],[7.151,9.014,-2.95]);
 const modes={compact:['compact','roof-proof',844,490],hq:['hq','roof-proof',844,490],portrait:['compact','roof-proof',390,844],base:['compact','roof-base&roof-proof',844,490],reon:['compact','roof-proof',844,490]};
 const requested=(process.env.MODE||'compact,base,hq,portrait,reon').split(',');
 (async()=>{const b=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
