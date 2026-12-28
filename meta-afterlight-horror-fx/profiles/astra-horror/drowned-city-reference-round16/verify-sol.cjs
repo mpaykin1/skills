@@ -75,4 +75,12 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
       }
     }
   } finally { await browser.close(); }
+  for (const [label, result] of Object.entries(results)) {
+    if (result.failure || result.errors.length || result.requests.length) process.exitCode = 1;
+    if (!label.startsWith('sol-') || !result.frames) continue;
+    const {off,on,reon} = result.frames;
+    const baseline = results[label.replace('sol-', 'original-')]?.frames.off;
+    if ((baseline && off?.sha256 !== baseline.sha256) || on?.sha256 !== reon?.sha256 ||
+        result.collision?.phases.some(phase => phase.otherSolidCrossings > 0)) process.exitCode = 1;
+  }
 })().catch(error => {console.error(error);process.exitCode=1;});
