@@ -21,8 +21,8 @@ function insetHole(P,margin){P=wound(P).p;return P.map((p,i)=>{let a=sub(p,P[(i+
 export function subjectMinusHole(A,B){A=wound(A).p;B=wound(B).p;let edges=[];const key=p=>p.map(v=>Math.round(v*1e8)).join(',');
  function clip(S,P,rev){for(let i=0;i<S.length;i++){let a=S[i],d=sub(S[(i+1)%S.length],a),ts=[0,1];for(let j=0;j<P.length;j++){let c=P[j],e=sub(P[(j+1)%P.length],c),det=cross(d,e);if(Math.abs(det)<1.e-13)continue;let v=sub(c,a),t=cross(v,e)/det,u=cross(v,d)/det;if(t>1e-9&&t<1-1e-9&&u>=-1e-9&&u<=1+1e-9)ts.push(t)}ts.sort((x,y)=>x-y);const at=t=>[a[0]+d[0]*t,a[1]+d[1]*t];for(let k=1;k<ts.length;k++){let l=ts[k-1],h=ts[k];if(h-l<1e-8)continue;if(inside(at((l+h)/2),P)===rev){let s=at(l),t=at(h);edges.push(rev?[t,s]:[s,t]);}}}}
  clip(A,B,false);clip(B,A,true);const loops=[];while(edges.length){let [a,b]=edges.pop(),k=key(a),p=[a];while(key(b)!==k){p.push(b);let i=edges.findIndex(([q])=>key(q)===key(b));if(i===-1)throw Error('unclosed fractured type');[,b]=edges.splice(i,1)[0];}if(p.length>=3)loops.push(p)}return loops;}
-export function installForgedClock(T,root){
- const all=[];root.traverse(o=>{if(o.isMesh)all.push(o)});const find=n=>{let o=root.getObjectByName(n);if(!o)throw Error('missing original clock part '+n);return o};if(root.userData.forged)throw Error('already installed');
+export function installForgedClock(T,root,crownAngle=.32,lugDelta=.135){
+ const all=[];root.traverse(o=>{if(o.isMesh)all.push(o)});const named={'layered front bezel and dial':'fallen station clock / bezel, dial and hands','independent broken glass retained in front rim':'fallen station clock / broken glazing'};const find=n=>{let o=root.getObjectByName(n)||root.getObjectByName(named[n]||n);if(!o)throw Error('missing original clock part '+n);return o};if(root.userData.forged)throw Error('already installed');
  const m={};for(const o of all){let n=o.material.name.replace('station-clock-','');if(!m[n])m[n]=o.material}const rec={baseMeshes:all.length,rimBreaks:[],chapterFillets:0,castReliefs:0,serifGlyphs:0,handPiercings:0,retainedGlass:0,sourceRemoved:[],newSolid:[],originalPlateZ:0.167};
  const clear=o=>{for(let c of [...o.children]){o.remove(c);c.traverse(x=>{if(x.isMesh)rec.sourceRemoved.push(x.name)})}};
  const shape=list=>{let s=new T.Shape();s.moveTo(...list[0]);for(let p of list.slice(1))s.lineTo(...p);s.closePath();return s};
@@ -51,6 +51,16 @@ export function installForgedClock(T,root){
  sprig(bezel,a,len,.883,1,scale,false,sprigN++);sprig(bezel,a+.035,len*.76,.935,-1,scale*.49,true,sprigN++);}
  // The original crown's pin is a solid-sided factory cylinder. Replace its own geometry
  // by a cast and fluted hollow shoulder, bounded by the original bearing radius and planes.
+ const crownMount=find('thick original style former mounting crown');
+ // Rotate only the collar's original seat around the cast housing axis. Never touch the
+ // selected world pose or the lower support. This puts the broken support to the left
+ // like the reference, rather than lost behind XII. Tested against actual pier triangles.
+ crownMount.position.applyAxisAngle(V(0,0,1),crownAngle);crownMount.rotation.z+=crownAngle;rec.crownSeatAzimuthDelta=crownAngle;
+ // The original removable upper-left clamp shares this circumference. Adjust only that clamp
+ // on its seat to avoid the newly positioned collar; the two ground-bearing feet do not move.
+ const clampSeat=all.find(o=>o.name==='heavy cast mounting lug block'&&o.parent.position.x<0&&o.parent.position.y>0)?.parent;
+ if(!clampSeat)throw Error('missing original upper-left clamp');
+ clampSeat.position.applyAxisAngle(V(0,0,1),lugDelta);clampSeat.rotation.z+=lugDelta;rec.upperClampAzimuthDelta=lugDelta;
  const pin=find('crown former pin guide');{let pp=[],uv=[],ix=[],N=96,K=11,P=[[.03,-.0425],[.090,-.0425],[.104,-.038],[.102,-.030],[.097,-.02],[.092,.009],[.095,.022],[.098,.032],[.094,.0425],[.03,.0425],[.03,-.0425]];
  for(let j=0;j<=N;j++){let a=j*tau/N;for(let [r,y]of P){let reed=(r>.08?1:0)*.0061*(.5+.5*Math.cos(12*a+.18*Math.sin(3*a)))**3*clamp((.041-Math.abs(y))/.016);let R=r-reed;pp.push(R*Math.cos(a),y,R*Math.sin(a));uv.push(j/N,(y+.0425)/.085)}}
  for(let j=0;j<N;j++)for(let k=0;k<K-1;k++){let a=j*K+k,b=(j+1)*K+k;ix.push(a,b,b+1,a,b+1,a+1)}pin.geometry=solid(pp,uv,ix);rec.crown={reedCount:12,throughBoreDiameter:.06,originalGroup:pin.parent.name,originalHeight:.085};}
