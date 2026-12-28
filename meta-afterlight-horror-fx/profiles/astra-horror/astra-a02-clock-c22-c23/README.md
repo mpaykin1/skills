@@ -1,0 +1,17 @@
+# A02: station-clock casting and fractured enamel, C22/C23
+
+Independent candidate built on the exact selected R16 of Drowned City, not Tower, Abyss or Violet. Do not change the confirmed clock pose, scene exposure, camera, lamps, terrain, graph outside the clock, or any frozen test tolerance.
+
+Reference: owner-provided IMG_7683(2).jpeg, SHA-256 b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239, in the [authorized handoff](https://github.com/mpaykin1/skills/tree/cc1f4f4ad3e27d41012ab13bd5a02c8564107c41/meta-afterlight-horror-fx/profiles/astra-horror/sol-a02-handoff). No image pixel pasted into the artwork. All additions are source geometry or deterministic material code.
+
+- Examined the actual reference and R16 hero, neutral inspection and reverse. Original: large black tapered Roman letters occupying a broad band, aged pale mineral dial, irregular black fracture, a restrained glass glint, heavy ornamented bronze and a stepped crown. R16 had small spindly glyphs, olive vertical streaks, solid paddle hands and repeated pale glass wedges that competed with the actual aperture.
+- C22: retained the existing casting, casing depth, rear, crown mount and world placement. Broken portions of two actual rolled metal bands now end in closed cross-sections. The fluted crown bearing uses the original shaft and carries the ring. Cast relief follows the old bezel's real surface; sections vary. Pane fragments are separate solids clamped by the metal bezel rather than white triangular decals.
+- C23: closed serif letterforms, chapter fillets paired with the original 60 ticks and two pierced wrought-metal hands. An actual boundary difference cuts the numeral V against the existing missing enamel. Fine hairlines are baked from the old fracture curves, not intersecting black tubes. The original 25 mm enamel break and recessed backing remain real.
+- Scope: one 828×481 scene artwork, not a back or underside reference. Reverse hardware is not claimed to match unseen details. Physical iPhone, full dynamics, object-level parity with all 85, and owner approval are not implied.
+- Non-regression: selected R16 uses route safety radius 0.24 m, min center distance 0.8427587 m and comfort target 0.9 m: the comfort gate is already below target and is not relaxed here.
+
+## Reconstruct
+1. Start from complete source of exact #407, d984ba6f7d7db6f6a77f488e2fbe031dbd295db6. Follow its pinned Three.js 0.160.0 and esbuild 0.25.12 dependency layout. Make an independent sibling directory or clean working copy; do not touch R16 in place.
+2. Copy the tiny standalone module clock-forged-relief.mjs into the copy, and apply integration.patch there with git apply. Run its existing python build.py. The normal entry uses the new clock; ?clock-art-off reconstructs the unmodified R16 scene at startup.
+3. Place the QA drivers beside the copy's clock-module.mjs; mkdir -p qa. node clock-solid-audit.mjs enumerates changed solid topology and physical joins; node inspect-clock-projection.mjs returns 120 circle points in the frozen full-scene camera. CLOCK_MODES=off,compact,hq,portrait,reon node verify-clock-native.cjs uses actual Chromium. Drivers resolve R16 as ../drowned-city-reference-round16.
+4. No PASS from a test count, checkboxes or tight HQ vs compact SSIM: compare the actual installed scene to the author art. Author review is a separate decision. Do not overwrite approved scenes.
