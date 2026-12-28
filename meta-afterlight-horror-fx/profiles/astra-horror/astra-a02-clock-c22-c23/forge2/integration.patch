@@ -1,0 +1,27 @@
+--- a/entry-head.mjs
++++ b/entry-head.mjs
+@@ -25,3 +25,5 @@
+ import {installHangingCableSource} from './hanging-cable-source.mjs';
+ 
+ import {installTramWeatheredEnamel} from './tram-weathered-enamel.mjs';
++
++import {installForgedClock} from './clock-forged-relief.mjs';
+--- a/entry-tail.mjs
++++ b/entry-tail.mjs
+@@ -212,6 +212,16 @@
+   window.masonryMacro=(kind,mode)=>{let a=masonryLayers.chosen.filter(v=>v.r.kind===kind&&v.r.owner==='arcade pier 1'&&v.r.world[1]>=.7&&v.r.world[1]<4.2);if(!a.length)a=masonryLayers.chosen.filter(v=>v.r.kind===kind&&/bay 1$/.test(v.r.owner));if(!a.length)a=masonryLayers.chosen.filter(v=>v.r.kind===kind);a.sort((x,y)=>(y.r.actualRecess??.1)-(x.r.actualRecess??.1));const q=a[0];if(!q)throw Error('no masonry macro '+kind);const p=q.o,force=kind==='lime-through-flake'?p.parent:p,save=p.geometry;p.geometry=mode===0?q.src:q.dst;root.updateMatrixWorld(true);startInspect({object:p,faceIndex:0},force);p.geometry=save;const n=new T.Vector3(0,0,1).transformDirection(p.matrixWorld),angle=Math.atan2(n.z,n.x),dist=Math.max(.35,inspect.dist);inspect.angle=angle;inspect.el=.10;inspect.dist=dist*.82;draw(lastTime,0);return {kind,mode,angle,dist:inspect.dist,selected:state.selected,record:q.r};};
+  }
+  // QA-only original physical source mesh representatives (no additional world geometry).
++ const clockForgeActive=!new URLSearchParams(location.search).has('clock-art-off');
++ if(clockForgeActive){
++   const previousClockMeshes=new Set();fallenClock.traverse(o=>{if(o.isMesh)previousClockMeshes.add(o)});
++   const firstClockCollider=colliders.findIndex(o=>previousClockMeshes.has(o));
++   if(firstClockCollider<0)throw Error('real clock collider registry missing');
++   state.clockArt=installForgedClock(T,fallenClock);
++   const current=[];fallenClock.traverse(o=>{if(o.isMesh&&visibleTree(o)&&!o.userData.flexible)current.push(o)});
++   for(let i=colliders.length-1;i>=0;i--)if(previousClockMeshes.has(colliders[i]))colliders.splice(i,1);
++   colliders.splice(firstClockCollider,0,...current);state.clockArt.colliderRegistry={before:previousClockMeshes.size,after:current.length,retired:[...previousClockMeshes].filter(o=>!current.includes(o)).length};
++ }else state.clockArt={enabled:false};
+  // R14 final R13 masonry geometry is now installed. Independently revalidate the selected clock against actual final collision triangles before optical/rain source indexes. No geometry or material edits.
+  if(!clockSearchQA&&(state.clockComposition.enabled||clockProofQA)){
+    const selectedOriginal={position:fallenClock.position.toArray(),rotation:fallenClock.rotation.toArray().slice(0,3),scale:fallenClock.scale.toArray()};
