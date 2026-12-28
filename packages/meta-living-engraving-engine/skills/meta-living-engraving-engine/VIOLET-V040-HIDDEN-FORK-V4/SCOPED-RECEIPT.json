@@ -1,0 +1,205 @@
+{
+  "status": "V040 NEEDS_REWORK — optional CPU-only hidden-fork v4, exact v2 preserved",
+  "base": {
+    "v2PR": "https://github.com/mpaykin1/skills/pull/438",
+    "v2Commit": "567f8683abef113ece973e0b4e51e685d8b9db73",
+    "originalSolR2Commit": "aaca77595ea6868efc474cd48708222076f743aa",
+    "authorizedMasterSHA256": "923fd4a9c92065529da927d20200dbf85cf90444d13b71d9fc7c5cfae3258a4b",
+    "exactRootV2CodeSHA256": "4940d66542e1d6f7d452755175aaf64a66a28f2950b3cf8fa25fb1c74a8cb7d3",
+    "exactWitnessSHA256": "26d49f16e70e00af36d1a5b034c8b0f7c23e5c3b18f2912163245c41c2cce8ce",
+    "allThreeRootV2ReceiptEqual": true
+  },
+  "rejectedV3": {
+    "status": "REJECTED: new hidden cap intersects existing moving vine",
+    "newDynamicPairSeed7AcrossSixPhases": [
+      "7:branch:7",
+      "vine:403"
+    ],
+    "priorAllowedCallbacksEachPhase": 13,
+    "priorUnplanned": 0,
+    "newUnplannedCapWitnessByPhase": [
+      14,
+      14,
+      12,
+      12,
+      12,
+      14
+    ],
+    "newRetainedSideWitnessByPhase": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "v4TargetRestoredOriginalSteps": 22,
+    "v4TargetUnplannedEveryPhase": 0
+  },
+  "v4Candidate": {
+    "total": {
+      "rays": 27261,
+      "rejectedRays": 1257,
+      "triangleWitnessCalls": 333766,
+      "uncertainTriangleWitness": 0,
+      "prefixBoundaryReject": 0,
+      "detachedReject": 0,
+      "newCapSelfOracleCalls": 44244,
+      "newCapUncertain": 0,
+      "newCapSelfReject": 26,
+      "newCapVineSweptCandidates": 111,
+      "newCapVinePhaseChecks": 542,
+      "newCapVineWitnessCalls": 21578,
+      "newCapVineUncertain": 0,
+      "newCapVineReject": 26,
+      "dependencyHold": 0,
+      "leafBranchUnchanged": 3024,
+      "childAnchorsVerified": 4032,
+      "vineSocketsVerified": 2075,
+      "vineEndSocketsVerified": 185,
+      "trimmedBranches": 75,
+      "removedHiddenSourceRings": 81,
+      "removedHiddenSourceVertices": 901,
+      "removedHiddenSourceTriangles": 1802,
+      "retainedBranchSideTriangles": 28254
+    },
+    "staticPairsRemoved": 34,
+    "staticRemovedByClass": {
+      "branch/branch": 25,
+      "branch/trunk": 7,
+      "arch/branch": 2
+    },
+    "staticPairsAdded": 0,
+    "staticSelfSpansRemoved": 4,
+    "staticSelfAdded": 0,
+    "dynamicPhasePairsRemoved": 55,
+    "dynamicPairsAdded": 0,
+    "allTerrainContactsExact": true,
+    "retainedSourceArraysExact": true,
+    "allVineLeafArraysExact": true,
+    "allDependentAnchorsExact": true,
+    "newContactThresholdsUnchanged": true,
+    "seeds": [
+      {
+        "seed": 45173,
+        "trimmedBranches": 26,
+        "hiddenRings": 30,
+        "hiddenTriangles": 652,
+        "staticOriginalV2V4": [
+          605,
+          583,
+          574
+        ],
+        "selfOriginalV2V4": [
+          245,
+          243,
+          241
+        ],
+        "dynamicV2": [
+          599,
+          606,
+          599,
+          590,
+          595,
+          602
+        ],
+        "dynamicV4": [
+          599,
+          606,
+          599,
+          590,
+          595,
+          602
+        ],
+        "newPairs": 0,
+        "terrainContacts": {
+          "intentional": 84,
+          "unplanned": 0,
+          "examples": []
+        }
+      },
+      {
+        "seed": 7,
+        "trimmedBranches": 19,
+        "hiddenRings": 20,
+        "hiddenTriangles": 456,
+        "staticOriginalV2V4": [
+          625,
+          588,
+          581
+        ],
+        "selfOriginalV2V4": [
+          250,
+          245,
+          245
+        ],
+        "dynamicV2": [
+          626,
+          616,
+          607,
+          606,
+          613,
+          628
+        ],
+        "dynamicV4": [
+          622,
+          614,
+          605,
+          603,
+          609,
+          624
+        ],
+        "newPairs": 0,
+        "terrainContacts": {
+          "intentional": 84,
+          "unplanned": 0,
+          "examples": []
+        }
+      },
+      {
+        "seed": 920104,
+        "trimmedBranches": 30,
+        "hiddenRings": 31,
+        "hiddenTriangles": 694,
+        "staticOriginalV2V4": [
+          654,
+          621,
+          603
+        ],
+        "selfOriginalV2V4": [
+          265,
+          261,
+          259
+        ],
+        "dynamicV2": [
+          693,
+          698,
+          680,
+          695,
+          689,
+          687
+        ],
+        "dynamicV4": [
+          687,
+          692,
+          674,
+          689,
+          683,
+          681
+        ],
+        "newPairs": 0,
+        "terrainContacts": {
+          "intentional": 84,
+          "unplanned": 0,
+          "examples": []
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Highest repeated branch-vine crossings cannot be repaired by deleting or moving visible vines without violating original attachment, silhouette and motion; left unresolved.",
+    "Only completely hidden prefixes proven by actual parent containment and endpoint contact, no removal of visible-facing branch ring, no third-order leaf branches changed. Exact array and topology source side-face replay; local new caps differ, not yet native/pixel art proof.",
+    "Actual 3 seeds×6 sampled phases, not arbitrary seed or continuous collision proof. Full V040 remains 574/581/603 static unplanned and 241/245/259 self spans. Do not integrate into Violet8 or replace Sol R2.",
+    "No private donor profile, owner model, source HTML, screenshot or licensed donor motion included."
+  ]
+}
