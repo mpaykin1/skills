@@ -1,0 +1,236 @@
+--- a/sol-water-light.mjs
++++ b/sol-water-light.mjs
+@@ -20,9 +20,83 @@
+   return selected??{point:lamp,name:'direct lamp',material:'actual point source'};
+ }
+ 
++// Finite secondary emitter from the actual outward-facing pane triangles.
++// Every pane contributes true geometry area and incident lamp irradiance. Source
++// energy is normalized once before occlusion; blocked panes never transfer their
++// power to surviving panes. Compact medoids approximate angular specular lobes,
++// while visibility is ray traced per constituent pane (not only each medoid).
++export function selectTransmittedLampArea(T,kiosk,glass,lamp,maxLobes=8) {
++  const V=()=>new T.Vector3(),center=kiosk.getWorldPosition(V()),panes=[];
++  kiosk.updateMatrixWorld(true);
++  const internalSolids=[];kiosk.traverseVisible(o=>{if(o.isMesh&&!o.userData.flexible&&!o.material?.transparent&&!o.material?.isMeshBasicMaterial&&!Array.isArray(o.material)){o.geometry.computeBoundingBox();internalSolids.push(o);}});
++  const sourceRay=new T.Raycaster();let internalRays=0,internalBlocked=0;const blockedBy={};
++  const reachesPane=(point,dist,direction)=>{
++    sourceRay.set(lamp,direction);sourceRay.near=.004;sourceRay.far=dist-.002;internalRays++;
++    if(sourceRay.far<=sourceRay.near)return true;
++    const hits=sourceRay.intersectObjects(internalSolids,false);
++    if(!hits.length)return true;internalBlocked++;const name=hits[0].object.name||'opaque kiosk triangle';blockedBy[name]=(blockedBy[name]??0)+1;return false;
++  };
++  kiosk.traverseVisible(mesh=>{
++    if(!mesh.isMesh||!glass.has(mesh.material)||!mesh.material?.emissive||!(mesh.material.emissiveIntensity>0))return;
++    const geo=mesh.geometry,pos=geo.attributes.position,index=geo.index;
++    if(!pos)return;
++    const radial=mesh.getWorldPosition(V()).sub(center);radial.y=0;if(radial.lengthSq()<1e-12)return;radial.normalize();
++    const faces=[],mean=V(),meanNormal=V();let area=0,power=0,litArea=0;
++    const a=V(),b=V(),c=V(),u=V(),v=V(),n=V(),pt=V(),to=V();
++    const trCount=(index?.count??pos.count)/3;
++    const material=mesh.material;
++    const transmission=Math.max(0,1-(material.opacity??0));
++    // Base transmitted lamp only; runtime warm-material scatter increment remains
++    // in the existing planar reflection path, not double-counted in the area lobe.
++    const intensity=.2126*material.emissive.r+.7152*material.emissive.g+.0722*material.emissive.b;
++    for(let i=0;i<trCount;i++){
++      const ia=index?index.getX(i*3):i*3,ib=index?index.getX(i*3+1):i*3+1,ic=index?index.getX(i*3+2):i*3+2;
++      a.fromBufferAttribute(pos,ia).applyMatrix4(mesh.matrixWorld);b.fromBufferAttribute(pos,ib).applyMatrix4(mesh.matrixWorld);c.fromBufferAttribute(pos,ic).applyMatrix4(mesh.matrixWorld);
++      n.crossVectors(u.subVectors(b,a),v.subVectors(c,a));const twice=n.length();
++      if(twice<1e-12)continue;n.divideScalar(twice);
++      if(n.dot(radial)<.8)continue; // only actual outward main face, no edge/back double count
++      pt.copy(a).add(b).add(c).multiplyScalar(1/3);
++      to.subVectors(pt,lamp);const d=to.length();if(d<.001)continue;to.divideScalar(d);
++      const A=twice*.5,w=A*Math.max(0,n.dot(to))*transmission*intensity/(d*d);
++      area+=A;
++      if(!(w>0)||!reachesPane(pt,d,to))continue;
++      faces.push({point:pt.clone(),normal:n.clone(),area:A,power:w,triangle:i});
++      litArea+=A;power+=w;mean.addScaledVector(pt,w);meanNormal.addScaledVector(n,w);
++    }
++    if(!faces.length||!(power>0))return;
++    mean.divideScalar(power);meanNormal.normalize();
++    // Select a real triangle centroid nearest the irradiance-weighted centroid.
++    // A centroid on a broken or concave shard is never invented outside its mesh.
++    let f=faces[0],score=Infinity;for(const q of faces){const e=q.point.distanceToSquared(mean);if(e<score){score=e;f=q;}}
++    const sample=f.point.clone().addScaledVector(f.normal,.002);
++    panes.push({id:panes.length,name:mesh.name,bay:mesh.parent?.name??'',material:material.name,area,litArea,rawPower:power,
++      point:sample,normal:meanNormal,faceNormal:f.normal,triangle:f.triangle,triangleCenter:f.point,triangleCount:faces.length});
++  });
++  const totalRawPower=panes.reduce((n,p)=>n+p.rawPower,0);
++  if(!(totalRawPower>0))return {panes:[],clusters:[],receipt:{enabled:false,reason:'no actual outward lit pane triangles',internalRays,internalBlocked,blockedBy}};
++  for(const p of panes)p.weight=p.rawPower/totalRawPower;
++  const averageArea=panes.reduce((n,p)=>n+p.area,0)/panes.length;
++  const metric=(a,b)=>a.point.distanceToSquared(b.point)+averageArea*2*(1-Math.max(-1,Math.min(1,a.normal.dot(b.normal))));
++  const K=Math.min(maxLobes,panes.length),medoids=[panes.reduce((a,b)=>a.weight>=b.weight?a:b)];
++  while(medoids.length<K){let best=null,score=-1;for(const p of panes){if(medoids.includes(p))continue;const v=p.weight*Math.min(...medoids.map(q=>metric(p,q)));if(v>score){score=v;best=p;}}medoids.push(best);}
++  const assign=()=>{const g=medoids.map(()=>[]);for(const p of panes){let k=0,d=Infinity;for(let j=0;j<medoids.length;j++){const e=metric(p,medoids[j]);if(e<d){d=e;k=j;}}g[k].push(p);}return g;};
++  // Deterministic weighted k-medoids; representatives always remain on real panes.
++  for(let i=0;i<3;i++){const g=assign();for(let k=0;k<K;k++){if(!g[k].length)continue;let q=medoids[k],best=Infinity;for(const p of g[k]){const e=g[k].reduce((a,v)=>a+v.weight*metric(p,v),0);if(e<best){best=e;q=p;}}medoids[k]=q;}}
++  const groups=assign(),clusters=groups.map((members,k)=>{
++    const weight=members.reduce((a,p)=>a+p.weight,0);for(const p of members)p.cluster=k;
++    const m=medoids[k];return{index:k,weight,point:m.point.clone(),normal:m.normal.clone(),medoidPane:m.id,
++      panes:members.map(p=>p.id),rmsPositionM:Math.sqrt(members.reduce((a,p)=>a+p.weight*p.point.distanceToSquared(m.point),0)/Math.max(1e-12,weight))};
++  });
++  const totalWeight=clusters.reduce((a,c)=>a+c.weight,0);
++  return {panes,clusters,receipt:{enabled:true,paneCount:panes.length,clusterCount:clusters.length,actualSurfaceAreaM2:panes.reduce((a,p)=>a+p.area,0),actualLitAreaM2:panes.reduce((a,p)=>a+p.litArea,0),internalRays,internalBlocked,internalBlockers:blockedBy,totalRawPower,totalWeight,
++    maxWeightConservationError:Math.abs(totalWeight-1),actualRepresentativeTriangleCount:panes.reduce((a,p)=>a+p.triangleCount,0),
++    panes:panes.map(p=>({...p,point:p.point.toArray(),normal:p.normal.toArray(),faceNormal:p.faceNormal.toArray(),triangleCenter:p.triangleCenter.toArray()})),
++    clusters:clusters.map(c=>({...c,point:c.point.toArray(),normal:c.normal.toArray()}))}};
++}
++
+ // Binary source-visibility probes at the water surface, traced against the
+ // actual opaque scene meshes. Linear texture sampling softens the probe edge.
+-export function buildWaterLightVisibility(T, root, level, lamp, moon, lampFixture) {
++export function buildWaterLightVisibility(T, root, level, lamp, moon, lampFixture, areaSource=null) {
+   const origin = [-8,-20];
+   const span = [17,34];
+   const width = 64;
+@@ -104,7 +178,50 @@
+   texture.minFilter=texture.magFilter=T.LinearFilter;
+   texture.generateMipmaps=false;
+   texture.needsUpdate=true;
+-  return {texture,origin,span,receipt:{bytes:bytes.length,meshQueries,occluderMeshes:meshes.length,probes:width*height,
++  const scalar={texture,origin,span,receipt:{bytes:bytes.length,meshQueries,occluderMeshes:meshes.length,probes:width*height,
+     lampBlocked,moonBlocked,lampProbes,moonTraceLimitM:64,
+     lampBlockers:Object.fromEntries(Object.entries(blockers).sort((a,b)=>b[1]-a[1]).slice(0,12))}};
++  // The exact scalar texture and receipt have already been finalized; all extra
++  // ray queries below are independent. Cold/live area OFF remains original R2.
++  if(!areaSource?.panes?.length||!areaSource.clusters.length)return scalar;
++  const radius=9, pitch=Math.max(span[0]/width,span[1]/height);
++  // Physical domain from actual emitter extent + the inherited 9m local light
++  // trace range, not a hand-selected world/image ROI.
++  const px=areaSource.panes.map(p=>p.point.x),pz=areaSource.panes.map(p=>p.point.z);
++  const aOrigin=[Math.min(...px)-radius,Math.min(...pz)-radius],aSpan=[Math.max(...px)-Math.min(...px)+2*radius,Math.max(...pz)-Math.min(...pz)+2*radius];
++  const aw=Math.ceil(aSpan[0]/pitch),ah=Math.ceil(aSpan[1]/pitch);
++  if(aw>128||ah>128)throw Error('finite emitter visibility atlas exceeds inherited local resolution budget');
++  const bits=[new Uint8Array(aw*ah*4),new Uint8Array(aw*ah*4)],clearBits=[new Uint8Array(aw*ah*4),new Uint8Array(aw*ah*4)];
++  const K=areaSource.clusters.length,acc=new Float64Array(K),unocc=new Float64Array(K),tally=areaSource.panes.map(p=>({id:p.id,traced:0,blocked:0,visible:0,backFacing:0,outOfRange:0}));
++  const beforeQueries=meshQueries,dir=new T.Vector3(),dummy=new T.Vector3();let areaRays=0,blockedRays=0,rawVisible=0,rawClear=0,maxEncodingError=0;
++  for(let z=0;z<ah;z++)for(let x=0;x<aw;x++){
++    position.set(aOrigin[0]+(x+.5)*aSpan[0]/aw,level+.013,aOrigin[1]+(z+.5)*aSpan[1]/ah);
++    acc.fill(0);unocc.fill(0);
++    for(const p of areaSource.panes){
++      const t=tally[p.id],dist=dir.subVectors(position,p.point).length();if(dist>=radius||dist<.003){t.outOfRange++;continue;}
++      dir.divideScalar(dist);const cosine=p.normal.dot(dir);if(cosine<=0){t.backFacing++;continue;}
++      // Normalized Lambertian outward emission: hemispheric average of 2cos(theta) is 1.
++      // Fade near the inherited finite trace radius; no energy redistribution after occlusion.
++      const f=Math.max(0,Math.min(1,(radius-dist)/(.10*radius))),roll=f*f*(3-2*f),power=p.weight*2*cosine*roll;
++      unocc[p.cluster]+=power;rawClear+=power;
++      // Actual per-pane ray, all opaque triangle blockers (including fixture),
++      // stopping just short of the real external emitting face, no clear fallback.
++      ray.set(position,dummy.subVectors(p.point,position).divideScalar(dist));ray.near=.022;ray.far=dist-.002;
++      const isBlocked=ray.far>ray.near&&blocked(bvh,false);t.traced++;areaRays++;
++      if(isBlocked){t.blocked++;blockedRays++;continue;}t.visible++;acc[p.cluster]+=power;rawVisible+=power;
++    }
++    const offset=4*(z*aw+x);
++    for(let k=0;k<K;k++){
++      const weight=areaSource.clusters[k].weight,encode=v=>Math.round(255*Math.max(0,Math.min(1,v/Math.max(1e-12,2*weight))));
++      const a=encode(acc[k]),b=encode(unocc[k]);bits[k>>2][offset+(k&3)]=a;clearBits[k>>2][offset+(k&3)]=b;
++      maxEncodingError=Math.max(maxEncodingError,Math.abs(a/255*2*weight-acc[k]),Math.abs(b/255*2*weight-unocc[k]));
++    }
++  }
++  const mk=data=>{const tx=new T.DataTexture(data,aw,ah,T.RGBAFormat);tx.minFilter=tx.magFilter=T.LinearFilter;tx.generateMipmaps=false;tx.needsUpdate=true;return tx;};
++  scalar.area={visible:bits.map(mk),clear:clearBits.map(mk),origin:aOrigin,span:aSpan,radius,
++    clusters:areaSource.clusters,receipt:{...areaSource.receipt,grid:[aw,ah],gridOrigin:aOrigin,gridSpan:aSpan,pitchEstimateM:pitch,radiusM:radius,
++      actualPaneRays:areaRays,blockedPaneRays:blockedRays,visiblePaneRays:areaRays-blockedRays,extraTriangleMeshQueries:meshQueries-beforeQueries,
++      rawVisiblePowerSum:rawVisible,rawUnoccludedPowerSum:rawClear,maxEncodingError,perPane:tally,atlasBytes:aw*ah*16,
++      scope:'actual pane triangles, area/incident/transmission weights normalized before occlusion; per-pane actual visibility and directional power packed by real medoids; scalar map/receipt unchanged'}};
++  return scalar;
+ }
+--- a/water-optics.mjs
++++ b/water-optics.mjs
+@@ -1,4 +1,4 @@
+-import {buildWaterLightVisibility,selectTransmittedLamp} from './sol-water-light.mjs';
++import {buildWaterLightVisibility,selectTransmittedLamp,selectTransmittedLampArea} from './sol-water-light.mjs';
+ import {buildWaterContact} from './sol-water-contact.mjs';
+ // A02 original depth-aware calm rain-flooded basin. Three r160 Reflector remains the optical source.
+ // Actual below-water color/depth prior to blending, common clock driving geometry and normal.
+@@ -11,7 +11,13 @@
+  // The opaque lower wall fully occludes the direct lamp at water height.
+  // Reuse the existing transmitting pane as the secondary areal emitter.
+  const windowLight=selectTransmittedLamp(T,opts.kiosk,opts.glazing,opts.reflectionGuide,opts.lampPosition);
+- const visibility=buildWaterLightVisibility(T,root,level,windowLight.point,opts.moonPosition,opts.lampFixture);
++ const areaSource=selectTransmittedLampArea(T,opts.kiosk,opts.glazing,opts.lampPosition,8);
++ const visibility=buildWaterLightVisibility(T,root,level,windowLight.point,opts.moonPosition,opts.lampFixture,areaSource);
++ const area=visibility.area,areaEnabled=!!area&&!new URLSearchParams(location.search).has('area-lamp-base');
++ waterState.areaLampEnabled=areaEnabled;
++ waterState.areaLamp=area?.receipt??areaSource.receipt;
++ const areaDummy=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);areaDummy.needsUpdate=true;
++ const areaPoints=Array.from({length:8},(_,i)=>{let c=area?.clusters[i];return c?new T.Vector4(c.point.x,c.point.y,c.point.z,c.weight):new T.Vector4();});
+  waterState.transmittedLamp={...windowLight,point:windowLight.point.toArray()};
+  waterState.visibility=visibility.receipt;
+  const rects=opts.contacts.map(o=>{const b=new T.Box3().setFromObject(o);return new T.Vector4(b.min.x,b.min.z,b.max.x,b.max.z)}).slice(0,8);
+@@ -21,6 +27,10 @@
+  solWater:{value:1},depthFilter:{value:1},useIncident:{value:1},solContact:{value:contact.texture},solOrigin:{value:new T.Vector2(...contact.origin)},
+  solSpan:{value:new T.Vector2(...contact.span)},solSwell:{value:contact.swell},
+  incidentLight:{value:visibility.texture},incidentOrigin:{value:new T.Vector2(...visibility.origin)},
++ areaLamp:{value:areaEnabled?1:0},areaPoints:{value:areaPoints},
++ areaVis0:{value:area?.visible[0]??areaDummy},areaVis1:{value:area?.visible[1]??areaDummy},
++ areaClear0:{value:area?.clear[0]??areaDummy},areaClear1:{value:area?.clear[1]??areaDummy},
++ areaOrigin:{value:new T.Vector2(...(area?.origin??[0,0]))},areaSpan:{value:new T.Vector2(...(area?.span??[1,1]))},
+  incidentSpan:{value:new T.Vector2(...visibility.span)},reflectedDepth:{value:null},mirrorSize:{value:new T.Vector2(640,640)},reflectionLamp:{value:1},reflectionMoon:{value:1},
+  debugMode:{value:0},useReflection:{value:1},useTransmission:{value:1},rainEnabled:{value:1},moonGlint:{value:1},contactRects:{value:rects},
+  transmittedLampPosition:{value:windowLight.point},lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
+@@ -80,6 +90,8 @@
+  `,fragmentShader:low+`
+  uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth,reflectedDepth; uniform vec2 mirrorSize;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
+  uniform sampler2D incidentLight; uniform vec2 incidentOrigin,incidentSpan;
++ uniform float areaLamp;uniform vec4 areaPoints[8];
++ uniform sampler2D areaVis0,areaVis1,areaClear0,areaClear1;uniform vec2 areaOrigin,areaSpan;
+  uniform float reflectionLamp,reflectionMoon,depthFilter,useIncident,sourceWarm,sourceCold,useReflection,useTransmission,moonGlint,waterLevel,debugMode;uniform vec3 lampPosition,moonPosition,transmittedLampPosition;
+  varying vec4 vUv;varying vec3 wp;varying float vd;
+  float h12(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+@@ -144,6 +156,35 @@
+    // Reflected depth is obliquely clipped. The depth ratio is an edge cue, not metric range.
+    float delta=abs(tapDepth-centerDepth)/max(.1,centerDepth);
+    return 1.-.91*smoothstep(.025,.19,delta);
++ }
++ // The weighted angular power maps contain actual per-pane sampled outward
++ // radiance and occlusion (0..2 normalized Lambertian distribution). They
++ // are independent of reflected camera and always share the same local source.
++ float areaChannel(vec4 a,vec4 b,int k){
++   if(k==0)return a.r;if(k==1)return a.g;if(k==2)return a.b;if(k==3)return a.a;
++   if(k==4)return b.r;if(k==5)return b.g;if(k==6)return b.b;return b.a;
++ }
++ float finiteGlazingLocal(vec3 V,vec3 N,vec2 p){
++   vec2 uv=(p-areaOrigin)/areaSpan;
++   if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
++   vec4 av=mix(texture2D(areaClear0,uv),texture2D(areaVis0,uv),useIncident);
++   vec4 bv=mix(texture2D(areaClear1,uv),texture2D(areaVis1,uv),useIncident);
++   float total=0.;
++   for(int k=0;k<8;k++){
++     float w=areaPoints[k].w;float incident=2.*areaChannel(av,bv,k);
++     if(w>0.&&incident>0.){
++       vec3 ld=areaPoints[k].xyz-wp;float ld2=max(.16,dot(ld,ld));vec3 ll=normalize(ld),hl=normalize(ll+V);
++       vec2 along=normalize(ld.xz+vec2(1e-7,0.)),crossAxis=vec2(-along.y,along.x);
++       vec2 lp=vec2(dot(p,crossAxis)*8.7,dot(p,along)*25.3);
++       float lo=noise2(lp+vec2(.65*noise2(p*1.29),.4*noise2(p*.94))+vec2(-time*.13,time*.08));
++       float gate=smoothstep(.38,.88,lo)*(.64+.36*noise2(p*vec2(19.,23.)-8.2));
++       vec3 tangent=hl-N*dot(N,hl);float lx=dot(tangent.xz,crossAxis),ly=dot(tangent.xz,along);
++       // The original R2 anisotropic source lobe, attenuation and breakup;
++       // total emitter weights are 1 before visibility. No extra light gain.
++       total+=w*incident*exp(-.5*pow(lx/.084,2.)-.5*pow(ly/.270,2.))/(1.+ld2*.18)*gate*pow(max(0.,dot(N,hl)),5.);
++     }
++   }
++   return total;
+  }
+  void main(){
+  vec2 p=wp.xz,sp=gl_FragCoord.xy/screenSize;
+@@ -232,6 +273,7 @@
+    vec2 lit=mix(vec2(1.),texture2D(incidentLight,clamp(lightUV,0.,1.)).rg,inner.x*inner.y*useIncident);
+    micro*=mix(.65,1.10,shoreGloss)*reflectionMoon*lit.y;
+    local*=mix(.55,1.18,shoreGloss)*reflectionLamp*lit.x;
++   if(areaLamp>.5)local=finiteGlazingLocal(V,N,p)*mix(.55,1.18,shoreGloss)*reflectionLamp;
+  }
+  if(solWater>.5){
+    C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+
+@@ -274,7 +316,8 @@
+  o.userData.solContactAt=contact.sample;
+  o.userData.solWaterMode=on=>{waveMode(on);o.userData.invalidate();};
+  o.userData.solWaterFeature=(name,on)=>{
+-   if(name!=='depthFilter'&&name!=='useIncident')throw Error('Unknown water feature '+name);
++   if(name!=='depthFilter'&&name!=='useIncident'&&name!=='areaLamp')throw Error('Unknown water feature '+name);
++   if(name==='areaLamp'){on=!!area&&on;waterState.areaLampEnabled=on;}
+    o.material.uniforms[name].value=on?1:0;
+    o.userData.invalidate();
+  };
