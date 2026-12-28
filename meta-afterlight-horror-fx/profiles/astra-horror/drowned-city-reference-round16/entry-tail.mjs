@@ -261,6 +261,14 @@ async function main(){
  
  // Exact #380 rain source on final pre-batch geometry and actual named lamps. Own RNG, prior 3750 draws retained.
  const roofRain=createRoofRain(T,root,scene,{water,lights:[archLight,tramLight,...localWarmLights]});motionObjects.push(roofRain);window.roofRainProbe=()=>roofRain.probe();window.roofRainSource=on=>{roofRain.setEnabled(on);water.userData.invalidate();};window.roofRainNegative=on=>{roofRain.setNegative(on);water.userData.invalidate();};
+ const sol=installSolVegetation(T,root,{water,kiosk,timber:debrisPlanks,stones:rubbleRoot,
+   paving:root.children.filter(o=>/Broken flooded paving sector|solid foundation/.test(o.name)),mergeGeometries});
+ sol.set(!new URLSearchParams(location.search).has('sol-base'));
+ motionObjects.push(sol);
+ window.solSource=on=>{sol.set(on);water.userData.initWater();water.userData.invalidate();};
+ window.solRust=on=>{sol.rust(on);water.userData.invalidate();};
+ window.solProbe=()=>sol.probe();
+ window.solCollisionAudit=phases=>sol.audit(phases);
  // Exact #382 fog wrapper, above-water mesh + virtual reflected-path only. No extra water surface attenuation.
  const fogSource=installHeightDepthFog(T,root,{tiers:state.architecture.hillCity.tiers,waterLevel:water.position.y,legacyFog:scene.fog});window.fogSourceMode=v=>{fogSource.mode(v);water.userData.invalidate();};window.fogSourceDebug=v=>{fogSource.debug(v);water.userData.invalidate();};window.fogSourceProbe=()=>fogSource.inspect();window.fogRayProbe=(a,b,m)=>fogSource.probeRay(a,b,m);
  state.weatherIntegration={roofRain:roofRain.probe(),fog:fogSource.inspect(),legacyRainDraws:3750,removedMistPlanes:3,waterSurfaceAirPath:'HOLD; reflected virtual path includes front leg, no direct surface fog or double attenuation',base:'d29353f8845a29e751c1b1d0c0055fe720b13d45'};
