@@ -44,29 +44,35 @@ export function makeWaterReflectionSources(T, root, cityBatchMeta, props) {
     }
     return cache.get(key);
   }
-  function apply() {
-    if (!hidden.size) return () => {};
+  function apply(calibrateGlazing) {
+    if (!hidden.size && !calibrateGlazing) return () => {};
+    const hideLamp = hidden.has('lamp');
     const key = [...hidden].filter(s=>s==='arches'||s==='city').sort().join('|');
     const restore = [];
-    if (hidden.has('lamp')) {
+    if (hideLamp) {
       for (const object of [props.lamp,...props.emitters]) {
         if (!object.visible) continue;
         object.visible=false;
         restore.push(()=>{object.visible=true;});
       }
+    }
+    if (hideLamp || calibrateGlazing) {
       for (const material of props.glass) {
         const old=material.emissiveIntensity;
-        material.emissiveIntensity=0;
+        // Calibrate the lamp transmission only for radiance seen in the planar mirror.
+        material.emissiveIntensity=hideLamp ? 0 : old*12;
         restore.push(()=>{material.emissiveIntensity=old;});
       }
     }
-    for (const [mesh,record] of owners) {
-      if (hidden.has(record.role) && mesh.visible) {
-        mesh.visible = false;
-        restore.push(()=>{mesh.visible = true;});
-      } else if (key && record.spans?.some(s=>hidden.has(s.role))) {
-        mesh.geometry.setIndex(filter(mesh,record,key));
-        restore.push(()=>mesh.geometry.setIndex(record.source));
+    if (hidden.size) {
+      for (const [mesh,record] of owners) {
+        if (hidden.has(record.role) && mesh.visible) {
+          mesh.visible = false;
+          restore.push(()=>{mesh.visible = true;});
+        } else if (key && record.spans?.some(s=>hidden.has(s.role))) {
+          mesh.geometry.setIndex(filter(mesh,record,key));
+          restore.push(()=>mesh.geometry.setIndex(record.source));
+        }
       }
     }
     return ()=>{for(const fn of restore) fn();};

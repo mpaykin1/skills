@@ -75,14 +75,18 @@ def values_in(image,rect):
 def visual_features(image):
     gold=values_in(image,[.10,.64,.40,.99])
     silver=values_in(image,[.50,.64,.90,.95])
+    lane=values_in(image,[.16,.80,.44,.99])
     if gold is None or silver is None:
         return None
     g0,g1,g2=np.moveaxis(gold,-1,0)
     warm=(g0>46)&(g0-g2>18)&(g1-g2>4)
+    l0,l1,l2=np.moveaxis(lane,-1,0)
+    lane_warm=(l0>46)&(l0-l2>18)&(l1-l2>4)
     s0,s1,s2=np.moveaxis(silver,-1,0)
     silver_pixels=(silver.mean(2)>52)&(s2-s0>0)&(s2-s0<62)
     return {'goldPixelFraction':float(warm.mean()),'rowsWithGold':int(np.count_nonzero(warm.any(1))),
-            'maxGoldPixelsInRow':int(warm.sum(1).max()),'silverPixelFraction':float(silver_pixels.mean()),
+            'maxGoldPixelsInRow':int(warm.sum(1).max()),'nearGoldLaneFraction':float(lane_warm.mean()),
+            'nearGoldLaneRows':int(lane_warm.any(1).sum()),'silverPixelFraction':float(silver_pixels.mean()),
             'silverLuma95':float(np.quantile(silver.mean(2),.95))}
 
 def motion(folder,name):

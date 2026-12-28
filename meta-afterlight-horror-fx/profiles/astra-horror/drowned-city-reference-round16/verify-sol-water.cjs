@@ -51,7 +51,8 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
     write();
     async function frame(name,view=caseHero,t=phase){
       let timeout;
-      const settle=suite!=='motion'&&suite!=='codec';
+      // Match the frozen camera/receiver state for both codecs and all paired negatives.
+      const settle=suite!=='motion'||(t!==.60&&t!==1.70);
       const call=page.evaluate(([view,t,settle])=>{
         const info=pose(t,view.position,view.angles,settle);
         return {...info,image:document.querySelector('canvas').toDataURL('image/png').split(',')[1]};
