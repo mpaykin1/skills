@@ -1,0 +1,15 @@
+const{chromium}=require('playwright'),fs=require('fs'),path=require('path'),crypto=require('crypto');const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+(async()=>{const b=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});let out={};
+for(const s of [{id:'compact',mode:'compact',vp:{width:844,height:490},pose:[1.15,[.2,1.48,8.45],[-.055,.034]]},{id:'hq',mode:'hq',vp:{width:844,height:490},pose:[1.15,[.2,1.48,8.45],[-.055,.034]]},{id:'portrait',mode:'compact',vp:{width:390,height:844},pose:[1.15,[.2,1.48,10.8],[.04,.035]]}]) {
+ let r={};out[s.id]=r;
+ for(const candidate of [true]){
+ const c=await b.newContext({viewport:s.vp,deviceScaleFactor:1,offline:true,hasTouch:true}),p=await c.newPage(),errors=[],external=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});p.on('request',x=>{if(/^https?:/.test(x.url()))external.push(x.url())});const file=(candidate?'Drowned-City-Surface-Forge-':'R12-immutable-')+s.mode+'.html';await p.goto('file://'+path.resolve(file)+'?unbatched&city-unbatched'+(candidate?'&masonry-test':''));await p.waitForFunction(()=>testState?.previewReady||testState?.error,null,{timeout:420000});if(await p.evaluate(()=>testState.error))throw Error(await p.evaluate(()=>testState.error));const pose=async()=>p.evaluate(a=>window.pose(...a),s.pose);await pose();await p.waitForFunction(()=>testState?.ready||testState?.error,null,{timeout:420000});if(await p.evaluate(()=>testState.error))throw Error(await p.evaluate(()=>testState.error));
+ const shot=async n=>{const x=Buffer.from((await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'))).split(',')[1],'base64');fs.writeFileSync('masonry-mode-'+s.id+'-'+n+'.png',x);return sha(x)};
+ const probes=()=>p.evaluate(()=>({warm:localContrastProbe().warm,window:window.cityWindowProbe?.(),masonry:masonryLayerProbe(),weather:roofRainProbe(),maps:legacyMapProbe(),contact:assetContactProbe(),route:testState.route,geometry:testState.architecture}));
+ if(!candidate){await pose();r.base=await shot('base');r.baseState=await probes();r.baseSHA=sha(fs.readFileSync(file));}
+ else { await p.evaluate(()=>masonrySource(1));await pose();r.on=await shot('on');r.onState=await probes();await p.evaluate(()=>masonrySource(0));await pose();r.off=await shot('off');r.offState=await probes();await p.evaluate(()=>masonrySource(1));await pose();r.reon=await shot('reon');r.reonState=await probes();r.exactOff=null;r.exactReon=r.on===r.reon;r.changed=r.on!==r.off;r.candidateSHA=sha(fs.readFileSync(file));}
+ r[candidate?'candidateErrors':'baseErrors']=errors;r[candidate?'candidateHTTP':'baseHTTP']=external;await c.close();
+ }
+ fs.writeFileSync('masonry-three-mode-proof.json',JSON.stringify(out,null,2));console.log(s.id,r.exactOff,r.exactReon,r.changed);
+}
+await b.close()})().catch(e=>{console.error(e);process.exit(1)});

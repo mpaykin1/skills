@@ -1,0 +1,302 @@
+{
+  "scope": "A02 R4 isolated architecture candidate, not owner-approved parity",
+  "base": "PR362 151963c155accf63e8ff9c6e1d1e88f6b26ee8ce",
+  "files": {
+    "A02-Flooded-City-R4.html": {
+      "bytes": 292314,
+      "sha256": "75a597669c96b51e43c5a240be0c5a36a60a16af19d3d4cc95aca460ce9775e5"
+    },
+    "Drowned-City-Surface-Forge-hq.html": {
+      "bytes": 292314,
+      "sha256": "9f0abc01a596bb2ed49bb0720e313fd344e521de9e6ca17b64249f03e744a704"
+    },
+    "A02-R4-Landscape.jpg": {
+      "bytes": 215612,
+      "sha256": "af8dbb9d111cc8f5c9261ff891e7a79c091fa042856554477e49fc56f4727316"
+    },
+    "A02-R4-Portrait.jpg": {
+      "bytes": 166283,
+      "sha256": "5aa3c49f340c7985ed1e474e0fe0a61a605af5a3fd878b95f57d90dc8b389c40"
+    },
+    "A02-R4-Actual-Before-After.jpg": {
+      "bytes": 327622,
+      "sha256": "bd64c9ce9e01757fc5029eda59753dc6596f57446e9bc8a561d53eb490b81049"
+    },
+    "A02-R4-Geometry-Review.jpg": {
+      "bytes": 547293,
+      "sha256": "a47f0818b452ae081663e6b001a822bb9094a3778d4659408caa9707231bdc47"
+    },
+    "A02-R4-Architecture-Macros.jpg": {
+      "bytes": 313409,
+      "sha256": "ba7a5cecd2d26850e0fe5cd0fd53a6126f0cd7bb5d43c257f960a666ae2d56aa"
+    }
+  },
+  "architecture": {
+    "arcades": 5,
+    "piers": 6,
+    "voussoirs": 99,
+    "spandrels": 5,
+    "trussBays": 4,
+    "glassPanes": 9,
+    "glassMissing": 117,
+    "railCurves": 2,
+    "railFasteners": 124,
+    "cityBuildings": 31,
+    "cityWindows": 221,
+    "litWindows": 25,
+    "cityTrees": 31,
+    "vines": 32,
+    "leaves": 832,
+    "dressedStones": 873,
+    "archBandStones": 250,
+    "spandrelStones": 504,
+    "peeledShells": 186,
+    "trussRivets": 168,
+    "rainStreaks": 750,
+    "archStoneClones": 5
+  },
+  "closedMasonry": {
+    "meshes": 1563,
+    "triangles": 75024,
+    "boundaryEdges": 0,
+    "invalidVertices": 0
+  },
+  "clockPierContact": {
+    "initialClockMinX": -3.8879572875885358,
+    "pierMaxX": -3.237210028171539,
+    "initialPairOverlaps": 157,
+    "afterPairOverlaps": 0,
+    "steps": 27,
+    "sourceX": -2.73,
+    "selectedX": -2.08,
+    "clockMeshParts": 151,
+    "pierMeshParts": 181,
+    "scope": "conservative mesh-part AABB pairs for clock and nearest pier only; actual mesh intersections not claimed"
+  },
+  "clockRubbleContact": {
+    "tested": 25,
+    "overlapsAfter": 0,
+    "scope": "clock versus rubble AABBs only; not all possible fragment contacts"
+  },
+  "route": {
+    "samples": 551,
+    "collisionHits": 0,
+    "minCenterDistance": 0.6773242396293505,
+    "scope": "camera cylinder vs conservative world AABBs, not complete mesh physics"
+  },
+  "runtime": {
+    "compact": {
+      "previewMs": 5659,
+      "readyMs": 27546,
+      "frames": 3,
+      "render": {
+        "frame": 44,
+        "calls": 528,
+        "triangles": 823642,
+        "points": 0,
+        "lines": 1500
+      },
+      "errors": [],
+      "external": 0,
+      "taps": 3
+    },
+    "hq": {
+      "previewMs": 4702,
+      "readyMs": 31017,
+      "frames": 3,
+      "render": {
+        "frame": 48,
+        "calls": 528,
+        "triangles": 823642,
+        "points": 0,
+        "lines": 1500
+      },
+      "errors": [],
+      "external": 0,
+      "taps": 0
+    },
+    "portrait": {
+      "previewMs": 4364,
+      "readyMs": 17476,
+      "frames": 3,
+      "render": {
+        "frame": 54,
+        "calls": 526,
+        "triangles": 829394,
+        "points": 0,
+        "lines": 1500
+      },
+      "errors": [],
+      "external": 0,
+      "taps": 3
+    }
+  },
+  "keyRoute": {
+    "distance": [
+      4.333160000000031,
+      4.766579999999988
+    ],
+    "errors": [],
+    "external": []
+  },
+  "baselineStd00": {
+    "repeatExact": true,
+    "landmarkRepeatExact": true,
+    "negativeCapture": {
+      "scope": "local baseline capture contract negative tests, not artistic score nor complete architecture negative QA",
+      "positive": {
+        "status": "MATCHED_NATIVE_BASELINE"
+      },
+      "wrong_hash": {
+        "status": "BLOCKED_EVIDENCE",
+        "reason": "artifact hash mismatch"
+      },
+      "wrong_crop": {
+        "status": "BLOCKED_EVIDENCE",
+        "reason": "capture viewport/crop mismatch"
+      },
+      "wrong_camera": {
+        "status": "BLOCKED_EVIDENCE",
+        "reason": "frozen camera/time mismatch"
+      },
+      "two_independent_replays_exact": true,
+      "landmarks_repeat_exact": true
+    }
+  },
+  "nearBatch": {
+    "beforeCalls": 861,
+    "afterCalls": 528,
+    "stats": {
+      "objects": 87,
+      "before": 377,
+      "after": 64,
+      "triangles": 146887,
+      "nearObjects": 18
+    },
+    "supportsSelected": [
+      "terraced city house 45",
+      "arcade pier 1",
+      "open stone arcade bay 1"
+    ],
+    "rightPierSeparate": true,
+    "rightPierDistinctViews": 6
+  },
+  "pixelGates": {
+    "hq_vs_compact": [
+      {
+        "ssim": 0.9991001552220407,
+        "mae": 0.09113308830641262,
+        "changedPixels": 64671,
+        "pixels": 413560
+      },
+      {
+        "ssim": 0.9991024415887352,
+        "mae": 0.0914151916690847,
+        "changedPixels": 64915,
+        "pixels": 413560
+      },
+      {
+        "ssim": 0.9991034980443098,
+        "mae": 0.09122094335364478,
+        "changedPixels": 64650,
+        "pixels": 413560
+      }
+    ],
+    "near_batch_gate": {
+      "ssim": 0.9999944092341069,
+      "mae": 0.00026195312248122,
+      "changedPixels": 59,
+      "pixels": 413560
+    }
+  },
+  "sourceDiffs": [
+    {
+      "source_id": "kiosk",
+      "changed_pixels": 9179,
+      "outside_pixels": 152,
+      "outside_ratio": 0.016559538076043143,
+      "flags": []
+    },
+    {
+      "source_id": "cold-arch",
+      "changed_pixels": 77152,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": []
+    },
+    {
+      "source_id": "cold-tram",
+      "changed_pixels": 52062,
+      "outside_pixels": 689,
+      "outside_ratio": 0.013234220736813799,
+      "flags": []
+    }
+  ],
+  "sourceReonExact": {
+    "kiosk": true,
+    "cold-arch": true,
+    "cold-tram": true
+  },
+  "scopeV2": "NEEDS_REWORK",
+  "materialFlags": [
+    "material:stone",
+    "material:tram",
+    "material:clock-bronze",
+    "material:clock-enamel-glass",
+    "material:kiosk",
+    "material:rail",
+    "material:water",
+    "material:city",
+    "material:roof"
+  ],
+  "ownerRules": {
+    "status": "BLOCKED_EVIDENCE",
+    "applicable": 85,
+    "reviewed": 51,
+    "reviewed_observed_pass": 13,
+    "reviewed_needs_rework": 38,
+    "unreviewed_ids": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "L05",
+      "L06",
+      "L07",
+      "L08",
+      "L09",
+      "L10",
+      "L11",
+      "L12",
+      "M05",
+      "M10",
+      "M11",
+      "M12",
+      "M13",
+      "M14",
+      "M15",
+      "M16",
+      "M17",
+      "M18",
+      "Q10",
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05",
+      "W06",
+      "W07",
+      "W08",
+      "W09"
+    ]
+  },
+  "limitations": [
+    "physical iPhone not tested",
+    "new actual geometry increases submitted triangles",
+    "full narrowphase/section/connection graph and structural negative tests not complete",
+    "artistic parity not established",
+    "Tower/Abyss/R3/R2 and owner private refs preserved"
+  ]
+}
