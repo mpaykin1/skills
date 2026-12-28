@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {makeVioletFrameDispatch} from './frame-dispatch.mjs';import {makeGpuFramePacer} from './gpu-frame-pacer.mjs';
+let signal=false,drawn=[],completed=[];
+const gl={SYNC_GPU_COMMANDS_COMPLETE:1,ALREADY_SIGNALED:2,CONDITION_SATISFIED:3,WAIT_FAILED:4,TIMEOUT_EXPIRED:5,fenceSync:()=>({}),deleteSync:()=>{},flush:()=>{},clientWaitSync:()=>signal?3:5};
+const pacer=makeGpuFramePacer(gl),d=makeVioletFrameDispatch(pacer,t=>{drawn.push(t);signal=false;},x=>completed.push(x));
+assert.equal(d.request(0),1);assert.deepEqual(drawn,[0]);assert.equal(d.request(.5),2);assert.equal(d.request(1.15),3);assert.deepEqual(drawn,[0]);assert(d.hasPending());assert.throws(()=>d.request(NaN),/INVALID_QA_INPUT/);assert.throws(()=>d.request(undefined),/INVALID_QA_INPUT/);
+signal=true;assert(d.report());assert.equal(completed[0].t,0);assert(d.flush());assert.deepEqual(drawn,[0,1.15]);assert.equal(pacer.probe().maximumOutstanding,1);assert.equal(d.report(),false);signal=true;const actual=await d.awaitPresented({t:1.15,timeout:100});assert.equal(actual.t,1.15);assert.equal(actual.id,3);assert.equal(d.hasPending(),false);await assert.rejects(()=>d.awaitPresented({t:0,timeout:100}),/wrong expected phase/);
+const g=makeVioletFrameDispatch(makeGpuFramePacer(null),t=>drawn.push(t),x=>completed.push(x));g.request(2);assert.equal((await g.awaitPresented({t:2})).t,2);assert.deepEqual(drawn,[0,1.15,2]);console.log('frame dispatch source draw/queue/finite/settled/legacy checks PASS');

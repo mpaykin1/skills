@@ -1,0 +1,14 @@
+const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');
+const root=require('node:path').resolve(process.argv[2]),html=fs.readFileSync(root+'/Violet5-Atlas-Slim.html','utf8'),source=fs.readFileSync(root+'/Violet5-Atlas-Slim.script2.js','utf8');
+const T=require(root+'/Violet5-Atlas-Slim.script0.js');
+const a=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!['"','\\','<'].includes(c)).join('');
+function gun(s){let v=-1,b=0,n=0,o=[];for(let c of s){let x=a.indexOf(c);if(x<0)throw Error('b91');if(v<0)v=x;else{v+=x*91;b|=v<<n;n+=(v&8191)>88?13:14;do{o.push(b&255);b>>=8;n-=8}while(n>7);v=-1;}}if(v>=0)o.push((b|v<<n)&255);return zlib.gunzipSync(Buffer.from(o))}
+const begin=html.indexOf('const X_BAG='),end=html.indexOf('globalScript(',begin),X=new Function('gun','TextDecoder',html.slice(begin,end)+'return X_BAG;')(gun,TextDecoder);
+const CFG=X.CFG,TC=JSON.parse(gun(CFG.terrainM.desc).toString());
+const h=a=>crypto.createHash('sha256').update(a).digest('hex');
+const rep={source:{bytes:Buffer.byteLength(html),sha:h(html),three:T.REVISION,script2Sha:h(source),bagKeys:Object.keys(X),cfgKeys:Object.keys(CFG)},layout:Object.keys(CFG.layout),layouts:CFG.layout.models||CFG.layout.objects||CFG.layout.layout||CFG.layout.assets||CFG.layout,terrain:{grid:TC.grid,rocks:TC.rocks.length,litter:TC.litter.length},forest:{entries:X.DATA.map(e=>({name:e.name,kind:e.kind,world:!!e.world,vertices:e.v,triangles:e.t})),tree_offsets:CFG.layout.tree_offsets},hero:{keys:Object.keys(X.W_HERO),source:X.W_HERO.exactSourceSHA,body:{vertices:X.W_HERO.body.vertices,triangles:X.W_HERO.body.triangles,payloadSHA:h(gun(X.W_HERO.body.payload))},wires:X.W_HERO.wires.length,sparkAnchors:X.W_HERO.sourceSparkAnchors.length},titans:[]};
+for(const t of CFG.titans){
+ const m=X.W_MOTION[t.name]; rep.titans.push({id:t.name,primitives:Object.keys(t),source:m.source_sha256,vertexJointPayloadBytes:gun(m.jointPayload).length,animPayloadSHA:h(gun(m.animPayload)),boneCount:m.bones.length,clips:m.clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length,keys:c.tracks.reduce((s,k)=>s+k.count,0),paths:[...new Set(c.tracks.map(k=>k.path))]})),bounds:X.W_BOUNDS[t.name],ground:X.W_GROUND.actors[t.name].clips?Object.fromEntries(Object.entries(X.W_GROUND.actors[t.name].clips).map(([k,v])=>[k,{duration:v.duration,curveLength:v.curve.length,minY:Math.min(...v.curve.map(x=>x[1])),maxY:Math.max(...v.curve.map(x=>x[1]))}])):null});
+}
+fs.writeFileSync(process.argv[3]||require('node:path').join(root,'inventory.json'),JSON.stringify(rep,null,2));
+console.log(JSON.stringify({source:rep.source,layout:rep.layout,layoutSample:Object.keys(rep.layouts),terrain:rep.terrain,forest:{entries:rep.forest.entries.map(e=>[e.name,e.kind,e.world,e.vertices,e.triangles])},hero:rep.hero,titans:rep.titans.map(t=>({id:t.id,bones:t.boneCount,clips:t.clips,ground:t.ground,bounds:t.bounds}))},null,2));
