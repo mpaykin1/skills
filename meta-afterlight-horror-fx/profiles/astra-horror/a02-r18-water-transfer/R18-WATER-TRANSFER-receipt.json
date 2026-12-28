@@ -1,0 +1,332 @@
+{
+  "scope": "R18 independent CPU transfer only. Native tests are not run; W03 W04 W05 W07 and owner acceptance all remain open. No ancestor files changed.",
+  "donorSol": "ecf80ff9cfadeca8be49b6760a0510738854b886",
+  "hardenedSource": "82e8e2c59d0f6aaa804b2e9a07b5d701a5569baf",
+  "exactR18Base": {
+    "hq": "fd9407f0d6ed764756da28e3efa471e7c60884512b0164e1be6ad1c59895df53",
+    "compact": "f2f11d9cea6b36ae6ddd3546bc2eedfb0948d83aec72bf3c4cd33531262b447f"
+  },
+  "code": {
+    "file": "R18-WATER-TRANSFER.patch",
+    "bytes": 52205,
+    "sha256": "10c3ab09ec43a2a34acbcab98c2bf6c07bf56cd0f3f6be44c7c17ea0d81c2838",
+    "appliedAllTargetBytesExact": true
+  },
+  "builds": {
+    "SOL-A02-Water-hq.html": {
+      "bytes": 452857,
+      "sha256": "262bbd82c7c9c0a5050493ef86d85d28afccf4715005347e011ee761d26a4f8b"
+    },
+    "SOL-A02-Water-compact.html": {
+      "bytes": 452857,
+      "sha256": "e58146f3ec8c448dc23db87eebc2c52b8669deaed23ef44915ac77ce7b5f65f0"
+    }
+  },
+  "preservedFiles": 44,
+  "baseFiles": 50,
+  "contact": {
+    "sourceExact": true,
+    "source": {
+      "meshes": 19566,
+      "triangles": 533342,
+      "sha256": "c5e48a5af451e25ea238813ca7d57ce85fb273d8a304495ffd191b8fc8744c74"
+    },
+    "atlasBytes": 3386880,
+    "oldVsHardenedAtlasByteDiff": 0,
+    "candidateMeshes": 286
+  },
+  "reflectedBatches": [
+    {
+      "label": "actual normal R18 batches arches only",
+      "disabled": [
+        "arches"
+      ],
+      "domains": {
+        "arches": 162765,
+        "city": 337831
+      },
+      "mixed": [],
+      "checkedSpans": 1065,
+      "expectedRemoved": 453096,
+      "actualRemoved": 453096,
+      "directDisabled": 21,
+      "restoreExact": true,
+      "fails": [],
+      "pass": true
+    },
+    {
+      "label": "actual normal R18 batches city only",
+      "disabled": [
+        "city"
+      ],
+      "domains": {
+        "arches": 162765,
+        "city": 337831
+      },
+      "mixed": [],
+      "checkedSpans": 1065,
+      "expectedRemoved": 1013493,
+      "actualRemoved": 1013493,
+      "directDisabled": 0,
+      "restoreExact": true,
+      "fails": [],
+      "pass": true
+    },
+    {
+      "label": "actual mixed arches city",
+      "disabled": [
+        "arches",
+        "city"
+      ],
+      "domains": {
+        "arches": 162765,
+        "city": 337831
+      },
+      "mixed": [],
+      "checkedSpans": 1065,
+      "expectedRemoved": 1466589,
+      "actualRemoved": 1466589,
+      "directDisabled": 21,
+      "restoreExact": true,
+      "fails": [],
+      "pass": true
+    },
+    {
+      "label": "actual R18 roof source roots after unbatch",
+      "disabled": [
+        "arches"
+      ],
+      "domains": {
+        "arches": 162765,
+        "city": 337831
+      },
+      "mixed": [],
+      "checkedSpans": 805,
+      "expectedRemoved": 420588,
+      "actualRemoved": 420588,
+      "directDisabled": 281,
+      "restoreExact": true,
+      "fails": [],
+      "pass": true
+    },
+    {
+      "label": "actual rebuilt R18 roof batch maps",
+      "disabled": [
+        "arches"
+      ],
+      "domains": {
+        "arches": 162765,
+        "city": 337831
+      },
+      "mixed": [],
+      "checkedSpans": 1065,
+      "expectedRemoved": 453096,
+      "actualRemoved": 453096,
+      "directDisabled": 21,
+      "restoreExact": true,
+      "fails": [],
+      "pass": true
+    }
+  ],
+  "adversarial": {
+    "case": "real Three geometry, not renderer; expose contact parity and mixed reflection span controls",
+    "checks": {
+      "disconnected open sheets do not create volume": {
+        "pass": true,
+        "detail": {
+          "queries": [
+            {
+              "x": 0,
+              "z": 0,
+              "d": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "x": 0,
+              "z": 0.3,
+              "d": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "x": 0.85,
+              "z": 0,
+              "d": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "openRows": [
+            12,
+            12,
+            12
+          ],
+          "occupied": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "same-owner overlapping solids union, not XOR": {
+        "pass": true,
+        "detail": {
+          "queries": [
+            {
+              "x": 0,
+              "z": 0,
+              "d": [
+                -0.4627450980392156,
+                -0.4627450980392156,
+                -0.4627450980392156
+              ]
+            },
+            {
+              "x": -0.54,
+              "z": 0,
+              "d": [
+                -0.21176470588235285,
+                -0.21176470588235285,
+                -0.21176470588235285
+              ]
+            },
+            {
+              "x": 0.54,
+              "z": 0,
+              "d": [
+                -0.21176470588235285,
+                -0.21176470588235285,
+                -0.21176470588235285
+              ]
+            },
+            {
+              "x": 0.9,
+              "z": 0,
+              "d": [
+                0.11764705882352944,
+                0.11764705882352944,
+                0.11764705882352944
+              ]
+            }
+          ],
+          "openRows": [
+            0,
+            0,
+            0
+          ],
+          "occupied": [
+            216,
+            216,
+            216
+          ]
+        }
+      },
+      "nested genuine hole remains open": {
+        "pass": true,
+        "detail": {
+          "queries": [
+            {
+              "x": 0,
+              "z": 0,
+              "d": [
+                0.5098039215686274,
+                0.5098039215686274,
+                0.5098039215686274
+              ]
+            },
+            {
+              "x": 0.76,
+              "z": 0,
+              "d": [
+                -0.21176470588235285,
+                -0.21176470588235285,
+                -0.21176470588235285
+              ]
+            },
+            {
+              "x": 1.2,
+              "z": 0,
+              "d": [
+                0.21176470588235308,
+                0.21176470588235308,
+                0.21176470588235308
+              ]
+            }
+          ],
+          "openRows": [
+            0,
+            0,
+            0
+          ],
+          "occupied": [
+            284,
+            284,
+            284
+          ]
+        }
+      },
+      "mixed batch tram isolation and exact restoration": {
+        "pass": true,
+        "detail": {
+          "original": 108,
+          "expectedOff": 72,
+          "actualOff": 72,
+          "restored": true
+        }
+      },
+      "two source combination in mixed batch and glass intensity restored": {
+        "pass": true,
+        "detail": {
+          "expectedOff": 36,
+          "actualOff": 36,
+          "boosted": 1.6800000000000002,
+          "restoredIntensity": 0.14,
+          "restoredIndex": true
+        }
+      },
+      "cache key includes reenabled tram independently of city": {
+        "pass": true,
+        "detail": {
+          "expected": 72,
+          "actual": 72,
+          "restored": true
+        }
+      },
+      "lamp and glazing state exact restore": {
+        "pass": true,
+        "detail": {
+          "disabled": true,
+          "visible": [
+            true,
+            true
+          ],
+          "restoredIntensity": 0.14
+        }
+      },
+      "reprepare uses actual replacement indices": {
+        "pass": true,
+        "detail": {
+          "currentIndex": true,
+          "selected": 72
+        }
+      },
+      "non-indexed mixed batch restore stays null": {
+        "pass": true,
+        "detail": {
+          "offIndexCount": 36,
+          "first": 36,
+          "restoredNull": true
+        }
+      }
+    }
+  },
+  "nativeStatus": "NOT_RUN",
+  "noR18Overwrite": true
+}
