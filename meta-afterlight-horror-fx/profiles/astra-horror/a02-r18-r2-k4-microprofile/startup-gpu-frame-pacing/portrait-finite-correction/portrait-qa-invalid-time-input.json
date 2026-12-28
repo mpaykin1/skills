@@ -1,0 +1,192 @@
+{
+  "status": "INVALID_PORTRAIT_QA_INPUT_MISSING_FINITE_PHASE",
+  "frozenContractSHA256": "c48c1837c1d17b549949bdb610d3c7406aba35f3626c7437883d744e412eb756",
+  "portraitTimeFieldPresent": false,
+  "sharedFrozenLandscapeTime": 1.15,
+  "latestActualReceiptSHA256": "3877bfd352540e1a962508c76adf9b7716e5a48580b5f4495c3e357b48460129",
+  "latestActualLiveFinalFrame": {
+    "sha256": "107c02742073cd87ed34346913477399d1e616f875f339d9208e2a322fb6b36d",
+    "bytes": 566340
+  },
+  "latestActualLiveReady": {
+    "enabled": true,
+    "supported": true,
+    "mode": "one-completed-actual-frame",
+    "submitted": 8,
+    "completed": 8,
+    "failed": false,
+    "outstanding": 0,
+    "maximumOutstanding": 1,
+    "blocked": null,
+    "timeoutEvents": 0,
+    "firstActualCompleteMS": 132193.40000000596,
+    "firstLiveCompleteMS": 132193.40000000596,
+    "qualityReadyLiveCompleteMS": 201010.40000000596,
+    "qualityReadyLivePresented": true,
+    "lastSubmitted": {
+      "kind": "live",
+      "time": 153.99270000000297,
+      "ready": true,
+      "materialProgress": 24,
+      "submittedMS": 201350.60000000894
+    },
+    "lastCompleted": {
+      "kind": "live",
+      "time": 153.99270000000297,
+      "ready": true,
+      "materialProgress": 24,
+      "completedMS": 213151.10000000894,
+      "fenceDelayMS": 11800.40000000596
+    },
+    "contextRestores": 0,
+    "materialGate": {
+      "holdDepth": 0,
+      "pendingCommits": 0
+    },
+    "ready": true,
+    "frames": 8,
+    "materialProgress": 24
+  },
+  "latestActualFixedBlocker": {
+    "enabled": true,
+    "supported": true,
+    "mode": "one-completed-actual-frame",
+    "submitted": 9,
+    "completed": 8,
+    "failed": false,
+    "outstanding": 1,
+    "maximumOutstanding": 1,
+    "blocked": "GPU_QUEUE_TIMEOUT",
+    "timeoutEvents": 1,
+    "firstActualCompleteMS": 132193.40000000596,
+    "firstLiveCompleteMS": 132193.40000000596,
+    "qualityReadyLiveCompleteMS": 201010.40000000596,
+    "qualityReadyLivePresented": true,
+    "lastSubmitted": {
+      "kind": "qa-settle",
+      "ready": true,
+      "materialProgress": 24,
+      "pass": 1,
+      "submittedMS": 213437.40000000596
+    },
+    "lastCompleted": {
+      "kind": "live",
+      "time": 153.99270000000297,
+      "ready": true,
+      "materialProgress": 24,
+      "completedMS": 213151.10000000894,
+      "fenceDelayMS": 11800.40000000596
+    },
+    "contextRestores": 0,
+    "materialGate": {
+      "holdDepth": 0,
+      "pendingCommits": 0
+    },
+    "ready": true,
+    "frames": 9,
+    "materialProgress": 24
+  },
+  "actualQAEventTraceSHA256": "67718eecf9634785e779f6a1dd3d7110a7e82a09633f2b3c11acfaaad02ecfb1",
+  "actualQAEventTimeOmitted": [
+    {
+      "seq": 3741,
+      "timePresent": false,
+      "xyz": [
+        0.2,
+        1.48,
+        10.8
+      ],
+      "angles": [
+        0.04,
+        0.035
+      ]
+    },
+    {
+      "seq": 3780,
+      "timePresent": false,
+      "xyz": [
+        0.2,
+        1.48,
+        10.8
+      ],
+      "angles": [
+        0.04,
+        0.035
+      ]
+    }
+  ],
+  "scope": "The harness passed undefined time to actual pose; cannot treat any blocked portrait QA from this harness as valid t1.15. Deterministic arithmetic Math.sin(undefined), Math.floor(undefined*4) is NaN; causal GPU effect requires corrected native run. Actual ordinary live diagnostic and ordinary live final pacing captures remain valid. No native valid fixed portrait acceptance yet.",
+  "correctedHarnesses": {
+    "native-startup-pacing-finite.cjs": "517f1e7eb0ce8de2c46759d6edcd51270b3047e34362dc331d5c2027f8c2bca5",
+    "native-startup-pacing-live-then-fixed-finite.cjs": "4857ca5c14fc4e464bd80177bf7f5dce27d1be4661d20f44a371a9b9efe39e96",
+    "frozen-pose-guard.cjs": "1471720054870d84c5d324652bb8c9c0a825c19cdd8d49d69742376653345099"
+  },
+  "canonicalNewPass": 0,
+  "previousAffectedQAPortraitCases": [
+    {
+      "case": "standalone K4 portrait",
+      "harnessSHA256": "0aecc4426e83b680904eeff742b7626e9e57dc40d8ebe20f7a84f018508b351d",
+      "receiptSHA256": "8cde2b164044d7d314eeb9dbdfd09fca6a6db577fda2e81eeaa152a01f77b7c1",
+      "invalidOriginalTimeExpression": "spec.time",
+      "status": "INVALID_QA_INPUT",
+      "interpretation": "No valid t=1.15 fixed portrait evidence. Historical actual behavior retained, but cannot use it as valid frozen criterion or assign cause to renderer."
+    },
+    {
+      "case": "integrated R2 K4 portrait",
+      "harnessSHA256": "ade79693df37f4c5fd948d8409e3450c606841e982d87db2870bf070cbd836ae",
+      "receiptSHA256": "3d54ef834f5b6f5d41a1e3b987ba991134316bacf341cce40f4395f6936dc561",
+      "invalidOriginalTimeExpression": "spec.time",
+      "status": "INVALID_QA_INPUT",
+      "interpretation": "No valid t=1.15 fixed portrait evidence. Historical actual behavior retained, but cannot use it as valid frozen criterion or assign cause to renderer."
+    },
+    {
+      "case": "unpaced diagnostic QA portrait",
+      "harnessSHA256": "3c103d681ad08e70f62e9fcd9e3a7475a62522a353a2514e0cbd68495d85ce6a",
+      "receiptSHA256": "351cccef80da0df15450481548aa4474233e3fc1771ed41846bd5c3df2035945",
+      "invalidOriginalTimeExpression": "spec.time",
+      "status": "INVALID_QA_INPUT",
+      "interpretation": "No valid t=1.15 fixed portrait evidence. Historical actual behavior retained, but cannot use it as valid frozen criterion or assign cause to renderer."
+    },
+    {
+      "case": "paced early QA portrait",
+      "harnessSHA256": "035882f1e36de5c65c1e212fde90c8daccfdf1fdd5d17c1306f48e9b637b4ba6",
+      "receiptSHA256": "acd3d10fa73f14ef96a56d52cdc5f11bcb737a0319dea71f1e838d7f6169c4ac",
+      "invalidOriginalTimeExpression": "c.time",
+      "status": "INVALID_QA_INPUT",
+      "interpretation": "No valid t=1.15 fixed portrait evidence. Historical actual behavior retained, but cannot use it as valid frozen criterion or assign cause to renderer."
+    },
+    {
+      "case": "paced live then fixed portrait",
+      "harnessSHA256": "d560b0ee2d45569aa15f9782e0aa360a0f4d26cda434d1ee7ec0663554b0c215",
+      "receiptSHA256": "3877bfd352540e1a962508c76adf9b7716e5a48580b5f4495c3e357b48460129",
+      "invalidOriginalTimeExpression": "c.time",
+      "status": "INVALID_QA_INPUT",
+      "interpretation": "No valid t=1.15 fixed portrait evidence. Historical actual behavior retained, but cannot use it as valid frozen criterion or assign cause to renderer."
+    }
+  ],
+  "correctedDiagnosticHarnessSHA256": "b677b1871d6a6fab55a5a5be16282ca349174846e9b5a49f19acaf408d9c410c",
+  "cpuGuard": {
+    "status": "CPU_FROZEN_PHASE_GUARD",
+    "actualPortrait": [
+      1.15,
+      [
+        0.2,
+        1.48,
+        10.8
+      ],
+      [
+        0.04,
+        0.035
+      ]
+    ],
+    "invalidRejectedBeforeDraw": 10,
+    "validDraws": 1,
+    "checks": 13
+  },
+  "unaffectedEvidence": [
+    "All landscape harnesses where contract time=1.15 present",
+    "Unpaced ordinary live diagnostic frame capture",
+    "Paced ordinary live final-material capture and repeated live stage before invalid fixed pose"
+  ],
+  "architectureRule": "Every frozen pose harness must resolve explicit shared finite time, reject invalid explicit phase/camera before calling pose or rendering; never infer validity from ready flag or GPU queue timeout."
+}
