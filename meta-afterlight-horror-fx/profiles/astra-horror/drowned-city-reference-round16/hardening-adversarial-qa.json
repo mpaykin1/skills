@@ -1,0 +1,199 @@
+{
+  "case": "real Three geometry, not renderer; expose contact parity and mixed reflection span controls",
+  "checks": {
+    "disconnected open sheets do not create volume": {
+      "pass": true,
+      "detail": {
+        "queries": [
+          {
+            "x": 0,
+            "z": 0,
+            "d": [
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "x": 0,
+            "z": 0.3,
+            "d": [
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "x": 0.85,
+            "z": 0,
+            "d": [
+              2,
+              2,
+              2
+            ]
+          }
+        ],
+        "openRows": [
+          12,
+          12,
+          12
+        ],
+        "occupied": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "same-owner overlapping solids union, not XOR": {
+      "pass": true,
+      "detail": {
+        "queries": [
+          {
+            "x": 0,
+            "z": 0,
+            "d": [
+              -0.4627450980392156,
+              -0.4627450980392156,
+              -0.4627450980392156
+            ]
+          },
+          {
+            "x": -0.54,
+            "z": 0,
+            "d": [
+              -0.21176470588235285,
+              -0.21176470588235285,
+              -0.21176470588235285
+            ]
+          },
+          {
+            "x": 0.54,
+            "z": 0,
+            "d": [
+              -0.21176470588235285,
+              -0.21176470588235285,
+              -0.21176470588235285
+            ]
+          },
+          {
+            "x": 0.9,
+            "z": 0,
+            "d": [
+              0.11764705882352944,
+              0.11764705882352944,
+              0.11764705882352944
+            ]
+          }
+        ],
+        "openRows": [
+          0,
+          0,
+          0
+        ],
+        "occupied": [
+          216,
+          216,
+          216
+        ]
+      }
+    },
+    "nested genuine hole remains open": {
+      "pass": true,
+      "detail": {
+        "queries": [
+          {
+            "x": 0,
+            "z": 0,
+            "d": [
+              0.5098039215686274,
+              0.5098039215686274,
+              0.5098039215686274
+            ]
+          },
+          {
+            "x": 0.76,
+            "z": 0,
+            "d": [
+              -0.21176470588235285,
+              -0.21176470588235285,
+              -0.21176470588235285
+            ]
+          },
+          {
+            "x": 1.2,
+            "z": 0,
+            "d": [
+              0.21176470588235308,
+              0.21176470588235308,
+              0.21176470588235308
+            ]
+          }
+        ],
+        "openRows": [
+          0,
+          0,
+          0
+        ],
+        "occupied": [
+          284,
+          284,
+          284
+        ]
+      }
+    },
+    "mixed batch tram isolation and exact restoration": {
+      "pass": true,
+      "detail": {
+        "original": 108,
+        "expectedOff": 72,
+        "actualOff": 72,
+        "restored": true
+      }
+    },
+    "two source combination in mixed batch and glass intensity restored": {
+      "pass": true,
+      "detail": {
+        "expectedOff": 36,
+        "actualOff": 36,
+        "boosted": 1.6800000000000002,
+        "restoredIntensity": 0.14,
+        "restoredIndex": true
+      }
+    },
+    "cache key includes reenabled tram independently of city": {
+      "pass": true,
+      "detail": {
+        "expected": 72,
+        "actual": 72,
+        "restored": true
+      }
+    },
+    "lamp and glazing state exact restore": {
+      "pass": true,
+      "detail": {
+        "disabled": true,
+        "visible": [
+          true,
+          true
+        ],
+        "restoredIntensity": 0.14
+      }
+    },
+    "reprepare uses actual replacement indices": {
+      "pass": true,
+      "detail": {
+        "currentIndex": true,
+        "selected": 72
+      }
+    },
+    "non-indexed mixed batch restore stays null": {
+      "pass": true,
+      "detail": {
+        "offIndexCount": 36,
+        "first": 36,
+        "restoredNull": true
+      }
+    }
+  }
+}

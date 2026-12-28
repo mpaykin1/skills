@@ -1,0 +1,1209 @@
+--- a/build-sol.py
++++ b/build-sol.py
+@@ -1,10 +1,15 @@
+ """Produce standalone SOL-A02 builds without overwriting the frozen R16 builds."""
+ from pathlib import Path
++import argparse
+ import base64
+ import gzip
+ import hashlib
+ import subprocess
+ 
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--water', action='store_true', help='Write SOL-A02-Water HTML files.')
++parser.add_argument('--only', choices=('hq','compact'), help='Build one mode.')
++args=parser.parse_args()
+ scene = Path(__file__).resolve().parent
+ tools = scene.parent / 'w12-recovery/w8/tools/esbuild-local'
+ esbuild = tools / 'node_modules/esbuild/bin/esbuild'
+@@ -18,11 +23,12 @@
+     cwd=scene, input=entry.encode(), capture_output=True, check=True
+ ).stdout
+ packed = base64.b64encode(gzip.compress(bundle, compresslevel=9, mtime=0)).decode()
+-for mode in ('hq', 'compact'):
++for mode in ((args.only,) if args.only else ('hq', 'compact')):
+     original = (scene / f'Drowned-City-Surface-Forge-{mode}.html').read_text()
+     before, packed_original = original.split('const packed="', 1)
+     _, after = packed_original.split('"', 1)
+-    output = scene / f'SOL-A02-{mode}.html'
++    prefix = 'SOL-A02-Water' if args.water else 'SOL-A02'
++    output = scene / f'{prefix}-{mode}.html'
+     data = (before + 'const packed="' + packed + '"' + after).encode()
+     output.write_bytes(data)
+     print(f'{output.name} {len(data)} {hashlib.sha256(data).hexdigest()}')
+--- /dev/null
++++ b/analyze-sol-water.py
+@@ -0,0 +1,198 @@
++"""Produce a numeric, image-free receipt from the actual browser captures."""
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++import numpy as np
++from PIL import Image
++
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('proof', type=Path)
++parser.add_argument('--reference', type=Path)
++parser.add_argument('--baseline-hq', type=Path)
++parser.add_argument('--baseline-compact', type=Path)
++parser.add_argument('--require-complete', action='store_true')
++args = parser.parse_args()
++scene = Path(__file__).resolve().parent
++proof = args.proof
++contract = json.loads((scene/'frozen-art-contract-r16.json').read_text())
++
++def receipt(folder, name='water.json'):
++    p = proof/folder/name
++    return json.loads(p.read_text()) if p.exists() else {}
++
++def rgb(folder, name):
++    p = proof/folder/(name+'.png')
++    return np.asarray(Image.open(p).convert('RGB'),dtype=np.int16) if p.exists() else None
++
++def delta(a,b):
++    if a is None or b is None:
++        return None
++    d = np.abs(a-b)
++    return {'changed':int(np.count_nonzero(d.max(2))), 'meanAbsRGB':float(d.mean()), 'maxChannelDelta':int(d.max())}
++
++def digest(file):
++    return hashlib.sha256(file.read_bytes()).hexdigest()
++
++def ab(a,b):
++    if a is None or b is None:
++        return None
++    d = a-b
++    mask = np.abs(d).max(2)>=2
++    if not mask.any():
++        return {'changedAtTwo':0,'positiveWarm':0,'brightened':0,'darkened':0}
++    y,x = np.where(mask)
++    return {'changedAtTwo':int(mask.sum()),'positiveWarm':int(np.sum(mask & (d[:,:,0]>d[:,:,2]+1))),
++            'brightened':int(np.sum(mask & (d.mean(2)>0))),'darkened':int(np.sum(mask & (d.mean(2)<0))),
++            'changeCenter':[float(x.mean()/a.shape[1]),float(y.mean()/a.shape[0])]}
++
++def light_mask(folder, pair):
++    name = pair['source_id']
++    a,b=rgb(folder,'on'),rgb(folder,'mask-'+name+'-off')
++    if a is None or b is None:
++        return None
++    h,w=a.shape[:2]
++    x=(np.arange(w)+.5)/w
++    y=((np.arange(h)+.5)/h)[:,None]
++    roi=np.zeros((h,w),dtype=bool)
++    for x0,y0,x1,y1 in pair['intended_masks']:
++        roi|=(x>=x0)&(x<=x1)&(y>=y0)&(y<=y1)
++    mask=np.abs(a-b).max(2)>=3
++    count=int(mask.sum())
++    outside=int((mask & ~roi).sum())
++    ratio=outside/max(1,count)
++    return {'source':name,'changed':count,'outside':outside,'ratio':ratio,'limit':pair['outside_max_ratio'],
++            'pass':count>=max(5,w*h*.0001) and ratio<=pair['outside_max_ratio']}
++
++def values_in(image,rect):
++    if image is None:
++        return None
++    h,w=image.shape[:2]
++    x0,y0,x1,y1=rect
++    return image[int(y0*h):int(y1*h),int(x0*w):int(x1*w)]
++
++def component_areas(mask):
++    pixels=set(zip(*np.nonzero(mask)))
++    areas=[]
++    offsets=((-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1))
++    while pixels:
++        pending=[pixels.pop()]
++        area=0
++        while pending:
++            y,x=pending.pop()
++            area+=1
++            for dy,dx in offsets:
++                neighbor=(y+dy,x+dx)
++                if neighbor in pixels:
++                    pixels.remove(neighbor)
++                    pending.append(neighbor)
++        areas.append(area)
++    return sorted(areas,reverse=True)
++
++def visual_features(image):
++    gold=values_in(image,[.10,.64,.40,.99])
++    silver=values_in(image,[.50,.64,.90,.95])
++    lane=values_in(image,[.16,.80,.44,.99])
++    if gold is None or silver is None:
++        return None
++    g0,g1,g2=np.moveaxis(gold,-1,0)
++    warm=(g0>46)&(g0-g2>18)&(g1-g2>4)
++    l0,l1,l2=np.moveaxis(lane,-1,0)
++    lane_warm=(l0>46)&(l0-l2>18)&(l1-l2>4)
++    s0,s1,s2=np.moveaxis(silver,-1,0)
++    silver_pixels=(silver.mean(2)>52)&(s2-s0>0)&(s2-s0<62)
++    return {'goldPixelFraction':float(warm.mean()),'rowsWithGold':int(np.count_nonzero(warm.any(1))),
++            'maxGoldPixelsInRow':int(warm.sum(1).max()),'nearGoldLaneFraction':float(lane_warm.mean()),
++            'nearGoldLaneRows':int(lane_warm.any(1).sum()),'nearGoldLaneComponents8NeighborPx':component_areas(lane_warm),
++            'silverPixelFraction':float(silver_pixels.mean()),
++            'silverLuma95':float(np.quantile(silver.mean(2),.95))}
++
++def motion(folder,name):
++    frames=[rgb(folder,name+'-'+phase) for phase in ('0.6','1.15','1.7')]
++    return [delta(a,b) for a,b in zip(frames,frames[1:])]
++
++sources_folder='final-hq-sources'
++motion_folder='final-hq-motion'
++sets={folder:receipt(folder) for folder in [
++    sources_folder,motion_folder,'final-compact-motion','final-compact-portrait','final-hq-portrait']}
++source=sets[sources_folder]
++macro=sets[motion_folder]
++on=rgb(sources_folder,'on')
++ref=None if not args.reference else np.asarray(Image.open(args.reference).convert('RGB'),dtype=np.int16)
++pairs=contract['source_pairs']+contract['optics_pairs']+[contract['wet_bounce_pair']]
++baseline={}
++for label,p in [('hq',args.baseline_hq),('compact',args.baseline_compact)]:
++    folder=sources_folder if label=='hq' else 'final-compact-portrait'
++    if p and (proof/folder/'off.png').exists():
++        baseline[label]={'baselineCaptureSha256':digest(p),'candidateOffSha256':digest(proof/folder/'off.png'),
++                         'pixelMatch':digest(p)==digest(proof/folder/'off.png')}
++native_hdr={name:{k:v for k,v in row.items() if k!='plants'} for name,row in sets.items() if row}
++result={
++ 'baseCommit':'25001a260c5fe71063e0489d815993f065aa06cd',
++ 'referenceSha256':digest(args.reference) if args.reference else None,
++ 'artifacts':{name:{'bytes':(scene/name).stat().st_size,'sha256':digest(scene/name)}
++              for name in ('SOL-A02-Water-hq.html','SOL-A02-Water-compact.html')},
++ 'native':native_hdr,'baseline':baseline,
++ 'criteriaEvidence':{
++   'W03':{'primaryWavelengthM':[2*np.pi/k for k in [2.47,3.18,4.71]],
++      'capillaryWavelengthM':[2*np.pi/k for k in [22.7,31.4,37.9,47.2,58.6,71.1,87.9]],
++      'nativeMotion':{name:motion(motion_folder,name) for name in ('close','near')},
++      'baselineMacroDelta':{name:delta(rgb(motion_folder,name+'-1.15'),rgb(motion_folder,name+'-base'))
++                            for name in ('near','close')}},
++   'W04':{name:ab(on,rgb(sources_folder,'reflection-'+name+'-off')) for name in ('lamp','moon','arches','city','tram')},
++   'W05':{'depthFilter':delta(rgb(motion_folder,'near-1.15'),rgb(motion_folder,'w05-depth-filter-off')),
++           'incidentShadows':delta(rgb(motion_folder,'near-1.15'),rgb(motion_folder,'w05-incident-shadows-off'))},
++   'W07':{'contactSections':macro.get('geometry',{}).get('contacts',[]),
++           'sceneProbes':macro.get('geometry',{}).get('probePositions',[]),
++           'macroContactCapture':macro.get('frames',{}).get('debug-contact',{}).get('sha256')},
++ },
++ 'artComparison':{'reference':visual_features(ref),'PR414':visual_features(rgb(sources_folder,'off')),
++                   'waterHQ':visual_features(on),'scope':'Normalized water ROIs; brightness distribution, no parity claim.'},
++ 'frozenMasks':[m for p in pairs if (m:=light_mask(sources_folder,p)) is not None],
++ 'frozenRestore':delta(on,rgb(sources_folder,'masks-restored')),
++ 'plantRegression':macro.get('plants'),
++ 'codecComparisons':{name:delta(rgb(motion_folder,name),rgb('final-compact-motion',name))
++                    for name in ('near-1.15','close-1.15','front-1.15','debug-normal','debug-reflection')},
++ 'limitations':['Triangle sections rasterized on a 0.08333 m grid, and open contours are reported.',
++    'Position-dependent packet and backwave approximation; no fluid dynamics solver.',
++    'Real planar reflection is shared by the sources, with independent source negatives.',
++    'Viewport captures and attachment allocations, not physical-device FPS.',
++    'No owner Q10 acceptance.']
++}
++compact=sets['final-compact-portrait']
++incident=macro.get('geometry',{}).get('visibility',{})
++contacts=result['criteriaEvidence']['W07']
++plants=(result['plantRegression'] or {}).get('phases',[])
++result['checks']={
++ 'nativeSuites':all(row.get('render') and not(row['errors'] or row['network']) for row in sets.values()),
++ 'nativeArtifactHashes':all(row.get('artifact')==result['artifacts'][f"SOL-A02-Water-{row['mode']}.html"]['sha256']
++                            for row in sets.values() if row) and len(native_hdr)==len(sets),
++ 'oldBuildPixelParity':len(baseline)==2 and all(row['pixelMatch'] for row in baseline.values()),
++ 'switchRoundTrip':all(row.get('switch')=={'offExact':True,'reonExact':True,'changed':True}
++                       for row in (source,compact)),
++ 'inspectRoundTrip':compact.get('inspectReturn')=={'pose':True,'pixels':True},
++ 'compactMirrorTarget':macro.get('render',{}).get('reflection',{}).get('width')==640 and
++                       compact.get('render',{}).get('reflection',{}).get('width')==576,
++ 'frozenMasks':len(result['frozenMasks'])==len(pairs) and all(row['pass'] for row in result['frozenMasks'])
++               and source.get('masksRestored') is True,
++ 'Q05':len(plants)==8 and all(p['otherSolidCrossings']==p['distinctOrganicCrossings']==0 for p in plants),
++ 'W03':all(row and row['changed']>0 for sequence in result['criteriaEvidence']['W03']['nativeMotion'].values()
++           for row in sequence),
++ 'W04':source.get('reflectionRestored') is True and
++       all(row and row['changedAtTwo']>=max(5,int(np.prod(on.shape[:2])*.0001))
++           for row in result['criteriaEvidence']['W04'].values()),
++ 'W05':all(row and row['changed']>0 for row in result['criteriaEvidence']['W05'].values()) and
++       0<incident.get('lampBlocked',0)<incident.get('lampProbes',0) and
++       0<incident.get('moonBlocked',0)<incident.get('probes',0),
++ 'W07':len(contacts['contactSections'])==3 and bool(contacts['macroContactCapture']) and
++       any(all(v<0 for v in p['sectionSignedM']) for p in contacts['sceneProbes']) and
++       any(all(v>0 for v in p['sectionSignedM']) for p in contacts['sceneProbes']) and
++       any(min(p['sectionSignedM'])<0<max(p['sectionSignedM']) for p in contacts['sceneProbes']),
++}
++(proof/'candidate-report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
++print(json.dumps({'baseline':baseline,'sources':result['criteriaEvidence']['W04'],
++                  'masks':[(m['source'],m['pass'],m['ratio']) for m in result['frozenMasks']],
++                  'restore':result['frozenRestore'],'art':result['artComparison'],'checks':result['checks']},ensure_ascii=False))
++if args.require_complete and (not all(result['checks'].values()) or not result['referenceSha256']):
++    raise SystemExit(1)
+--- /dev/null
++++ b/SOL-A02-WATER-WORK.md
+@@ -0,0 +1,43 @@
++# SOL A02 · живая вода и отражения
++
++Рабочая ветка от точного PR №414, `25001a260c5fe71063e0489d815993f065aa06cd`. Эталон из handoff проверен по SHA‑256 `b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239`. В эталоне янтарное отражение хранится у будки, серебристые блики дробятся на открытой воде, а под арками, городом и трамваем остаются тёмные силуэты. Ближние неровности читаются на масштабе швов, камней и кромок. Эталон используется для сравнения, его пиксели не входят в сцену.
++
++R17 Дота формирует глубину набережной и фасадов. Его исходный `water-optics.mjs` совпадает с использованным донором по blob `afe7664fc8894b257d8f1e38293e75671153f5fe`. Вода сохраняет штатный Reflector Three r160, глубинный приёмник и Snell-преломление, локальный туман, дождь, исходные тени и контакты. Модели, сцена террас, рельсы, будка, часы, крыша и анимации сохраняются.
++
++## Реализация и ограничения
++
++- **W03.** Длинные пакеты на открытой воде зависят от свободного пространства. Мелкая рябь и шорох капель сохраняются отдельными частотами. Затухающий обратный фронт следует расстоянию до настоящего контура препятствия. Фаза и огибающая заданы в мировых метрических координатах.
++- **W04.** Один действительный зеркальный проход рисует геометрию сцены. Отдельные отрицательные прогоны отключают лампу, луну, арки, город и трамвай только в их отражённом вкладе. При смешанной пакетной геометрии используются диапазоны треугольников исходных объектов. Золото питается исходной светящейся панелью будки. Её излучение откалибровано для зеркального прохода, исходное значение восстанавливается перед продолжением сценического прохода. Прямой путь от внутреннего огня проверяется отдельно и перекрывается нижними панелями. Серебристый блик зависит от позиции исходной луны и наклона поверхности.
++- **W05.** Реальная глубина зеркального прохода ограничивает перенос размытия через перепады силуэта. Треугольники исходной сцены затеняют путь от воды к луне и светящейся панели. Размытие зависит от состояния поверхности, кромки и расстояния луча в отражённой проекции.
++- **W07.** Три сечения живых треугольников по уровню и двум границам амплитуды задают знаковое расстояние до твёрдых участков. Видимый фрагмент внутри сечения отбрасывается, волна ослабевает у границы. Слой снимается до пакетирования. Будущая замена статической модели может использовать тот же вызов построения атласа, после установки новых мировых матриц.
++
++Сетка контактов 8,33 см. Открытые строки сечения считаются отдельно и не заливаются как объём. Сечения используют статические позы препятствий на этапе сборки. Визуальная окклюзия ближе к самой кромке дополнительно зависит от штатного depth-test. Аналитические волновые пакеты и глубинное размытие являются приближениями. Раздельные отражения проверяются отключением источников при общем зеркальном проходе, отдельный художественный приём Q10 остаётся за владельцем.
++
++## Сборка и проверка
++
++1. Установите esbuild 0.25.12 по lock-файлу рабочего комплекта. Выполните `python build-sol.py --water --only hq`, проверьте HQ и затем соберите `python build-sol.py --water --only compact`.
++2. `node verify-sol-water-contact.mjs` проверяет повёрнутую опору, открытый пролёт, поднятую площадку, переход по высоте, перемещение препятствия и перекрытый путь от источника.
++3. `node verify-sol-water.cjs` пишет нативные кадры и JSON в `WATER_PROOF`. Варианты `WATER_SUITE` включают `sources`, `motion`, `switch`, `codec` и `hero`. `WATER_MODE=compact` и `WATER_ORIENTATION=portrait` выбирают вариант проверки. `python analyze-sol-water.py <папка>` считает пиксельные дифференциалы с порогами зафиксированного контракта. Chromium со SwiftShader используется для воспроизводимых кадров. Playwright должен быть доступен через Node.js, а анализатор требует Pillow и NumPy.
++4. HQ использует исходный размер отражения 640². Compact в ON использует 576² и общую геометрию и контактные поля. Это 19% меньше пикселей зеркального буфера, по размеру вложений, а не оценка скорости на устройстве. OFF обеих сборок использует исходный буфер 640² и исходный путь воды.
++5. При объединении с R17 подключите источник контактного поля после появления моделей, а подготовку диапазонов зеркальных источников вызовите после пакетирования. Проверьте замещённые модели теми же отрицательными прогонами и порогами. Нативные PNG и пользовательский эталон сохраняются вне репозитория. Разрешённый к передаче пакет доказательств включает машинный отчёт, хэши и команды воспроизведения.
++
++В графическом QA применяются исходные камеры, экспозиция и маски. Живая вода не требует HTTP-запросов.
++
++## Передача Доту для объединения с R17
++
++| Папка в `WATER_PROOF` | Suite | Сборка | Ориентация |
++|---|---|---|---|
++| `final-hq-sources` | `sources` | HQ | landscape |
++| `final-hq-motion` | `motion` | HQ | landscape |
++| `final-compact-portrait` | `switch` | compact | portrait |
++| `final-compact-motion` | `codec` | compact | landscape |
++| `final-hq-portrait` | `hero` | HQ | portrait |
++
++Для каждой строки укажите собственную подпапку в `WATER_PROOF`. Для сводного анализа укажите общий родительский каталог, `--reference` с фото из handoff и `--baseline-hq` и `--baseline-compact` с закреплёнными нативными кадрами PR №414 в соответствующих ориентациях. Ключ `--require-complete` возвращает ненулевой код при разрыве технических проверок.
++
++- **W03.** `near-*` и `close-*` показывают три фазы. `debug-normal` и `debug-normal-open` показывают ближние нормали и открытый участок. `near-base` и `close-base` дают исходное сравнение с PR №414.
++- **W04.** `reflection-*-off` и `reflection-restored` изолируют пять источников. `debug-reflection` и `debug-glints` разделяют зеркальный буфер и аналитические блики. Метрики эталона и кандидата считаются в одинаковых нормализованных областях и отдельно для ближней части золотой дорожки. Различия между сценами остаются предметом визуальной приёмки.
++- **W05.** Сравните `near-1.15` с `w05-depth-filter-off` и `w05-incident-shadows-off`. Пороговые контакты и затенение трассируются по треугольникам сцены.
++- **W07.** `debug-contact`, ближние фазы и три сечения в JSON показывают границу воды на разных уровнях. Синтетические сцены снимают неоднозначность между фактическим препятствием, открытым пролётом и высоким настилом.
++
++После переноса кода на R17 переснимите все пять наборов, выполните Q05 и повторите пороги восьми прежних масок. Отдельно проверьте изменённые зоны контакта у новых фасадов. Данные этого PR относятся к базе №414.
+--- a/entry-head.mjs
++++ b/entry-head.mjs
+@@ -27,3 +27,5 @@
+ import {installTramWeatheredEnamel} from './tram-weathered-enamel.mjs';
+ 
+ import {installSolVegetation} from './sol-vegetation.mjs';
++
++import {makeWaterReflectionSources} from './sol-water-reflection.mjs';
+--- a/sol-collision-audit.mjs
++++ b/sol-collision-audit.mjs
+@@ -2,7 +2,7 @@
+ 
+ // Check rendered triangles. Only a part's own seating point or named joint can
+ // account for a crossing, and only within its physical attachment radius.
+-export function auditSolCollisions(T, root, vegetation, phases, waterLevel) {
++export function auditSolCollisions(T, root, vegetation, phases, waterLevel, waveEnvelopeM = .01026) {
+   const point = () => new T.Vector3();
+   const meshBox = o => new T.Box3().setFromObject(o);
+   const query = meshBox(vegetation).expandByScalar(.18);
+@@ -125,8 +125,6 @@
+   return {staticTriangles:solids.length, phases:phases.map(time => {
+     const moving = parts.flatMap(o => triangles(o, time));
+     const organics = makeTree(moving.slice());
+-    // The R16 water vertex shader's five wave amplitudes bound its vertical displacement.
+-    const waveEnvelopeM = .0039 + .0027 + .0019 + .0012 + .0008 * .70;
+     const submerged = {minY:Infinity, entirelyBelow:0, shoreBand:0};
+     const report = {time, organicTriangles:moving.length, testedPairs:0, nearGrowthAnchor:0,
+       otherSolidCrossings:0, distinctOrganicCrossings:0, deliberateJointPairs:0, rawOrganicPairs:0, bySolid:{}, byOrganic:{}, organicExamples:[], examples:[]};
+--- a/entry-tail.mjs
++++ b/entry-tail.mjs
+@@ -256,8 +256,15 @@
+  state.worldWeatherMaterialCount=weathered.size;state.weatherRestVertices=weatherCoords;const solidAudit={meshes:0,triangles:0,boundaryEdges:0,invalidVertices:0};root.traverse(o=>{if(!o.isMesh||!/closed chipped dressed stone|thin chipped surviving lime plaster shell/.test(o.name))return;const g=o.geometry,ix=g.index.array,pa=g.attributes.position.array,edges=new Map();solidAudit.meshes++;solidAudit.triangles+=ix.length/3;for(const v of pa)if(!Number.isFinite(v))solidAudit.invalidVertices++;for(let i=0;i<ix.length;i+=3)for(const [a,b]of[[ix[i],ix[i+1]],[ix[i+1],ix[i+2]],[ix[i+2],ix[i]]]){let k=Math.min(a,b)+','+Math.max(a,b);edges.set(k,(edges.get(k)||0)+1);}for(const n of edges.values())if(n!==2)solidAudit.boundaryEdges++;});state.closedMasonryAudit=solidAudit;
+  root.updateMatrixWorld(true);scene.updateMatrixWorld(true);const lampWorld=localWarmLights[0]?.getWorldPosition(new T.Vector3())??V(-3.68,1.69,1.35);
+  const firstTwoPiers=root.children.filter(o=>/^arcade pier [1234]$/.test(o.name));
+- water=createFloodWater(T,Reflector,scene,renderer,root,{camera,contacts:[kiosk,tram,fallenClock,...firstTwoPiers],lampPosition:lampWorld,moonPosition:moonPos,moon});state.waterOptics=water.userData.waterState;state.receiverPolicy={runtimeEpochSeconds:.25,frozenEveryPoseInvalidated:true,frozenSettleDraws:2,scope:'runtime receiver cached between epochs; fixed proof first settles actual scene shadow state, then invalidates and redraws same phase for actual receiver, no stale shadow/receiver from previous phase'};
++ const reflectionSources=makeWaterReflectionSources(T,root,cityBatchMeta,{tram,emitters:kioskBuild.emitters,
++   lamp:kioskBuild.light,glass:kioskTransmittedGlow});
++ water=createFloodWater(T,Reflector,scene,renderer,root,{camera,reflectionSources,compact:N===512,kiosk,reflectionGuide:referenceBounceCamera,glazing:kioskTransmittedGlow,contacts:[kiosk,tram,fallenClock,...firstTwoPiers],lampPosition:lampWorld,lampFixture:kioskBuild.lamp,moonPosition:moonPos,moon});state.waterOptics=water.userData.waterState;state.receiverPolicy={runtimeEpochSeconds:.25,frozenEveryPoseInvalidated:true,frozenSettleDraws:2,scope:'runtime receiver cached between epochs; fixed proof first settles actual scene shadow state, then invalidates and redraws same phase for actual receiver, no stale shadow/receiver from previous phase'};
+  const cityWindowController=root.userData.cityWindowController;window.cityWindowSource=v=>{cityWindowController.setMode(v);water.userData.invalidate();};window.cityWindowProbe=()=>cityWindowController.probe();window.cityWindowProjection=()=>cityWindowController.projection(camera,innerWidth,innerHeight);
++ window.solWater=on=>water.userData.solWaterMode(on);
++ window.solWaterFeature=(name,on)=>water.userData.solWaterFeature(name,on);
++ window.solWaterAt=(x,z)=>water.userData.solContactAt(x,z);
++ window.solReflectionSource=(name,on)=>water.userData.reflectionSource(name,on);
++ window.solWaterSources=()=>reflectionSources.probe();
+  window.waterOptics=(name,on)=>water.userData.opticsState(name,on);window.waterProbe=()=>({state:water.userData.waterState,time:lastTime,level:water.position.y,frame:state.frames});
+  
+  // Exact #380 rain source on final pre-batch geometry and actual named lamps. Own RNG, prior 3750 draws retained.
+@@ -280,11 +287,11 @@
+  window.semanticSource=(name,on)=>{if(name==='wet-bounce'){if(!wetBounce.light)throw Error('no actual verified wet light path');wetBounce.light.visible=on;water.userData.invalidate();}else if(name==='kiosk'){for(const q of localWarmLights)q.visible=on;for(const m of kioskTransmittedGlow)m.emissiveIntensity=on?.14:0;contrast.emitter(on);for(const e of warmEmitters){if(e.mesh)e.mesh.visible=on;else {e.mat.color.copy(on?e.color:new T.Color(0x20201d));if(e.emissive)e.mat.emissive.copy(on?e.emissive:new T.Color(0x000000));}}water.material.uniforms.sourceWarm.value=on?1:0;water.userData.invalidate();}else if(name==='cold-arch'){archLight.visible=on;water.userData.invalidate();}else if(name==='cold-tram'){tramLight.visible=on;water.userData.invalidate();}else throw Error('invalid physical source');return {name,on,camera:camPos.toArray(),angles:[yaw,pitch],time:lastTime,exposure:renderer.toneMappingExposure};};
+  root.updateMatrixWorld(true);state.assetIntegration={base:'1d07e64608ad55fd660d6b4898c7c8f73f358f35',clock:{contract:clockBuild.contract,stats:clockBuild.stats,materialManifest:clockBuild.materialManifest,terrainContact:state.clockTerrainContact},tram:auditAsset(T,tram,'tram'),kiosk:auditAsset(T,kiosk,'kiosk'),kioskLamp:{anchor:kioskBuild.lamp.position.toArray(),world:kioskBuild.light.getWorldPosition(V(0,0,0)).toArray(),emitterNames:kioskBuild.emitters.map(o=>o.name),transmissionScatterMaterialCount:kioskTransmittedGlow.size,sourceLight:kioskBuild.light.name},preservedOtherProps:'R6 tram/kiosk exact modules; R7 replaces clock and skyline only; no duplicate dressing'};
+  for(const x of colliders)x.userData.aabb=new T.Box3().setFromObject(x);state.route=sampleRoute();state.plateStats=surf.map(topology);state.surfaceDigest=surfaceDigest();state.materials=24;state.materialUse={};root.traverse(o=>{if(o.isMesh){const name=o.material?.name||'protected original (glass/brass/special)';state.materialUse[name]=(state.materialUse[name]||0)+1}});if(!new URLSearchParams(location.search).has('unbatched')){for(const o of pickRoots)if(o!==tram&&o!==kiosk&&o!==fallenClock&&!o.name.startsWith('Hanging'))mergeStaticRoot(o);
+- state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;if(!masonryQA){for(const q of masonryLayers.chosen){q.src.dispose();}masonryLayers.chosen.length=0;}sol.bindReceivers(cityBatchMeta);
++ state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;if(!masonryQA){for(const q of masonryLayers.chosen){q.src.dispose();}masonryLayers.chosen.length=0;}reflectionSources.prepare();sol.bindReceivers(cityBatchMeta);
+  sol.set(!new URLSearchParams(location.search).has('sol-base'));
+  water.userData.initWater();state.previewReady=true;look();
+  let then=performance.now(),t0=then,lastPreviewDraw=-1000;function tick(now){requestAnimationFrame(tick);let dt=Math.min(.05,(now-then)/1000);then=now;if(!frozen&&(state.ready||now-lastPreviewDraw>150)){lastPreviewDraw=now;draw(inspect?lastTime:(now-t0)/1000,dt)}}requestAnimationFrame(tick)
+- window.pose=(t,xyz,angles)=>{frozen=true;exitInspect();camPos.set(...xyz);yaw=angles[0];pitch=angles[1];water.userData.invalidate();draw(t,0);water.userData.invalidate();draw(t,0);return{stats:{...renderer.info.render},selected:state.selected,colliding:collision(camPos)}};
++ window.pose=(t,xyz,angles,settle=true)=>{frozen=true;exitInspect();camPos.set(...xyz);yaw=angles[0];pitch=angles[1];water.userData.invalidate();draw(t,0);if(settle){water.userData.invalidate();draw(t,0);}return{stats:{...renderer.info.render},selected:state.selected,colliding:collision(camPos)}};
+  // Three independent actual render passes on the current world geometry: neutral solid, silhouette and metric depth.
+  if(clockProofQA){window.clockMaterialProbe=()=>{const ms=new Set(),result=[];fallenClock.traverse(o=>{if(o.isMesh)for(let m of Array.isArray(o.material)?o.material:[o.material])ms.add(m)});const digest=a=>{let h=2166136261;for(let v of a)h=Math.imul(h^v,16777619);return h>>>0};for(let m of ms){let maps={};for(let k of ['map','normalMap','roughnessMap','metalnessMap','alphaMap']){let im=m[k]?.image;if(!im)continue;let data=im.data??im.getContext?.('2d')?.getImageData(0,0,im.width,im.height)?.data;if(data)maps[k]={w:im.width,h:im.height,hash:digest(data)};}result.push({name:m.name,color:m.color?.getHex(),roughness:m.roughness,metalness:m.metalness,opacity:m.opacity,transparent:m.transparent,maps});}return result.sort((a,b)=>a.name.localeCompare(b.name));};window.clockLightProbe=()=>({position:clockLight.position.toArray(),target:clockLight.target.position.toArray(),intensity:clockLight.intensity,color:clockLight.color.getHex(),angle:clockLight.angle,decay:clockLight.decay});}
+  if(clockSearchQA){let planned=null;window.clockSearch=()=>{planned=clockComposition.search();return planned;};window.clockSearchTry=index=>{const pose0=index<0?clockBaselinePose:planned.selected[index].pose;clockComposition.setPose(pose0);clockLight.target.position.copy(fallenClock.position);clockLight.target.updateMatrixWorld(true);let b=new T.Box3().setFromObject(fallenClock);water.material.uniforms.contactRects.value[2].set(b.min.x,b.min.z,b.max.x,b.max.z);water.userData.initWater();water.userData.invalidate();for(const x of colliders)if(x.parent)x.userData.aabb=new T.Box3().setFromObject(x);return {pose:pose0,bounds:{min:b.min.toArray(),max:b.max.toArray()}};};}if(clockSearchQA||clockProofQA){window.clockSearchMask=kind=>{frozen=true;exitInspect();look();const view=new T.Scene();view.background=new T.Color(0);const obj=kind==='clock'?fallenClock:kiosk,mat=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false,side:T.DoubleSide});let n=0;root.updateMatrixWorld(true);obj.traverse(o=>{if(!o.isMesh||!visibleTree(o)||o.material?.transparent)return;let q=o.clone(false);q.material=mat;q.matrix.copy(o.matrixWorld);q.matrixAutoUpdate=false;view.add(q);n++});renderer.render(view,camera);mat.dispose();return{kind,meshes:n,time:lastTime};};}
+--- /dev/null
++++ b/sol-water-light.mjs
+@@ -0,0 +1,110 @@
++export function selectTransmittedLamp(T,kiosk,glass,camera,lamp) {
++  const center=kiosk.getWorldPosition(new T.Vector3());
++  const facing=camera.position.clone().sub(center);
++  facing.y=0;
++  facing.normalize();
++  let selected=null;
++  let best=-Infinity;
++  kiosk.traverseVisible(mesh=>{
++    if(!mesh.isMesh||!glass.has(mesh.material))return;
++    const box=new T.Box3().setFromObject(mesh,true);
++    const point=box.getCenter(new T.Vector3());
++    const normal=point.clone().sub(center);
++    normal.y=0;
++    normal.normalize();
++    const score=facing.dot(normal)-.34*Math.abs(point.y-lamp.y)+.10*box.getSize(new T.Vector3()).length();
++    if(score<=best)return;
++    best=score;
++    selected={point:point.addScaledVector(normal,.035),name:mesh.name,normal:normal.toArray(),material:mesh.material.name};
++  });
++  return selected??{point:lamp,name:'direct lamp',material:'actual point source'};
++}
++
++// Binary source-visibility probes at the water surface, traced against the
++// actual opaque scene meshes. Linear texture sampling softens the probe edge.
++export function buildWaterLightVisibility(T, root, level, lamp, moon, lampFixture) {
++  const origin = [-8,-20];
++  const span = [17,34];
++  const width = 64;
++  const height = 128;
++  const bytes = new Uint8Array(width*height*4);
++  const corridor = new T.Box3(new T.Vector3(-9,level-.01,-73),new T.Vector3(35,28,15));
++  const meshes = [];
++  root.traverseVisible(object => {
++    if (!object.isMesh || object.isInstancedMesh || object.userData.flexible ||
++        Array.isArray(object.material) || object.material?.transparent || object.material?.isShaderMaterial ||
++        object.material?.isMeshBasicMaterial) return;
++    if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
++    const box = object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
++    let emitterFixture=false;
++    for(let parent=object;parent;parent=parent.parent)if(parent===lampFixture){emitterFixture=true;break;}
++    if (box.intersectsBox(corridor)) meshes.push({object,box,emitterFixture,center:box.getCenter(new T.Vector3())});
++  });
++  function tree(entries) {
++    const box = new T.Box3();
++    for (const entry of entries) box.union(entry.box);
++    if (entries.length <= 8) return {box,entries};
++    const size = box.getSize(new T.Vector3());
++    const axis = size.x >= Math.max(size.y,size.z) ? 'x' : size.y >= size.z ? 'y' : 'z';
++    entries.sort((a,b)=>a.center[axis]-b.center[axis]);
++    const split = entries.length >> 1;
++    return {box,children:[tree(entries.slice(0,split)),tree(entries.slice(split))]};
++  }
++  const bvh = tree(meshes);
++  const ray = new T.Raycaster();
++  const intersection = new T.Vector3();
++  const sourceVector = new T.Vector3();
++  const position = new T.Vector3();
++  const hits = [];
++  let meshQueries = 0;
++  let lastBlock=null;
++  function intersects(box) {
++    if (box.containsPoint(ray.ray.origin)) return true;
++    return !!ray.ray.intersectBox(box,intersection) &&
++      intersection.distanceToSquared(ray.ray.origin) < ray.far*ray.far;
++  }
++  function blocked(node,local) {
++    if (!intersects(node.box)) return false;
++    if (node.children) return node.children.some(child=>blocked(child,local));
++    for (const {object,box,emitterFixture} of node.entries) {
++      if(local&&emitterFixture)continue;
++      if (!intersects(box)) continue;
++      hits.length = 0;
++      meshQueries++;
++      object.raycast(ray,hits);
++      if (hits.length) {lastBlock=object.name||object.parent?.name||object.material.name;return true;}
++    }
++    return false;
++  }
++  function visible(source,range,local) {
++    const distance = sourceVector.subVectors(source,position).length();
++    ray.set(position,sourceVector.divideScalar(distance));
++    ray.near=.022;
++    ray.far=Math.min(range,distance-.035);
++    return ray.far <= ray.near || !blocked(bvh,local);
++  }
++  let lampBlocked=0,moonBlocked=0,lampProbes=0;
++  const blockers={};
++  const finiteEmitter=lamp.clone().add(new T.Vector3(.011,.024,.008));
++  for (let z=0;z<height;z++) for(let x=0;x<width;x++){
++    position.set(origin[0]+(x+.5)*span[0]/width,level+.013,origin[1]+(z+.5)*span[1]/height);
++    const i=4*(z*width+x);
++    const local=lamp.distanceToSquared(position)<81;
++    const lampClear=!local||visible(lamp,9,true)||visible(finiteEmitter,9,true);
++    if(!lampClear)blockers[lastBlock]=(blockers[lastBlock]??0)+1;
++    const moonClear=visible(moon,64,false);
++    if(local)lampProbes++;
++    if(!lampClear)lampBlocked++;
++    if(!moonClear)moonBlocked++;
++    bytes[i]=lampClear?255:0;
++    bytes[i+1]=moonClear?255:0;
++    bytes[i+3]=255;
++  }
++  const texture=new T.DataTexture(bytes,width,height,T.RGBAFormat);
++  texture.minFilter=texture.magFilter=T.LinearFilter;
++  texture.generateMipmaps=false;
++  texture.needsUpdate=true;
++  return {texture,origin,span,receipt:{bytes:bytes.length,meshQueries,occluderMeshes:meshes.length,probes:width*height,
++    lampBlocked,moonBlocked,lampProbes,moonTraceLimitM:64,
++    lampBlockers:Object.fromEntries(Object.entries(blockers).sort((a,b)=>b[1]-a[1]).slice(0,12))}};
++}
+--- /dev/null
++++ b/sol-water-contact.mjs
+@@ -0,0 +1,140 @@
++// A watertight scanline section of each source solid. The source mesh is read only.
++const span = [60,98];
++const origin = [-30,-77];
++const pixelsPerMeter = 12;
++const width = span[0] * pixelsPerMeter;
++const height = span[1] * pixelsPerMeter;
++const swell = .018;
++const maxDistance = 2;
++
++function sliceTriangles(T, meshes, y, raster) {
++  const a = new T.Vector3();
++  const b = new T.Vector3();
++  const c = new T.Vector3();
++  let segments = 0;
++  let openRows = 0;
++  const owners = [];
++  for (const {object,bounds} of meshes) {
++    if (bounds.min.y >= y || bounds.max.y <= y) continue;
++    const geometry = object.geometry;
++    const position = geometry.attributes.position;
++    const index = geometry.index;
++    const count = index?.count ?? position.count;
++    const rows = new Map();
++    function cut(p,q) {
++      if ((p.y > y) === (q.y > y)) return null;
++      const t = (y - p.y) / (q.y - p.y);
++      return [p.x + (q.x - p.x) * t,p.z + (q.z - p.z) * t];
++    }
++    for (let i = 0; i < count; i += 3) {
++      a.fromBufferAttribute(position,index ? index.getX(i) : i).applyMatrix4(object.matrixWorld);
++      b.fromBufferAttribute(position,index ? index.getX(i+1) : i+1).applyMatrix4(object.matrixWorld);
++      c.fromBufferAttribute(position,index ? index.getX(i+2) : i+2).applyMatrix4(object.matrixWorld);
++      if (Math.min(a.y,b.y,c.y) >= y || Math.max(a.y,b.y,c.y) <= y) continue;
++      const pair = [cut(a,b),cut(b,c),cut(c,a)].filter(Boolean);
++      if (pair.length !== 2) continue;
++      let [[x0,z0],[x1,z1]] = pair;
++      if (z0 > z1) [x0,z0,x1,z1] = [x1,z1,x0,z0];
++      if (z1-z0 < 1e-8) continue;
++      segments++;
++      const from = Math.max(0,Math.ceil((z0-origin[1])*pixelsPerMeter-.5));
++      const to = Math.min(height,Math.ceil((z1-origin[1])*pixelsPerMeter-.5));
++      for (let j = from; j < to; j++) {
++        const z = origin[1] + (j+.5)/pixelsPerMeter;
++        if (!rows.has(j)) rows.set(j,[]);
++        rows.get(j).push(x0+(x1-x0)*(z-z0)/(z1-z0));
++      }
++    }
++    let covered = 0;
++    for (const [j,x] of rows) {
++      // An open panel must not paint a dry band across the basin.
++      if (x.length % 2) { openRows++; continue; }
++      x.sort((p,q) => p-q);
++      for (let i = 0; i < x.length; i += 2) {
++        const first = Math.max(0,Math.ceil((x[i]-origin[0])*pixelsPerMeter-.5));
++        const end = Math.min(width,Math.ceil((x[i+1]-origin[0])*pixelsPerMeter-.5));
++        if (end > first) {
++          raster.fill(1,j*width+first,j*width+end);
++          covered += end-first;
++        }
++      }
++    }
++    if (covered) {
++      const owner = object.parent?.name || object.name;
++      owners.push({name:object.name || owner,owner,covered});
++    }
++  }
++  return {level:y,segments,openRows,owners,occupied:raster.reduce((sum,value)=>sum+value,0)};
++}
++
++function distances(mask) {
++  const dist = new Float32Array(mask.length);
++  const cap = maxDistance * pixelsPerMeter;
++  const diagonal = Math.SQRT2;
++  for (let y = 0; y < height; y++) {
++    for (let x = 0; x < width; x++) {
++      const i = y*width+x;
++      const value = mask[i];
++      dist[i] = (x > 0 && mask[i-1] !== value) || (y > 0 && mask[i-width] !== value) ||
++        (x+1 < width && mask[i+1] !== value) || (y+1 < height && mask[i+width] !== value) ? .5 : cap;
++      if (x > 0) dist[i] = Math.min(dist[i],dist[i-1]+1);
++      if (y > 0) {
++        dist[i] = Math.min(dist[i],dist[i-width]+1);
++        if (x > 0) dist[i] = Math.min(dist[i],dist[i-width-1]+diagonal);
++        if (x+1 < width) dist[i] = Math.min(dist[i],dist[i-width+1]+diagonal);
++      }
++    }
++  }
++  for (let y = height-1; y >= 0; y--) {
++    for (let x = width-1; x >= 0; x--) {
++      const i = y*width+x;
++      if (x+1 < width) dist[i] = Math.min(dist[i],dist[i+1]+1);
++      if (y+1 < height) {
++        dist[i] = Math.min(dist[i],dist[i+width]+1);
++        if (x > 0) dist[i] = Math.min(dist[i],dist[i+width-1]+diagonal);
++        if (x+1 < width) dist[i] = Math.min(dist[i],dist[i+width+1]+diagonal);
++      }
++    }
++  }
++  return dist;
++}
++
++export function buildWaterContact(T, root, level) {
++  root.updateMatrixWorld(true);
++  const meshes = [];
++  root.traverseVisible(object => {
++    if (!object.isMesh || object.isInstancedMesh || object.userData.flexible ||
++        !object.geometry?.attributes.position || Array.isArray(object.material) ||
++        object.material?.transparent || object.material?.isShaderMaterial) return;
++    if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
++    const bounds = object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
++    if (bounds.min.y < level+swell && bounds.max.y > level-swell &&
++        bounds.min.x < origin[0]+span[0] && bounds.max.x > origin[0] &&
++        bounds.min.z < origin[1]+span[1] && bounds.max.z > origin[1]) meshes.push({object,bounds});
++  });
++  const bytes = new Uint8Array(width * height * 4);
++  const reports = [];
++  for (const [i,h] of [level-swell,level,level+swell].entries()) {
++    const mask = new Uint8Array(width * height);
++    reports.push(sliceTriangles(T,meshes,h+1e-5,mask));
++    const d = distances(mask);
++    for (let j = 0; j < d.length; j++) {
++      const v = d[j] / pixelsPerMeter / maxDistance;
++      bytes[j*4+i] = Math.round((.5+(mask[j] ? -.5 : .5)*v)*255);
++      bytes[j*4+3] = 255;
++    }
++  }
++  const texture = new T.DataTexture(bytes,width,height,T.RGBAFormat);
++  texture.minFilter = T.LinearFilter;
++  texture.magFilter = T.LinearFilter;
++  texture.generateMipmaps = false;
++  texture.needsUpdate = true;
++  function sample(x,z) {
++    const i = Math.floor((x-origin[0])*pixelsPerMeter);
++    const j = Math.floor((z-origin[1])*pixelsPerMeter);
++    if (i < 0 || i >= width || j < 0 || j >= height) return [maxDistance,maxDistance,maxDistance];
++    return [0,1,2].map(k=>(bytes[4*(j*width+i)+k]/255-.5)*2*maxDistance);
++  }
++  return {texture,origin,span,sample,swell,receipt:{width,height,bytes:bytes.length,cellM:1/pixelsPerMeter,
++    candidateMeshes:meshes.length,slices:reports,bounds:[...origin,...span]}};
++}
+--- a/sol-vegetation.mjs
++++ b/sol-vegetation.mjs
+@@ -613,7 +613,7 @@
+       contactControls[name].value = enabled ? 1 : 0;
+     },
+     audit(phases) {
+-      return auditSolCollisions(T, root, vegetation, phases, level);
++      return auditSolCollisions(T, root, vegetation, phases, level, water.userData.waterState.waveEnvelopeM);
+     },
+     probe() {
+       return {zones, sources, fitReceipt, soilDeposits:soil.deposits, receivers: receivers.size, factors: sampled, motionSamples, level,
+--- a/verify-sol-modes.cjs
++++ b/verify-sol-modes.cjs
+@@ -18,7 +18,7 @@
+       if (process.env.SOL_QA_MATCH && !new RegExp(process.env.SOL_QA_MATCH).test(label)) continue;
+       const {viewport,position,angles,time=contract.camera.landscape.time} = contract.camera[orientation];
+       const page = await browser.newPage({viewport:{width:viewport[0],height:viewport[1]},hasTouch:true});
+-      const file = resolve(__dirname,'SOL-A02-'+mode+'.html');
++      const file = resolve(__dirname,(process.env.SOL_QA_WATER ? 'SOL-A02-Water-' : 'SOL-A02-')+mode+'.html');
+       const entry = report[label] = {sha256:sha(readFileSync(file)),frames:{},errors:[],network:[]};
+       const url = 'http://localhost:3820/'+label;
+       page.on('pageerror',error => entry.errors.push(error.message));
+--- /dev/null
++++ b/sol-water-reflection.mjs
+@@ -0,0 +1,81 @@
++// Diagnostic isolation occurs solely inside the already existing mirrored render.
++export function makeWaterReflectionSources(T, root, cityBatchMeta, props) {
++  const hidden = new Set();
++  const filters = new WeakMap();
++  const owners = new Map();
++  function role(object) {
++    for (let node = object; node && node !== root; node = node.parent) {
++      if (node === props.tram) return 'tram';
++      const name = node.name;
++      if (/^(arcade pier|open stone arcade bay|cast iron canopy column|near floodgate right eroded stone pier)/.test(name)) return 'arches';
++      if (/^(terraced city house|hillside terrace|cypress silhouette|hilltop civic dome|distant waterfront masonry colonnade)/.test(name)) return 'city';
++    }
++    return null;
++  }
++  function hideSource(name,on) {
++    if (!['lamp','moon','arches','city','tram'].includes(name)) throw Error('Unknown reflection source '+name);
++    if (on) hidden.delete(name);
++    else hidden.add(name);
++  }
++  function prepare() {
++    root.traverseVisible(mesh => {
++      if (!mesh.isMesh) return;
++      const spans = cityBatchMeta.get(mesh);
++      if (spans) {
++        const receipt = spans.map(s=>({start:s.start,end:s.end,role:role(s.owner)}));
++        owners.set(mesh,{spans:receipt,source:mesh.geometry.index});
++      } else {
++        const label = role(mesh);
++        if (label) owners.set(mesh,{role:label});
++      }
++    });
++  }
++  function filter(mesh, record, key) {
++    if (!filters.has(mesh)) filters.set(mesh,new Map());
++    const cache = filters.get(mesh);
++    if (!cache.has(key)) {
++      const values = [];
++      for (const {role:label,start,end} of record.spans) {
++        if (hidden.has(label)) continue;
++        for (let i=start*3;i<end*3;i++) values.push(record.source ? record.source.getX(i) : i);
++      }
++      const ArrayType = mesh.geometry.attributes.position.count > 65535 ? Uint32Array : Uint16Array;
++      cache.set(key,new T.BufferAttribute(new ArrayType(values),1));
++    }
++    return cache.get(key);
++  }
++  function apply(calibrateGlazing) {
++    if (!hidden.size && !calibrateGlazing) return () => {};
++    const hideLamp = hidden.has('lamp');
++    const key = [...hidden].filter(s=>s==='arches'||s==='city').sort().join('|');
++    const restore = [];
++    if (hideLamp) {
++      for (const object of [props.lamp,...props.emitters]) {
++        if (!object.visible) continue;
++        object.visible=false;
++        restore.push(()=>{object.visible=true;});
++      }
++    }
++    if (hideLamp || calibrateGlazing) {
++      for (const material of props.glass) {
++        const old=material.emissiveIntensity;
++        // Calibrate the lamp transmission only for radiance seen in the planar mirror.
++        material.emissiveIntensity=hideLamp ? 0 : old*12;
++        restore.push(()=>{material.emissiveIntensity=old;});
++      }
++    }
++    if (hidden.size) {
++      for (const [mesh,record] of owners) {
++        if (hidden.has(record.role) && mesh.visible) {
++          mesh.visible = false;
++          restore.push(()=>{mesh.visible = true;});
++        } else if (key && record.spans?.some(s=>hidden.has(s.role))) {
++          mesh.geometry.setIndex(filter(mesh,record,key));
++          restore.push(()=>mesh.geometry.setIndex(record.source));
++        }
++      }
++    }
++    return ()=>{for(const fn of restore) fn();};
++  }
++  return {prepare,hideSource,apply,probe:()=>({objectCount:owners.size,hidden:[...hidden]})};
++}
+--- /dev/null
++++ b/verify-sol-water-contact.mjs
+@@ -0,0 +1,62 @@
++import assert from 'node:assert/strict';
++import {buildWaterLightVisibility,selectTransmittedLamp} from './sol-water-light.mjs';
++import {buildWaterContact} from './sol-water-contact.mjs';
++
++const T = await import(process.env.SOL_THREE_MODULE ||
++  '../abyss-recovery/triage/deps/node_modules/three/build/three.module.js');
++
++const scene = new T.Group();
++const source = (name,size,position,angle=0) => {
++  const mesh = new T.Mesh(new T.BoxGeometry(...size),new T.MeshStandardMaterial());
++  mesh.name=name;
++  mesh.position.set(...position);
++  mesh.rotation.y=angle;
++  scene.add(mesh);
++  return mesh;
++};
++const pier=source('rotated closed pier',[1,1,1],[0,.225,0],Math.PI/4);
++source('raised deck',[2,.1,2],[3,.62,0]);
++source('left opening pier',[.45,1,.55],[-3,.225,-.7]);
++source('right opening pier',[.45,1,.55],[-3,.225,.7]);
++source('upper opening lintel',[.45,.25,2.0],[-3,.75,0]);
++const threshold=source('thin sloped ledge',[.8,.025,.5],[6,.239,0]);
++const floor=source('broken stone',[.54,.13,.8],[0,.22,-3],.22);
++floor.rotation.z=.21;
++const field=buildWaterContact(T,scene,.225);
++assert(field.sample(0,0).every(v=>v<0),'closed solid is dry in all slices');
++assert(field.sample(.6,.6).every(v=>v>0),'outside rotated contour but inside box bounds stays wet');
++assert(field.sample(3,0).every(v=>v>0),'raised deck does not drain water below it');
++assert(field.sample(-3,0).every(v=>v>0),'the physical arch opening stays open');
++assert(field.sample(6,0)[0]>0 && field.sample(6,0)[2]<0,'moving water samples the actual ledge height');
++assert(field.sample(0,-3)[1]<0,'actual broken stone contacts the mid slice');
++pier.position.x=1.8;
++const moved=buildWaterContact(T,scene,.225);
++assert(moved.sample(0,0)[1]>0 && moved.sample(1.8,0)[1]<0,'moved solid changes the cut');
++assert(field.receipt.slices.every(slice=>slice.openRows===0));
++console.log(JSON.stringify({slices:field.receipt.slices.map(({level,occupied,segments})=>({level,occupied,segments})),
++  dry:field.sample(0,0),open:field.sample(-3,0),tide:field.sample(6,0),moved:moved.sample(1.8,0)}));
++
++
++const lightScene=new T.Group();
++const wall=new T.Mesh(new T.BoxGeometry(.10,3,3.5),new T.MeshStandardMaterial());
++wall.position.set(0,1.6,0);
++lightScene.add(wall);
++const pane=new T.Mesh(new T.BoxGeometry(.02,.8,.8),new T.MeshStandardMaterial({transparent:true}));
++pane.name='physical transparent emitter pane';
++pane.position.set(1,1.5,.1);
++lightScene.add(pane);
++lightScene.updateMatrixWorld(true);
++const viewer={position:new T.Vector3(3,1.5,1)};
++const picked=selectTransmittedLamp(T,lightScene,new Set([pane.material]),viewer,new T.Vector3(1,1.5,0));
++assert.equal(picked.name,pane.name);
++const visibility=buildWaterLightVisibility(T,lightScene,.225,picked.point,new T.Vector3(22,16,-22));
++assert(visibility.receipt.lampBlocked > 0 && visibility.receipt.lampBlocked < visibility.receipt.lampProbes);
++const {data,width,height}=visibility.texture.image;
++function lampAt(x,z) {
++  const i=Math.floor((x-visibility.origin[0])/visibility.span[0]*width);
++  const j=Math.floor((z-visibility.origin[1])/visibility.span[1]*height);
++  return data[(j*width+i)*4];
++}
++assert.equal(lampAt(2,0),255,'visible pane reaches water');
++assert.equal(lampAt(-1,0),0,'actual wall blocks the incident path');
++console.log(JSON.stringify({incident:visibility.receipt,unblocked:lampAt(2,0),blocked:lampAt(-1,0)}));
+--- /dev/null
++++ b/verify-sol-water.cjs
+@@ -0,0 +1,153 @@
++const {chromium} = require('playwright');
++const {createHash} = require('node:crypto');
++const {readFileSync, writeFileSync, mkdirSync} = require('node:fs');
++const {resolve} = require('node:path');
++const contract = JSON.parse(readFileSync(resolve(__dirname,'frozen-art-contract-r16.json')));
++const mode = process.env.WATER_MODE || 'hq';
++const orientation = process.env.WATER_ORIENTATION || 'landscape';
++const suite = process.env.WATER_SUITE || 'sources';
++const file = process.env.WATER_FILE || resolve(__dirname,'SOL-A02-Water-'+mode+'.html');
++const output = process.env.WATER_PROOF || resolve(__dirname,'../water-verification');
++const base = contract.camera[orientation];
++const phase=base.time??contract.camera.landscape.time;
++const caseHero={position:base.position,angles:base.angles};
++const close={position:[.1,1.13,2.55],angles:[.02,-.70]};
++const near={position:[.2,1.2,4.5],angles:[.08,-.46]};
++const front={position:[.2,1.48,8.45],angles:[-.055,-.08]};
++const digest = bytes => createHash('sha256').update(bytes).digest('hex');
++
++(async()=>{
++  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
++  const proof={mode,orientation,suite,artifact:digest(readFileSync(file)),frames:{},errors:[],network:[]};
++  mkdirSync(output,{recursive:true});
++  const write=()=>writeFileSync(resolve(output,'water.json'),JSON.stringify(proof,null,2));
++  try {
++    const page=await browser.newPage({viewport:{width:base.viewport[0],height:base.viewport[1]},hasTouch:orientation==='portrait'});
++    await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;});
++    const url='http://localhost:3822/sol-water';
++    page.on('pageerror',error=>proof.errors.push(error.message));
++    page.on('console',event=>{if(event.type()==='error')proof.errors.push(event.text());});
++    page.on('request',request=>{if(/^https?:/.test(request.url())&&request.url()!==url)proof.network.push(request.url());});
++    await page.route(url,route=>route.fulfill({path:file,contentType:'text/html'}));
++    await page.goto(url);
++    await page.waitForFunction(()=>window.testState?.ready || window.testState?.error,null,{timeout:180000,polling:250});
++    const error=await page.evaluate(()=>window.testState?.error);
++    if(error)throw Error(error);
++    proof.geometry=await page.evaluate(()=>{
++      const state=waterProbe().state;
++      return {
++        contacts:state.contact.slices.map(s=>({level:s.level,segments:s.segments,openRows:s.openRows,occupied:s.occupied,
++          groups:Object.fromEntries(Object.entries(s.owners.reduce((all,m)=>{
++            all[m.owner]=(all[m.owner]??0)+m.covered;
++            return all;
++          },{})).sort((a,b)=>b[1]-a[1]).slice(0,28))})),
++        dimensions:state.contact.bounds,spacingM:state.contact.cellM,contactBytes:state.contact.bytes,
++        visibility:state.visibility,transmittedLamp:state.transmittedLamp,reflectors:solWaterSources(),
++        windowRooms:cityWindowProbe().rooms,waterLevel:waterProbe().level,
++        probePositions:[[-3.68,1.10],[-4.1,3.5],[6.10,-6.60],[-.10,1.0],[.2,-22],[2.8,3.2]]
++          .map(([x,z])=>({x,z,sectionSignedM:solWaterAt(x,z)}))
++      };
++    });
++    write();
++    async function frame(name,view=caseHero,t=phase){
++      let timeout;
++      // Match the frozen camera/receiver state for both codecs and all paired negatives.
++      const settle=suite!=='motion'||(t!==.60&&t!==1.70);
++      const call=page.evaluate(([view,t,settle])=>{
++        const info=pose(t,view.position,view.angles,settle);
++        return {...info,image:document.querySelector('canvas').toDataURL('image/png').split(',')[1]};
++      },[view,t,settle]);
++      const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Frame timed out: '+name)),135000);});
++      const {image,...info}=await Promise.race([call,deadline]).finally(()=>clearTimeout(timeout));
++      const bytes=Buffer.from(image,'base64');
++      const hash=digest(bytes);
++      writeFileSync(resolve(output,name+'.png'),bytes);
++      proof.frames[name]={sha256:hash,time:t,position:view.position,angles:view.angles,settledTwoDraws:settle,...info};
++      write();
++      return hash;
++    }
++    async function control(fn,name,on){await page.evaluate(([f,n,v])=>window[f](n,v),[fn,name,on]);}
++
++    if (suite==='sources'||suite==='switch'){
++      await page.evaluate(()=>solWater(false));
++      const off=await frame('off');
++      await page.evaluate(()=>solWater(true));
++      const on=await frame('on');
++      await page.evaluate(()=>solWater(false));
++      const reoff=await frame('reoff');
++      await page.evaluate(()=>solWater(true));
++      const reon=await frame('reon');
++      proof.switch={offExact:off===reoff,reonExact:on===reon,changed:on!==off};
++    }
++    if(suite==='sources'){
++      for(const source of ['lamp','moon','arches','city','tram']){
++        try{
++          await control('solReflectionSource',source,false);
++          await frame('reflection-'+source+'-off');
++        }finally{await control('solReflectionSource',source,true);}
++      }
++      proof.reflectionRestored=(await frame('reflection-restored'))===proof.frames.on.sha256;
++      const frozen=[
++        ...contract.source_pairs.map(v=>[v.source_id,'semanticSource']),
++        ...contract.optics_pairs.map(v=>[v.source_id,'waterOptics']),
++        [contract.wet_bounce_pair.source_id,'semanticSource']
++      ];
++      for(const [name,fn] of frozen){
++        try{await control(fn,name,false);await frame('mask-'+name+'-off');}
++        finally{await control(fn,name,true);}
++      }
++      proof.masksRestored=(await frame('masks-restored'))===proof.frames.on.sha256;
++    }
++    if(suite==='motion'){
++      await page.evaluate(()=>solWater(false));
++      await frame('near-base',near);
++      await frame('close-base',close);
++      await page.evaluate(()=>solWater(true));
++      for(const [name,view] of Object.entries({near,close,front})){
++        for(const t of (name==='front'?[1.15]:[.60,1.15,1.70]))await frame(name+'-'+t,view,t);
++      }
++      for(const [debug,view] of [['debug-normal',close],['debug-reflection',near],['debug-contact',near],['debug-glints',front]]){
++        try{
++          await control('waterOptics',debug,true);
++          await frame(debug,view);
++          if(debug==='debug-normal')await frame(debug+'-open',front);
++        } finally {await control('waterOptics',debug,false);}
++      }
++      for(const [feature,name] of [['depthFilter','w05-depth-filter'],['useIncident','w05-incident-shadows']]){
++        try{await control('solWaterFeature',feature,false);await frame(name+'-off',near);}
++        finally{await control('solWaterFeature',feature,true);}
++      }
++      if(mode==='hq')proof.plants=await page.evaluate(()=>solCollisionAudit([0,1.15,1.375,1.825,2.275,2.95,4.5,5.4]));
++    }
++    if(suite==='codec'){
++      for(const [name,view] of Object.entries({near,close,front}))await frame(name+'-1.15',view,1.15);
++      for(const [debug,view] of [['debug-normal',close],['debug-reflection',near]]){
++        try{await control('waterOptics',debug,true);await frame(debug,view);}
++        finally{await control('waterOptics',debug,false);}
++      }
++    }
++    if(suite==='hero')await frame('on');
++    if(suite==='switch'){
++      const initial=await page.evaluate(()=>({view:cameraState(),time:waterProbe().time}));
++      const selection=await page.evaluate(()=>pickPropTest('flooded ticket kiosk'));
++      if(!selection)throw Error('kiosk not selected');
++      await page.evaluate(()=>{const v=cameraState();inspectPose(1.1,.22,v.dist*.68);});
++      const returned=await page.evaluate(()=>({view:exitInspectTest(),time:waterProbe().time}));
++      proof.inspectReturn={pose:JSON.stringify(initial)===JSON.stringify(returned),pixels:
++        (await frame('inspect-restored'))===proof.frames.on.sha256};
++    }
++    proof.render=await page.evaluate(()=>({
++      reflection:waterProbe().state.reflectionTarget,transmission:waterProbe().state.depthTarget,
++      sampleCount:waterProbe().state.reflectionSamples.length
++    }));
++  }catch(error){
++    proof.errors.push(error.message);
++  }finally{
++    write();
++    await browser.close();
++  }
++  console.log(JSON.stringify({frames:Object.keys(proof.frames).length,errors:proof.errors,network:proof.network,
++    switch:proof.switch,reflectionRestored:proof.reflectionRestored,masksRestored:proof.masksRestored,inspect:proof.inspectReturn}));
++  if(proof.errors.length||proof.network.length||Object.values(proof.switch??{}).includes(false)||
++     proof.reflectionRestored===false||proof.masksRestored===false||Object.values(proof.inspectReturn??{}).includes(false))process.exitCode=1;
++})().catch(e=>{console.error(e);process.exitCode=1;});
+--- a/water-optics.mjs
++++ b/water-optics.mjs
+@@ -1,16 +1,39 @@
++import {buildWaterLightVisibility,selectTransmittedLamp} from './sol-water-light.mjs';
++import {buildWaterContact} from './sol-water-contact.mjs';
+ // A02 original depth-aware calm rain-flooded basin. Three r160 Reflector remains the optical source.
+ // Actual below-water color/depth prior to blending, common clock driving geometry and normal.
+ export function createFloodWater(T,Reflector,scene,renderer,root,opts){
+  const level=.225,near=opts.camera.near,far=opts.camera.far,V=(x,y,z)=>new T.Vector3(x,y,z);
+  const waterState={model:'STD09 natural aperiodic gravity-capillary waves, depth-constrained Snell screen refraction',level,transmission:true,reflection:true,rain:true,moonGlint:true,impact:false,transmissionSamples:[],reflectionSamples:[],transmissionRenders:0,reflectionRenders:0,depthTarget:null,reflectionTarget:{width:640,height:640,approxRGBA16FBytes:640*640*8,approxDepthBytes:640*640*4,scope:'attachment byte estimate only, not measured GPU allocation'},submergedDrawMeshes:0};
++ // Read the live object transforms before batching so open spans and distinct solids remain distinct.
++ const contact=buildWaterContact(T,root,level);
++ waterState.contact=contact.receipt;
++ // The opaque lower wall fully occludes the direct lamp at water height.
++ // Reuse the existing transmitting pane as the secondary areal emitter.
++ const windowLight=selectTransmittedLamp(T,opts.kiosk,opts.glazing,opts.reflectionGuide,opts.lampPosition);
++ const visibility=buildWaterLightVisibility(T,root,level,windowLight.point,opts.moonPosition,opts.lampFixture);
++ waterState.transmittedLamp={...windowLight,point:windowLight.point.toArray()};
++ waterState.visibility=visibility.receipt;
+  const rects=opts.contacts.map(o=>{const b=new T.Box3().setFromObject(o);return new T.Vector4(b.min.x,b.min.z,b.max.x,b.max.z)}).slice(0,8);
+  while(rects.length<8)rects.push(new T.Vector4(400,400,401,401));
+  const uniforms={color:{value:new T.Color(0x102029)},tDiffuse:{value:null},textureMatrix:{value:new T.Matrix4()},time:{value:0},
+  tBelow:{value:null},tBelowDepth:{value:null},screenSize:{value:new T.Vector2(844,490)},nearFar:{value:new T.Vector2(near,far)},stdProjection:{value:new T.Matrix4()},sourceWarm:{value:1},sourceCold:{value:1},
++ solWater:{value:1},depthFilter:{value:1},useIncident:{value:1},solContact:{value:contact.texture},solOrigin:{value:new T.Vector2(...contact.origin)},
++ solSpan:{value:new T.Vector2(...contact.span)},solSwell:{value:contact.swell},
++ incidentLight:{value:visibility.texture},incidentOrigin:{value:new T.Vector2(...visibility.origin)},
++ incidentSpan:{value:new T.Vector2(...visibility.span)},reflectedDepth:{value:null},mirrorSize:{value:new T.Vector2(640,640)},reflectionLamp:{value:1},reflectionMoon:{value:1},
+  debugMode:{value:0},useReflection:{value:1},useTransmission:{value:1},rainEnabled:{value:1},moonGlint:{value:1},contactRects:{value:rects},
+- lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
++ transmittedLampPosition:{value:windowLight.point},lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
+  // Same low-band field in vertex and pixel. World XZ, real meters, finite depth ~0.18m.
+  const low=`
++ uniform float solWater,solSwell; uniform sampler2D solContact; uniform vec2 solOrigin,solSpan;
++ float signedShore(vec2 p,float wave){
++   vec2 uv=(p-solOrigin)/solSpan;
++   if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 2.;
++   vec3 s=(texture2D(solContact,uv).rgb-.5)*4.;
++   float f=clamp(wave/solSwell,-1.,1.);
++   return f<0.?mix(s.g,s.r,-f):mix(s.g,s.b,f);
++ }
+  uniform float time; uniform vec4 contactRects[8];uniform float rainEnabled;uniform vec4 impact;
+  float contactD(vec2 p){float d=10.;for(int j=0;j<8;j++){vec4 q=contactRects[j];vec2 a=max(max(q.xy-p,p-q.zw),vec2(0.));d=min(d,length(a));}return d;}
+  float contactAtt(vec2 p){return .22+.78*smoothstep(.035,.78,contactD(p));}
+@@ -20,22 +43,44 @@
+  vec2 warpWater(vec2 p){return p+vec2(.36*(wn(p*.29+vec2(11.,3.))-.5),.26*(wn(p*.34+vec2(-7.,19.))-.5));}
+  float packet(vec2 p,vec2 d,float k,float omega,float phase,float a,float e){return a*e*sin(dot(p,d)*k-time*omega+phase);}
+  vec2 packetSlope(vec2 p,vec2 d,float k,float omega,float phase,float a,float e){return a*e*k*d*cos(dot(p,d)*k-time*omega+phase);}
+- float longWave(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return contactAtt(p)*(
++ float inheritedWave(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return contactAtt(p)*(
+  packet(q,vec2(.29,.957),3.91,5.08,.71,.0039,a)+packet(q,vec2(-.61,.792),5.63,6.45,2.4,.0027,b)+
+  packet(q,vec2(.86,.51),8.27,8.90,-1.65,.0019,a)+packet(q,vec2(-.91,.414),11.4,10.42,4.3,.0012,b)+
+  packet(q,vec2(.48,-.877),15.31,12.25,.32,.0008,.70));}
+- vec2 longSlope(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return
++ vec2 inheritedSlope(vec2 p){vec2 q=warpWater(p);float a=.55+.45*wn(p*.61+5.),b=.51+.49*wn(p*.49-17.);return
+  packetSlope(q,vec2(.29,.957),3.91,5.08,.71,.0039,a)+packetSlope(q,vec2(-.61,.792),5.63,6.45,2.4,.0027,b)+
+  packetSlope(q,vec2(.86,.51),8.27,8.90,-1.65,.0019,a)+packetSlope(q,vec2(-.91,.414),11.4,10.42,4.3,.0012,b)+
+  packetSlope(q,vec2(.48,-.877),15.31,12.25,.32,.0008,.70);}
++ float openFetch(vec2 q,float shore){
++   float shield=signedShore(q-vec2(.17,.67),0.);
++   return smoothstep(.18,1.65,shore)*mix(.55,1.,smoothstep(-.02,.66,shield));
++ }
++ float swellWave(vec2 p,float shore){
++   vec2 q=warpWater(p);
++   float f=openFetch(p,shore);
++   float a=.57+.43*wn(p*.32+vec2(12.1,8.));
++   return f*(packet(q,vec2(.16,.987),2.47,3.83,.17,.0028,a)+
++     packet(q,vec2(-.42,.907),3.18,4.52,1.92,.0017,1.)+
++     packet(q,vec2(.58,.815),4.71,5.92,-.81,.0011,a));
++ }
++ float surfaceWave(vec2 p){
++   if(solWater<.5)return inheritedWave(p);
++   float shore=signedShore(p,0.);
++   float edge=smoothstep(-.015,.42,shore);
++   float distanceToBank=max(0.,shore);
++   float backWave=.00065*smoothstep(.025,.14,distanceToBank)*exp(-2.9*distanceToBank)*
++     sin(distanceToBank*11.4-time*9.7+wn(p*.72+vec2(7.1,2.4))*2.8);
++   return inheritedWave(p)*(.23+.77*edge) + swellWave(p,shore) + backWave;
++ }
+ 
+  `;
+  const shader={name:'Depth-resolved actual floodwater with Fresnel and local rain',uniforms,vertexShader:low+`
+  uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 wp;varying float vd;
+- void main(){vec3 q=position;vec3 wr=(modelMatrix*vec4(q,1.)).xyz;q.z+=longWave(wr.xz);wp=(modelMatrix*vec4(q,1.)).xyz;vec4 v=modelViewMatrix*vec4(q,1.);vd=-v.z;vUv=textureMatrix*vec4(q,1.0);gl_Position=projectionMatrix*v;}
++ void main(){vec3 q=position;vec3 wr=(modelMatrix*vec4(q,1.)).xyz;q.z+=surfaceWave(wr.xz);wp=(modelMatrix*vec4(q,1.)).xyz;vec4 v=modelViewMatrix*vec4(q,1.);vd=-v.z;vUv=textureMatrix*vec4(q,1.0);gl_Position=projectionMatrix*v;}
+  `,fragmentShader:low+`
+- uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
+- uniform float sourceWarm,sourceCold,useReflection,useTransmission,moonGlint,waterLevel,debugMode;uniform vec3 lampPosition,moonPosition;
++ uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth,reflectedDepth; uniform vec2 mirrorSize;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
++ uniform sampler2D incidentLight; uniform vec2 incidentOrigin,incidentSpan;
++ uniform float reflectionLamp,reflectionMoon,depthFilter,useIncident,sourceWarm,sourceCold,useReflection,useTransmission,moonGlint,waterLevel,debugMode;uniform vec3 lampPosition,moonPosition,transmittedLampPosition;
+  varying vec4 vUv;varying vec3 wp;varying float vd;
+  float h12(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+  float noise2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),f.x),mix(h12(i+vec2(0.,1.)),h12(i+1.),f.x),f.y);}
+@@ -57,7 +102,7 @@
+  return g*rainEnabled;
+  }
+  float waveAA(float k,float footprint){return 1.-smoothstep(.82,2.65,k*footprint);}
+- vec2 slope(vec2 p){float att=contactAtt(p),footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 q=warpWater(p),g=longSlope(p);
++ vec2 slope(vec2 p,float shore){float att=contactAtt(p),footprint=max(length(dFdx(p)),length(dFdy(p)));vec2 q=warpWater(p),longG=inheritedSlope(p),g=longG;
+  // Independent, directional gravity-capillary packet bands, each with different local phase/amplitude.
+  // Slow envelope derivative neglected; no claim full fluid solver.
+  float e0=.42+.58*noise2(p*.77+vec2(5.1,-6.2)),e1=.42+.58*noise2(p*.93+vec2(-10.,13.));
+@@ -69,29 +114,76 @@
+  g+=packetSlope(q,vec2(-.73,.684),58.6,24.34,.75-phase*.37,.00047,e1*waveAA(58.6,footprint));
+  g+=packetSlope(q,vec2(.35,-.937),71.1,27.13,3.4+phase*.6,.00032,e2*waveAA(71.1,footprint));
+  g+=packetSlope(q,vec2(-.52,-.854),87.9,30.36,-2.1+phase*.3,.00022,e0*waveAA(87.9,footprint));
+- g+=rainSlope(p)*(.96*waveAA(73.,footprint));vec2 delta=p-impact.xy;float r=length(delta),age=time-impact.z,front=r-.45*age,env=exp(-pow(front/.028,2.)-max(0.,age)*2.5)*smoothstep(0.,.045,age)*(1.-smoothstep(.7,1.,age));g+=delta/max(.001,r)*impact.w*.0025*env*(-2.*front/(.028*.028)*cos(front*125.)-125.*sin(front*125.));return g*att;}
++ g+=rainSlope(p)*(.96*waveAA(73.,footprint));vec2 delta=p-impact.xy;float r=length(delta),age=time-impact.z,front=r-.45*age,env=exp(-pow(front/.028,2.)-max(0.,age)*2.5)*smoothstep(0.,.045,age)*(1.-smoothstep(.7,1.,age));g+=delta/max(.001,r)*impact.w*.0025*env*(-2.*front/(.028*.028)*cos(front*125.)-125.*sin(front*125.));if(solWater<.5)return g*att;
++   // Analytical spatial slopes of the same waves; slow noise envelopes are locally constant.
++   const float stepM=.08333333;
++   vec2 dk=vec2(signedShore(p+vec2(stepM,0.),0.)-signedShore(p-vec2(stepM,0.),0.),
++     signedShore(p+vec2(0.,stepM),0.)-signedShore(p-vec2(0.,stepM),0.)) / (2.*stepM);
++   float s0=max(0.,signedShore(p,0.));
++   float edge=smoothstep(-.015,.42,s0);
++   float fraction=clamp((s0+.015)/.435,0.,1.);
++   float fetch=openFetch(p,s0);
++   float a=.57+.43*wn(p*.32+vec2(12.1,8.));
++   vec2 swell=fetch*(packetSlope(q,vec2(.16,.987),2.47,3.83,.17,.0028,a)+
++     packetSlope(q,vec2(-.42,.907),3.18,4.52,1.92,.0017,1.)+
++     packetSlope(q,vec2(.58,.815),4.71,5.92,-.81,.0011,a));
++   float bankPhase=s0*11.4-time*9.7+wn(p*.72+vec2(7.1,2.4))*2.8;
++   float bankAmp=.00065*smoothstep(.025,.14,s0)*exp(-2.9*s0);
++   vec2 bank=dk*bankAmp*(11.4*cos(bankPhase)-2.9*sin(bankPhase));
++   vec2 damping=dk*inheritedWave(p)*.77*6.*fraction*(1.-fraction)/.435;
++   float shallow=1.-smoothstep(.22,1.4,shore);
++   vec2 microBands=(g-longG)*(.55+.38*shallow)*smoothstep(.012,.19,shore);
++   return longG*(.23+.77*edge)+damping+swell+bank+microBands;
++ }
+   float linDepth(float d){return nearFar.x*nearFar.y/(nearFar.y-(nearFar.y-nearFar.x)*d);}
+  vec3 validSample(sampler2D sm,vec2 uv,vec3 fallback){float use=step(.001,uv.x)*step(uv.x,.999)*step(.001,uv.y)*step(uv.y,.999);return mix(fallback,texture2D(sm,clamp(uv,.001,.999)).rgb,use);}
++ float mirrorTap(vec2 q,float centerDepth){
++   float tapDepth=linDepth(texture2D(reflectedDepth,clamp(q,.001,.999)).x);
++   // Reflected depth is obliquely clipped. The depth ratio is an edge cue, not metric range.
++   float delta=abs(tapDepth-centerDepth)/max(.1,centerDepth);
++   return 1.-.91*smoothstep(.025,.19,delta);
++ }
+  void main(){
+  vec2 p=wp.xz,sp=gl_FragCoord.xy/screenSize;
++ float shore=2.;
++ if(solWater>.5){
++   shore=signedShore(p,wp.y-waterLevel);
++   if(shore<.004)discard;
++ }
+  vec3 V=normalize(cameraPosition-wp),I=-V;
+  // The actual depth receiver establishes local geometric thickness before estimating refracted path.
+  float rayScale=clamp(vd/max(.02,length(cameraPosition-wp)),.18,1.);
+  float d0=linDepth(texture2D(tBelowDepth,clamp(sp,.001,.999)).x),path0=clamp((d0-vd)/rayScale,.015,3.5);
+  float verticalDepth=clamp(path0*abs(I.y),.018,.86);
+  float depthDamp=.52+.48*smoothstep(.035,.17,verticalDepth);
+- vec2 grad=slope(p)*depthDamp;
++ vec2 grad=slope(p,shore)*depthDamp;
+  vec3 N=normalize(vec3(-grad.x,1.,-grad.y));float nv=max(.0,dot(N,V));float fresnel=.02037+.97963*pow(1.-nv,5.);
+  vec2 camX=normalize(vec2(viewMatrix[0][0],viewMatrix[2][0])),camZ=vec2(-camX.y,camX.x);
+  vec2 projectedGrad=vec2(dot(grad,camX),dot(grad,camZ));float rough=.082+.095*noise2(p*.81)+.033*(1.-contactAtt(p));
+  vec2 ruv=vUv.xy/vUv.w+vec2(-projectedGrad.x,projectedGrad.y)*.015;
++ if(solWater>.5){
++   float boundary=1.-smoothstep(.045,.85,shore);
++   rough=clamp(rough+.052*boundary+.038*smoothstep(.07,.24,length(grad)),.07,.26);
++   ruv+=vec2(-projectedGrad.x,projectedGrad.y)*(.013+.008*boundary);
++ }
+  // Short irregular anisotropic real planar-reflection footprint, smaller than R5's broad smearing.
+- float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R=validSample(tDiffuse,ruv,base)*.48;
+- R+=validSample(tDiffuse,ruv+vec2(.32,1.1)*spread*j,base)*.16;
+- R+=validSample(tDiffuse,ruv-vec2(.41,1.0)*spread*j,base)*.16;
+- R+=validSample(tDiffuse,ruv+vec2(-.14,1.8)*spread*j,base)*.10;
+- R+=validSample(tDiffuse,ruv+vec2(.15,-1.65)*spread*j,base)*.10;
+- // Retain actual reflected energy; slight local capillary coverage, not a global darkening.
++ float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R;
++ if(solWater>.5 && depthFilter>.5 && useReflection>.5){
++   float centerDepth=linDepth(texture2D(reflectedDepth,clamp(ruv,.001,.999)).x);
++   vec2 dx=vec2(.44,1.28)*max(spread*j,1./mirrorSize.y);
++   vec2 dz=vec2(-.83,.31)*max(spread,1./mirrorSize.x);
++   float wa=.22*mirrorTap(ruv+dx,centerDepth),wb=.22*mirrorTap(ruv-dx,centerDepth);
++   float wc=.10*mirrorTap(ruv+dz,centerDepth),wd=.10*mirrorTap(ruv-dz,centerDepth);
++   R=(validSample(tDiffuse,ruv,base)*.48+validSample(tDiffuse,ruv+dx,base)*wa+
++     validSample(tDiffuse,ruv-dx,base)*wb+validSample(tDiffuse,ruv+dz,base)*wc+
++     validSample(tDiffuse,ruv-dz,base)*wd)/(.48+wa+wb+wc+wd);
++ }else{
++   R=validSample(tDiffuse,ruv,base)*.48;
++   R+=validSample(tDiffuse,ruv+vec2(.32,1.1)*spread*j,base)*.16;
++   R+=validSample(tDiffuse,ruv-vec2(.41,1.0)*spread*j,base)*.16;
++   R+=validSample(tDiffuse,ruv+vec2(-.14,1.8)*spread*j,base)*.10;
++   R+=validSample(tDiffuse,ruv+vec2(.15,-1.65)*spread*j,base)*.10;
++ }
+  vec2 rq=vec2(dot(p,camX)*6.9,dot(p,camZ)*29.3)+vec2(.61*noise2(p*.91),.47*noise2(p*1.07));
+  float coverage=.90+.10*smoothstep(.25,.82,noise2(rq+vec2(time*.13,-time*.17)));
+  R=mix(base,R,useReflection)*(.82+.04*(1.-smoothstep(.10,.22,rough)))*coverage;
+@@ -110,7 +202,7 @@
+  vec3 scatter=vec3(.010,.018,.019);vec3 Cbelow=mix(scatter,below*(.75+.035*(1.-smoothstep(.16,.72,waterPath))),T);Cbelow=mix(scatter,Cbelow,useTransmission);
+  vec3 C=mix(Cbelow,R,fresnel);
+  // Actual directional/point-light half-vector; aperiodic crosswise streak breakup from world metric field.
+- vec3 lm=normalize(moonPosition-wp),hm=normalize(lm+V),ld=lampPosition-wp;float ld2=max(.16,dot(ld,ld));vec3 ll=normalize(ld),hl=normalize(ll+V);
++ vec3 lm=normalize(moonPosition-wp),hm=normalize(lm+V),ld=(solWater>.5?transmittedLampPosition:lampPosition)-wp;float ld2=max(.16,dot(ld,ld));vec3 ll=normalize(ld),hl=normalize(ll+V);
+  vec2 moonAlong=normalize(lm.xz),moonCross=vec2(-moonAlong.y,moonAlong.x),lampAlong=normalize(ll.xz),lampCross=vec2(-lampAlong.y,lampAlong.x);
+  vec2 mp=vec2(dot(p,moonCross)*7.9,dot(p,moonAlong)*29.4),lp=vec2(dot(p,lampCross)*8.7,dot(p,lampAlong)*25.3);
+  float mo= noise2(mp+vec2(.63*noise2(p*1.13),.42*noise2(p*.83))+vec2(time*.11,-time*.16)),lo=noise2(lp+vec2(.65*noise2(p*1.29),.4*noise2(p*.94))+vec2(-time*.13,time*.08));
+@@ -118,9 +210,30 @@
+  float lampBreak=smoothstep(.38,.88,lo)*(.64+.36*noise2(p*vec2(19.,23.)-8.2));
+  vec3 mT=hm-N*dot(N,hm),lT=hl-N*dot(N,hl);float mx=dot(mT.xz,moonCross),my=dot(mT.xz,moonAlong),lx=dot(lT.xz,lampCross),ly=dot(lT.xz,lampAlong);
+  float wx=.043+.016*noise2(p*.87),wy=.179+.053*noise2(p*.76+7.);
++ if(solWater>.5){
++   // Irregular reflected patches come from the wave slopes and real incident light, not strip masks.
++   moonBreak=.53+.47*smoothstep(.03,.23,length(grad));
++   lampBreak=.49+.51*smoothstep(.016,.19,length(grad));
++ }
+  float micro=exp(-.5*pow(mx/wx,2.)-.5*pow(my/wy,2.))*moonBreak*pow(max(0.,dot(N,hm)),5.);
+- float local=exp(-.5*pow(lx/.059,2.)-.5*pow(ly/.225,2.))/(1.+ld2*.18)*lampBreak*pow(max(0.,dot(N,hl)),5.);
+- C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+vec3(.95,.46,.12)*local*.78*sourceWarm;
++ // The transmitting pane is a finite emitter, wider than the original point source.
++ float localCross=solWater>.5?.084:.059,localAlong=solWater>.5?.270:.225;
++ float local=exp(-.5*pow(lx/localCross,2.)-.5*pow(ly/localAlong,2.))/(1.+ld2*.18)*lampBreak*pow(max(0.,dot(N,hl)),5.);
++ if(solWater>.5){
++   // The half-vector and generated wave normals split the highlights; retain spatially varying energy.
++   float shoreGloss=smoothstep(.045,.25,shore);
++   vec2 lightUV=(p-incidentOrigin)/incidentSpan;
++   vec2 inner=smoothstep(vec2(0.),vec2(.025),lightUV)*(vec2(1.)-smoothstep(vec2(.975),vec2(1.),lightUV));
++   vec2 lit=mix(vec2(1.),texture2D(incidentLight,clamp(lightUV,0.,1.)).rg,inner.x*inner.y*useIncident);
++   micro*=mix(.65,1.10,shoreGloss)*reflectionMoon*lit.y;
++   local*=mix(.55,1.18,shoreGloss)*reflectionLamp*lit.x;
++ }
++ if(solWater>.5){
++   C+=vec3(.60,.75,.86)*micro*.32*moonGlint*sourceCold+
++      vec3(.95,.49,.16)*local*1.57*sourceWarm;
++ }else{
++   C+=vec3(.60,.75,.86)*micro*.43*moonGlint*sourceCold+vec3(.95,.46,.12)*local*.78*sourceWarm;
++ }
+  // Quiet dark troughs; do not draw bright circular crest texture independently of actual illumination.
+  float crest=smoothstep(.10,.22,length(grad))*smoothstep(.61,.93,noise2(p*vec2(18.,41.)+time*.10));
+  C+=vec3(.032,.050,.057)*crest*.055;
+@@ -129,12 +242,43 @@
+  if(debugMode==3.){gl_FragColor=vec4(N*.5+.5,1.);return;}
+  if(debugMode==4.){gl_FragColor=vec4(R,1.);return;}
+  if(debugMode==5.){gl_FragColor=vec4(Cbelow,1.);return;}
++ if(debugMode==7.){gl_FragColor=vec4(vec3(clamp(shore*.52,0.,1.)),1.);return;}
++ if(debugMode==8.){gl_FragColor=vec4(local*sourceWarm,micro*moonGlint,0.,1.);return;}
+  if(debugMode==6.){gl_FragColor=vec4(.5+(refr-sp)*18.,valid,1.);return;}
+  gl_FragColor=vec4(C,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }`};
+  const o=new Reflector(new T.PlaneGeometry(60,98,96,140),{color:0x425e69,textureWidth:640,textureHeight:640,multisample:0,clipBias:.004,shader});o.name='depth-resolved shallow rain basin actual planar reflector';o.rotation.x=-Math.PI/2;o.position.set(0,level,-28);o.material.transparent=false;o.material.depthWrite=true;o.renderOrder=8;scene.add(o);
++ const mirror=o.getRenderTarget();
++ mirror.depthTexture=new T.DepthTexture(mirror.width,mirror.height,T.UnsignedIntType);
++ mirror.depthTexture.minFilter=T.NearestFilter;
++ mirror.depthTexture.magFilter=T.NearestFilter;
++ o.material.uniforms.reflectedDepth.value=mirror.depthTexture;
++ function waveMode(on){
++   o.material.uniforms.solWater.value=on?1:0;
++   // Sum of absolute wave amplitudes, including the largest local envelope.
++   waterState.waveEnvelopeM=on?.01651:.01026;
++   const size=on&&opts.compact?576:640;
++   if(mirror.width!==size)mirror.setSize(size,size);
++   o.material.uniforms.mirrorSize.value.set(size,size);
++   waterState.reflectionTarget={width:size,height:size,approxRGBA16FBytes:size*size*8,
++      approxDepthBytes:size*size*4,scope:'attachment byte estimate, not measured GPU allocation'};
++ }
++ waveMode(!new URLSearchParams(location.search).has('water-base'));
++ o.userData.solContactAt=contact.sample;
++ o.userData.solWaterMode=on=>{waveMode(on);o.userData.invalidate();};
++ o.userData.solWaterFeature=(name,on)=>{
++   if(name!=='depthFilter'&&name!=='useIncident')throw Error('Unknown water feature '+name);
++   o.material.uniforms[name].value=on?1:0;
++   o.userData.invalidate();
++ };
++ o.userData.reflectionSource=(name,on)=>{
++   opts.reflectionSources.hideSource(name,on);
++   if(name==='lamp')o.material.uniforms.reflectionLamp.value=on?1:0;
++   if(name==='moon')o.material.uniforms.reflectionMoon.value=on?1:0;
++   o.userData.invalidate();
++ };
+  // Main receiver pass is clipped to below water, projects the actual scene into a color target plus real depth attachment.
+  const target=new T.WebGLRenderTarget(400,250,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,type:T.UnsignedByteType,format:T.RGBAFormat,depthBuffer:true,stencilBuffer:false});
+  target.depthTexture=new T.DepthTexture(400,250,T.UnsignedIntType);target.depthTexture.minFilter=T.NearestFilter;target.depthTexture.magFilter=T.NearestFilter;
+@@ -151,8 +295,9 @@
+  if(waterState.transmissionSamples.length<300)waterState.transmissionSamples.push(performance.now()-t);
+  };
+  // Reflector owns actual mirrored virtual camera/clipping. The actual moon's directional specular above replaces only the disc in the mirrored target, avoiding double count; sky remains.
+- const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
+- o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
++ const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();
++ const restore=opts.reflectionSources.apply(o.material.uniforms.solWater.value > .5);try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;restore();}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
++ o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='debug-contact')u.debugMode.value=on?7:0;else if(name==='debug-glints')u.debugMode.value=on?8:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
+  o.userData.invalidate=()=>{lastKey='';};o.userData.waterState=waterState;
+  return o;
+ }
