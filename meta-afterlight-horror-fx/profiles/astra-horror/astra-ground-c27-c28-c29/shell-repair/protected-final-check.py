@@ -1,0 +1,6 @@
+"""Reproduce full final-component vs actual protected clock, tram, kiosk and pier after physical/camera review; never read a prior result."""
+from pathlib import Path as P
+import subprocess
+p=P(__file__).resolve().parent;base=p.parent/'a02-astra-ground-bypass';g=(base/'ground-preserved-props.part').read_text().replace("fs.writeFileSync('supported-protected-props.json',JSON.stringify(","const zip=(await import('node:zlib')).gzipSync;fs.writeFileSync('actual-protected-input.gz',zip(JSON.stringify(").replace("environment:E.map(i=>clean(environment[i],i))}));","environment:E.map(i=>clean(environment[i],i))})));")
+e=(p/'supported-cpu-generated.mjs').read_text();e=e[:e.index(' // Compare source-selected physical paths before/after.')]+g;f=p/'sealed-protection.generated.mjs';f.write_text(e);subprocess.run(['node',str(f)],cwd=p,check=True)
+e=(base/'ground-prop-boolean.py').read_text().replace("json.loads((p/'supported-protected-props.json').read_text())","json.loads(__import__('gzip').decompress((p/'actual-protected-input.gz').read_bytes()))").replace('supported-prop-physical-proof.json','actual-protected-result.json');f=p/'sealed-protection.generated.py';f.write_text(e);subprocess.run(['blender','-b','-t','1','--factory-startup','--python-exit-code','1','-P',str(f)],cwd=p,check=True)

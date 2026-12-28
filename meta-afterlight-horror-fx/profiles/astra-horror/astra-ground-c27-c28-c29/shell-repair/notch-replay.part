@@ -1,0 +1,11 @@
+export function millTimberSeat(T,o,sd,pos,col,uv,rest,ix,start,first){
+ if(sd!==1244)return;const ar=Uint8Array.from(atob(NOTCH),c=>c.charCodeAt(0)),d=new DataView(ar.buffer);let j=0;const u=()=>{let a=d.getUint16(j,true);j+=2;return a},i16=()=>{let a=d.getInt16(j,true);j+=2;return a},f=()=>{let a=d.getFloat32(j,true);j+=4;return a};const n=u(),nc=u(),ni=u(),N=u(),map=Array.from({length:n},i16),wp=Array.from({length:nc},()=>[f(),f(),f()]),faces=Array.from({length:ni},u);if(j!==ar.length)throw Error('wood-seat receipt truncated');
+ const vec=()=>new T.Vector3(),org=pos.slice(start*3),cc=col.slice(start*3),uvs=uv.slice(start*2),rr=rest.slice(start*3),old=ix.slice(first*3).map(v=>v-start),verts=[],unique=new Map(),inverse=o.matrixWorld.clone().invert(),Q=vec();
+ for(let id of old){Q.fromArray(org,id*3);Q.set(Math.fround(Q.x),Math.fround(Q.y),Math.fround(Q.z)).applyMatrix4(o.matrixWorld);const key=[Math.fround(Q.x),Math.fround(Q.y),Math.fround(Q.z)].join(',');if(!unique.has(key)){unique.set(key,verts.length);verts.push(id);}}
+ if(verts.length!==N)throw Error('different timber profile; recut the rail seat');
+ pos.length=col.length=rest.length=start*3;uv.length=2*start;ix.length=3*first;const vs=[];for(let i=0;i<org.length;i+=3)vs.push(vec().fromArray(org,i));
+ const tri=new T.Triangle(),out=vec(),bary=vec();for(let h of map){if(h>=0){const k=verts[h];pos.push(...org.slice(k*3,k*3+3));col.push(...cc.slice(k*3,k*3+3));rest.push(...rr.slice(k*3,k*3+3));uv.push(...uvs.slice(k*2,k*2+2));continue;}const pt=vec().fromArray(wp[-1-h]).applyMatrix4(inverse);pos.push(...pt.toArray());let best=Infinity,W=null,F=null;
+ for(let v=0;v<old.length;v+=3){let a=old[v],b=old[v+1],c=old[v+2];tri.set(vs[a],vs[b],vs[c]);tri.closestPointToPoint(pt,out);let dist=out.distanceToSquared(pt);if(dist>=best)continue;tri.getBarycoord(out,bary);W=bary.toArray();F=[a,b,c];best=dist;}
+ for(let [src,at,s] of [[col,cc,3],[rest,rr,3],[uv,uvs,2]])for(let k=0;k<s;k++)src.push(W.reduce((t,w,i)=>t+w*at[F[i]*s+k],0));}
+ for(let ii of faces)ix.push(start+ii);
+}

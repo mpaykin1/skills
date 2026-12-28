@@ -1,0 +1,5 @@
+from pathlib import Path as P
+import re,gzip,json,struct,base64
+p=P(__file__).resolve().parent;z=json.loads(gzip.decompress((p/'single-notch-offline.gz').read_bytes()));src=(p.parent/'a02-astra-ground-bypass'/'axis-sleeper-runtime.mjs').read_text();meta=json.loads((p/'notch-manufacture.json').read_text());assert not meta['badEdges'] and not meta['selfCrossings'] and not meta['degenerate']
+I=z['mesh']['ix'];m=z['map'];N=len(z['new']);raw=bytearray(struct.pack('<4H',len(m),N,len(I),len(z['original']['p'])));raw.extend(struct.pack('<'+'h'*len(m),*m));raw.extend(b''.join(struct.pack('<3f',*v) for v in z['new']));raw.extend(struct.pack('<'+'H'*len(I),*I));(p/'timber-seat-notch.mjs').write_text("const NOTCH='"+base64.b64encode(raw).decode()+"';\n"+(p/'notch-replay.part').read_text())
+s="import {millTimberSeat} from './timber-seat-notch.mjs';\n"+src.replace(" parts.push({role:'rotted sleeper remnant / '"," millTimberSeat(T,o,sd,out,colors,uv,rest,ix,start,first);\n parts.push({role:'rotted sleeper remnant / '");f=p/'axis-sleeper-runtime.mjs';assert not f.is_symlink();f.write_text(s);print('single source recipe',len(raw),'B')
