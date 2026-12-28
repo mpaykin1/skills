@@ -1,0 +1,24 @@
+import {installCapitalProfiles} from './capital-profile-source.mjs';
+import {installQuayRemnants} from './quay-remnants-source.mjs';
+import {installCorniceSeat} from './cornice-seat-source.mjs';
+{
+const c10=installIntradosDepthSource(T,root,{enabled:true}),cap=installCapitalProfiles(T,root,{enabled:true}),quay=installQuayRemnants(T,root,{addProp,colliders,enabled:true}),seat=installCorniceSeat(T,root,{enabled:true});root.updateMatrixWorld(true);
+const all=[],panes=[],roomRoots=[];root.traverseVisible(o=>{if(o.isGroup&&o.name.startsWith('real recessed illuminated interior '))roomRoots.push(o);if(!o.isMesh||!o.geometry?.attributes.position)return;
+ const b=new T.Box3().setFromObject(o,true);all.push({o,b});if(o.name==='actual recessed arched pane')panes.push(o);});
+const target=all.filter(q=>!q.o.isInstancedMesh&&!q.o.material?.transparent&&!q.o.material?.isShaderMaterial&&!q.o.material?.name?.startsWith('localized old room glow')).map(q=>q.o),ray=new T.Raycaster();
+const owner=o=>{for(let p=o;p;p=p.parent)if(/^terraced city house |^hilltop civic dome/.test(p.name))return p.name;return null;};
+function cast(from,dir,max,target=[]) {ray.set(from,dir);ray.near=0;ray.far=max;return ray.intersectObjects(target,false)[0];}
+let rows=[],inventory={allArched:panes.length,opaque:0,negative:0,other:0,rooms:roomRoots.length};
+for(const p of panes){
+ const mat=p.material?.name;if(mat?.startsWith('localized old room glow')){inventory.negative++;continue}if(mat!=='weathered cool opaque glass'){inventory.other++;continue}inventory.opaque++;
+ if(!p.parent.name.endsWith('0')||p.geometry.type!=='ShapeGeometry')continue;
+ let g=p.geometry,b0=g.boundingBox??(g.computeBoundingBox(),g.boundingBox),b=new T.Box3().setFromObject(p,true),cent=b0.getCenter(V()),w=b0.max.x-b0.min.x,h=b0.max.y-b0.min.y,own=owner(p);
+ // Genuine first-hit rays through several off-centre original pane surface areas, with old
+ // negative-only diagnostic room panes explicitly omitted from the physical source.
+ let hits=[];for(let s of [-.24,.24])for(let t of [.22,.43,.64]){let v=V(cent.x+w*s,b0.min.y+h*t,0).applyMatrix4(p.matrixWorld),d=v.clone().sub(referenceBounceCamera.position),len=d.length(),q=cast(referenceBounceCamera.position,d.normalize(),len+.002,target);let nd=v.clone().project(referenceBounceCamera);hits.push({x:cent.x+w*s,y:b0.min.y+h*t,first:q?.object.name,firstOwner:owner(q?.object),realPane:q?.object===p&&Math.abs(q.distance-len)<.003,projected:[(nd.x*.5+.5)*844,(.5-nd.y*.5)*490]});}
+ let slab=new T.Box3(V(b0.min.x,b0.min.y,-.006),V(b0.max.x,b0.max.y,0)).applyMatrix4(p.matrixWorld),near=all.filter(a=>a.o!==p&&a.b.clone().expandByScalar(2e-5).intersectsBox(slab));
+ rows.push({owner:own,facade:p.parent.name,facadePosition:p.parent.position.toArray(),localPosition:p.position.toArray(),geom:g.type,localBounds:[b0.min.toArray(),b0.max.toArray()],worldBounds:[b.min.toArray(),b.max.toArray()],vertices:g.attributes.position.count,triangles:(g.index?.count??g.attributes.position.count)/3,heroHits:hits.filter(q=>q.realPane).length,heroProbes:hits,near:near.map(q=>({name:q.o.name,owner:owner(q.o),material:q.o.material?.name,worldBounds:[q.b.min.toArray(),q.b.max.toArray()],facadeSameParent:q.o.parent===p.parent})),actualMaterial:mat});
+}
+rows.sort((a,b)=>b.heroHits-a.heroHits||a.worldBounds[0][2]-b.worldBounds[0][2]);
+fs.writeFileSync('/tmp/C13-pane-inventory.json',JSON.stringify({scope:'actual original prebatch R18 city with C09/C10/C15/C30 preserved, actual pane hero rays',inventory,rows},null,2));console.log(JSON.stringify({inventory,top:rows.filter(a=>a.heroHits).slice(0,12).map(a=>({owner:a.owner,pos:a.localPosition,bounds:a.localBounds,world:a.worldBounds,visible:a.heroHits,near:a.near.map(q=>[q.name,q.facadeSameParent])}))},null,2));
+}
