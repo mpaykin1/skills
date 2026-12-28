@@ -1,0 +1,14 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const source=fs.readFileSync('r4-depth-diagnostic-dispatch.js','utf8'),hidden=new Set(),opts={reflectionSources:{hideSource(n,on){if(on)hidden.delete(n);else hidden.add(n)},probe(){return{hidden:[...hidden]}}}};
+const o={material:{uniforms:{reflectionLamp:{value:1},reflectionMoon:{value:1},depthFilter:{value:1},mirrorMetricDepth:{value:1}}},userData:{invalidate(){}}};
+new Function('o','opts',source)(o,opts);let f=o.userData.reflectionSource,check=(m,l,d,q)=>JSON.stringify(f('lamp-depth-split-state'))===JSON.stringify({mirrorEnabled:m,localEnabled:l,depthFilterEnabled:d,metricDepthEnabled:q});
+const checks={};checks.default=check(true,true,true,true);
+o.material.uniforms.mirrorMetricDepth.value=0;checks.legacy=check(true,true,true,false);
+f('lamp-local-diagnostic',false);checks.filteredMirrorOnly=check(true,false,true,false);
+f('lamp-mirror-diagnostic',false);checks.filteredNegative=check(false,false,true,false);
+o.material.uniforms.depthFilter.value=0;checks.unfilteredNegative=check(false,false,false,false);
+f('lamp-mirror-diagnostic',true);checks.unfilteredMirror=check(true,false,false,false);
+o.material.uniforms.depthFilter.value=1;o.material.uniforms.mirrorMetricDepth.value=1;checks.metricMirror=check(true,false,true,true);
+f('lamp-mirror-diagnostic',false);checks.metricNegative=check(false,false,true,true);
+f('lamp',true);checks.actualCombinedRestore=check(true,true,true,true)&&hidden.size===0;
+assert(Object.values(checks).every(Boolean));console.log(JSON.stringify({scope:'Actual extracted dispatcher mocked state semantics only; no native or art claim',checks},null,2));

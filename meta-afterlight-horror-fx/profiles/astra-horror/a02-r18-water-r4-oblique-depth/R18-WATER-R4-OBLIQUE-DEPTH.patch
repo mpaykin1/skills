@@ -1,0 +1,97 @@
+--- a/water-optics.mjs
++++ b/water-optics.mjs
+@@ -14,6 +14,9 @@
+  const areaSource=selectTransmittedLampArea(T,opts.kiosk,opts.glazing,opts.lampPosition,8);
+  const visibility=buildWaterLightVisibility(T,root,level,windowLight.point,opts.moonPosition,opts.lampFixture,areaSource);
+  const area=visibility.area,areaEnabled=!!area&&!new URLSearchParams(location.search).has('area-lamp-base');
++ const metricMirrorEnabled=!new URLSearchParams(location.search).has('mirror-metric-base');
++ waterState.mirrorMetricDepthEnabled=metricMirrorEnabled;
++ waterState.mirrorMetricDepth={method:'actual oblique reflector inverse projection; opaque receiver depth only, not transparent pane surface',enabled:metricMirrorEnabled};
+  waterState.areaLampEnabled=areaEnabled;
+  waterState.areaLamp=area?.receipt??areaSource.receipt;
+  const areaDummy=new T.DataTexture(new Uint8Array(4),1,1,T.RGBAFormat);areaDummy.needsUpdate=true;
+@@ -32,6 +35,7 @@
+  areaClear0:{value:area?.clear[0]??areaDummy},areaClear1:{value:area?.clear[1]??areaDummy},
+  areaOrigin:{value:new T.Vector2(...(area?.origin??[0,0]))},areaSpan:{value:new T.Vector2(...(area?.span??[1,1]))},
+  incidentSpan:{value:new T.Vector2(...visibility.span)},reflectedDepth:{value:null},mirrorSize:{value:new T.Vector2(640,640)},reflectionLamp:{value:1},reflectionMoon:{value:1},
++ mirrorMetricDepth:{value:metricMirrorEnabled?1:0},mirrorInvProjection:{value:new T.Matrix4()},
+  debugMode:{value:0},useReflection:{value:1},useTransmission:{value:1},rainEnabled:{value:1},moonGlint:{value:1},contactRects:{value:rects},
+  transmittedLampPosition:{value:windowLight.point},lampPosition:{value:opts.lampPosition.clone()},moonPosition:{value:opts.moonPosition.clone()},waterLevel:{value:level},impact:{value:new T.Vector4(0,0,-100,0)}};
+  // Same low-band field in vertex and pixel. World XZ, real meters, finite depth ~0.18m.
+@@ -89,6 +93,7 @@
+  void main(){vec3 q=position;vec3 wr=(modelMatrix*vec4(q,1.)).xyz;q.z+=surfaceWave(wr.xz);wp=(modelMatrix*vec4(q,1.)).xyz;vec4 v=modelViewMatrix*vec4(q,1.);vd=-v.z;vUv=textureMatrix*vec4(q,1.0);gl_Position=projectionMatrix*v;}
+  `,fragmentShader:low+`
+  uniform vec3 color;uniform sampler2D tDiffuse,tBelow,tBelowDepth,reflectedDepth; uniform vec2 mirrorSize;uniform vec2 screenSize,nearFar;uniform mat4 stdProjection;
++ uniform float mirrorMetricDepth;uniform mat4 mirrorInvProjection;
+  uniform sampler2D incidentLight; uniform vec2 incidentOrigin,incidentSpan;
+  uniform float areaLamp;uniform vec4 areaPoints[8];
+  uniform sampler2D areaVis0,areaVis1,areaClear0,areaClear1;uniform vec2 areaOrigin,areaSpan;
+@@ -151,9 +156,26 @@
+  }
+   float linDepth(float d){return nearFar.x*nearFar.y/(nearFar.y-(nearFar.y-nearFar.x)*d);}
+  vec3 validSample(sampler2D sm,vec2 uv,vec3 fallback){float use=step(.001,uv.x)*step(uv.x,.999)*step(.001,uv.y)*step(uv.y,.999);return mix(fallback,texture2D(sm,clamp(uv,.001,.999)).rgb,use);}
++ float mirrorViewDepth(vec2 uv){
++   vec2 q=clamp(uv,.001,.999);float d=texture2D(reflectedDepth,q).x;
++   // Exact inherited proxy when feature OFF. Cleared depth has no finite
++   // opaque receiver: retain the original far sentinel, not a fabricated plane.
++   float legacy=linDepth(d);
++   if(mirrorMetricDepth<.5||d>=1.)return legacy;
++   // Reflector applies an oblique near clip to the projection. The usual
++   // near/far scalar inverse is not metric; reconstruct actual view-space z.
++   // The depth texture is nearest-filtered. Unproject the actual sampled
++   // texel center instead of the caller's subtexel coordinate.
++   vec2 depthUv=(floor(q*mirrorSize)+.5)/mirrorSize;
++   vec4 view=mirrorInvProjection*vec4(depthUv*2.-1.,d*2.-1.,1.);
++   if(abs(view.w)<1e-8)return legacy;
++   float metric=-view.z/view.w;
++   return metric>0.&&metric<1e6?metric:legacy;
++ }
+  float mirrorTap(vec2 q,float centerDepth){
+-   float tapDepth=linDepth(texture2D(reflectedDepth,clamp(q,.001,.999)).x);
+-   // Reflected depth is obliquely clipped. The depth ratio is an edge cue, not metric range.
++   float tapDepth=mirrorViewDepth(q);
++   // Same inherited thresholds, source-independent normalized weights.
++   // Depth texture contains the opaque receiver, not transparent emissive pane depth.
+    float delta=abs(tapDepth-centerDepth)/max(.1,centerDepth);
+    return 1.-.91*smoothstep(.025,.19,delta);
+  }
+@@ -213,7 +235,7 @@
+  // Short irregular anisotropic real planar-reflection footprint, smaller than R5's broad smearing.
+  float spread=rough*(.008+.020*fresnel);float j=.76+.48*noise2(p*vec2(7.3,11.7)+11.);vec3 base=vec3(.020,.037,.042),R;
+  if(solWater>.5 && depthFilter>.5 && useReflection>.5){
+-   float centerDepth=linDepth(texture2D(reflectedDepth,clamp(ruv,.001,.999)).x);
++   float centerDepth=mirrorViewDepth(ruv);
+    // Reuse the four actual inherited anisotropic taps, only reject samples across
+    // reflected depth jumps. On uniform depth the weights/footprint equal the old path.
+    vec2 qa=ruv+vec2(.32,1.1)*spread*j;
+@@ -316,8 +338,9 @@
+  o.userData.solContactAt=contact.sample;
+  o.userData.solWaterMode=on=>{waveMode(on);o.userData.invalidate();};
+  o.userData.solWaterFeature=(name,on)=>{
+-   if(name!=='depthFilter'&&name!=='useIncident'&&name!=='areaLamp')throw Error('Unknown water feature '+name);
++   if(name!=='depthFilter'&&name!=='useIncident'&&name!=='areaLamp'&&name!=='mirrorMetricDepth')throw Error('Unknown water feature '+name);
+    if(name==='areaLamp'){on=!!area&&on;waterState.areaLampEnabled=on;}
++   if(name==='mirrorMetricDepth'){waterState.mirrorMetricDepthEnabled=!!on;waterState.mirrorMetricDepth.enabled=!!on;}
+    o.material.uniforms[name].value=on?1:0;
+    o.userData.invalidate();
+  };
+@@ -343,8 +366,17 @@
+  if(waterState.transmissionSamples.length<300)waterState.transmissionSamples.push(performance.now()-t);
+  };
+  // Reflector owns actual mirrored virtual camera/clipping. The actual moon's directional specular above replaces only the disc in the mirrored target, avoiding double count; sky remains.
+- const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();
+- const restore=opts.reflectionSources.apply(o.material.uniforms.solWater.value > .5);try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;}finally{if(moon)moon.visible=was;restore();}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
++ const metricLastProjection=new T.Matrix4();let metricHaveProjection=false;const reflect=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...args){if(o.material.uniforms.useReflection.value===0)return;const moon=opts.moon,was=moon?.visible,old=performance.now();
++ const restore=opts.reflectionSources.apply(o.material.uniforms.solWater.value > .5);try{if(moon)moon.visible=false;reflect.call(this,r,s,c,...args);waterState.reflectionRenders++;
++   // Three r160 exposes the actual virtual camera after its oblique projection
++   // has been installed. Compute our own inverse (not the stale standard one).
++   if(o.material.uniforms.mirrorMetricDepth.value>.5&&o.camera?.projectionMatrix){
++     if(!metricHaveProjection||!metricLastProjection.equals(o.camera.projectionMatrix)){
++       metricLastProjection.copy(o.camera.projectionMatrix);o.material.uniforms.mirrorInvProjection.value.copy(metricLastProjection).invert();metricHaveProjection=true;
++       waterState.mirrorMetricDepth.projection=metricLastProjection.elements.slice();
++       waterState.mirrorMetricDepth.inverse=o.material.uniforms.mirrorInvProjection.value.elements.slice();
++     }
++   }}finally{if(moon)moon.visible=was;restore();}if(waterState.reflectionSamples.length<300)waterState.reflectionSamples.push(performance.now()-old);};
+  o.userData.opticsState=(name,on)=>{let u=o.material.uniforms;if(name==='reflection')u.useReflection.value=on?1:0;else if(name==='transmission')u.useTransmission.value=on?1:0;else if(name==='moon-glint')u.moonGlint.value=on?1:0;else if(name==='rain-impact')u.rainEnabled.value=on?1:0;else if(name==='debug-fresnel')u.debugMode.value=on?1:0;else if(name==='debug-depth')u.debugMode.value=on?2:0;else if(name==='debug-normal')u.debugMode.value=on?3:0;else if(name==='debug-reflection')u.debugMode.value=on?4:0;else if(name==='debug-transmission')u.debugMode.value=on?5:0;else if(name==='debug-refraction')u.debugMode.value=on?6:0;else if(name==='debug-contact')u.debugMode.value=on?7:0;else if(name==='debug-glints')u.debugMode.value=on?8:0;else if(name==='controlled-impact')u.impact.value.set(-.8,3.1,on?u.time.value-.19:-100,on?1:0);else throw Error('unknown optics QA');lastKey='';return{name,on,level,time:u.time.value};};
+  o.userData.invalidate=()=>{lastKey='';};o.userData.waterState=waterState;
+  return o;

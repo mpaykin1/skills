@@ -1,0 +1,42 @@
+{
+  "scope": "Isolated narrow metric reflected opaque-depth candidate. Actual original source triangle CPU projection, nearest texel / depth quantization math; no native shader, artistic gain or transparent per-layer depth claim. Exact old scalar branch when OFF; actual native pixels pending.",
+  "checks": {
+    "actualObliqueSourceInverse": true,
+    "oldProxyNonmetric": true,
+    "nearestDepthCoordinatesExact": true,
+    "nearestDepthOffExact": true,
+    "clearExact": true,
+    "actualSourceNoWorldEdits": true,
+    "sameLegacyDepthFunction": true,
+    "exactInheritedFiveTaps": true,
+    "exactOriginalGate": true,
+    "liveAndColdFeatureOff": true,
+    "actualVirtualProjectionNotStale": true,
+    "transparentDepthScope": true,
+    "trueDepthEdgeNegative": true
+  },
+  "actualSourcePoints": 242,
+  "sourceInverseMaxRelativeError": 9.03018029416445e-16,
+  "legacyProxyMedianRelativeError": 0.9853302753675905,
+  "quantizedNearestCases": 936,
+  "maxReconstructionRelativeError": 1.0022902313456218e-07,
+  "maxWrongSubtexelRelativeError": 0.0056631558570254415,
+  "source": {
+    "baseSHA256": "c7a0894499223c3e278284ee72637ff1b54e0eed9a9bb9ca86295506c52c4f8c",
+    "candidateSHA256": "1811e72b1c14b50352d966b6d672ea987832b90120a1d00d9206e8d18e99cb35",
+    "patchBytes": 8813,
+    "patchSHA256": "24e3ac849f9fb11b65169d8611ff6fe0b4ba8785ab84c5d07f9d11e96be9981f",
+    "forwardAndReverseDryRun": true
+  },
+  "builds": {
+    "compact": {
+      "bytes": 458261,
+      "sha256": "38cf33ced83caa0e002e87a2502f35730c33e86206c8b1520006a09d5417b513"
+    },
+    "hq": {
+      "bytes": 458261,
+      "sha256": "6567fb35c11c07db91ef2709b6471f710f0fc53742d9f75ba0df6a7e1a57a825"
+    }
+  },
+  "artStatus": "HOLD: separate actual mirror-only depthFilter 4-way diagnostic first; no source placement/power/geometry changes, no old gate widening."
+}
