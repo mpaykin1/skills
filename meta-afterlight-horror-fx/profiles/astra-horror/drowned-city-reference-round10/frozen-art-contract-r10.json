@@ -1,0 +1,505 @@
+{
+  "scene_id": "A02-REF-ARCH-R10",
+  "scope": "R10 independent roof rain and height/depth atmosphere on immutable R9; all prior source masks frozen; no owner acceptance",
+  "reference_sha256": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239",
+  "owner_rejected_compare_sha256": "3abe62c29dd694330ee27b444b60edcd220c68d4df3c6f64e8b6e98493cdb5b3",
+  "camera": {
+    "landscape": {
+      "viewport": [
+        844,
+        490
+      ],
+      "position": [
+        0.2,
+        1.48,
+        8.45
+      ],
+      "angles": [
+        -0.055,
+        0.034
+      ],
+      "time": 1.15,
+      "fov": 57
+    },
+    "portrait": {
+      "viewport": [
+        390,
+        844
+      ],
+      "position": [
+        0.2,
+        1.48,
+        10.8
+      ],
+      "angles": [
+        0.04,
+        0.035
+      ],
+      "fov": 96
+    }
+  },
+  "exposure": 1.035,
+  "prior_diagnostic": "Exact same R4 hero camera/FOV57/pose/time/exposure; preserve R4 geometry outside rail-water-contact changes; private latest owner reference and R4 screengrab; no reference pixel embedding.",
+  "landmarks": [
+    {
+      "id": "clock",
+      "kind": "bbox",
+      "reference": [
+        0.014,
+        0.48,
+        0.35,
+        0.91
+      ],
+      "candidate": [
+        0.03,
+        0.47,
+        0.37,
+        0.89
+      ],
+      "center_tolerance": 0.14,
+      "area_ratio_limit": 1.75,
+      "observation": "foreground nested angled clock silhouette left"
+    },
+    {
+      "id": "kiosk",
+      "kind": "bbox",
+      "reference": [
+        0.14,
+        0.25,
+        0.34,
+        0.68
+      ],
+      "candidate": [
+        0.13,
+        0.29,
+        0.37,
+        0.73
+      ],
+      "center_tolerance": 0.12,
+      "area_ratio_limit": 1.75,
+      "observation": "warm booth left under first arch"
+    },
+    {
+      "id": "tram",
+      "kind": "bbox",
+      "reference": [
+        0.62,
+        0.28,
+        0.96,
+        0.68
+      ],
+      "candidate": [
+        0.57,
+        0.29,
+        0.99,
+        0.71
+      ],
+      "center_tolerance": 0.13,
+      "area_ratio_limit": 1.85,
+      "observation": "diagonal derelict tram dominant right"
+    },
+    {
+      "id": "left_arches",
+      "kind": "bbox",
+      "reference": [
+        0.08,
+        0.02,
+        0.52,
+        0.62
+      ],
+      "candidate": [
+        0.02,
+        0.01,
+        0.49,
+        0.62
+      ],
+      "center_tolerance": 0.12,
+      "area_ratio_limit": 1.85,
+      "observation": "three large open stone arches and recession"
+    }
+  ],
+  "semantic_regions": [
+    {
+      "id": "booth_lamp_interior",
+      "role": "warm-source",
+      "reference_bbox": [
+        0.15,
+        0.33,
+        0.32,
+        0.56
+      ],
+      "candidate_bbox": [
+        0.16,
+        0.41,
+        0.35,
+        0.59
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "warm window and lamp narrowly bounded by booth frames"
+    },
+    {
+      "id": "cold_city_aperture",
+      "role": "cold-aperture",
+      "reference_bbox": [
+        0.49,
+        0.13,
+        0.84,
+        0.37
+      ],
+      "candidate_bbox": [
+        0.48,
+        0.13,
+        0.85,
+        0.37
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "cold moonlit city silhouettes behind the steel canopy"
+    },
+    {
+      "id": "dark_arch_intrados",
+      "role": "shadow-pocket",
+      "reference_bbox": [
+        0.17,
+        0.04,
+        0.29,
+        0.24
+      ],
+      "candidate_bbox": [
+        0.19,
+        0.0,
+        0.32,
+        0.2
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "deep dark opening under nearest arch without ambient wash"
+    }
+  ],
+  "source_pairs": [
+    {
+      "source_id": "kiosk",
+      "expected_physical_support": "lamp in glass kiosk and its localized floor reflection only",
+      "intended_masks": [
+        [
+          0.06,
+          0.23,
+          0.4,
+          0.75
+        ],
+        [
+          0.02,
+          0.65,
+          0.43,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    },
+    {
+      "source_id": "cold-arch",
+      "expected_physical_support": "left stone arch edges with reflection below; no global fill",
+      "intended_masks": [
+        [
+          0.0,
+          0.0,
+          0.46,
+          0.78
+        ],
+        [
+          0.0,
+          0.55,
+          0.48,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    },
+    {
+      "source_id": "cold-tram",
+      "expected_physical_support": "local cold aperture spill on tram and water to right",
+      "intended_masks": [
+        [
+          0.47,
+          0.23,
+          1.0,
+          0.76
+        ],
+        [
+          0.47,
+          0.61,
+          1.0,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    }
+  ],
+  "frozen_light_tolerances": {
+    "mean_ratio_max": 1.35,
+    "mean_ratio_min": 0.7,
+    "dark_loss_max": 0.2,
+    "warm_growth_max": 1.7,
+    "warm_difference_max": 0.1,
+    "regional_delta_max": 0.12,
+    "warm_y_delta_max": 0.16
+  },
+  "private_reference_note": "exact owner authorized SHA only, raw private reference JPEG not published",
+  "owner_rejected_r4_sha256": "8a538f5bf5cd878f1062fac1c605a6894a1b129ce14ce72e364768804cd8175b",
+  "optics_pairs": [
+    {
+      "source_id": "reflection",
+      "intended_masks": [
+        [
+          0.28,
+          0.46,
+          0.81,
+          1
+        ],
+        [
+          0,
+          0.72,
+          0.34,
+          1
+        ],
+        [
+          0.77,
+          0.62,
+          1,
+          1
+        ]
+      ],
+      "outside_max_ratio": 0.1,
+      "scope": "real water only visible region, planar source off"
+    },
+    {
+      "source_id": "transmission",
+      "intended_masks": [
+        [
+          0.28,
+          0.46,
+          0.81,
+          1
+        ],
+        [
+          0,
+          0.72,
+          0.34,
+          1
+        ],
+        [
+          0.77,
+          0.62,
+          1,
+          1
+        ]
+      ],
+      "outside_max_ratio": 0.1,
+      "scope": "actual below-water color/depth receiver off only"
+    },
+    {
+      "source_id": "moon-glint",
+      "intended_masks": [
+        [
+          0.55,
+          0.5,
+          0.96,
+          1
+        ]
+      ],
+      "outside_max_ratio": 0.15,
+      "scope": "direct anisotropic physical moon specular from actual moon direction, not global light"
+    },
+    {
+      "source_id": "rain-impact",
+      "intended_masks": [
+        [
+          0.28,
+          0.46,
+          0.81,
+          1
+        ],
+        [
+          0,
+          0.72,
+          0.34,
+          1
+        ],
+        [
+          0.77,
+          0.62,
+          1,
+          1
+        ]
+      ],
+      "outside_max_ratio": 0.1,
+      "scope": "actual optical surface rain events off only, atmospheric rain not altered"
+    }
+  ],
+  "water_regions": [
+    {
+      "id": "near-submerged-cobbles",
+      "candidate_bbox": [
+        0.31,
+        0.7,
+        0.65,
+        0.99
+      ],
+      "reference_bbox": [
+        0.31,
+        0.71,
+        0.66,
+        0.99
+      ]
+    },
+    {
+      "id": "moon-silver-trail",
+      "candidate_bbox": [
+        0.64,
+        0.55,
+        0.9,
+        0.99
+      ],
+      "reference_bbox": [
+        0.63,
+        0.57,
+        0.84,
+        0.98
+      ]
+    },
+    {
+      "id": "booth-golden-trail",
+      "candidate_bbox": [
+        0.1,
+        0.61,
+        0.39,
+        1
+      ],
+      "reference_bbox": [
+        0.09,
+        0.56,
+        0.37,
+        0.98
+      ]
+    }
+  ],
+  "source_refs": {
+    "r5": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+    "tram": "c86fb6c84255939351ba5d14358a5de0ad7bf7cc",
+    "kiosk": "3530783f6e27a17a449a1b6c03d0f67c3c100353",
+    "r6": "54fe3050413451ee922be1686b685ec5509a09eb",
+    "clock": "d0380c1e79e151ec9896600e01d6558083a9e2e4",
+    "city": "7cb624aacb573e8d8f7fd6f2f08402d7a30c32f4",
+    "r7": "486c01d005253bfc5a461134a9511fea1328091e",
+    "legacy": "08a49cd28ec80c1879168d873efb2249c56a4553",
+    "r8": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+    "water": "448a8b411a55137190478f481d1765fe006f1c43",
+    "roofRain": {
+      "blob": "dd5d3bf63318e75b951c9af3d662e0eef9032181",
+      "pr": 380
+    },
+    "heightDepthFog": {
+      "blob": "512ea26ac1d61c2e7611f3513454e4c41b2841c1",
+      "pr": 382
+    }
+  },
+  "receiver_protocol": {
+    "baseline": "exact immutable R8, two same-phase renders: settle shadow, invalidate receiver, capture",
+    "candidate": "pose exact two-stage same-phase native draw",
+    "runtime": "receiver epoch .25s; source/material changes immediate"
+  },
+  "wet_bounce_pair": {
+    "source_id": "wet-bounce",
+    "intended_masks": [
+      [
+        0.21407337582102037,
+        0.5126205007346212,
+        0.4740733758210204,
+        0.7726205007346212
+      ],
+      [
+        0.19352898345848016,
+        0.5876443856281439,
+        0.4935289834584802,
+        0.887644385628144
+      ]
+    ],
+    "outside_max_ratio": 0.15,
+    "scope": "independent actual bounded moon-reflected source support from pre-render geometry receipt",
+    "geometryCandidate": {
+      "status": "actual clear incident and receiver rays, bounded local approximation",
+      "tested": 408,
+      "checked": 17,
+      "incidentBlocked": 7,
+      "receiverBlocked": 9,
+      "owner": "flooded ticket kiosk",
+      "mesh": "raised framed lower panel",
+      "sourceTriangle": 10,
+      "patch": [
+        -1.8987632767604208,
+        0.235,
+        0.35603198370674305
+      ],
+      "target": [
+        -2.3283099994021654,
+        0.5984713943099976,
+        1.245879578729471
+      ],
+      "normal": [
+        1,
+        1.6868589711956557e-17,
+        1.1880912427238873e-15
+      ],
+      "incident": [
+        0.40664303380027567,
+        0.35355767560238216,
+        -0.8424003876330712
+      ],
+      "reflected": [
+        -0.40664303380027567,
+        0.35355767560238216,
+        0.8424003876330712
+      ],
+      "rayDistance": 1.0528297981068215,
+      "nominalDistance": 1.0563238195117297,
+      "incidenceCos": 0.35355767560238216,
+      "fresnel": 0.13095876097583128,
+      "sourceIntensity": 0.6,
+      "irradiance": 0.07857525658549877,
+      "emissionIntensity": 0.21560886682519206,
+      "coneAngle": 0.19348434769061393,
+      "receiverRadius": 0.20697133368291054,
+      "normalFacing": 0.40664303380027467,
+      "intendedMasks": [
+        [
+          0.21407337582102037,
+          0.5126205007346212,
+          0.4740733758210204,
+          0.7726205007346212
+        ],
+        [
+          0.19352898345848016,
+          0.5876443856281439,
+          0.4935289834584802,
+          0.887644385628144
+        ]
+      ],
+      "scope": "actual ray-tested single localized reflected light approximated by a range-limited shadowed cone; not full BRDF integration/GI"
+    }
+  },
+  "weather_contract": {
+    "rain": {
+      "paths": 750,
+      "actualGlassDripAnchorsExpected": 8,
+      "independentRayMismatchMax": 0,
+      "normalLeakageMax": 0,
+      "negativeBypassMustLeak": true,
+      "scope": "actual bounded original prebatch solid triangles; excluded dynamic foliage/remote geometry; native line rendering"
+    },
+    "fog": {
+      "actualTiers": 4,
+      "mode": 1,
+      "negativeUniformMode": 2,
+      "fogDirectWaterSurface": false,
+      "scope": "mesh world-space density, folded full reflected path; no direct water surface attenuation, no double count. Above-water interaction only."
+    }
+  }
+}
