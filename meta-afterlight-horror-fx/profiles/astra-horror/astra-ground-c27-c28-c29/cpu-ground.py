@@ -11,5 +11,6 @@ js="""const window=globalThis;window.window=window;const location={search:proces
 const noop=()=>{},can=()=>{const ops=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:s=>({width:String(s).length*10})},{get:(t,k)=>t[k]||noop});return {getContext:()=>ops}};globalThis.document={createElement:can};"""
 js+= (p/'entry-head.mjs').read_text()+'\n'+(p/'art-kit.source.js').read_text()+'\n'+s
 js+=((p/'compare-optical-cpu.part').read_text() if __import__('os').environ.get('PATHS') else '')+(p/'cpu-report.part').read_text()
+if __import__('os').environ.get('SITE_STUDY'):js='globalThis.__shoreBlockers=[];\n'+js+'''\nfs.writeFileSync('channel-placement-study.json',JSON.stringify(globalThis.__shoreBlockers));'''
 f=p/'cpu-exact-generated.mjs';f.write_text(js)
 subprocess.run(['node',str(f)],check=True)

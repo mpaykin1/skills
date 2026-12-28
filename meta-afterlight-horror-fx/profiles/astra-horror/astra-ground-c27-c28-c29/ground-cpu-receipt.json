@@ -1,4 +1,54 @@
 {
+  "finalFractureAudit": {
+    "sources": 402,
+    "allPairs": 80601,
+    "actualWorldOverlappingBoxes": [],
+    "perPartFaces": {
+      "fallstone": {
+        "n": 21,
+        "max": 2336,
+        "min": 384,
+        "sum": 21328
+      },
+      "flag": {
+        "n": 10,
+        "max": 544,
+        "min": 96,
+        "sum": 2682
+      },
+      "bank": {
+        "n": 296,
+        "max": 904,
+        "min": 166,
+        "sum": 98262
+      },
+      "wedge": {
+        "n": 51,
+        "max": 544,
+        "min": 96,
+        "sum": 9836
+      },
+      "lath": {
+        "n": 16,
+        "max": 176,
+        "min": 176,
+        "sum": 2816
+      },
+      "channel": {
+        "n": 3,
+        "max": 252,
+        "min": 252,
+        "sum": 756
+      },
+      "iron": {
+        "n": 5,
+        "max": 156,
+        "min": 112,
+        "sum": 648
+      }
+    },
+    "method": "Independently computed actual transformed Float32 bounds, iterated over every pair of newly made hard solids. If a nonempty set, confirm exact mesh intersections rather than equating every conservative bounds hit with penetration."
+  },
   "which": "native Three.js production geometry, actual R16 transforms, full collision fixtures. No GPU. Original 2D canvas pixels are not evaluated here.",
   "railFixtureAudit": {
     "before": {
@@ -1579,11 +1629,11 @@
   },
   "baseHash": "a4cc8f60134e073fceb5402836c66471b6362f69a809486416950247c7d40a87",
   "reference": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239",
-  "attempts": 1691,
+  "attempts": 2422,
   "atlas": {
-    "before": 868944,
-    "after": 434472,
-    "worstComponent": 1.5259227452379953e-05,
+    "before": 1654896,
+    "after": 827448,
+    "worstComponent": 1.5259223814290124e-05,
     "positionIndicesChanged": false
   },
   "paving": {
@@ -1595,33 +1645,40 @@
   },
   "changedDonor": false,
   "counts": {
-    "fallstone": 28,
-    "flag": 3,
-    "lath": 11,
-    "iron": 6,
-    "wedge": 49,
-    "bank": 258
+    "channel": 3,
+    "fallstone": 21,
+    "flag": 10,
+    "lath": 16,
+    "iron": 5,
+    "bank": 296,
+    "wedge": 51
   },
   "scales": {
-    "large": 28,
+    "lodged channel": 3,
+    "large": 21,
     "flag": 3,
-    "detached fixture": 17,
-    "medium": 50,
-    "small": 257
+    "detached fixture": 21,
+    "small": 312,
+    "medium": 42
   },
   "causes": {
+    "dislodged-track-seat": 1,
+    "column-sill-scrap": 1,
+    "kiosk-sill-scrap": 1,
     "foreground-collapse": 11,
-    "clock-bank": 37,
-    "arcade-bank": 33,
-    "kiosk-sill": 44,
-    "iron-column": 54,
-    "second-arch": 41,
-    "tram-bed": 56,
-    "third-arch": 46,
-    "track-ballast": 33
+    "clock-bank": 35,
+    "arcade-bank": 32,
+    "kiosk-sill": 42,
+    "iron-column": 47,
+    "second-arch": 37,
+    "tram-bed": 52,
+    "third-arch": 47,
+    "track-ballast": 35,
+    "clock-toe-wash": 43,
+    "arch-wash": 18
   },
-  "emergent": 45,
-  "allWet": 310,
+  "emergent": 20,
+  "allWet": 382,
   "routeBefore": {
     "samples": 551,
     "collisionHits": 0,
@@ -1636,10 +1693,10 @@
   },
   "allDirected": true,
   "railDirected": true,
-  "minVolume": 8.457854580430321e-06,
+  "minVolume": 7.411064612907883e-06,
   "closedNegatives": [],
   "railNegatives": [],
-  "fullClosureSource": 355,
+  "fullClosureSource": 402,
   "sleepers": {
     "count": 31,
     "allClosed": true,
@@ -1659,11 +1716,11 @@
     "over": 121,
     "missing": 4
   },
-  "totalBearings": 1065,
+  "totalBearings": 1206,
   "floatContact": {
     "all": true,
-    "boundaryClosestUsed": 7,
-    "worstDistance": 8.071147294952397e-07,
+    "boundaryClosestUsed": 8,
+    "worstDistance": 8.954001113892218e-07,
     "negativeDrop2mmWouldViolate": true
   },
   "contactFailures": 0,
@@ -1672,11 +1729,11 @@
     "n": 24,
     "pass": 24
   },
-  "ironOpenEyes": 11,
+  "ironOpenEyes": 7,
   "directContact": {
-    "count": 1058,
-    "misses": 7,
-    "maxError": 8.071147294952397e-07
+    "count": 1198,
+    "misses": 8,
+    "maxError": 8.954001113892218e-07
   },
   "roof": {
     "old": {
@@ -1685,18 +1742,18 @@
       "drips": 8
     },
     "new": {
-      "openWater": 583,
-      "otherSolid": 80,
+      "openWater": 585,
+      "otherSolid": 78,
       "drips": 8
     },
     "wetBounceSame": true
   },
   "comfort90cm": false,
   "provenance": {
-    "cpu-proof.json": "f6502c4c6944820d2dbf4519f8420e9437a008823162fd8829a01e0fa5727979",
-    "cpu-physical-paths.json": "e95ffd1663bb6a52d0aefe1be8e8237bcf1ccd49c54c132fc4ada5a209e5152e",
-    "Drowned-City-Surface-Forge-compact.html": "2dcd7c3ed9679d5caa65fe6a6ee26b848a0143cb32551aaa6d5eb22c8b51f2c8",
-    "Drowned-City-Surface-Forge-hq.html": "ec4f9ed3987608a8703ec97750012331a3e5a5e64b969d8f8d2e2a5c09d62d91"
+    "cpu-proof.json": "a3d141bdc50e1d570ecba685fadf994e9a6cea72c3323160d9a4daa2521816db",
+    "cpu-physical-paths.json": "9ee125035fed88575fbe4b16d3bce6c7f796b3bd5095c76bb8cc206dfe2093ca",
+    "Drowned-City-Surface-Forge-compact.html": "081641a0f30d323f61c76281de39fbbd34bd39ca771c7503f03998c5f1b5937d",
+    "Drowned-City-Surface-Forge-hq.html": "2f1825774f12042f3ed4ebb6af2224a9a04355c1f9f697a787b0cfde75c2ebad"
   },
   "status": "CPU source proof; independent native visual evidence required for C27/C28/C29"
 }
