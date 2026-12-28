@@ -1,0 +1,250 @@
+{
+  "status": "C27/C28/C29 independent source ready for native and art comparison; not accepted",
+  "compact": {
+    "bytes": 742809,
+    "sha256": "2585f2040c92e5142717d1b11c4d4013e774d5c6634d10a9a326ac84f894b4ce"
+  },
+  "hq": {
+    "bytes": 742809,
+    "sha256": "a74a8281b315c960fe8fdb66b274436d71bb1617f48dc2282df77fbfd7bf2f22"
+  },
+  "route": {
+    "samples": 551,
+    "collisionHits": 0,
+    "minCenterDistance": 0.842758707494253,
+    "scope": "camera cylinder vs conservative world AABBs, not complete mesh physics"
+  },
+  "paving": {
+    "method": "Blender Exact against individually formed actual metal and timber envelope tools. Directed incidence and closed-surface volume checked, prior to artist/export approval.",
+    "tools": 184,
+    "candidateParts": 87,
+    "removedM3": 0.02410280484860866,
+    "modifiedSlabs": 80,
+    "openOrDegenerate": [],
+    "numericRepairs": {
+      "1653402": {
+        "oppositeDoubleFaces": 0,
+        "existingSourceEdgeSplits": 1,
+        "joinErrorsM": [
+          1.5526080837363287e-08
+        ]
+      },
+      "2416800": {
+        "oppositeDoubleFaces": 1,
+        "existingSourceEdgeSplits": 0,
+        "joinErrorsM": []
+      }
+    }
+  },
+  "actualRigVsFoundationAndDeck": {
+    "method": "Independent Blender 4.3.2 exact triangle/polyhedron INTERSECT. All enclosed floor and foundation solids against every actual mounted part, all 3D broadphase candidates, reports every >1 cubic millimetre. Previous occupied fixtures are retained as sensitivity controls.",
+    "rig": 533,
+    "floor": 377,
+    "broadphasePairs": 212,
+    "types": {
+      "rail": 55,
+      "wood": 59,
+      "machined bed-shoe": 68,
+      "machined chair": 15,
+      "machined fishplate": 1,
+      "machined bolt": 11,
+      "contact bearing shim": 3
+    },
+    "maxM3byType": {
+      "rail": 0,
+      "wood": 0,
+      "machined bed-shoe": 0,
+      "machined chair": 0,
+      "machined fishplate": 0,
+      "machined bolt": 0,
+      "contact bearing shim": 0
+    },
+    "negativeBefore": [
+      [
+        "rotted sleeper remnant / 2898",
+        1647324,
+        0.00023172619647146507
+      ],
+      [
+        "rotted sleeper remnant / 2843",
+        1648337,
+        0.00038915633793433035
+      ],
+      [
+        "rotted sleeper remnant / 2725",
+        1649039,
+        0.00016652682366213867
+      ],
+      [
+        "rotted sleeper remnant / 2671",
+        1650052,
+        1.7751312998978464e-05
+      ],
+      [
+        "rotted sleeper remnant / 2344",
+        1655739,
+        9.395346255254566e-05
+      ]
+    ],
+    "violationsOver1mm3": [],
+    "worstM3": 0
+  },
+  "shore": {
+    "sources": 412,
+    "allPairs": 84666,
+    "actualWorldOverlappingBoxes": [],
+    "perPartFaces": {
+      "fallstone": {
+        "n": 20,
+        "max": 2336,
+        "min": 384,
+        "sum": 20984
+      },
+      "flag": {
+        "n": 15,
+        "max": 544,
+        "min": 96,
+        "sum": 4584
+      },
+      "wedge": {
+        "n": 52,
+        "max": 584,
+        "min": 96,
+        "sum": 10846
+      },
+      "bank": {
+        "n": 301,
+        "max": 904,
+        "min": 166,
+        "sum": 101802
+      },
+      "lath": {
+        "n": 16,
+        "max": 176,
+        "min": 176,
+        "sum": 2816
+      },
+      "channel": {
+        "n": 3,
+        "max": 252,
+        "min": 252,
+        "sum": 756
+      },
+      "iron": {
+        "n": 5,
+        "max": 156,
+        "min": 112,
+        "sum": 604
+      }
+    },
+    "method": "Independently computed actual transformed Float32 bounds, iterated over every pair of newly made hard solids. If a nonempty set, confirm exact mesh intersections rather than equating every conservative bounds hit with penetration."
+  },
+  "shoreBaseContact": {
+    "all": true,
+    "boundaryClosestUsed": 9,
+    "worstDistance": 4.5741175203678004e-07,
+    "negativeDrop2mmWouldViolate": true
+  },
+  "bearingKeys": {
+    "before": {
+      "tag": "uncut refitted alignment stock before machining",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 956,
+          "penetratingFixtures": 108,
+          "penetratingAxes": 868,
+          "worstM": 0.034000001847744224
+        },
+        "bed-shoe": {
+          "fixtures": 54,
+          "examinedAxes": 462,
+          "penetratingFixtures": 19,
+          "penetratingAxes": 106,
+          "worstM": 0.02199999988079071
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 232,
+          "penetratingFixtures": 48,
+          "penetratingAxes": 136,
+          "worstM": 0.0419999994337561
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "intermediate": {
+      "tag": "new rail/old fixtures",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 956,
+          "penetratingFixtures": 108,
+          "penetratingAxes": 866,
+          "worstM": 0.034000001847744224
+        },
+        "bed-shoe": {
+          "fixtures": 54,
+          "examinedAxes": 462,
+          "penetratingFixtures": 19,
+          "penetratingAxes": 106,
+          "worstM": 0.02199999988079071
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 232,
+          "penetratingFixtures": 48,
+          "penetratingAxes": 98,
+          "worstM": 0.0419999994337561
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "after": {
+      "tag": "new machined fixture on new rail",
+      "groups": {
+        "chair": {
+          "fixtures": 108,
+          "examinedAxes": 673,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        },
+        "bed-shoe": {
+          "fixtures": 54,
+          "examinedAxes": 450,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        },
+        "fishplate": {
+          "fixtures": 48,
+          "examinedAxes": 200,
+          "penetratingFixtures": 0,
+          "penetratingAxes": 0,
+          "worstM": 0
+        }
+      },
+      "scope": "actual vertical inside intervals, double-sided triangle rays; no volume broadphase counted as penetration; 9 attempted axes per real original cage; 0.2-mm positive interior overlap threshold"
+    },
+    "topologyN": 515
+  },
+  "bottomSupport": {
+    "measured": 81,
+    "missing": [],
+    "minimumSinglePatchMmSq": 252.9592715063611
+  },
+  "topRepair": {
+    "oldDirectSupported": 19,
+    "omitted": [],
+    "newRealCastSeats": 35,
+    "attemptedBooleanPairs": 68,
+    "rejectedOptions": 6,
+    "maxAcceptedVolumeM3": 0
+  },
+  "hold": [
+    "mobile physical iPhone",
+    "all-85 owner art acceptance",
+    "independent protected prop interactions + native per-source masks + art gate"
+  ]
+}
