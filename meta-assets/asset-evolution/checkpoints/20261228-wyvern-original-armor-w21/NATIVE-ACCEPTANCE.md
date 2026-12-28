@@ -1,0 +1,1 @@
+W21 accepted against exact W20: all 96 native scene frames, 24 diagnostic macro frames, 3288 original 120Hz poses and 16 clips exact, 4 manual offline touch/portrait/landscape and 4+4 normal cold portrait startups. Source oracle CRC passed in Chromium. Earlier CPU HOLD README is historical. No physical iPhone or speedup claim. See proof.json.
