@@ -4,7 +4,7 @@
 
 Быстрый старт:
 ```
-pip install piper-tts pyworld sherpa-onnx soundfile numpy
+pip install "setuptools<81" piper-tts pyworld sherpa-onnx soundfile numpy
 skills/golosa/scripts/get_models.sh --check
 python3 skills/golosa/scripts/golosa.py bank skills/golosa/assets/demo/lines.json /tmp/voices
 python3 skills/golosa/scripts/check.py /tmp/voices

@@ -4,7 +4,7 @@
 #   scripts/get_models.sh --test     — ещё irina (лицензия датасета не указана — только пробы)
 #   scripts/get_models.sh --nc       — ещё ruslan (CC BY-NC-SA — только некоммерческое)
 #   scripts/get_models.sh --check    — ещё модель распознавания речи для бота check.py, ~110 МБ
-# Python: pip install piper-tts pyworld sherpa-onnx soundfile numpy ; нужен ffmpeg (libopus, libmp3lame).
+# Python: pip install "setuptools<81" piper-tts pyworld sherpa-onnx soundfile numpy ; нужен ffmpeg (libopus, libmp3lame).
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)/models"
 mkdir -p "$DIR"

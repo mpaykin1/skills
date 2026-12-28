@@ -10,7 +10,7 @@ version: 1.0.0
 
 ## Порядок работы
 1. **Прочитать правила владельца** (meta6 `AGENTS.md`, папка `rules/03-muzyka-i-zvuk/`: ЗВУК, ТЁПЛЫЙ ЗВУК; `rules/04-syuzhet-i-scenarii/ZHIVOY_DIALOG.md`). Они главнее этого текста. Реплики — по ЖИВОМУ ДИАЛОГУ: конкретные вещи и числа, тёмная ирония, без метафор («Верёвка держит семьдесят килограммов. Ты весишь семьдесят два.»).
-2. **Поставить** (один раз): `pip install piper-tts pyworld sherpa-onnx soundfile numpy`, ffmpeg с libopus и libmp3lame, затем `scripts/get_models.sh --check` (голоса denis и dmitri + распознавание речи для бота, всё с GitHub-релизов sherpa-onnx).
+2. **Поставить** (один раз): `pip install "setuptools<81" piper-tts pyworld sherpa-onnx soundfile numpy` (pyworld ещё просит старый setuptools), ffmpeg с libopus и libmp3lame, затем `scripts/get_models.sh --check` (голоса denis и dmitri + распознавание речи для бота, всё с GitHub-релизов sherpa-onnx).
 3. **Расписать голоса и реплики** в `lines.json` (образец — `assets/demo/lines.json`):
    ```json
    {"license": "sale",
