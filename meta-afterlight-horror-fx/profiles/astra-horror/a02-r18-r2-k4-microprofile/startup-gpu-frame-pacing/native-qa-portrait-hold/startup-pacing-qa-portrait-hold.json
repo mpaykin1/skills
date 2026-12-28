@@ -1,0 +1,25 @@
+{
+  "status": "QA_PORTRAIT_BLOCKED_FIRST_ACTUAL_SETTLEMENT_FENCE",
+  "artifact": "9947b455aa764c766a2e97fc49ee7bb4d9778f99b5ab07666af4b4279227d86f",
+  "nativeReceiptSHA256": "acd3d10fa73f14ef96a56d52cdc5f11bcb737a0319dea71f1e838d7f6169c4ac",
+  "stages": {
+    "preview.ready.begin": 1091,
+    "preview.ready.end": 104717,
+    "preview.two.real.draws.settled.begin": 104733,
+    "blocked": 198353
+  },
+  "actualStack": "Error: page.evaluate: Error: GPU_QUEUE_TIMEOUT\n    at Object.P [as settle] (<anonymous>:4200:97545)\n    at async We (<anonymous>:4214:8753)",
+  "minifiedSourceLocation": {
+    "line": 4214,
+    "column": 8753,
+    "snippetSHA256": "cf55c2220d79a0bf30d65e1892410fa6ae6f3f516a885f4205f82de470152f20",
+    "context": "actual first QA draw submit pass:1; await settle; second pass:2 not reached"
+  },
+  "confirmed": "initial pending frame settle returned; first exact QA draw submitted; its settle threw GPU_QUEUE_TIMEOUT before second QA draw; no final material or exact native pixel claim",
+  "sceneErrorCount": 0,
+  "httpCount": 0,
+  "capturedFrames": 0,
+  "nativeLiveFinalProofPreserved": "42f754bba2713fb7aa6c8c1f32661a9ca28460f0",
+  "scope": "Software native frozen QA only. One outstanding frame is necessary but not sufficient for frozen portrait. No physical iPhone inference, no user interim frame. No landscape source comparisons attempted under blocker instruction.",
+  "canonicalNewPass": 0
+}

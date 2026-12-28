@@ -1,0 +1,27 @@
+/* DO NOT run without explicit exclusive browser slot. Diagnostic only; normal art/renderer source remains immutable. */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),crypto=require('crypto'),{pathToFileURL}=require('url');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),mode=process.env.DIAG_MODE||'qa',orientation=process.env.ORIENTATION||'portrait',quality=process.env.QUALITY||'compact',contract=JSON.parse(fs.readFileSync('../drowned-city-reference-round16/frozen-art-contract-r16.json')),spec=contract.camera[orientation],viewport={width:spec.viewport[0],height:spec.viewport[1]},hero=[spec.time,spec.position,spec.angles],file=path.resolve(process.env.DIAG_HTML||`SOL-A02-Water-${quality}.html`),dir=`diagnostic-${mode}-${orientation}-${quality}`;fs.mkdirSync(dir,{recursive:true});const log=path.join(dir,'stage-trace.jsonl'),receipt=path.join(dir,'receipt.json');fs.writeFileSync(log,'');const t0=Date.now(),state={status:'RUNNING',mode,orientation,quality,viewport,artifact:sha(fs.readFileSync(file)),stages:[],errors:[],network:[],pixels:null,scope:'Actual source-gated CPU phase traces + optional GPU queue completion; not FPS/art acceptance.'};
+const stage=(label,data={})=>{const e={hostMs:Date.now()-t0,label,...data};state.stages.push(e);fs.appendFileSync(log,JSON.stringify({host:e})+'\n');fs.writeFileSync(receipt,JSON.stringify(state,null,2));console.log(label,e.hostMs);};let browser;
+async function attempt(label,fn){stage(label+'.begin');const r=await fn();stage(label+'.end',{result:Buffer.isBuffer(r)?{bytes:r.length,sha256:sha(r)}:r&&typeof r==='object'&&!Array.isArray(r)?r:undefined});return r;}
+(async()=>{try{
+ browser=await chromium.launch({executablePath:'/tmp/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});const context=await browser.newContext({offline:true,hasTouch:true,deviceScaleFactor:1,viewport}),p=await context.newPage();state.browser=browser.version();
+ p.on('console',m=>{const t=m.text();if(t.startsWith('[A02START]')){try{fs.appendFileSync(log,JSON.stringify({browser:JSON.parse(t.slice(10)),hostMs:Date.now()-t0})+'\n');}catch(e){fs.appendFileSync(log,JSON.stringify({console:t.slice(0,200),hostMs:Date.now()-t0})+'\n');}}else if(m.type()==='error'){state.errors.push(t);stage('browser.error',{error:t});}});
+ p.on('pageerror',e=>{state.errors.push(e.message);stage('page.error',{error:e.message})});p.on('request',r=>{if(/^https?:/.test(r.url()))state.network.push(r.url())});
+ await attempt('goto',()=>p.goto(pathToFileURL(file).href+'?startup-timing'+(process.env.K4_ON==='1'?'':'&kiosk-study-base')).then(()=>undefined));
+ await attempt('preview.wait',()=>p.waitForFunction(()=>window.testState?.previewReady||window.testState?.error,null,{timeout:295000}).then(()=>undefined));const check=()=>p.evaluate(()=>({error:testState.error,ready:testState.ready,frames:testState.frames}));stage('preview.state',await check());if((await check()).error)throw Error((await check()).error);
+ if(mode==='qa'){
+  // Reproduce the exact previously timing-out frozen two-draw startup sequence, but mark the stage before readback.
+  await attempt('preview.pose',()=>p.evaluate(a=>pose(...a),hero));
+  await attempt('worker.ready',()=>p.waitForFunction(()=>testState.ready||testState.error,null,{timeout:295000}).then(()=>undefined));stage('ready.state',await check());if((await check()).error)throw Error((await check()).error);
+  await attempt('postready.pose',()=>p.evaluate(a=>pose(...a),hero));
+ }else if(mode==='live'){
+  // Actual automatic first draw, not a substitute static frame or extra artificial pose. Freeze only after a genuine JS draw completed.
+  await attempt('automatic.first-draw',()=>p.waitForFunction(()=>testState.frames>0||testState.error,null,{timeout:295000}).then(()=>undefined));
+  await attempt('freeze.actual-live-frame',()=>p.evaluate(()=>__startupFreezeRAF()));
+ }else throw Error('Unknown mode '+mode);
+ // A fence after the actual final submission is optional and asynchronous. If unsupported, time actual readback directly.
+ const fence=await attempt('gpu.queue',()=>p.evaluate(ms=>__startupTiming.waitFence(ms),60000));state.gpu=fence;
+ if(fence.status==='GPU_QUEUE_TIMEOUT'||fence.status==='WAIT_FAILED'){state.status='BLOCKED_GPU_QUEUE';stage('gpu.queue.blocked',fence);return;}
+ const png=await attempt('canvas.readback',async()=>Buffer.from((await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'))).split(',')[1],'base64'));state.pixels={sha256:sha(png),bytes:png.length}; // actual render only; no image saved.
+ const final=await p.evaluate(()=>({timing:__startupTiming.snapshot(),state:{ready:testState.ready,frames:testState.frames,error:testState.error},water:waterProbe()?.state}));state.final={timing:final.timing,state:final.state,water:{transmissionSamples:final.water?.transmissionSamples,reflectionSamples:final.water?.reflectionSamples,transmissionRenders:final.water?.transmissionRenders,reflectionRenders:final.water?.reflectionRenders}};state.status='DIAGNOSTIC_CAPTURED';stage('complete',{pixels:state.pixels});
+ }catch(e){state.status='BLOCKED';state.blocker=String(e);stage('blocked',{error:state.blocker})}finally{fs.writeFileSync(receipt,JSON.stringify(state,null,2));if(browser)await browser.close()}})().catch(e=>{state.status='BLOCKED';state.blocker=String(e);stage('fatal',{error:state.blocker});process.exitCode=1});
