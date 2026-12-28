@@ -1,0 +1,102 @@
+{
+  "scope": "Exact R18/K4 CPU actual roof source; no native claim",
+  "probe": {
+    "ok": true,
+    "sourceGeometrySHA": "7fab12d61dfa599749b8e9a800a0ae398e3f45fa692c60a77c2d19c841335079",
+    "transferSHA256": "25d031bc40ac0301b6dc7a04abe1e93a6be0e2d94a907d3bc445aa0db1286686",
+    "parts": 248,
+    "vertices": 6710,
+    "bytes": 20130,
+    "materials": [
+      "RF rolled black wrought flange",
+      "RF oxidised iron web and clips",
+      "RF burnished fixing and puddle weld"
+    ],
+    "directions": [
+      [
+        0.08247860988423225,
+        0.4123930494211613,
+        0.9072647087265547
+      ],
+      [
+        0.25630729731502827,
+        0.6834861261734088,
+        -0.6834861261734088
+      ]
+    ],
+    "L05": false,
+    "L06": false,
+    "sceneView": true,
+    "scope": "RF only. Local actual triangle occlusion, original existing cool/sun direction, retained sun GPU shadows. L06 source map conductor fraction+F0 scoped to source-visible directional term; no altered source maps, geometry, emission or lights."
+  },
+  "originalGeometryMapMaterialExact": true,
+  "cacheSHAExact": true,
+  "negative": [
+    {
+      "name": "checksum",
+      "reason": "transfer byte length/checksum"
+    },
+    {
+      "name": "length",
+      "reason": "transfer byte length/checksum"
+    },
+    {
+      "name": "source direction",
+      "reason": "actual directional source changed"
+    },
+    {
+      "name": "binding",
+      "reason": "exact RF source binding changed at part 0"
+    }
+  ],
+  "shaderChecks": [
+    {
+      "name": "RF rolled black wrought flange",
+      "fragmentSHA": "a1a7ea024969473d1f695f99876eb67219b99a69ffb627f4297318a393a08622",
+      "vertexSHA": "3d10ef92e2c564412e82211e5171844bdff57f786809abd4adf53c3522332e07",
+      "programKey": "function(sh,renderer){old.call(this,sh,renderer);\n   if(!sh.vertexShader.includes('#include <begin_vertex>')||!sh.fragmentShader.includes('#include <lights_fragment_begin>')||!sh.fragmentShader.includes('#include <aomap_fragment>'))throw Error('RF local light shader anchors changed');\n   Object.assign(sh.uniforms,{canopyL05:u.l05,canopyL06:u.l06,canopySceneView:u.view,canopyCoolDir:u.coolDir,canopySunDir:u.sunDir});\n   sh.vertexShader='attribute vec3 canopyTransfer;varying vec3 vCanopyTransfer;\\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvCanopyTransfer=canopyTransfer;');\n   sh.fragmentShader='uniform float canopyL05,canopyL06,canopySceneView;uniform vec3 canopyCoolDir,canopySunDir;varying vec3 vCanopyTransfer;\\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',chunk).replace('#include <aomap_fragment>','#include <aomap_fragment>\\nif(canopyL05>.5&&canopySceneView>.5)reflectedLight.indirectDiffuse*=clamp(vCanopyTransfer.x,0.0,1.0);');\n  }|RF local directional source transfer v1"
+    },
+    {
+      "name": "RF oxidised iron web and clips",
+      "fragmentSHA": "a1a7ea024969473d1f695f99876eb67219b99a69ffb627f4297318a393a08622",
+      "vertexSHA": "3d10ef92e2c564412e82211e5171844bdff57f786809abd4adf53c3522332e07",
+      "programKey": "function(sh,renderer){old.call(this,sh,renderer);\n   if(!sh.vertexShader.includes('#include <begin_vertex>')||!sh.fragmentShader.includes('#include <lights_fragment_begin>')||!sh.fragmentShader.includes('#include <aomap_fragment>'))throw Error('RF local light shader anchors changed');\n   Object.assign(sh.uniforms,{canopyL05:u.l05,canopyL06:u.l06,canopySceneView:u.view,canopyCoolDir:u.coolDir,canopySunDir:u.sunDir});\n   sh.vertexShader='attribute vec3 canopyTransfer;varying vec3 vCanopyTransfer;\\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvCanopyTransfer=canopyTransfer;');\n   sh.fragmentShader='uniform float canopyL05,canopyL06,canopySceneView;uniform vec3 canopyCoolDir,canopySunDir;varying vec3 vCanopyTransfer;\\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',chunk).replace('#include <aomap_fragment>','#include <aomap_fragment>\\nif(canopyL05>.5&&canopySceneView>.5)reflectedLight.indirectDiffuse*=clamp(vCanopyTransfer.x,0.0,1.0);');\n  }|RF local directional source transfer v1"
+    },
+    {
+      "name": "RF burnished fixing and puddle weld",
+      "fragmentSHA": "a1a7ea024969473d1f695f99876eb67219b99a69ffb627f4297318a393a08622",
+      "vertexSHA": "3d10ef92e2c564412e82211e5171844bdff57f786809abd4adf53c3522332e07",
+      "programKey": "function(sh,renderer){old.call(this,sh,renderer);\n   if(!sh.vertexShader.includes('#include <begin_vertex>')||!sh.fragmentShader.includes('#include <lights_fragment_begin>')||!sh.fragmentShader.includes('#include <aomap_fragment>'))throw Error('RF local light shader anchors changed');\n   Object.assign(sh.uniforms,{canopyL05:u.l05,canopyL06:u.l06,canopySceneView:u.view,canopyCoolDir:u.coolDir,canopySunDir:u.sunDir});\n   sh.vertexShader='attribute vec3 canopyTransfer;varying vec3 vCanopyTransfer;\\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvCanopyTransfer=canopyTransfer;');\n   sh.fragmentShader='uniform float canopyL05,canopyL06,canopySceneView;uniform vec3 canopyCoolDir,canopySunDir;varying vec3 vCanopyTransfer;\\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',chunk).replace('#include <aomap_fragment>','#include <aomap_fragment>\\nif(canopyL05>.5&&canopySceneView>.5)reflectedLight.indirectDiffuse*=clamp(vCanopyTransfer.x,0.0,1.0);');\n  }|RF local directional source transfer v1"
+    }
+  ],
+  "mergedOpaqueBatches": 3,
+  "mergedTransferBytesExact": true,
+  "existingFogComposed": true,
+  "inspectionWorldTransferDisabled": true,
+  "independentModesRestored": true,
+  "actualRoofBatchReceipt": {
+    "oldPerRootBatches": 260,
+    "oldOpaqueBatches": 248,
+    "newOpaqueBatches": 3,
+    "uniqueTransparentShells": 12,
+    "opaqueTriangles": 10296,
+    "worldBatches": 15,
+    "records": [
+      {
+        "material": "RF rolled black wrought flange",
+        "triangles": 5388,
+        "spans": 129
+      },
+      {
+        "material": "RF oxidised iron web and clips",
+        "triangles": 3104,
+        "spans": 44
+      },
+      {
+        "material": "RF burnished fixing and puddle weld",
+        "triangles": 1804,
+        "spans": 75
+      }
+    ]
+  }
+}

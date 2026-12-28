@@ -1,0 +1,33 @@
+# A02 local canopy light L05/L06 (independent source-only HOLD)
+Exact R18 + water R2 + kiosk K4 base compact/HQ 481,273 bytes; source commit d0205eb0e48e344c9b75012003ad96178c137526. Do not replace the canonical combined scene or promote the 85-criterion board from this independent scoped candidate. Owner's original reference was used privately for observation; no reference image, screenshots, or private owner media are included.
+
+## Actual missing source behavior
+The three dedicated RF opaque canopy materials sample the existing exact STD08 combined ORM as roughness, but do not use its blue metal fraction; constant metalness .48/.25/.61 treats oxide and exposed metal alike. Existing authored colors are also tinted again by RF solid-color material. The reference exhibits local sliding light on structural edges while the current roof often reads as a near-black silhouette. Existing cool directional fill casts no GPU shadow, and the source ORM red channel is literally 255, so close structural joints lack verified indirect occlusion. No change to old clock, kiosk, masonry, tram, ground, water optics, skylight geometry or global lights.
+
+A naive global B-only change was tested and rejected: real hero-visible source-facing samples had 23 very small positive and 22 negative specular changes; maximum +0.000586 linear. In the scoped candidate, actual exact source clear directional paths gate the source conductor fraction and authored source-map F0 in the native existing GGX directional light call (not emissive or an additional light). Existing dielectric diffuse tint is retained and its fraction is energy-conserving. Source color/roughness/normal/metalness map bytes are not changed or replaced. Native normal filtering and GPU sun shadow remain. Other point/spot/directional lights are untouched. Existing cool unshadowed fill is locally attenuated only by actual opaque ray visibility on RF receiver faces. A 0.30m finite contact hemisphere transfer, from actual geometry and cosine-weighted rays, affects indirect diffuse only. The approximate finite-radius integration is not full GI or dynamic shadow proof. Existing sun GPU shadow is not additionally attenuated. No source power increase, tint, fake glow, invented specular screen coordinates or widened threshold.
+
+## CPU witness
+Actual248 RF parts,6710 vertices,10296 triangles.107360 local rays,67627 blocked;24 independently reintersected actual local blocker triangles. Directional cool 2932 clear/3778 blocked; sun2962/3748; actual source directions preserved, independent directional blocker witnesses in audit-cpu.json. Exact final 768 source generator level0 quantized texels, source/camera-visible GGX hypothesis:45/45 physically visible directional/other source sample pairs positive with authored conductor F0, peak +0.007893 linear; the candidate modifies directional terms only. No source-visible burnished-fixing result claimed. Normal-map/mipmap/native visibility remain independent native gates. Two actual clear near viewpoints vary half-vector dot by .489/.208; stored in canopy-macro-proof.json. Source-transfer 20,130 normalized bytes, compact guarded cache. Source geometry/position/index/normal/UV/color and existing material maps/fields unchanged byte-for-byte in actual CPU fixture; four malformed cache/direction/binding negatives fail closed. Three actual merged opaque RF batches retain every transfer byte; fog wrapper composed; isolated viewer disables world transfer; modes independent and OFF restores original shader branches. No other geometry/material changed. Cross-engine generated geometry hash may fail closed to exact base; physical iPhone not established.
+
+## Reproduction
+```sh
+export A02_BASE_ROOT=/path/to/exact/a02-r18-water-r2-kiosk-k4-microprofile
+python prepare-cpu-fixtures.py --base "$A02_BASE_ROOT"
+node generated-audit-scene.mjs
+python pack-cache.py
+node generated-runtime-scene.mjs
+node generated-macro-scene.mjs
+python build-canopy.py --base "$A02_BASE_ROOT" --esbuild /path/to/pinned/esbuild
+# Only during an explicit exclusive native browser slot:
+A02_REFERENCE_ROOT=/path/to/frozen/private-contract-folder node native-canopy-scout.cjs
+```
+Source patch adds only new module calls and QA-only independent controls. Default OFF; scene remains unchanged in intent. The new compact/HQ candidate is 502,405 B each (~21,132 B overhead). Actual native OFF exact, visible artistic improvement and all old frozen masks must be proven before any production activation or canonical criterion promotion. Optional FULL_GATES=1 in native fixture uses the original unchanged eight masks/thresholds; no threshold is altered. No physical iPhone FPS claim.
+
+## Actual native scout (completed, art HOLD)
+Compact cold actual guard passed at 145.590 s in Chromium/SwiftShader; default local-module OFF with true K4 ON is bit-identical to the previously frozen exact K4 hero PNG (a2e14c63…). Actual opaque RF receiver coverage at this camera is 5,396 pixels (1.30% of image). Independent controls:
+- L05: 2,355 changed pixels at any RGB difference, 277 at unchanged >=3 threshold, all277 in actual RF coverage and darker, max11. Physically real local occlusion; not a whole-scene artistic shadow improvement.
+- L06: 1,698 changed,20 >=3, all20 brighter within actual RF coverage, max14. Hero visible effect too limited to meet the intended artistic reference.
+- Both:3,034 changed,267 >=3,263 darker/4 brighter, zero outside actual RF coverage, max11. Combined darkening does not address the reference need for more readable canopy edge highlights. No production activation recommended.
+- Actual close views of the same source-selected roof member: 2,927 and7,265 pixels >=3 all brighter, max56/75. They have distinct real camera half-vector directions; macro visibility mask was not captured, so the generic metric outside field there is unclassified, not a spill count. Turning both actual original directional sources OFF made L06 OFF/ON bit-exact; re-enabling them restored the exact original macro candidate. No fixed glow, map or light-source increase.
+- Default OFF↔ON/reON hero, coverage return, source restore and real macro→hero return all bit-exact. All original legacy map hashes unchanged, no JS/WebGL/HTTP errors.
+All these are scoped physical/source findings, not L05/L06 artistic acceptance. Eight inherited full source-mask gates were not rerun in the bounded scout, despite unmodified source code and exact baseline OFF. HQ/portrait/physical iPhone and whole-scene artistic parity remain HOLD. No new canonical passes; preserve all old accepted scenes. Keep local module default OFF. The portable source-stage regenerated the exact transfer cache and both HTML bytes without modifying the original source tree.
