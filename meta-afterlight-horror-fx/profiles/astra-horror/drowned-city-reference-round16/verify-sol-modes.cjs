@@ -41,11 +41,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
           persist();
           return entry.frames[name].sha256;
         }
-        const start = await shot('hero',await pose());
-        if (orientation === 'landscape') {
-          await shot('near',await pose([.2,1.2,4.5],[.08,-.46]));
-          await shot('water-close',await pose([.10,1.13,2.55],[.02,-.70]));
-          await shot('perspective',await pose([-.82,1.66,6.33],[.21,.30]));
+        async function inspectKiosk() {
           const selected = await page.evaluate(() => window.pickPropTest('flooded ticket kiosk'));
           if (!selected) throw Error('Kiosk absent from inspect');
           const dist = await page.evaluate(() => window.cameraState().dist);
@@ -53,6 +49,17 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
             await page.evaluate(args => window.inspectPose(...args),[a,e,dist]);
             await shot('kiosk-side-'+i);
           }
+        }
+        if (process.env.SOL_QA_SIDES_ONLY) {
+          await inspectKiosk();
+          continue;
+        }
+        const start = await shot('hero',await pose());
+        if (orientation === 'landscape') {
+          await shot('near',await pose([.2,1.2,4.5],[.08,-.46]));
+          await shot('water-close',await pose([.10,1.13,2.55],[.02,-.70]));
+          await shot('perspective',await pose([-.82,1.66,6.33],[.21,.30]));
+          await inspectKiosk();
         }
         if (orientation === 'portrait' && mode === 'compact') {
           const before = await page.evaluate(() => window.cameraState());
@@ -105,6 +112,6 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
     frames:Object.keys(r.frames).length,errors:r.errors,network:r.network,heroRestored:r.heroRestored,touch:r.touch
   }]));
   console.log(JSON.stringify(summary));
-  if (Object.values(report).some(r=>r.errors.length || r.network.length || !r.heroRestored ||
+  if (Object.values(report).some(r=>r.errors.length || r.network.length || (!process.env.SOL_QA_SIDES_ONLY && !r.heroRestored) ||
       (r.touch && (!r.touch.returnPose || !r.touch.returnTime || !r.touch.orbitChanged || r.touch.zoomed.dist >= r.touch.picked.dist)))) process.exitCode=1;
 })().catch(error => {console.error(error);process.exitCode=1;});
