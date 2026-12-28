@@ -1,0 +1,77 @@
+import {installCapitalProfiles} from './capital-profile-source.mjs';
+{
+const guardInput=JSON.parse(fs.readFileSync('base-source-receipt.json'));
+root.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+const c10=installIntradosDepthSource(T,root,{enabled:true});
+const cap=installCapitalProfiles(T,root,{enabled:false}),picks=new Set(cap.chosen.map(q=>q.o));
+const bytes=a=>Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength);
+function mark(){let m=crypto.createHash('sha256'),p=crypto.createHash('sha256'),c=crypto.createHash('sha256'),ct=0,N=0;root.traverse(o=>{if(!o.isMesh)return;N++;const h=picks.has(o)?p:m;h.update(o.name);h.update(JSON.stringify(o.matrixWorld.elements));h.update(o.material?.uuid??'');for(const[k,v]of Object.entries(o.geometry.attributes)){h.update(k);h.update(bytes(v));}if(o.geometry.index)h.update(bytes(o.geometry.index));if(c10.chosen.some(q=>q.o===o)){ct++;for(const v of Object.values(o.geometry.attributes))c.update(bytes(v));if(o.geometry.index)c.update(bytes(o.geometry.index));}});return {protected:m.digest('hex'),selected:p.digest('hex'),intrados:c.digest('hex'),intradosMeshes:ct,meshes:N};}
+cap.mode(false);const off=mark();cap.mode(true);const on=mark();cap.mode(false);const back=mark();cap.mode(true);const reon=mark();
+if(JSON.stringify(back)!==JSON.stringify(off)||JSON.stringify(reon)!==JSON.stringify(on)||off.protected!==on.protected||off.intrados!==on.intrados||off.intradosMeshes!==42||on.selected===off.selected||on.meshes!==off.meshes)throw Error('C15 reversible source guard');
+let bad=[],audit=[],blender=[];const point=(g,i)=>V().fromBufferAttribute(g.attributes.position,i),mat=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster(V(),V(1,0,0),0,8),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function topology(g,omit=false){const ix=g.index.array,verts=[],faces=[],weld=new Map(),edges=new Map();let deg=0,volume=0;
+const id=p=>{let k=p.toArray().map(x=>Math.round(x*1e5)).join(',');if(!weld.has(k)){weld.set(k,verts.length);verts.push(p.toArray())}return weld.get(k)};
+for(let k=0;k<ix.length-(omit?3:0);k+=3){const a=point(g,ix[k]),b=point(g,ix[k+1]),c=point(g,ix[k+2]),f=[id(a),id(b),id(c)],n=b.clone().sub(a).cross(c.clone().sub(a));if(new Set(f).size!==3||n.lengthSq()<1e-16){deg++;continue;}volume+=a.dot(b.clone().cross(c))/6;faces.push(f);for(let j=0;j<3;j++){let x=f[j],y=f[(j+1)%3],s=x<y?x+','+y:y+','+x,q=edges.get(s)||[0,0];q[0]++;q[1]+=x<y?1:-1;edges.set(s,q)}}
+return {verts,faces,result:{weldedVertices:verts.length,triangles:faces.length,degenerate:deg,boundary:[...edges.values()].filter(x=>x[0]===1).length,nonManifold:[...edges.values()].filter(x=>x[0]>2).length,winding:[...edges.values()].filter(x=>x[0]===2&&x[1]!==0).length,volume,euler:verts.length-edges.size+faces.length}};
+}
+for(const q of cap.chosen){
+ const a=topology(q.src),b=topology(q.dst),neg=topology(q.dst,true),def=q.r,p=q.r.sourceParameters;
+ const rec={owner:def.owner,ordinal:def.ordinal,kind:def.kind,position:def.position,old:a.result,new:b.result,negativeOpen:neg.result.boundary,sourceAttributesPrefixExact:true,capIndexExact:true,restError:0,sourceContainmentProbes:0,containmentMaxOutside:0,sideNormalRays:0,maxSideExpansion:0,maxActualRecession:0,visibleOwnerRecessionSamples:0,hiddenOwnerRays:0,verticalBearingRays:0,verticalBearingMaxChange:0,heroGeometryVisibleSamples:0,ownerSurfaceRayExamples:[],protectedSupport:true};
+ for(const[k,v]of Object.entries(q.src.attributes)){let z=q.dst.attributes[k];if(!bytes(z).subarray(0,v.array.byteLength).equals(bytes(v)))rec.sourceAttributesPrefixExact=false;}
+ for(let i=q.src.attributes.position.count;i<q.dst.attributes.position.count;i++){const w=point(q.dst,i).applyMatrix4(q.o.matrixWorld),r=V().fromBufferAttribute(q.dst.attributes.legacyRest,i);rec.restError=Math.max(rec.restError,w.distanceTo(r));}
+ for(let i of [2,3]){const g=q.src.groups[i],h=q.dst.groups[i];if(g.count!==h.count||!eq(Array.from(q.src.index.array.slice(g.start,g.start+g.count)),Array.from(q.dst.index.array.slice(h.start,h.start+h.count))))rec.capIndexExact=false;}
+ let old=new T.Mesh(q.src,mat),now=new T.Mesh(q.dst,mat);old.updateMatrixWorld(true);now.updateMatrixWorld(true);
+ const hit=(mesh,from,d)=>{ray.ray.set(from,d);let t=ray.intersectObject(mesh,false);return t.filter((h,i)=>!i||Math.abs(h.distance-t[i-1].distance)>1e-7);};
+ // Actual signed closed-source containment; ray parity was ambiguous along exact original
+ // box perimeter edges. Use distance to the actual donor triangles as the exact surface
+ // criterion, and solid-angle winding to independently classify non-boundary points.
+ const oldFaces=a.faces.map(f=>new T.Triangle(...f.map(i=>V(...a.verts[i]))));
+ rec.sourceBoundaryProbes=0;rec.sourceInteriorProbes=0;rec.sourceOutsideProbes=0;
+ function locate(x){let distance=Infinity,sum=0;for(const t of oldFaces){const z=t.closestPointToPoint(x,V());distance=Math.min(distance,z.distanceTo(x));const A=t.a.clone().sub(x),B=t.b.clone().sub(x),C=t.c.clone().sub(x),n=A.dot(B.clone().cross(C)),d=A.length()*B.length()*C.length()+A.dot(B)*C.length()+B.dot(C)*A.length()+C.dot(A)*B.length();sum+=2*Math.atan2(n,d);}
+ return {distance,winding:Math.abs(sum)/(4*Math.PI),kind:distance<=2e-5?'boundary':Math.abs(sum)/(4*Math.PI)>.99?'inside':'outside'};}
+ for(let gi of [0,1,4,5]){const g=q.dst.groups[gi];
+ for(let i=g.start;i<g.start+g.count;i+=3){let[A,B,C]=Array.from(q.dst.index.array.slice(i,i+3)).map(k=>point(q.dst,k));
+ for(let u=0;u<=5;u++)for(let v=0;v<=5-u;v++){const x=A.clone().multiplyScalar(u/5).addScaledVector(B,v/5).addScaledVector(C,1-(u+v)/5),z=locate(x);rec.sourceContainmentProbes++;
+ if(z.kind==='boundary')rec.sourceBoundaryProbes++;else if(z.kind==='inside')rec.sourceInteriorProbes++;else{rec.sourceOutsideProbes++;rec.containmentMaxOutside=Math.max(rec.containmentMaxOutside,z.distance);bad.push({owner:def.owner,reason:'actual generated point outside original solid',gi,i,u,v,x:x.toArray(),z});}
+ }}}
+ rec.containmentNegative=locate(V(p.width*.5+.06,0,0));rec.containmentPositive=locate(V(0,0,0));if(rec.containmentNegative.kind!=='outside'||rec.containmentPositive.kind!=='inside')bad.push({owner:def.owner,reason:'real donor containment signed negative/positive failed',negative:rec.containmentNegative,positive:rec.containmentPositive});
+ const dirs=[V(1,0,0),V(-1,0,0),V(0,1,0),V(0,-1,0),V(0,0,1),V(0,0,-1)],heroCandidates=[];
+ const targets=[];q.o.parent.traverse(o=>{if(o.isMesh)targets.push(o)});
+ for(let side of [0,1,4,5]){let d=dirs[side],inward=d.clone().negate(),tan=side<2?V(0,0,1):V(1,0,0),span=side<2?p.depth:p.width;
+  for(let yi=1;yi<=15;yi++)for(let zi=-8;zi<=8;zi++){
+   let from=d.clone().multiplyScalar(2).addScaledVector(tan,span*.048*zi).add(V(0,p.height*(yi/16-.5),0));
+   const oldh=hit(old,from,inward)[0],newh=hit(now,from,inward)[0];if(!oldh||!newh){bad.push({owner:def.owner,reason:'missing side surface',side,yi,zi});continue;}
+   const delta=newh.distance-oldh.distance;rec.sideNormalRays++;rec.maxSideExpansion=Math.max(rec.maxSideExpansion,-delta);rec.maxActualRecession=Math.max(rec.maxActualRecession,delta);
+   if(delta>.008&&yi%3===0&&zi%2===0){const w=from.clone().applyMatrix4(q.o.matrixWorld),dir=inward.clone().transformDirection(q.o.matrixWorld);ray.ray.set(w,dir);let actual=ray.intersectObjects(targets,false)[0];
+   if(actual?.object===q.o&&Math.abs(actual.distance-newh.distance)<.0001){rec.visibleOwnerRecessionSamples++;heroCandidates.push(actual.point.clone());if(rec.ownerSurfaceRayExamples.filter(a=>a.side===side).length<3)rec.ownerSurfaceRayExamples.push({side,depth:delta,origin:w.toArray(),hit:actual.point.toArray(),sourceName:actual.object.name});}
+   else rec.hiddenOwnerRays++;}
+  }
+ }
+ for(let ix=-8;ix<=8;ix++)for(let iz=-8;iz<=8;iz++)for(let sy of [-1,1]){
+ let from=V(ix*p.width*.048,2*sy,iz*p.depth*.048),d=V(0,-sy,0);const h=hit(old,from,d)[0],n=hit(now,from,d)[0];
+ if(!h||!n){bad.push({owner:def.owner,reason:'missing vertical bearing',ix,iz,sy});continue;}rec.verticalBearingRays++;rec.verticalBearingMaxChange=Math.max(rec.verticalBearingMaxChange,Math.abs(h.distance-n.distance));
+ }
+ let candidates=heroCandidates,all=[];root.traverse(o=>{if(o.isMesh)all.push(o)});
+ for(let v of candidates){let ndc=v.clone().project(referenceBounceCamera);if(ndc.x<-1||ndc.x>1||ndc.y<-1||ndc.y>1||ndc.z>1)continue;let d=v.clone().sub(referenceBounceCamera.position),D=d.length();ray.far=D+.02;ray.ray.set(referenceBounceCamera.position,d.normalize());let first=ray.intersectObjects(all,false)[0];ray.far=8;if(first?.object===q.o&&Math.abs(first.distance-D)<.003)rec.heroGeometryVisibleSamples++;}
+ if(b.result.boundary||b.result.nonManifold||b.result.winding||b.result.degenerate||b.result.volume<=0||a.result.volume<=b.result.volume||neg.result.boundary<1||!rec.sourceAttributesPrefixExact||!rec.capIndexExact||rec.restError>1e-5||rec.containmentMaxOutside>2e-5||rec.maxSideExpansion>2e-5||rec.verticalBearingMaxChange>2e-6||rec.maxActualRecession<.02||rec.visibleOwnerRecessionSamples===0)bad.push({owner:def.owner,reason:'physical profile gate',rec});
+ audit.push(rec);blender.push({owner:def.owner,ordinal:def.ordinal,verts:b.verts,faces:b.faces});
+}
+fs.writeFileSync('/tmp/c15-profile-exact-instances.json',JSON.stringify(blender));
+console.log('actual geometry',JSON.stringify({audit,bad:bad.slice(0,3),badCount:bad.length}));
+fs.writeFileSync('/tmp/c15-profile-geometry.json',JSON.stringify({scope:'actual selected original source mesh instances before final batching and SOL/R2 water binding, C10 enabled, no browser',off,on,back,reon,records:audit,bad,badCount:bad.length,guardInput},null,2));
+if(bad.length)throw Error('C15 geometry gate failed');
+const route=()=>{for(const c of colliders)c.userData.aabb=new T.Box3().setFromObject(c);return sampleRoute()};
+const light=()=>{const r=createWetBounce(T,root,scene,referenceBounceCamera,moonPos,cool.intensity,.225);if(r.light)r.light.removeFromParent();return r.receipt};
+const sourceMap=()=>{const hash=crypto.createHash('sha256');for(let[r,s]of legacy.sets){hash.update(r);for(let k of ['map','roughnessMap','normalMap','alphaMap']){let im=s[k]?.image;if(im?.data)hash.update(Buffer.from(im.data.buffer,im.data.byteOffset,im.data.byteLength));}}return hash.digest('hex')};
+const stateLight=()=>{let arr=[];scene.traverse(o=>{if(o.isLight)arr.push({name:o.name,type:o.type,position:o.getWorldPosition(V()).toArray(),color:o.color.getHex(),intensity:o.intensity,decay:o.decay,distance:o.distance,shadow:o.castShadow,target:o.target?.getWorldPosition(V()).toArray()});});return arr;};
+water=new T.Group();water.position.y=.225;
+const rain=()=>{const s=createRoofRain(T,root,scene,{water,lights:[archLight,tramLight,...localWarmLights]});let r=s.allContacts(),p=s.probe();s.dispose();return{contacts:r,anchors:p.anchors.map(a=>({anchor:a.anchor,panePoint:a.panePoint,top:a.top,stop:a.stop,edge:a.edge})),nominal:{drops:p.count,drips:p.drips,blocked:p.blocked,through:p.canopyFootprint}};};
+function gather(){return{route:route(),light:light(),originalLights:stateLight(),sourceMap:sourceMap(),rain:rain(),protectedRoof:roofFabric.probe(),protectedCable:cableSource.probe()};}
+cap.mode(false);const before=gather();cap.mode(true);const after=gather();
+const rainDif=[];for(let i=0;i<before.rain.contacts.length;i++)if(!eq(before.rain.contacts[i],after.rain.contacts[i]))rainDif.push({i,old:before.rain.contacts[i],new:after.rain.contacts[i]});
+ const bounds=cap.chosen.map(q=>({owner:q.r.owner,yMin:new T.Box3().setFromObject(q.o).min.y})),mossBound=.225-.018+1.24+.07;
+ const proof={routeExact:eq(before.route,after.route),route:after.route,lightPathExact:eq(before.light,after.light),lightInventoryExact:eq(before.originalLights,after.originalLights),mapsExact:before.sourceMap===after.sourceMap,mapCount:legacy.sets.size,roofExact:eq(before.protectedRoof,after.protectedRoof),cableExact:eq(before.protectedCable,after.protectedCable),rain:{total:before.rain.contacts.length,sameCount:before.rain.contacts.length===after.rain.contacts.length,exactChanges:rainDif.length,changes:rainDif.slice(0,5),anchorsExact:eq(before.rain.anchors,after.rain.anchors)},solMountScope:{mossMaxHeightLowerBoundConservative:mossBound,candidateBounds:bounds,minDistanceToGrowthRegionM:Math.min(...bounds.map(a=>a.yMin-mossBound)),hangingMountsUseArchAndChordMeshOnly:true,fullCollisionNotRun:true},nativeMasksNotRun:true};
+fs.writeFileSync('/tmp/c15-profile-protected.json',JSON.stringify(proof,null,2));console.log('protected',JSON.stringify(proof));
+if(!proof.routeExact||!proof.lightPathExact||!proof.lightInventoryExact||!proof.mapsExact||!proof.roofExact||!proof.cableExact||!proof.rain.sameCount||proof.rain.exactChanges||!proof.rain.anchorsExact||proof.solMountScope.minDistanceToGrowthRegionM<.1)throw Error('C15 integrated prebatch protection failed');
+
+}
