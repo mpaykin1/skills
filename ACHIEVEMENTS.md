@@ -81,14 +81,16 @@
 | voxel-atmosphere-engine | Mandatory preservation of drawn PNG architectural identity when converting painted buildings, bridges, towers or cities into actual 3D geometry with navigable camera. Reconstruc… | [skills/packages/voxel-atmosphere-engine/skills/png-multiview-voxel-atmosphere-engine/SKILL.md](https://github.com/mpaykin1/skills/blob/main/packages/voxel-atmosphere-engine/skills/png-multiview-voxel-atmosphere-engine/SKILL.md) |
 | voxel-game-creator | Mandatory preservation of drawn PNG architectural identity when converting painted buildings, bridges, towers or cities into actual 3D geometry with navigable camera. Reconstruc… | [skills/packages/voxel-game-creator/skills/png-multiview-voxel-game-creator/SKILL.md](https://github.com/mpaykin1/skills/blob/main/packages/voxel-game-creator/skills/png-multiview-voxel-game-creator/SKILL.md) |
 
-## Игры и сцены из артефактов Claude (135)
+## Игры и сцены из артефактов Claude (137)
 
 Новые сверху. «Источник» — где лежит точный код. «Учиться» — подходящий скил.
 
 | Название | Вид | Канал | Обновлено | Источник | Учиться |
 |---|---|---|---|---|---|
-| Veil Terraces 1.2 | игра / сцена | — | 2026-12-29 | [skills/achievements/artifacts/0a628690-veil-terraces-1-2/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/0a628690-veil-terraces-1-2/index.html) | — |
+| Афтерлайт хоррор 2 — до и после | скил (демо) | афтерлайт-хорор | 2026-12-29 | [skills/achievements/artifacts/5534c685-afterlayt-horror-2-do-i-posle/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/5534c685-afterlayt-horror-2-do-i-posle/index.html) | visual-forge |
+| Восьмёрки · картина | игра / сцена | painted-worlds | 2026-12-29 | [skills/achievements/artifacts/34d3c5f6-vosmerki-kartina/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/34d3c5f6-vosmerki-kartina/index.html) | — |
 | Афтерлайт хоррор — до и после | игра / сцена | афтерлайт-хорор | 2026-12-29 | [skills/achievements/artifacts/22a3da02-afterlayt-horror-do-i-posle/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/22a3da02-afterlayt-horror-do-i-posle/index.html) | — |
+| Veil Terraces 1.2 | игра / сцена | — | 2026-12-29 | [skills/achievements/artifacts/0a628690-veil-terraces-1-2/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/0a628690-veil-terraces-1-2/index.html) | — |
 | Лучник в тумане 2.1 | игра / сцена | — | 2026-12-29 | [skills/achievements/artifacts/b19b512c-luchnik-v-tumane-2-1/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/b19b512c-luchnik-v-tumane-2-1/index.html) | hero-animator |
 | Затопленный город | игра / сцена | — | 2026-12-29 | [skills/achievements/artifacts/5f8614ec-zatoplennyy-gorod/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/5f8614ec-zatoplennyy-gorod/index.html) | — |
 | Кузница архитектуры · полигон | скил (демо) | скилл-архитектуры | 2026-12-29 | [skills/achievements/artifacts/982049e2-kuznitsa-arhitektury-poligon/index.html](https://github.com/mpaykin1/skills/blob/main/achievements/artifacts/982049e2-kuznitsa-arhitektury-poligon/index.html) | architecture-forge |
@@ -261,3 +263,4 @@
 | Дата | Добавлено | Коммит |
 |---|---|---|
 | 2026-12-29 | 106 игр и сцен, 19 ботов в списке, 65 пакетов скилов | первая проверка |
+| 2026-12-29 (2) | 2 новые сцены («Афтерлайт хоррор 2», «Восьмёрки · картина»), 1 обновлена («Афтерлайт хоррор — до и после») | проверка |

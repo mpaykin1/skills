@@ -55,6 +55,14 @@ float ahN2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(ahH
       float r=smoothstep(.5,.68,n+streak*.25-.1);float pit=smoothstep(.72,.8,N(55.,55.,5.))*r;
       vec3 paint=mix(vec3(.42,.5,.5),vec3(.55,.6,.58),N(5.,5.,6.));vec3 ru=mix(vec3(.34,.2,.13),vec3(.6,.36,.2),N(30.,30.,7.));
       col=mix(paint,ru,r);col=mix(col,vec3(.25,.15,.1),pit);col*=1.-.25*smoothstep(.55,.9,streak)*(1.-r);h=1.-r*.3-pit*.4;`,
+    slab: `vec2 q=uv*5.;vec2 i=floor(q),f=fract(q);float d1=9.,d2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i+g,5.);vec2 o=g+vec2(hh(c+seed),hh(c+seed+3.))-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+      float crack=1.-smoothstep(.0,.06,sqrt(d2)-sqrt(d1)+(N(40.,40.,2.)-.5)*.04);
+      vec2 q2=uv*13.;vec2 i2=floor(q2),f2=fract(q2);float e1=9.,e2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=mod(i2+g,13.);vec2 o=g+vec2(hh(c+seed+9.),hh(c+seed+5.))-f2;float d=dot(o,o);if(d<e1){e2=e1;e1=d;}else if(d<e2)e2=d;}
+      float fine=(1.-smoothstep(.0,.05,sqrt(e2)-sqrt(e1)))*(.35+.65*step(.4,N(7.,7.,4.)));
+      float n=N(6.,6.,1.)*.5+N(17.,17.,3.)*.3+N(47.,47.,6.)*.2;
+      float blot=smoothstep(.35,.75,N(9.,9.,8.));col=mix(vec3(.22,.22,.21),vec3(.66,.63,.57),n*.7+blot*.45);col*=1.-crack*.85-fine*.6;h=.6+.4*n-crack*.35-fine*.05;`,
+    rock: `float n=N(4.,4.,1.)*.45+N(11.,11.,2.)*.25+N(29.,29.,3.)*.18+N(73.,73.,4.)*.12;float pit=smoothstep(.7,.78,N(41.,41.,5.));float vein=1.-smoothstep(.0,.03,abs(N(6.,6.,7.)-.5));
+      col=mix(vec3(.44,.42,.38),vec3(.6,.57,.51),n)*(1.-pit*.35)*(1.-vein*.45);col=mix(col,col*vec3(.86,.93,.86),smoothstep(.55,.8,N(3.,3.,9.))*.5);h=n-pit*.3-vein*.1;`,
     wood: `vec2 q=uv*vec2(1.,6.);float board=floor(q.y);float g=N(40.,12.,board*7.)*.6+N(120.,36.,board)*.4;
       float seam=smoothstep(.0,.04,min(fract(q.y),1.-fract(q.y)));vec3 w=mix(vec3(.3,.2,.13),vec3(.55,.4,.28),g)*(.8+.4*hh(vec2(board,seed)));
       col=w*seam+vec3(.12,.09,.07)*(1.-seam);h=seam*(.6+.4*g);`
@@ -63,7 +71,7 @@ float ahN2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(ahH
   function bakeTexture(THREE, renderer, kind, { size = 512, seed = 1 } = {}) {
     const body = BAKE[kind] || BAKE.stone;
     const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
-    rt.texture.colorSpace = THREE.NoColorSpace;
+    rt.texture.colorSpace = THREE.NoColorSpace; rt.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 1);
     // бесшовность: шум периодический (сетка шума повторяется на границе квадрата)
     const mat = new THREE.ShaderMaterial({
       uniforms: { seed: { value: seed * 13.37 } },
@@ -120,8 +128,11 @@ if(ahOn>.5){
  vec3 p=vAhW; vec3 an=abs(normalize(vAhN)); ahFw=length(fwidth(p));
  float vert=1.-an.y;
  ${hasTex ? `vec3 bw=pow(an,vec3(4.));bw/=(bw.x+bw.y+bw.z+1e-4);
+ vec3 p2=vec3(p.x*.79-p.z*.61,p.y*1.13,p.x*.61+p.z*.79)*1.37+vec3(17.3,5.1,9.7);
  vec4 tx=texture2D(ahTex,p.zy/ahTexScale)*bw.x+texture2D(ahTex,p.xz/ahTexScale)*bw.y+texture2D(ahTex,p.xy/ahTexScale)*bw.z;
- diffuseColor.rgb*=mix(vec3(1.),tx.rgb*1.9,.6); ahHgt=tx.a;` : ''}
+ vec4 tx2=texture2D(ahTex,p2.zy/ahTexScale)*bw.x+texture2D(ahTex,p2.xz/ahTexScale)*bw.y+texture2D(ahTex,p2.xy/ahTexScale)*bw.z;
+ tx=mix(tx,tx2,smoothstep(.3,.7,ahN(p*.43+3.1)))*(.88+.24*ahN(p*.17+11.));
+ diffuseColor.rgb*=mix(vec3(1.),tx.rgb*1.9,.85); ahHgt=tx.a;` : ''}
  float fine=1.-smoothstep(.02,.09,ahFw*24.);
  float macro=ahN(p*1.6)*.62+ahN(p*6.)*.27+ahN(p*24.)*.11*fine;
  float trail=ahN(p*vec3(8.2,.45,8.2))*ahN(p*vec3(2.,1.4,2.));
@@ -138,7 +149,7 @@ if(ahOn>.5){
       if (std) fs = fs.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 if(ahOn>.5){ roughnessFactor=mix(roughnessFactor,roughnessFactor*.28+.04,ahWetK); ${hasTex ? 'roughnessFactor=clamp(roughnessFactor+(.5-ahHgt)*.25,.05,1.);' : ''} }`);
       if (hasTex) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if(ahOn>.5){ float H=ahHgt*.012*(1.-smoothstep(.004,.02,ahFw))*(1.-.6*ahWetK);
+if(ahOn>.5){ float H=ahHgt*.018*(1.-smoothstep(.004,.02,ahFw))*(1.-.6*ahWetK);
  vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1)*faceDirection;
  vec3 gr=sign(det)*(dFdx(H)*r1+dFdy(H)*r2); if(abs(det)>1e-11) normal=normalize(abs(det)*normal-gr); }`);
       // каустики: свет от воды пляшет на стенах у воды (Н5)
@@ -353,6 +364,109 @@ gl_FragColor=vec4(C,full>.5?.94:a*.92);
     return g;
   }
 
+
+  // =====================================================================================
+  // 4б. КЛАДКА (М1, планка KACHESTVO 1.1–1.9): стена/свод/колонна из сотен отдельных неровных камней.
+  //     Каждый камень — восьмиугольник со своими срезами углов, фаской, выпуклостью, износом и цветом,
+  //     между камнями настоящие швы; острова отслоившейся штукатурки; дыры под арки, круги, проёмы;
+  //     поверхность любая (плоская стена, свод, полоса арки) через surf(x,y) → {p, n}.
+  //     Всё склеено: одна геометрия камня + одна штукатурки.
+  // =====================================================================================
+  function masonry(THREE, o = {}) {
+    const { W = 4, H = 4, seed = 1, row = [.3, .7], width = [.4, 1.25], gap = .018, relief = [.014, .05], wear = .085,
+      color = [.62, .6, .55], tint = .07, plaster = 0, plasterColor = [.46, .45, .41], holes = [], missing = 0, missingZone = null, skip = null } = o;
+    let st = (seed * 2654435761) >>> 0; const rnd = () => (st = (Math.imul(st ^ (st >>> 15), 2246822519) + 0x9e3779b9) >>> 0, ((st ^ (st >>> 13)) >>> 0) / 4294967296);
+    const R = (a, b) => a + (b - a) * rnd();
+    const surf = o.surf || (() => { const O = o.origin || [0, 0, 0], u = o.u || [1, 0, 0], v = o.v || [0, 1, 0], n = o.n || [0, 0, 1];
+      return (x, y) => ({ p: [O[0] + u[0] * x + v[0] * y, O[1] + u[1] * x + v[1] * y, O[2] + u[2] * x + v[2] * y], n }); })();
+    const inHole = (x, y) => { for (const h of holes) {
+      if (h.type === 'arch') { const hw = h.w / 2 + gap * 2; if (x > h.x - hw && x < h.x + hw && y > h.y0 - .02 && y < h.top) return true; if (y >= h.top && Math.hypot(x - h.x, y - h.top) < hw) return true; }
+      else if (h.type === 'circle') { if (Math.hypot(x - h.x, y - h.y) < h.r + gap * 2) return true; }
+      else if (x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1) return true; } return false; };
+    const G = { stone: { pos: [], col: [], idx: [] }, plaster: { pos: [], col: [], idx: [] } };
+    let count = 0;
+    const put = (B, x, y, h, c) => { const s = surf(x, y); B.pos.push(s.p[0] + s.n[0] * h, s.p[1] + s.n[1] * h, s.p[2] + s.n[2] * h); B.col.push(c[0], c[1], c[2]); return B.pos.length / 3 - 1; };
+    // один камень: 8 углов, 3 кольца (основание, кромка, верх с фаской) + центр
+    function plate(B, cx, cy, w, h, rel, base, bevel, col, shape) {
+      const x = w / 2, y = h / 2, P = Math.min(w, h) * .012;
+      const M = shape || (() => { const S = Array.from({ length: 8 }, () => .055 + rnd() * .25);
+        return [[-x + S[0] * w, -y], [x - S[1] * w, -y], [x, -y + S[2] * h], [x, y - S[3] * h], [x - S[4] * w, y], [-x + S[5] * w, y], [-x, y - S[6] * h], [-x, -y + S[7] * h]]
+          .map(([a, b]) => [Math.max(-x + P, Math.min(x - P, a + (rnd() - .5) * w * .02)), Math.max(-y + P, Math.min(y - P, b + (rnd() - .5) * h * .02))]); })();
+      const V = .68 + rnd() * .42, hue = (rnd() - .5) * tint * 2;
+      const C = [col[0] * V * (1 + hue), col[1] * V, col[2] * V * (1 - hue)];
+      const b0 = B.pos.length / 3, sag = rel - wear * (.1 + rnd() * .47) * rel * 4;
+      for (let L = 0; L < 3; L++) for (let k = 0; k < 8; k++) {
+        const [a, b] = M[k], sc = L === 2 ? 1 - bevel : 1, hh = L === 0 ? base : L === 1 ? base + rel * .55 : base + rel + (rnd() - .5) * wear * .39 * rel * 4;
+        const sh = L === 0 ? .72 : L === 1 ? .88 : 1, j = .92 + rnd() * .14;
+        put(B, cx + a * sc, cy + b * sc, hh, [C[0] * sh * j, C[1] * sh * j, C[2] * sh * j]);
+      }
+      const top = put(B, cx, cy, base + rel * (.97 + rnd() * .05), C);
+      for (let k = 0; k < 8; k++) { const q = (k + 1) % 8; B.idx.push(top, b0 + 16 + k, b0 + 16 + q);
+        for (let j = 0; j < 2; j++) { const a = b0 + j * 8 + k, b = b0 + j * 8 + q; B.idx.push(a, b, b + 8, a, b + 8, a + 8); } }
+      count++;
+    }
+    function island(cx, cy, rx, ry, base) { // остров штукатурки: 11 точек, радиус ±33 %
+      const B = G.plaster, n = 11, b0 = B.pos.length / 3, V = .7 + rnd() * .3, C = plasterColor.map(c => c * V), th = .012 + rnd() * .02;
+      const pts = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = .67 + rnd() * .33; return [cx + rx * r * Math.cos(a), cy + ry * r * Math.sin(a)]; });
+      for (const [a, b] of pts) put(B, a, b, base, C.map(c => c * .6));
+      for (const [a, b] of pts) put(B, cx + (a - cx) * .93, cy + (b - cy) * .93, base + th, C);
+      const ctr = put(B, cx, cy, base + th * 1.05, C);
+      for (let i = 0; i < n; i++) { const q = (i + 1) % n; B.idx.push(ctr, b0 + n + i, b0 + n + q, b0 + i, b0 + q, b0 + n + q, b0 + i, b0 + n + q, b0 + n + i); }
+    }
+    let yy = 0, ri = 0;
+    while (yy < H - .035) {
+      let m = Math.min(H - yy, R(...row)); if (H - yy - m < row[0] * .5) m = H - yy;
+      let xx = 0, ci = 0;
+      while (xx < W - .035) {
+        let w = Math.min(W - xx, R(...width)); if (W - xx - w < width[0] * .44) w = W - xx;
+        const g1 = gap * (.7 + rnd() * .7), g2 = gap * (.7 + rnd() * .7), cx = xx + w / 2, cy = yy + m / 2;
+        const corners = [[xx, yy], [xx + w, yy], [xx, yy + m], [xx + w, yy + m], [cx, cy]];
+        const hole = corners.some(([a, b]) => inHole(a, b));
+        const mz = missingZone ? +missingZone(cx, cy) : 1; const miss = missing > 0 && rnd() < missing * mz;
+        if (!hole && !miss && !(skip && skip(cx, cy)) && w > g1 + .06 && m > g2 + .06) {
+          const rel = R(...relief); plate(G.stone, cx, cy, w - g1, m - g2, rel, 0, .025 + rnd() * .07, color);
+        }
+        xx += w; ci++;
+      }
+      yy += m; ri++;
+    }
+    // острова отслоившейся штукатурки: крупные, лежат поверх нескольких камней (планка 1.5)
+    const nIs = Math.round(W * H * plaster * .3);
+    for (let i = 0; i < nIs; i++) { const cx = rnd() * W, cy = rnd() * H, rx = .2 + rnd() * .45, ry = .25 + rnd() * .55;
+      if (!inHole(cx, cy) && !(skip && skip(cx, cy)) && !inHole(cx + rx, cy) && !inHole(cx - rx, cy)) island(cx, cy, Math.min(rx, W * .45), ry, relief[1] * .8); }
+    // клиновидные камни арок и колец (планка 1.8)
+    for (const h of holes) {
+      const ring = (cx0, cy0, r0, r1, a0, a1, n) => { for (let i = 0; i < n; i++) {
+        const t0 = a0 + (a1 - a0) * i / n + .004, t1 = a0 + (a1 - a0) * (i + 1) / n - .004, rel = R(...relief) * 1.4, C = color.map(c => c * (1.05 + rnd() * .1));
+        const shape = [[r0, t0], [r1, t0], [r1, t1], [r0, t1]].map(([r, t]) => [cx0 + r * Math.cos(t), cy0 + r * Math.sin(t)]);
+        const mx = shape.reduce((s, p) => s + p[0], 0) / 4, my = shape.reduce((s, p) => s + p[1], 0) / 4;
+        const oct = []; for (let k = 0; k < 4; k++) { const A = shape[k], Bp = shape[(k + 1) % 4]; oct.push([A[0] + (Bp[0] - A[0]) * .08 - mx, A[1] + (Bp[1] - A[1]) * .08 - my], [A[0] + (Bp[0] - A[0]) * .92 - mx, A[1] + (Bp[1] - A[1]) * .92 - my]); }
+        plate(G.stone, mx, my, 1, 1, rel, .01, .12, C, oct); } };
+      if (h.type === 'arch') { const r0 = h.w / 2 + gap, r1 = r0 + (h.ring || .32); ring(h.x, h.top, r0, r1, 0, Math.PI, 11);
+        for (const sx of [-1, 1]) { let y = h.y0; while (y < h.top - .05) { const hh = Math.min(h.top - y, R(.32, .5)); const x0 = h.x + sx * (r0 + (r1 - r0) / 2);
+          plate(G.stone, x0, y + hh / 2, r1 - r0 - .02, hh - .02, R(...relief) * 1.3, .01, .1, color.map(c => c * 1.05)); y += hh; } } }
+      if (h.type === 'circle') { const r0 = h.r + gap, r1 = r0 + (h.ring || .3); ring(h.x, h.y, r0, r1, 0, Math.PI * 2, 14); }
+    }
+    const mk = B => { if (!B.idx.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3)); g.setIndex(B.idx); g.computeVertexNormals(); return g; };
+    return { stone: mk(G.stone), plaster: mk(G.plaster), count };
+  }
+  function mergeGeo(THREE, list) {
+    let nv = 0, ni = 0; for (const g of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni); let ov = 0, oi = 0;
+    for (const g of list) { const n = g.attributes.position.count; P.set(g.attributes.position.array, ov * 3); if (!g.attributes.normal) g.computeVertexNormals(); N.set(g.attributes.normal.array, ov * 3);
+      if (g.attributes.color) C.set(g.attributes.color.array, ov * 3); else C.fill(1, ov * 3, (ov + n) * 3);
+      const idx = g.index ? g.index.array : Array.from({ length: n }, (_, i) => i); for (let i = 0; i < idx.length; i++) I[oi + i] = idx[i] + ov; ov += n; oi += idx.length; g.dispose(); }
+    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(P, 3)); m.setAttribute('normal', new THREE.BufferAttribute(N, 3)); m.setAttribute('color', new THREE.BufferAttribute(C, 3)); m.setIndex(new THREE.BufferAttribute(I, 1)); m.computeBoundingSphere(); return m;
+  }
+  // поверхность свода: эллипс поперёк зала (как своды Башни: радиус 5,4 × 2,9), s — вдоль зала, t — по дуге
+  function vaultSurf({ cx = 0, y0 = 7, a = 6, b = 3, z0 = 0, dirZ = -1 }) {
+    const N = 64, arc = [0]; for (let i = 1; i <= N; i++) { const t0 = (i - 1) / N * Math.PI, t1 = i / N * Math.PI; arc.push(arc[i - 1] + Math.hypot(a * (Math.cos(t1) - Math.cos(t0)), b * (Math.sin(t1) - Math.sin(t0)))); }
+    const len = arc[N];
+    const th = (s) => { let i = 1; while (i < N && arc[i] < s) i++; const f = (s - arc[i - 1]) / (arc[i] - arc[i - 1] || 1); return ((i - 1) + Math.max(0, Math.min(1, f))) / N * Math.PI; };
+    return { len, surf: (x, y) => { const t = th(y), c = Math.cos(t), s = Math.sin(t); const nx = b * c, ny = -a * s, nl = Math.hypot(nx, ny) || 1;
+      return { p: [cx - a * c, y0 + b * s, z0 + dirZ * x], n: [nx / nl, ny / nl, 0] }; } };
+  }
+
   // =====================================================================================
   // 5. СТЕКЛО (М7)
   // =====================================================================================
@@ -512,7 +626,7 @@ void main(){vec2 uv=vUv;
     if (renderer.shadowMap.enabled && (opts.shadows ?? (phone ? 'freeze' : 'keep')) === 'freeze') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; }
 
     // --- 8.3 материалы игры: погода, текстуры, каустики, низкий туман
-    if (F.textures) { for (const k of ['stone', 'plaster', 'tile', 'rust', 'wood']) { const rt = bakeTexture(THREE, renderer, k, { size: phone ? 256 : 512, seed: (opts.seed || 7) + k.length }); U['ahT_' + k] = { value: rt.texture }; st['rt_' + k] = rt; } }
+    if (F.textures) { for (const k of ['stone', 'plaster', 'tile', 'rust', 'wood', 'rock', 'slab']) { const rt = bakeTexture(THREE, renderer, k, { size: phone ? 256 : 512, seed: (opts.seed || 7) + k.length }); U['ahT_' + k] = { value: rt.texture }; st['rt_' + k] = rt; } }
     const texRules = opts.textureRules || [];
     const pickTex = (mesh, mat) => { if (mat.map || !F.textures) return mat.userData.ahTex || null; for (const r of texRules) if (r.test.test(mesh.name || '') || r.test.test(mat.name || '')) return r.tex; return opts.defaultTexture || null; };
     const patchAll = (root) => root.traverse(o => {
@@ -589,6 +703,7 @@ void main(){vec2 uv=vUv;
     let enabled = true;
     function enable(on) {
       enabled = on; group.visible = on; U.ahOn.value = on ? 1 : 0; setAmb(on);
+      (st.replaced || []).forEach(m => m.visible = !on); (st.tints || []).forEach(t => t.m.color.copy(on ? t.b : t.a));
       waters.forEach(w => { const cur = w.material; w.material = w.userData.ahOld; w.userData.ahOld = cur; });
       if (on) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = opts.exposure ?? mood.exp; scene.fog = st.fogOn; scene.background = st.bgOn; }
       else { st.fogOn = scene.fog; st.bgOn = scene.background; renderer.toneMapping = saved.tm; renderer.toneMappingExposure = saved.exp; scene.fog = saved.fog; scene.background = saved.bg; }
@@ -603,6 +718,29 @@ void main(){vec2 uv=vUv;
       refreshShadows: () => { renderer.shadowMap.needsUpdate = true; },
       glass: (kind, tint) => glass(THREE, kind, tint),
       flagstones: (o) => flagstones(THREE, o),
+      // кладка поверх стены игры: камни в группу слоя (видны только «после»), стена игры становится раствором
+      masonry(o = {}) { const r = masonry(THREE, o); const out = [];
+        const key = o.kind === 'floor' ? 'floor' : 'stone';
+        if (!st.mFloor) { st.mFloor = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .45, clearcoatRoughness: .22, name: 'AH мокрые плиты' }); patchMaterial(st.mFloor, U, { tex: F.textures ? 'slab' : null, scale: 1.15 }); }
+        const mStone = o.material || (st.mStone = st.mStone || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, name: 'AH кладка' }));
+        const mPl = st.mPl = st.mPl || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, name: 'AH штукатурка' });
+        if (!mStone.userData.ahPatched) patchMaterial(mStone, U, { tex: F.textures ? 'rock' : null, scale: 1.1 });
+        if (!mPl.userData.ahPatched) patchMaterial(mPl, U, { tex: F.textures ? 'plaster' : null, scale: 2.2 });
+        st.pend = st.pend || { stone: [], plaster: [], floor: [] };
+        if (r.stone) st.pend[key].push(r.stone); if (r.plaster) st.pend.plaster.push(r.plaster);
+        st.stones = (st.stones || 0) + r.count; return r; },
+      commit() { // склеить всю кладку: одна отрисовка на материал (планка 1.9)
+        const P = st.pend; if (!P) return; st.pend = null; const out = [];
+        for (const [k, mat] of [['stone', st.mStone], ['plaster', st.mPl], ['floor', st.mFloor]]) { if (!P[k] || !P[k].length) continue; const m = new THREE.Mesh(mergeGeo(THREE, P[k]), mat); m.name = 'AH ' + k; out.push(add(m)); }
+        return out; },
+      tube(points, radius = .12, color = [.6, .58, .52]) { // нервюры и рёбра свода
+        if (!st.mStone) { st.mStone = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, name: 'AH кладка' }); patchMaterial(st.mStone, U, { tex: F.textures ? 'rock' : null, scale: 1.1 }); }
+        const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), points.length * 4, radius, 8, false);
+        const c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < c.length; i += 3) { const v = .8 + .2 * Math.sin(i * .37); c[i] = color[0] * v; c[i + 1] = color[1] * v; c[i + 2] = color[2] * v; }
+        g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); st.pend = st.pend || { stone: [], plaster: [], floor: [] }; st.pend.stone.push(g); return g; },
+      replace(meshes) { st.replaced = (st.replaced || []).concat(meshes); meshes.forEach(m => m.visible = !enabled); },
+      tintGame(list) { st.tints = (st.tints || []).concat(list.map(([m, c]) => ({ m, a: m.color.clone(), b: new THREE.Color(c) }))); st.tints.forEach(t => t.m.color.copy(enabled ? t.b : t.a)); },
+      get stones() { return st.stones || 0; },
       off() { // вернуть как было
         if (enabled) enable(false); group.removeFromParent(); U.ahOn.value = 0; waters.forEach(w => { const cur = w.material; if (cur !== w.userData.ahOld && w.userData.ahOld && w.userData.ahOld.isShaderMaterial) { cur.dispose?.(); } }); renderer.toneMappingExposure = saved.exp; renderer.toneMapping = saved.tm; scene.fog = saved.fog; scene.background = saved.bg; renderer.setPixelRatio(saved.pr); post?.dispose();
       },
@@ -611,5 +749,5 @@ void main(){vec2 uv=vUv;
     return api;
   }
 
-  root.AfterlightHorror = { apply, MOODS, bakeTexture, flagstones, glass, patchMaterial, glRecover, version: '1.0.0' };
+  root.AfterlightHorror = { apply, MOODS, bakeTexture, flagstones, masonry, mergeGeo, vaultSurf, glass, patchMaterial, glRecover, version: '1.1.0' };
 })(typeof window !== 'undefined' ? window : globalThis);
