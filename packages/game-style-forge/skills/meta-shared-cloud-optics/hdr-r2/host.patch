@@ -1,0 +1,84 @@
+--- tideline-r1.js
++++ tideline-r2.js
+@@ -1,4 +1,5 @@
+ import * as THREE from "three";
++import {MetaHDR} from "./meta-hdr.mjs";
+ import {CloudOptics,shadowGLSL} from "./cloud-optics.mjs";
+ import sourceCloudMass from "./source-cloud-mass.mjs";
+ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+@@ -1147,6 +1148,9 @@
+   renderer.shadowMap.enabled = !mobile;
+   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+   mount.appendChild(renderer.domElement);
++  const hdr=new MetaHDR(renderer,scene,camera);
++  if(!renderer.extensions.has("EXT_color_buffer_float"))hdr.enabled=false;
++  let mirrorPassCount=0,refractionPassCount=0;
+ 
+   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+   const controls = new OrbitControls(camera, renderer.domElement);
+@@ -1221,6 +1225,7 @@
+     minFilter: THREE.LinearFilter,
+     magFilter: THREE.LinearFilter,
+   });
++  const hdrBlack=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);hdrBlack.needsUpdate=true;
+   const mirrorCamera = new THREE.PerspectiveCamera();
+   const mirrorMatrix = new THREE.Matrix4();
+ 
+@@ -1756,7 +1761,7 @@
+     renderer.shadowMap.autoUpdate = false;
+     renderer.setRenderTarget(mirrorRT);
+     renderer.clear();
+-    renderer.render(scene, mirrorCamera);
++    renderer.render(scene, mirrorCamera);mirrorPassCount++;
+     renderer.setRenderTarget(null);
+     renderer.toneMapping = oldToneMapping;
+     renderer.shadowMap.autoUpdate = oldShadowAuto;
+@@ -1826,7 +1831,7 @@
+     renderer.shadowMap.autoUpdate = false;
+     renderer.setRenderTarget(mirrorRT);
+     renderer.clear();
+-    renderer.render(scene, mirrorCamera);
++    renderer.render(scene, mirrorCamera);mirrorPassCount++;
+     renderer.setRenderTarget(null);
+     renderer.toneMapping = oldToneMapping;
+     renderer.shadowMap.autoUpdate = oldShadowAuto;
+@@ -1853,7 +1858,7 @@
+     renderer.shadowMap.autoUpdate = false;
+     renderer.setRenderTarget(refractionRT);
+     renderer.clear();
+-    renderer.render(scene, camera);
++    renderer.render(scene, camera);refractionPassCount++;
+     renderer.setRenderTarget(null);
+     renderer.toneMapping = oldToneMapping;
+     renderer.shadowMap.autoUpdate = oldShadowAuto;
+@@ -1882,7 +1887,7 @@
+     renderer.setClearColor(underFog, 1); // missed rays dissolve into deep water
+     renderer.setRenderTarget(refractionRT);
+     renderer.clear();
+-    renderer.render(scene, camera);
++    renderer.render(scene, camera);refractionPassCount++;
+     renderer.setRenderTarget(null);
+     renderer.setClearColor(savedClearColor, oldClearAlpha);
+     renderer.toneMapping = oldToneMapping;
+@@ -2100,7 +2105,7 @@
+       renderSkyward();
+       renderMirrorUnder();
+     }
+-    renderer.render(scene, camera);
++    hdr.render();
+ 
+     if (!shown) {
+       shown = true;
+@@ -2141,6 +2146,12 @@
+   window.__tideline = {
+     state,
+     metaCloud: cloudOptics,
++    metaHDR: hdr,
++    hdrState(){return {...hdr.state(),mirrorPassCount,refractionPassCount};},
++    hdrMode(enabled,bloom=true,grade=.8){hdr.enabled=enabled;hdr.bloomEnabled=bloom;hdr.grade=grade;},
++    hdrMirror(){const data=new Uint16Array(mirrorRT.width*mirrorRT.height*4);renderer.readRenderTargetPixels(mirrorRT,0,0,mirrorRT.width,mirrorRT.height,data);return Array.from(data);},
++    hdrReflect(enabled){waterUniforms.uMirror.value=enabled?mirrorRT.texture:hdrBlack;},
++
+     metaMode(shadow,skyAnchor=true){cloudOptics.enabled=shadow;skyUniforms.uMetaCloudEnabled.value=skyAnchor?1:0;},
+     metaScope(water,floor,pbr){cloudOptics.setScope(water,floor,pbr);},
+     metaState(){return {boundPBR:boundPBR.size,atlasUpdates:cloudOptics.updates,resolution:cloudOptics.resolution,clock:debugFlags.metaFixedTime,

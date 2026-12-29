@@ -106,3 +106,7 @@ G03-A: интегрирован кандидат Violet6-Visibility-Candidate.ht
 
 ## Shared cinematic cloud optics R1 (scoped)
 For actual WebGL water, sky and PBR directional-light coupling read `../meta-shared-cloud-optics/SKILL.md`. Source-derived MIT Tideline; shared 128x128 cloud transmission, fixed-clock native both orientations OFF/ON/reON exact. Isolated donor sandbox, not owner-scene, mobile hardware, or complete cinematic acceptance. Preserve original geometry/physics and verify target game's real input.
+
+
+## META single-HDR optics R2
+Use `../meta-shared-cloud-optics/hdr-r2/README.md`: one main RGBA16F scene target, native Three r185 UnrealBloomPass at half resolution, one OutputPass with LUT after ACES before display transfer. Actual isolated reflection/Bloom coupling, exact bypass and observed native evidence. GPU sparks/trails and FluidForge are subsequent modules, not yet integrated. Mandatory HTML release envelope applies.
