@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="playgama-bridge.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Last Healer</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#efece2;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}#boot{position:fixed;left:50%;top:50%;width:120px;height:2px;margin-left:-60px;background:#33433d22;overflow:hidden}#boot i{display:block;height:100%;width:40%;background:#33433d88;animation:b 1.2s infinite ease-in-out}@keyframes b{from{transform:translateX(-100%)}to{transform:translateX(260%)}}</style>
+<script type="importmap">{"imports":{"three":"./ref/three.module.js"}}</script>
+</head><body><div id="boot"><i></i></div>
+<script type="module">
+// 1) Playgama Bridge — раньше игры; 2) язык: английский по умолчанию, русский — если платформа «ru»
+//    (?lang=ru / ?lang=en — для проверки); 3) только потом грузим игру.
+const PG = window.PG = {lang: 'en', bridgeOk: false};
+try {
+  if (window.bridge) {
+    await window.bridge.initialize(); PG.bridgeOk = true;
+    const id = window.bridge.platform.id, pl = String(window.bridge.platform.language || 'en').slice(0, 2).toLowerCase();
+    PG.lang = id !== 'mock' && pl === 'ru' ? 'ru' : 'en';
+  }
+} catch (e) { console.warn('bridge', e); }
+const q = new URLSearchParams(location.search).get('lang'); if (q === 'ru' || q === 'en') PG.lang = q;
+document.documentElement.lang = PG.lang;
+document.addEventListener('contextmenu', e => e.preventDefault());
+import('./game.js').then(()=>document.getElementById('boot').remove()).catch(e=>{document.getElementById('boot').outerHTML='<p style="font:14px system-ui;color:#733;padding:20px">'+(PG.lang==='ru'?'Игра не запустилась: ':'The game could not start: ')+String(e.message||e).replace(/</g,'&lt;')+'</p>';console.error(e);});
+</script><script src="bot-adapter.js"></script></body></html>

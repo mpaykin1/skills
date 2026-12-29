@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>World_server: игровые демо</title>
+<meta name="claude:search" content="Набор маленьких игр на телефоне, каждая показывает в деле один кусок графики или логики из World_server: рыцарь со 139 движениями, манекен-фермер, кот из света, живое золото, акварель, воксели, готика, разрушение, живые жители и последствия решений. Тёмный кинематографичный стиль, управление джойстиком и иконками.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05060a;color:#f3e6c8;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;position:fixed;inset:0;-webkit-touch-callout:none}
+#app{position:fixed;inset:0}
+#view{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.glass{background:rgba(10,12,20,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,214,150,.16)}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#f3e6c8}
+.rb svg{width:21px;height:21px}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+#ui>*{pointer-events:auto}
+#kHome{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px)}
+#kMenu{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
+#kPanel{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 10px);max-width:min(340px,86vw);border-radius:16px;padding:14px 16px;background:rgba(10,12,20,.84);
+ opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1);max-height:70vh;overflow:auto}
+#kPanel.open{opacity:1;transform:none;pointer-events:auto}
+#kPanel h3{margin:0 0 6px;font-size:15px;color:#ffc76a;font-weight:600}
+#kPanel .txt{font-size:13.5px;color:#e9dcc0}
+#kPanel .txt p{margin:.3em 0}
+#kPanel .txt b{color:#ffd88a;font-weight:600}
+#kPanel .prow{display:flex;gap:10px;margin-top:12px}
+#kProg{position:fixed;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;pointer-events:none}
+#kProg .pi{width:20px;height:20px;opacity:.55;transition:opacity .4s,transform .4s}
+#kProg .pi.on{opacity:1;transform:scale(1.12);filter:drop-shadow(0 0 6px rgba(255,190,90,.7))}
+#kProg .pn{font-size:14px;color:#ffe2a8;font-weight:600;margin-left:4px;text-shadow:0 1px 6px #000}
+#kToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translate(-50%,8px);max-width:min(560px,88vw);text-align:center;font-size:15.5px;line-height:1.35;color:#fff2d6;
+ text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 2px #000;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+#kToast.on{opacity:1;transform:translate(-50%,0)}
+#kLoad{position:fixed;left:20%;right:20%;top:50%;height:2px;background:rgba(255,220,160,.15);border-radius:2px;overflow:hidden;transition:opacity .6s;pointer-events:none}
+#kLoad i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#fff1c8);box-shadow:0 0 12px #ffb347;transition:width .2s}
+#kLoad.done{opacity:0}
+#kBtns{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:repeat(2,auto);gap:12px;direction:rtl;pointer-events:auto}
+.kb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#ffd27a;transition:transform .15s,background .2s,box-shadow .2s;touch-action:none}
+.kb.big{width:72px;height:72px}
+.kb svg{width:27px;height:27px}
+.kb.on{transform:scale(.9);background:rgba(255,190,90,.22);box-shadow:0 0 22px rgba(255,170,60,.35)}
+.kb.cd{opacity:.4}
+#kStick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid rgba(255,220,160,.28);background:radial-gradient(circle,rgba(255,200,120,.08),rgba(0,0,0,0) 70%);opacity:0;transition:opacity .2s;pointer-events:none;left:-200px;top:-200px}
+#kStick.on{opacity:1}
+#kStick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,215,150,.3);box-shadow:0 0 16px rgba(255,190,90,.35)}
+#kWin{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;pointer-events:none;transition:opacity .8s;background:radial-gradient(circle,rgba(30,20,5,.25),rgba(0,0,0,.55))}
+#kWin.on{opacity:1;pointer-events:auto}
+#kWin .big svg{width:110px;height:110px;filter:drop-shadow(0 0 24px rgba(255,190,90,.8));animation:pulse 2.4s ease-in-out infinite}
+#kWin .wrow{display:flex;gap:18px}
+#kWin .rb{width:58px;height:58px}
+@keyframes pulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(6deg)}}
+/* хаб */
+#hub{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;z-index:4;padding:calc(env(safe-area-inset-top) + 70px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+#hub .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;max-width:880px;margin:0 auto}
+#hub a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 6px 12px;border-radius:18px;text-align:center;font-size:12.5px;color:#f6e7c6;line-height:1.2;transition:transform .2s,background .3s;opacity:0;transform:translateY(14px)}
+#hub a.in{opacity:1;transform:none;transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#hub a:active{transform:scale(.94)}
+#hub a .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,190,90,.22),rgba(255,190,90,0) 70%);color:#ffd27a}
+#hub a .ic svg{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(255,180,80,.55))}
+#hub h2{position:fixed;top:calc(env(safe-area-inset-top) + 18px);left:0;right:0;text-align:center;margin:0;font-size:17px;font-weight:600;color:#ffd88a;letter-spacing:.02em;text-shadow:0 1px 10px #000;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+// Бинарные файлы (.glb, .apng, .vxc) лежат рядом как base64-текст (*.b64.txt): хостинг страниц отдаёт только текст и картинки.
+(()=>{const of=window.fetch.bind(window),re=/\.(glb|apng|vxc)(\?.*)?$/i;
+const dec=t=>{t=t.trim();if(Uint8Array.fromBase64)return Uint8Array.fromBase64(t);const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+window.fetch=async(input,init)=>{const url=typeof input==='string'?input:(input instanceof URL?input.href:input.url);
+if(!re.test(url.split('#')[0]))return of(input,init);
+const r=await of(url.replace(/(\?.*)?$/,'')+'.b64.txt',init&&{signal:init.signal});
+if(!r.ok)return r;const u=dec(await r.text());
+return new Response(u,{status:200,headers:{'content-type':'application/octet-stream','content-length':String(u.length)}})}})();
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+{
+const DEMOS = [
+  ['knight','Рыцарь','sword'],['mannequin','Один день','seed'],['cat','Кот из света','paw'],['creature','Охота на силуэт','eye'],
+  ['gold','Живое золото','sun'],['painting','Картина','lantern'],['void','Тёмная пустота','bolt'],['cathedral','Затопленный собор','water'],
+  ['watercolor','Акварель','feather'],['voxel','Камень оживает','hand'],['gothic','Готика','build'],['destroy','Разрушение','bomb'],
+  ['city','Воксельный город','zoom'],['swarm','Стая','run'],['npc','Живые жители','talk'],['fate','Последствия','heart'],['music','Музыкальная стройка','music'],
+];
+window.__DEMOS = DEMOS;
+const id = (location.hash || '').slice(1);
+addEventListener('hashchange', () => location.reload());
+const kitP = import('./kit.js');
+if (id && DEMOS.some(d => d[0] === id)) {
+  kitP.then(K => import('./demos/' + id + '.js').then(m => m.default(K))).catch(e => { console.error(e); window.__demoErr = String(e && e.stack || e); });
+} else {
+  kitP.then(K => import('./demos/hub.js').then(m => m.default(K, DEMOS))).catch(e => { console.error(e); window.__demoErr = String(e && e.stack || e); });
+}
+}
+</script>
+</body>
+</html>

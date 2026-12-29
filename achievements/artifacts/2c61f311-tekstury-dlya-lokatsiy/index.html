@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Текстуры для локаций</title>
+<meta name="claude:search" content="Каталог бесшовных игровых текстур и прозрачных наклеек, разложенных по 12 играм и 7 локациям: оранжерея, бассейн, тоннель, залы с машинами, готический город, зима. Каждую текстуру видно повторённой, можно переключить цвет, рельеф и блеск и узнать, к какой игре и куда она подходит. Тёмная ночная страница, похожая на библиотеку материалов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1113;--panel:#121b1e;--ink:#e7eeec;--mute:#93a4a3;--teal:#3fb5a6;--red:#d23a3a;--line:#22302f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+.hero{position:relative;min-height:min(56vh,520px);display:grid;align-items:end;padding:28px 18px;background-size:256px;background-repeat:repeat;border-bottom:3px solid var(--teal)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,17,19,.15),rgba(11,17,19,.92))}
+.hero>div{position:relative;max-width:1240px;margin:0 auto;width:100%}
+h1{font-size:clamp(36px,7vw,58px)}
+.hero p{max-width:60ch;color:#cfdad8;margin:10px 0 0}
+.nums{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.nums b{display:block;font-size:30px;font-family:"Cormorant Garamond",serif;color:var(--teal)}
+.nums span{color:var(--mute);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,17,19,.94);border-bottom:1px solid var(--line)}
+nav .in{max-width:1240px;margin:0 auto;display:flex;gap:6px;padding:8px 12px;overflow-x:auto;align-items:center}
+nav a,nav button{flex:none;color:var(--ink);text-decoration:none;font:600 14px Inter,sans-serif;padding:10px 12px;border-radius:8px;background:none;border:1px solid transparent;min-height:44px;cursor:pointer}
+nav a:hover{background:var(--panel)}
+nav .sp{flex:1 0 12px}
+nav button.on{border-color:var(--teal);color:var(--teal)}
+nav button:focus-visible,nav a:focus-visible{outline:2px solid var(--teal)}
+section{max-width:1240px;margin:0 auto;padding:40px 16px 8px}
+section h2{font-size:clamp(30px,4.5vw,44px)}
+.sub{color:var(--mute);margin:6px 0 18px}
+.sub b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sw{aspect-ratio:1;background-repeat:repeat;background-size:50%;image-rendering:auto}
+.sw.dec{background-size:100%;background-repeat:no-repeat;background-color:#585f5e;background-image:var(--img),repeating-linear-gradient(45deg,#4d5453 0 12px,#555c5b 12px 24px)}
+.card .tx{padding:10px 12px 12px}
+.card h3{font-size:16px;margin:0 0 4px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.tag{margin:6px 0 0;font-size:13px;color:#b9c7c5}.tag .nw{color:var(--teal)}
+.meta{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+footer{max-width:1240px;margin:30px auto 0;padding:24px 16px 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.sw{transition:background-size .3s}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+<div>
+<h1>Текстуры для игр и локаций</h1>
+<p>Каждая плитка показана повторённой 2×2: если швов не видно, она бесшовная. Наклейки лежат на сером полу, видно их прозрачность.</p>
+<div class="nums" id="nums"></div>
+</div>
+</header>
+<nav><div class="in" id="nav"></div></nav>
+<main id="main"><p style="padding:20px">Загружаю…</p></main>
+<footer>Все текстуры свои, сделаны с нуля. Формат WebP. Для игры у каждой локации есть атлас: три листа (цвет, рельеф, блеск) и файл с координатами.</footer>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='';
+const card=(it,extra)=>{
+    const m=(mode==='_r'&&!it.r)?'':mode, url=`t/${encodeURIComponent(it.id+m)}.webp`;
+    const dec=it.dec??!it.tile;
+    return `<div class="card"><div class="sw${dec?' dec':''}" style="${dec?`--img:url('${url}')`:`background-image:url('${url}')`}"></div><div class="tx"><h3>${esc(it.ru)}</h3><p>${esc(it.use)}</p>${extra||''}<div class="meta"><span>${dec?'наклейка':'плитка'} <b>${it.m} м</b></span><span><b>${it.kb}</b> КБ</span></div></div></div>`};
+const draw=D=>{
+  const L=D.locs,Gs=D.games;
+  const nNew=Gs.reduce((a,g)=>a+g.items.filter(i=>i.new).length,0);
+  const total=L.reduce((a,l)=>a+l.items.length,0)+nNew;
+  const kb=L.reduce((a,l)=>a+l.kb,0)+Gs.reduce((a,g)=>a+g.nkb,0);
+  document.getElementById('nums').innerHTML=[[total,'текстур'],[Gs.length,'игр'],[(kb/1024).toFixed(1)+' МБ','все текстуры вместе']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  document.getElementById('nav').innerHTML=Gs.map(g=>`<a href="#g-${g.gid}">${esc(g.name)}</a>`).join('')+'<span class="sp"></span>'+[['','Цвет'],['_n','Рельеф'],['_r','Блеск']].map(([m,t])=>`<button data-m="${m}" class="${m===mode?'on':''}">${t}</button>`).join('');
+  const games=Gs.map(g=>`<section id="g-${g.gid}"><h2>${esc(g.name)}</h2><p class="sub">${esc(g.desc)}<br>${g.items.filter(i=>i.new).length} новых · <b>${g.akb} КБ</b> в атласе игры</p>${g.after.length?`<p class="sub">Плюс целиком готовые наборы: <b>${g.after.map(esc).join(', ')}</b> и наклейки — смотри ниже.</p>`:''}<div class="grid">${g.items.map(it=>card(it,`<p class="tag">${it.new?'<b class="nw">новая</b>':'из набора «'+esc(it.from_)+'»'}</p>`)).join('')}</div></section>`).join('');
+  const locs=L.map(l=>`<section id="${l.loc}"><h2>${esc(l.name)}</h2><p class="sub">Общий набор · ${l.items.length} текстур · <b>${l.kb} КБ</b> в атласе</p><div class="grid">${l.items.map(it=>card(it,it.games&&it.games.length?`<p class="tag">Игры: ${it.games.map(esc).join('; ')}</p>`:'')).join('')}</div></section>`).join('');
+  document.getElementById('main').innerHTML='<section><h2>Наборы по играм</h2><p class="sub">У каждой игры свои новые текстуры и подходящие из общих наборов. Под каждой написано, где её использовать.</p></section>'+games+'<section><h2>Общие наборы по локациям</h2><p class="sub">Под каждой текстурой — к каким играм и куда она подходит.</p></section>'+locs;
+  document.getElementById('hero').style.backgroundImage="url('t/pool_teal_mossy.webp')";
+  if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e)e.scrollIntoView()}
+};
+let DATA=null;
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DATA)return;mode=b.dataset.m;const y=scrollY;draw(DATA);scrollTo(0,y)});
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;draw(d)}).catch(()=>{document.getElementById('main').textContent='Не удалось загрузить список текстур.'});
+}
+</script>
+</body>
+</html>

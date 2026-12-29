@@ -1,0 +1,1349 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Кристальный олень • Мир</title><meta name="claude:search" content="Animated 3D crystal world at night: a glowing crystal stag gallops along paths across a whole world of crystal palaces, cathedrals and bridges on terraces of faceted dark crystal cliffs with gold seams and glowing facets, waterfalls into reflective water, lanterns, red banners, crystal plants, a gargoyle dragon on a pillar and a faceted golden moon. Drag to look around, pinch or scroll to zoom. Neon stained-glass style, fog and drifting dust, like a procedural VFX demo."><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}#gpu{z-index:1}#c{z-index:2;visibility:hidden}#hit{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none}</style><canvas id="gpu"></canvas><canvas id="c"></canvas><div id="hit"></div>
+<script type="text/plain" id="geo">
+/* META ARCHITECTURE SYSTEM — engine v1.0.0 (MIT, META GAMES).
+   Turns approved architectural elements (any generator that emits triangles) into a varied,
+   traversable network: kit with parts -> subdivide -> ramp/tier -> bend -> Z-GUARD -> corridor check
+   -> micro-glow points -> Int16 pack. No dependencies; runs in a Worker, in Node and in the page.
+   Methods reused from our library: META INFINITE ARCHITECTURE (structural fingerprint + Jaccard
+   distance against the last 3 of a family), HYBRID x ATLAS x LITHIUM (Int16 buffers, streaming,
+   protected walk corridor), SOLID MOTION GUARD (corridor must stay clear), Wave Function Collapse
+   (mxgmn/WaveFunctionCollapse, MIT: adjacency rules + lowest-choice-first) for the route grammar. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ArchSys=factory()})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function hash(x){const q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)}
+function rng(s){s|=0;return ()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296}
+
+// ---------------- KIT: triangle soup that remembers which primitive (part) made each triangle ----------------
+// wrap(fn) turns any primitive (box, tube, tower...) into a part. Nested calls become child parts,
+// so a box made of panels is one outer part with six flat children.
+function createKit(){
+  const C=[],K=[],LEAF=[],parent=[-1];let cur=0;
+  const kit={C,K,LEAF,parent,
+    tri(a,b,c,k=0){const n=cross(sub(b,a),sub(c,a));if(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]<1e-14)return;C.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(k);LEAF.push(cur)},
+    wrap(fn){return function(){const prev=cur;cur=parent.length;parent.push(prev);try{return fn.apply(this,arguments)}finally{cur=prev}}},
+    get count(){return K.length}};
+  return kit;
+}
+// Part tables: outer part (child of the root), bbox, centroid and flatness per part (with descendants).
+function partInfo(kit){
+  const P=kit.parent,n=P.length,outer=new Int32Array(n),depth=new Int32Array(n);
+  for(let i=1;i<n;i++){outer[i]=P[i]===0?i:outer[P[i]];depth[i]=depth[P[i]]+1}
+  const sum=new Float64Array(n*4),bb=new Float64Array(n*6);for(let i=0;i<n;i++){bb[i*6]=bb[i*6+1]=bb[i*6+2]=Infinity;bb[i*6+3]=bb[i*6+4]=bb[i*6+5]=-Infinity}
+  const C=kit.C;for(let t=0;t<kit.K.length;t++){let p=kit.LEAF[t];const o=t*9;while(p>0){for(let v=0;v<3;v++){const x=C[o+v*3],y=C[o+v*3+1],z=C[o+v*3+2];sum[p*4]+=x;sum[p*4+1]+=y;sum[p*4+2]+=z;sum[p*4+3]++;const b=p*6;if(x<bb[b])bb[b]=x;if(y<bb[b+1])bb[b+1]=y;if(z<bb[b+2])bb[b+2]=z;if(x>bb[b+3])bb[b+3]=x;if(y>bb[b+4])bb[b+4]=y;if(z>bb[b+5])bb[b+5]=z}p=P[p]}}
+  const cen=new Float64Array(n*3);for(let i=1;i<n;i++){const c=sum[i*4+3]||1;cen[i*3]=sum[i*4]/c;cen[i*3+1]=sum[i*4+1]/c;cen[i*3+2]=sum[i*4+2]/c}
+  return {outer,depth,cen,bb,parent:P};
+}
+
+// ---------------- MATERIAL TAGS ----------------
+// Give one source kind two looks by the shape of its leaf part: thin parts (rails, beams, ribs) keep the kind,
+// thick parts (pillars, boxes, wall slabs) get kind `to`. The shader then shades `to` as a framed marble panel.
+// thin = middle extent of the leaf bounding box below `thin` units; long beams (longest > beam x middle) stay thin too. Geometry is untouched, only kit.K changes.
+function materialTags(kit,{from=1,to=4,thin=.7,beam=5}={}){const info=partInfo(kit),bb=info.bb;let n=0;
+  for(let t=0;t<kit.K.length;t++){if(kit.K[t]!==from)continue;const b=kit.LEAF[t]*6,e=[bb[b+3]-bb[b],bb[b+4]-bb[b+1],bb[b+5]-bb[b+2]].sort((x,y)=>x-y);
+    if(e[1]>=thin&&e[2]<beam*e[1]){kit.K[t]=to;n++}}
+  return n}
+
+// ---------------- GEOMETRY OPERATORS ----------------
+// Split every edge longer than maxLen at its midpoint (dyadic, so neighbours agree: no T-cracks).
+function subdivide(kit,maxLen,filter){
+  const C=kit.C,K=kit.K,L=kit.LEAF,oc=C.slice(),ok=K.slice(),ol=L.slice();C.length=0;K.length=0;L.length=0;const m2=maxLen*maxLen;
+  const rec=(a,b,c,k,l,d)=>{const ab=dist2(a,b),bc=dist2(b,c),ca=dist2(c,a),mx=Math.max(ab,bc,ca);if(mx<=m2||d>14){C.push(...a,...b,...c);K.push(k);L.push(l);return}
+    if(mx===ab){const m=mid(a,b);rec(a,m,c,k,l,d+1);rec(m,b,c,k,l,d+1)}else if(mx===bc){const m=mid(b,c);rec(a,b,m,k,l,d+1);rec(a,m,c,k,l,d+1)}else{const m=mid(c,a);rec(a,b,m,k,l,d+1);rec(m,b,c,k,l,d+1)}};
+  for(let t=0;t<ok.length;t++){const o=t*9,a=oc.slice(o,o+3),b=oc.slice(o+3,o+6),c=oc.slice(o+6,o+9);if(filter&&!filter(a,b,c,ok[t],ol[t])){C.push(...a,...b,...c);K.push(ok[t]);L.push(ol[t]);continue}rec(a,b,c,ok[t],ol[t],0)}
+}
+const dist2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+function mapVerts(kit,fn){const C=kit.C,info=partInfo(kit);for(let t=0;t<kit.K.length;t++){const leaf=kit.LEAF[t];for(let v=0;v<3;v++){const o=t*9+v*3,r=fn(C[o],C[o+1],C[o+2],leaf,info);C[o]=r[0];C[o+1]=r[1];C[o+2]=r[2]}}}
+// Vertical remap for spans: deck height follows deck(x) (ramps between levels). Parts under the deck are
+// stretched (or stacked into two tiers when tier=true: the lower copy becomes an arcade under the original),
+// parts over the deck ride on it rigidly (small parts use their centre x, long parts follow per vertex).
+function deckRemap(kit,D0,deck,opt={}){
+  const info=partInfo(kit),C=kit.C,n=kit.K.length,P=info.parent,rigid=opt.rigid||3,tier=opt.tier||null;
+  const outerX=(leaf,x)=>{const o=info.outer[leaf],b=info.bb;return (b[o*6+3]-b[o*6])<rigid?info.cen[o*3]:x};
+  if(tier){// duplicate parts that live fully under the deck as the lower tier
+    const under=o=>info.bb[o*6+4]<=D0+1e-6;const base=C.length/9;
+    // the lower copy gets its own part chain, so Z-GUARD knows its inside from its outside
+    const clone=new Map(),cl=p=>{if(p<=0)return 0;let c=clone.get(p);if(c===undefined){const q=cl(P[p]);c=kit.parent.length;kit.parent.push(q);clone.set(p,c)}return c};for(let t=0;t<n;t++){const o=info.outer[kit.LEAF[t]];if(!under(o))continue;const q=t*9;if(C[q+1]>=D0-1e-6&&C[q+4]>=D0-1e-6&&C[q+7]>=D0-1e-6)continue;// top cap: the upper part's base already closes it
+      const x0=outerX(kit.LEAF[t],0);for(let v=0;v<3;v++){const x=C[q+v*3],y=C[q+v*3+1],z=C[q+v*3+2],X=(info.bb[o*6+3]-info.bb[o*6])<rigid?info.cen[o*3]:x,h1=deck(X)*tier;C.push(x,y*h1/D0,z)}kit.K.push(kit.K[t]);kit.LEAF.push(cl(kit.LEAF[t]))}
+    for(let t=0;t<n;t++){const o=info.outer[kit.LEAF[t]];const q=t*9;for(let v=0;v<3;v++){const x=C[q+v*3],y=C[q+v*3+1],X=(info.bb[o*6+3]-info.bb[o*6])<rigid?info.cen[o*3]:x,Lx=deck(X);if(under(o)){const h1=Lx*tier;C[q+v*3+1]=h1+y*(Lx-h1)/D0}else C[q+v*3+1]=y<D0?y*Lx/D0:y+Lx-D0}}
+    return base;}
+  for(let t=0;t<n;t++){const o=info.outer[kit.LEAF[t]],q=t*9;for(let v=0;v<3;v++){const x=C[q+v*3],y=C[q+v*3+1],X=(info.bb[o*6+3]-info.bb[o*6])<rigid?info.cen[o*3]:x,Lx=deck(X);C[q+v*3+1]=y<D0?y*Lx/D0:y+Lx-D0}}
+  return n;
+}
+// Bend a module that runs from entry x=E toward -X along an arc of curvature k (1/radius, signed).
+// Arc length is kept, so the walk corridor checked before bending stays the same width after it.
+function arcPose(E,k,t){if(Math.abs(k)<1e-9)return {x:E-t,z:0,hx:-1,hz:0,nx:0,nz:1};const a=k*t,s=Math.sin(a),c=Math.cos(a);return {x:E-s/k,z:(1-c)/k,hx:-c,hz:s,nx:s,nz:c}}
+function bend(kit,E,k){if(Math.abs(k)<1e-9)return;const C=kit.C;for(let i=0;i<C.length;i+=3){const t=E-C[i],z=C[i+2],p=arcPose(E,k,t);C[i]=p.x+p.nx*z;C[i+2]=p.z+p.nz*z}}
+
+// ---------------- Z-GUARD: no two visible faces may share a plane ----------------
+// Finds coplanar overlapping triangles that face the same way (z-fighting), colours the conflict graph
+// so neighbours get different layers, and pushes every layer>0 face outward by layer*eps. The push moves
+// vertex positions of the whole outer part (keyed by part+position), so faces stay welded: no cracks.
+function zguard(kit,opt={}){
+  const eps=opt.eps||0.012,tol=opt.tol||0.004,info=partInfo(kit),C=kit.C,n=kit.K.length;
+  // check what the GPU will really get: snap to the Int16 grid first (pack scale), then separate faces
+  if(opt.snap!==0){const q=opt.snap||512;for(let i=0;i<C.length;i++)C[i]=Math.round(C[i]*q)/q}
+  const NQ=16,ckey=(a,b,c,d)=>(((a+64)*128+(b+64))*128+(c+64))*1048576+(d+524288),findConflicts=()=>{const N=new Float64Array(n*3),Dd=new Float64Array(n),dir=new Float64Array(n),B=new Map(),cell=new Array(n);
+    for(let t=0;t<n;t++){const o=t*9,a=[C[o],C[o+1],C[o+2]],b=[C[o+3],C[o+4],C[o+5]],c=[C[o+6],C[o+7],C[o+8]];let nn=cross(sub(b,a),sub(c,a));const l=Math.hypot(nn[0],nn[1],nn[2]);if(l<1e-12){Dd[t]=NaN;continue}nn=[nn[0]/l,nn[1]/l,nn[2]/l];const ax=Math.abs(nn[0])>=Math.abs(nn[1])?(Math.abs(nn[0])>=Math.abs(nn[2])?0:2):(Math.abs(nn[1])>=Math.abs(nn[2])?1:2);if(nn[ax]<0)nn=[-nn[0],-nn[1],-nn[2]];N.set(nn,t*3);const d=dot(nn,a);Dd[t]=d;
+      // outward: from the nearest enclosing part that is not flat in this plane
+      let p=kit.LEAF[t],s=0;while(p>0){const off=dot(nn,[info.cen[p*3],info.cen[p*3+1],info.cen[p*3+2]])-d;if(Math.abs(off)>tol*2){s=off>0?-1:1;break}p=info.parent[p]}dir[t]=s;
+      const f=[nn[0]*NQ,nn[1]*NQ,nn[2]*NQ,d/tol],q=f.map(Math.floor);cell[t]=f;const k=ckey(q[0],q[1],q[2],q[3]);(B.get(k)||B.set(k,[]).get(k)).push(t)}
+    // neighbouring cells too (only where a value sits near a cell edge), so no pair is missed on a rounding boundary
+    const pairs=[];for(let a=0;a<n;a++){if(Number.isNaN(Dd[a]))continue;const f=cell[a],R=f.map((x,i)=>{const q=Math.floor(x),fr=x-q;return i===3?[q-1,q,q+1]:fr<.5?[q-1,q]:[q,q+1]});
+      for(const i of R[0])for(const j of R[1])for(const k of R[2])for(const l of R[3]){const L=B.get(ckey(i,j,k,l));if(!L)continue;
+        for(const b of L){if(b<=a)continue;if(Math.abs(Dd[a]-Dd[b])>tol)continue;if(N[a*3]*N[b*3]+N[a*3+1]*N[b*3+1]+N[a*3+2]*N[b*3+2]<.9996)continue;if(!overlap2D(C,a,b,N,opt))continue;
+          const da=dir[a],db=dir[b];if(da&&db&&da!==db&&kit.LEAF[a]!==kit.LEAF[b])continue;// two solids touching back to back: hidden inside (one part folded onto itself is not)
+          pairs.push([a,b])}}}
+    return {pairs,N,dir}};
+  let first=null,last=null;
+  for(let pass=0;pass<(opt.passes||8);pass++){const {pairs,N,dir}=findConflicts();if(!first)first=pairs.length;last=pairs.length;if(opt.debug)opt.debug(pass,pairs,dir);if(!pairs.length)break;
+    const adj=new Map();for(const [a,b] of pairs){(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
+    const size=t=>{const o=info.outer[kit.LEAF[t]],b=info.bb;return (b[o*6+3]-b[o*6])*(b[o*6+4]-b[o*6+1])*(b[o*6+5]-b[o*6+2])};
+    const nodes=[...adj.keys()].sort((a,b)=>size(b)-size(a)||a-b),layer=new Map();
+    for(const t of nodes){const used=new Set();for(const q of adj.get(t))if(layer.has(q))used.add(layer.get(q));let L=0;while(used.has(L))L++;layer.set(t,L)}
+    const disp=new Map();const keyOf=(t,v)=>(pass<2?info.outer[kit.LEAF[t]]:kit.LEAF[t])+':'+Math.round(C[t*9+v*3]*2048)+','+Math.round(C[t*9+v*3+1]*2048)+','+Math.round(C[t*9+v*3+2]*2048);
+    for(const [t,L] of layer){if(!L)continue;let s=dir[t];if(!s){// flat part: push away from the partner's solid
+        for(const q of adj.get(t))if(dir[q]){s=dir[q];break}if(!s)s=1}const amt=L*eps*Math.min(pass+1,3),nx=N[t*3]*s*amt,ny=N[t*3+1]*s*amt,nz=N[t*3+2]*s*amt,dk=Math.round(N[t*3]*50)*s+','+Math.round(N[t*3+1]*50)*s+','+Math.round(N[t*3+2]*50)*s;
+      for(let v=0;v<3;v++){const k=keyOf(t,v);let m=disp.get(k);if(!m)disp.set(k,m=new Map());const e=m.get(dk);if(!e||Math.abs(e[0])+Math.abs(e[1])+Math.abs(e[2])<Math.abs(nx)+Math.abs(ny)+Math.abs(nz))m.set(dk,[nx,ny,nz])}}
+    for(let t=0;t<n;t++)for(let v=0;v<3;v++){const m=disp.get(keyOf(t,v));if(!m)continue;let x=0,y=0,z=0;for(const d of m.values()){x+=d[0];y+=d[1];z+=d[2]}const o=t*9+v*3;C[o]+=x;C[o+1]+=y;C[o+2]+=z}
+    if(opt.snap!==0){const q=opt.snap||512;for(let i=0;i<C.length;i++)C[i]=Math.round(C[i]*q)/q}}// re-snap every pass: the next check sees what the GPU gets
+  if(last)last=findConflicts().pairs.length;// the last move is checked too, so `after` is what the GPU gets
+  return {before:first,after:last};
+}
+function overlap2D(C,a,b,N,opt){const n=[N[a*3],N[a*3+1],N[a*3+2]];let u=cross(n,Math.abs(n[0])<.9?[1,0,0]:[0,1,0]);const ul=Math.hypot(u[0],u[1],u[2]);u=[u[0]/ul,u[1]/ul,u[2]/ul];const w=cross(n,u);
+  const P=t=>{const r=[];for(let v=0;v<3;v++){const p=[C[t*9+v*3],C[t*9+v*3+1],C[t*9+v*3+2]];r.push([dot(p,u),dot(p,w)])}return r};const A=P(a),Bq=P(b);
+  if(Math.max(A[0][0],A[1][0],A[2][0])<=Math.min(Bq[0][0],Bq[1][0],Bq[2][0])+1e-4||Math.max(Bq[0][0],Bq[1][0],Bq[2][0])<=Math.min(A[0][0],A[1][0],A[2][0])+1e-4)return false;
+  if(Math.max(A[0][1],A[1][1],A[2][1])<=Math.min(Bq[0][1],Bq[1][1],Bq[2][1])+1e-4||Math.max(Bq[0][1],Bq[1][1],Bq[2][1])<=Math.min(A[0][1],A[1][1],A[2][1])+1e-4)return false;
+  const ar=p=>(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]);
+  for(const [p,q] of [[A,Bq],[Bq,A]]){const s=Math.sign(ar(p))||1;for(let i=0;i<3;i++){const e0=p[i],e1=p[(i+1)%3],nx=(e1[1]-e0[1])*s,ny=-(e1[0]-e0[0])*s,l=Math.hypot(nx,ny)||1;let mn=Infinity;for(const r of q)mn=Math.min(mn,(nx*(r[0]-e0[0])+ny*(r[1]-e0[1]))/l);if(mn>=-(opt.sat||4e-4))return false}}
+  return true}
+function countZ(kit,opt={}){const k2={C:kit.C.slice(),K:kit.K,LEAF:kit.LEAF,parent:kit.parent};const r=zguard(Object.assign(k2,{}),Object.assign({},opt));return r.before}
+
+// ---------------- WALK CORRIDOR (SOLID MOTION GUARD) ----------------
+// Samples every triangle near the walk line; a hit is a point inside |z|<halfW and floor+lift<y<floor+H.
+function corridorHits(kit,floor,opt={}){const halfW=opt.halfW||.72,H=opt.H||4.75,lift=opt.lift||.06,C=kit.C,hits=[];
+  for(let t=0;t<kit.K.length;t++){const o=t*9;let zmin=Infinity,zmax=-Infinity;for(let v=0;v<3;v++){zmin=Math.min(zmin,C[o+v*3+2]);zmax=Math.max(zmax,C[o+v*3+2])}if(zmin>halfW||zmax<-halfW)continue;
+    const a=[C[o],C[o+1],C[o+2]],b=[C[o+3],C[o+4],C[o+5]],c=[C[o+6],C[o+7],C[o+8]],L=Math.sqrt(Math.max(dist2(a,b),dist2(b,c),dist2(c,a))),S=Math.min(40,Math.ceil(L/.08));
+    for(let i=0;i<=S;i++)for(let j=0;j<=S-i;j++){const u=i/S,v=j/S,w=1-u-v,x=a[0]*w+b[0]*u+c[0]*v,y=a[1]*w+b[1]*u+c[1]*v,z=a[2]*w+b[2]*u+c[2]*v;if(Math.abs(z)>=halfW)continue;const f=floor(x);if(f==null)continue;if(y>f+lift&&y<f+H){hits.push([+x.toFixed(2),+y.toFixed(2),+z.toFixed(2),t]);i=S+1;break}}}
+  return hits}
+
+// ---------------- VARIETY (META INFINITE ARCHITECTURE fingerprint) ----------------
+function fingerprint(kit,G=[24,18,14]){const C=kit.C;let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];for(let i=0;i<C.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],C[i+k]);mx[k]=Math.max(mx[k],C[i+k])}
+  const cells=new Uint8Array(G[0]*G[1]*G[2]);for(let t=0;t<kit.K.length;t++){const o=t*9;for(let s=0;s<4;s++){const w=s<3?[s===0,s===1,s===2].map(Number):[1/3,1/3,1/3];const p=[0,1,2].map(k=>C[o+k]*w[0]+C[o+3+k]*w[1]+C[o+6+k]*w[2]);const q=p.map((x,k)=>clamp(Math.floor((x-mn[k])/((mx[k]-mn[k])||1)*G[k]),0,G[k]-1));cells[(q[0]*G[1]+q[1])*G[2]+q[2]]=1}}
+  return {cells:Array.from(cells),size:[+(mx[0]-mn[0]).toFixed(2),+(mx[1]-mn[1]).toFixed(2),+(mx[2]-mn[2]).toFixed(2)]}}
+function jaccard(a,b){let i=0,u=0;for(let k=0;k<a.length;k++){if(a[k]||b[k])u++;if(a[k]&&b[k])i++}return u?1-i/u:0}
+
+// ---------------- MICRO-GLOW POINTS (fine lights like the crystal stag sketch) ----------------
+// Deterministic points on chosen faces, lifted off the surface toward the outside so they never z-fight.
+function glowPoints(kit,opt={}){const rate=opt.rate||.03,kinds=opt.kinds||[0,2,3],lift=opt.lift||.035,info=partInfo(kit),C=kit.C,out=[];
+  for(let t=0;t<kit.K.length;t++){if(!kinds.includes(kit.K[t]))continue;const o=t*9,a=[C[o],C[o+1],C[o+2]],b=[C[o+3],C[o+4],C[o+5]],c=[C[o+6],C[o+7],C[o+8]],nn=cross(sub(b,a),sub(c,a)),ar=Math.hypot(nn[0],nn[1],nn[2])/2;if(ar<.02)continue;
+    const want=rate*Math.min(4,ar*1.5+.4);let r=hash(t*.731+opt.seed);let m=0;while(r<want&&m<3){const u=hash(t*1.37+m*9.1+(opt.seed||0)),v=hash(t*2.11+m*4.3+(opt.seed||0)),su=Math.sqrt(u),w0=1-su,w1=su*(1-v),w2=su*v;let p=[0,1,2].map(k=>a[k]*w0+b[k]*w1+c[k]*w2);const l=2*ar,nrm=[nn[0]/l,nn[1]/l,nn[2]/l];
+      let pp=kit.LEAF[t],s=1;while(pp>0){const off=dot(nrm,sub([info.cen[pp*3],info.cen[pp*3+1],info.cen[pp*3+2]],p));if(Math.abs(off)>.01){s=off>0?-1:1;break}pp=info.parent[pp]}
+      p=[p[0]+nrm[0]*lift*s,p[1]+nrm[1]*lift*s,p[2]+nrm[2]*lift*s];out.push(p[0],p[1],p[2],hash(t*3.7+m));m++;r=hash(r*91.7+m)}}
+  return out}
+
+// Spire tips: points where many steep faces of the chosen kinds meet at a top vertex (a spire apex, a finial).
+// Gable ridges and roof peaks gather few faces or shallow ones, so they are skipped. Seeds are negative so a
+// glow shader can tell a tip flare from an ordinary micro-glow point.
+function tipPoints(kit,opt={}){const kinds=opt.kinds||[1,2],cell=opt.cell||.05,min=opt.min||4,steep=opt.steep||.6,col=opt.col||.6,C=kit.C,K=kit.K,m=new Map(),out=[];
+  for(let t=0;t<K.length;t++){if(!kinds.includes(K[t]))continue;const o=t*9;let ti=0;for(let v=1;v<3;v++)if(C[o+v*3+1]>C[o+ti*3+1])ti=v;
+    const x=C[o+ti*3],y=C[o+ti*3+1],z=C[o+ti*3+2],key=Math.round(x/cell)+','+Math.round(y/cell)+','+Math.round(z/cell);let e=m.get(key);if(!e)m.set(key,e={x:0,y:0,z:0,n:0,s:0,c:0});
+    e.x+=x;e.y+=y;e.z+=z;e.n++;for(let v=0;v<3;v++){if(v===ti)continue;const dx=C[o+v*3]-x,dy=C[o+v*3+1]-y,dz=C[o+v*3+2]-z,l=Math.hypot(dx,dy,dz);if(l<.02)continue;e.s+=-dy/l;e.c++}}
+  // a spire, its finial and the gables under it give several tips in one column: keep only the highest
+  const c=[...m.values()].filter(e=>e.n>=min&&e.c&&e.s/e.c>=steep).map(e=>[e.x/e.n,e.y/e.n,e.z/e.n]).sort((a,b)=>b[1]-a[1]),kept=[];
+  for(const p of c){if(kept.length>=(opt.max||48))break;if(!kept.some(q=>Math.hypot(q[0]-p[0],q[2]-p[2])<col))kept.push(p)}
+  kept.forEach((p,i)=>out.push(p[0],p[1]+(opt.lift||.04),p[2],-(.05+.9*hash(i*1.7+(opt.seed||0)))));return out}
+
+// ---------------- PACK (Int16 x512: x,y,z,kind per vertex — HYBRID x ATLAS buffers) ----------------
+function pack(kit,scale=512){const n=kit.K.length,out=new Int16Array(n*12),C=kit.C;let bad=0;for(let t=0;t<n;t++)for(let v=0;v<3;v++){const o=(t*3+v)*4;for(let k=0;k<3;k++){let q=Math.round(C[t*9+v*3+k]*scale);if(q>32767||q<-32767){bad++;q=clamp(q,-32767,32767)}out[o+k]=q}out[o+3]=kit.K[t]}return {buf:out,tris:n,bad}}
+function packPoints(pts,scale=512){const n=pts.length/4,out=new Int16Array(n*4);for(let i=0;i<n;i++){for(let k=0;k<3;k++)out[i*4+k]=clamp(Math.round(pts[i*4+k]*scale),-32767,32767);out[i*4+3]=Math.round(pts[i*4+3]*32767)}return out}
+
+// ---------------- ROUTE PLANNER (WFC-style grammar over modules) ----------------
+// Each step picks the next module from the candidates allowed after the previous one (adjacency rules),
+// rejects candidates whose footprint hits reserved ground or repeats a recent configuration, and keeps
+// the lowest-entropy (fewest remaining options) decision first, as in Wave Function Collapse.
+function createPlanner(cfg){
+  const R=rng(cfg.seed||1),reserved=[],recent=[],st={x:0,z:0,yaw:0,level:0,u:0,k:0,last:null,turnBias:0};
+  const fp=(m)=>{// footprint circles along the centreline of module m placed at pose p
+    const out=[],steps=Math.max(2,Math.ceil(m.half*2/8));for(let i=0;i<=steps;i++){const t=m.half*2*i/steps,q=arcPose(0,m.k||0,t),c=Math.cos(m.yaw),s=Math.sin(m.yaw);out.push([m.x+q.x*c+q.z*s,m.z-q.x*s+q.z*c,m.r])}return out};
+  const hitsReserved=(circ,skip)=>{for(const r of reserved){if(r.owner>=skip)continue;for(const a of r.c)for(const b of circ)if(Math.hypot(a[0]-b[0],a[1]-b[1])<a[2]+b[2])return true}return false};
+  function place(m){const c=Math.cos(st.yaw),s=Math.sin(st.yaw);m.x=st.x;m.z=st.z;m.yaw=st.yaw;m.u0=st.u;m.u1=st.u+2*m.half;m.id=st.k++;m.circles=fp(m);const e=arcPose(0,m.k||0,2*m.half);st.x+=e.x*c+e.z*s;st.z+=-e.x*s+e.z*c;st.yaw+=(m.k||0)*2*m.half;st.u=m.u1;st.level=m.levelOut;return m}
+  function next(){const cands=cfg.candidates(st,R);// [{type,...,half,k,levelOut,r,sig}]
+    const ok=[];for(const m of cands){const sim={...m,x:st.x,z:st.z,yaw:st.yaw};if(hitsReserved(fp(sim),st.k-1))continue;if(recent.includes(m.sig))continue;ok.push(m)}
+    const pick=ok.length?ok[Math.floor(R()*ok.length)]:cands[cands.length-1];
+    recent.push(pick.sig);if(recent.length>(cfg.memory||3))recent.shift();const m=place(pick);reserved.push({owner:m.id,c:m.circles});st.last=m;return m}
+  function reserve(owner,circles){if(hitsReserved(circles,owner))return false;reserved.push({owner,c:circles});return true}
+  function forget(beforeU){for(let i=reserved.length-1;i>=0;i--)if(reserved[i].u1!==undefined&&reserved[i].u1<beforeU)reserved.splice(i,1)}
+  return {next,reserve,state:st,fp,reserved};
+}
+
+return {createKit,partInfo,materialTags,subdivide,mapVerts,deckRemap,bend,arcPose,zguard,countZ,corridorHits,fingerprint,jaccard,glowPoints,tipPoints,pack,packPoints,createPlanner,hash,rng,sst,clamp};
+});
+
+/* Approved crystal elements (cathedral palace + crystal bridge) as META ARCHITECTURE SYSTEM elements.
+   Each element is a function (params, kit) that emits triangles into kit.tri; every local primitive is
+   wrapped with kit.wrap so Z-GUARD knows which part each face belongs to. Geometry is the approved one:
+   same random sequence, same triangles, only route units. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.CrystalElements=factory()})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+// Geometry kitchen for the route: palaces (from the approved cathedral) and bridges (from the approved bridge).
+// Coordinates are built in each original's own units, then mapped to route units (deer units) and packed Int16 x512.
+const GTAU=Math.PI*2,gclamp=(x,a,b)=>Math.max(a,Math.min(b,x)),gmix=(a,b,t)=>a+(b-a)*t,gadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],gsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],gmul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],gcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],gnorm=a=>gmul(a,1/(Math.hypot(a[0],a[1],a[2])||1));
+const GSC=512;
+
+function buildPalace(o,kit){
+const TAU=GTAU,clamp=gclamp,mix=gmix,add=gadd,sub=gsub,mul=gmul,cross=gcross,norm=gnorm;let seed=o.seed;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+const coords=[],kinds=[];function tri(a,b,c,k=0){if(Math.hypot(...cross(sub(b,a),sub(c,a)))<1e-7)return;kit.tri(a,b,c,k)}function quad(a,b,c,d,k=0,split=false){if(split){let p=mul(add(add(a,b),add(c,d)),.25);p=add(p,mul(sub(b,a),(rnd()-.5)*.45));p=add(p,mul(sub(d,a),(rnd()-.5)*.45));tri(a,b,p,k);tri(b,c,p,k);tri(c,d,p,k);tri(d,a,p,k)}else{tri(a,b,c,k);tri(a,c,d,k)}}
+function panel(a,b,c,d,nx=2,ny=2,k=0){const P=(u,v)=>add(mul(add(mul(a,1-u),mul(b,u)),1-v),mul(add(mul(d,1-u),mul(c,u)),v));let rows=[];for(let j=0;j<=ny;j++){let r=[];for(let i=0;i<=nx;i++)r.push(P((i+(i>0&&i<nx?(rnd()-.5)*.5:0))/nx,(j+(j>0&&j<ny?(rnd()-.5)*.5:0))/ny));rows.push(r)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)quad(rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i],k,k!==1&&rnd()<.23)}
+function box(x,y,z,w,h,d,k=0,n=2){let a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],up=p=>add(p,[0,h,0]);for(const [p,q] of [[a,b],[b,c],[c,e],[e,a]])panel(p,q,up(q),up(p),n,Math.max(1,Math.min(10,Math.round(h/w*n))),k);quad(up(a),up(b),up(c),up(e),k,k!==1)}
+function tube(a,b,r1,r2,k=1,n=3){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[0,0,1]:[0,1,0])),v=cross(axis,u);let R=(p,r,i)=>add(p,add(mul(u,r*Math.cos(TAU*i/n+Math.PI/4)),mul(v,r*Math.sin(TAU*i/n+Math.PI/4))));for(let i=0;i<n;i++)quad(R(a,r1,i),R(a,r1,i+1),R(b,r2,i+1),R(b,r2,i),k);}
+function ringTower(x,z,y,levels,n=8,k=0){let prev;for(let j=0;j<levels.length;j++){let [h,r]=levels[j],ring=Array.from({length:n},(_,i)=>[x+r*Math.cos(TAU*(i+.5)/n),y+h,z+r*Math.sin(TAU*(i+.5)/n)]);if(prev)for(let i=0;i<n;i++)quad(prev[i],prev[(i+1)%n],ring[(i+1)%n],ring[i],k,j%3===1);prev=ring}if(prev)for(let i=1;i<n-1;i++)tri(prev[0],prev[i],prev[i+1],k);}
+function spire(x,y,z,r,h){ringTower(x,z,y,[[0,r],[.11,r*.98],[h*.16,r*.65],[h*.45,r*.41],[h*.70,r*.19],[h*.96,r*.045],[h,.001]],6,2);for(let i=0;i<6;i++){let a=TAU*(i+.5)/6;let p=[x+r*Math.cos(a),y+.07,z+r*Math.sin(a)],q=[x+r*.78*Math.cos(a),y+h*.16,z+r*.78*Math.sin(a)];tube(p,q,.023,.016,1,3)}tube([x,y+h*.91,z],[x,y+h+.24,z],.035,.001,1,5)}
+function cornice(x,y,z,w,d,h=.08){box(x,y,z,w,h,d,1,1)}
+function profile(w,h,steps=6){let a=[];for(let i=0;i<=steps;i++){let u=i/steps,xx=-w/2+(w/2)*u,yy=h*Math.pow(u,.59);a.push([xx,yy])}for(let i=steps-1;i>=0;i--){let u=i/steps;a.push([w/2-(w/2)*u,h*Math.pow(u,.59)])}return a}
+function archPts(cx,y,z,w,h,stem,dir=0,depth=0){let P=(x,Y)=>dir===0?[cx+x,y+Y,z+depth]:[z+depth,y+Y,cx+x];return [P(-w/2,0),...profile(w,h).map(([x,Y])=>P(x,Y+stem)),P(w/2,0)]}
+function band(points,width,k=1){for(let i=0;i<points.length-1;i++)tube(points[i],points[i+1],width,width,k,3)}
+// open=true keeps the frame of the portal but leaves the passage free (no glass, sill, mullions or transoms).
+function windowG(cx,y,z,w,stem,peak,dir=0,warm=false,open=false){let P=(x,Y,d=0)=>dir===0?[cx+x,y+Y,z+d]:[z+d,y+Y,cx+x];let ps=archPts(cx,y,z,w,peak,stem,dir);let mid=P(0,stem*.68);if(!open){for(let i=0;i<ps.length-1;i++){let a=ps[i],b=ps[i+1];tri(a,b,mid,warm?3:2)}tri(ps[ps.length-1],ps[0],mid,warm?3:2)}band(ps,.032,1);if(open)return;tube(ps[0],ps.at(-1),.032,.032,1);for(let i=-1;i<=1;i++){let x=i*w*.23,top=stem+peak*(i===0?.78:.49);tube(P(x,0,.018),P(x,top,.018),.021,.017,1);if(i!==0){tube(P(x,stem*.74,.019),P(0,stem+peak*.72,.019),.014,.014,1)}}for(let i=0;i<3;i++){let Y=stem*(i+1)/4;tube(P(-w*.48,Y,.02),P(w*.48,Y+.07,.02),.012,.012,1)}}
+function archOpen(cx,y,z,w,stem,peak,dir=0){for(let i=0;i<3;i++){let p=archPts(cx,y,z+(dir?0:0),w+i*.13,peak+i*.09,stem,dir);band(p,i===0?.048:i===1?.070:.034,i===1?0:1)}}
+function tower(x,z,y,h,r){ringTower(x,z,y,[[0,r*1.15],[.12,r*1.15],[.23,r],[h*.20,r],[h*.25,r*.82],[h*.64,r*.82],[h*.70,r],[h*.76,r],[h*.81,r*.77],[h,r*.77]],6,0);for(let a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){let dx=Math.sin(a),dz=Math.cos(a);tube([x+dx*r*.92,y+.28,z+dz*r*.92],[x+dx*r*.72,y+h,z+dz*r*.72],.035,.028,1,4)}for(const s of [-1,1]){windowG(x,y+h*.33,z+s*r*.76,r*.66,h*.28,h*.12,0,false);windowG(z,y+h*.33,x+s*r*.76,r*.66,h*.28,h*.12,1,false)}ringTower(x,z,y+h*.73,[[0,r*1.05],[.08,r*1.08],[.15,r*.96]],6,1);spire(x,y+h,z,r*.89,h*.49*o.sK);}
+function gable(cx,y,z,w,h,sign){let A=[cx-w/2,y,z],B=[cx+w/2,y,z],C=[cx,y+h,z],M=[cx,y+h*.32,z];tri(A,B,M,0);tri(A,M,C,2);tri(M,B,C,0);tube(A,C,.065,.04,1);tube(B,C,.065,.04,1);let q=[cx,y+h*.73,z];for(let f of [-1,1]){let m=[cx+f*w*.19,y+h*.19,z],n=[cx+f*w*.11,y+h*.46,z];tri(m,n,q,3);tube(m,n,.025,.025,1,3);tube(n,q,.025,.025,1,3);tube(q,m,.025,.025,1,3)}tube([cx-w/2,y-.12,z],[cx,y+h-.15,z],.035,.035,1);tube([cx+w/2,y-.12,z],[cx,y+h-.15,z],.035,.035,1)}
+function rose(cx,y,z,r,pet){let P=(rad,a,d=0)=>[cx+rad*Math.cos(a),y+rad*Math.sin(a),z+d];const outer=pet*2,core=Math.ceil(pet*10/12);for(let j=0;j<outer;j++){let a=TAU*j/outer,b=TAU*(j+1)/outer;quad(P(r*.91,a),P(r*1.04,a),P(r*1.04,b),P(r*.91,b),1);tri(P(0,a),P(r*.91,a),P(r*.91,b),2)}for(let j=0;j<pet;j++){let a=TAU*j/pet,b=TAU*(j+.5)/pet,c=TAU*(j+1)/pet;let p=P(.15*r,b,.035),q=P(r*.57,a+.08,.035),s=P(.90*r,b,.035),t=P(r*.57,c-.08,.035);tri(p,q,s,j%3===0?3:2);tri(p,s,t,2);for(const [A,B] of [[p,q],[q,s],[s,t],[t,p]])tube(A,B,.025,.025,1,3)}for(let j=0;j<core;j++){let a=TAU*j/core,b=TAU*(j+1)/core;tri(P(0,a,.07),P(r*.12,a,.07),P(r*.12,b,.07),3)}}
+// A wall from a to b (base points) of height h, with a pointed doorway cut through its middle.
+function wallDoor(a,b,y,h,nx,ny,k,door){const L=Math.hypot(b[0]-a[0],b[2]-a[2]),P=(u,Y)=>[mix(a[0],b[0],u),y+Y,mix(a[2],b[2],u)],hw=door.w/2/L,u0=.5-hw,u1=.5+hw,top=door.stem+door.peak;panel(P(0,0),P(u0,0),P(u0,h),P(0,h),Math.max(2,nx>>1),ny,k);panel(P(u1,0),P(1,0),P(1,h),P(u1,h),Math.max(2,nx>>1),ny,k);panel(P(u0,top),P(u1,top),P(u1,h),P(u0,h),2,Math.max(1,Math.round(ny*(h-top)/h)),k);const pr=profile(door.w,door.peak,8);for(let i=0;i<pr.length-1;i++){const [x0,y0]=pr[i],[x1,y1]=pr[i+1];quad(P(.5+x0/L,door.stem+y0),P(.5+x1/L,door.stem+y1),P(.5+x1/L,top),P(.5+x0/L,top),k)}const out=[P(u0,0),P(u0,door.stem),...pr.map(([x,Y])=>P(.5+x/L,door.stem+Y)),P(u1,door.stem),P(u1,0)];band(out,.03,1)}
+function boxDoor(x,y,z,w,h,d,k,n,door){let a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],up=p=>add(p,[0,h,0]),ny=Math.max(1,Math.min(10,Math.round(h/w*n)));wallDoor(a,b,y,h,n,ny,k,door);panel(b,c,up(c),up(b),n,ny,k);wallDoor(c,e,y,h,n,ny,k,door);panel(e,a,up(a),up(e),n,ny,k);quad(up(a),up(b),up(c),up(e),k,k!==1)}
+panel=kit.wrap(panel);box=kit.wrap(box);tube=kit.wrap(tube);ringTower=kit.wrap(ringTower);spire=kit.wrap(spire);cornice=kit.wrap(cornice);band=kit.wrap(band);windowG=kit.wrap(windowG);archOpen=kit.wrap(archOpen);tower=kit.wrap(tower);gable=kit.wrap(gable);rose=kit.wrap(rose);wallDoor=kit.wrap(wallDoor);boxDoor=kit.wrap(boxDoor);
+const door={w:1.65,stem:1.58,peak:1.05};
+// Podium from the water up to the palace ground, so the palace stands level with the bridges.
+const pd=o.D/(.94*o.Sp);
+box(0,-pd,0,12.3,pd,10.5,0,6);cornice(0,-.09,0,12.45,10.65,.09);cornice(0,-pd*.55,0,12.42,10.62,.06);
+for(const s of [-1,1]){for(let j=0;j<5;j++){let zc=-4+j*2;archOpen(zc,-pd+.15,s*6.2,1.3,pd*.42,pd*.28,1);windowG(zc,-pd*.5,s*6.18,.7,pd*.2,pd*.12,1,j%2===0)}for(let j=0;j<5;j++){let xc=-4.8+j*2.4;archOpen(xc,-pd+.15,s*5.3,1.5,pd*.42,pd*.28,0)}for(let j=0;j<4;j++){let zc=-3+j*2;tube([s*6.24,-pd,zc],[s*6.24,-.1,zc],.11,.08,1,4)}}
+for(const a of [-1,1])for(const b of [-1,1]){ringTower(a*6.15,b*5.25,-pd,[[0,.62],[.22,.58],[pd*.7,.5],[pd*.75,.58],[pd+.18,.58],[pd+.3,.42]],8,0);spire(a*6.15,.3,b*5.25,.42,1.5*o.sK)}
+// Elevated faceted plinth, ceremonial stairs on both ends, nave and transepts.
+box(0,0,0,11.7,.68,8.6,0,5);cornice(0,.66,0,11.8,8.7,.09);box(0,.75,0,7.9,.38,7.5,0,5);cornice(0,1.1,0,8.0,7.6,.07);
+for(const s of [1,-1])for(let j=0;j<10;j++){let y=.105*j,z=s*(4.90-j*.145);box(0,y,z,2.75,.105,.29,0,4);cornice(0,y+.09,z+s*.1,2.76,.08,.025)}
+boxDoor(0,1.17,0,3.85,5.8,6.4,0,4,door);boxDoor(0,1.17,0,7.65,3.45,5.9,0,4,door);cornice(0,4.62,0,7.72,6.0);cornice(0,6.97,0,3.94,6.5);
+for(const s of [-1,1]){panel([0,8.70,-3.25],[0,8.70,3.25],[s*2,6.98,3.25],[s*2,6.98,-3.25],8,3,0);for(let j=0;j<o.nw;j++){let z=-2.28+j*4.56/(o.nw-1);windowG(z,4.90,s*1.94,1.0*4/o.nw+.0,1.16,.55,1,false);windowG(z,1.65,s*3.84,.92*4/o.nw,1.65,.61,1,j%2===0);tube([s*3.87,1.18,z-.69*4/o.nw],[s*3.87,4.64,z-.69*4/o.nw],.055,.048,1);}}
+for(const s of [-1,1]){let z=s*3.28;gable(0,6.9,z,4.03,1.77,s);rose(0,5.78,z+s*.03,1.08,o.pet);windowG(0,1.18,z+s*.07,1.65,1.58,1.05,0,true,true);archOpen(0,1.18,z+s*.10,1.77,1.60,1.06);archOpen(0,1.18,z+s*.19,2.02,1.64,1.15);
+ // the passage: stepped jamb arches inside the wall depth and crystal colonnettes flanking the doorway
+ archOpen(0,1.18,z-s*.06,1.6,1.56,1.0);archOpen(0,1.18,z-s*.30,1.62,1.56,1.0);for(const f of [-1,1]){tube([f*.9,1.17,z+s*.13],[f*.9,2.76,z+s*.13],.05,.04,1,5);tube([f*.96,1.17,z+s*.22],[f*.96,2.80,z+s*.22],.04,.035,1,5);spire(f*1.12,1.17,z+s*.3,.09,1.35)}
+ for(const x of [-2.91,2.91]){gable(x,4.62,z*.93,1.86,1.05,s);windowG(x,1.26,z*.94,1.08,2.1,.64,0,false);archOpen(x,1.22,z*.96,1.22,2.14,.68)}for(const x of [-1.52,1.52])windowG(x,4.0,z+s*.02,.42,.73,.3,0,true)}
+// Main crown and octagonal lantern on crossing (variable number of tiers and spire height).
+{let lv=[[0,1.10],[.15,1.17],[.35,.93],[1.30,.84],[1.42,.93]];for(let i=0;i<o.lan;i++){let b=1.42+i*.42;lv.push([b+.08,.86-.06*i],[b+.30,.80-.06*i],[b+.42,.88-.06*i])}ringTower(0,0,7.65,lv,8,0);const top=lv.at(-1);spire(0,7.65+top[0],0,1.08*top[1]/.93,2.65*o.sK)}
+for(const s of [-1,1])for(const z of [-2.70,2.70]){tower(s*2.10,z,1.10,6.6*o.tH,.55);tower(s*3.90,z, .75,4.75*o.tH2,.47);tower(s*5.55,z,.64,3.44*o.tH2,.37);}
+for(const s of [-1,1]){tower(s*2.1,0,4.65,3.25*o.tH,.40);tower(s*3.92,0,.75,4.22*o.tH2,.42);for(const z of [-2.7,0,2.7]){for(const [xa,xb,ya,yb] of [[2.12,3.9,5.85,4.9],[3.9,5.55,4.25,3.25]]){let pts=[];for(let j=0;j<=o.arcN;j++){let t=j/o.arcN;pts.push([s*mix(xa,xb,t),mix(ya,yb,t)+.75*o.arcA*Math.sin(Math.PI*t),z])}band(pts,.10,0);band(pts.map(p=>add(p,[0,.12,0])),.035,1);band(pts.map(p=>add(p,[0,-.10,0])),.025,1);for(let j=1;j<o.arcN;j+=2)tube(pts[j],add(pts[j],[0,.24,0]),.024,.017,1,3)}}}
+// Open outer galleries and railings.
+for(const z of [-3.95,3.95]){for(const s of [-1,1]){for(let j=0;j<o.gal;j++){let sp=2.76/o.gal,x=s*(3.1+sp/2-.46+j*sp),hw=Math.min(.46,sp*.5);let y=.73;archOpen(x,y,z,hw*1.8,.59,.41);tube([x-hw,y,z],[x-hw,1.83,z],.065,.06,1);tube([x+hw,y,z],[x+hw,1.83,z],.065,.06,1)}tube([s*2.62,1.82,z],[s*5.86,1.82,z],.045,.045,1);for(let j=0;j<12;j++){let x=s*(2.64+j*.29);tube([x,1.82,z],[x,2.08,z],.025,.025,1,3)}tube([s*2.62,2.09,z],[s*5.86,2.09,z],.045,.045,1)}}
+for(const s of [-1,1])for(const z of [-3.8,3.8]){for(const x of [1.62,5.75]){let X=s*x;ringTower(X,z,.7,[[0,.15],[.08,.17],[.18,.10],[.78,.08],[.88,.17]],5,1);ringTower(X,z,1.58,[[0,.15],[.17,.22],[.36,.13]],5,3);spire(X,1.94,z,.17,.48)}}
+// Interior: column arcades, pointed vault ribs and hanging lanterns along the passage (all above the deer).
+for(const s of [-1,1])for(let j=0;j<=4;j++){let z=-2.4+j*1.2;ringTower(s*1.08,z,1.17,[[0,.14],[.12,.12],[1.78,.09],[1.9,.15]],6,1)}
+for(let j=0;j<=4;j++){let z=-2.4+j*1.2;band(archPts(0,1.17,z,2.16,1.15,1.9),.045,1);band(archPts(0,1.17,z,2.0,1.05,1.95,0,.05),.022,1)}
+for(const s of [-1,1])for(let j=0;j<4;j++){let zc=-1.8+j*1.2;band(archPts(zc,1.17,s*1.08,1.1,.42,1.62,1),.035,1)}
+for(let j=0;j<4;j++){let z=-1.8+j*1.2;tube([0,4.6,z],[0,4.18,z],.012,.012,1,3);ringTower(0,z,3.92,[[0,.05],[.1,.12],[.2,.09],[.27,.04]],6,3);spire(0,4.19,z,.05,.25)}
+const C=kit.C;for(let i=0;i<C.length;i+=3){const x=C[i],y=C[i+1],z=C[i+2];C[i]=z*o.Sp;C[i+1]=o.D+y*.94*o.Sp;C[i+2]=x*o.sx*o.Sp}
+return kit;
+}
+
+
+function buildBridge(o,kit){
+const TAU=GTAU,sin=Math.sin,cos=Math.cos,min=Math.min,max=Math.max;let seed=o.seed;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+const tris=[];
+function tri(a,b,c,kind=0){if(Math.hypot(...cross(sub(b,a),sub(c,a)))>1e-7)kit.tri(a,b,c,Math.min(kind,3))}
+function quad(a,b,c,d,kind=0,seed=0){tri(a,b,c,kind,seed);tri(a,c,d,kind,seed+1);}
+function lerp(a,b,t){return a+(b-a)*t}
+function mix3(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]}
+const add=gadd,sub=gsub,mul=gmul,norm=gnorm,cross=gcross;
+function box(cx,cy,cz,w,h,d,kind=0){let x=w/2,y=h/2,z=d/2;
+ let p=[[cx-x,cy-y,cz-z],[cx+x,cy-y,cz-z],[cx+x,cy+y,cz-z],[cx-x,cy+y,cz-z],[cx-x,cy-y,cz+z],[cx+x,cy-y,cz+z],[cx+x,cy+y,cz+z],[cx-x,cy+y,cz+z]];
+ quad(p[0],p[1],p[2],p[3],kind);quad(p[4],p[7],p[6],p[5],kind);quad(p[0],p[4],p[5],p[1],kind+1);quad(p[1],p[5],p[6],p[2],kind);quad(p[2],p[6],p[7],p[3],kind+1);quad(p[4],p[0],p[3],p[7],kind);
+}
+function tube(a,b,ra,rb,kind=0,sides=6,tw=0){let dir=norm(sub(b,a)),up=Math.abs(dir[1])<.9?[0,1,0]:[1,0,0],u=norm(cross(dir,up)),v=norm(cross(u,dir));let A=[],B=[];for(let i=0;i<sides;i++){let ang=TAU*(i/sides)+tw,ca=cos(ang),sa=sin(ang);A.push(add(a,add(mul(u,ca*ra),mul(v,sa*ra))));B.push(add(b,add(mul(u,ca*rb),mul(v,sa*rb))));}for(let i=0;i<sides;i++){let j=(i+1)%sides;quad(A[i],A[j],B[j],B[i],kind,kind*97+i*7)} }
+function pointedArch(x1,x2,y0,stem,peak,z,thick,kind=1,bridgeDepth=.42,E=.62){
+  let pts=[]; const steps=10, mid=(x1+x2)/2, hw=(x2-x1)/2;
+  pts.push([x1,y0,z]); pts.push([x1,y0+stem,z]);
+  for(let i=0;i<=steps;i++){ let u=i/steps; let x=lerp(x1,mid,u); let yy=y0+stem+peak*Math.pow(u,E); pts.push([x,yy,z]); }
+  for(let i=1;i<=steps;i++){ let u=i/steps; let x=lerp(mid,x2,u); let yy=y0+stem+peak*Math.pow(1-u,E); pts.push([x,yy,z]); }
+  pts.push([x2,y0+stem,z]); pts.push([x2,y0,z]);
+  for(let i=0;i<pts.length-1;i++){ tube(pts[i],pts[i+1],thick,thick,kind,5); }
+  const inset=.17; if(thick>.06){ let q=[]; q.push([x1+inset,y0,z+bridgeDepth*.05]); q.push([x1+inset,y0+stem*.95,z+bridgeDepth*.05]);
+    for(let i=0;i<=steps;i++){ let u=i/steps; let x=lerp(x1+inset,mid,u); let yy=y0+stem*.95+peak*.84*Math.pow(u,E); q.push([x,yy,z+bridgeDepth*.05]); }
+    for(let i=1;i<=steps;i++){ let u=i/steps; let x=lerp(mid,x2-inset,u); let yy=y0+stem*.95+peak*.84*Math.pow(1-u,E); q.push([x,yy,z+bridgeDepth*.05]); }
+    q.push([x2-inset,y0+stem*.95,z+bridgeDepth*.05]); q.push([x2-inset,y0,z+bridgeDepth*.05]);
+    for(let i=0;i<q.length-1;i++) tube(q[i],q[i+1],thick*.43,thick*.43,kind+1,5);
+  }
+}
+function prismTower(x,y,z,h,r,kind=0){
+  box(x,y+h*.17,z,r*1.3,h*.34,.72,kind+1); box(x,y+h*.48,z,r,h*.34,.68,kind);
+  for(let s of [-1,1]){ tube([x+s*r*.56,y+h*.1,z-.26],[x+s*r*.46,y+h*.72,z-.18],.06,.04,1,5); tube([x+s*r*.56,y+h*.1,z+.26],[x+s*r*.46,y+h*.72,z+.18],.06,.04,1,5); }
+  box(x,y+h*.79,z,r*.76,h*.18,.58,kind+1); spire(x,y+h*.88,z,r*.42,h*.92*o.sK);
+}
+function spire(x,y,z,r,h){
+  let levels=[[0,r],[h*.18,r*.9],[h*.45,r*.6],[h*.8,r*.18],[h,.01]];
+  for(let i=0;i<levels.length-1;i++){
+    let [ya,ra]=levels[i],[yb,rb]=levels[i+1];
+    let A=[],B=[],n=4;
+    for(let k=0;k<n;k++){ let ang=TAU*(k+.125)/n; A.push([x+cos(ang)*ra,y+ya,z+sin(ang)*ra]); B.push([x+cos(ang+0.2)*rb,y+yb,z+sin(ang+0.2)*rb]); }
+    for(let k=0;k<n;k++){ let j=(k+1)%n; tri(A[k],A[j],B[j],2); tri(A[k],B[j],B[k],2); }
+  }
+  tube([x,y+h,z],[x,y+h+(h<0?-.22:.22),z],.04,.005,1,4);
+}
+function lamp(x,y,z,s=.18){ box(x,y,z,s*.6,s*.7,s*.6,3); tube([x,y-s*.55,z],[x,y-s*.04,z],.035,.03,1,5); tube([x,y+s*.35,z],[x,y+s*.66,z],.028,.02,1,5); spire(x,y+s*.7,z,s*.13,s*.23); }
+function crystalPanel(a,b,c,d,rows=1,cols=1,kind=0){ for(let r=0;r<rows;r++) for(let cl=0;cl<cols;cl++){
+  let u0=cl/cols,u1=(cl+1)/cols,v0=r/rows,v1=(r+1)/rows;
+  let p00=mix3(mix3(a,b,u0),mix3(d,c,u0),v0), p10=mix3(mix3(a,b,u1),mix3(d,c,u1),v0), p11=mix3(mix3(a,b,u1),mix3(d,c,u1),v1), p01=mix3(mix3(a,b,u0),mix3(d,c,u0),v1);
+  if(((r+cl)&1)==0){ tri(p00,p10,p11,kind); tri(p00,p11,p01,kind+2);} else { let m=[(p00[0]+p10[0]+p11[0]+p01[0])/4,(p00[1]+p10[1]+p11[1]+p01[1])/4,(p00[2]+p10[2]+p11[2]+p01[2])/4]; tri(p00,p10,m,kind); tri(p10,p11,m,kind+2); tri(p11,p01,m,kind); tri(p01,p00,m,kind+2);} }}
+function archPts(w,peak,stem,x,y0,depth=0){ // arch over the walkway, in the plane x=const, spanning z
+  const st=7,P=(zz,Y)=>[x+depth,y0+Y,zz],a=[P(-w/2,0)];for(let i=0;i<=st;i++){let u=i/st;a.push(P(-w/2+w/2*u,stem+peak*Math.pow(u,.59)))}for(let i=st-1;i>=0;i--){let u=i/st;a.push(P(w/2-w/2*u,stem+peak*Math.pow(u,.59)))}a.push(P(w/2,0));return a}
+function ribbon(pts,r,kind=1){for(let i=0;i<pts.length-1;i++)tube(pts[i],pts[i+1],r,r,kind,5)}
+
+box=kit.wrap(box);tube=kit.wrap(tube);pointedArch=kit.wrap(pointedArch);prismTower=kit.wrap(prismTower);spire=kit.wrap(spire);lamp=kit.wrap(lamp);crystalPanel=kit.wrap(crystalPanel);ribbon=kit.wrap(ribbon);
+const hw=o.hw,bridgeDepth=.58*hw/.55,DECK=4.34,gz=hw+.4;
+// span layout: m main arches (odd), two small end arches
+const widths=[];for(let i=0;i<o.m;i++){let c=Math.abs(i-(o.m-1)/2);widths.push((c===0?2.9:2.8*(1-.03*c))*o.kS)}
+const total=widths.reduce((a,b)=>a+b,0),Pend=total/2,piers=[];{let x=-Pend;piers.push(x);for(const w of widths){x+=w;piers.push(x)}}
+const centers=widths.map((w,i)=>piers[i]+w/2),endGate=Pend+1.85,half=endGate+.7;
+o.half=half;
+// floor deck
+box(0,4.25,0,2*half,.18,2*hw,0);
+// keel crystals under the deck and crystal fins beside the railings (never above the walkway)
+const xs=[-endGate,-(Pend+.45),...centers,Pend+.45,endGate];
+for(let i=0;i<xs.length-1;i++){
+  let x1=xs[i],x2=xs[i+1]; let top=4.18+(1-Math.abs((x1+x2)/2)/(endGate+.3))*.55;
+  crystalPanel([x1,3.3,-bridgeDepth*.9],[x2,3.7,-bridgeDepth*.9],[x2,4.14,-(hw-.06)],[x1,4.14,-(hw-.06)],1,2,0);
+  crystalPanel([x1,3.3,bridgeDepth*.9],[x2,3.7,bridgeDepth*.9],[x2,4.14,(hw-.06)],[x1,4.14,(hw-.06)],1,2,0);
+  let ft=DECK+.12+(top-4.18)*.5;
+  crystalPanel([x1,4.18,-(hw+.03)],[x2,4.18,-(hw+.03)],[x2,ft,-(hw+.10)],[x1,ft,-(hw+.10)],1,2,0);
+  crystalPanel([x1,4.18,(hw+.03)],[x2,4.18,(hw+.03)],[x2,ft,(hw+.10)],[x1,ft,(hw+.10)],1,2,0);
+}
+// arches and piers
+for(let x of piers){ box(x,2.0,0,.30,3.5,.68*hw/.55,1); spire(x,0.15,0,.12,.52); }
+const smallPiers=[-(Pend+1.2),Pend+1.2];
+for(let x of smallPiers){ box(x,2.0,0,.26,2.7,.64*hw/.55,1); spire(x,.15,0,.11,.50); }
+const az=hw-.12;
+function archFit(x1,x2,stem,peak,thick){let R=stem+peak,lim=4.12-1.18-thick;if(R>lim){let f=lim/R;stem*=f;peak*=f}for(const z of [-az,az]) pointedArch(x1,x2,1.18,stem,peak,z,thick,1,bridgeDepth,o.arcE)}
+archFit(smallPiers[0],piers[0],.28,1.2,.095);archFit(piers.at(-1),smallPiers[1],.28,1.2,.095);
+for(let i=0;i<widths.length;i++){let c=Math.abs(i-(o.m-1)/2),w=widths[i];if(c===0)archFit(piers[i],piers[i+1],.92,2.62*w/2.9,.13);else archFit(piers[i],piers[i+1],.6,2.2*w/2.8,.12)}
+// walkway railings and posts (at the deck edges)
+const rz=hw-.08;
+for(let z of [-rz,rz]){ tube([-half+.1,4.4,z],[half-.1,4.4,z],.035,.035,1,5); tube([-half+.12,4.88,z],[half-.12,4.88,z],.03,.03,1,5); for(let x=-half+.4;x<=half-.39;x+=o.post) tube([x,4.41,z],[x,4.86,z],.015,.015,1,4); }
+// upper ridge crests, now on both sides of the walkway instead of over it
+const rx=endGate-.3,rn=2*o.m+5;
+for(let z of [-(hw+.08),hw+.08]){ let pts=[];for(let i=0;i<=rn;i++){let x=-rx+2*rx*i/rn,t=Math.abs(x)/rx;pts.push([x,4.92+1.14*Math.pow(1-t,o.ridgeE),z])} for(let i=0;i<pts.length-1;i++) tube(pts[i],pts[i+1],.05,.05,1,5); }
+// gates: every former centre-line tower becomes a pair of towers beside the walkway joined by a pointed portal high above the deer
+const gates=[{x:-endGate,y:0,h:5.5*o.tK,r:1.05},{x:endGate,y:0,h:5.5*o.tK,r:1.05}];
+for(const xc of centers){let c=1-Math.abs(xc)/Pend;gates.push({x:xc,y:2.55+.73*c,h:(3.35+.8*c)*o.tK,r:.62+.1*c})}
+gates.sort((a,b)=>a.x-b.x);
+for(const g of gates){
+  for(const s of [-1,1]){prismTower(g.x,g.y,s*gz,g.h,g.r,0);
+    if(g.y>0){spire(g.x,g.y,s*gz,g.r*.32,-1.25);tube([g.x,g.y+.1,s*gz],[g.x-.35,3.45,s*(hw-.12)],.05,.04,1,5);tube([g.x,g.y+.1,s*gz],[g.x+.35,3.45,s*(hw-.12)],.05,.04,1,5)}
+    if(o.crown)  {const n=6,yy=g.y+g.h*.79+g.h*.18,rr=g.r*.62;for(let i=0;i<n;i++){let a=TAU*i/n,b=TAU*(i+1)/n;tube([g.x+rr*cos(a),yy,s*gz+rr*sin(a)*.55],[g.x+rr*cos(b),yy,s*gz+rr*sin(b)*.55],.03,.03,1,4)}}
+  }
+  const st=2.05,pk=.5+.15*Math.min(1,g.h/5),w=2*(gz-.36);
+  ribbon(archPts(w,pk,st,g.x,DECK),.06,1);ribbon(archPts(w-.14,pk*.9,st,g.x,DECK,.13),.035,1);ribbon(archPts(w-.14,pk*.9,st,g.x,DECK,-.13),.035,1);
+  const top=DECK+st+pk+.2;tube([g.x,top,-gz],[g.x,top,gz],.05,.05,1,5);tube([g.x,top+.16,-gz*.8],[g.x,top+.16,gz*.8],.03,.03,1,5);spire(g.x,top,0,.12,.75);lamp(g.x,DECK+st+pk-.16,0,.22);
+}
+// connections between neighbouring gate tops, along the tower lines
+for(let z of [-gz,gz]) for(let i=0;i<gates.length-1;i++){const a=gates[i],b=gates[i+1];tube([a.x,a.y+a.h*.93,z],[b.x,b.y+b.h*.93,z],.07,.06,1,5);}
+// crystal underhangs
+for(let x of [...piers,...centers]){ spire(x,1.0,0,.10,.55); }
+for(let x of smallPiers) spire(x,.98,0,.085,.5);
+// lamps on posts beside the walkway
+for(let i=0;i<gates.length-1;i++){const a=gates[i].x,b=gates[i+1].x;for(let q=1;q<=o.lampN;q++){const x=a+(b-a)*q/(o.lampN+1);for(const s of [-1,1]){const z=s*(hw+.16);tube([x,4.34,z],[x,5.12,z],.03,.025,1,5);lamp(x,5.33,z,.34)}}}
+// base reflections anchors (small feet)
+for(let x of [-endGate,...piers,endGate]) box(x,.1,0,.4,.2,.62*hw/.55,4);
+for(const x of [...smallPiers,...piers]){for(const y of [1.2,3.4])tube([x,y,-(hw-.13)],[x,y,(hw-.13)],.052,.052,1,5);}
+const C=kit.C;for(let i=0;i<C.length;i++)C[i]*=o.Sb;kit.half=half*o.Sb;return kit;
+}
+
+return {buildPalace,buildBridge};
+});
+
+/* World elements for META ARCHITECTURE SYSTEM (MIT, META GAMES): the pieces that tie approved palaces and
+   bridges into a whole world, drawn after the crystal-world sketch.
+   buildTerrace: a plaza on terraced, faceted dark-crystal cliffs that step down into the water, with a
+   balustrade, lanterns, walkway arms toward each linked neighbour, an optional gargoyle-dragon on a pillar,
+   plus side data: waterfall sheets with mist at the foot, and instanced props (crystal plants and blooms,
+   red banners, hanging crystal vines, lanterns hanging on chains from gold brackets and hook posts).
+   Every primitive is wrapped with kit.wrap so Z-GUARD knows which part each face belongs to.
+   Kinds: 0 stone/floor, 1 gold or wood trim, 2 stained glass, 3 lamp, 5 dark crystal. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.WorldElements=factory()})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+const TAU=Math.PI*2,add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(a[0],a[1],a[2])||1));
+const DIRA=[0,Math.PI/2,Math.PI,-Math.PI/2];// E N W S as angles in the x-z plane (x=cos, z=sin)
+const angDist=(a,b)=>{let d=Math.abs(((a-b)%TAU+TAU)%TAU);return Math.min(d,TAU-d)};
+
+// o: {seed, R plaza radius, h plaza height, arms:[{d,len}], hub:-1|dir, gargoyle:bool, falls:n, plants:n, big:0..1, chapels:n}
+function buildTerrace(o,kit){
+  let seed=(o.seed|0)||1;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  const R=o.R,h=o.h,arms=o.arms||[],tri=(a,b,c,k)=>kit.tri(a,b,c,k);
+  const armAng=arms.map(a=>DIRA[a.d]),gap=Math.atan2(1.95,R)+.08,inGap=t=>armAng.some(a=>angDist(a,t)<gap);
+  const quad=(a,b,c,d,k,split)=>{if(split){let p=mul(add(add(a,b),add(c,d)),.25);p=add(p,mul(sub(b,a),(rnd()-.5)*.4));p=add(p,mul(sub(d,a),(rnd()-.5)*.4));tri(a,b,p,k);tri(b,c,p,k);tri(c,d,p,k);tri(d,a,p,k)}else{tri(a,b,c,k);tri(a,c,d,k)}};
+  const box=kit.wrap((x,y,z,w,hh,d,k,yaw=0)=>{const c=Math.cos(yaw),s=Math.sin(yaw),P=(dx,dy,dz)=>[x+dx*c-dz*s,y+dy,z+dx*s+dz*c],
+    q=[P(-w/2,0,-d/2),P(w/2,0,-d/2),P(w/2,0,d/2),P(-w/2,0,d/2)],u=q.map(p=>add(p,[0,hh,0]));for(let i=0;i<4;i++)quad(q[i],q[(i+1)%4],u[(i+1)%4],u[i],k);quad(u[0],u[1],u[2],u[3],k)});// no bottom face: it sits on a floor (would z-fight) and is never seen
+  const tube=kit.wrap((a,b,r,k,n=4)=>{const ax=norm(sub(b,a)),u=norm(cross(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),v=cross(ax,u),Rg=(p,i)=>add(p,add(mul(u,r*Math.cos(TAU*i/n+.4)),mul(v,r*Math.sin(TAU*i/n+.4))));for(let i=0;i<n;i++)quad(Rg(a,i),Rg(a,i+1),Rg(b,i+1),Rg(b,i),k)});
+  const lamp=kit.wrap((x,y,z,s)=>{const top=[x,y+s*2.1,z],bot=[x,y,z],m=[0,1,2,3,4,5].map(i=>[x+s*.62*Math.cos(TAU*i/6),y+s*.95,z+s*.62*Math.sin(TAU*i/6)]);for(let i=0;i<6;i++){tri(bot,m[i],m[(i+1)%6],3);tri(top,m[(i+1)%6],m[i],3)}
+    const c=[0,1,2,3].map(i=>[x+s*.3*Math.cos(TAU*i/4+.78),y+s*2.1,z+s*.3*Math.sin(TAU*i/4+.78)]),tp=[x,y+s*2.75,z];for(let i=0;i<4;i++)tri(c[i],c[(i+1)%4],tp,1)});
+  const props=[],falls=[];
+  // gold vase balusters between rail posts (ATLAS prop type 5): 3 per span, seed from position, no rnd() so the layout never shifts
+  const vases=(a,b,yaw)=>{for(const f of [.25,.5,.75]){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;props.push(x,h,z,1,yaw,(Math.abs(x*7.13+z*3.71))%1,5,0)}};
+  const lanternPost=kit.wrap((x,z,hh,yaw,banner,out)=>{box(x,h,z,.34,.28,.34,1,yaw);box(x,h+.28,z,.2,hh,.2,1,yaw);lamp(x,h+.28+hh,z,.26);
+    if(banner)props.push(x,h+.28+hh-.35,z,1.05+.25*rnd(),yaw,rnd(),1,0);
+    // a gold bracket reaching outward, a lantern hanging on a chain from its end (prop type 3)
+    if(out){const y=h+.28+hh-.14,e=[x+out[0]*.78,y,z+out[1]*.78];tube([x,y,z],e,.045,1);tube([x,y-.32,z],[x+out[0]*.4,y,z+out[1]*.4],.03,1);props.push(e[0],y-.02,e[2],.85+.2*rnd(),yaw,rnd(),3,0)}});
+
+  // 1. cliff: rings stepping down and out (plaza lip, two ledges, foot under the water), faceted, dark crystal
+  const n=16,ang=Array.from({length:n},(_,i)=>TAU*(i+.5)/n+(rnd()-.5)*.16),jit=ang.map(()=>.94+.12*rnd());
+  const prof=[[0,h],[.2,h-.6],[.6,h*.64],[3.4,h*.64-.25],[3.9,h*.34],[6.6,h*.34-.3],[7.3,-1.4]];
+  const ring=(k)=>ang.map((t,i)=>{const r=(R+prof[k][0])*(k<2?1:jit[i]*(1+.05*Math.sin(i*2.3+k))),y=prof[k][1]+(k>1&&k<6?(rnd()-.5)*.35:0);return [r*Math.cos(t),y,r*Math.sin(t)]});
+  const rings=prof.map((_,k)=>ring(k));
+  // crags: inner rows of a cliff face bulge out by a hash of (column, row) - shared by both neighbours, no rnd() call,
+  // so the world layout does not move; every other column juts further -> vertical crystal ridges as on the etalon
+  const crag=(p,i,A,r,rows)=>{if(r>=rows)return p;const q=(Math.sin((i%n)*12.9898+r*78.233+rows*3.7+A[0][1]*.37)*43758.5453)%1,s=1+(.035+.06*Math.abs(q))*((i%2)?1.6:.6)*Math.sin(Math.PI*r/rows);return [p[0]*s,p[1],p[2]*s]};
+  const cliff=kit.wrap((A,B,rows)=>{for(let i=0;i<n;i++){const a=A[i],b=A[(i+1)%n],c=B[(i+1)%n],d=B[i];let pa=a,pb=b;
+    for(let r=1;r<=rows;r++){const f=r/rows,j=r<rows?(rnd()-.5)*.5:0,pd=crag(add(add(mul(a,1-f),mul(d,f)),[j,0,-j]),i,A,r,rows),pc=crag(add(add(mul(b,1-f),mul(c,f)),[-j*.6,0,j*.6]),i+1,A,r,rows);quad(pa,pb,pc,pd,5,true);pa=pd;pb=pc}}});
+  for(let k=0;k<prof.length-1;k++){const dy=Math.abs(prof[k][1]-prof[k+1][1]);cliff(rings[k],rings[k+1],Math.max(1,Math.min(4,Math.round(dy/3.2))))}
+
+  // 2. plaza top (floor material) and its kerb
+  const top=kit.wrap(()=>{const c=[0,h,0];for(let i=0;i<n;i++)tri(c,rings[0][i],rings[0][(i+1)%n],0)});top();
+
+  // 3. balustrade around the rim, open where an arm leaves; lantern posts with banners at every opening
+  const bal=kit.wrap(()=>{const rr=R-.38,steps=Math.round(TAU*rr/1.5);let prev=null;
+    for(let s=0;s<=steps;s++){const t=TAU*s/steps;if(inGap(t)){prev=null;continue}const x=rr*Math.cos(t),z=rr*Math.sin(t);box(x,h,z,.16,.95,.16,1,t);
+      const p=[x,h+.98,z];if(prev){tube(prev,p,.07,1);vases(prev,p,t)}prev=p}});bal();
+  for(const a of armAng)for(const sg of [-1,1]){const t=a+sg*gap,rr=R-.38;lanternPost(rr*Math.cos(t),rr*Math.sin(t),2.3,a,true)}
+
+  // 4. walkway arms toward linked neighbours: deck at plaza height, rails, lanterns, crystal piers to the water
+  for(const arm of arms){if(arm.len<=.05)continue;const a=DIRA[arm.d],ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux,s0=R-1.3,s1=R+arm.len,hw=1.75;
+    const P=(s,w,y)=>[ux*s+vx*w,y,uz*s+vz*w];
+    kit.wrap(()=>{quad(P(s0,-hw,h),P(s1,-hw,h),P(s1,hw,h),P(s0,hw,h),0);for(const w of [-hw,hw])quad(P(s0,w,h),P(s1,w,h),P(s1,w,h-.75),P(s0,w,h-.75),0);quad(P(s0,-hw,h-.75),P(s1,-hw,h-.75),P(s1,hw,h-.75),P(s0,hw,h-.75),0)})();
+    for(const w of [-hw+.17,hw-.17]){const rail=kit.wrap(()=>{let prev=null;const m=Math.max(1,Math.round((s1-R-.3)/1.5));for(let i=0;i<=m;i++){const s=R+.3+(s1-R-.3)*i/m,p=P(s,w,h);box(p[0],h,p[2],.16,.95,.16,1,a);const q=[p[0],h+.98,p[2]];if(prev){tube(prev,q,.07,1);vases(prev,q,a)}prev=q}});if(s1-R>1.2)rail()}
+    for(let s=R+7;s<s1-1.5;s+=7.5)for(const w of [-hw+.17,hw-.17]){const p=P(s,w,h),sg=Math.sign(w);lanternPost(p[0],p[2],1.9,a,false,[vx*sg,vz*sg])}
+    // crystal vines hang from the deck edges over the drop (prop type 2): air below, nothing on the walk
+    for(let s=R+1.6;s<s1-1;s+=1.7+rnd()*1.1)for(const w of [-hw-.07,hw+.07])if(rnd()<.75){const p=P(s,w,h-.05);props.push(p[0],p[1],p[2],1.6+.9*rnd(),a,rnd(),2,0)}
+    for(let s=R+5.2;s<s1-.8;s+=6.5){const p=P(s,0,0);box(p[0],-1.4,p[2],1.1,h-.75+1.4+.08,1.1,5,a)}}
+
+  // 5. gargoyle-dragon on a pillar at a landmark node, on the outer ledge between arms
+  let gargT=null;if(o.gargoyle){let t=Math.PI/4;for(let i=0;i<8&&inGap(t);i++)t+=Math.PI/2;const rr=R+2.2,x=rr*Math.cos(t),z=rr*Math.sin(t),y0=h*.64-.3,ph=h-y0+3.2;
+    kit.wrap(()=>{const nn=8,lv=[[0,1.05],[ph*.08,.9],[ph*.92,.78],[ph,.98],[ph+.35,1.05]];let pr=null;for(const [yy,r] of lv){const rg=Array.from({length:nn},(_,i)=>[x+r*Math.cos(TAU*i/nn),y0+yy,z+r*Math.sin(TAU*i/nn)]);if(pr)for(let i=0;i<nn;i++)quad(pr[i],pr[(i+1)%nn],rg[(i+1)%nn],rg[i],yy>ph*.9||yy<ph*.1?1:5);pr=rg}const c=[x,y0+ph+.35,z];for(let i=0;i<nn;i++)tri(pr[i],pr[(i+1)%nn],c,1)})();
+    dragon(kit,[x,y0+ph+.35,z],t+Math.PI,1.25,rnd,quad,tri);gargT=t}
+
+  // 5b. two hook posts on the first ledge, each with a lantern hanging from its arm (as on the sketch's right ledge)
+  for(let i=0,tries=0;i<2&&tries<30;tries++){const t=rnd()*TAU;if(inGap(t)||(gargT!==null&&angDist(t,gargT)<.6))continue;i++;const r=R+2.3,ux=Math.cos(t),uz=Math.sin(t),x=r*ux,z=r*uz,y0=h*.64-.25,top=y0+2.7;
+    kit.wrap(()=>{tube([x,y0-.25,z],[x,top,z],.075,1,5);tube([x,top,z],[x+ux*.85,top,z+uz*.85],.045,1);tube([x,top-.4,z],[x+ux*.45,top,z+uz*.45],.03,1);lamp(x,top+.02,z,.12)})();
+    props.push(x+ux*.85,top-.02,z+uz*.85,.9+.2*rnd(),t,rnd(),3,0)}
+
+  // 6. waterfalls from the rim over both ledges into the water (side data: x,y,z,u,v,len per vertex)
+  const fallN=o.falls||0;for(let f=0,tries=0;f<fallN&&tries<20;tries++){const t=rnd()*TAU;if(inGap(t)||armAng.some(a=>angDist(a,t)<gap+.35))continue;f++;
+    const w=2.6+rnd()*2.4,ux=Math.cos(t),uz=Math.sin(t),tx=-uz,tz=ux,sheets=[[R+.95,h-.4,h*.64-.25],[R+4.25,h*.64-.3,h*.34-.3],[R+7.65,h*.34-.35,-.05]];
+    for(const [r,y0,y1] of sheets){const ww=w*(1+.25*(r-R)/7),L=y0-y1,p=(s,y)=>[ux*r+tx*s*ww/2,y,uz*r+tz*s*ww/2],A=p(-1,y0),B=p(1,y0),C=p(1,y1),D=p(-1,y1);
+      falls.push(...A,0,0,L,...B,1,0,L,...C,1,1,L,...A,0,0,L,...C,1,1,L,...D,0,1,L)}
+    // mist where the water lands: two crossed soft sheets (L=-1 marks mist for the shader)
+    const mr=R+8.05,mw=w*1.25+1.1,mc=[ux*mr,0,uz*mr];for(const [ax,az] of [[tx,tz],[ux,uz]]){const q=(s,y)=>[mc[0]+ax*s*mw/2,y,mc[2]+az*s*mw/2];
+      falls.push(...q(-1,1.9),0,0,-1,...q(1,1.9),1,0,-1,...q(1,-.1),1,1,-1,...q(-1,1.9),0,0,-1,...q(1,-.1),1,1,-1,...q(-1,-.1),0,1,-1)}}
+
+  // 7. crystal plants and open crystal blooms on the ledges and at the waterline
+  //    (instanced, 8 floats: x,y,z,scale,yaw,seed,type,0; types 0 plant, 1 banner, 2 vine, 3 hanging lantern, 4 bloom)
+  const big=o.big||.22; // share of large glowing crystal clusters (location type: grotto has more)
+  const plants=(r0,r1,y,count)=>{for(let i=0,tries=0;i<count&&tries<40;tries++){const t=rnd()*TAU;if(inGap(t))continue;i++;const r=r0+(r1-r0)*rnd();const bl=rnd()<.35,k=rnd();props.push(r*Math.cos(t),y,r*Math.sin(t),bl?.8+.8*k:k>1-big?2.4+1.3*(k-1+big)/big:.7+1.6*k,rnd()*TAU,rnd(),bl?4:0,0)}};
+  plants(R+1.1,R+3.1,h*.64-.3,o.plants||7);plants(R+4.4,R+6.3,h*.34-.4,(o.plants||7)+2);plants(R+7.6,R+8.6,-.15,5);
+  // 8. small gothic chapels on the first ledge with a lit pointed window facing out (as on the sketch's cliffs);
+  //    built last so the rnd() sequence of everything above is unchanged
+  const chapel=kit.wrap((t,y)=>{const r=R+2.1,ux=Math.cos(t),uz=Math.sin(t),vx=-uz,vz=ux,x=ux*r,z=uz*r,W=1.5,D=1.9,H=1.7,RH=1.05,
+    P=(a,b,yy)=>[x+ux*a+vx*b,y+yy,z+uz*a+vz*b];box(x,y,z,W,H,D,4,t);
+    const f1=P(-W/2,-D/2,H),f2=P(W/2,-D/2,H),f3=P(W/2,D/2,H),f4=P(-W/2,D/2,H),r1=P(-W/2,0,H+RH),r2=P(W/2,0,H+RH);
+    quad(f1,f2,r2,r1,0);quad(f3,f4,r1,r2,0);tri(f2,f3,r2,0);tri(f4,f1,r1,0);
+    const sp=P(W*.15,0,H+RH),st=P(W*.15,0,H+RH+1.25);tube(sp,st,.07,1);tri(P(W*.15-.12,-.12,H+RH+1.05),P(W*.15+.12,.12,H+RH+1.05),st,1);
+    const o2=W/2+.03,wa=P(o2,-.3,.45),wb=P(o2,.3,.45),wc=P(o2,.3,1.15),wd=P(o2,-.3,1.15),wt=P(o2,0,1.5);quad(wa,wb,wc,wd,3);tri(wd,wc,wt,3);
+    const o3=o2+.02,g1=P(o3,-.36,.4),g2=P(o3,.36,.4);tube(g1,P(o3,-.36,1.15),.035,1);tube(g2,P(o3,.36,1.15),.035,1);tube(P(o3,-.36,1.15),P(o3,0,1.56),.035,1);tube(P(o3,.36,1.15),P(o3,0,1.56),.035,1)});
+  const nCh=o.chapels===undefined?1:o.chapels;for(let c=0,tries=0;c<nCh&&tries<20;tries++){const t=rnd()*TAU;if(inGap(t)||armAng.some(a=>angDist(a,t)<gap+.3))continue;c++;chapel(t,h*.64-.2)}
+  return {props:new Float32Array(props),falls:new Float32Array(falls)};
+}
+
+// A crouching gargoyle-dragon from lofted rings (body, neck, head, tail) and folded crystal wings (stained glass).
+function dragon(kit,base,yaw,S,rnd,quad,tri){const c=Math.cos(yaw),s=Math.sin(yaw),W=p=>[base[0]+(p[0]*c-p[2]*s)*S,base[1]+p[1]*S,base[2]+(p[0]*s+p[2]*c)*S];
+  const loft=kit.wrap((sec,k,nn=7)=>{let pr=null;for(let j=0;j<sec.length;j++){const [p,r1,r2]=sec[j],q=sec[Math.min(j+1,sec.length-1)][0],o=sec[Math.max(j-1,0)][0],ax=norm(sub(q,o)),u=norm(cross(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),v=cross(ax,u);
+      const rg=Array.from({length:nn},(_,i)=>{const t=TAU*i/nn;return W(add(p,add(mul(u,r1*Math.cos(t)),mul(v,r2*Math.sin(t)))))});if(pr)for(let i=0;i<nn;i++)quad(pr[i],pr[(i+1)%nn],rg[(i+1)%nn],rg[i],k);pr=rg}
+    const tip=W(sec[sec.length-1][0]);for(let i=0;i<nn;i++)tri(pr[i],pr[(i+1)%nn],tip,k)});
+  loft([[[ .55,.35,0],.05,.05],[[.35,.45,0],.3,.26],[[0,.55,0],.38,.32],[[-.35,.62,0],.33,.28],[[-.55,.8,0],.2,.18],[[-.62,1.15,0],.15,.14],[[-.72,1.38,0],.17,.15],[[-1.0,1.42,0],.13,.11],[[-1.2,1.38,0],.04,.05]],5);
+  loft([[[.5,.38,0],.16,.14],[[.85,.25,.15],.11,.1],[[1.05,.05,.35],.08,.07],[[.95,-.25,.5],.05,.05],[[.75,-.45,.45],.01,.01]],5,5);
+  for(const sd of [-1,1]){loft([[[-.3,.5,.2*sd],.1,.09],[[-.42,.2,.28*sd],.08,.07],[[-.5,0,.26*sd],.05,.05]],5,5);loft([[[.3,.45,.18*sd],.12,.1],[[.35,.15,.27*sd],.09,.08],[[.28,0,.25*sd],.05,.05]],5,5);
+    loft([[[-.78,1.45,.06*sd],.04,.04],[[-.7,1.68,.12*sd],.03,.03],[[-.55,1.8,.16*sd],.005,.005]],1,4);
+    kit.wrap(()=>{const r=[-.1,.7,.25*sd],tips=[[.35,1.55,.75*sd],[.65,1.15,1.0*sd],[.75,.75,.9*sd],[.6,.45,.55*sd]],bones=tips.map(p=>W(p)),root=W(r);
+      for(let i=0;i<tips.length-1;i++){tri(root,bones[i],bones[i+1],2)}for(const b of bones){const m=mul(add(root,b),.5);quad(root,add(root,[0,.03*S,0]),add(b,[0,.03*S,0]),b,1)}})();
+    loft([[[-.86,1.42,.07*sd],.035,.035],[[-.9,1.42,.075*sd],.03,.03]],3,4)}
+  loft([[[-.86,1.43,.07],.03,.03],[[-.9,1.43,.075],.025,.025]],3,4);
+}
+
+return {buildTerrace,DIRA};
+});
+
+// Worker kitchen of the crystal-deer route: element -> levels/tiers -> Z-GUARD -> micro-glow points -> Int16.
+// Runs in a Web Worker (and in the page as a fallback, and in Node for tests). Needs ArchSys + CrystalElements.
+const LV=3.0;// one level of the network, route units
+function rotY(C,yaw,stride){if(!yaw)return;const c=Math.cos(yaw),s=Math.sin(yaw);for(let i=0;i<C.length;i+=stride){const x=C[i],z=C[i+2];C[i]=x*c+z*s;C[i+2]=-x*s+z*c}}
+// Variety guard (META INFINITE ARCHITECTURE rule): a new piece must differ from the last 3 of its family by
+// Jaccard >= .13 of occupied cells 24x18x14 of the element itself; else the next offered variant (d.alt) is tried.
+const RECENT={bridge:[],palace:[]},MIN_J=.13;
+function pickElement(d,isBridge){const A=ArchSys,E=CrystalElements,fam=isBridge?'bridge':'palace',opts=[d.p].concat(d.alt||[]);let best=null;
+  for(let i=0;i<opts.length;i++){const kit=A.createKit();(isBridge?E.buildBridge:E.buildPalace)(Object.assign({},opts[i]),kit);
+    const f=A.fingerprint(kit).cells,dist=RECENT[fam].length?Math.min(...RECENT[fam].map(g=>A.jaccard(f,g))):1;
+    if(!best||dist>best.dist)best={kit,f,dist,i};if(dist>=MIN_J)break}
+  RECENT[fam].push(best.f);if(RECENT[fam].length>3)RECENT[fam].shift();return best}
+function segmentKit(d){const A=ArchSys,isBridge=d.type==='bridge'||d.type==='sidebridge',pick=pickElement(d,isBridge),kit=pick.kit;
+  const D=d.D,hIn=(d.Lin||0)*LV,hOut=(isBridge?(d.Lout||0):(d.Lin||0))*LV,half=isBridge?kit.half:d.half;
+  // deck height along the walk: entry at local x=+half, exit at -half (the route runs toward -X)
+  const deck=isBridge?(x=>D+hOut+(hIn-hOut)*A.sst(-.72*half,.72*half,x)):(()=>D+hIn);
+  if(hIn!==hOut){// only long parts follow the slope vertex by vertex, so only they need finer edges
+    const info=A.partInfo(kit),long=l=>{const o=info.outer[l];return info.bb[o*6+3]-info.bb[o*6]>=3};A.subdivide(kit,2.4,(a,b,c,k,l)=>long(l))}
+  if(hIn||hOut||d.tier)A.deckRemap(kit,D,deck,{rigid:3,tier:d.tier||null});
+  return {kit,deck,half,isBridge,variant:pick.i,dist:pick.dist};
+}
+function buildSegment(d){const t0=Date.now(),A=ArchSys;const {kit,half,variant,dist}=segmentKit(d);
+  const z=A.zguard(kit,{eps:.012,snap:512});
+  const glow=A.glowPoints(kit,{seed:(d.id%997)*.618,rate:.028,lift:.04});
+  const panels=A.materialTags(kit,{from:1,to:4,thin:.7});
+  rotY(kit.C,d.yaw||0,3);rotY(glow,d.yaw||0,4);
+  const r=A.pack(kit);r.glow=A.packPoints(glow);r.gn=glow.length/4;r.z=z;r.panels=panels;r.half=half;r.variant=variant;r.dist=+dist.toFixed(3);r.ms=Date.now()-t0;r.id=d.id;return r}
+if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof module==='undefined'){self.onmessage=e=>{const r=buildSegment(e.data);self.postMessage(r,[r.buf.buffer,r.glow.buffer])}}
+if(typeof module!=='undefined')module.exports={buildSegment,segmentKit,LV,RECENT};
+
+// Worker kitchen of the crystal world: one piece per request, built off the main thread.
+// node -> terrace on crystal cliffs (WorldElements) ; edge or landmark -> approved palace/bridge through the
+// crystal-deer glue (segmentKit: levels, ramps, tiers, variety guard) ; then Z-GUARD, spire-tip flares, micro-glow points,
+// material tags, Int16 pack and a bounding box for frustum culling. Needs ArchSys, CrystalElements,
+// WorldElements and the crystal-deer glue (buildSegment) loaded before it.
+function bounds(buf){let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<buf.length;i+=4)for(let k=0;k<3;k++){const v=buf[i+k]/512;if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}return a.concat(b)}
+function buildPiece(d){const t0=Date.now(),A=ArchSys;let r;
+  if(d.kind==='node'){const kit=A.createKit(),side=WorldElements.buildTerrace(d.t,kit);
+    const z=A.zguard(kit,{eps:.012,snap:512}),glow=A.glowPoints(kit,{seed:(d.num%997)*.618,rate:.022,lift:.04,kinds:[0,2,3,5]}),panels=A.materialTags(kit,{from:1,to:4,thin:.7});
+    r=A.pack(kit);r.glow=A.packPoints(glow);r.gn=glow.length/4;r.z=z;r.panels=panels;r.props=side.props;r.falls=side.falls}
+  else{// approved palace or bridge, same steps as buildSegment, plus spire-tip flares put first so far LOD bands keep them
+    const {kit}=segmentKit(Object.assign({},d,{id:d.num})),z=A.zguard(kit,{eps:.012,snap:512}),tips=A.tipPoints(kit,{kinds:[1,2],seed:d.num%113}),
+      glow=tips.concat(A.glowPoints(kit,{seed:(d.num%997)*.618,rate:.028,lift:.04})),panels=A.materialTags(kit,{from:1,to:4,thin:.7});
+    rotY(kit.C,d.yaw||0,3);rotY(glow,d.yaw||0,4);r=A.pack(kit);r.glow=A.packPoints(glow);r.gn=glow.length/4;r.tn=tips.length/4;r.z=z;r.panels=panels;r.props=new Float32Array(0);r.falls=new Float32Array(0)}
+  if(!r.tn)r.tn=0;
+  r.bb=bounds(r.buf);r.key=d.key;r.ms=Date.now()-t0;return r}
+if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof module==='undefined'){self.onmessage=e=>{const r=buildPiece(e.data);self.postMessage(r,[r.buf.buffer,r.glow.buffer,r.props.buffer,r.falls.buffer])}}
+if(typeof module!=='undefined')module.exports={buildPiece,bounds};
+
+</script>
+<script>/* META ARCHITECTURE SYSTEM — world v1.0.0 (MIT, META GAMES).
+   Turns a set of approved elements into a whole open world the hero can run across:
+   an endless deterministic grid of terraces (nodes) joined by palaces and bridges (edges),
+   a wandering walk over that graph with rounded turns, ground height anywhere, and the
+   META HYBRID ATLAS LITHIUM streaming side: pieces loaded nearest-first under a budget,
+   freed behind with hysteresis, six distance LOD bands and frustum culling.
+   No dependencies; runs in a Worker, in Node (tests) and in the page. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ArchWorld=factory()})(typeof self!=='undefined'?self:this,function(){
+'use strict';
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function hash(x){const q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)}
+function rng(s){s|=0;return ()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296}
+// E N W S. An element runs toward its local -X; yaw turns it so that it runs along the edge from a to b.
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+
+// ---------------- WORLD GRAPH ----------------
+// cfg: {G cell size, levels, seed, spine (every spine-th column links all rows), north (chance of other
+//       north links), hub (chance of a landmark at a node with a free side), edgeType({a,b,la,lb,h,key})->{type,half,...}}
+// Guarantees: every node is reachable (rows are chains, spine columns tie the rows), and neighbours differ
+// by at most one level (the level field changes by less than one level per cell), so one ramp always fits.
+function createWorld(cfg){
+  const G=cfg.G,L=cfg.levels||3,sd=cfg.seed||1,spine=cfg.spine||4,north=cfg.north==null?.45:cfg.north,hubP=cfg.hub==null?.14:cfg.hub;
+  const H=(i,j,k)=>hash(i*12.9898+j*78.233+k*37.719+sd*.61803);
+  const fa=3.1/Math.max(1,L-1),fb=3.4/Math.max(1,L-1);
+  const field=(i,j)=>.5+.5*(.55*Math.sin(fa*i+sd+.35*Math.sin(.23*j))+.45*Math.sin(fb*j+1.3*sd+.3*Math.sin(.19*i)));
+  const level=(i,j)=>clamp(Math.round(field(i,j)*(L-1)),0,L-1);
+  const hasN=(i,j)=>(((i%spine)+spine)%spine)===0||H(i,j,1)<north;
+  const has=(i,j,d)=>d===0||d===2?true:d===1?hasN(i,j):hasN(i,j-1);
+  const ecache=new Map(),ncache=new Map();
+  function edge(i,j,d){let a=[i,j],b=[i+DIRS[d][0],j+DIRS[d][1]];if(d>=2){const t=a;a=b;b=t}const c=d%2,key='e'+a[0]+','+a[1]+','+c;
+    let e=ecache.get(key);if(e)return e;const la=level(a[0],a[1]),lb=level(b[0],b[1]);
+    e={key,a,b,dir:c,la,lb,cx:(a[0]+b[0])*G/2,cz:(a[1]+b[1])*G/2,yaw:c===0?Math.PI:Math.PI/2,h:H(a[0],a[1],3+c),num:Math.floor(H(a[0],a[1],5+c)*8e6)+1};
+    Object.assign(e,cfg.edgeType?cfg.edgeType(e):{type:la===lb&&e.h<.45?'palace':'bridge',half:G/4});
+    if(ecache.size>4096)ecache.clear();ecache.set(key,e);return e}
+  function node(i,j){const key='n'+i+','+j;let n=ncache.get(key);if(n)return n;const dirs=[0,1,2,3].filter(d=>has(i,j,d));
+    const free=[1,3].filter(d=>!has(i,j,d));n={key,i,j,cx:i*G,cz:j*G,level:level(i,j),dirs,hub:free.length&&H(i,j,2)<hubP?free[H(i,j,7)<.5?0:free.length-1]:-1,num:Math.floor(H(i,j,9)*8e6)+1};
+    if(ncache.size>4096)ncache.clear();ncache.set(key,n);return n}
+  // every node and edge whose centre lies within R of (x,z): the pieces LITHIUM streams
+  function piecesNear(x,z,R){const out=[],i0=Math.floor((x-R)/G),i1=Math.ceil((x+R)/G),j0=Math.floor((z-R)/G),j1=Math.ceil((z+R)/G);
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const n=node(i,j);if(Math.hypot(n.cx-x,n.cz-z)<R)out.push(n);
+      for(const d of [0,1])if(has(i,j,d)){const e=edge(i,j,d);if(Math.hypot(e.cx-x,e.cz-z)<R)out.push(e)}}
+    return out}
+  // ground anywhere: plaza and arms keep the node level, an element follows its own profile (profile(e,xl))
+  function groundAt(x,z,plazaR,profile){const i=Math.round(x/G),j=Math.round(z/G),dx=x-i*G,dz=z-j*G;
+    if(Math.abs(dx)<=plazaR&&Math.abs(dz)<=plazaR)return {level:level(i,j),node:node(i,j)};
+    const ew=Math.abs(dx)>=Math.abs(dz),ii=ew?Math.floor(x/G):i,jj=ew?j:Math.floor(z/G),e=edge(ii,jj,ew?0:1),t=ew?x-ii*G:z-jj*G,xl=G/2-t;
+    if(Math.abs(xl)>e.half)return {level:xl>0?e.la:e.lb,edge:e,xl};return {y:profile(e,xl),edge:e,xl}}
+  return {G,L,level,has,edge,node,piecesNear,groundAt,DIRS};
+}
+
+// ---------------- WALK: wander over the graph, never step straight back, prefer unseen nodes ----------------
+function walker(world,start,seed,opt={}){const R=rng(seed||7),seen=new Map();let cur=start.slice(),prev=-1,heading=R()*TAU,steps=0,run=0;
+  return function next(){const back=prev<0?-1:(prev+2)%4,dirs=[0,1,2,3].filter(d=>world.has(cur[0],cur[1],d)&&d!==back);
+    heading+=(R()-.5)*(opt.wander||.9);let best=-1e9,bd=dirs[0];
+    for(const d of dirs){const n=(cur[0]+DIRS[d][0])+','+(cur[1]+DIRS[d][1]),age=seen.has(n)?steps-seen.get(n):1e9;
+      const s=Math.cos(Math.atan2(DIRS[d][1],DIRS[d][0])-heading)+(d===prev?(opt.straight||.35)-.5*Math.max(0,run-1):0)-1.4*Math.exp(-age/40)+R()*.5;if(s>best){best=s;bd=d}}
+    seen.set(cur[0]+','+cur[1],steps++);if(seen.size>400)for(const k of seen.keys()){seen.delete(k);break}
+    cur=[cur[0]+DIRS[bd][0],cur[1]+DIRS[bd][1]];run=bd===prev?run+1:0;prev=bd;return {node:cur.slice(),dir:bd}}}
+
+// ---------------- PATH: straight legs along edges, quarter arcs of radius r at turning nodes ----------------
+// at(s) gives position, heading and the curvature sign at arc length s; ensure(s) grows the walk ahead,
+// trim(s) drops what is behind. The heading turns smoothly, so the hero and the camera never snap.
+function createPath(world,start,seed,r){const G=world.G,next=walker(world,start,seed),P=[];let nodes=[start.slice()],dirs=[],len=0,built=0;
+  function grow(){const st=next();dirs.push(st.dir);nodes.push(st.node);
+    while(dirs.length-built>=2){const k=built,d0=dirs[k],d1=dirs[k+1],a=nodes[k],b=nodes[k+1],turnIn=k>0&&dirs[k-1]!==d0,turnOut=d1!==d0;
+      const u=DIRS[d0],sx=a[0]*G+u[0]*(turnIn?r:0),sz=a[1]*G+u[1]*(turnIn?r:0),L=G-(turnIn?r:0)-(turnOut?r:0);
+      P.push({kind:0,s0:len,len:L,x:sx,z:sz,ux:u[0],uz:u[1],d:d0,from:a});len+=L;
+      if(turnOut){const v=DIRS[d1],cx=b[0]*G,cz=b[1]*G,ox=cx-u[0]*r+v[0]*r,oz=cz-u[1]*r+v[1]*r,sg=u[0]*v[1]-u[1]*v[0];
+        P.push({kind:1,s0:len,len:r*Math.PI/2,ox,oz,ux:u[0],uz:u[1],vx:v[0],vz:v[1],sg,node:b});len+=r*Math.PI/2}
+      built++}}
+  function ensure(s){while(len<s+1)grow()}
+  function find(s){ensure(s);let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P[m].s0<=s)lo=m;else hi=m-1}return P[lo]}
+  function at(s){const p=find(s),t=clamp(s-p.s0,0,p.len);
+    if(p.kind===0)return {x:p.x+p.ux*t,z:p.z+p.uz*t,hx:p.ux,hz:p.uz,curv:0,piece:p};
+    const f=t/r,c=Math.cos(f),sn=Math.sin(f);return {x:p.ox-p.vx*r*c+p.ux*r*sn,z:p.oz-p.vz*r*c+p.uz*r*sn,hx:p.vx*sn+p.ux*c,hz:p.vz*sn+p.uz*c,curv:p.sg/r,piece:p}}
+  // nodes the walk will visit soon: streamed first
+  function ahead(s,n){ensure(s+n*G);const out=[];for(const p of P)if(p.s0+p.len>=s&&p.s0<=s+n*G&&p.kind===0)out.push(p);return out}
+  function trim(s){while(P.length>4&&P[1].s0+P[1].len<s-2*G){P.shift()}}
+  return {at,ensure,ahead,trim,get length(){return len},pieces:P};
+}
+
+// ---------------- LITHIUM: streaming, LOD bands, culling ----------------
+// Pieces within loadR are requested nearest-first (pieces on the walk ahead jump the queue), at most
+// `budget` in flight so the worker never floods; pieces past freeR (> loadR: hysteresis) are freed.
+function createStreamer(o){const live=new Map();let busy=0;
+  function update(x,z,first){const want=o.list(x,z,o.loadR());for(const p of want)p.prio=Math.hypot(p.cx-x,p.cz-z)-(first&&first(p)?1e4:0);want.sort((a,b)=>a.prio-b.prio);
+    for(const p of want){if(live.has(p.key))continue;if(busy>=o.budget)break;live.set(p.key,{rec:p,ready:false});busy++;o.request(p)}
+    const fr=o.freeR();for(const [k,q] of live)if(Math.hypot(q.rec.cx-x,q.rec.cz-z)>fr){live.delete(k);if(!q.ready)busy--;o.free(q)}}
+  function done(key){const q=live.get(key);if(!q||q.ready)return null;q.ready=true;busy--;return q}
+  return {update,done,live,get busy(){return busy}}}
+// six distance bands: 0 full, 1 half glow, 2 no micro detail, 3 cheap materials and no props, 4 no reflection and glow, 5 fog silhouette
+function lodBand(d,bands){for(let i=0;i<bands.length;i++)if(d<bands[i])return i;return bands.length}
+// planes of a column-major view-projection (eye-relative), then a bounding-sphere test
+function frustum(M,out){out=out||new Float32Array(24);const row=r=>[M[r],M[4+r],M[8+r],M[12+r]],r0=row(0),r1=row(1),r2=row(2),r3=row(3);let k=0;
+  for(const [s,q] of [[1,r0],[-1,r0],[1,r1],[-1,r1],[1,r2],[-1,r2]]){const a=r3[0]+s*q[0],b=r3[1]+s*q[1],c=r3[2]+s*q[2],d=r3[3]+s*q[3],l=Math.hypot(a,b,c)||1;out[k++]=a/l;out[k++]=b/l;out[k++]=c/l;out[k++]=d/l}return out}
+function sphereVisible(F,x,y,z,r){for(let k=0;k<24;k+=4)if(F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3]<-r)return false;return true}
+
+// check over a window of the grid: everything reachable from (0,0), level steps <= 1 (used by the tests)
+function audit(world,R){const seen=new Set(['0,0']),q=[[0,0]];let steps=0,maxStep=0,edges=0;
+  while(q.length){const [i,j]=q.shift();for(let d=0;d<4;d++){if(!world.has(i,j,d))continue;const n=[i+DIRS[d][0],j+DIRS[d][1]];if(Math.abs(n[0])>R||Math.abs(n[1])>R)continue;
+    maxStep=Math.max(maxStep,Math.abs(world.level(i,j)-world.level(n[0],n[1])));edges++;const k=n[0]+','+n[1];if(!seen.has(k)){seen.add(k);q.push(n)}}steps++}
+  return {nodes:(2*R+1)*(2*R+1),reached:seen.size,maxStep,edges:edges/2}}
+
+return {createWorld,walker,createPath,createStreamer,lodBand,frustum,sphereVisible,audit,DIRS,hash,rng,sst,clamp};
+});
+</script>
+<script>(()=>{'use strict';
+const gpu=document.getElementById('gpu'),cpuc=document.getElementById('c'),hit=document.getElementById('hit'),ctx2=cpuc.getContext('2d',{alpha:false});
+let gl=null,glDead=false;try{gl=gpu.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'})}catch(e){gl=null}
+function FAIL(reason){if(glDead)return;glDead=true;console.warn('Canvas fallback:',reason);gl=null;gpu.style.visibility='hidden';cpuc.style.visibility='visible';}
+if(!gl)FAIL('no webgl2');gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();FAIL('context lost')});
+
+// ===== THE STAG: approved code, copied unchanged (geometry, rig, gallop, shader, sparks) =====
+const DEER=(function(gl,fallback){
+const TAU=Math.PI*2, mix=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=t=>t*t*(3-2*t), add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1));let seed=8191;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+const verts=[];let face=1;const vertex=(v,b,s,bc,kind)=>verts.push(...v.p,...bc,s,v.a,v.b,v.w,kind);function tri(a,b,c,kind=0){let s=face++;vertex(a,0,s,[1,0,0],kind);vertex(b,0,s,[0,1,0],kind);vertex(c,0,s,[0,0,1],kind)}function V(p,a=0,b=a,w=0){return {p,a,b,w}};
+// Irregular closed anatomical lofts. A common ring at each joint carries blended bone weights.
+function loft(sections,n=9,kind=0,jitter=.10){let rings=[];let ang=Array.from({length:n},(_,i)=>TAU*i/n+(rnd()-.5)*.25);for(let j=0;j<sections.length;j++){let [p,r1,r2,a=0,b=a,w=0]=sections[j],prev=sections[Math.max(j-1,0)][0],next=sections[Math.min(j+1,sections.length-1)][0],axis=norm(sub(next,prev)),ref=Math.abs(axis[2])>.89?[0,1,0]:[0,0,1],u=norm(cross(ref,axis)),v=norm(cross(axis,u));let ring=[];for(let k=0;k<n;k++){let th=ang[k]+(rnd()-.5)*.18+(j%2)*.20,rr=1+(rnd()-.5)*jitter;ring.push(V(add(p,add(mul(u,Math.cos(th)*r1*rr),mul(v,Math.sin(th)*r2*rr))),a,b,w))}rings.push(ring)}for(let j=0;j<rings.length-1;j++)for(let k=0;k<n;k++){let l=(k+1)%n,A=rings[j][k],B=rings[j][l],C=rings[j+1][k],D=rings[j+1][l];if(rnd()>.5){tri(A,B,C,kind);tri(B,D,C,kind)}else{tri(A,B,D,kind);tri(A,D,C,kind)}}for(let k=1;k<n-1;k++){tri(rings[0][0],rings[0][k+1],rings[0][k],kind);let r=rings[rings.length-1];tri(r[0],r[k],r[k+1],kind)}}
+// chest, barrel, rump; taper along the spine, broad muscular front, narrow waist.
+loft([[[-1.04,1.70,0],.08,.10],[[-.91,1.67,0],.39,.29],[[-.66,1.67,0],.49,.38],[[-.33,1.62,0],.41,.37],[[.06,1.60,0],.36,.34],[[.43,1.64,0],.34,.31],[[.76,1.62,0],.39,.36],[[1.01,1.60,0],.31,.28],[[1.14,1.61,0],.09,.12]],12);
+// long curved neck, cheek, tapered muzzle.
+loft([[[-.78,1.58,0],.28,.26],[[-.86,1.87,0],.37,.28],[[-.91,2.10,0],.31,.24],[[-.99,2.37,0],.22,.18],[[-1.08,2.63,0],.17,.14],[[-1.13,2.83,0],.20,.16],[[-1.18,2.94,0],.13,.14]],10);
+loft([[[-.98,2.88,0],.07,.10],[[-1.14,2.90,0],.22,.19],[[-1.34,2.88,0],.23,.19],[[-1.56,2.82,0],.15,.135],[[-1.76,2.79,0],.105,.105],[[-1.85,2.80,0],.077,.085]],10);
+// nose and eyes are intentionally dark polished crystal, not glowing beads.
+loft([[[-1.79,2.80,0],.08,.092],[[-1.88,2.80,0],.071,.079],[[-1.90,2.80,0],.045,.055]],7,1);
+for(const side of [-1,1]){let z=side*.172;loft([[[-1.32,2.95,z*.80],.065,.045],[[-1.40,2.95,z],.061,.039],[[-1.48,2.94,z*.87],.028,.024]],8,1);loft([[[-1.09,2.97,side*.12],.055,.05],[[-.91,3.06,side*.23],.10,.047],[[-.75,3.16,side*.36],.065,.027],[[-.65,3.24,side*.40],.006,.006]],6,2)}
+// Antlers: broad, bifurcated crown with many tapered asymmetrical crystal tines.
+for(const side of [-1,1]){let z=side;const path=[[-1.18,3.02,z*.11],[-1.12,3.24,z*.18],[-.92,3.43,z*.24],[-.64,3.58,z*.35],[-.33,3.81,z*.43],[-.08,4.05,z*.51],[.06,4.24,z*.55]];loft(path.map((p,i)=>[p,[.105,.092,.080,.066,.049,.028,.004][i],[.078,.069,.060,.050,.040,.024,.004][i]]),5,2);const branches=[[1,[-1.35,3.49,z*.28],[-1.42,3.73,z*.32]],[2,[-1.03,3.76,z*.34],[-.99,3.99,z*.36]],[3,[-.63,3.90,z*.42],[-.65,4.20,z*.44]],[4,[-.11,3.87,z*.54],[.12,3.96,z*.62]],[4,[-.36,4.12,z*.47],[-.42,4.37,z*.48]],[5,[.12,4.13,z*.60],[.28,4.22,z*.64]]];for(const [i,q,r] of branches)loft([[path[i],.069,.048],[q,.047,.034],[r,.003,.003]],5,2)}
+loft([[[.99,1.73,0],.10,.10],[[1.17,1.65,0],.105,.07],[[1.26,1.47,0],.035,.036],[[1.27,1.39,0],.005,.005]],7);
+// Four original articulated legs, each with independent hinge chain and hoof.
+const legs=[];for(let i=0;i<4;i++){let front=i<2,z=(i%2?-.25:.25),base=1+i*3;let p=front?[[-.76,1.56,z],[-.70,.83,z],[-.79,.18,z],[-.84,.055,z]]:[[.81,1.57,z],[.48,1.06,z],[.84,.61,z],[.65,.10,z]];legs.push({front,p,base,offset:[0,.11,.50,.61][i],last:-1});let [a,b,c,d]=p;
+if(front){loft([[a,.19,.15,base],[add(a,mul(sub(b,a),.23)),.165,.125,base],[add(a,mul(sub(b,a),.62)),.088,.073,base],[b,.068,.059,base,base+1,.5],[add(b,mul(sub(c,b),.37)),.052,.045,base+1],[add(b,mul(sub(c,b),.78)),.047,.042,base+1],[c,.06,.047,base+1,base+2,.55],[d,.052,.047,base+2]],8)}else{loft([[a,.235,.17,base],[add(a,mul(sub(b,a),.35)),.19,.135,base],[add(a,mul(sub(b,a),.78)),.104,.087,base],[b,.083,.068,base,base+1,.5],[add(b,mul(sub(c,b),.45)),.063,.055,base+1],[c,.064,.049,base+1,base+2,.5],[add(c,mul(sub(d,c),.55)),.043,.039,base+2],[d,.05,.046,base+2]],8)}let foot=front?d:[d[0]-.012,d[1]-.05,z];loft([[add(foot,[.035,.11,0]),.053,.049,base+2],[add(foot,[0,.055,0]),.065,.064,base+2],[add(foot,[-.055,-.020,0]),.053,.069,base+2]],6,2)}
+const data=new Float32Array(verts);const count=data.length/11;
+function shader(type,s){let q=gl.createShader(type);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}function prog(v,f){let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}const vs=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec4 aJ;uniform mat4 uVP;uniform mat4 uBones[13];out vec3 vP,vB;flat out float vS,vK;void main(){vec4 p=mix(uBones[int(aJ.x)]*vec4(aP,1.),uBones[int(aJ.y)]*vec4(aP,1.),aJ.z/255.);vP=p.xyz;int k=gl_VertexID%3;vB=vec3(k==0?1.:0.,k==1?1.:0.,k==2?1.:0.);vS=float(gl_VertexID/3+1);vK=aJ.w;gl_Position=uVP*p;}`;
+const fs=`#version 300 es
+precision highp float;in vec3 vP,vB;flat in float vS,vK;uniform float uT;uniform int uQuality;uniform vec3 uEye;out vec4 color;
+// GLSL ES 3.00 fragment helpers. Inputs: per-face stable seed (flat varying),
+// per-corner barycentric coordinates, normalized view-space normal and view vector.
+// All colors in linear space. Returns linear HDR RGB; tone map once in the host.
+float cmHash(float x) { return fract(sin(x*127.1+311.7)*43758.5453); }
+vec3 cmPalette(float h) {
+  if(h<.19) return vec3(1.,.48,.035);
+  if(h<.34) return vec3(1.,.035,.13);
+  if(h<.51) return vec3(.025,.68,1.);
+  if(h<.67) return vec3(.01,1.,.48);
+  if(h<.84) return vec3(.42,.045,1.);
+  return vec3(1.,.035,.68);
+}
+vec3 cmCrystal(vec3 bary, float seed, vec3 N, vec3 V, float t) {
+  vec3 c=cmPalette(cmHash(seed+3.));
+  float phase=cmHash(seed+7.)*6.2831853;
+  float speed=mix(.35,1.1,cmHash(seed+8.));
+  float pulse=.5+.5*sin(t*speed+phase);
+  float activation=smoothstep(.23,.68,pulse+mix(-.35,.20,cmHash(seed+9.)));
+  float dark=step(.27,cmHash(seed+1.));
+  float emission=activation*dark;
+  float ndv=clamp(abs(dot(normalize(N),normalize(V))),0.,1.);
+  float fresnel=pow(1.-ndv,3.);
+  vec3 w=max(fwidth(bary),vec3(.0001));
+  vec3 dist=bary/w;
+  float e=min(dist.x,min(dist.y,dist.z));
+  float seam=1.-smoothstep(.45,1.5,e);
+  float inner=exp(-.23*max(e-1.2,0.))*(1.-seam);
+  vec3 p=vec3(cmHash(seed+13.),cmHash(seed+14.),cmHash(seed+15.))+.16;
+  p/=p.x+p.y+p.z;
+  float spot=exp(-85.*dot(bary-p,bary-p));
+  float star=uQuality>0?pow(max(0.,sin(t*1.3+phase)),12.)*spot:0.;
+  vec3 base=vec3(.007,.009,.016)+c*(.025+.11*fresnel);
+  vec3 metal=mix(vec3(.13,.065,.028),vec3(.90,.59,.23),fresnel);
+  vec3 lit=base+c*(.65*emission+.47*inner*emission+2.8*spot*emission);
+  lit+=vec3(1.,.88,.65)*star*emission*.9;
+  return mix(lit,metal+c*.42*emission,seam);
+}
+
+void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vP);vec3 c=cmCrystal(vB,vS,N,V,uT);float r=abs(dot(N,normalize(vec3(-.7,.8,.6))));float rim=pow(1.-abs(dot(N,V)),3.);c*=.52+.65*r;float e=min(vB.x,min(vB.y,vB.z));vec3 h=cmPalette(cmHash(vS+3.));float spec=pow(max(0.,dot(reflect(-normalize(vec3(-.4,.8,.5)),N),V)),18.);c+=spec*.5*vec3(1.,.75,.40)+rim*.035*h;
+// Dark nose and eye; antler facets favor amber glints.
+if(vK>.5&&vK<1.5)c=c*.12+vec3(.014,.025,.029)+spec*vec3(.6,.9,1.);if(vK>1.5)c=mix(c,c*vec3(1.18,.83,.53)+vec3(.025,.012,.002),.27);c=1.-exp(-c*1.18);color=vec4(pow(clamp(c,0.,1.),vec3(.73)),1.);}`;
+const loc=(p,n)=>gl.getUniformLocation(p,n);let P,U,vao;if(gl)try{P=prog(vs,fs);U={vp:loc(P,'uVP'),bones:loc(P,'uBones[0]'),time:loc(P,'uT'),quality:loc(P,'uQuality'),eye:loc(P,'uEye')};vao=gl.createVertexArray();gl.bindVertexArray(vao);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);const packed=new ArrayBuffer(count*16),f32=new Float32Array(packed),u8=new Uint8Array(packed);for(let i=0;i<count;i++){let a=i*11,b=i*4,o=i*16;f32[b]=data[a];f32[b+1]=data[a+1];f32[b+2]=data[a+2];u8[o+12]=data[a+7];u8[o+13]=data[a+8];u8[o+14]=Math.round(data[a+9]*255);u8[o+15]=data[a+10];}gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,false,16,12);gl.bindVertexArray(null);}catch(e){fallback(e.message)}
+// Per-bone rest-to-pose rigid transformations; blended ring weights maintain joints.
+const bones=new Float32Array(13*16);function matBone(id,ang,from,to){const c=Math.cos(ang),s=Math.sin(ang),o=id*16;bones.set([c,s,0,0,-s,c,0,0,0,0,1,0,to[0]-c*from[0]+s*from[1],to[1]-s*from[0]-c*from[1],to[2]-from[2],1],o)}const angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);function transform(p,a,h){let c=Math.cos(a),s=Math.sin(a);return [p[0]*c-(p[1]-1.6)*s,p[0]*s+(p[1]-1.6)*c+1.6+h,p[2]]}function ik(a,target,L,M,sign){let dx=target[0]-a[0],dy=target[1]-a[1],d=clamp(Math.hypot(dx,dy),.015,L+M-.001),theta=Math.atan2(dy,dx),alpha=Math.acos(clamp((L*L+d*d-M*M)/(2*L*d),-1,1));return [a[0]+L*Math.cos(theta+sign*alpha),a[1]+L*Math.sin(theta+sign*alpha),a[2]]}function len(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1])}
+// Particle pool; spark triangles in 3D, emitted only on contact and push-off.
+const max=160,particles=Array.from({length:max},()=>({p:[0,0,0],v:[0,0,0],life:0,born:-10,c:[0,0,0],s:0,spin:0})),pdata=new Float32Array(max*12);let sp,svao,sbuf,spvp,spt,spCap=0,particleHead=0,particleDirty=true,simTime=0,particleScale=1;
+if(gl)try{sp=prog(`#version 300 es
+precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 v0;layout(location=2)in vec4 colorSize;layout(location=3)in vec2 timing;uniform mat4 vp;uniform float uT;out vec4 v;void main(){float age=uT-timing.x,life=timing.y;if(age<0.||age>=life||life<=0.){gl_Position=vec4(2.,2.,2.,1.);v=vec4(0.);return;}float g=4.4;float hit=(v0.y+sqrt(v0.y*v0.y+2.*g*max(0.,p.y)))/g;float y=p.y+v0.y*age-.5*g*age*age;if(age>hit){float b=age-hit;y=max(0.,.27*(g*hit-v0.y)*b-.5*g*b*b);}vec3 pos=vec3(p.x+v0.x*age,y,p.z+v0.z*age);vec4 q=vp*vec4(pos,1.);float f=1.-age/life;float ang=float(gl_VertexID)*2.094395+timing.x*23.+float(gl_InstanceID)*2.399+age*6.;vec2 off=vec2(cos(ang),sin(ang))*colorSize.a*sqrt(f);gl_Position=q+vec4(off*q.w,0.,0.);v=vec4(colorSize.rgb,clamp(colorSize.a*sqrt(f)*95.,0.,1.));}`,`#version 300 es
+precision mediump float;in vec4 v;out vec4 c;void main(){c=v;}`);svao=gl.createVertexArray();sbuf=gl.createBuffer();gl.bindVertexArray(svao);gl.bindBuffer(gl.ARRAY_BUFFER,sbuf);gl.bufferData(gl.ARRAY_BUFFER,pdata.byteLength,gl.DYNAMIC_DRAW);for(let [a,n,o] of [[0,3,0],[1,3,3],[2,4,6],[3,2,10]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,48,o*4);gl.vertexAttribDivisor(a,1)}gl.bindVertexArray(null);spvp=loc(sp,'vp');spt=loc(sp,'uT');}catch(e){fallback(e.message)}
+const palette=[[1,.53,.1],[.2,.8,1],[1,.13,.5],[.5,.18,1],[.1,1,.65],[1,.86,.45]];function burst(p,n){n=Math.max(1,Math.round(n*particleScale));for(let i=0;i<n;i++){let j=particleHead++%max,k=j*12,b=particles[j],c=palette[Math.floor(rnd()*palette.length)];b.p[0]=p[0];b.p[1]=p[1];b.p[2]=p[2];b.v[0]=.3+rnd()*1.7;b.v[1]=.4+rnd()*1.6;b.v[2]=(rnd()-.5)*1.5;b.life=.18+rnd()*.40;b.born=simTime;b.c=c;b.s=.004+rnd()*.016;b.spin=simTime*23+j*2.399;pdata[k]=b.p[0];pdata[k+1]=b.p[1];pdata[k+2]=b.p[2];pdata[k+3]=b.v[0];pdata[k+4]=b.v[1];pdata[k+5]=b.v[2];pdata[k+6]=c[0];pdata[k+7]=c[1];pdata[k+8]=c[2];pdata[k+9]=b.s;pdata[k+10]=b.born;pdata[k+11]=b.life;spCap=Math.min(max,Math.max(spCap,j+1));particleDirty=true;}}
+function sparkPosition(p,age){let g=4.4,hit=(p.v[1]+Math.sqrt(p.v[1]*p.v[1]+2*g*Math.max(0,p.p[1])))/g,y=p.p[1]+p.v[1]*age-.5*g*age*age;if(age>hit){let b=age-hit;y=Math.max(0,.27*(g*hit-p.v[1])*b-.5*g*b*b)}return [p.p[0]+p.v[0]*age,y,p.p[2]+p.v[2]*age]}
+let lastTime=0;function pose(t,dt){simTime=t;let cyc=t/1.03,ph=cyc%1;let pitch=.065*Math.sin(TAU*(ph+.04)),h=-.125+.027*Math.cos(TAU*(ph-.31)*2)+.10*Math.pow(Math.max(0,Math.sin(TAU*(ph-.34)/.50)),6)*((ph>.34&&ph<.39||ph>.84&&ph<.89)?1:0);matBone(0,pitch,[0,1.6,0],[0,1.6+h,0]);for(const l of legs){let phase=(cyc+l.offset)%1;let stance=.34,fwd=-.40,back=.43,swing=(phase-stance)/(1-stance);let x=phase<stance?mix(fwd,back,phase/stance):mix(back,fwd,sm(swing));let y=phase<stance?0:.40*Math.pow(Math.sin(Math.PI*swing),1.55);let [A,B,C,D]=l.p,aa=transform(A,pitch,h),bb,cc,dd;let ankle=[D[0]+x,D[1]+y,D[2]];
+if(l.front){cc=[ankle[0]+.05,ankle[1]+.125,ankle[2]];let L=len(A,B),M=len(B,C);let dir=sub(cc,aa),d=Math.hypot(dir[0],dir[1]);if(d>L+M-.005){cc=add(aa,mul(dir,(L+M-.005)/d));}bb=ik(aa,cc,L,M,1);dd=[cc[0]-.05,cc[1]-.125,cc[2]]}else{let L=len(A,B),M=len(B,C),K=len(C,D);let tilt=.26+(.38*(phase<stance?phase/stance:Math.sin(Math.PI*swing)));cc=[ankle[0]+K*Math.sin(tilt),ankle[1]+K*Math.cos(tilt),ankle[2]];let dir=sub(cc,aa),d=Math.hypot(dir[0],dir[1]);if(d>L+M-.005){cc=add(aa,mul(dir,(L+M-.005)/d));}bb=ik(aa,cc,L,M,-1);dd=[cc[0]-K*Math.sin(tilt),cc[1]-K*Math.cos(tilt),cc[2]]}
+matBone(l.base,angle(aa,bb)-angle(A,B),A,aa);matBone(l.base+1,angle(bb,cc)-angle(B,C),B,bb);matBone(l.base+2,angle(cc,dd)-angle(C,D),C,cc);if(l.last>=0&&(phase<l.last||l.last<stance&&phase>=stance))burst([dd[0]-.04,Math.max(.028,dd[1]-.055),dd[2]],phase<l.last?13:7);l.last=phase}
+}
+
+const H=x=>{let q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)},pal=[[255,133,17],[255,17,64],[17,172,255],[10,255,132],[121,23,255],[255,17,177]],faceParams=Array.from({length:count/3+1},(_,s)=>{let a=H(s+3);return [pal[Math.min(5,Math.floor(a*6))],H(s+8)*.75+.35,H(s+7)*TAU,H(s+9)*.55-.35,H(s+1)>=.27]});
+
+return {data,count,bones,pose,particles,pdata,faceParams,sparkPosition,
+ st:()=>({P,U,vao,sp,svao,sbuf,spvp,spt}),get head(){return particleHead},get cap(){return spCap},get dirty(){return particleDirty},clean(){particleDirty=false},touch(){particleDirty=true},setScale(s){particleScale=s}};
+})(gl,FAIL);
+
+// ===== small math =====
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},ease=(k,dt)=>1-Math.exp(-k*dt);
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vnorm=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+function hsh(x){let q=Math.sin(x*127.1+311.7)*43758.5453;return q-Math.floor(q)}
+function srand(s){return ()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296}
+
+// ===== the world: a META ARCHITECTURE SYSTEM world graph streamed by META HYBRID ATLAS LITHIUM =====
+// Terraces on faceted crystal cliffs (nodes) are joined by the approved palaces and bridges (edges) on three
+// levels; cathedrals stand beside some plazas. The stag wanders the whole graph with rounded turns. Pieces are
+// built in a worker nearest-first under a budget and freed behind; six LOD bands and frustum culling.
+const Sp=2.6,Sb=2.4,D=4.34*Sb,SPEED=.83/(.34*1.03),PAL_HALF=5.25*Sp,LV=3.0,G=70,PLAZA_R=9,TURN_R=5.2,EDGE_MAX=G/2-PLAZA_R-.3,BANDS=[28,50,75,105,140];
+function palaceParams(k){if(k===1)return {seed:17412,sx:1.32,Sp,D,tH:1,tH2:1,sK:1,lan:0,pet:12,nw:4,gal:3,arcA:1,arcN:9};const r=srand(k*7919+13);r();return {seed:(k*104729)%90001+11,sx:1.22+.2*r(),Sp,D,tH:.95+.4*r(),tH2:.9+.35*r(),sK:.8+.75*r(),lan:Math.floor(r()*3),pet:[12,14,16,18][Math.floor(r()*4)],nw:4+Math.floor(r()*2),gal:3+Math.floor(r()*2),arcA:.6+.6*r(),arcN:9+2*Math.floor(r()*3)}}
+function bridgeParams(k){if(k===0)return {seed:3,Sb,hw:.6,m:3,kS:1,arcE:.62,post:.35,ridgeE:1.4,tK:1,sK:1,lampN:1,crown:0};const r=srand(k*6151+7);r();const q=r();return {seed:(k*15485863)%70001+5,Sb,hw:.6,m:q<.4?3:q<.8?5:7,kS:.92+.22*r(),arcE:.52+.2*r(),post:.29+.08*r(),ridgeE:1.1+.6*r(),tK:.95+.35*r(),sK:.85+.5*r(),lampN:1+Math.floor(r()*2),crown:r()<.5?1:0}}
+function bridgeHalf(p){let t=0;for(let i=0;i<p.m;i++){let c=Math.abs(i-(p.m-1)/2);t+=(c===0?2.9:2.8*(1-.03*c))*p.kS}return (t/2+1.85+.7)*Sb}
+function cathedralParams(k){const r=srand(k*977+3);r();return {seed:(k*7919)%90001+29,sx:1.22,Sp,D,tH:1.45+.25*r(),tH2:1.35+.25*r(),sK:1.3+.45*r(),lan:2,pet:18,nw:5,gal:4,arcA:1.1,arcN:11}}
+// an edge is a palace when both ends share a level (a ramp needs a bridge); bridges are kept short enough to fit the cell
+function edgeType(e){if(e.la===e.lb&&e.h<.4)return {type:'palace',p:palaceParams(e.num),half:PAL_HALF};const p=bridgeParams(e.num);if(p.m>5)p.m=5;if(bridgeHalf(p)>EDGE_MAX)p.m=3;return {type:'bridge',p,half:bridgeHalf(p)}}
+const WORLD=ArchWorld.createWorld({G,levels:3,seed:3,spine:4,north:.45,hub:.16,edgeType}),PATH=ArchWorld.createPath(WORLD,[0,0],11,TURN_R);
+function landmark(n){const u=ArchWorld.DIRS[n.hub],dd=PLAZA_R+3.2+PAL_HALF;return {key:'c'+n.i+','+n.j,land:n,cx:n.cx+u[0]*dd,cz:n.cz+u[1]*dd,num:n.num+17}}
+function listPieces(x,z,R){const out=WORLD.piecesNear(x,z,R);for(let i=out.length-1;i>=0;i--){const n=out[i];if(n.i!==undefined&&n.hub>=0)out.push(landmark(n))}return out}
+function family(p){const n=p.land||p,f=n.i!==undefined?n.i+2*n.j:p.a[0]+2*p.a[1]+(p.dir?1:2);return ((p.land?f+1:f)%3+3)%3}
+function message(p){if(p.land){const n=p.land;return {kind:'edge',key:p.key,num:p.num,type:'palace',p:cathedralParams(p.num),D,Lin:n.level,Lout:n.level,tier:0,yaw:Math.PI/2,half:PAL_HALF,alt:null}}
+ if(p.a)return {kind:'edge',key:p.key,num:p.num,type:p.type,p:p.p,D,Lin:p.la,Lout:p.lb,tier:p.type==='bridge'&&Math.min(p.la,p.lb)>=1?.42:0,yaw:p.yaw,half:p.half,alt:p.type==='palace'?[1,2,3].map(i=>palaceParams(p.num*3+1009*i+5)):null};
+ const arms=p.dirs.map(d=>{const e=WORLD.edge(p.i,p.j,d);return {d,len:G/2-e.half+(e.type==='palace'?.55:-.05)-PLAZA_R}});
+ return {kind:'node',key:p.key,num:p.num,t:{seed:p.num,R:PLAZA_R,h:D+LV*p.level,arms,gargoyle:p.hub>=0,...LOCS[locOf(p)](p)}}}
+// location types from the etalon's asset set: same elements, different weights (seeded, so a node is always the same)
+const LOCS=[p=>({falls:1+(p.num%3===0?1:0)+(p.level>0?1:0),plants:6+p.num%4,big:.22}),p=>({falls:1,plants:11+p.num%3,big:.45,chapels:0}),p=>({falls:3,plants:5,big:.15}),p=>({falls:2,plants:8,big:.3,chapels:2})];
+function locOf(p){return (p.num*7+p.level*3)%4}
+const geoSrc=document.getElementById('geo').textContent;let worker=null,localGeo=null;const pending=new Map(),pieces=new Map();
+function buildLocal(d){setTimeout(()=>{try{if(!localGeo)localGeo=new Function(geoSrc+';return {buildPiece};')();onGeo(localGeo.buildPiece(d))}catch(e){console.warn(e)}},0)}
+try{worker=new Worker(URL.createObjectURL(new Blob([geoSrc],{type:'text/javascript'})));worker.onmessage=e=>onGeo(e.data);worker.onerror=e=>{e.preventDefault&&e.preventDefault();worker=null;for(const d of pending.values())buildLocal(d)}}catch(e){worker=null}
+function request(p){const d=message(p);pending.set(d.key,d);if(worker)worker.postMessage(d);else buildLocal(d)}
+const STREAM=ArchWorld.createStreamer({budget:2,list:listPieces,loadR:()=>[175,165,150,125][tier],freeR:()=>[215,205,190,165][tier],request,free:q=>freePiece(q.rec.key)});
+// LITHIUM: every buffer of a piece lives on the GPU until the piece is freed behind the stag
+function vbo(data,P){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);if(!P||!warm){gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b}
+ gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.STATIC_DRAW);UPQ.push({b,u8:new Uint8Array(data.buffer,data.byteOffset,data.byteLength),o:0,P});P.wait++;return b}
+// LITHIUM upload budget (phone rule: at most 64 KB uploaded a frame, sparks included). A far piece fills its buffers in 64 KB slices over a few frames
+// and is drawn only once complete; pieces near the camera, and the whole first ring (until the streamer first catches up), go in at once as before.
+let warm=false;const UPQ=[],UP_BUDGET=57344,UP_NEAR=90;
+function pumpUploads(){if(!warm&&routeStarted&&!STREAM.busy&&!pending.size)warm=true;let left=UP_BUDGET;for(let i=0;i<UPQ.length;){const q=UPQ[i],P=q.P;if(P.dead){UPQ.splice(i,1);continue}
+ const near=!routeStarted||Math.hypot(P.cx+P.sc[0]-cam.eye[0],P.cz+P.sc[2]-cam.eye[2])-P.radXZ<UP_NEAR;if(!near&&left<=0){i++;continue}
+ const n=near?q.u8.length-q.o:Math.min(left,q.u8.length-q.o);gl.bindBuffer(gl.ARRAY_BUFFER,q.b);gl.bufferSubData(gl.ARRAY_BUFFER,q.o,q.u8,q.o,n);q.o+=n;if(!near)left-=n;
+ if(q.o>=q.u8.length){UPQ.splice(i,1);if(--P.wait===0)P.up=true}else i++}}
+function onGeo(r){pending.delete(r.key);const q=STREAM.done(r.key);if(!q)return;const p=q.rec,num=p.num,fr=x=>x-Math.floor(x),bb=r.bb;
+ const P={key:r.key,kind:p.land?'land':p.a?p.type:'node',loc:(!p.land&&!p.a)?locOf(p):0,cx:p.cx,cz:p.cz,num,buf:r.buf,n:r.tris*3,tris:r.tris,gn:r.gn,z:r.z,bb,seedOff:num%20011,
+  style:[family(p),fr(num*.618+.1),1.25+.55*fr(Math.sin(num*91.7)*437.5),num%97],
+  sc:[(bb[0]+bb[3])/2,(bb[1]+bb[4])/2,(bb[2]+bb[5])/2],rad:Math.hypot(bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2])/2,radXZ:Math.hypot(bb[3]-bb[0],bb[5]-bb[2])/2,bufs:[],vaos:[],wait:0,up:false,dead:false,band:9,vis:false,visR:false,props:[],tn:r.tn||0,falls:r.falls.length/6};
+ if(gl){try{const V=()=>{const v=gl.createVertexArray();gl.bindVertexArray(v);P.vaos.push(v);return v},B=d=>{const b=vbo(d,P);P.bufs.push(b);return b};
+  P.vao=V();B(r.buf);if(P.n>=4608)P.runs=archRuns(r.buf,P.n);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,8,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.SHORT,false,8,6);
+  if(r.gn){P.gvao=V();B(r.glow);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.SHORT,false,8,0)}
+  if(P.falls){P.fvao=V();B(r.falls);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12)}
+  // ATLAS instancing: every prop type shares one small mesh; a piece only adds 32 bytes per prop (x,y,z,scale | yaw,seed,type,0)
+  const pr=r.props,by=[[],[],[],[],[],[]];for(let i=0;i<pr.length;i+=8)by[pr[i+6]|0].push(...pr.subarray(i,i+8));
+  by.forEach((list,k)=>{if(!list.length)return;const mesh=MESH[k],v=V();gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+   B(new Float32Array(list));for(const [a,o] of [[1,0],[2,16]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(a,1)}P.props.push({k,n:list.length/8,vao:v,mn:mesh.n})});
+  gl.bindVertexArray(null)}catch(e){FAIL(e.message)}}
+ P.up=!P.wait;pieces.set(P.key,P)}
+function freePiece(key){pending.delete(key);const P=pieces.get(key);if(!P)return;P.dead=true;if(gl){for(const b of P.bufs)gl.deleteBuffer(b);for(const v of P.vaos)gl.deleteVertexArray(v)}pieces.delete(key)}
+// ground under the hooves: plaza and arms keep the node level, a bridge follows its ramp, a palace its stairs and nave
+function profile(e,xl){if(e.type==='bridge'){const h=e.half;return D+LV*(e.lb+(e.la-e.lb)*sst(-.72*h,.72*h,xl))}const z=Math.abs(xl)/Sp;let h=z>5.045?0:z>3.6?(5.045-z)/1.445*1.05:z>3.45?1.05+(3.6-z)/.15*.12:1.17;if(z<4.36)h=Math.max(h,.75);if(z<3.81)h=1.17;return D+LV*e.la+h*.94*Sp}
+function groundAt(x,z){const g=WORLD.groundAt(x,z,PLAZA_R,profile);return g.y!==undefined?g.y:D+LV*g.level}
+function palaceNear(s){let w=0;for(const o of [-16,0,16]){const a=PATH.at(Math.max(0,s+o)),g=WORLD.groundAt(a.x,a.z,PLAZA_R,profile);if(g.edge&&g.edge.type==='palace')w=Math.max(w,1-sst(6,28,Math.abs(g.xl)-g.edge.half))}return w}
+// the pieces the walk reaches next jump the build queue
+function aheadKeys(s){const set=new Set();for(const p of PATH.ahead(s,3)){const a=p.from,u=ArchWorld.DIRS[p.d];set.add('n'+a[0]+','+a[1]);set.add(WORLD.edge(a[0],a[1],p.d).key);set.add('n'+(a[0]+u[0])+','+(a[1]+u[1]))}return set}
+// shared prop meshes (built once): a cluster of five faceted crystal shards and a swallow-tailed banner; w = height fraction
+function shardMesh(){const v=[],H=2.15,P=p=>v.push(p[0],p[1],p[2],Math.max(0,p[1])/H);
+ for(const [x,z,r,h,tp,lx,lz] of [[0,0,.22,1.45,.62,0,0],[.24,.1,.14,.95,.34,.35,.12],[-.2,.08,.15,1.1,.38,-.38,.18],[.05,-.22,.12,.78,.3,.1,-.36],[-.08,.22,.1,.6,.26,-.15,.33]]){
+  const L=y=>[lx*y,0,lz*y],ring=(y,rr)=>Array.from({length:6},(_,i)=>{const a=TAU*i/6+x*3,l=L(y);return [x+rr*Math.cos(a)+l[0],y,z+rr*Math.sin(a)+l[2]]}),a=ring(-.05,r),b=ring(h,r*.9),tl=L(h+tp),tip=[x+tl[0],h+tp,z+tl[2]];
+  for(let i=0;i<6;i++){const j=(i+1)%6;[a[i],a[j],b[j],a[i],b[j],b[i],b[i],b[j],tip].forEach(P)}}
+ shardMesh.n=v.length/4;return new Float32Array(v)}
+function bannerMesh(){const v=[],P=(x,y,w)=>v.push(x,y,0,w),R=8;for(let j=0;j<R;j++){const v0=j/R,v1=(j+1)/R,y=t=>-1.7*t,yb=(x,t)=>t<1?y(t):y(t)*(Math.abs(x)<.01?.8:1);
+  for(const [xa,xb] of [[-.42,0],[0,.42]]){P(xa,y(v0),v0);P(xb,y(v0),v0);P(xb,yb(xb,v1),v1);P(xa,y(v0),v0);P(xb,yb(xb,v1),v1);P(xa,yb(xa,v1),v1)}}
+ bannerMesh.n=v.length/4;return new Float32Array(v)}
+// a hanging crystal vine: a thin gold stem with alternating diamond leaves; w = depth fraction + 10 * material (0 leaf, 1 stem)
+function vineMesh(){const v=[],L=2.4,N=8,P=(p,w)=>v.push(p[0],p[1],p[2],w);
+ for(let i=0;i<N;i++){const y0=-L*i/N,y1=-L*(i+1)/N,f0=i/N,f1=(i+1)/N;P([-.012,y0,0],f0+10);P([.012,y0,0],f0+10);P([.012,y1,0],f1+10);P([-.012,y0,0],f0+10);P([.012,y1,0],f1+10);P([-.012,y1,0],f1+10);
+  const sd=i%2?1:-1,c=[sd*.1,-L*(i+.55)/N,.02*sd],a=[0,(y0+y1)/2+.03,0],tip=[sd*.25,c[1]-.12,.04*sd],f=(i+.6)/N,s=1-.35*i/N,M=p=>[a[0]+(p[0]-a[0])*s,a[1]+(p[1]-a[1])*s,a[2]+(p[2]-a[2])*s];
+  const e1=M([c[0],c[1]+.07,c[2]+.05]),e2=M([c[0],c[1]-.07,c[2]-.05]),A=M(a),T=M(tip);for(const e of [e1,e2]){P(A,f);P(e,f);P(T,f)}const u=M([c[0],c[1],c[2]+.035]),d=M([c[0],c[1],c[2]-.035]);for(const e of [u,d]){P(A,f);P(e,f);P(T,f)}}
+ vineMesh.n=v.length/4;return new Float32Array(v)}
+// a lantern on a chain: gold links, hexagonal stained-glass body in gold rings, finials; hangs from the origin;
+// w = depth fraction + 10 * material (1 gold, 2 glowing glass)
+function lanternMesh(){const v=[],P=(p,w)=>v.push(p[0],p[1],p[2],w),H=1.55,f=y=>-y/H;
+ const q=(a,b,c,d,m)=>{for(const p of [a,b,c,a,c,d])P(p,f(p[1])+m*10)};
+ for(let i=0;i<4;i++){const y0=-.2*i,y1=y0-.2,r=.035,rot=i%2?Math.PI/2:0,cx=Math.cos(rot)*r,cz=Math.sin(rot)*r;q([-cx,y0,-cz],[cx,y0,cz],[cx,y1,cz],[-cx,y1,-cz],1)}
+ const ring=(y,r)=>Array.from({length:6},(_,i)=>[r*Math.cos(TAU*i/6),y,r*Math.sin(TAU*i/6)]),band=(ya,ra,yb,rb,m)=>{const A=ring(ya,ra),B=ring(yb,rb);for(let i=0;i<6;i++){const j=(i+1)%6;q(A[i],A[j],B[j],B[i],m)}};
+ const top=[0,-.78,0];const R0=ring(-.92,.2);for(let i=0;i<6;i++){const j=(i+1)%6;for(const p of [top,R0[i],R0[j]])P(p,f(p[1])+10)}
+ band(-.92,.2,-.96,.2,1);band(-.96,.17,-1.3,.15,2);band(-1.3,.19,-1.35,.19,1);const bot=[0,-1.55,0],R1=ring(-1.35,.19);for(let i=0;i<6;i++){const j=(i+1)%6;for(const p of [R1[i],R1[j],bot])P(p,f(p[1])+10)}
+ lanternMesh.n=v.length/4;return new Float32Array(v)}
+// an open crystal bloom: a centre spike, five inner and seven outer petals splayed outward; w = height fraction
+function bloomMesh(){const v=[],H=1.25,P=p=>v.push(p[0],p[1],p[2],Math.max(0,p[1])/H);
+ const petal=(az,tilt,len,wd)=>{const d=[Math.sin(tilt)*Math.cos(az),Math.cos(tilt),Math.sin(tilt)*Math.sin(az)],s=[-Math.sin(az),0,Math.cos(az)],n=[Math.cos(tilt)*-Math.cos(az),Math.sin(tilt),Math.cos(tilt)*-Math.sin(az)],
+  b=[0,0,0],t=d.map(x=>x*len),m=d.map(x=>x*len*.45),l=m.map((x,k)=>x+s[k]*wd),r=m.map((x,k)=>x-s[k]*wd),u=m.map((x,k)=>x+n[k]*wd*.4),w=m.map((x,k)=>x-n[k]*wd*.4);
+  for(const e of [u,w]){P(b);P(l);P(e);P(b);P(e);P(r);P(l);P(t);P(e);P(e);P(t);P(r)}};
+ petal(0,0,H,.1);for(let i=0;i<5;i++)petal(TAU*i/5+.3,.55,.85,.12);for(let i=0;i<7;i++)petal(TAU*i/7,1.08,.75,.14);
+ bloomMesh.n=v.length/4;return new Float32Array(v)}
+
+// a gold vase baluster (lathe, 6 sides): foot, swelling belly, slim neck, cap; stands under a .98 m rail; w = height fraction
+function balusterMesh(){const v=[],H=.92,P=p=>v.push(p[0],p[1],p[2],p[1]/H),pr=[[0,.075],[.07,.075],[.1,.045],[.2,.07],[.34,.09],[.48,.055],[.6,.032],[.7,.045],[.76,.07],[.82,.07],[.86,.05],[H,.05]];
+ const ring=(y,r)=>Array.from({length:6},(_,i)=>[r*Math.cos(TAU*i/6+.26),y,r*Math.sin(TAU*i/6+.26)]);
+ for(let k=0;k<pr.length-1;k++){const A=ring(...pr[k]),B=ring(...pr[k+1]);for(let i=0;i<6;i++){const j=(i+1)%6;[A[i],A[j],B[j],A[i],B[j],B[i]].forEach(P)}}
+ balusterMesh.n=v.length/4;return new Float32Array(v)}
+
+// ===== GPU programs =====
+const CM=`// GLSL ES 3.00 fragment helpers. Inputs: per-face stable seed (flat varying),
+// per-corner barycentric coordinates, normalized view-space normal and view vector.
+// All colors in linear space. Returns linear HDR RGB; tone map once in the host.
+float cmHash(float x) { return fract(sin(x*127.1+311.7)*43758.5453); }
+vec3 cmPalette(float h) {
+  if(h<.19) return vec3(1.,.48,.035);
+  if(h<.34) return vec3(1.,.035,.13);
+  if(h<.51) return vec3(.025,.68,1.);
+  if(h<.67) return vec3(.01,1.,.48);
+  if(h<.84) return vec3(.42,.045,1.);
+  return vec3(1.,.035,.68);
+}
+vec3 cmCrystal(vec3 bary, float seed, vec3 N, vec3 V, float t) {
+  vec3 c=cmPalette(cmHash(seed+3.));
+  float phase=cmHash(seed+7.)*6.2831853;
+  float speed=mix(.35,1.1,cmHash(seed+8.));
+  float pulse=.5+.5*sin(t*speed+phase);
+  float activation=smoothstep(.23,.68,pulse+mix(-.35,.20,cmHash(seed+9.)));
+  float dark=step(.27,cmHash(seed+1.));
+  float emission=activation*dark;
+  float ndv=clamp(abs(dot(normalize(N),normalize(V))),0.,1.);
+  float fresnel=pow(1.-ndv,3.);
+  vec3 w=max(fwidth(bary),vec3(.0001));
+  vec3 dist=bary/w;
+  float e=min(dist.x,min(dist.y,dist.z));
+  float seam=1.-smoothstep(.45,1.5,e);
+  float inner=exp(-.23*max(e-1.2,0.))*(1.-seam);
+  vec3 p=vec3(cmHash(seed+13.),cmHash(seed+14.),cmHash(seed+15.))+.16;
+  p/=p.x+p.y+p.z;
+  float spot=exp(-85.*dot(bary-p,bary-p));
+  float star=uQuality>0?pow(max(0.,sin(t*1.3+phase)),12.)*spot:0.;
+  vec3 base=vec3(.007,.009,.016)+c*(.025+.11*fresnel);
+  vec3 metal=mix(vec3(.13,.065,.028),vec3(.90,.59,.23),fresnel);
+  vec3 lit=base+c*(.65*emission+.47*inner*emission+2.8*spot*emission);
+  lit+=vec3(1.,.88,.65)*star*emission*.9;
+  return mix(lit,metal+c*.42*emission,seam);
+}
+`;
+const ARCH_VS=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in float aK;uniform mat4 uVP;uniform float uReflect,uSeed;out vec3 vP,vB;flat out float vS,vK;void main(){vec3 p=aP/512.;vP=p;int k=gl_VertexID%3;vB=vec3(k==0?1.:0.,k==1?1.:0.,k==2?1.:0.);vS=float(gl_VertexID/3+1)+uSeed;vK=aK;if(uReflect>.5)p.y=-p.y*.64;gl_Position=uVP*vec4(p,1.);}`;
+const ARCH_FS=`#version 300 es
+precision highp float;in vec3 vP,vB;flat in float vS,vK;uniform float uT;uniform int uQuality;uniform vec3 uEye;out vec4 color;
+`+CM+`
+uniform float uReflect,uRK,uFogK,uLife,uLoc;vec3 locTint(){return uLoc<.5?vec3(1.):uLoc<1.5?vec3(.45,1.15,1.05):uLoc<2.5?vec3(.55,.8,1.3):vec3(1.3,.8,.75);}vec3 gWin(vec2 uv,float s,float t){vec2 g=uv/vec2(1.7,3.4)+vec2(fract(s*.37),0.),ci=floor(g),p=fract(g)-vec2(.5,.45);float ax=abs(p.x),sd=max(ax-.15,max(-.28-p.y,p.y-.1-(.15-ax)*1.3));float w=fwidth(sd)+1e-4,h=fract(sin(dot(ci,vec2(12.9,78.2))+s*7.)*43758.5),lit=step(.42,h),k=(1.-smoothstep(-w,w,sd))*lit*mix(.35,1.,smoothstep(.012,.028+w,ax));k=mix(k,.26*lit,smoothstep(.04,.12,w));vec3 col=h>.93?vec3(1.,.35,1.):h>.86?vec3(.35,.9,1.):vec3(1.,.55,.16);return col*k*1.25*(.92+.16*sin(t*(.3+h*.5)+h*30.));}uniform vec3 uFogC;uniform vec4 uStyle;
+// META ARCHITECTURE SYSTEM — micro-glow (GLSL ES 3.00 fragment helper), MIT.
+// Fine sparkles on faceted faces, like the lights inside the crystal stag sketch: a 1 px white core
+// with a 3 px coloured halo, 3 candidates per face, each with its own life tempo (slow / medium / quick).
+// No shimmer: fades out when a face is tiny on screen (fwidth of barycentrics grows).
+// Needs: per-corner barycentrics b, flat per-face seed s, time t, a palette function pal(h) and hash(x).
+vec3 archMicroGlow(vec3 b, float s, float t) {
+  vec3 w = max(fwidth(b), vec3(1e-4));
+  float vis = 1. - smoothstep(.05, .2, max(w.x, max(w.y, w.z)));
+  if (vis <= 0.) return vec3(0.);
+  vec3 acc = vec3(0.);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    if (cmHash(s * 1.7 + fi * 11.3) < .42) continue;
+    vec3 p = vec3(cmHash(s + fi * 3.1 + 21.), cmHash(s + fi * 5.7 + 22.), cmHash(s + fi * 7.3 + 23.)) + .12;
+    p /= p.x + p.y + p.z;
+    vec3 dp = (b - p) / w;
+    float d2 = dot(dp, dp) * .5;                       // squared distance in pixels
+    float tempo = (fi < 1. ? .27 : fi < 2. ? .9 : 2.3) * (.7 + .6 * cmHash(s + fi * 9.));
+    float tw = pow(.5 + .5 * sin(t * tempo + cmHash(s + fi * 13.) * 6.2831853), 6.);
+    acc += tw * (vec3(1., .95, .85) * exp(-d2 * 1.1) * 1.6 + cmPalette(cmHash(s + fi * 17. + 3.)) * exp(-d2 * .12) * .35);
+  }
+  return acc * vis;
+}
+
+// META ARCHITECTURE SYSTEM — procedural palace materials (GLSL ES 3.00 fragment helper), MIT.
+// Polished pale marble with gold inlay, star / compass-rose medallions, jewel diamonds, harlequin walls,
+// gothic stained glass, carved warm wood with gold bands, mosaic stair bands and tiny gem studs.
+// Everything is computed from world position: no textures, no CPU pixel loops, one draw call.
+// No shimmer: every line and shape is filtered with the pixel footprint aa (world units per pixel)
+// and fine detail fades to its average colour before it gets smaller than a pixel.
+// Style (vec4, one per segment): x = pattern family 0..2, y = palette shift 0..1, z = tile size, w = seed.
+// Result: vec4(albedo, gold) plus emit (jewel glow) written as an out parameter.
+
+float mtH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float mtN(vec2 p) {                                   // value noise, one octave
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mtH(i), mtH(i + vec2(1, 0)), f.x), mix(mtH(i + vec2(0, 1)), mtH(i + 1.), f.x), f.y);
+}
+// thin stroke of a distance d with half width w; keeps its average brightness when it gets thinner than a pixel
+float mtLine(float d, float w, float aa) { float k = max(w, aa); return (1. - smoothstep(k - aa, k + aa, abs(d))) * min(1., w / aa); }
+float mtFill(float d, float aa) { return 1. - smoothstep(-aa, aa, d); }          // d < 0 is inside
+vec3 mtJewel(float h) {                               // magenta, cyan, violet, amber
+  h = fract(h) * 4.;
+  return h < 1. ? vec3(.95, .16, .60) : h < 2. ? vec3(.18, .78, .96) : h < 3. ? vec3(.56, .24, .95) : vec3(1., .62, .20);
+}
+vec3 mtMarble(vec2 u, float aa, int q) {
+  float n = mtN(u * .55) * .65 + mtN(u * 1.7 + 3.1) * .35;
+  vec3 c = mix(vec3(.80, .66, .66), vec3(.56, .48, .66), n);
+  if (q > 0) {                                        // soft grey-violet veins, gone before they alias
+    float v = abs(sin(u.x * .8 + u.y * .35 + n * 5.)), w = abs(sin(u.x * .23 - u.y * .9 + n * 7. + 1.7));
+    float fade = 1. - smoothstep(.04, .12, aa);
+    c *= 1. - (.42 * (1. - smoothstep(0., .14, v)) + .25 * (1. - smoothstep(0., .07, w))) * fade;
+    c += vec3(.10, .07, .09) * smoothstep(.55, .9, mtN(u * 3.3 + 7.)) * fade;
+  }
+  return c;
+}
+// 8-point star: signed distance-ish of a rosette with radius R
+float mtStar(vec2 f, float R, float pts, float sharp) {
+  float r = length(f), a = atan(f.y, f.x);
+  return r - R * mix(.42, 1., pow(abs(cos(a * pts * .5)), sharp));
+}
+float mtDiamond(vec2 f, vec2 s) { return (abs(f.x) / s.x + abs(f.y) / s.y - 1.) * min(s.x, s.y) * .7; }
+
+// Floor: marble tiles with gold inlay borders; medallions alternate like a checkerboard.
+vec4 mtFloor(vec2 u, vec4 st, float aa, int q, out vec3 emit) {
+  float S = st.z, a = aa / S;
+  vec2 g = u / S, id = floor(g), f = fract(g) - .5;
+  vec3 col = mtMarble(u, aa, q);
+  float gold = mtLine(.5 - max(abs(f.x), abs(f.y)), .016, a);           // inlay grid
+  float lod = smoothstep(.06, .22, a);                                   // fine shapes fade with distance
+  float h = mtH(id + st.w), pal = st.y;
+  bool med = mod(id.x + id.y, 2.) < .5;
+  emit = vec3(0.);
+  vec3 jw = mtJewel(pal + h * .999);
+  if (st.x < .5) {                                                       // stars on marble, jewel diamonds between
+    if (med) {
+      float d = mtStar(f, .40, 8., 3.);
+      float inS = mtFill(d, a);
+      col = mix(col, mix(jw, vec3(1., .78, .4), smoothstep(.0, .35, length(f))), inS * (1. - lod * .5));
+      gold = max(gold, mtLine(d, .012, a));
+      gold = max(gold, mtFill(mtStar(f, .14, 4., 6.), a) * (1. - lod));
+    } else {
+      float d = mtDiamond(f, vec2(.30, .42));
+      col = mix(col, jw * (.75 + .5 * (.5 - abs(f.y))), mtFill(d, a) * (1. - lod * .5));
+      gold = max(gold, mtLine(d, .012, a));
+    }
+  } else if (st.x < 1.5) {                                               // big harlequin diamonds over the tiles
+    vec2 r = vec2(g.x + g.y, g.x - g.y) * .5, rid = floor(r), rf = fract(r) - .5;
+    float hr = mtH(rid + st.w * 1.3);
+    float e = .5 - max(abs(rf.x), abs(rf.y));
+    vec3 jr = mtJewel(pal + hr);
+    col = mix(col, mix(col, jr, .55), step(.55, hr) * (1. - lod * .4));
+    gold = max(gold, mtLine(e * 1.414, .014, a));
+    float d = mtStar(f, .22, 8., 4.);                                    // small compass star in every tile
+    gold = max(gold, mtFill(d, a) * (1. - lod) * step(.5, mtH(id + 7.)));
+  } else {                                                               // compass rose rings
+    float r = length(f), ang = atan(f.y, f.x);
+    float rays = r * abs(sin(ang * 4.));                                 // 8 gold rays
+    gold = max(gold, mtLine(rays, .007, a) * step(r, .44) * (1. - lod));
+    gold = max(gold, mtLine(r - .44, .010, a));
+    float d = mtStar(f, .30, 8., 5.);
+    col = mix(col, mix(jw, mtJewel(pal + .5 + h), step(.0, sin(ang * 8.))), mtFill(d, a) * (1. - lod * .6) * (med ? 1. : .0));
+    col = mix(col, jw * .8, mtFill(mtDiamond(f, vec2(.36, .36)), a) * (med ? 0. : .45) * (1. - lod));
+  }
+  if (q > 0) {                                                           // gem studs where the inlay lines cross
+    vec2 c = .5 - abs(f);
+    float k = length(c) * mix(1., 2.2, pow(abs(sin(atan(c.y, c.x) * 2.)), .6));
+    float gem = exp(-k * k / (.0009 + a * a * 4.)) * (1. - lod);
+    emit += mtJewel(pal + mtH(id + .5 * sign(f) + 3.)) * gem * 2.2;
+  }
+  return vec4(col, clamp(gold, 0., 1.));
+}
+
+// Walls and pillars: harlequin diamonds (family 0/1) or framed marble panels with a star medallion (family 2).
+vec4 mtWall(vec2 u, vec4 st, float aa, int q, out vec3 emit) {
+  emit = vec3(0.);
+  vec3 col = mtMarble(u * vec2(1., .6), aa, q);
+  float W = st.z * .55, H = st.z * 1.1, a = aa / W;
+  float lod = smoothstep(.06, .22, a);
+  if (st.x < 1.5) {
+    vec2 r = vec2(u.x / W + u.y / H, u.x / W - u.y / H), id = floor(r), f = fract(r) - .5;
+    float h = mtH(id + st.w * 2.1);
+    float e = .5 - max(abs(f.x), abs(f.y));
+    vec3 jw = mtJewel(st.y + h * .999);
+    float k = st.x < .5 ? .62 : .35;                                    // share of coloured diamonds
+    float facet = .62 + .22 * step(0., f.x) + .16 * step(0., f.y);       // each diamond reads as four cut facets
+    float on = step(1. - k, h) * (1. - lod * .4);
+    col = mix(col, jw * mix(facet, .8, lod) * (.75 + .5 * e), on);
+    emit = jw * on * (.12 + .25 * e);
+    float gold = mtLine(e * .9, .02, a);
+    return vec4(col, gold);
+  }
+  vec2 P = vec2(st.z * 1.2, st.z * 2.4), id = floor(u / P), f = (fract(u / P) - .5) * P;
+  float gold, frame = mtLine(max(abs(f.x) - P.x * .42, abs(f.y) - P.y * .44), .03, aa);
+  vec2 pq = f / P.x;
+  float d = mtDiamond(pq, vec2(.16, .34));                               // tall pointed jewel, cut in four facets
+  vec3 jw = mtJewel(st.y + mtH(id + st.w));
+  float facet = .6 + .25 * step(0., pq.x) + .2 * step(0., pq.y);
+  col = mix(col, jw * facet, mtFill(d, a) * (1. - lod * .5));
+  gold = 0.;
+  gold = max(frame, mtLine(d, .012, a));
+  gold = max(gold, mtLine(abs(pq.x) - .3, .01, a) * step(abs(pq.y), .5) * (1. - lod)); // inner gold rails
+  emit = jw * mtFill(d + .03, a) * .3;
+  return vec4(col, gold);
+}
+
+// Stained glass: gothic lancet windows with gold leading; returns albedo and glow.
+vec4 mtGlass(vec2 u, vec4 st, float aa, int q, out vec3 emit) {
+  float W = .9, Hh = 1.9;
+  vec2 id = floor(vec2(u.x / W, u.y / Hh)), f = vec2(fract(u.x / W) - .5, fract(u.y / Hh)) * vec2(2., 2.) * vec2(1., Hh / W);
+  float a = aa / W * 2.;
+  float spring = Hh / W * 1.15;                                         // where the pointed arch starts
+  float dArch = max(length(f - vec2(.8, spring)), length(f - vec2(-.8, spring))) - 1.6;
+  float d = f.y < spring ? abs(f.x) - .8 : dArch;
+  d = max(d, .08 - f.y);
+  float inside = mtFill(d, a);
+  vec2 g = vec2(f.x + f.y, f.x - f.y) * 2.2, gid = floor(g), gf = fract(g) - .5;   // diamond leading
+  vec3 jw = mtJewel(st.y + mtH(gid + id * 17. + st.w));
+  float lead = mtLine(.5 - max(abs(gf.x), abs(gf.y)), .05, a * 2.2) * (1. - smoothstep(.1, .3, a));
+  emit = jw * inside * (1. - lead) * 1.1;
+  float gold = max(mtLine(d, .05, a), lead * inside);
+  return vec4(mix(vec3(.30, .16, .07), jw * .25, inside), gold);
+}
+
+// Carved warm wood along the longest axis of a beam, with gold bands every few units.
+vec4 mtWood(vec2 u, vec4 st, float aa, int q) {
+  float n = mtN(vec2(u.x * .5, u.y * 6.));
+  float ring = u.y * 34. + n * 7.;
+  float fade = 1. - smoothstep(.01, .03, aa);
+  vec3 col = mix(vec3(.36, .16, .06), vec3(.66, .36, .14), (.5 + .3 * sin(ring) * fade) * (.6 + .4 * n));
+  float b = fract(u.x / (st.z * 1.6)) - .5;
+  float gold = max(mtLine(b, .05, aa), mtLine(abs(b) - .09, .012, aa));
+  return vec4(col, gold);
+}
+
+// Stairs and slopes: mosaic bands across the slope with jewel diamonds.
+vec4 mtStairs(vec2 u, vec2 dir, vec4 st, float aa, int q, out vec3 emit) {
+  float t = dot(u, dir) / .45, s = dot(u, vec2(-dir.y, dir.x)) / .45;
+  float id = floor(t), f = fract(t) - .5;
+  vec3 col = mtMarble(u, aa, q);
+  float a = aa / .45, lod = smoothstep(.06, .25, a);
+  vec3 jw = mtJewel(st.y + mtH(vec2(id, st.w)));
+  col = mix(col, jw * .85, step(.0, sin(id * 2.4 + st.w)) * .55 * (1. - lod * .4));
+  vec2 df = vec2(fract(s * .5) - .5, f);
+  float d = mtDiamond(df, vec2(.22, .3));
+  col = mix(col, mtJewel(st.y + .5 + mtH(vec2(id, 3.))), mtFill(d, a) * (1. - lod));
+  emit = vec3(0.);
+  float gold = max(mtLine(.5 - abs(f), .04, a), mtLine(d, .02, a) * (1. - lod));
+  return vec4(col, gold);
+}
+
+void main(){vec3 dx=dFdx(vP),dy=dFdy(vP);vec3 N=normalize(cross(dx,dy));if(!gl_FrontFacing)N=-N;float aa=max(length(dx),length(dy))*.8+1e-4;vec3 V=normalize(uEye-vP);float r=abs(dot(N,normalize(vec3(-.7,.8,.6))));float fres=pow(1.-abs(dot(N,V)),3.);float edge=min(vB.x,min(vB.y,vB.z));float sp=pow(max(0.,dot(reflect(-normalize(vec3(-.4,.8,.5)),N),V)),18.);vec3 A=abs(N);bool hor=A.y>.86,ver=A.y<.3;vec2 uv=A.y>max(A.x,A.z)?vP.xz:A.x>A.z?vP.zy:vP.xy;vec3 em=vec3(0.);vec4 m;vec3 c;
+if(vK>2.5&&vK<3.5){m=mtGlass(uv*.55,uStyle,aa,uQuality,em);c=vec3(1.5,.52,.022)*(.25+.35*pow(1.-edge,2.))+(em*1.6+vec3(1.,.6,.2)*m.a*.9)*(.85+.15*sin(uT*1.7+vS));}
+else if(vK>4.5){vec3 f=vB*4.,fi=floor(f),ff=fract(f);float up=step(1.5,ff.x+ff.y+ff.z);float sid=cmHash(vS+dot(fi,vec3(1.7,9.1,23.3))+up*.37);vec3 ws=max(fwidth(f),vec3(1e-4)),ed=min(ff,1.-ff)/ws;float e=min(min(ed.x,ed.y),ed.z);vec3 W=max(fwidth(vB),vec3(1e-4));float E=min(min(vB.x/W.x,vB.y/W.y),vB.z/W.z);float dist=length(vP-uEye),lod=1.-smoothstep(22.,65.,dist);vec3 lt=locTint(),pc=cmPalette(cmHash(sid*5.3+vS))*mix(vec3(1.),lt,.55);float sh=.3+.7*sid;vec3 base=vec3(.025,.018,.055)*(.5+sh)+vec3(.2,.14,.36)*r*.6*sh+pc*.09*fres*sh;float act=smoothstep(.3,.9,.5+.5*sin(uT*mix(.25,.8,cmHash(sid*7.))+sid*40.))*step(.72,cmHash(sid*2.9+vS));base+=pc*act*(.7+1.1*exp(-.25*max(e-1.,0.)));base+=pc*.07*sh*(1.-act);float tw=pow(max(sin(uT*(1.3+sid*2.)+sid*91.),0.),24.)*step(.9,cmHash(sid*3.1));base+=vec3(1.,.85,.6)*tw*exp(-.6*max(e-1.,0.))*1.6;base*=mix(vec3(1.),lt,.6);float sS=(1.-smoothstep(.35,1.2,e))*lod*.1,sB=(1.-smoothstep(.3,1.1,E))*(1.-smoothstep(30.,90.,dist));c=mix(base,vec3(.95,.62,.24)*(.45+.5*r),max(sB*.6,sS));}
+else{if(vK>1.5&&vK<2.5)m=mtGlass(uv,uStyle,aa,uQuality,em);else if(hor)m=mtFloor(uv,uStyle,aa,uQuality,em);else if(!ver&&vK<.5)m=mtStairs(vP.xz,normalize(N.xz+1e-5),uStyle,aa,uQuality,em);else if(vK>3.5)m=mtWall(uv,vec4(2.,uStyle.yzw),aa,uQuality,em);else if(vK>.5)m=mtWood(A.x>A.z?vP.zy:vP.xy,uStyle,aa,uQuality);else m=mtWall(uv,uStyle,aa,uQuality,em);
+vec3 base=m.rgb*(vec3(.36,.27,.30)+vec3(.62,.5,.46)*r)+vec3(1.,.92,.95)*sp*(hor?.55:.2);vec3 gold=vec3(1.,.64,.24)*(.45+.75*r)+vec3(1.,.8,.45)*(sp*2.2+fres*.7);c=mix(base,gold,m.a)+em*(.75+.25*sin(uT*.8+vS*.37));
+if(vK>1.5&&vK<2.5){c+=em*.35*sin(uT*.53+uv.x*.7);if(!hor){c=c*1.25+vec3(1.,.5,.12)*(.16+.1*sin(uT*.41+vS*3.))*(1.-m.a);c=max(mix(vec3(dot(c,vec3(.3,.5,.2))),c,1.5),0.);}if(A.y>.04&&!hor){float fh=cmHash(dot(floor(N*7.+.5),vec3(1.,7.,31.))+vS*1.3),el=1.-smoothstep(0.,fwidth(edge)*1.5+.012,edge),tp=fract(vP.y*.16+fh);vec3 pc=fh>.62?vec3(1.,.22,.8):fh>.3?vec3(.22,.82,1.):vec3(.62,.3,1.);c=mix(pc*pc*(.06+.75*tp*tp*tp+.55*step(.6,cmHash(fh*5.3)))*(.85+.15*sin(uT*(.35+fh*.5)+fh*20.))+em*.08,gold*.9,max(m.a*.35,el*.8));}c+=mix(vec3(1.,.25,.85),vec3(.25,.85,1.),step(.5,fract(vS*.13)))*smoothstep(24.,36.,vP.y)*(.55+.2*sin(uT*.27+vS));}else if(vK>3.5&&vK<4.5&&!hor){vec2 g=uv*vec2(1.6,1.1),ci=floor(g),f=fract(g);float up=step(1.,f.x+f.y),h=cmHash(dot(ci,vec2(7.1,13.3))+up*.53+vS),ew=fwidth(g.x)+fwidth(g.y)+1e-4,sd=min(min(min(f.x,f.y),min(1.-f.x,1.-f.y)),abs(f.x+f.y-1.)*.7),seam=1.-smoothstep(ew*.35,ew*1.1,sd),lit=step(.68,cmHash(h*3.7));vec3 pc=h>.7?vec3(1.,.22,.8):h>.45?vec3(.62,.3,1.):h>.25?vec3(.22,.82,1.):vec3(1.,.55,.15);c=mix(pc*pc*(.035+.5*lit*(.8+.2*sin(uT*(.3+h*.5)+h*30.)))+em*.04,gold*.6,max(seam*.8,m.a*.2));}else if(!hor){float wd=1.-m.a;c=mix(c,vec3(.024,.015,.04)*(.6+.9*r)+c/(1.+dot(c,vec3(.33)))*vec3(.06,.045,.08)+em*.12,wd);if(ver&&uReflect<.5)c+=gWin(uv,vS,uT)*wd;}}
+if(uQuality>0&&uReflect<.5&&(vK<2.5||vK>3.5))c+=archMicroGlow(vB,vS,uT)*(vK>1.5&&vK<2.5?.3:.55);c=1.-exp(-c*1.22);c=pow(clamp(c,0.,1.),vec3(.72));if(uReflect>.5)c*=.42*exp(-vP.y*uRK);c*=uLife;float d=length(vP-uEye);if(uReflect<.5){float hz=exp(-max(vP.y,0.)*.13)*(1.-exp(-d*.022))*(.5+.08*sin(uT*.13+vP.x*.02));c=mix(c,vec3(.34,.17,.5)*.6*mix(vec3(1.),locTint(),.5),hz*.55);}c=mix(c,uFogC,1.-exp(-d*d*uFogK));color=vec4(c,1.);}`;
+const DUST_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aS;uniform mat4 uPR;uniform vec3 uCamMod;uniform float uT,uH;out vec4 vC;
+void main(){vec3 B=vec3(70.,26.,70.);vec3 drift=vec3(-.32,.05,.10)*uT+vec3(sin(uT*.23+aS.w*40.)*.9,sin(uT*.31+aS.w*17.)*.4,cos(uT*.19+aS.w*23.)*.9);vec3 q=mod(aS.xyz*B+drift-uCamMod,B)-vec3(35.,9.,35.);vec4 cp=uPR*vec4(q,1.);gl_Position=cp;float dist=length(q);float h=fract(aS.w*13.);gl_PointSize=clamp(uH*(.045+.07*fract(aS.w*7.))/max(cp.w,.5),1.,16.);vec3 col=h<.4?vec3(1.,.56,.16):h<.75?vec3(.22,.75,1.):vec3(1.,.22,.62);float tw=.6+.4*sin(uT*(.35+fract(aS.w*3.))+aS.w*60.);vC=vec4(col,tw*(1.-smoothstep(9.,34.,dist))*smoothstep(.8,3.,dist)*.6);}`;
+const DUST_FS=`#version 300 es
+precision mediump float;in vec4 vC;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;o=vec4(vC.rgb*vC.a*exp(-r*3.5)*(1.-r*.2),1.);}`;
+const SKY_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aS;uniform mat4 uPR;uniform float uT,uH;out vec4 vC;
+void main(){vec3 dir;float sz;vec3 col;float a;if(aS.w<.97){dir=normalize(aS.xyz);sz=1.+2.2*fract(aS.w*31.);float h=fract(aS.w*53.);col=h<.6?vec3(.75,.85,1.):h<.85?vec3(1.,.78,.5):vec3(.8,.6,1.);a=(.35+.3*sin(uT*(.2+fract(aS.w*9.)*.4)+aS.w*90.))*smoothstep(.0,.25,dir.y);}else{float an=aS.x*6.2832+uT*.018*(1.+aS.z);dir=normalize(vec3(cos(an),.07+.05*sin(an*1.7+aS.y*9.),sin(an)));sz=3.5+3.*aS.y;col=mix(vec3(1.,.55,.18),vec3(.25,.8,1.),step(.5,aS.z));a=.55+.35*sin(uT*.9+aS.x*30.);}vec4 cp=uPR*vec4(dir*320.,1.);gl_Position=cp;gl_PointSize=sz*uH/900.;vC=vec4(col,a);}`;
+const GLOW_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aG;uniform mat4 uVP;uniform float uT,uH,uLife;uniform vec3 uEye;out vec4 vC;out float vF;
+float gh(float x){return fract(sin(x*127.1+311.7)*43758.5453);}
+vec3 gpal(float h){return h<.2?vec3(1.,.55,.08):h<.4?vec3(1.,.12,.3):h<.6?vec3(.1,.7,1.):h<.8?vec3(.15,1.,.55):vec3(.6,.2,1.);}
+void main(){vec3 p=aG.xyz/512.;float s=aG.w/32767.;vec4 cp=uVP*vec4(p,1.);gl_Position=cp;float d=length(p-uEye);
+ if(s<0.){s=-s;vF=1.;// spire tip flare: crystal colours, a very slow breath, seen from far away
+  float br=.7+.3*sin(uT*(.11+.2*s)+s*63.);gl_PointSize=clamp(uH*1.05/max(cp.w,.5),9.,64.);// big enough to read as a lit tip from across the lake
+  vec3 tc=s<.35?vec3(1.,.25,.85):s<.65?vec3(.3,.9,1.):vec3(.7,.38,1.);vC=vec4(tc,br*(1.-smoothstep(130.,210.,d))*smoothstep(1.5,5.,d)*uLife);return;}
+ vF=0.;float tempo=s<.3?.22:s<.6?.55:s<.85?1.3:2.9;// four life tempos
+ float tw=.3+.7*pow(.5+.5*sin(uT*tempo+s*91.),3.);
+ gl_PointSize=clamp(uH*.05/max(cp.w,.5),1.5,7.);
+ vC=vec4(gpal(gh(s*57.)),tw*(1.-smoothstep(55.,130.,d))*smoothstep(1.2,4.,d)*uLife);}`,GLOW_FS=`#version 300 es
+precision mediump float;in vec4 vC;in float vF;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;
+ if(vF>.5){vec2 a=abs(q);float ray=(exp(-a.x*38.)*exp(-a.y*6.)+exp(-a.y*38.)*exp(-a.x*6.))*.55;o=vec4((vec3(1.,.97,.95)*exp(-r*30.)*2.2+vC.rgb*(exp(-r*9.)*1.4+exp(-r*2.5)*.45+ray*1.6))*vC.a,1.);return;}
+ o=vec4((vec3(1.,.96,.9)*exp(-r*22.)+vC.rgb*exp(-r*4.)*.45)*vC.a,1.);}`;
+const POST_VS=`#version 300 es
+out vec2 vUV;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUV=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const POST_FS=`#version 300 es
+precision highp float;uniform sampler2D uTex,uBl;uniform float uT,uCA,uGrain,uFade,uBS;uniform vec2 uRes;in vec2 vUV;out vec4 o;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 d=vUV-.5;float r2=dot(d,d);vec2 off=d*r2*uCA;vec3 c=vec3(texture(uTex,vUV+off).r,texture(uTex,vUV).g,texture(uTex,vUV-off).b);vec3 bl=texture(uBl,vUV).rgb;c+=bl*uBS*(1.+.35*vec3(bl.b,0.,bl.r));c=c/(1.+.12*max(c-1.,0.));c*=1.-.5*smoothstep(.10,.60,r2*1.9);c+=(h(floor(vUV*uRes)+floor(uT*24.)*1.7)-.5)*uGrain;o=vec4(c*uFade,1.);}`;
+// waterfalls: additive sheets, smooth streaks that fall at two tempos, foam at the foot (fades with distance: no shimmer)
+const FALL_VS=`#version 300 es
+precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aU;uniform mat4 uVP;uniform vec3 uEye;out vec3 vU;out float vD;void main(){vU=aU;vD=length(aP-uEye);gl_Position=uVP*vec4(aP,1.);}`;
+const FALL_FS=`#version 300 es
+precision highp float;in vec3 vU;in float vD;uniform float uT,uFogK,uLife;out vec4 o;
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+void main(){if(vU.z<0.){// mist where the water lands: a soft cloud that churns slowly (low frequency only, no shimmer)
+  vec2 q=vec2((vU.x-.5)*2.,(1.-vU.y)*1.15);float m=max(0.,1.-length(q)),ch=vn(vec2(vU.x*2.6+uT*.21,vU.y*1.8-uT*.33)),ch2=vn(vec2(vU.x*1.4-uT*.09,vU.y*1.1+uT*.05)+7.);
+  o=vec4(vec3(.64,.84,1.)*m*m*(.3+.45*ch*ch2*1.6)*uLife*exp(-vD*vD*uFogK*1.3),1.);return;}
+ float y=vU.y*vU.z,far=smoothstep(18.,60.,vD);float s1=vn(vec2(vU.x*7.,y*.32-uT*2.1)),s2=mix(vn(vec2(vU.x*19.+3.,y*.75-uT*3.3)),.5,far);
+ float st=smoothstep(.3,.95,s1*.62+s2*.48),edge=smoothstep(0.,.2,vU.x)*(1.-smoothstep(.8,1.,vU.x)),foam=smoothstep(.72,1.,vU.y)*(.55+.45*vn(vec2(vU.x*9.,uT*1.2))),lip=1.-smoothstep(0.,.07,vU.y);
+ vec3 c=vec3(.32,.76,1.)*(.2+.62*st)+vec3(.88,.96,1.)*(foam*.7+lip*.4+.1*st*st);o=vec4(c*edge*(.55+.45*st)*uLife*exp(-vD*vD*uFogK*1.3),1.);}`;
+// all instanced props in one program: 0 crystal plant, 1 banner, 2 hanging vine, 3 hanging lantern, 4 crystal bloom.
+// Each type moves at its own tempo: plants sway, a wave runs down banners and vines, lanterns swing on their hook.
+const PROP_VS=`#version 300 es
+precision highp float;layout(location=0)in vec4 aM;layout(location=1)in vec4 aI;layout(location=2)in vec4 aJ;uniform mat4 uVP;uniform float uT;out vec3 vP,vB,vM;flat out float vS,vK;
+void main(){vec3 p=aM.xyz*aI.w;float k=aJ.z,t=uT*(.55+.5*fract(aJ.y*7.)),mt=floor(aM.w/10.+.001),v=aM.w-mt*10.;
+ if(k>4.5){}
+ else if(k<.5||k>3.5){float sw=v*v*(k>3.5?.55:1.)*(.05*sin(t+aJ.y*40.)+.025*sin(t*2.3+aJ.y*13.));p.x+=sw*aI.w;p.z+=sw*.6*aI.w;}
+ else if(k<1.5){float ph=uT*1.5+aJ.y*20.-v*3.1;p.z+=(.11*sin(ph)+.045*sin(ph*2.1+1.))*v*aI.w;p.x+=.035*sin(ph*.7)*v*aI.w;}
+ else if(k<2.5){float ph=uT*(.5+.35*fract(aJ.y*13.))+aJ.y*40.-v*2.6,a=.22*pow(v,1.4)*aI.w;p.x+=a*sin(ph);p.z+=a*.55*cos(ph*.8+1.);}
+ else{float ph=uT*(.7+.3*fract(aJ.y*11.))+aJ.y*30.,th=.07*sin(ph)+.02*sin(ph*2.3+1.)*smoothstep(.5,1.,v),tz=.045*sin(ph*.8+2.);
+  p.xy=vec2(p.x*cos(th)-p.y*sin(th),p.x*sin(th)+p.y*cos(th));p.zy=vec2(p.z*cos(tz)-p.y*sin(tz),p.z*sin(tz)+p.y*cos(tz));}
+ float c=cos(aJ.x),s=sin(aJ.x);vec3 w=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c)+aI.xyz;vP=w;vM=vec3(aM.x,mt,v);int q=gl_VertexID%3;vB=vec3(q==0?1.:0.,q==1?1.:0.,q==2?1.:0.);vS=float(gl_VertexID/3)+aJ.y*97.;vK=k;gl_Position=uVP*vec4(w,1.);}`;
+const PROP_FS=`#version 300 es
+precision highp float;in vec3 vP,vB,vM;flat in float vS,vK;uniform float uT,uFogK,uLife;uniform int uQuality;uniform vec3 uEye,uFogC;out vec4 color;
+`+CM+`
+void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vP);float r=abs(dot(N,normalize(vec3(-.7,.8,.6)))),fres=pow(1.-abs(dot(N,V)),3.),d=length(vP-uEye);vec3 c;
+
+ vec3 w3=max(fwidth(vB),vec3(1e-4));float e=min(min(vB.x/w3.x,vB.y/w3.y),vB.z/w3.z),seam=(1.-smoothstep(.5,1.5,e))*(1.-smoothstep(20.,55.,d));vec3 gold=vec3(1.,.66,.26);
+ if(vK>4.5){c=gold*(.38+.72*r)+vec3(1.,.8,.45)*(fres*.7+.25*vM.z*vM.z*(.8+.2*sin(uT*.6+fract(vS)*20.)));c=mix(c,gold*.35,seam*.25);}
+ else if(vK<.5||vK>3.5){vec3 pc=cmPalette(cmHash(floor(vS/12.)+3.));
+  float pulse=.75+.25*sin(uT*(.4+cmHash(vS)*.7)+cmHash(vS+5.)*6.28);c=pc*(.2+.55*r+2.*vM.z*vM.z*pulse)+pc*fres*.8;float fh=cmHash(dot(floor(N*6.+.5),vec3(1.,7.,31.))+vS),tw=pow(max(sin(uT*(.9+fh*1.6)+fh*60.),0.),28.)*step(.7,cmHash(fh*3.1))*(1.-smoothstep(12.,34.,d));c+=vec3(1.,.9,.8)*tw*2.2;c=mix(c,gold*(.6+.6*r),seam*.8);}
+ else if(vK<1.5){float v=vM.z,X=vM.x;vec2 a=fwidth(vec2(X,v))+1e-4;float u=abs(X)/.42,br=1.-smoothstep(.8-a.x*2.4,.8+a.x*2.4,u),bv=smoothstep(.05,.05+a.y,v),bord=1.-br*bv;
+  // gold fleur-de-lis: a pointed centre petal, two curled side petals, a band and a small trefoil foot (2D distance field)
+  vec2 q=vec2(abs(X),v*1.7-.72);float d1=length(q-vec2(-.1,-.1))-.18,lobe=max(length(q-vec2(.17,-.04))-.1,-(length(q-vec2(.23,-.12))-.09)),
+   band=max(abs(q.y-.08)-.03,q.x-.17),foot=min(length(q-vec2(0.,.19))-.05,length(q-vec2(.085,.165))-.04),df=min(min(d1,lobe),min(band,foot)),aa=fwidth(df)+1e-4,fl=1.-smoothstep(-aa,aa,df);
+  vec3 cl=fract(vS)>.62?vec3(.3,.04,.42):vec3(.5,.02,.05);vec3 cloth=cl*(.35+.75*r)+vec3(.9,.1,.3)*fres*.25;c=mix(cloth,gold*(.5+.6*r),clamp(bord+fl,0.,1.));}
+ else if(vK<2.5){if(vM.y>.5)c=gold*(.3+.5*r);else{vec3 pc=mix(vec3(1.,.18,.72),vec3(.7,.3,1.),cmHash(floor(vS/4.)+fract(vS)*9.));
+  float pl=.8+.2*sin(uT*(.3+cmHash(vS+2.)*.4)+cmHash(vS)*6.28);c=pc*(.3+.42*r+.6*pl)+pc*fres*.9;c=mix(c,gold*(.6+.5*r),seam*.7);}}
+ else{if(vM.y>1.5){float fl=.86+.1*sin(uT*1.7+fract(vS)*40.)+.05*sin(uT*4.3+fract(vS)*17.);c=vec3(1.,.58,.2)*1.35*fl+vec3(1.,.85,.5)*fres*.5;c=mix(c,gold*.5,seam*.6);}
+  else c=gold*(.3+.65*r)+vec3(1.,.8,.5)*fres*.3;}
+ c=1.-exp(-c*1.22);c=pow(clamp(c,0.,1.),vec3(.72))*uLife;c=mix(c,uFogC,1.-exp(-d*d*uFogK));color=vec4(c,1.);}`;
+// faceted moon: a billboard far away, gold facets, lit from one side, soft halo
+const MOON_VS=`#version 300 es
+precision highp float;uniform mat4 uPR;uniform vec3 uDir;uniform float uSize;out vec2 vQ;void main(){vec2 q=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 r=normalize(cross(uDir,vec3(0,1,0))),u=cross(r,uDir);vQ=q*3.2;gl_Position=uPR*vec4(uDir*300.+(r*q.x+u*q.y)*uSize*3.2,1.);}`;
+const MOON_FS=`#version 300 es
+precision highp float;in vec2 vQ;uniform float uT;out vec4 o;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){float r=length(vQ),aa=fwidth(r),disc=1.-smoothstep(1.-aa,1.+aa,r);vec2 p=vQ*4.,s=vec2(p.x+p.y*.577,p.y*1.155),f=fract(s);float up=step(1.,f.x+f.y),hh=h2(floor(s)*2.+up),ed=min(min(f.x,f.y),abs(1.-f.x-f.y)),seam=1.-smoothstep(0.,fwidth(ed)*1.5+.015,ed);
+ vec3 c=vec3(1.,.72,.34)*(.5+.5*hh)*(1.-.4*r*r)+vec3(1.,.9,.7)*seam*.3;c*=.45+.55*smoothstep(-1.,.7,vQ.x*.75+vQ.y*.45);float rr=max(r-1.,0.),halo=(exp(-rr*3.)*.42+exp(-rr*.9)*.16)*(1.-disc)*(1.-smoothstep(2.4,3.2,r));o=vec4((c*disc*1.3+mix(vec3(1.,.7,.35),vec3(.75,.45,1.),smoothstep(0.,1.2,rr))*halo)*(.94+.06*sin(uT*.21)),1.);}`;
+
+// backdrop: one fullscreen pass instead of a flat clear. Purple haze at the horizon (the fog colour, so far
+// architecture melts into it), two low-poly mountain ranges and a band of faceted violet clouds lit near the moon.
+// Only smooth, large shapes that drift very slowly: nothing in it can shimmer.
+const BACK_VS=`#version 300 es
+uniform vec3 uF,uR,uU;out vec3 vD;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2))*2.-1.;vD=uF+uR*p.x+uU*p.y;gl_Position=vec4(p,1.,1.);}`;
+const BACK_FS=`#version 300 es
+precision highp float;in vec3 vD;uniform float uT,uQ;uniform vec3 uFog,uMoon;out vec4 o;
+float h1(float x){return fract(sin(x*127.1+3.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+float ridge(float a,float n,float sd){float x=a*n,i=floor(x),f=fract(x);return mix(h1(mod(i,n)+sd),h1(mod(i+1.,n)+sd),f);}
+void main(){vec3 d=normalize(vD);float e=d.y,a=atan(d.z,d.x)/6.2832+.5,md=dot(d,uMoon);
+ vec3 c=mix(uFog,vec3(.004,.004,.014),smoothstep(0.,.5,e))+vec3(.1,.045,.15)*exp(-max(e,0.)*9.)*(1.-exp(-max(e,0.)*70.));
+ if(e>.03&&e<.62){vec2 g=vec2(a*84.+uT*.03,e*28.),s=vec2(g.x+g.y*.577,g.y*1.155),fc=floor(s),fr=fract(s);float up=step(1.,fr.x+fr.y);vec2 cs=fc+vec2(1.+up)/3.;
+  vec2 gc=g;float den=vn(gc*vec2(.16,.5))*.65+(uQ>.5?vn(gc*vec2(.05,.22)+3.)*.55:.28)+(vn(gc*vec2(.6,1.6)+7.)-.5)*.12,eb=e+(vn(g*vec2(.07,.35)+11.)-.5)*.16,band=smoothstep(.05,.2,eb)*(1.-smoothstep(.3,.6,eb)),near=(.3+1.*smoothstep(.45,.95,md))*(1.-.7*smoothstep(.975,.993,md));
+  float dn=den*band*near,cl=smoothstep(.62,.88,dn),lit=.6+.3*smoothstep(.6,.95,dn)+.1*h2(fc*1.7+up);vec3 cc=mix(vec3(.13,.065,.24),vec3(.5,.28,.74),lit)*(.5+.85*smoothstep(.7,.99,md))+vec3(.55,.36,.14)*smoothstep(.93,.995,md)*lit;c=mix(c,cc,cl*.9);float sm=vn(gc*vec2(.09,.3)+vec2(uT*.004,0.))*vn(gc*vec2(.21,.6)-3.);c+=vec3(.15,.075,.23)*smoothstep(.18,.55,sm)*band*(.35+.9*smoothstep(.6,.97,md))*(1.-cl*.6);}
+ for(int L=0;L<2;L++){float fl=float(L),n=fl>.5?31.:19.,m=fl>.5?.012+.05*ridge(a,n,7.3)+.012*ridge(a,n*2.,2.1):.02+.075*ridge(a,n,3.1)+.015*ridge(a,n*3.,5.7);
+  float aa=fwidth(e)*1.2+1e-5,inn=1.-smoothstep(m-aa,m+aa,e);if(inn<=0.)continue;float sl=ridge(a+.0015,n,fl>.5?7.3:3.1)-ridge(a-.0015,n,fl>.5?7.3:3.1);
+  vec3 mc=(fl>.5?uFog*1.15+vec3(.012,.006,.02):uFog*1.7+vec3(.03,.012,.05))*(sl>0.?.8:1.15)+vec3(.5,.16,.6)*.22*exp(-(m-e)*(fl>.5?220.:160.))*(.6+.4*smoothstep(.4,.9,md));c=mix(c,mix(uFog,mc,smoothstep(-.012,.035,e)),inn);}
+
+ // distant skyline: silhouettes of palaces with spires and arcade bridges, lit windows and tip lights (pure backdrop, 0 triangles)
+ {float aw=fwidth(a)+1e-6,ew=fwidth(e)+1e-6,sx=a*150.,si=floor(sx),sf=fract(sx)-.5,hb=h1(si+11.);float on=step(.4,hb),bw=.16+.22*h1(si+5.),bh=.022+.035*h1(si+3.),th=bh+.04+.1*h1(si+7.),sw=.05+.05*h1(si+9.);
+  float fb=min((bw-abs(sf))*aw*150.>0.?(bw-abs(sf))/(aw*150.):-1.,(bh-e)/ew),sf2=abs(abs(sf)-bw*.75),fs=max(((th-e)-(th-bh)*abs(sf)/sw)/ew,((bh+.022+.03*h1(si+17.)-e)-(.022+.03*h1(si+17.))*sf2/(sw*.6))/ew),in1=on*clamp(.5+max(fb,fs),0.,1.)*step(-.004,e);
+  float br=step(.55,h1(floor(a*38.)+2.)),ax=fract(a*700.)-.5,arch=.0075*sqrt(max(0.,1.-4.*ax*ax)),in2=br*clamp(.5+(.011-e)/ew,0.,1.)*clamp(.5+(e-arch)/ew,0.,1.)*step(-.004,e);float sil=max(in1,in2);
+  if(sil>0.){vec2 wc=vec2(sf*3.,e*75.);vec2 wi=floor(wc),wf=fract(wc)-.5;float lit=step(.6,h2(wi+si*3.))*(1.-smoothstep(.12,.2,abs(wf.x)))*(1.-smoothstep(.26,.34,abs(wf.y)+max(wf.y,0.)*abs(wf.x)*3.))*step(e,bh-.004)*in1*(.7+.3*sin(uT*(.2+h2(wi)*.3)+h2(wi+9.)*6.28));
+   vec3 sc=mix(uFog*1.45+vec3(.03,.012,.05),uFog*.9+vec3(.012,.005,.024),smoothstep(0.,.05,e))+vec3(.16,.08,.26)*smoothstep(.006,0.,abs(e-bh))*in1*.6+mix(vec3(1.,.6,.2),vec3(1.,.3,.7),step(.7,h2(wi+1.)))*lit*1.1+vec3(1.,.62,.25)*br*in2*.05*step(e,.012);c=mix(c,sc,sil);}
+  float tipd=length(vec2(sf*aw*0.+sf/150.,e-th)*vec2(1.,1.))*700.;c+=on*mix(vec3(1.,.3,.75),vec3(.3,.8,1.),step(.5,h1(si+13.)))*exp(-tipd*tipd)*.6*(.75+.25*sin(uT*.7+si));}
+ o=vec4(c,1.);}`;
+// water: a dark mirror under the whole world (one quad that follows the camera). The world's reflection is drawn
+// before it; the water tints it, adds a golden moon path broken into slow bands and low violet mist that drifts.
+const WATER_VS=`#version 300 es
+precision highp float;uniform mat4 uVP;out vec3 vL;void main(){vec2 q=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vL=vec3(q.x*430.,0.,q.y*430.);gl_Position=uVP*vec4(vL,1.);}`;
+const WATER_FS=`#version 300 es
+precision highp float;in vec3 vL;uniform float uT,uFogK,uRefl;uniform vec3 uFog,uMoon;uniform vec2 uOff;uniform float uEyeY;uniform vec4 uLt[10];uniform int uLn;out vec4 o;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+void main(){vec3 rp=vL-vec3(0.,uEyeY,0.);float d=length(rp);vec3 v=rp/d,rd=vec3(v.x,-v.y,v.z);float fr=.12+.88*pow(1.-abs(v.y),4.);
+ vec3 sky=uFog*1.5+vec3(.12,.05,.18)*exp(-max(rd.y,0.)*7.),c=mix(vec3(.02,.014,.05),sky,fr*.8+.12);
+ vec2 hm=normalize(uMoon.xz),hr=normalize(rd.xz+1e-5);float ha=dot(hr,hm),bd=1.-smoothstep(25.,80.,d),gl=exp(-(1.-ha)*260.)*exp(-abs(rd.y-uMoon.y)*1.8)*(1.-.45*bd+.45*bd*smoothstep(-.3,.7,sin(d*.75-uT*.32+3.*vn(vec2(d*.05,uT*.04)))));
+ c+=vec3(1.,.68,.3)*gl*1.3+vec3(.32,.2,.42)*exp(-(1.-ha)*14.)*exp(-abs(rd.y-uMoon.y)*1.2)*.35;float n=vn((vL.xz+uOff)*.03+vec2(uT*.011,uT*.007))*vn((vL.xz+uOff)*.011-vec2(uT*.004,0.)+5.);c+=vec3(.1,.05,.16)*smoothstep(.2,.55,n)*.7;vec3 st=vec3(0.);for(int i=0;i<10;i++){if(i>=uLn)break;vec4 L=uLt[i];float ld=length(L.xy);vec2 ln=L.xy/ld,lt=vec2(-ln.y,ln.x);float ra=dot(rp.xz,ln),rc=dot(rp.xz,lt);float rng=smoothstep(ld*.22,ld*.6,ra)*(1.-smoothstep(ld-L.w*.4,ld+L.w*.15,ra));if(rng<.001)continue;for(int j=-1;j<2;j++){float hh=h2(vec2(L.z,float(j)+2.)),off=float(j)*L.w*.38+(hh-.5)*L.w*.2,w=.3+ra*.011;float wob=(vn(vec2(ra*.3-uT*.22,float(i)*3.+float(j)))-.5)*.6,x=(rc-off-wob)/w;vec3 col=hh>.72?vec3(.95,.25,.9):hh>.52?vec3(.25,.8,1.):vec3(1.,.6,.22);st+=col*exp(-x*x)*rng*(.35+.65*smoothstep(.3,.7,vn(vec2(ra*.55-uT*.35,hh*20.))));}}c+=st*1.35;
+ float bands=vn(vec2((vL.x+uOff.x)*.02,d*.35-uT*.12)),al=uRefl>.5?mix(.27,.11,fr)+.14*smoothstep(.35,.75,bands):.93,fg=1.-exp(-d*d*uFogK);o=vec4(mix(c,uFog,fg),mix(al,1.,fg));}`;
+// BLOOM (LITHIUM): bright-pass at 1/4 res, then a separable 9-tap blur ping-pong. Halos for lamps, windows, moon, glowing facets.
+const BRIGHT_FS=`#version 300 es
+precision mediump float;uniform sampler2D uTex;uniform vec2 uPx;in vec2 vUV;out vec4 o;
+vec3 b(vec2 d){vec3 c=texture(uTex,vUV+d*uPx).rgb;float l=max(c.r,max(c.g,c.b));return c*smoothstep(.44,1.,l);}
+void main(){o=vec4((b(vec2(-1.))+b(vec2(1.,-1.))+b(vec2(-1.,1.))+b(vec2(1.)))*.25,1.);}`;
+const BLUR_FS=`#version 300 es
+precision mediump float;uniform sampler2D uTex;uniform vec2 uDir;in vec2 vUV;out vec4 o;
+void main(){vec3 c=texture(uTex,vUV).rgb*.227;c+=(texture(uTex,vUV+uDir*1.385).rgb+texture(uTex,vUV-uDir*1.385).rgb)*.316;c+=(texture(uTex,vUV+uDir*3.231).rgb+texture(uTex,vUV-uDir*3.231).rgb)*.07;o=vec4(c,1.);}`;
+function mkShader(type,s){let q=gl.createShader(type);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}
+function mkProg(v,f){let p=gl.createProgram();gl.attachShader(p,mkShader(gl.VERTEX_SHADER,v));gl.attachShader(p,mkShader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name)}return {p,u}}
+let AR,DU,SK,PO,GW,FA,PR,MO,BK,WA,BP,BB,dustVao,skyVao,emptyVao,DUSTN=700,SKYN=520;const MESH={};
+if(gl)try{AR=mkProg(ARCH_VS,ARCH_FS);DU=mkProg(DUST_VS,DUST_FS);SK=mkProg(SKY_VS,DUST_FS);PO=mkProg(POST_VS,POST_FS);GW=mkProg(GLOW_VS,GLOW_FS);FA=mkProg(FALL_VS,FALL_FS);PR=mkProg(PROP_VS,PROP_FS);MO=mkProg(MOON_VS,MOON_FS);BK=mkProg(BACK_VS,BACK_FS);WA=mkProg(WATER_VS,WATER_FS);
+// ATLAS: one small mesh per prop type, shared by every instance in the world (0 plant, 1 banner, 2 vine, 3 hanging lantern, 4 bloom)
+for(const [k,f] of [[0,shardMesh],[1,bannerMesh],[2,vineMesh],[3,lanternMesh],[4,bloomMesh],[5,balusterMesh]]){const d=f();MESH[k]={b:vbo(d),n:f.n}}
+BP=mkProg(POST_VS,BRIGHT_FS);BB=mkProg(POST_VS,BLUR_FS);
+ const r=srand(4242),d=new Float32Array(DUSTN*4);for(let i=0;i<d.length;i++)d[i]=r();dustVao=gl.createVertexArray();gl.bindVertexArray(dustVao);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+ const s=new Float32Array(SKYN*4);for(let i=0;i<SKYN;i++){let u=r()*TAU,y=.02+r()*.98,q=Math.sqrt(1-y*y);s.set([Math.cos(u)*q,y,Math.sin(u)*q,r()*.965],i*4)}for(let i=SKYN-14;i<SKYN;i++)s.set([r(),r(),r(),.98],i*4);skyVao=gl.createVertexArray();gl.bindVertexArray(skyVao);b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,s,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+ emptyVao=gl.createVertexArray();gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);}catch(e){FAIL(e.message)}
+// offscreen target for the cinematic pass (multisampled where the phone allows)
+const T={ok:false,w:0,h:0};
+function freeTargets(){if(!gl)return;for(const k of ['fb','msFB'])if(T[k])gl.deleteFramebuffer(T[k]);for(const k of ['db','msRB','msDB'])if(T[k])gl.deleteRenderbuffer(T[k]);if(T.tex)gl.deleteTexture(T.tex);for(const k of ['fb','msFB','db','msRB','msDB','tex'])T[k]=null;T.ok=false}
+function makeTargets(w,h,samples){freeTargets();try{T.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);T.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T.tex,0);
+ if(samples>0){T.msFB=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,T.msFB);T.msRB=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.msRB);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,T.msRB);T.msDB=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.msDB);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.msDB);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('ms fbo')}
+ else{T.db=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.db);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.db)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('fbo');T.ok=true;T.w=w;T.h=h;T.samples=samples}catch(e){console.warn('post off:',e.message);freeTargets();if(samples>0)return makeTargets(w,h,0)}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);}
+
+// ===== camera: heavy, inertial, cinematic; it follows the stag's heading with a lag, so turns feel weighty =====
+const cam={pos:null,tgt:null,yaw:.55,R:15.5,H:4.2,fov:.88,PR:new Float32Array(16),eye:[0,0,0]};let userYaw=0,goalUserYaw=0,userPitch=0,goalUserPitch=0,zoom=1,goalZoom=1,lastTouch=-99,pulse=0,blend=0,camH=null;
+function buildPR(eye,tgt,aspect,fov){const f=vnorm(vsub(tgt,eye)),r=vnorm(vcross(f,[0,1,0])),u=vcross(r,f),t=1/Math.tan(fov/2),n=.5,F=420,a=t/aspect,b=t,c=(F+n)/(n-F),d=2*F*n/(n-F);const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,0,0,0,1],P=[a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],M=cam.PR;for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+j]*V[i*4+k];M[i*4+j]=s}return M}
+function rel(o,out){const M=cam.PR,t=[o[0]-cam.eye[0],o[1]-cam.eye[1],o[2]-cam.eye[2]];out.set(M);for(let j=0;j<4;j++)out[12+j]=M[j]*t[0]+M[4+j]*t[1]+M[8+j]*t[2]+M[12+j];return out}
+// view-projection of a model with axes X,Y,Z placed at p (eye-relative, so far coordinates keep their precision)
+function modelVP(p,X,Y,Z,out){const M=cam.PR,t=[p[0]-cam.eye[0],p[1]-cam.eye[1],p[2]-cam.eye[2]],C=[X,Y,Z,t];for(let k=0;k<4;k++)for(let j=0;j<4;j++)out[k*4+j]=M[j]*C[k][0]+M[4+j]*C[k][1]+M[8+j]*C[k][2]+(k===3?M[12+j]:0);return out}
+function updateCamera(dt,t,s,dp,deerY,aspect){blend+=(palaceNear(s)-blend)*ease(1.6,dt);const w=sst(0,1,blend);
+ if(t-lastTouch>3.5){goalUserYaw*=Math.exp(-dt*.45);goalUserPitch*=Math.exp(-dt*.45);}const yl=mix(1.25,.22,w);goalUserYaw=clamp(goalUserYaw,-yl,yl);goalZoom=clamp(goalZoom,.62,mix(1.6,1.08,w));
+ userYaw+=(goalUserYaw-userYaw)*ease(5,dt);userPitch+=(goalUserPitch-userPitch)*ease(5,dt);zoom+=(goalZoom-zoom)*ease(4,dt);
+ const look=PATH.at(s+3.5);if(!camH)camH=[look.hx,look.hz];const kh=ease(1.15,dt);camH[0]+=(look.hx-camH[0])*kh;camH[1]+=(look.hz-camH[1])*kh;const hl=Math.hypot(camH[0],camH[1])||1,f=[camH[0]/hl,camH[1]/hl],sd=[f[1],-f[0]];
+ const yaw=mix(.3,1.43,w)+userYaw+.07*Math.sin(t*.11)*(1-w),R=mix(15.5,7.2,w)*zoom*(1+.025*Math.sin(t*.17)),H=mix(4.9,2.1,w)+userPitch*mix(6,1.2,w)+.25*Math.sin(t*.13+1.3);
+ const fa=mix(1.8,2.6,w),sw=.18*Math.sin(t*.09)*(1-w),tgt=[dp.x+f[0]*fa+sd[0]*sw,deerY+2.2+.1*Math.sin(t*.37),dp.z+f[1]*fa+sd[1]*sw],bk=R*Math.sin(yaw),sv=R*Math.cos(yaw),eye=[tgt[0]-f[0]*bk+sd[0]*sv,tgt[1]+H,tgt[2]-f[1]*bk+sd[1]*sv];
+ if(!cam.pos){cam.pos=eye.slice();cam.tgt=tgt.slice()}const kp=ease(2.3,dt),kt=ease(4.2,dt);for(let i=0;i<3;i++){cam.pos[i]+=(eye[i]-cam.pos[i])*kp;cam.tgt[i]+=(tgt[i]-cam.tgt[i])*kt}
+ cam.pos[1]=Math.max(cam.pos[1],deerY+.8);cam.fov=mix(.84,.98,w);cam.eye=cam.pos.slice();if(VIEW){cam.eye=[dp.x+VIEW[0],VIEW[1],dp.z+VIEW[2]];cam.tgt=[dp.x+VIEW[3],VIEW[4],dp.z+VIEW[5]]}buildPR(cam.eye,cam.tgt,aspect,cam.fov)}
+
+// ===== input: drag to look around, pinch / wheel to zoom, a touch wakes the light =====
+const fingers=new Map();let pinch=0;const pdist=()=>{let a=[...fingers.values()];return a.length===2?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0};
+hit.addEventListener('pointerdown',e=>{e.preventDefault();fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=pdist();lastTouch=clock;pulse=1;try{hit.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
+hit.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;e.preventDefault();const p=fingers.get(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);lastTouch=clock;if(fingers.size===1){goalUserYaw+=(e.clientX-p[0])*.006;goalUserPitch=clamp(goalUserPitch+(e.clientY-p[1])*.004,-.5,.9)}else if(fingers.size===2){const d=pdist();if(pinch>0&&d>0)goalZoom*=pinch/d;pinch=d}},{passive:false});
+const up=e=>{fingers.delete(e.pointerId);pinch=pdist()};hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);hit.addEventListener('lostpointercapture',up);
+hit.addEventListener('wheel',e=>{goalZoom*=Math.exp(e.deltaY*.001);lastTouch=clock;e.preventDefault()},{passive:false});
+
+// ===== Canvas 2D painter, used only when WebGL2 is missing or fails =====
+const ARC_PAL=[[255,140,12],[255,28,60],[12,178,255],[22,130,255],[134,36,255],[255,16,188]];
+function drawCPU(t,dp,deerY){const w=cpuc.width,h=cpuc.height,M=cam.PR,e=cam.eye,c=ctx2;c.fillStyle='#010205';c.fillRect(0,0,w,h);const L=[],minA=tier<2?.7:1.6;
+ const proj=(x,y,z)=>{const cw=M[3]*x+M[7]*y+M[11]*z+M[15];if(cw<.3)return null;return [(M[0]*x+M[4]*y+M[8]*z+M[12])/cw,(M[1]*x+M[5]*y+M[9]*z+M[13])/cw,cw]};
+ ArchWorld.frustum(cam.PR,FRU);for(const s of pieces.values()){const d=Math.hypot(s.cx-e[0],s.cz-e[2])-s.radXZ;if(d>(tier>=2?90:120)||!ArchWorld.sphereVisible(FRU,s.cx+s.sc[0]-e[0],s.sc[1]-e[1],s.cz+s.sc[2]-e[2],s.rad))continue;const b=s.buf,ox=s.cx-e[0],oy=-e[1],oz=s.cz-e[2];for(let i=0;i<s.tris;i++){const o=i*12,A=proj(b[o]/512+ox,b[o+1]/512+oy,b[o+2]/512+oz);if(!A)continue;const B=proj(b[o+4]/512+ox,b[o+5]/512+oy,b[o+6]/512+oz);if(!B)continue;const C=proj(b[o+8]/512+ox,b[o+9]/512+oy,b[o+10]/512+oz);if(!C)continue;
+  const ax=(A[0]+1)*w/2,ay=(1-A[1])*h/2,bx=(B[0]+1)*w/2,by=(1-B[1])*h/2,cx=(C[0]+1)*w/2,cy=(1-C[1])*h/2;if(Math.max(ax,bx,cx)<0||Math.min(ax,bx,cx)>w||Math.max(ay,by,cy)<0||Math.min(ay,by,cy)>h)continue;const ar=Math.abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax));if(ar<minA)continue;L.push([ax,ay,bx,by,cx,cy,(A[2]+B[2]+C[2])/3,b[o+3],i+1+s.seedOff,0,ar])}}
+ const Dd=DEER.data,bo=DEER.bones,X=DA[0],Y=DA[1],Z=DA[2];const sk=i=>{let x=Dd[i],y=Dd[i+1],z=Dd[i+2],a=Dd[i+7]*16,b=Dd[i+8]*16,k=Dd[i+9];const lx=mix(bo[a]*x+bo[a+4]*y+bo[a+12],bo[b]*x+bo[b+4]*y+bo[b+12],k),ly=mix(bo[a+1]*x+bo[a+5]*y+bo[a+13],bo[b+1]*x+bo[b+5]*y+bo[b+13],k);
+  return [dp.x+X[0]*lx+Y[0]*ly+Z[0]*z-e[0],deerY+X[1]*lx+Y[1]*ly+Z[1]*z-e[1],dp.z+X[2]*lx+Y[2]*ly+Z[2]*z-e[2]]};
+ for(let i=0;i<Dd.length;i+=33){const p=sk(i),q=sk(i+11),r=sk(i+22),A=proj(...p),B=proj(...q),C=proj(...r);if(!A||!B||!C)continue;const ax=(A[0]+1)*w/2,ay=(1-A[1])*h/2,bx=(B[0]+1)*w/2,by=(1-B[1])*h/2,cx=(C[0]+1)*w/2,cy=(1-C[1])*h/2;const n=vnorm(vcross(vsub(q,p),vsub(r,p)));L.push([ax,ay,bx,by,cx,cy,(A[2]+B[2]+C[2])/3,Dd[i+10],Dd[i+6],1,Math.abs(n[0]*-.5+n[1]*.65+n[2]*.55)])}
+ L.sort((a,b)=>b[6]-a[6]);const rgb=(r,g,b)=>`rgb(${Math.round(clamp(r,0,255))},${Math.round(clamp(g,0,255))},${Math.round(clamp(b,0,255))})`;
+ for(const q of L){const [ax,ay,bx,by,cx,cy,dep,k,sd,isDeer,lt]=q;const fog=1-Math.exp(-dep*dep*.00014);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx,cy);c.closePath();
+  if(isDeer){const a0=DEER.faceParams[sd],col=a0[0],v=.5+.5*Math.sin(t*a0[1]+a0[2]);let em=a0[4]?sst(0,1,(v-.23+a0[3])/.45):0;if(k===1)em=0;const sh=.55+.45*lt,f=(.035+em*.6)*sh;c.fillStyle=k===1?'#101b20':rgb(col[0]*f*1.6+7,col[1]*f*1.6+7,col[2]*f*1.6+7);c.fill();c.strokeStyle=`rgba(${Math.round(105+em*140)},${Math.round(62+em*95)},${Math.round(37+em*65)},${.45+em*.45})`;c.lineWidth=.8;c.stroke();continue}
+  const col=k===3||k===1?[255,154,25]:ARC_PAL[Math.min(5,Math.floor(hsh(sd+4)*6))],p=.5+.5*Math.sin(t*(.35+hsh(sd+9)*.75)+hsh(sd+8)*TAU);let em=hsh(sd+2)>.27?Math.max(0,(p-.15)/.85):0;if(k===2)em=.3+em*.9;if(k===3)em=.75+em*.7;let r,g,b;if(k===1){r=200;g=125;b=40}else{const f=.035+em*.57;r=7+col[0]*f;g=8+col[1]*f;b=15+col[2]*f}c.fillStyle=rgb(mix(r,2,fog),mix(g,3,fog),mix(b,6,fog));c.fill();if(k!==1&&lt>18&&fog<.6){c.strokeStyle=rgb((80+em*100)*(1-fog),(45+em*62)*(1-fog),(23+em*38)*(1-fog));c.lineWidth=.6;c.stroke()}}
+ for(const p of DEER.particles){const age=t-p.born;if(age<0||age>=p.life)continue;const sp=DEER.sparkPosition(p,age),a=proj(sp[0]+sparkO[0]-e[0],sp[1]+deerY-e[1],sp[2]+sparkO[1]-e[2]);if(!a)continue;const x=(a[0]+1)*w/2,y=(1-a[1])*h/2,f=1-age/p.life,r=Math.max(1,p.s*w*.75*Math.sqrt(f)*9/a[2]);c.fillStyle=`rgba(${p.c.map(v=>Math.floor(Math.min(1,v*1.25)*255)).join(',')},${f})`;c.beginPath();for(let i=0;i<3;i++){let q=p.spin+age*6+i*TAU/3;c.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r)}c.closePath();c.fill()}
+ const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.hypot(w,h)*.55);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,0,w,h);if(fade<1){c.fillStyle=`rgba(0,0,0,${1-fade})`;c.fillRect(0,0,w,h)}}
+
+// ===== frame loop: adaptive resolution, GPU self-check, one renderer at a time =====
+const levels=[1,.85,.72,.6],particleLevels=[1,.8,.6,.45];let tier=0,raf=0,clock=0,last=0,ema=16.7,lastTune=0,slow=0,fast=0,nextProbe=0,okFrames=0,fade=0,deerY=D,sparkO=[0,0],DA=[[1,0,0],[0,1,0],[0,0,1]],bank=0,nextStream=0,routeStarted=false;const probe=new Uint8Array(32*32*4),VPm=new Float32Array(16),FOG=[.085,.046,.15],FRU=new Float32Array(24),drawList=[],MOON=vnorm([-.5,.36,.79]);
+// test hooks for bot checks only: #tier=0 locks quality, #skip=60 starts 60 s along the walk
+const HASH=new URLSearchParams((location.hash||'').slice(1)),VIEW=HASH.has('view')?HASH.get('view').split(',').map(Number):null,LOCK=HASH.has('tier')?+HASH.get('tier'):-1;let routeT=+(HASH.get('skip')||0);
+function adapt(ms,dt){if(dt<=0||LOCK>=0){if(LOCK>=0&&tier!==LOCK){tier=LOCK;DEER.setScale(particleLevels[tier]);T.w=0}return}ema=ema*.94+Math.min(dt,100)*.06;if(ms-lastTune<1100)return;lastTune=ms;if(ema>22){slow++;fast=0}else if(ema<17.8){fast++;slow=0}else slow=fast=0;let n=tier;if(slow>=2&&tier<3){n++;slow=0}else if(fast>=7&&tier>0){n--;fast=0}if(n!==tier){tier=n;DEER.setScale(particleLevels[tier]);T.w=0}}
+function size(){const d=Math.min(devicePixelRatio||1,gl?1.65:1.0)*levels[tier]*(gl?1:.8),w=Math.max(1,Math.round(innerWidth*d)),h=Math.max(1,Math.round(innerHeight*d));const cv=gl?gpu:cpuc;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;T.w=0}if(gl&&(T.w!==w||T.h!==h)){makeTargets(w,h,tier<=1?Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0):0);T.w=w;T.h=h}return [w,h]}
+function checkGPU(sx,sy){const w=gpu.width,h=gpu.height,side=Math.min(32,w,h);for(const [px,py] of [[sx,sy],[w*.5,h*.5],[w*.5,h*.62],[w*.35,h*.45]]){const xx=clamp(Math.round(px)-(side>>1),0,w-side),yy=clamp(Math.round(py)-(side>>1),0,h-side);gl.readPixels(xx,yy,side,side,gl.RGBA,gl.UNSIGNED_BYTE,probe);let n=0;for(let i=0;i<side*side*4;i+=16)if(probe[i]+probe[i+1]+probe[i+2]>30)n++;if(n>6)return true}return false}
+// LITHIUM per frame: distance band (6 levels) and frustum test for every live piece, nearest first
+function cullAndLod(){ArchWorld.frustum(cam.PR,FRU);drawList.length=0;const e=cam.eye;for(const P of pieces.values()){if(!P.up){P.vis=P.visR=false;continue}const x=P.cx+P.sc[0]-e[0],y=P.sc[1]-e[1],z=P.cz+P.sc[2]-e[2];
+  P.band=ArchWorld.lodBand(Math.max(0,Math.hypot(x,z)-P.radXZ),BANDS);P.vis=ArchWorld.sphereVisible(FRU,x,y,z,P.rad);P.visR=P.band<4&&ArchWorld.sphereVisible(FRU,x,-P.sc[1]*.64-e[1],z,P.rad);if(P.vis||P.visR)drawList.push(P)}
+ drawList.sort((a,b)=>a.band-b.band)}
+function pieceVP(P){rel([P.cx,0,P.cz],VPm);return VPm}
+// LITHIUM O1: big pieces are cut into runs of consecutive triangles (<=1024, <=12 m) with their own sphere; runs outside the view are skipped, order and gl_VertexID stay the same, so the picture is identical
+function archRuns(b,n){const T=(n/3)|0,out=[];let s=0,x0,y0,z0,x1,y1,z1;const reset=()=>{x0=y0=z0=1e30;x1=y1=z1=-1e30},push=e=>out.push(s*3,(e-s)*3,(x0+x1)/1024,(y0+y1)/1024,(z0+z1)/1024,Math.hypot(x1-x0,y1-y0,z1-z0)/1024+.05);reset();
+ for(let t=0;t<T;t++){let a0=1e30,b0=1e30,c0=1e30,a1=-1e30,b1=-1e30,c1=-1e30;for(let v=0;v<3;v++){const i=(t*3+v)*4,x=b[i],y=b[i+1],z=b[i+2];if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y;if(z<c0)c0=z;if(z>c1)c1=z}
+  if(t>s&&(t-s>=1024||Math.max(Math.max(x1,a1)-Math.min(x0,a0),Math.max(y1,b1)-Math.min(y0,b0),Math.max(z1,c1)-Math.min(z0,c0))>6144)){push(t);reset();s=t}
+  if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;if(c0<z0)z0=c0;if(c1>z1)z1=c1}
+ if(T>s)push(T);return new Float32Array(out)}
+function drawRuns(P,reflect){const R=P.runs,e=cam.eye,ox=P.cx-e[0],oz=P.cz-e[2];let s=-1,f=0;for(let i=0;i<R.length;i+=6){const y=reflect?-R[i+3]*.64:R[i+3];if(!ArchWorld.sphereVisible(FRU,R[i+2]+ox,y-e[1],R[i+4]+oz,R[i+5]))continue;const a=R[i],c=R[i+1];if(s<0){s=a;f=a+c}else if(a-f<=2304)f=a+c;else{gl.drawArrays(gl.TRIANGLES,s,f-s);s=a;f=a+c}}if(s>=0)gl.drawArrays(gl.TRIANGLES,s,f-s)}
+function drawArch(t,reflect){gl.useProgram(AR.p);const u=AR.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uReflect,reflect?1:0);gl.uniform1f(u.uRK,.14);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform3fv(u.uFogC,FOG);gl.uniform1f(u.uLife,1+.05*Math.sin(t*.31)+.22*pulse);
+ for(const P of drawList){if(reflect?!P.visR:!P.vis)continue;gl.uniform1i(u.uQuality,P.band<=2&&tier<3?1:0);gl.uniformMatrix4fv(u.uVP,false,pieceVP(P));gl.uniform3f(u.uEye,cam.eye[0]-P.cx,cam.eye[1],cam.eye[2]-P.cz);gl.uniform1f(u.uSeed,P.seedOff);gl.uniform4fv(u.uStyle,P.style);gl.uniform1f(u.uLoc,P.loc);gl.bindVertexArray(P.vao);if(P.runs)drawRuns(P,reflect);else gl.drawArrays(gl.TRIANGLES,0,P.n)}}
+// fine lights on the architecture (white core, coloured halo, four life tempos), additive, depth-tested; fewer with distance
+function drawGlow(t,h){if(!GW)return;gl.useProgram(GW.p);const u=GW.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uH,h);gl.uniform1f(u.uLife,(1+.22*pulse)*(tier>=3?.7:1));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
+ for(const P of drawList){if(!P.vis||!P.gvao)continue;const n=P.band>3?(P.band<5?P.tn:P.tn>>1):Math.max(Math.min(P.tn,P.gn),(P.band===0?P.gn:P.band<3?P.gn>>1:P.gn>>2)>>(tier>=2?1:0));if(!n)continue;gl.uniformMatrix4fv(u.uVP,false,pieceVP(P));gl.uniform3f(u.uEye,cam.eye[0]-P.cx,cam.eye[1],cam.eye[2]-P.cz);gl.bindVertexArray(P.gvao);gl.drawArrays(gl.POINTS,0,n)}
+ gl.depthMask(true);gl.disable(gl.BLEND)}
+// LITHIUM for props: the farthest band each type is still drawn at (plant, banner, vine, lantern, bloom)
+const PROP_BAND=[3,2,2,2,3,1];
+function drawProps(t){if(!PR)return;gl.useProgram(PR.p);const u=PR.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform3fv(u.uFogC,FOG);gl.uniform1f(u.uLife,1+.06*Math.sin(t*.27)+.22*pulse);gl.uniform1i(u.uQuality,tier<2?1:0);
+ for(const P of drawList){if(!P.vis||P.band>3||!P.props.length)continue;gl.uniformMatrix4fv(u.uVP,false,pieceVP(P));gl.uniform3f(u.uEye,cam.eye[0]-P.cx,cam.eye[1],cam.eye[2]-P.cz);
+  for(const Q of P.props){if(P.band>PROP_BAND[Q.k])continue;gl.bindVertexArray(Q.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,MESH[Q.k].n,Q.n)}}}
+function drawFalls(t){if(!FA)return;gl.useProgram(FA.p);const u=FA.u;gl.uniform1f(u.uT,t);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform1f(u.uLife,1+.22*pulse);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
+ for(const P of drawList){if(!P.vis||!P.fvao||P.band>4)continue;gl.uniformMatrix4fv(u.uVP,false,pieceVP(P));gl.uniform3f(u.uEye,cam.eye[0]-P.cx,cam.eye[1],cam.eye[2]-P.cz);gl.bindVertexArray(P.fvao);gl.drawArrays(gl.TRIANGLES,0,P.falls)}
+ gl.depthMask(true);gl.disable(gl.BLEND)}
+// backdrop: one fullscreen triangle; its view ray comes from the camera basis, so no matrices and no geometry
+function drawBack(t,aspect){if(!BK)return;const e=cam.eye,f=vnorm(vsub(cam.tgt,e)),r=vnorm(vcross(f,[0,1,0])),up=vcross(r,f),k=Math.tan(cam.fov/2);
+ gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.useProgram(BK.p);const u=BK.u;gl.uniform3fv(u.uF,f);gl.uniform3f(u.uR,r[0]*k*aspect,r[1]*k*aspect,r[2]*k*aspect);gl.uniform3f(u.uU,up[0]*k,up[1]*k,up[2]*k);
+ gl.uniform1f(u.uT,t);gl.uniform1f(u.uQ,tier<3?1:0);gl.uniform3fv(u.uFog,FOG);gl.uniform3fv(u.uMoon,MOON);gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true)}
+// water: one quad under the camera, blended over the mirrored world, writes depth so the feet of cliffs sink in it
+const LT=new Float32Array(40);// LITHIUM: up to 10 nearest lit pieces (5 on phones) cast coloured light streaks on the water
+function drawWater(t){if(!WA)return;const e=cam.eye;gl.useProgram(WA.p);const u=WA.u;gl.uniformMatrix4fv(u.uVP,false,rel([e[0],0,e[2]],VPm));gl.uniform1f(u.uT,t);gl.uniform1f(u.uFogK,1/(84*84));gl.uniform1f(u.uRefl,tier<2?1:0);
+ gl.uniform3fv(u.uFog,FOG);gl.uniform3fv(u.uMoon,MOON);gl.uniform2f(u.uOff,e[0],e[2]);gl.uniform1f(u.uEyeY,e[1]);{let n=0;const mx=tier>=3?2:tier>=2?4:10;for(const P of drawList){if(n>=mx)break;if(!P.vis||P.kind==='land'||P.band>3)continue;const x=P.cx+P.sc[0]-e[0],z=P.cz+P.sc[2]-e[2];if(Math.hypot(x,z)<5)continue;LT[n*4]=x;LT[n*4+1]=z;LT[n*4+2]=P.num%97;LT[n*4+3]=Math.min(P.radXZ,14);n++}gl.uniform4fv(u.uLt,LT);gl.uniform1i(u.uLn,n)}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND)}
+// BLOOM (LITHIUM): two RGBA8 targets at 1/4 res (1/6 on phones), one bright-pass + H/V blur = 3 tiny draws per frame
+const BL={w:0,h:0,tx:[],fb:[]},BLOOM_K=1.3;
+function bloom(w,h,t){if(!BP||!BB)return null;const dv=tier>=2?6:4,bw=Math.max(8,w/dv|0),bh=Math.max(8,h/dv|0);
+ if(BL.w!==bw||BL.h!==bh){for(const x of BL.tx)gl.deleteTexture(x);for(const f of BL.fb)gl.deleteFramebuffer(f);BL.tx=[];BL.fb=[];
+  for(let i=0;i<2;i++){const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);BL.tx.push(x);BL.fb.push(f)}
+  BL.w=bw;BL.h=bh;if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){BP=null;return null}}
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(emptyVao);gl.viewport(0,0,bw,bh);gl.activeTexture(gl.TEXTURE0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,BL.fb[0]);gl.useProgram(BP.p);gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.uniform1i(BP.u.uTex,0);gl.uniform2f(BP.u.uPx,1/w,1/h);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.useProgram(BB.p);gl.uniform1i(BB.u.uTex,0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,BL.fb[1]);gl.bindTexture(gl.TEXTURE_2D,BL.tx[0]);gl.uniform2f(BB.u.uDir,1/bw,0);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,BL.fb[0]);gl.bindTexture(gl.TEXTURE_2D,BL.tx[1]);gl.uniform2f(BB.u.uDir,0,1.7/bh);gl.drawArrays(gl.TRIANGLES,0,3);
+ return BL.tx[0]}
+function renderGPU(t,dp,w,h){const S=DEER.st();const target=T.ok?(T.msFB||T.fb):null;gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,w,h);gl.clearColor(.006,.008,.016,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);drawBack(t,w/h);
+ // far sky: stars, slow wandering lights and the faceted moon (additive, behind everything)
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.useProgram(SK.p);gl.uniformMatrix4fv(SK.u.uPR,false,rel(cam.eye,VPm));gl.uniform1f(SK.u.uT,t);gl.uniform1f(SK.u.uH,h);gl.bindVertexArray(skyVao);gl.drawArrays(gl.POINTS,0,SKYN);
+ if(MO){gl.useProgram(MO.p);gl.uniformMatrix4fv(MO.u.uPR,false,VPm);gl.uniform3fv(MO.u.uDir,MOON);gl.uniform1f(MO.u.uSize,26);gl.uniform1f(MO.u.uT,t);gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}gl.disable(gl.BLEND);gl.depthMask(true);
+ pumpUploads();cullAndLod();if(tier<2)drawArch(t,true);drawWater(t);drawArch(t,false);drawProps(t);drawFalls(t);drawGlow(t,h);
+ // the stag, exactly as approved, turned along the walk (yaw and a slight lean live outside its code)
+ gl.useProgram(S.P);modelVP([dp.x,deerY,dp.z],DA[0],DA[1],DA[2],VPm);gl.uniformMatrix4fv(S.U.vp,false,VPm);gl.uniformMatrix4fv(S.U.bones,false,DEER.bones);gl.uniform1f(S.U.time,clock);gl.uniform1i(S.U.quality,tier<3?1:0);
+ const ex=cam.eye[0]-dp.x,ey=cam.eye[1]-deerY,ez=cam.eye[2]-dp.z;gl.uniform3f(S.U.eye,DA[0][0]*ex+DA[0][1]*ey+DA[0][2]*ez,DA[1][0]*ex+DA[1][1]*ey+DA[1][2]*ez,DA[2][0]*ex+DA[2][1]*ey+DA[2][2]*ez);gl.bindVertexArray(S.vao);gl.drawArrays(gl.TRIANGLES,0,DEER.count);
+ gl.useProgram(S.sp);rel([sparkO[0],deerY,sparkO[1]],VPm);gl.uniformMatrix4fv(S.spvp,false,VPm);gl.uniform1f(S.spt,clock);gl.bindVertexArray(S.svao);if(DEER.dirty){gl.bindBuffer(gl.ARRAY_BUFFER,S.sbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,DEER.pdata,0,DEER.cap*12);DEER.clean()}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLES,0,3,DEER.cap);
+ // drifting crystal dust around the camera
+ gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(DU.p);gl.uniformMatrix4fv(DU.u.uPR,false,rel(cam.eye,VPm));gl.uniform3f(DU.u.uCamMod,((cam.eye[0]%70)+70)%70,((cam.eye[1]%26)+26)%26,((cam.eye[2]%70)+70)%70);gl.uniform1f(DU.u.uT,t);gl.uniform1f(DU.u.uH,h);gl.bindVertexArray(dustVao);gl.drawArrays(gl.POINTS,0,Math.round(DUSTN*particleLevels[tier]));gl.depthMask(true);gl.disable(gl.BLEND);
+ if(T.ok){if(T.msFB){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.msFB);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST)}const bl=bloom(w,h,t);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.useProgram(PO.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.uniform1i(PO.u.uTex,0);gl.uniform1f(PO.u.uT,t);gl.uniform1f(PO.u.uCA,(.9+.25*Math.sin(t*.21)+1.4*pulse)*.035);gl.uniform1f(PO.u.uGrain,tier<2?.016:0);gl.uniform1f(PO.u.uFade,fade);gl.uniform2f(PO.u.uRes,w,h);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bl||T.tex);gl.uniform1i(PO.u.uBl,1);gl.uniform1f(PO.u.uBS,bl?BLOOM_K*(1.+.12*Math.sin(t*.37)+.6*pulse):0);gl.activeTexture(gl.TEXTURE0);gl.bindVertexArray(emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
+ gl.bindVertexArray(null)}
+function frame(ms){const raw=last?ms-last:0;last=ms;adapt(ms,raw);const [w,h]=size();const dt=Math.min(.035,raw/1000);clock+=dt;
+ const s=SPEED*routeT,dp=PATH.at(s);
+ if(clock>=nextStream){nextStream=clock+.25;const ks=aheadKeys(s);STREAM.update(dp.x,dp.z,p=>ks.has(p.key));PATH.trim(s)}
+ if(!routeStarted){const ks=[...aheadKeys(s)].slice(0,3);if(ks.every(k=>pieces.has(k)&&(!gl||pieces.get(k).up))){routeStarted=true;deerY=groundAt(dp.x,dp.z);if(HASH.has('skip')){fade=1;cam.pos=null}if(HASH.has('zoom')){goalZoom=zoom=+HASH.get('zoom');goalUserYaw=userYaw=+(HASH.get('yaw')||0);goalUserPitch=userPitch=+(HASH.get('pitch')||0);lastTouch=1e9}}}else routeT+=dt;
+ if(routeStarted)fade=Math.min(1,fade+dt/2.4);pulse*=Math.exp(-dt*1.8);
+ deerY+=(groundAt(dp.x+dp.hx*.1,dp.z+dp.hz*.1)-deerY)*ease(9,dt);
+ // heading from the walk (smooth arcs), a slight lean into turns that settles with a lag
+ bank+=(-dp.curv*.32-bank)*ease(2.2,dt);const yc=-dp.hx,ys=dp.hz,cr=Math.cos(bank),sr=Math.sin(bank);DA=[[yc,0,-ys],[ys*sr,cr,yc*sr],[ys*cr,-sr,yc*cr]];
+ // gallop (unchanged rig); sparks born this frame are turned with the stag and pinned to the road under the hoof
+ const h0=DEER.head;DEER.pose(clock,dt);const h1=DEER.head;
+ if(Math.hypot(dp.x-sparkO[0],dp.z-sparkO[1])>240){const sx=dp.x-sparkO[0],sz=dp.z-sparkO[1];for(let j=0;j<160;j++){DEER.pdata[j*12]-=sx;DEER.pdata[j*12+2]-=sz;DEER.particles[j].p[0]-=sx;DEER.particles[j].p[2]-=sz}sparkO=[dp.x,dp.z];DEER.touch()}
+ if(h1!==h0){const ox=dp.x-sparkO[0],oz=dp.z-sparkO[1];for(let q=Math.max(h0,h1-160);q<h1;q++){const j=q%160,k=j*12,pd=DEER.pdata,P=DEER.particles[j],px=pd[k],pz=pd[k+2],vx=pd[k+3],vz=pd[k+5];
+  pd[k]=P.p[0]=yc*px+ys*pz+ox;pd[k+2]=P.p[2]=-ys*px+yc*pz+oz;pd[k+3]=P.v[0]=yc*vx+ys*vz;pd[k+5]=P.v[2]=-ys*vx+yc*vz}DEER.touch()}
+ updateCamera(dt,clock,s,dp,deerY,w/h);
+ if(gl)try{renderGPU(clock,dp,w,h);if(fade>=1&&(okFrames<2||ms>=nextProbe)){rel([dp.x,deerY+1.7,dp.z],VPm);const cw=VPm[15];const sx=(VPm[12]/cw+1)*w/2,sy=(VPm[13]/cw+1)*h/2;if(gl.getError()!==gl.NO_ERROR||!checkGPU(sx,sy))throw Error('Empty or failed GPU frame');okFrames++;nextProbe=ms+6000}}catch(e){FAIL(e.message)}
+ if(!gl)drawCPU(clock,dp,deerY);
+ raf=requestAnimationFrame(frame)}
+function resume(){cancelAnimationFrame(raf);last=0;ema=16.7;slow=fast=0;if(!document.hidden){nextProbe=0;raf=requestAnimationFrame(frame)}}document.addEventListener('visibilitychange',resume);resume();
+window.crystalSegs=()=>[...pieces.values()];window.crystalRoute=()=>{const s=SPEED*routeT,dp=PATH.at(s);return {gpu:!!gl,tier,started:routeStarted,deer:{x:+dp.x.toFixed(1),z:+dp.z.toFixed(1),y:+deerY.toFixed(2),s:+s.toFixed(1),hx:dp.hx,hz:dp.hz},live:STREAM.live.size,busy:STREAM.busy,drawn:drawList.length,
+ pieces:[...pieces.values()].map(P=>({key:P.key,kind:P.kind,tris:P.tris,glow:P.gn,zBefore:P.z?P.z.before:null,zAfter:P.z?P.z.after:null,band:P.band,vis:P.vis,props:P.props.map(Q=>Q.k+':'+Q.n).join(' '),tips:P.tn,falls:P.falls/6})),worker:!!worker,frameMS:+ema.toFixed(1),post:T.ok,samples:T.samples||0}};
+})();</script></html>
