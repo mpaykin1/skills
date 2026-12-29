@@ -11,3 +11,6 @@ Integrate platform-derived local checks without replicating closed services. Fre
 
 ## Protected Canvas/WebGL regression regions (Chongdashu adaptation)
 See [`chongdashu-canvas/README.md`](chongdashu-canvas/README.md). Run independent deterministic screenshot pairs with actual first-render readiness and real inputs, then exact protected regions and opaque heatmaps. The additional gate detects local faults masked by a global RMS average; it does not replace real gameplay, platform or device QA. MIT upstream credits and provenance retained.
+
+## Contract-first GLB playback
+See [Chongdashu R2](chongdashu-capacitor-r2/README.md): validate exact source names and action metadata before play. This is a CPU-tested helper, not a Capacitor native build or a replacement for rig and gameplay QA.
