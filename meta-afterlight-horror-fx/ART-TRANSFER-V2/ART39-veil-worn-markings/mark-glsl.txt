@@ -1,0 +1,40 @@
+// Original local industrial stencil; vector strokes only, no font or donor motif.
+float markSeg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+float markDigit(vec2 p,uint d){
+ const uint glyph[10]=uint[10](63u,6u,91u,79u,102u,109u,125u,7u,127u,111u);
+ uint bits=glyph[int(d)];float k=1.;
+ if((bits&1u)!=0u) k=min(k,markSeg(p,vec2(-.022,.091),vec2(.022,.091)));
+ if((bits&2u)!=0u) k=min(k,markSeg(p,vec2(.027,.080),vec2(.027,.012)));
+ if((bits&4u)!=0u) k=min(k,markSeg(p,vec2(.027,-.012),vec2(.027,-.080)));
+ if((bits&8u)!=0u) k=min(k,markSeg(p,vec2(.022,-.091),vec2(-.022,-.091)));
+ if((bits&16u)!=0u) k=min(k,markSeg(p,vec2(-.027,-.080),vec2(-.027,-.012)));
+ if((bits&32u)!=0u) k=min(k,markSeg(p,vec2(-.027,.012),vec2(-.027,.080)));
+ if((bits&64u)!=0u) k=min(k,markSeg(p,vec2(-.022,0.),vec2(.022,0.)));
+ return k;
+}
+float markDistance(vec2 p,uint code){
+ vec2 l=p+vec2(.080,0.);float d=min(markSeg(l,vec2(-.028,.091),vec2(0.,-.091)),markSeg(l,vec2(.028,.091),vec2(0.,-.091)));
+ return min(d,min(markDigit(p,code/10u),markDigit(p-vec2(.080,0.),code%10u)));
+}
+float markCoverage(vec2 p,float foot,uint seed,uint code,float oxide){
+ float dd=markDistance(p,code),aa=clamp(foot*.66,.0012,.019);
+ float ink=1.-smoothstep(.008-aa,.008+aa,dd);
+ if(ink<=0.)return 0.;
+ vec2 q=p+vec2(float(seed&255u)*.013,float((seed>>8u)&255u)*.017);
+ // Source A02 paint survival structure: large remaining islands, torn borders,
+ // fine specks; local gravity paths and existing oxide reduce survival.
+ float broad=.5+stoneOctave(q,foot,vec2(7.,5.),seed+601u).x;
+ float middle=.5+stoneOctave(q,foot,vec2(24.,17.),seed+621u).x;
+ float fine=.5+stoneOctave(q,foot,vec2(76.,89.),seed+641u).x;
+ float runoff=smoothstep(.56,.78,.5+stoneOctave(q,foot,vec2(30.,2.5),seed+661u).x);
+ float threshold=.390+.10*oxide+.075*runoff;
+ float fieldPaint=broad*.63+middle*.25+fine*.12;
+ float survive=smoothstep(threshold-.035,threshold+.035,fieldPaint);
+ // A single worn service scrape, varied by the source site seed. It removes
+ // pigment, never damages unrelated base metal or adds a foreground overlay.
+ float slope=(float((seed>>5u)&31u)/31.-.5)*1.20;
+ float level=(float((seed>>10u)&31u)/31.-.5)*.135;
+ float scuff=1.-smoothstep(.004,.019,abs(p.y-level-p.x*slope));
+ survive*=1.-scuff*.82;
+ return ink*survive*(1.-smoothstep(.035,.105,foot));
+}
