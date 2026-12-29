@@ -91,6 +91,7 @@ void main(){
 #endif
 #ifndef PARTS
   sc1*=smoothstep(.5+L*.8,1.2+L*2.6,dist); // ветка перед самым носом расступается
+  em*=mix(.3,1.,smoothstep(1.5,7.,dist)); // лампа у самых глаз не слепит
 #endif
   if(lod>0.)sc1*=far?smoothstep(lod*.70,lod*.92,dist):1.-smoothstep(lod*.80,lod,dist);
   // ── краска ложится от героя наружу
