@@ -1,0 +1,585 @@
+{
+  "referenceSHA256": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239",
+  "frozenThresholdsSHA256": "c48c1837c1d17b549949bdb610d3c7406aba35f3626c7437883d744e412eb756",
+  "criteria": {
+    "C26": "NEEDS_REWORK",
+    "L10": "NEEDS_REWORK"
+  },
+  "scope": "Exact source-only comparisons, no owner acceptance or physical phone proof.",
+  "scout": {
+    "blocker": null,
+    "errors": [],
+    "external": [],
+    "reon": true,
+    "hit": {
+      "x": 186,
+      "y": 158,
+      "r": "flooded ticket kiosk / ribbed roof"
+    },
+    "returnExact": true,
+    "frames": {
+      "on": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "off": "887df33bd4891118470aac4e4c275bcd07e4018c1c8f66400987662859f77e0e",
+      "reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "opticalOff": "e07d9815d73bd83841371519dd789c3ee4f7ed69f2e6dcf896b4c0d5b8307776",
+      "opticalReon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "physicalOff": "20a2beba00a81532645e99b27dd66b4ff4e36221e7ceceb5c48f94c5eb169226",
+      "physicalReon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "side0": "9d8b03097a496de4683740cf3dfcaaacf52bffeda0936426efdbc53e588c600b",
+      "side1": "99ed4932358a3a4494cec9c6ddcd0ed6a4215aa82ea04ae20787742fdaa77b6e",
+      "side2": "16098b02a0f2ea30553b7b275554bea55c7e1448486d7da8e7465f5b84ac87cf",
+      "side3": "e301d96a4c6b7b5b3ab8b16fbeed441cc51f58593c72fb44aa69b8651ef575c9",
+      "side4": "8f37f686e071de43e1a44a809b5c19c8566b584afc2ec9bbf8e32a84adb46b2a",
+      "side5": "c6f160c8e6eadc1c06255fc74bf0b6f84790b40d9ff6a1a44008caba132a1f98"
+    },
+    "offVersusFrozenR16": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "freshBaselineVersusFrozen": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "offVersusFreshR16": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "newLightAB": {
+      "pixels": 413560,
+      "changed": 5643,
+      "changedGe3": 4615,
+      "max": 82.0,
+      "maeRGB": 0.07854241222555373,
+      "ssim": 0.9998079604638651
+    },
+    "actualLightAB": {
+      "pixels": 413560,
+      "changed": 13268,
+      "changedGe3": 11170,
+      "max": 248.0,
+      "maeRGB": 0.6966502240706709,
+      "ssim": 0.9846476524739669
+    },
+    "newLightWaterRegionOnly": {
+      "changedGe3": 315,
+      "changedAny": 1020,
+      "scope": "frozen spatial region, not source-identifiable reflection by itself"
+    }
+  },
+  "semantic": {
+    "baseline": [
+      [
+        {
+          "id": "booth_lamp_interior",
+          "role": "warm-source",
+          "reference": {
+            "mean": 0.17709376825198164,
+            "warm": 0.5597137791286727,
+            "cool": 0.001646403242147923
+          },
+          "candidate": {
+            "mean": 0.18339642360519087,
+            "warm": 0.40897170462387855,
+            "cool": 0.01987577639751553
+          },
+          "flags": []
+        },
+        {
+          "id": "cold_city_aperture",
+          "role": "cold-aperture",
+          "reference": {
+            "mean": 0.2629625555021155,
+            "warm": 0.0020144566891811826,
+            "cool": 0.8732965991231189
+          },
+          "candidate": {
+            "mean": 0.21075393639808865,
+            "warm": 0.008457056944183423,
+            "cool": 0.6225199344913684
+          },
+          "flags": [
+            "REGION_COOL"
+          ]
+        },
+        {
+          "id": "dark_arch_intrados",
+          "role": "shadow-pocket",
+          "reference": {
+            "mean": 0.04642298887014232,
+            "warm": 0.0018372971317750333,
+            "cool": 0.0
+          },
+          "candidate": {
+            "mean": 0.11630869609104902,
+            "warm": 0.0,
+            "cool": 0.30979959551388125
+          },
+          "flags": []
+        }
+      ],
+      [
+        "cold_city_aperture:REGION_COOL"
+      ]
+    ],
+    "candidate": [
+      [
+        {
+          "id": "booth_lamp_interior",
+          "role": "warm-source",
+          "reference": {
+            "mean": 0.17709376825198164,
+            "warm": 0.5597137791286727,
+            "cool": 0.001646403242147923
+          },
+          "candidate": {
+            "mean": 0.19255741295552034,
+            "warm": 0.4396825396825397,
+            "cool": 0.019461697722567287
+          },
+          "flags": []
+        },
+        {
+          "id": "cold_city_aperture",
+          "role": "cold-aperture",
+          "reference": {
+            "mean": 0.2629625555021155,
+            "warm": 0.0020144566891811826,
+            "cool": 0.8732965991231189
+          },
+          "candidate": {
+            "mean": 0.21075393639808865,
+            "warm": 0.008457056944183423,
+            "cool": 0.6225199344913684
+          },
+          "flags": [
+            "REGION_COOL"
+          ]
+        },
+        {
+          "id": "dark_arch_intrados",
+          "role": "shadow-pocket",
+          "reference": {
+            "mean": 0.04642298887014232,
+            "warm": 0.0018372971317750333,
+            "cool": 0.0
+          },
+          "candidate": {
+            "mean": 0.11630869609104902,
+            "warm": 0.0,
+            "cool": 0.30979959551388125
+          },
+          "flags": []
+        }
+      ],
+      [
+        "cold_city_aperture:REGION_COOL"
+      ]
+    ],
+    "global": {
+      "mean_ratio": 0.896718095928023,
+      "warm_ratio": 0.4899328859060403,
+      "flags": [],
+      "limits": {
+        "mean_ratio_max": 1.35,
+        "mean_ratio_min": 0.7,
+        "dark_loss_max": 0.2,
+        "warm_growth_max": 1.7,
+        "warm_difference_max": 0.1,
+        "regional_delta_max": 0.12,
+        "warm_y_delta_max": 0.16
+      }
+    },
+    "newFlags": []
+  },
+  "nativeFrozen": {
+    "artifact": "fd4f75cccdfba24efd5e4ae98175595d3760e78015f60fe860778e96f8b82777",
+    "frames": {
+      "hero": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "hero-off": "887df33bd4891118470aac4e4c275bcd07e4018c1c8f66400987662859f77e0e",
+      "hero-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "actual-water": "6f7a05577b0e67a86b5ca7ed3f2e301546d668f2b645b1d20b49a558eebf3a1b",
+      "relay-mirror-on": "50e7528227568a19743adddb06a59d318af6431bb3abc4ebe0c99acb6a964c1b",
+      "relay-mirror-off": "52d4538d457fbd57f154c426fdd9189977a0d39998537b32120e13cfe5b23358",
+      "relay-mirror-reon": "50e7528227568a19743adddb06a59d318af6431bb3abc4ebe0c99acb6a964c1b",
+      "no-reflection-relay-on": "78a942f698e5a55927388b8e7f24391ddef2cc0a42efae683cb8c43248b1f2fc",
+      "no-reflection-relay-off": "775156b19edf11a774f33f0350f0623c58fee1a7562c3d28f88c0259e8fb57eb",
+      "complete-restore": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "kiosk-off": "20a2beba00a81532645e99b27dd66b4ff4e36221e7ceceb5c48f94c5eb169226",
+      "kiosk-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "cold-arch-off": "30111f2955de41e9b689832ab5b29d352a60493faa98cfc0b26b42b158ab5339",
+      "cold-arch-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "cold-tram-off": "11d42c9ad9f330ab4151dd7277a48a5de886b7b6f39aa51bb4f2cfce8f67c801",
+      "cold-tram-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "reflection-off": "78a942f698e5a55927388b8e7f24391ddef2cc0a42efae683cb8c43248b1f2fc",
+      "reflection-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "transmission-off": "5bddf1e45f1a384595928fce4ca2ea1f0941e27658545be3b099d32b47aab408",
+      "transmission-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "moon-glint-off": "35e454e6ec454d0d6c9ff57526077bf853152eafd8ec2fb3415c54a89c745243",
+      "moon-glint-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "rain-impact-off": "3ca4e188630e515d71c197962aa09e16664046e3f6336b2caaada596f92725ec",
+      "rain-impact-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "wet-bounce-off": "efc8a6864c59c2ad143b51702a74947428c4532187c843da2ff7361268033321",
+      "wet-bounce-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "local-warm-off": "d2a259d2ba9d5fe87c3df6018b1659828dcff1d33d4653e9d4d23b4082aef6a4",
+      "local-warm-reon": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "semantic": "a8523e6d59e49508b27c3d8a4ecce3f55658cc53caf42058026467550ff1a1c5",
+      "depth": "297fe54bd9e7af0214c6272742a5c2da9beee2fe8f053a6cccbcf21bca67f54e",
+      "side0": "c29ea7577c77e7d995b7b32f9af95e1dc50ae303aa9bcaede5e102e87766afe8",
+      "side1": "6c5ebb823a09e4aaab7dd866fe65703a1ddf93ff23c107155793b85f4fb7c93a",
+      "side2": "d2bb987abed7f4fc694b0e5595af14d8be461e326592577bc4812b9aca00826a",
+      "side3": "299fae43bdc203de6fed029cebd634daa5bbf90459341db301313597b8f2dcdb",
+      "side4": "d6adfa1efdb8b6dc2a3c52642d623ebc03b7ef07064672ae3b819e07d972e35a",
+      "side5": "df9232c658a7e46e56ba9d1df699db5fd0a8f3afda9bd8945e869df4aec8dc05",
+      "macro": "8707bea4f2931ab66ed75756daab356b08d5d91b4ee5fcadaf823dd041436c63",
+      "return": "d9b2c846ad856abf85ca957b92d877a778c12d2523be10c6903842a2b6bd0ce5",
+      "whole0": "3e546cbd78845f6ea92f984636644c37a71bb199784e7e7b433bd4f610c05cc7",
+      "whole1": "953390c332a5e627c897a2229e425c1a6b18d70bca4d3f5bee3bf2183acf5f27",
+      "whole2": "7f7da49f9b46660d64b667c73df6faea1e387a19c5b11f4fe6a4fea794153def",
+      "whole3": "55763af041d9030f6bae4f4b4ca9286ed822069be2b1c9c31a25d68a06de320b",
+      "whole4": "76e4eefca0cc010af151246afa96e894959a31cddeed6b6f9e01c7ab25ca6cc2",
+      "whole5": "4e8852737ecf1c0c35210aa256c8025751614f625f5bb9d3f3217878cbd61af7",
+      "wholeMacro": "49dd19a4402fa12847a41d6e9b95da778f23eed0a8ce28b71669656bed710280"
+    },
+    "errors": [],
+    "external": [],
+    "pairs": {
+      "kiosk": {
+        "off": "20a2beba00a81532645e99b27dd66b4ff4e36221e7ceceb5c48f94c5eb169226",
+        "changed": true,
+        "restored": true
+      },
+      "cold-arch": {
+        "off": "30111f2955de41e9b689832ab5b29d352a60493faa98cfc0b26b42b158ab5339",
+        "changed": true,
+        "restored": true
+      },
+      "cold-tram": {
+        "off": "11d42c9ad9f330ab4151dd7277a48a5de886b7b6f39aa51bb4f2cfce8f67c801",
+        "changed": true,
+        "restored": true
+      },
+      "reflection": {
+        "off": "78a942f698e5a55927388b8e7f24391ddef2cc0a42efae683cb8c43248b1f2fc",
+        "changed": true,
+        "restored": true
+      },
+      "transmission": {
+        "off": "5bddf1e45f1a384595928fce4ca2ea1f0941e27658545be3b099d32b47aab408",
+        "changed": true,
+        "restored": true
+      },
+      "moon-glint": {
+        "off": "35e454e6ec454d0d6c9ff57526077bf853152eafd8ec2fb3415c54a89c745243",
+        "changed": true,
+        "restored": true
+      },
+      "rain-impact": {
+        "off": "3ca4e188630e515d71c197962aa09e16664046e3f6336b2caaada596f92725ec",
+        "changed": true,
+        "restored": true
+      },
+      "wet-bounce": {
+        "off": "efc8a6864c59c2ad143b51702a74947428c4532187c843da2ff7361268033321",
+        "changed": true,
+        "restored": true
+      }
+    },
+    "modeRepeat": true,
+    "returnExact": true,
+    "returnFrameExact": true,
+    "blocker": null
+  },
+  "frozenMasks": [
+    {
+      "source_id": "kiosk",
+      "changed_pixels": 11170,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "cold-arch",
+      "changed_pixels": 66621,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "cold-tram",
+      "changed_pixels": 42100,
+      "outside_pixels": 771,
+      "outside_ratio": 0.01831353919239905,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "reflection",
+      "changed_pixels": 96577,
+      "outside_pixels": 22,
+      "outside_ratio": 0.00022779750872360915,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "transmission",
+      "changed_pixels": 97261,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "moon-glint",
+      "changed_pixels": 11846,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "rain-impact",
+      "changed_pixels": 122,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [],
+      "exactReon": true
+    },
+    {
+      "source_id": "wet-bounce",
+      "changed_pixels": 19,
+      "outside_pixels": 0,
+      "outside_ratio": 0.0,
+      "flags": [
+        "SOURCE_LIGHT_INEFFECTIVE"
+      ],
+      "exactReon": true
+    }
+  ],
+  "nativeMirrorRelay": {
+    "warmSpectralCount": 802,
+    "mirrorMedianDeltaRGB": [
+      5.0,
+      2.0,
+      0.0
+    ],
+    "mirrorChangedBboxPx": [
+      233,
+      407,
+      296,
+      489
+    ],
+    "ordinaryActualWaterChangedGe3": 315,
+    "ordinaryWarmSpectralCount": 313,
+    "actualWaterNormalPixels": 117626,
+    "mirrorChangedGe3": 803,
+    "mirrorChangedAny": 1112,
+    "reflectionDisabledChangedGe3": 0,
+    "reflectionDisabledChangedAny": 0,
+    "nativeMirrorReONExact": true,
+    "allControlsRestored": true,
+    "scope": "Exact real water normal debug mask; reflection debug actual rendered planar receiver; disabling reflection leaves direct pane shading above water. No radiator reaching blocked nearby floor claim."
+  },
+  "legacyWarmMask": {
+    "source_id": "actual-local-flame-glass-increment",
+    "changed_pixels": 3549,
+    "outside_pixels": 0,
+    "outside_ratio": 0.0,
+    "flags": [],
+    "exactReON": true
+  },
+  "hq": {
+    "artifact": "bd32402c41097e88cf2d397ab35fb997cffe53a47024b6b5c0b63faf2e5afc17",
+    "frames": {
+      "hero": "8d854bbba276a400be85b14109a080fc6751eddece4c76e5c8237ba70aa45ad1",
+      "hero-off": "57572d138ed5a56dabb7634dfc2733bcbf2f69609c534165aefffc4a073c7cd8",
+      "hero-reon": "8d854bbba276a400be85b14109a080fc6751eddece4c76e5c8237ba70aa45ad1",
+      "side0": "c29ea7577c77e7d995b7b32f9af95e1dc50ae303aa9bcaede5e102e87766afe8",
+      "side1": "6c5ebb823a09e4aaab7dd866fe65703a1ddf93ff23c107155793b85f4fb7c93a",
+      "side2": "d2bb987abed7f4fc694b0e5595af14d8be461e326592577bc4812b9aca00826a",
+      "side3": "299fae43bdc203de6fed029cebd634daa5bbf90459341db301313597b8f2dcdb",
+      "side4": "d6adfa1efdb8b6dc2a3c52642d623ebc03b7ef07064672ae3b819e07d972e35a",
+      "side5": "df9232c658a7e46e56ba9d1df699db5fd0a8f3afda9bd8945e869df4aec8dc05",
+      "macro": "8707bea4f2931ab66ed75756daab356b08d5d91b4ee5fcadaf823dd041436c63",
+      "return": "8d854bbba276a400be85b14109a080fc6751eddece4c76e5c8237ba70aa45ad1",
+      "whole0": "3e546cbd78845f6ea92f984636644c37a71bb199784e7e7b433bd4f610c05cc7",
+      "whole1": "953390c332a5e627c897a2229e425c1a6b18d70bca4d3f5bee3bf2183acf5f27",
+      "whole2": "7f7da49f9b46660d64b667c73df6faea1e387a19c5b11f4fe6a4fea794153def",
+      "whole3": "55763af041d9030f6bae4f4b4ca9286ed822069be2b1c9c31a25d68a06de320b",
+      "whole4": "76e4eefca0cc010af151246afa96e894959a31cddeed6b6f9e01c7ab25ca6cc2",
+      "whole5": "4e8852737ecf1c0c35210aa256c8025751614f625f5bb9d3f3217878cbd61af7",
+      "wholeMacro": "49dd19a4402fa12847a41d6e9b95da778f23eed0a8ce28b71669656bed710280"
+    },
+    "errors": [],
+    "external": [],
+    "returnExact": true,
+    "returnFrameExact": true,
+    "modeRepeat": true,
+    "blocker": null,
+    "offExactR16": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    }
+  },
+  "portrait": {
+    "id": "portrait",
+    "artifactSHA256": "fd4f75cccdfba24efd5e4ae98175595d3760e78015f60fe860778e96f8b82777",
+    "viewport": [
+      390,
+      844
+    ],
+    "orientation": "portrait",
+    "status": "BLOCKED",
+    "actualCanvasFrames": 0,
+    "observedLogLines": [
+      "portrait start",
+      "portrait ready"
+    ],
+    "startObservedAfterUTC": "2026-12-28T10:15:12.415Z",
+    "readyObservedBeforeUTC": "2026-12-28T10:18:10Z",
+    "lastProgressCheckUTC": "2026-12-28T10:20:18Z",
+    "cancelObservedBeforeUTC": "2026-12-28T10:20:42Z",
+    "processExitCode": 130,
+    "operatorAction": "Explicit SIGINT only to assigned native-frozen process, release Chromium slot; no other contexts launched.",
+    "scope": "Offline Chromium/SwiftShader reported preview/material readiness; first frozen two-draw/PNG did not complete before controlled cancellation after five minutes portrait context wall time. Portrait frame/source/inspection checks are not established. No physical iPhone result."
+  },
+  "compactHQ": {
+    "hero": {
+      "pixels": 413560,
+      "changed": 31036,
+      "changedGe3": 289,
+      "max": 15.0,
+      "maeRGB": 0.03638649772705291,
+      "ssim": 0.999614847469832
+    },
+    "macro": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "wholeMacro": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side0": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side1": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side2": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side3": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side4": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "side5": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole0": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole1": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole2": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole3": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole4": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    },
+    "whole5": {
+      "pixels": 413560,
+      "changed": 0,
+      "changedGe3": 0,
+      "max": 0.0,
+      "maeRGB": 0.0,
+      "ssim": 1.0
+    }
+  }
+}

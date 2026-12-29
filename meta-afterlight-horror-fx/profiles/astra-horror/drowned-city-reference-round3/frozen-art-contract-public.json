@@ -1,0 +1,244 @@
+{
+  "scene_id": "A02-REF-ARCH-R3",
+  "scope": "owner requested single hero view artistic pilot; near/macro actual runtime evidence available, no independent near/macro owner photograph",
+  "reference_sha256": "b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239",
+  "owner_rejected_compare_sha256": "3abe62c29dd694330ee27b444b60edcd220c68d4df3c6f64e8b6e98493cdb5b3",
+  "camera": {
+    "landscape": {
+      "viewport": [
+        844,
+        490
+      ],
+      "position": [
+        0.12,
+        1.52,
+        8.35
+      ],
+      "angles": [
+        -0.065,
+        0.065
+      ],
+      "time": 1.15
+    },
+    "portrait": {
+      "viewport": [
+        390,
+        844
+      ],
+      "position": [
+        0.12,
+        1.52,
+        10.8
+      ],
+      "angles": [
+        0.035,
+        0.025
+      ]
+    }
+  },
+  "exposure": 1.035,
+  "prior_diagnostic": "reference first exact JPEG; actual candidate frozen native camera approximates artist's composition; not known original physical camera",
+  "landmarks": [
+    {
+      "id": "clock",
+      "kind": "bbox",
+      "reference": [
+        0.014,
+        0.48,
+        0.35,
+        0.91
+      ],
+      "candidate": [
+        0.01,
+        0.57,
+        0.34,
+        0.93
+      ],
+      "center_tolerance": 0.14,
+      "area_ratio_limit": 1.75,
+      "observation": "foreground nested angled clock silhouette left"
+    },
+    {
+      "id": "kiosk",
+      "kind": "bbox",
+      "reference": [
+        0.14,
+        0.25,
+        0.34,
+        0.68
+      ],
+      "candidate": [
+        0.15,
+        0.28,
+        0.38,
+        0.74
+      ],
+      "center_tolerance": 0.12,
+      "area_ratio_limit": 1.75,
+      "observation": "warm booth left under first arch"
+    },
+    {
+      "id": "tram",
+      "kind": "bbox",
+      "reference": [
+        0.62,
+        0.28,
+        0.96,
+        0.68
+      ],
+      "candidate": [
+        0.55,
+        0.3,
+        0.99,
+        0.73
+      ],
+      "center_tolerance": 0.13,
+      "area_ratio_limit": 1.85,
+      "observation": "diagonal derelict tram dominant right"
+    },
+    {
+      "id": "left_arches",
+      "kind": "bbox",
+      "reference": [
+        0.08,
+        0.02,
+        0.52,
+        0.62
+      ],
+      "candidate": [
+        0.02,
+        0.01,
+        0.47,
+        0.62
+      ],
+      "center_tolerance": 0.12,
+      "area_ratio_limit": 1.85,
+      "observation": "three large open stone arches and recession"
+    }
+  ],
+  "semantic_regions": [
+    {
+      "id": "booth_lamp_interior",
+      "role": "warm-source",
+      "reference_bbox": [
+        0.15,
+        0.33,
+        0.32,
+        0.56
+      ],
+      "candidate_bbox": [
+        0.16,
+        0.41,
+        0.35,
+        0.59
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "warm window and lamp narrowly bounded by booth frames"
+    },
+    {
+      "id": "cold_city_aperture",
+      "role": "cold-aperture",
+      "reference_bbox": [
+        0.49,
+        0.13,
+        0.84,
+        0.37
+      ],
+      "candidate_bbox": [
+        0.46,
+        0.12,
+        0.83,
+        0.37
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "cold moonlit city silhouettes behind the steel canopy"
+    },
+    {
+      "id": "dark_arch_intrados",
+      "role": "shadow-pocket",
+      "reference_bbox": [
+        0.17,
+        0.04,
+        0.29,
+        0.24
+      ],
+      "candidate_bbox": [
+        0.19,
+        0.0,
+        0.32,
+        0.2
+      ],
+      "luma_delta_max": 0.12,
+      "observation": "deep dark opening under nearest arch without ambient wash"
+    }
+  ],
+  "source_pairs": [
+    {
+      "source_id": "kiosk",
+      "expected_physical_support": "lamp in glass kiosk and its localized floor reflection only",
+      "intended_masks": [
+        [
+          0.06,
+          0.23,
+          0.4,
+          0.75
+        ],
+        [
+          0.02,
+          0.65,
+          0.43,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    },
+    {
+      "source_id": "cold-arch",
+      "expected_physical_support": "left stone arch edges with reflection below; no global fill",
+      "intended_masks": [
+        [
+          0.0,
+          0.0,
+          0.46,
+          0.78
+        ],
+        [
+          0.0,
+          0.55,
+          0.48,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    },
+    {
+      "source_id": "cold-tram",
+      "expected_physical_support": "local cold aperture spill on tram and water to right",
+      "intended_masks": [
+        [
+          0.47,
+          0.23,
+          1.0,
+          0.76
+        ],
+        [
+          0.47,
+          0.61,
+          1.0,
+          1.0
+        ]
+      ],
+      "outside_max_ratio": 0.15
+    }
+  ],
+  "frozen_light_tolerances": {
+    "mean_ratio_max": 1.35,
+    "mean_ratio_min": 0.7,
+    "dark_loss_max": 0.2,
+    "warm_growth_max": 1.7,
+    "warm_difference_max": 0.1,
+    "regional_delta_max": 0.12,
+    "warm_y_delta_max": 0.16
+  },
+  "private_reference_note": "Exact authorized source JPEG hashes only; raw private images not published."
+}

@@ -1,0 +1,18 @@
+--- ../drowned-city-reference-round15/entry-head.mjs	2026-12-28 02:56:25.045314049 +0400
++++ entry-head.mjs	2026-12-28 04:16:14.214645359 +0400
+@@ -23,3 +23,5 @@
+ import {createClockComposition,CLOCK_PLACEMENT,clockLocalIdentity} from './clock-composition.mjs';
+ 
+ import {installHangingCableSource} from './hanging-cable-source.mjs';
++
++import {installTramWeatheredEnamel} from './tram-weathered-enamel.mjs';
+--- ../drowned-city-reference-round15/entry-tail.mjs	2026-12-28 02:56:25.046512536 +0400
++++ entry-tail.mjs	2026-12-28 04:19:25.482969928 +0400
+@@ -102,6 +102,7 @@
+  const tram=METAWorldKit.railcar(root,art,{x:6.10,z:-6.6,length:8.6,windows:5,seed:19});tram.rotation.set(-.115,.47,.23);tram.scale.setScalar(1.22);tram.position.y=.035;
+  // #370 exact author module: raw donor and R5 transform retained; old dress + extras replaced, never duplicated.
+  const tramM=makeTramMaterials(T,128);refineTramSource(T,tram,art,tramM,{seed:19,length:8.6,windows:5,roof:'round',contextPose:TRAM_R4_POSE});
++ const tramEnamel=installTramWeatheredEnamel(T,tram,tramM,{enabled:!new URLSearchParams(location.search).has('tram-art-base'),seed:19,length:8.6,windows:5});state.tramWeatheredEnamel=tramEnamel.probe();window.tramArtSource=v=>{tramEnamel.set(v);water?.userData.invalidate();return tramEnamel.probe()};window.tramArtProbe=()=>tramEnamel.probe();window.tramArtMapProbe=()=>tramEnamel.maps();
+  for(const c of [...tram.children])if(c.isGroup)registerComponent(tram,c,c.name.replace(/^STD03 /,''));
+  motionObjects.push({update(t){tram.userData.std03LeafTime.value=t;}});
+  addAssetProp(tram);

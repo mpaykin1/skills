@@ -1,0 +1,53 @@
+import {installCapitalProfiles} from './capital-profile-source.mjs';
+import {installQuayRemnants} from './quay-remnants-source.mjs';
+{
+const c10=installIntradosDepthSource(T,root,{enabled:true}),cap=installCapitalProfiles(T,root,{enabled:true}),quay=installQuayRemnants(T,root,{addProp,colliders,enabled:true});root.updateMatrixWorld(true);
+const vr=(...x)=>new T.Vector3(...x),ray=new T.Raycaster(),m=new T.MeshBasicMaterial({side:T.DoubleSide}),piers=root.children.filter(o=>/^arcade pier \d+$/.test(o.name)),arches=root.children.filter(o=>/^open stone arcade bay \d+$/.test(o.name));
+const proxy=new Map(),all=[];root.traverseVisible(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes.position||o.material?.transparent||o.material?.isShaderMaterial)return;const p=new T.Mesh(o.geometry,m);p.name=o.name;p.userData.original=o;p.matrixAutoUpdate=false;p.matrixWorld.copy(o.matrixWorld);proxy.set(o,p);all.push({o,p,b:new T.Box3().setFromObject(o,true)});});
+const get=(g)=>{const a=[];g.traverse(o=>{if(proxy.has(o))a.push(proxy.get(o));});return a;};
+function cast(p,d,targets,far=4){ray.set(p,d);ray.near=0;ray.far=far;const h=ray.intersectObjects(targets,false);return h.filter((u,i)=>!i||u.object!==h[i-1].object||Math.abs(u.distance-h[i-1].distance)>1e-6);}
+function wcast(g,x,y,z,dir,targets,far=5){let p=vr(x,y,z).applyMatrix4(g.matrixWorld),d=vr(0,0,dir).transformDirection(g.matrixWorld);return cast(p,d,targets,far);}
+const result=[],corniceShapes=[];
+for(const [i,a]of arches.entries()){
+ const left=piers[i],right=piers[i+1],span=left.position.z-right.position.z,spring=[4.52,4.34,4.28,4.19,4.10][i],r=(span-1.39)*.5,outer=r+.63,
+  arcMesh=get(a),pierMesh=[...get(left),...get(right)],actual=[...arcMesh,...pierMesh],open=[],blocked=[],ring=[],negMiss=[],thickness=[];
+ for(let x0=-8;x0<=8;x0++)for(let y0=0;y0<=12;y0++){
+  const x=x0*(r-.22)/8,y=.55+(spring+Math.sqrt(Math.max(0,(r-.14)**2-x*x))-.16-.55)*y0/12;
+  if(!Number.isFinite(y)||Math.abs(x)>r-.2)continue;const h=wcast(a,x,y,2,-1,actual,4);
+  if(h.length)blocked.push({x,y,first:h[0].object.name,d:h[0].distance});else open.push({x,y});
+ }
+ // Genuine ring material, away from intended mortar joints and both edge bevels.
+ for(let k=0;k<23;k++){
+  const n=i===0?23:19;if(k>=n)break;let t=(k+.5)*Math.PI/n,dist=r+.30,x=dist*Math.cos(t),y=spring+dist*Math.sin(t),h=wcast(a,x,y,2,-1,actual,4);
+  if(h.length)ring.push({ordinal:k,first:h[0].object.name,d:h[0].distance});else negMiss.push({ordinal:k,x,y});
+ }
+ const wedges=a.children.filter(o=>o.isMesh&&o.name==='closed tapered structural voussoir');
+ for(const[k,o]of wedges.entries()){let angle=(k+.5)*Math.PI/wedges.length,R=r+.31,x=R*Math.cos(angle),y=spring+R*Math.sin(angle);const p=proxy.get(o),h=wcast(a,x,y,2,-1,[p],4);if(h.length>=2)thickness.push({ordinal:k,hits:h.length,depthM:h.at(-1).distance-h[0].distance,front:h[0].distance,back:h.at(-1).distance});}
+ const pieces=a.children.filter(o=>o.isMesh&&o.name==='weathered ashlar'),bands=[];
+ for(const [k,o]of pieces.entries()){
+  const bb=new T.Box3().setFromObject(o,true),b0=o.geometry.boundingBox??(o.geometry.computeBoundingBox(),o.geometry.boundingBox),p=proxy.get(o),args=o.geometry.parameters,bx=args.width*.5,hy=args.height*.5,own=all.find(q=>q.o===o),near=all.filter(q=>q.o!==o&&q.b.clone().expandByScalar(.06).intersectsBox(bb));
+  const samples=[],gaps=[],backs=[],fronts=[];let overlap=0,missing=0;
+  for(let j=-10;j<=10;j++)for(let v of [-.35,0,.35]){
+    const x=o.position.x+bx*.087*j,y=o.position.y+args.height*v;
+    const oh=wcast(a,x,y,1.6,-1,[p],2.9);if(oh.length<2){missing++;continue;}
+    const front=1.6-oh[0].distance,back=1.6-oh.at(-1).distance;fronts.push(front);backs.push(back);
+    const other=wcast(a,x,y,1.6,-1,near.map(q=>q.p),2.9);
+    let highest=-Infinity,best=null;for(const h of other){let f=1.6-h.distance;if(f>highest){highest=f;best=h.object.name;}}
+    const gap=Number.isFinite(highest)?back-highest:Infinity;if(gap<=.00002)overlap++;else gaps.push(gap);
+    samples.push({x,y,front,back,nearestSupport:best,supportFront:Number.isFinite(highest)?highest:null,gap:Number.isFinite(gap)?gap:null});
+  }
+  function tr(o){let g=o.geometry,ix=g.index?.array??Array.from({length:g.attributes.position.count},(_,i)=>i),arr=[];for(let j=0;j<ix.length;j+=3){let p=Array.from(ix.slice(j,j+3)).map(k=>vr().fromBufferAttribute(g.attributes.position,k).applyMatrix4(o.matrixWorld));arr.push({p,b:new T.Box3().setFromPoints(p)});}return arr;}
+  const A=tr(o);let pairs=[],nchecks=0,r0=new T.Ray(),hit=vr(),d=vr();
+  function edge(p,q,t){d.subVectors(q,p);let L=d.length();if(L<1e-9)return false;r0.set(p,d.multiplyScalar(1/L));let w=r0.intersectTriangle(...t,false,hit);return !!w&&w.distanceTo(p)<=L+1e-7;}
+  for(let p of near){if(!bb.clone().expandByScalar(1e-5).intersectsBox(p.b))continue;let B=tr(p.o),cnt=0;for(const u of A)for(const v of B){if(!u.b.clone().expandByScalar(1e-6).intersectsBox(v.b))continue;nchecks++;if([0,1,2].some(i=>edge(u.p[i],u.p[(i+1)%3],v.p)||edge(v.p[i],v.p[(i+1)%3],u.p)))cnt++;}if(cnt)pairs.push({owner:p.o.parent?.name,name:p.o.name,triangleCrossings:cnt});}
+  bands.push({ordinal:k,pos:o.position.toArray(),params:args,actualFrontMedian:fronts.sort((a,b)=>a-b)[Math.floor(fronts.length/2)],actualBackMedian:backs.sort((a,b)=>a-b)[Math.floor(backs.length/2)],rays:samples.length,missing,backingOverlapRays:overlap,positiveGaps:gaps.length,largestFiniteGap:gaps.filter(Number.isFinite).length?Math.max(...gaps.filter(Number.isFinite)):null,triangleContactPairs:pairs,triangleChecks:nchecks,nearCandidates:near.length,samples});
+ }
+ // Actual root ray across centre opening: only first bay uses a genuinely recessed rear chamber.
+ const chamber=wcast(a,0,2.1,2,-1,all.map(q=>q.p),10)[0];
+ result.push({bay:i+1,span,nominalRadius:r,spring,physicalApertures:{tested:open.length+blocked.length,open:open.length,unexpectedBlocked:blocked},solidRing:{tested:ring.length+negMiss.length,hits:ring.length,miss:negMiss},actualWedgeThickness:thickness,actualDepthRange:[Math.min(...thickness.map(q=>q.depthM)),Math.max(...thickness.map(q=>q.depthM))],cornice:bands,chamberCentreRay:chamber?{name:chamber.object.name,owner:chamber.object.userData.original.parent?.name,d:chamber.distance,point:chamber.point.toArray()}:null});
+}
+let rec={scope:'actual current R18+R2+K4 prebatch, C10+C15+C30 enabled; no native or reference pixel claim',arches:result,sourceCount:all.length};
+fs.writeFileSync('/tmp/C09-structural-audit.json',JSON.stringify(rec,null,2));
+console.log(JSON.stringify(result.map(a=>({bay:a.bay,aperture:[a.physicalApertures.open,a.physicalApertures.tested],blocked:a.physicalApertures.unexpectedBlocked.slice(0,2),ring:[a.solidRing.hits,a.solidRing.tested],thickness:a.actualDepthRange,cornice:a.cornice.map(q=>({ordinal:q.ordinal,front:q.actualFrontMedian,back:q.actualBackMedian,rays:q.rays,seat:q.backingOverlapRays,positiveGaps:q.positiveGaps,pairs:q.triangleContactPairs.length,pairExamples:q.triangleContactPairs.slice(0,2)})),chamber:a.chamberCentreRay})),null,2));
+m.dispose();
+}

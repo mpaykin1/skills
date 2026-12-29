@@ -1,0 +1,10 @@
+import json, hashlib
+from pathlib import Path
+def sha(f): return hashlib.sha256(Path(f).read_bytes()).hexdigest()
+from glob import glob
+S=json.load(open('proof-reference.json'));R=json.load(open('art-review-r5-receipt.json'));O=json.load(open('owner-standard-summary-r5.json'));W=json.load(open('water-native-proof-r5.json'));B=json.load(open('batch-touch-proof.json'))
+files=['ARCHITECTURE-R5.md','REBUILD-R5.md','architecture-reference.mjs','art-kit.source.js','entry-head.mjs','entry-tail.mjs','water-optics.mjs','surface-forge.mjs','weathered-materials.mjs','material-detail-v2.mjs','prop-weathering.mjs','worker.mjs','build.py','water-proof-r5.cjs','verify-reference.cjs','batch-touch.cjs','key-route-r5.cjs','r5-qa.py','owner-standard-partial-r5.py','artifact-manifest-r5.py','frozen-art-contract-r5.json','art-review-r5-receipt.json','owner-standard-summary-r5.json','pixel-proof-r5.json','visual-diagnostics-r5.json','proof-reference.json','water-native-proof-r5.json','batch-touch-proof.json','Drowned-City-Surface-Forge-compact.html','Drowned-City-Surface-Forge-hq.html']
+for n in ['key-route-r5-proof.json','right-pier-proof.json','right-pier-proof.cjs']:
+ if Path(n).is_file():files.append(n)
+j={'scope':'R5 partial independent STD06 and scoped STD09 only; 85 rule barrier holds; no owner release/screenshots','base':{'pr':366,'head':'8d8eb4f878c307198a391848509d4a7340d93576','compact_sha256':'75a597669c96b51e43c5a240be0c5a36a60a16af19d3d4cc95aca460ce9775e5'},'board_lease':{'revision':28,'claim':'dot-a02-ref-r5-20261227','commit':'4a4edab38a493657b569058a6b6a16ee47aa1834'},'files':{n:{'sha256':sha(n),'bytes':Path(n).stat().st_size}for n in files},'architecture':S['compact']['state']['architecture'],'geometry_preservation':R['R4GeometryCountsPreserved'],'water_state':W['water']['state'],'route':{k:v['state']['route'] for k,v in S.items()},'pixelGates':R['opt'],'sourceReonExact':R['source_reon_exact'],'optics':R['waterOpticsPairs'],'material_flags':R['material_review'],'owner_rules':O,'actual_frames':W['frames'],'limitations':R['limitations']}
+json.dump(j,open('artifact-manifest-r5.json','w'),indent=2)
