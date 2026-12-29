@@ -1,5 +1,13 @@
 # A02 R19 submerged paving material, M02/M04/M08 scoped investigation
 
+## Independent portrait-repeat rejection: HOLD (2026-12-29 17:14Z)
+
+The previously successful portrait receipt below is retained as historical evidence, **not a universal deterministic HQ startup claim**. One exact rerender of the same 515,461-byte candidates was attempted for the seven missing HQ/Compact isolated view comparisons.
+
+- Compact: all 11/11 historical PNG and decoded RGBA hashes matched, including the seven isolated views.
+- HQ: cold default ON PNG `e88bce6263f1416cde4b2561245e92f8b1d780a2c7bea66118dddd4bfa37fc33` differed from original ON `ccceab90730e874ffb8abde7b1f25be007f86ebfd55b922fb1809f2a8403cc6a`. OFF still exactly matched `2eb6ba4a97fdfa869cee8094745e24d51180899a2f90d28cd5a3c021e8a7db6b`. Re-ON returned the original ON hash, **not this rerender's cold ON**. Zero JS/HTTP errors. Original exact restoration guard rejected the result before HQ side0. Therefore 0/7 new metric pairs could be measured; the seven HQ/Compact isolated paving quantitative comparisons remain **HOLD**.
+- Cause not established. The previous 9/9 landscape frozen-mask results remain independently demonstrated at their exact landscape pose, not evidence of deterministic HQ portrait initialization. No retries, relaxed thresholds, source/optics/art changes, main merge, or criteria promotion. No device or FPS claim. See [numeric repeat negative](NATIVE-PORTRAIT-REPEAT-HOLD.json).
+
 ## Independent frozen replay, 2026-12-29: scoped pass, art still HOLD
 
 The unchanged #454 compact and HQ candidates were rebuilt from #453 and #454 pinned source. Compact `14b45d587ef6affcb13e2d77129cd9acbb29f7416e082ddd999ae7ebe342dd7b` and HQ `a11d2849e2a9b6edb42bf53161ff6b207b3c106372d597047eb693d330c3d9f6` are both exactly 515,461 bytes; no visual or engine code was changed here.
