@@ -1,0 +1,13 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const src=fs.readFileSync(process.argv[2],'utf8'),expected='66ec59855116f123846c7d7379114bc0b81e9f24d9292a20d168c2ecb3ebc267';assert.equal(sha(src),expected);
+const mark=src.indexOf('"cast acanthus leaf relief"');assert(mark>0);
+const i=src.lastIndexOf('function N(',mark),j=src.indexOf('let W=',mark),code=src.slice(i,j);assert(code.includes('raised chipped acanthus relief')&&code.includes('cast leaf polished raised spine'));
+const t=src.slice(src.lastIndexOf('function T(',mark),src.lastIndexOf('function R(',mark));assert(t.includes('new i.ExtrudeGeometry')&&t.includes('bevelThickness:ge')&&t.includes('bevelSize:ge'));
+const p=src.slice(src.lastIndexOf('function P(',mark),src.lastIndexOf('function T(',mark));assert(p.includes('new i.TubeGeometry')&&p.includes('new i.CatmullRomCurve3'));
+assert(src.includes('cast ornamental spiral-scroll')&&src.includes('solid cast scroll stem')&&src.includes('raised Roman/tick stroke'));
+let shapes=[],tubes=[];const E=()=>({rotation:{}}),T=(...args)=>shapes.push(args),P=(...args)=>tubes.push(args),D=(...x)=>x,w={bronze:'bronze',brass:'brass'},b={ornamentalLugs:0};
+new Function('E','T','P','D','w','b',code+';N({},0,.848,.254,1,1);')(E,T,P,D,w,b);assert.equal(shapes.length,1);assert.equal(tubes.length,1);
+const spec=shapes[0],X=spec[1],width=Math.max(...X.map(v=>v[0]))-Math.min(...X.map(v=>v[0])),depth=spec[2],bevel=spec.at(-1);
+assert.equal(X.length,7);assert(Math.abs(width-.228)<1e-12&&depth===.024&&bevel===.009);
+const ratio=depth/width,target=.022105263157894737/.21;assert(Math.abs(ratio-target)<1e-12);
+console.log(JSON.stringify({status:'PASS_ACTUAL_SOURCE_CONSTRUCTOR_CUE',sourceSHA256:expected,sourceTags:['raised chipped acanthus relief','cast leaf polished raised spine','solid cast scroll stem','raised Roman/tick stroke'],sourcePolygonPointCount:X.length,sourceConstructor:'Actual source ExtrudeGeometry with bevelThickness and bevelSize; source leaf function actually executed to inspect constructor arguments, not a donor mesh reconstruction.',nominalSourceWidth:width,sourceReliefDepth:depth,sourceBevelSize:bevel,sourceDepthToWidth:ratio,targetDepthToWidth:target,scope:'Transfer ratio only, original angular recess not source leaf/scroll/numeral motifs.'},null,2));
