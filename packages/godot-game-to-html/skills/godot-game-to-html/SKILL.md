@@ -20,8 +20,11 @@ Preserve real Godot/Unity gameplay, original GDScript/C#, physics/colliders, sou
 
 See `skills/sprite-stacking-scene-parts/SKILL.md` and `skills/sprite-stacking-priority/references/SCENE_PARTS.md` for exact commands and limits. Use `Sprite Stacking Grunge Horror`, `Meta Game Fusion`, `Hero Animator`, `Blender Model Animation Enhancer`, `Game Style Forge`, and `Skill Nexus` under their existing provenance/identity rules. No new competing engine or extra physics loop.
 
-## META OSS import — selective reusable components (v1.29.0)
+## META OSS import — selective reusable components (v1.30.0)
 For a request to find useful technology in Godot/Unity open-source projects, use the existing package's native export routes for whole games, or the selective import route below for independent technologies. Read [OSS_IMPORT.md](references/OSS_IMPORT.md). Scan without execution, review exact source and license notice at a pinned revision, stage only reviewed bytes and dependencies, then convert supported interfaces or manually port the selected technique. Use the canonical META packer and validate a real consumer before promotion. Discovery and source inventory do not constitute authorization; preserve attribution and keep unknown or incompatible-license materials quarantined. Do not automatically execute a source repository or alter original games.
+
+## OSS discovery and portable flock runtime
+Use the live authorized GitHub repository search and exact repository/branch metadata workflow in [OSS_IMPORT.md](references/OSS_IMPORT.md). Rank pinned candidates using `scripts/meta_oss_discover.py`; metadata never authorizes file reuse. For portable flock movement use `scripts/portable-flock.mjs` with authoritative swept-sphere collision callback and the existing renderer transform bridge, not an extra physics loop.
 
 ## All original routes remain enabled
 
