@@ -5,6 +5,23 @@ const here = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(
 const run = (n, ...a) => { const out = path.join(tmp, n); const r = spawnSync('node', [path.join(here, 'doctor.mjs'), path.join(here, 'traps', n + '.html'), '--out', out, '--no-webkit', ...a], { encoding: 'utf8', timeout: 400000 }); let j = null; try { j = JSON.parse(fs.readFileSync(path.join(out, 'report.json'))); } catch {} return { code: r.status, j, log: r.stdout + r.stderr }; };
 const check = (ok, t) => { console.log((ok ? 'OK   ' : 'ЛОВУШКА ') + t); if (!ok) bad++; };
 const only = process.argv[2];
+{ // эталон: полный отчёт проходит, испорченный — падает по каждой причине
+  const et = path.join(here, 'etalon.mjs'), E = JSON.parse(fs.readFileSync(path.join(here, '../assets/etalon-zhivoy-gruz.json'))), f = path.join(tmp, 'etalon.json'), go = (...a) => spawnSync('node', [et, ...a], { encoding: 'utf8' });
+  check(go('--blank', f).status === 0 && go(f).status === 1, 'пустой отчёт не проходит');
+  const R = JSON.parse(fs.readFileSync(f)); let k = 0; for (const p of E.пункты) { const r = R.пункты[p.id]; r.КБ = 1; for (const [n, [, v]] of Object.entries(p.цифры)) r.цифры[n] = v; for (let i = 0; i < p.снимков; i++) { const b = Buffer.alloc(5000, ++k & 255); b.writeUInt32BE(0x89504e47, 0); b.writeUInt32BE(k, 8); fs.writeFileSync(path.join(tmp, `s${k}.png`), b); r.снимки.push(`s${k}.png`); } }
+  const save = x => fs.writeFileSync(f, JSON.stringify(x)); save(R); check(go(f).status === 0, 'полный отчёт проходит'); go('--blank', f); check(go(f).status === 0, 'повторный запуск не затирает отчёт');
+  for (const [t, re, ill] of [['нет цифры', /нет цифры/, r => { r['1'].цифры[Object.keys(r['1'].цифры)[0]] = null; }], ['цифра хуже нормы', /нужно = 100/, r => { r['1'].цифры[Object.keys(r['1'].цифры)[0]] = 70; }], ['пункт без снимка', /снимков 0/, r => { r['16.1'].снимки = []; }], ['чужой снимок', /уже использован/, r => { r['16.1'].снимки = [r['1'].снимки[0]]; }], ['файла снимка нет', /снимка нет/, r => { r['16.1'].снимки = ['нет.png']; }]]) { const X = structuredClone(R); ill(X.пункты); save(X); const o = go(f); check(o.status === 1 && re.test(o.stdout), 'эталон нашёл: ' + t); }
+  const txt = fs.readFileSync(path.join(here, '../assets', E.текст), 'utf8'); check(E.пункты.every(p => new RegExp('^' + p.id.replace('.', '\\.') + '\\. ', 'm').test(txt)), 'каждый пункт норм есть в тексте промпта');
+}
+{ // смотритель: 200 мест без похожих соседей, все причины, подложенные копии пойманы
+  const V = await import('../assets/variety-guard.mjs'); let sd = 7; const rnd = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const n = (w, c) => Array.from({ length: c }, (_, i) => w + i), pools = { вид: n('вид', 8), дорога: n('дорога', 5), дома: n('дома', 4), предмет: n('предмет', 14), где: n('где', 4), свет: n('свет', 5), воздух: n('воздух', 5), история: n('история', 8) };
+  let bad1 = 0, caught = 0, ms = 0; const causes = new Set(), force = new Set(), P = []; let g = V.newGuard();
+  for (let i = 0; i < 200; i++) { const before = g.last.slice(), t0 = performance.now(), p = V.nextPlace(g, pools, rnd); ms = Math.max(ms, i > 20 ? performance.now() - t0 : 0); if (V.why(before, p).length) bad1++; causes.add(p.причина); force.add(p.сила); P.push(p); g = JSON.parse(JSON.stringify(g)); if (i % 20 === 19 && V.why(g.last, { ...p }).length) caught++; }
+  check(!bad1 && P.every((p, i) => !i || V.diff(p, P[i - 1]) >= 5), `смотритель: 200 мест без похожих соседей (плохих ${bad1})`); check(causes.size === 10 && force.size === 5 && !V.missing(g, pools).length, 'смотритель: все причины, силы и варианты встретились'); check(caught === 10, 'смотритель: подложенные копии пойманы');
+  const z = V.newGuard(), Z = Array.from({ length: 100 }, () => V.nextPlace(z, pools, rnd, { main: ['огонь', 'время'], ban: 'вода' })); check(!Z.some(p => p.причина === 'вода') && z.log.every(l => l.ok), 'смотритель: запретная причина района не появилась'); console.log('     самое долгое место, мс: ' + ms.toFixed(2));
+}
+if (only === 'etalon') { console.log(bad ? `ИТОГ: пропущено ${bad}` : 'ИТОГ: эталон и смотритель исправны'); process.exit(bad ? 1 : 0); }
 if (only !== 'frozen') {
 const h = run('healthy', '--seconds', '6'); check(h.code === 0 && !h.j?.findings.some(f => f.level === 'WARN'), 'здоровая игра проходит без замечаний'); if (h.code) console.log(h.log);
 const s = run('sick', '--seconds', '8', '--soak', '60'), ids = (s.j?.findings || []).filter(f => f.level !== 'HINT').map(f => f.id + '|' + f.text); check(s.code === 1, 'больная игра не проходит');
