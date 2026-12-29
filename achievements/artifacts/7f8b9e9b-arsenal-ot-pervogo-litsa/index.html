@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Арсенал от первого лица</title>
+<meta name="claude:search" content="Тир от первого лица с шестью видами оружия: арбалет, дробовик, пулемёт, граната, снайперская винтовка и огнемёт. Игрок целится в тени с красными глазами в ночном туманном лесу. Пиксельная 3D-графика, руки держат оружие, гильзы вылетают, перезарядка анимирована. Похоже на FPS-шутер или галерею оружия.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07090b;position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#game{position:fixed;inset:0;cursor:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#cross{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:5}
+#cross i{position:absolute;inset:7px;border:2px solid rgba(220,235,240,.8);border-radius:50%;transition:border-color .12s,transform .12s}
+#cross b{position:absolute;left:11px;top:11px;width:4px;height:4px;background:#e8f2f4;border-radius:50%;transition:background .12s}
+#cross.hot i{border-color:#ff3a2c;transform:scale(.8)}#cross.hot b{background:#ff3a2c}
+.btn{position:fixed;z-index:6;background:rgba(12,16,18,.55);border:1px solid rgba(170,190,195,.28);color:#cfdde0;display:flex;align-items:center;justify-content:center;border-radius:12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#menuBtn{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:44px;height:44px;font-size:22px}
+#bar{position:fixed;z-index:6;display:flex;gap:8px;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+#bar .w{position:relative;width:52px;height:52px;border-radius:12px;background:rgba(12,16,18,.55);border:1px solid rgba(170,190,195,.25);color:#9fb0b4;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s,color .15s}
+#bar .w svg{width:38px;height:38px}
+#bar .w.on{color:#ffd9a0;background:rgba(60,34,18,.7);border-color:rgba(255,180,110,.6);transform:translateY(-4px)}
+#bar .w .am{position:absolute;left:6px;right:6px;bottom:4px;height:3px;display:flex;gap:1px}
+#bar .w .am s{flex:1;background:#ffb060;border-radius:1px;opacity:.9}
+#bar .w .am s.e{background:rgba(255,255,255,.15)}
+#fireBtn,#relBtn{display:none}
+.touch #fireBtn{display:flex;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border-color:rgba(255,120,80,.5)}
+.touch #relBtn{display:flex;right:calc(34px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%}
+.touch #bar{flex-direction:column;left:calc(10px + env(safe-area-inset-left));top:50%;bottom:auto;transform:translateY(-50%)}
+.touch #bar .w{width:46px;height:46px}.touch #bar .w svg{width:32px;height:32px}
+.touch #bar .w.on{transform:translateX(4px)}
+#fireBtn.dn,#relBtn.dn{background:rgba(120,40,20,.6)}
+#menu{position:fixed;z-index:9;top:calc(62px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:rgba(10,13,15,.92);border:1px solid rgba(170,190,195,.25);border-radius:14px;color:#cfdde0;font:14px/1.45 system-ui,sans-serif;padding:12px 14px;display:none;touch-action:pan-y}
+#menu.open{display:block}
+#menu h3{margin:4px 0 6px;font-size:13px;letter-spacing:.08em;color:#ffcf98;text-transform:uppercase}
+#menu p{margin:0 0 8px}#menu b{color:#fff}
+#menu .row{display:flex;gap:8px;margin-top:8px}
+#menu button{flex:1;background:#1d2529;color:#dfe9eb;border:1px solid #3a474c;border-radius:9px;padding:9px;font:inherit}
+#toast{position:fixed;z-index:7;left:50%;top:18%;transform:translate(-50%,0);color:#ffe2b8;font:600 15px system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#fade{position:fixed;inset:0;background:#000;z-index:20;pointer-events:none;transition:opacity 1.2s}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="cross"><i></i><b></b></div>
+<div id="bar"></div>
+<div id="fireBtn" class="btn"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#ffb48a" stroke-width="3"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="3" fill="#ffb48a"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/></svg></div>
+<div id="relBtn" class="btn"><svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="#cfdde0" stroke-width="3.5" stroke-linecap="round"><path d="M38 22a14 14 0 1 1-5-10"/><path d="M34 4l0 9-9 0"/></svg></div>
+<div id="menuBtn" class="btn">☰</div>
+<div id="menu"></div>
+<div id="toast"></div>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const T=THREE, V3=T.Vector3;
+const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+if(touch)document.body.classList.add('touch');
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, sm=x=>x*x*(3-2*x), seg=(t,a,b)=>sm(clamp((t-a)/(b-a),0,1));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ================= RENDERER (низкое разрешение -> пиксель-арт) ================= */
+const host=document.getElementById('game');
+const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+R.autoClear=false; R.setPixelRatio(1); host.appendChild(R.domElement);
+let W=1,H=1,PX=3;
+const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true});
+const cam=new T.PerspectiveCamera(68,1,.05,220); cam.position.set(0,1.6,0); cam.rotation.order='YXZ';
+const vmCam=new T.PerspectiveCamera(68,1,.01,10);
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  PX=Math.max(2,Math.round(h/330));
+  W=Math.ceil(w/PX);H=Math.ceil(h/PX);
+  R.setSize(W,H,false); rt.setSize(W,H);
+  cam.aspect=vmCam.aspect=W/H;
+  const f=W<H?82:68; cam.fov=vmCam.fov=f;
+  if(W<H)PIV.set(.12,-.25,-.42);else PIV.set(.25,-.24,-.4);vmRoot.position.copy(PIV);
+  cam.updateProjectionMatrix();vmCam.updateProjectionMatrix();
+  post.material.uniforms.res.value.set(W,H); psMat.uniforms.uH.value=H/(2*Math.tan(cam.fov*Math.PI/360));
+}
+
+/* ================= МИР: туман, лес, горизонт с готическими шпилями ================= */
+const world=new T.Scene();
+const FOGC=new T.Color(0x24323a);
+world.fog=new T.FogExp2(FOGC,.042);
+world.add(new T.HemisphereLight(0x6a8090,0x101210,.9));
+const moon=new T.DirectionalLight(0x9fb6d0,.55);moon.position.set(-.5,1,-.6);world.add(moon);
+const wFlash=new T.PointLight(0xff9a40,0,26,2);world.add(wFlash);
+const sky=new T.Mesh(new T.SphereGeometry(150,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
+ uniforms:{uT:{value:0}},
+ vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`precision mediump float;varying vec3 vD;uniform float uT;
+ float h1(float x){return fract(sin(x*127.1)*43758.5);}
+ float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+ void main(){vec3 d=normalize(vD);float az=atan(d.x,d.z);
+  vec3 c=mix(vec3(.105,.14,.16),vec3(.03,.035,.06),smoothstep(-.05,.6,d.y));
+  vec3 md=normalize(vec3(.35,.32,-1.));float m=dot(d,md);
+  c+=vec3(.55,.62,.66)*smoothstep(.9975,.9985,m)+vec3(.12,.15,.17)*pow(max(m,0.),40.);
+  float hill=.035+.05*n1(az*3.)+.03*n1(az*9.+3.);
+  float sp=0.;for(int i=0;i<5;i++){float a=-1.1+float(i)*.55+.2*h1(float(i));float w=.012+.01*h1(float(i)+5.);sp=max(sp,(.12+.08*h1(float(i)+9.))*max(0.,1.-abs(az-a)/w));}
+  float tow=step(abs(fract(az*2.2)-.5),.06)*.02;
+  float sil=max(hill,max(sp,hill+tow));
+  if(d.y<sil){c=mix(vec3(.06,.08,.09),c,.25+.5*smoothstep(sil-.06,sil,d.y));}
+  c=mix(c,vec3(.14,.196,.227),smoothstep(.12,-.02,d.y)*.85);
+  gl_FragColor=vec4(c,1.);}`}));
+world.add(sky);
+const ground=new T.Mesh(new T.PlaneGeometry(300,300),new T.MeshLambertMaterial({color:0x141916}));
+ground.rotation.x=-Math.PI/2;world.add(ground);
+{ // лес: два вызова отрисовки на 220 деревьев
+  const N=220,cone=new T.ConeGeometry(1,1,6);cone.translate(0,.5,0);
+  const trunk=new T.BoxGeometry(.25,1,.25);trunk.translate(0,.5,0);
+  const ci=new T.InstancedMesh(cone,new T.MeshLambertMaterial({color:0x13201a}),N);
+  const ti=new T.InstancedMesh(trunk,new T.MeshLambertMaterial({color:0x17120e}),N);
+  const m=new T.Matrix4(),q=new T.Quaternion(),s=new V3(),p=new V3();let k=0;
+  while(k<N){const a=rnd(-Math.PI,Math.PI),r=rnd(9,70);p.set(Math.sin(a)*r,0,-Math.cos(a)*r);
+    if(Math.abs(p.x)<4&&p.z<0&&p.z>-30)continue;
+    const hh=rnd(5,12),ww=rnd(1.4,2.8);q.setFromAxisAngle(new V3(0,1,0),rnd(0,6));
+    s.set(ww,hh,ww);m.compose(new V3(p.x,hh*.18,p.z),q,s);ci.setMatrixAt(k,m);
+    s.set(1,hh*.3,1);m.compose(p,q,s);ti.setMatrixAt(k,m);k++;}
+  world.add(ci,ti);
+}
+// дрейфующие пласты тумана (разные темпы)
+const fogMat=[];
+for(let i=0;i<5;i++){
+  const mt=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:{value:0},sp:{value:.015+i*.008},sd:{value:i*7.3},a:{value:.22+.05*(i%2)}},
+   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`precision mediump float;varying vec2 vU;uniform float uT,sp,sd,a;
+   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+   void main(){vec2 p=vU*vec2(7.,1.6)+vec2(uT*sp*6.+sd,sd);float f=n(p)*.55+n(p*2.1+3.)*.3+n(p*4.3)*.15;
+    float e=smoothstep(0.,.35,vU.y)*smoothstep(1.,.5,vU.y)*smoothstep(0.,.15,vU.x)*smoothstep(1.,.85,vU.x);
+    gl_FragColor=vec4(vec3(.25,.31,.34),smoothstep(.35,.85,f)*e*a);}`});
+  fogMat.push(mt);
+  const pl=new T.Mesh(new T.PlaneGeometry(90,7),mt);pl.position.set(0,2.6+i*.35,-7-i*7);world.add(pl);
+}
+// пепел: вычисляется на видеокарте
+const ash=(()=>{const n=320,g=new T.BufferGeometry(),a=new Float32Array(n*3);
+  for(let i=0;i<n;i++){a[i*3]=rnd(-22,22);a[i*3+1]=rnd(0,9);a[i*3+2]=rnd(-34,2);}
+  g.setAttribute('position',new T.BufferAttribute(a,3));
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0}},
+   vertexShader:`uniform float uT;varying float vA;void main(){vec3 p=position;float sp=.25+.35*fract(p.x*3.7);
+    p.y=mod(p.y-uT*sp,9.);p.x+=sin(uT*.4+p.z)*.6+sin(uT*.13+p.y)*.4;vec4 mv=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*mv;gl_PointSize=clamp(30./-mv.z,1.,2.5);vA=clamp(1.-(-mv.z)/30.,0.,1.)*smoothstep(1.5,4.,-mv.z);}`,
+   fragmentShader:`precision mediump float;varying float vA;void main(){gl_FragColor=vec4(.72,.74,.73,.55*vA);}`});
+  const p=new T.Points(g,m);p.frustumCulled=false;world.add(p);return m;})();
+
+/* ================= ЧАСТИЦЫ (огонь, искры, распад теней) — всё на видеокарте ================= */
+const PN=1400,psG=new T.BufferGeometry();
+const aP=new Float32Array(PN*3),aV=new Float32Array(PN*3),aD=new Float32Array(PN*4);
+for(let i=0;i<PN;i++)aD[i*4]=-99;
+psG.setAttribute('position',new T.BufferAttribute(aP,3));
+psG.setAttribute('aV',new T.BufferAttribute(aV,3));
+psG.setAttribute('aD',new T.BufferAttribute(aD,4));
+const psMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT:{value:0},uH:{value:300}},
+ vertexShader:`attribute vec3 aV;attribute vec4 aD;uniform float uT,uH;varying float vA,vK;
+ void main(){float tt=uT-aD.x;float a=tt/aD.y;vK=aD.w;vA=a;
+  if(a<0.||a>1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  float g=aD.w<.5?1.6:(aD.w<1.5?-9.:(aD.w<2.5?.9:-2.));
+  float dr=aD.w<.5?(1.-.45*a):1.;
+  vec3 p=position+aV*tt*dr+vec3(0.,.5*g*tt*tt,0.);
+  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+  float s=aD.z*(aD.w<.5?(.35+2.6*a):(aD.w<2.5?(1.-a*.7):(.6+a*2.)));
+  gl_PointSize=clamp(s*uH/-mv.z,1.,90.);}`,
+ fragmentShader:`precision mediump float;varying float vA,vK;
+ void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q)*4.;if(d>1.)discard;float sf=1.-d;vec3 c;float al;
+  if(vK<.5){c=mix(vec3(1.,.95,.75),vec3(1.,.55,.12),smoothstep(0.,.25,vA));c=mix(c,vec3(.75,.12,.03),smoothstep(.3,.65,vA));c=mix(c,vec3(.05,.03,.02),smoothstep(.65,1.,vA));al=sf*(1.-vA)*.9;}
+  else if(vK<1.5){c=mix(vec3(1.,.9,.55),vec3(1.,.35,.08),vA);al=sf*(1.-vA);}
+  else if(vK<2.5){c=vec3(.55,.06,.09);al=sf*(1.-vA)*.8;}
+  else{c=mix(vec3(1.,.8,.45),vec3(.6,.15,.04),vA);al=sf*(1.-vA)*.7;}
+  gl_FragColor=vec4(c*al,al);}`});
+const psPts=new T.Points(psG,psMat);psPts.frustumCulled=false;world.add(psPts);
+let pI=0,pDirty=false;
+function emit(p,v,life,size,kind){const i=pI;pI=(pI+1)%PN;
+  aP[i*3]=p.x;aP[i*3+1]=p.y;aP[i*3+2]=p.z;aV[i*3]=v.x;aV[i*3+1]=v.y;aV[i*3+2]=v.z;
+  aD[i*4]=clock;aD[i*4+1]=life;aD[i*4+2]=size;aD[i*4+3]=kind;pDirty=true;}
+const _v=new V3(),_w=new V3(),_u=new V3();
+function sparks(p,n,kind,spd){for(let i=0;i<n;i++){_v.set(rnd(-1,1),rnd(-.2,1.2),rnd(-1,1)).normalize().multiplyScalar(rnd(.4,1)*(spd||5));emit(p,_v,rnd(.25,.6),kind===2?.35:.09,kind||1);}}
+
+/* ================= ТЕНИ-ЦЕЛИ в тумане (глаза светятся сквозь туман) ================= */
+function canvasTex(s,draw){const c=document.createElement('canvas');c.width=c.height=s;draw(c.getContext('2d'),s);const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;return t;}
+const smokeTex=canvasTex(64,(g,s)=>{for(let i=0;i<26;i++){const x=s/2+rnd(-14,14),y=s*.55+rnd(-18,14),r=rnd(8,18);
+  const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(6,6,9,.75)');gr.addColorStop(1,'rgba(6,6,9,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}});
+const eyeTex=canvasTex(64,(g,s)=>{[[22,26],[42,26]].forEach(([x,y])=>{const gr=g.createRadialGradient(x,y,0,x,y,9);gr.addColorStop(0,'rgba(255,230,210,1)');gr.addColorStop(.25,'rgba(255,40,20,1)');gr.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,s,s);});});
+const targets=[];
+for(let i=0;i<7;i++){
+  const body=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,fog:true}));
+  const eyes=new T.Sprite(new T.SpriteMaterial({map:eyeTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
+  world.add(body,eyes);
+  const t={body,eyes,base:new V3(),pos:new V3(),ph:rnd(0,9),alive:false,die:0,wait:rnd(.2,2.5),hp:1,sc:1,burn:0};
+  targets.push(t);
+}
+function placeTarget(t){const a=cam.rotation.y+rnd(-.75,.75),d=rnd(9,26);
+  t.base.set(-Math.sin(a)*d,rnd(1.1,3.4),-Math.cos(a)*d);t.sc=rnd(1.6,2.4);t.alive=true;t.hp=1;t.die=0;t.fadeIn=0;t.burn=0;}
+function updTargets(dt){for(const t of targets){
+  if(!t.alive&&t.die<=0){t.wait-=dt;t.body.visible=t.eyes.visible=false;if(t.wait<=0)placeTarget(t);continue;}
+  const k=clock+t.ph;
+  t.pos.set(t.base.x+Math.sin(k*.5)*1.4+Math.sin(k*1.3)*.3,t.base.y+Math.sin(k*.9)*.35,t.base.z+Math.cos(k*.37)*1.1);
+  let s=t.sc,o=1;
+  if(t.alive){t.fadeIn=Math.min(1,(t.fadeIn||0)+dt*.8);o=t.fadeIn;s*=1+Math.sin(k*2.1)*.05;
+    if(t.burn>0){t.burn-=dt;if(Math.random()<.5){_v.set(rnd(-.3,.3),rnd(.5,1.5),rnd(-.3,.3));_w.copy(t.pos).add(_u.set(rnd(-.4,.4),rnd(-.6,.3),rnd(-.4,.4)));emit(_w,_v,.6,.22,0);}}}
+  else{t.die-=dt;const q=1-t.die/.5;s*=1+q*.8;o=1-q;if(t.die<=0){t.wait=rnd(1.2,3.2);}}
+  t.body.position.copy(t.pos);t.body.scale.set(s,s*1.25,1);t.body.material.opacity=o;
+  t.eyes.position.copy(t.pos).y+=s*.12;t.eyes.scale.set(s*.55,s*.55,1);t.eyes.material.opacity=o*(.75+.25*Math.sin(k*3.3));
+  t.body.visible=t.eyes.visible=true;}}
+function hitTarget(t,dmg){if(!t||!t.alive)return;t.hp-=dmg;if(t.hp<=0){t.alive=false;t.die=.5;sparks(t.pos,22,2,2.2);snd.die();}}
+function rayTargets(o,d){let best=null,bt=1e9;for(const t of targets){if(!t.alive||t.fadeIn<.3)continue;_u.subVectors(t.pos,o);const tc=_u.dot(d);if(tc<0)continue;const d2=_u.lengthSq()-tc*tc,r=t.sc*.42;if(d2<r*r&&tc<bt){bt=tc;best=t;}}return best?{t:best,dist:bt}:null;}
+
+/* ================= ВИДМОДЕЛЬ: оружие и руки (отдельная сцена, не проваливается в мир) ================= */
+const vm=new T.Scene();
+vm.add(new T.HemisphereLight(0xa8b8cc,0x2e241c,1.25));
+const vmKey=new T.DirectionalLight(0xd8e2ff,.95);vmKey.position.set(-1,1.2,.6);vm.add(vmKey);
+const vmFlash=new T.PointLight(0xffb060,0,2.2,2);vm.add(vmFlash);
+const BOX=new T.BoxGeometry(1,1,1),UB=new T.BoxGeometry(1,1,1);UB.translate(0,0,.5);
+const MC={};
+function mat(c,e){const k=c+'_'+(e||0);return MC[k]||(MC[k]=new T.MeshLambertMaterial({color:c,emissive:e?c:0,emissiveIntensity:e||0}));}
+function B(p,w,h,d,c,x,y,z,e){const m=new T.Mesh(BOX,typeof c==='object'?c:mat(c,e));m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m;}
+function L(p,c,th){const m=new T.Mesh(UB,typeof c==='object'?c:mat(c));m.userData.th=th;p.add(m);return m;}
+const ZV=new V3(0,0,1),_d=new V3();
+function setL(m,a,b){_d.subVectors(b,a);const len=Math.max(_d.length(),1e-4);m.position.copy(a);m.quaternion.setFromUnitVectors(ZV,_d.multiplyScalar(1/len));m.scale.set(m.userData.th,m.userData.th,len);}
+const WOOD=0x6b4a2b,WOOD2=0x4a3120,DARK=0x24272b,METAL=0x4b5157,STEEL=0x858c94,BRASS=0xc99a3a,OLIVE=0x4a4f30,OLIVE2=0x363a22,RED=0xb4231b,SKIN=0xc39274,SLEEVE=0x2d3128,GLOVE=0x3b2c22,TANK=0x7a2a1c;
+function hand(p){const g=new T.Group();B(g,.075,.055,.09,GLOVE,0,0,0);B(g,.08,.035,.05,SKIN,0,-.032,.035);B(g,.024,.028,.055,SKIN,-.045,.008,.03);p.add(g);return g;}
+const RE=new V3(.13,-.46,-.22),LE=new V3(-.24,-.46,.02);
+function rig(g){return{rh:hand(g),lh:hand(g),ra:L(g,SLEEVE,.07),la:L(g,SLEEVE,.07),rc:L(g,0x5a4632,.076),lc:L(g,0x5a4632,.076)};}
+const _e=new V3();
+function pose(r,rp,lp){r.rh.position.copy(rp);r.lh.position.copy(lp);
+  setL(r.ra,rp,RE);setL(r.la,lp,LE);
+  _e.lerpVectors(rp,RE,.35);setL(r.rc,_e,_e.clone().lerp(RE,.08));_e.lerpVectors(lp,LE,.35);setL(r.lc,_e,_e.clone().lerp(LE,.08));}
+const vmRoot=new T.Group(),swapG=new T.Group(),cantG=new T.Group(),kickG=new T.Group();
+vm.add(vmRoot);vmRoot.add(swapG);swapG.add(cantG);cantG.add(kickG);cantG.rotation.z=.2;
+const PIV=new V3(.25,-.24,-.4);vmRoot.position.copy(PIV);
+// вспышка выстрела
+const flashTex=canvasTex(32,(g,s)=>{g.translate(16,16);for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.fillStyle=i%2?'rgba(255,200,90,.9)':'rgba(255,250,210,1)';g.beginPath();g.moveTo(0,-2);g.lineTo(i%2?9:15,0);g.lineTo(0,2);g.fill();}
+  const gr=g.createRadialGradient(0,0,0,0,0,7);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,7,0,7);g.fill();});
+const flash=new T.Sprite(new T.SpriteMaterial({map:flashTex,blending:T.AdditiveBlending,depthTest:false,transparent:true}));flash.visible=false;let flashT=0;
+const pilotTex=canvasTex(16,(g)=>{const gr=g.createRadialGradient(8,9,0,8,9,7);gr.addColorStop(0,'#e8f4ff');gr.addColorStop(.35,'#3d8cff');gr.addColorStop(1,'rgba(0,40,255,0)');g.fillStyle=gr;g.fillRect(0,0,16,16);});
+
+// летящие части (гильзы, кольцо, рычаг, барабан, магазин) — в пространстве камеры
+const debris=[];
+function drop(src,vel,spin,life){const m=src.clone();src.getWorldPosition(m.position);src.getWorldQuaternion(m.quaternion);src.getWorldScale(m.scale);vm.add(m);debris.push({m,v:vel.clone(),s:spin||new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9)),l:life||1.2});}
+const shellProto={};
+function shell(kind,from,dirSide){let p=shellProto[kind];if(!p){p=new T.Group();if(kind==='red'){B(p,.026,.026,.06,0xa31c16,0,0,0);B(p,.028,.028,.016,BRASS,0,0,-.03);}else{B(p,.016,.016,kind==='big'?.075:.045,BRASS,0,0,0);}shellProto[kind]=p;}
+  const tmp=p.clone();tmp.scale.setScalar(.75);from.add(tmp);tmp.position.set(0,0,0);vm.updateMatrixWorld();
+  _v.set(dirSide*rnd(1.1,1.6),rnd(1.1,1.7),rnd(-.4,.1));const q=new T.Quaternion();vmRoot.getWorldQuaternion(q);_v.applyQuaternion(q);
+  drop(tmp,_v,null,1.3);from.remove(tmp);}
+function updDebris(dt){for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.l-=dt;d.v.y-=5.5*dt;d.m.position.addScaledVector(d.v,dt);
+  d.m.rotation.x+=d.s.x*dt;d.m.rotation.y+=d.s.y*dt;d.m.rotation.z+=d.s.z*dt;if(d.l<=0){vm.remove(d.m);debris.splice(i,1);}}}
+
+/* ================= СНАРЯДЫ В МИРЕ ================= */
+const tracerMat=new T.MeshBasicMaterial({color:0xffd08a,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false});
+const projs=[];
+function tracer(from,to,speed,len,thick,onHit){const m=new T.Mesh(UB,tracerMat);world.add(m);const dir=_d.subVectors(to,from).clone();const dist=dir.length();dir.normalize();
+  m.quaternion.setFromUnitVectors(ZV,dir);m.scale.set(thick,thick,len);projs.push({type:'tr',m,from:from.clone(),dir,dist,s:0,speed,len,onHit});}
+const boltProto=(()=>{const g=new T.Group();B(g,.02,.02,.55,0x8a6a44,0,0,0);B(g,.035,.035,.09,STEEL,0,0,.3);B(g,.07,.004,.1,RED,0,0,-.24);B(g,.004,.07,.1,RED,0,0,-.24);return g;})();
+const nadeProto=new T.Group();
+function bolt(from,to,onHit){const m=boltProto.clone();world.add(m);const dir=_d.subVectors(to,from).clone();const dist=dir.length();dir.normalize();m.quaternion.setFromUnitVectors(ZV,dir);
+  projs.push({type:'bolt',m,from:from.clone(),dir,dist,s:0,speed:46,len:0,onHit,stick:0});}
+function nade(from,to){const m=nadeProto.clone();world.add(m);const dist=from.distanceTo(to);projs.push({type:'nade',m,from:from.clone(),to:to.clone(),t:0,dur:clamp(dist/16,.45,1.8),h:clamp(dist*.18,.6,4)});}
+function boom(p){wFlash.position.copy(p).y+=.5;wFlash.intensity=6;flashW=.5;
+  for(let i=0;i<70;i++){_v.set(rnd(-1,1),rnd(.1,1.3),rnd(-1,1)).normalize().multiplyScalar(rnd(1,4.5));emit(p,_v,rnd(.5,1.1),rnd(.35,.7),0);}
+  sparks(p,40,1,9);for(const t of targets)if(t.alive&&t.pos.distanceTo(p)<4.5)hitTarget(t,9);snd.boom();shake=.6;}
+let flashW=0,shake=0;
+function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];
+  if(p.type==='nade'){p.t+=dt/p.dur;const k=Math.min(p.t,1);p.m.position.lerpVectors(p.from,p.to,k).y+=Math.sin(k*Math.PI)*p.h;p.m.rotation.x+=dt*11;p.m.rotation.z+=dt*4;
+    if(p.t>=1){boom(p.to);world.remove(p.m);projs.splice(i,1);}continue;}
+  if(p.stick>0){p.stick-=dt;if(p.stick<=0){world.remove(p.m);projs.splice(i,1);}continue;}
+  p.s+=p.speed*dt;const head=Math.min(p.s,p.dist);
+  if(p.type==='tr'){const tail=Math.max(0,head-p.len);p.m.position.copy(p.from).addScaledVector(p.dir,tail);p.m.scale.z=Math.max(.01,head-tail);}
+  else p.m.position.copy(p.from).addScaledVector(p.dir,head-.3);
+  if(p.s>=p.dist){p.onHit&&p.onHit();
+    if(p.type==='bolt'){p.stick=1.5;}else{world.remove(p.m);projs.splice(i,1);}}}}
+
+/* ================= ЗВУК (мягкий, без пронзительных частот; запуск на iPhone по касанию) ================= */
+const snd=(()=>{let ctx=null,mst=null,nb=null,fl=null;
+  function init(){if(ctx){if(ctx.state!=='running')ctx.resume();return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+    mst=ctx.createGain();mst.gain.value=on?.55:0;const comp=ctx.createDynamicsCompressor();mst.connect(comp);comp.connect(ctx.destination);
+    nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const b=ctx.createBufferSource();b.buffer=ctx.createBuffer(1,1,22050);b.connect(ctx.destination);b.start(0);
+    const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.7;fl=ctx.createGain();fl.gain.value=0;s.connect(f);f.connect(fl);fl.connect(mst);s.start();}
+  let on=true;
+  function noise(dur,freq,gain,type){if(!ctx)return;const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type=type||'lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.25),t+dur);
+    const g=ctx.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(mst);s.start(t,Math.random()*.5);s.stop(t+dur+.05);}
+  function tone(f0,f1,dur,gain,type){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=ctx.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(mst);o.start(t);o.stop(t+dur+.05);}
+  return{init,
+    set on(v){on=v;if(mst)mst.gain.value=v?.55:0;},get on(){return on;},
+    shot(k){const P={shotgun:[.5,2200,.9,70],mg:[.16,2600,.45,90],sniper:[.7,1800,1,55],pistol:[.2,2600,.5,100]}[k];noise(P[0],P[1],P[2]);tone(P[3]*2,P[3],P[0]*.6,P[2]*.7);},
+    twang(){tone(220,110,.18,.35,'triangle');noise(.08,1400,.25,'bandpass');},
+    click(f){noise(.035,f||1800,.18,'bandpass');},
+    whoosh(){noise(.25,900,.2,'bandpass');},
+    boom(){noise(1.1,900,1);tone(80,35,.8,.8);},
+    die(){tone(147,98,.45,.18,'triangle');noise(.3,500,.12);},
+    flame(v){if(fl)fl.gain.setTargetAtTime(v*.5,ctx.currentTime,.06);}};})();
+
+/* ================= 6 ВИДОВ ОРУЖИЯ ================= */
+const NV=(x,y,z)=>new V3(x,y,z);
+function base(o){const g=new T.Group();g.visible=false;kickG.add(g);const r=rig(g);const mz=new T.Object3D();g.add(mz);
+  return Object.assign({g,r,mz,act:null,at:0,ammo:o.max,rh:NV(0,-.075,-.02),lh:NV(0,-.08,.3)},o);}
+
+// 1. АРБАЛЕТ: тетива срывается, левая рука взводит и кладёт новый болт
+function mkCrossbow(){const w=base({id:'crossbow',name:'Арбалет',max:1,kick:.55});const g=w.g;
+  B(g,.05,.06,.62,WOOD,0,-.035,.14);B(g,.065,.12,.18,WOOD2,0,-.08,-.15);B(g,.042,.09,.05,WOOD2,0,-.1,.01);
+  B(g,.022,.008,.5,DARK,0,-.002,.2);w.stripe=B(g,.056,.012,.4,new T.MeshLambertMaterial({color:RED,emissive:RED,emissiveIntensity:.35}),0,-.032,.15);
+  B(g,.08,.05,.05,DARK,0,-.02,.44);B(g,.09,.012,.012,METAL,0,-.055,.5);B(g,.012,.035,.012,METAL,.04,-.04,.5);B(g,.012,.035,.012,METAL,-.04,-.04,.5);
+  B(g,.012,.03,.02,METAL,0,-.07,.04);
+  w.tipL=NV(-.31,-.005,.36);w.tipR=NV(.31,-.005,.36);
+  setL(L(g,WOOD2,.03),NV(-.035,-.01,.45),w.tipL);setL(L(g,WOOD2,.03),NV(.035,-.01,.45),w.tipR);
+  w.sL=L(g,0xd9d2bf,.007);w.sR=L(g,0xd9d2bf,.007);
+  w.bolt=new T.Group();B(w.bolt,.014,.014,.34,0x8a6a44,0,.01,.17);B(w.bolt,.026,.026,.05,STEEL,0,.01,.36);B(w.bolt,.05,.003,.06,RED,0,.01,.03);g.add(w.bolt);
+  w.mz.position.set(0,.01,.52);w.nock=.12;
+  w.fire=()=>{w.act='fire';w.at=0;w.ammo=0;w.nock=.4;w.bolt.visible=false;shoot(w,'bolt');snd.twang();};
+  w.reload=()=>{};
+  w.update=dt=>{const rest=NV(0,-.085,.31);let lh=rest.clone();
+    if(w.act==='fire'){w.at+=dt;const t=w.at;const grab=NV(0,.02,.42),back=NV(0,.02,.12);
+      if(t>.25)lh.lerpVectors(rest,grab,seg(t,.25,.45));
+      if(t>.45){lh.lerpVectors(grab,back,seg(t,.45,.8));w.nock=.4-.28*seg(t,.45,.8);}
+      if(t>.8&&t<.85&&!w.ck){w.ck=1;snd.click(900);}
+      if(t>.8){const fetch=NV(-.16,-.2,.05);lh.lerpVectors(back,fetch,seg(t,.8,.98));}
+      if(t>.98){const place=NV(-.01,.03,.2);lh.lerpVectors(NV(-.16,-.2,.05),place,seg(t,.98,1.18));w.bolt.visible=true;w.bolt.position.set(lh.x+.01,lh.y-.03,lh.z-.12);}
+      if(t>1.18){lh.lerpVectors(NV(-.01,.03,.2),rest,seg(t,1.18,1.4));w.bolt.position.lerp(NV(0,0,.12),seg(t,1.18,1.3));}
+      if(t>1.4){w.act=null;w.ammo=1;w.ck=0;w.bolt.position.set(0,0,.12);}}
+    else w.bolt.position.set(0,0,w.nock);
+    const n=NV(0,.005,w.nock);setL(w.sL,w.tipL,n);setL(w.sR,w.tipR,n);
+    w.stripe.material.emissiveIntensity=hot?.9+.2*Math.sin(clock*9):.35;
+    pose(w.r,w.rh,lh);};
+  return w;}
+
+// 2. ДРОБОВИК: помпа выбрасывает красную гильзу, перезарядка по одному патрону
+function mkShotgun(){const w=base({id:'shotgun',name:'Дробовик',max:5,kick:1.25});const g=w.g;
+  B(g,.036,.036,.64,STEEL,0,0,.45);B(g,.03,.03,.5,METAL,0,-.04,.4);B(g,.062,.085,.24,DARK,0,-.022,.04);
+  B(g,.056,.085,.32,WOOD,0,-.07,-.24);B(g,.046,.1,.06,WOOD2,0,-.1,-.05);B(g,.012,.012,.012,BRASS,0,.023,.76);
+  w.pump=new T.Group();B(w.pump,.066,.06,.18,WOOD,0,-.042,0);for(let i=0;i<4;i++)B(w.pump,.068,.008,.012,WOOD2,0,-.02,-.06+i*.04);w.pump.position.z=.43;g.add(w.pump);
+  w.port=new T.Object3D();w.port.position.set(.04,0,.06);g.add(w.port);
+  w.held=new T.Group();B(w.held,.026,.026,.06,0xa31c16,0,0,0);B(w.held,.028,.028,.016,BRASS,0,0,-.03);w.held.visible=false;w.r.lh.add(w.held);w.held.position.set(0,.03,.05);
+  w.mz.position.set(0,0,.78);
+  w.fire=()=>{w.act='fire';w.at=0;w.ammo--;w.ej=0;shoot(w,'shotgun');};
+  w.reload=()=>{if(w.ammo<w.max&&!w.act){w.act='rel';w.at=0;w.ins=0;}};
+  function cycle(t,a){const back=seg(t,a,a+.13)-seg(t,a+.18,a+.32);w.pump.position.z=.43-.12*back;
+    if(t>a+.12&&!w.ej){w.ej=1;shell('red',w.port,1);snd.click(1400);} return back;}
+  w.update=dt=>{let tilt=0;const rest=()=>NV(0,-.085,w.pump.position.z);let lh;
+    if(w.act==='fire'){w.at+=dt;cycle(w.at,.14);lh=rest();if(w.at>.6)w.act=null;}
+    else if(w.act==='rel'){w.at+=dt;const t=w.at;tilt=seg(t,0,.2);
+      const per=.5,k=Math.floor(Math.max(0,t-.2)/per),f=(Math.max(0,t-.2)%per)/per;
+      if(w.ammo<w.max){const low=NV(-.12,-.24,.0),portL=NV(.005,-.075,.05);const p0=NV(0,-.085,.43);
+        if(f<.35){lh=(k===0?p0:portL).clone().lerp(low,sm(f/.35));w.held.visible=f>.3;}
+        else{lh=low.clone().lerp(portL,sm((f-.35)/.5));w.held.visible=f<.85;if(f>.85&&w.ins===k){w.ins=k+1;w.ammo++;snd.click(1100);}}}
+      else{if(!w.endT){w.endT=t;w.ej=1;}const e=t-w.endT;lh=NV(.005,-.075,.05).lerp(NV(0,-.085,.43),seg(e,0,.2));tilt=1-seg(e,.1,.35);
+        if(e>.25){const b=seg(e,.25,.35)-seg(e,.4,.52);w.pump.position.z=.43-.12*b;if(e>.36&&w.ej===1){w.ej=2;snd.click(1300);}}
+        if(e>.55){w.act=null;w.endT=0;}}}
+    else lh=rest();
+    kickG.rotation.z=-tilt*.45;kickG.position.y=-tilt*.03;if(!w.act)kickG.rotation.z=0;
+    pose(w.r,w.rh,lh);};
+  return w;}
+
+// 3. ПУЛЕМЁТ: очереди, латунные гильзы, смена барабана, затвор
+function mkMG(){const w=base({id:'mg',name:'Пулемёт',max:40,kick:.32,auto:true,rate:.085});const g=w.g;
+  B(g,.08,.1,.36,DARK,0,-.025,.05);B(g,.062,.062,.42,METAL,0,0,.44);for(let i=0;i<6;i++){B(g,.066,.018,.03,0x15171a,0,.012,.28+i*.06);}
+  B(g,.03,.03,.14,STEEL,0,0,.71);B(g,.046,.046,.05,DARK,0,0,.79);B(g,.022,.028,.2,DARK,0,.085,.05);B(g,.018,.06,.018,DARK,0,.05,-.04);B(g,.018,.06,.018,DARK,0,.05,.14);
+  B(g,.05,.09,.27,DARK,0,-.05,-.25);B(g,.046,.1,.05,DARK,0,-.11,-.03);B(g,.04,.1,.04,DARK,0,-.1,.32);B(g,.012,.04,.012,DARK,0,.03,.74);
+  w.drum=new T.Group();const cy=new T.Mesh(new T.CylinderGeometry(.09,.09,.07,10),mat(METAL));cy.rotation.z=Math.PI/2;w.drum.add(cy);
+  const hub=new T.Mesh(new T.CylinderGeometry(.03,.03,.075,6),mat(DARK));hub.rotation.z=Math.PI/2;w.drum.add(hub);B(w.drum,.072,.03,.03,BRASS,0,.07,0);
+  w.drumHome=NV(0,-.135,.1);w.drum.position.copy(w.drumHome);g.add(w.drum);
+  w.ch=new T.Group();B(w.ch,.04,.015,.02,STEEL,.06,.0,0);w.ch.position.set(0,0,.13);g.add(w.ch);
+  w.port=new T.Object3D();w.port.position.set(.045,0,.05);g.add(w.port);
+  w.mz.position.set(0,0,.82);w.cd=0;
+  w.fire=()=>{w.ammo--;w.cd=w.rate;shoot(w,'mg');shell('brass',w.port,1);w.drum.children[0].rotation.x+=.5;};
+  w.reload=()=>{if(w.ammo<w.max&&!w.act){w.act='rel';w.at=0;w.st=0;}};
+  w.update=dt=>{w.cd-=dt;const rest=NV(0,-.13,.32);let lh=rest.clone();
+    if(w.act==='rel'){w.at+=dt;const t=w.at;const off=NV(-.05,-.5,.05);
+      if(t<.3)w.drum.position.lerpVectors(w.drumHome,w.drumHome.clone().add(NV(0,-.03,0)),seg(t,0,.25));
+      if(t>.3&&w.st===0){w.st=1;drop(w.drum,NV(-.2,-.5,0),NV(rnd(-3,3),0,rnd(-3,3)),1);w.drum.visible=false;snd.click(700);}
+      if(t>.15&&t<.5)lh.lerpVectors(rest,off,seg(t,.15,.5));
+      if(t>=.5&&t<.95){lh.lerpVectors(off,w.drumHome.clone().add(NV(0,-.04,0)),seg(t,.5,.95));w.drum.visible=true;w.drum.position.copy(lh).add(NV(0,.03,0));}
+      if(t>=.95&&t<1.08){lh.copy(w.drumHome).add(NV(0,-.04+.04*seg(t,.95,1.05),0));w.drum.position.copy(lh).add(NV(0,.0,0));if(w.st===1&&t>1.02){w.st=2;w.drum.position.copy(w.drumHome);snd.click(900);}}
+      if(t>=1.08)w.drum.position.copy(w.drumHome);
+      const chP=NV(.07,-.005,.13);
+      if(t>=1.08&&t<1.3)lh.lerpVectors(w.drumHome,chP,seg(t,1.08,1.3));
+      if(t>=1.3&&t<1.55){const k=seg(t,1.3,1.42)-seg(t,1.44,1.55);w.ch.position.z=.13-.09*k;lh.copy(chP);lh.z=w.ch.position.z;if(t>1.42&&w.st===2){w.st=3;shell('brass',w.port,1);snd.click(1500);}}
+      if(t>=1.55){w.ch.position.z=.13;lh.lerpVectors(chP,rest,seg(t,1.55,1.8));}
+      if(t>=1.8){w.act=null;w.ammo=w.max;}}
+    pose(w.r,w.rh,lh);};
+  w.ready=()=>w.cd<=0;
+  return w;}
+
+// 4. ГРАНАТА: выдернуть кольцо, замах, бросок дугой точно в прицел, взрыв
+function mkGrenade(){const w=base({id:'grenade',name:'Граната',max:1,kick:0});const g=w.g;
+  w.gr=new T.Group();const body=B(w.gr,.07,.085,.07,OLIVE,0,0,0);B(w.gr,.075,.012,.075,OLIVE2,0,.02,0);B(w.gr,.075,.012,.075,OLIVE2,0,-.02,0);
+  B(w.gr,.03,.03,.03,METAL,0,.055,0);w.lever=B(w.gr,.014,.075,.022,METAL,.037,.03,0);
+  w.ring=new T.Mesh(new T.TorusGeometry(.022,.005,4,10),mat(0xb0aa98));w.ring.position.set(-.03,.075,0);w.gr.add(w.ring);
+  g.add(w.gr);w.home=NV(0,-.02,.06);w.gr.position.copy(w.home);
+  nadeProto.add(body.clone());nadeProto.children[0].position.set(0,0,0);nadeProto.scale.setScalar(2.2);
+  w.mz=w.gr;
+  w.fire=()=>{w.act='fire';w.at=0;w.ammo=0;w.st=0;snd.click(1700);};
+  w.reload=()=>{};
+  w.update=dt=>{const lrest=NV(-.15,-.13,.1);let lh=lrest.clone(),gp=w.home.clone();
+    if(w.act==='fire'){w.at+=dt;const t=w.at;const ringW=NV(w.home.x-.03,w.home.y+.075,w.home.z);
+      if(t<.25)lh.lerpVectors(lrest,ringW,seg(t,0,.25));
+      else if(t<.45){lh.lerpVectors(ringW,NV(-.2,.04,.06),seg(t,.25,.45));w.ring.position.set(lh.x-w.gr.position.x,lh.y-w.gr.position.y+.01,lh.z-w.gr.position.z);if(w.st===0&&t>.3){w.st=1;snd.click(2000);}}
+      else{if(w.st===1){w.st=2;drop(w.ring,NV(-.3,-.2,.1),null,1);w.ring.visible=false;}lh.lerpVectors(NV(-.2,.04,.06),lrest,seg(t,.45,.7));}
+      const wind=NV(.06,.12,-.16),thr=NV(0,.06,.36),down=NV(.06,-.5,.1);
+      if(t>.4&&t<.66)gp.lerpVectors(w.home,wind,seg(t,.4,.66));
+      if(t>=.66&&t<.8){gp.lerpVectors(wind,thr,seg(t,.66,.78));}
+      if(t>=.76&&w.st===2){w.st=3;vm.updateMatrixWorld();drop(w.lever,NV(.5,.6,-.1),null,1);shoot(w,'nade');w.gr.visible=false;snd.whoosh();}
+      if(t>=.8&&t<1.05)gp.lerpVectors(thr,down,seg(t,.8,1.05));
+      if(t>=1.05&&t<1.45){gp.lerpVectors(down,w.home,seg(t,1.05,1.45));w.gr.visible=true;w.ring.visible=true;w.lever.visible=true;w.ring.position.set(-.03,.075,0);}
+      if(t>=1.45){w.act=null;w.ammo=1;}
+      w.gr.rotation.x=t>.4&&t<.8?-seg(t,.4,.66)*.8+seg(t,.66,.78)*.8:0;}
+    w.gr.position.copy(gp);pose(w.r,gp.clone().add(NV(.01,-.04,-.01)),lh);};
+  return w;}
+
+// 5. СНАЙПЕРСКАЯ ВИНТОВКА: сильная отдача, правая рука передёргивает затвор, гильза, смена магазина
+function mkSniper(){const w=base({id:'sniper',name:'Снайперская винтовка',max:5,kick:1.9});const g=w.g;
+  B(g,.06,.11,.32,OLIVE,0,-.07,-.23);B(g,.042,.03,.18,OLIVE2,0,-.005,-.2);B(g,.066,.07,.3,DARK,0,-.022,.08);B(g,.06,.06,.42,OLIVE,0,-.046,.43);
+  B(g,.03,.03,.96,STEEL,0,0,.7);B(g,.048,.048,.07,DARK,0,0,1.19);
+  B(g,.046,.046,.36,DARK,0,.085,.1);B(g,.066,.066,.07,DARK,0,.085,-.09);B(g,.078,.078,.085,DARK,0,.085,.31);
+  B(g,.062,.062,.006,new T.MeshLambertMaterial({color:0x3d7f9a,emissive:0x2a6f8a,emissiveIntensity:.6}),0,.085,.355);
+  B(g,.025,.045,.025,DARK,0,.045,.0);B(g,.025,.045,.025,DARK,0,.045,.2);B(g,.046,.1,.05,OLIVE2,0,-.1,-.05);
+  w.mag=new T.Group();B(w.mag,.045,.08,.09,DARK,0,0,0);w.magHome=NV(0,-.095,.1);w.mag.position.copy(w.magHome);g.add(w.mag);
+  w.boltG=new T.Group();B(w.boltG,.06,.012,.012,STEEL,.03,0,0);B(w.boltG,.026,.026,.026,DARK,.065,0,0);w.boltG.position.set(.03,.0,.0);g.add(w.boltG);
+  w.port=new T.Object3D();w.port.position.set(.045,.01,.08);g.add(w.port);
+  w.mz.position.set(0,0,1.23);
+  w.fire=()=>{w.act='fire';w.at=0;w.ammo--;w.ej=0;shoot(w,'sniper');};
+  w.reload=()=>{if(w.ammo<w.max&&!w.act){w.act='rel';w.at=0;w.st=0;w.ej=0;}};
+  function boltCycle(t,a){const knob=NV(.1,-.005,.0);let rh=w.rh.clone();
+    rh.lerp(knob,seg(t,a,a+.18));
+    const up=seg(t,a+.18,a+.26)-seg(t,a+.52,a+.6),back=seg(t,a+.26,a+.36)-seg(t,a+.42,a+.52);
+    w.boltG.rotation.z=up*1.25;w.boltG.position.z=-.11*back;
+    if(t>a+.34&&!w.ej){w.ej=1;shell('big',w.port,1);snd.click(1200);}
+    if(t>a+.18&&t<a+.6)rh.copy(knob).add(NV(-.01+.0,Math.sin(w.boltG.rotation.z)*.06,w.boltG.position.z));
+    if(t>a+.6)rh.lerpVectors(knob,w.rh,seg(t,a+.6,a+.8));
+    if(t>a+.52&&w.ej===1){w.ej=2;snd.click(900);}
+    return rh;}
+  w.update=dt=>{const rest=NV(0,-.09,.42);let lh=rest.clone(),rh=w.rh.clone();
+    if(w.act==='fire'){w.at+=dt;rh=boltCycle(w.at,.3);if(w.at>1.15)w.act=null;}
+    else if(w.act==='rel'){w.at+=dt;const t=w.at;const off=NV(-.05,-.5,.05);
+      if(t>.05&&w.st===0){w.st=1;drop(w.mag,NV(-.1,-.6,0),NV(0,0,rnd(-4,4)),1);w.mag.visible=false;snd.click(800);}
+      if(t<.4)lh.lerpVectors(rest,off,seg(t,.05,.4));
+      else if(t<.8){lh.lerpVectors(off,w.magHome.clone().add(NV(0,-.06,0)),seg(t,.4,.8));w.mag.visible=true;w.mag.position.copy(lh).add(NV(0,.05,0));}
+      else if(t<.95){lh.copy(w.magHome).add(NV(0,-.06+.02*seg(t,.8,.9),0));w.mag.position.copy(w.magHome);if(w.st===1){w.st=2;snd.click(1000);}}
+      else{lh.lerpVectors(w.magHome.clone().add(NV(0,-.04,0)),rest,seg(t,.95,1.15));}
+      if(t>1.05)rh=boltCycle(t,1.05);
+      if(t>1.95){w.act=null;w.ammo=w.max;}}
+    pose(w.r,rh,lh);};
+  return w;}
+
+// 6. ОГНЕМЁТ: синий запальник, струя из частиц на видеокарте, топливо восстанавливается само
+function mkFlamer(){const w=base({id:'flamer',name:'Огнемёт',max:100,kick:0,auto:true,fuel:true});const g=w.g;
+  B(g,.045,.045,.52,METAL,0,0,.4);B(g,.075,.075,.3,DARK,0,0,.36);for(let i=0;i<5;i++)B(g,.078,.01,.02,0x121315,0,.03,.24+i*.06);
+  B(g,.06,.06,.06,DARK,0,0,.68);B(g,.04,.04,.03,0x2b1a10,0,0,.715);
+  const tk=new T.Mesh(new T.CylinderGeometry(.06,.06,.32,8),mat(TANK));tk.rotation.x=Math.PI/2;tk.position.set(0,-.1,.2);g.add(tk);B(g,.065,.02,.02,BRASS,0,-.04,.05);
+  B(g,.046,.1,.05,DARK,0,-.08,-.03);B(g,.036,.1,.036,DARK,0,-.09,.36);B(g,.055,.08,.2,DARK,0,-.03,-.12);
+  setL(L(g,0x1b1b1b,.022),NV(0,-.12,.04),NV(.06,-.35,-.3));
+  w.pilot=new T.Sprite(new T.SpriteMaterial({map:pilotTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));w.pilot.position.set(0,-.035,.72);w.pilot.scale.setScalar(.04);g.add(w.pilot);
+  w.mz.position.set(0,0,.73);w.idle=0;w.acc=0;
+  w.reload=()=>{};
+  w.update=dt=>{const on=w.firing&&w.ammo>1;
+    if(on){w.ammo=Math.max(0,w.ammo-22*dt);w.idle=0;w.acc+=dt*120;
+      const n=Math.floor(w.acc);w.acc-=n;if(n){muzzleWorld(w,_w);for(let i=0;i<n;i++){_v.copy(aimDirW).multiplyScalar(rnd(8.5,10.5)).add(_u.set(rnd(-.5,.5),rnd(-.3,.5),rnd(-.5,.5)));emit(_w,_v,rnd(.75,1),rnd(.09,.14),0);}}
+      for(const t of targets)if(t.alive){_u.subVectors(t.pos,cam.position);const d=_u.length();if(d<13&&_u.normalize().dot(aimDirW)>.985){t.burn=.6;t.hp-=dt*1.6;if(t.hp<=0)hitTarget(t,0.01);}}
+      kickG.position.x=(Math.random()-.5)*.003;}
+    else{w.idle+=dt;if(w.idle>.5)w.ammo=Math.min(w.max,w.ammo+15*dt);kickG.position.x=0;}
+    snd.flame(on&&!switching?1:0);
+    const f=.04+.008*Math.sin(clock*23)+.006*Math.sin(clock*37)+(hot?.02:0)+(on?.03:0);w.pilot.scale.set(f,f*1.3,1);
+    pose(w.r,w.rh,NV(0,-.13,.36));};
+  return w;}
+
+const WEAPONS=[mkCrossbow(),mkShotgun(),mkMG(),mkGrenade(),mkSniper(),mkFlamer()];
+let cur=0,next=-1,swapT=0,switching=false;
+WEAPONS[0].g.visible=true;
+
+/* ================= ПРИЦЕЛ, СТРЕЛЬБА ================= */
+let ax=0,ay=0,hot=false;            // прицел в координатах экрана (-1..1)
+const aimDirW=new V3(),aimLocal=new V3(0,0,-10);let aimDist=30;
+const _m=new T.Matrix4();
+function muzzleWorld(w,out){vm.updateMatrixWorld();w.mz.getWorldPosition(out);return out.applyMatrix4(cam.matrixWorld);}
+function rayDist(d){const h=rayTargets(cam.position,d);if(h)return h;let dist=45;if(d.y<-.01)dist=Math.min(dist,-cam.position.y/d.y);return{t:null,dist};}
+function shoot(w,kind){const from=muzzleWorld(w,new V3());
+  if(kind!=='nade'){kick+=w.kick;flashT=.05;flash.visible=kind!=='bolt';w.mz.add(flash);flash.position.set(0,0,.03);flash.material.rotation=rnd(0,6);flash.scale.setScalar(kind==='sniper'?.26:kind==='shotgun'?.22:.14);
+    vmFlash.position.copy(PIV).add(NV(0,.05,-.4));if(kind!=='bolt'){vmFlash.intensity=3;wFlash.position.copy(from);wFlash.intensity=2.5;flashW=.06;}}
+  if(kind==='shotgun'){snd.shot('shotgun');for(let i=0;i<8;i++){const d=aimDirW.clone().add(_u.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(.045)).normalize();const h=rayDist(d);const end=cam.position.clone().addScaledVector(d,h.dist);tracer(from,end,90,1.2,.018,()=>{h.t&&hitTarget(h.t,.5);sparks(end,4,1,3);});}}
+  else if(kind==='mg'){snd.shot('mg');const d=aimDirW.clone().add(_u.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(.012)).normalize();const h=rayDist(d);const end=cam.position.clone().addScaledVector(d,h.dist);tracer(from,end,110,2,.02,()=>{h.t&&hitTarget(h.t,.35);sparks(end,5,1,3);});}
+  else if(kind==='sniper'){snd.shot('sniper');shake=.25;const h=rayDist(aimDirW);const end=cam.position.clone().addScaledVector(aimDirW,h.dist);tracer(from,end,260,7,.025,()=>{h.t&&hitTarget(h.t,9);sparks(end,14,1,6);});}
+  else if(kind==='bolt'){const h=rayDist(aimDirW);const end=cam.position.clone().addScaledVector(aimDirW,h.dist);bolt(from,end,()=>{h.t&&hitTarget(h.t,9);sparks(end,6,1,2.5);snd.click(500);});}
+  else if(kind==='nade'){const h=rayDist(aimDirW);const end=cam.position.clone().addScaledVector(aimDirW,Math.min(h.dist,32));if(end.y<.2)end.y=.2;nade(from,end);}}
+let kick=0,firing=false,pressed=false;
+function trigger(){const w=WEAPONS[cur];if(switching)return;
+  if(w.fuel){w.firing=firing;return;}
+  if(w.act)return;
+  if(w.ammo<=0){w.reload();pressed=false;return;}
+  if(w.auto){if(firing&&w.ready())w.fire();}
+  else if(pressed){pressed=false;w.fire();}}
+function select(i){if(i===cur&&!switching||i<0||i>=WEAPONS.length)return;if(WEAPONS[cur].fuel)WEAPONS[cur].firing=false;next=i;switching=true;swapT=0;snd.click(1000);refreshBar();}
+
+/* ================= ИНТЕРФЕЙС: значки, меню ================= */
+const ICONS=['M5 37 L37 17 M27 6 Q39 13 45 28 M27 6 L34 22 L45 28 M14 31 l2 7',
+ 'M3 29 L14 25 L45 19 M14 25 L16 34 M22 26 l12 -2',
+ 'M3 30 L12 27 L45 22 M14 27 L17 35 M22 31 a7 7 0 1 0 9 0 M17 20 L31 18',
+ 'M24 17 a10 11 0 1 0 .1 0 M24 11 v6 M24 11 L33 14 L31 26 M17 9 a3.5 3.5 0 1 0 .1 0',
+ 'M2 29 L12 26 L46 21 M11 26 L13 34 M15 19 h16 v4 h-16 z',
+ 'M3 30 L14 26 L33 24 M17 30 a6 4 0 1 0 12 0 M35 22 Q41 15 45 22 Q46 27 39 28'];
+const bar=document.getElementById('bar');
+WEAPONS.forEach((w,i)=>{const b=document.createElement('div');b.className='w';b.innerHTML=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[i]}"/></svg><span class="am"></span>`;
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();snd.init();select(i);});bar.appendChild(b);});
+let lastAm='';
+function refreshBar(){const sel=next>=0?next:cur;[...bar.children].forEach((b,i)=>b.classList.toggle('on',i===sel));}
+function updAmmo(){const si=next>=0?next:cur;const w=WEAPONS[si];const n=w.fuel?10:Math.min(w.max,10);const f=w.fuel?Math.round(w.ammo/10):w.ammo;const k=si+':'+f;if(k===lastAm)return;lastAm=k;
+  [...bar.children].forEach((b,i)=>{b.querySelector('.am').innerHTML=i===si?Array.from({length:n},(_,j)=>`<s class="${j<f?'':'e'}"></s>`).join(''):'';});}
+refreshBar();
+const toastEl=document.getElementById('toast');let toastT=0;
+function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;toastT=1.1;}
+const menu=document.getElementById('menu');
+function buildMenu(){menu.innerHTML=`<h3>Оружие</h3>
+<p><b>1. Арбалет.</b> Болт летит точно в прицел. После выстрела левая рука сама взводит тетиву и кладёт новый болт.</p>
+<p><b>2. Дробовик.</b> 8 дробин разлетаются веером. Помпа выбрасывает красную гильзу. 5 патронов, заряжаются по одному.</p>
+<p><b>3. Пулемёт.</b> Держи огонь: очередь, гильзы сыплются вбок. Барабан на 40, при смене он падает, рука вставляет новый и дёргает затвор.</p>
+<p><b>4. Граната.</b> Левая рука выдёргивает кольцо, замах, бросок дугой туда, где прицел. Взрыв задевает всё рядом.</p>
+<p><b>5. Снайперская винтовка.</b> Убивает с одного выстрела. После выстрела правая рука передёргивает затвор, вылетает гильза. Магазин на 5.</p>
+<p><b>6. Огнемёт.</b> Держи огонь: струя поджигает тени. Синий огонёк горит всегда. Топливо восстанавливается само.</p>
+<h3>Управление</h3>
+<p>${touch?'Веди пальцем по экрану — прицел движется за пальцем. Короткое касание по тени — выстрел в неё. Большая круглая кнопка — огонь, кнопка со стрелкой — перезарядка. Значки слева — смена оружия. У края экрана взгляд поворачивается.':'Мышь — прицел, клик — огонь (у пулемёта и огнемёта держи). R — перезарядка, 1–6 или колесо — смена оружия. Подведи прицел к краю экрана — взгляд повернётся.'}</p>
+<p>Прицел краснеет, когда наведён на тень.</p>
+<div class="row"><button id="sndB">${snd.on?'Звук: вкл':'Звук: выкл'}</button><button id="clsB">Закрыть</button></div>`;
+  menu.querySelector('#sndB').onclick=()=>{snd.init();snd.on=!snd.on;buildMenu();};
+  menu.querySelector('#clsB').onclick=()=>menu.classList.remove('open');}
+document.getElementById('menuBtn').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();snd.init();buildMenu();menu.classList.toggle('open');});
+menu.addEventListener('pointerdown',e=>e.stopPropagation());
+
+/* ================= ВВОД ================= */
+const cross=document.getElementById('cross');
+function setAim(px,py){ax=clamp(px/innerWidth*2-1,-1,1);ay=clamp(-(py/innerHeight*2-1),-1,1);}
+setAim(innerWidth/2,innerHeight*.48);
+const touches={};
+host.addEventListener('pointerdown',e=>{e.preventDefault();snd.init();menu.classList.remove('open');
+  if(e.pointerType==='mouse'){if(e.button===0){setAim(e.clientX,e.clientY);firing=true;pressed=true;}return;}
+  touches[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),moved:0};host.setPointerCapture(e.pointerId);});
+host.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){setAim(e.clientX,e.clientY);return;}
+  const t=touches[e.pointerId];if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;t.moved+=Math.abs(dx)+Math.abs(dy);
+  const px=(ax+1)/2*innerWidth+dx*1.35,py=(1-ay)/2*innerHeight+dy*1.35;setAim(px,py);});
+function endTouch(e){if(e.pointerType==='mouse'){if(e.button===0)firing=false;return;}const t=touches[e.pointerId];if(!t)return;delete touches[e.pointerId];
+  if(t.moved<12&&performance.now()-t.t<260){setAim(t.sx,t.sy);updAim();pressed=true;firing=true;tapFire=.12;}}
+let tapFire=0;
+host.addEventListener('pointerup',endTouch);host.addEventListener('pointercancel',endTouch);
+addEventListener('mouseup',e=>{if(e.button===0)firing=false;});
+host.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('wheel',e=>{select((cur+(e.deltaY>0?1:5))%6);},{passive:true});
+addEventListener('keydown',e=>{snd.init();if(e.key>='1'&&e.key<='6')select(+e.key-1);if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К')WEAPONS[cur].reload();if(e.code==='Space'){firing=true;if(!e.repeat)pressed=true;}});
+addEventListener('keyup',e=>{if(e.code==='Space')firing=false;});
+const fireBtn=document.getElementById('fireBtn'),relBtn=document.getElementById('relBtn');
+fireBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();snd.init();firing=true;pressed=true;fireBtn.classList.add('dn');fireBtn.setPointerCapture(e.pointerId);});
+const fUp=e=>{firing=false;fireBtn.classList.remove('dn');};fireBtn.addEventListener('pointerup',fUp);fireBtn.addEventListener('pointercancel',fUp);
+relBtn.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();snd.init();WEAPONS[cur].reload();relBtn.classList.add('dn');setTimeout(()=>relBtn.classList.remove('dn'),150);});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ================= ПОСТ-ОБРАБОТКА: аберрация у краёв, лёгкое зерно, виньетка ================= */
+const post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:rt.texture},res:{value:new T.Vector2(1,1)},uT:{value:0},uG:{value:0}},depthTest:false,depthWrite:false,
+ vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`precision mediump float;varying vec2 vU;uniform sampler2D t;uniform vec2 res;uniform float uT,uG;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec2 d=vU-.5;float r=dot(d,d);vec2 o=d*r*(.018+uG*.03);
+  vec3 c=vec3(texture2D(t,vU+o).r,texture2D(t,vU).g,texture2D(t,vU-o).b);
+  c*=1.-r*1.05;c+=(h(floor(vU*res)+floor(uT*10.))-.5)*.028;
+  c=floor(c*48.+.5)/48.;gl_FragColor=vec4(c,1.);}`}));
+const postScene=new T.Scene();post.frustumCulled=false;postScene.add(post);const postCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+
+/* ================= ЦИКЛ ================= */
+let clock=0,last=performance.now(),yaw=0,pitch=0,yawV=0,pitchV=0;
+const vmQ=new T.Quaternion(),tmpO=new T.Object3D();
+function updAim(){
+  _v.set(ax,ay,.5).unproject(cam).sub(cam.position).normalize();aimDirW.copy(_v);
+  const h=rayDist(aimDirW);aimDist=Math.max(3,h.dist);hot=!!h.t;
+  _w.set(ax,ay,.5).unproject(vmCam).normalize();aimLocal.copy(_w).multiplyScalar(aimDist);}
+resize();addEventListener('resize',resize);
+function frame(now){requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  // поворот взгляда у края экрана: плавно, с инерцией
+  const ex=Math.abs(ax)>.78?(Math.abs(ax)-.78)/.22*Math.sign(ax):0,ey=Math.abs(ay)>.8?(Math.abs(ay)-.8)/.2*Math.sign(ay):0;
+  yawV+=(-ex*.9-yawV)*(1-Math.exp(-dt*5));pitchV+=(ey*.45-pitchV)*(1-Math.exp(-dt*5));
+  yaw=clamp(yaw+yawV*dt,-1.3,1.3);pitch=clamp(pitch+pitchV*dt,-.18,.3);
+  shake*=Math.exp(-dt*7);
+  cam.rotation.set(pitch+(Math.random()-.5)*shake*.02,yaw+(Math.random()-.5)*shake*.02,0);cam.updateMatrixWorld();
+  updAim();
+  // оружие смотрит наконечником ровно в точку прицела (быстрое сглаживание, без качания)
+  tmpO.position.copy(PIV);tmpO.lookAt(aimLocal);vmQ.copy(tmpO.quaternion);vmRoot.quaternion.slerp(vmQ,1-Math.exp(-dt*28));
+  kick*=Math.exp(-dt*11);kickG.position.z=-kick*.07;kickG.rotation.x=-kick*.16;
+  // смена оружия: опустить — поднять
+  if(switching){swapT+=dt;if(swapT<.2)swapG.position.y=-.35*sm(swapT/.2);else{if(next>=0){WEAPONS[cur].g.visible=false;WEAPONS[cur].act=null;cur=next;next=-1;WEAPONS[cur].g.visible=true;kickG.rotation.z=0;kickG.position.y=0;}
+    swapG.position.y=-.35*(1-sm(Math.min(1,(swapT-.2)/.25)));if(swapT>=.45){switching=false;swapG.position.y=0;}}}
+  if(tapFire>0){tapFire-=dt;if(tapFire<=0&&!fireBtn.classList.contains('dn'))firing=false;}
+  trigger();
+  const w=WEAPONS[cur];w.update(dt);if(!w.fuel)snd.flame(0);
+  if(flashT>0){flashT-=dt;if(flashT<=0)flash.visible=false;}
+  vmFlash.intensity*=Math.exp(-dt*30);if(flashW>0){flashW-=dt;}else wFlash.intensity*=Math.exp(-dt*12);
+  updDebris(dt);updProjs(dt);updTargets(dt);
+  if(pDirty){psG.attributes.position.needsUpdate=psG.attributes.aV.needsUpdate=psG.attributes.aD.needsUpdate=true;pDirty=false;}
+  psMat.uniforms.uT.value=clock;ash.uniforms.uT.value=clock;for(const f of fogMat)f.uniforms.uT.value=clock;
+  post.material.uniforms.uT.value=clock;post.material.uniforms.uG.value=Math.min(1,shake);
+  cross.style.transform=`translate(${(ax+1)/2*innerWidth}px,${(1-ay)/2*innerHeight}px)`;cross.classList.toggle('hot',hot);
+  if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.opacity=0;}
+  updAmmo();
+  R.setRenderTarget(rt);R.clear();R.render(world,cam);R.clearDepth();R.render(vm,vmCam);
+  R.setRenderTarget(null);R.clear();R.render(postScene,postCam);}
+requestAnimationFrame(frame);
+setTimeout(()=>{document.getElementById('fade').style.opacity=0;},60);
+window.__A={WEAPONS,select,get cur(){return cur;},targets,fire(){pressed=true;firing=true;},stop(){firing=false;},aim(x,y){ax=x;ay=y;}};
+})();
+</script>
+</body>
+</html>

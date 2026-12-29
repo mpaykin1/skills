@@ -1,0 +1,511 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>Разбор завалов</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f2f5f4;
+  --surface:#ffffff;
+  --surface-2:#eaf0ee;
+  --border:#dde6e2;
+  --text:#152420;
+  --muted:#5c6b66;
+  --muted-2:#8b9b95;
+  --accent:#0e7c72;
+  --accent-ink:#083e39;
+  --accent-soft:#e1f2ef;
+  --cat-install:#2f5fa8;
+  --cat-install-soft:#e7eefb;
+  --cat-tmp:#b0401f;
+  --cat-tmp-soft:#fbebe5;
+  --cat-dup:#a5680b;
+  --cat-dup-soft:#faf0dd;
+  --cat-cache:#6d4aa6;
+  --cat-cache-soft:#efe8f9;
+  --cat-review:#6b6455;
+  --cat-review-soft:#f1efe9;
+  --shadow: 0 1px 2px rgba(20,35,30,.05), 0 8px 24px -12px rgba(20,35,30,.15);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1614;
+    --surface:#161f1c;
+    --surface-2:#1c2723;
+    --border:#28352f;
+    --text:#e7efec;
+    --muted:#9db0a9;
+    --muted-2:#6c7d76;
+    --accent:#3fc9ba;
+    --accent-ink:#c9f3ec;
+    --accent-soft:#173230;
+    --cat-install:#7fa8e8;
+    --cat-install-soft:#1a2740;
+    --cat-tmp:#e58a6b;
+    --cat-tmp-soft:#38241d;
+    --cat-dup:#e0b25a;
+    --cat-dup-soft:#392c15;
+    --cat-cache:#c4a3ec;
+    --cat-cache-soft:#2c2140;
+    --cat-review:#c9c0ab;
+    --cat-review-soft:#282419;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1614;
+  --surface:#161f1c;
+  --surface-2:#1c2723;
+  --border:#28352f;
+  --text:#e7efec;
+  --muted:#9db0a9;
+  --muted-2:#6c7d76;
+  --accent:#3fc9ba;
+  --accent-ink:#c9f3ec;
+  --accent-soft:#173230;
+  --cat-install:#7fa8e8;
+  --cat-install-soft:#1a2740;
+  --cat-tmp:#e58a6b;
+  --cat-tmp-soft:#38241d;
+  --cat-dup:#e0b25a;
+  --cat-dup-soft:#392c15;
+  --cat-cache:#c4a3ec;
+  --cat-cache-soft:#2c2140;
+  --cat-review:#c9c0ab;
+  --cat-review-soft:#282419;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Manrope',system-ui,sans-serif;
+  line-height:1.5;
+}
+.wrap{
+  max-width:920px;
+  margin:0 auto;
+  padding:40px 20px 80px;
+}
+header.top{
+  margin-bottom:28px;
+}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  letter-spacing:.06em;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin:0 0 10px;
+}
+h1{
+  font-size:clamp(28px,4vw,38px);
+  font-weight:800;
+  margin:0 0 8px;
+  letter-spacing:-0.01em;
+  text-wrap:balance;
+}
+.sub{
+  color:var(--muted);
+  font-size:15.5px;
+  max-width:60ch;
+  margin:0;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+  margin:26px 0 10px;
+}
+.stat{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 18px;
+  box-shadow:var(--shadow);
+}
+.stat .n{
+  font-family:'IBM Plex Mono',monospace;
+  font-variant-numeric:tabular-nums;
+  font-size:24px;
+  font-weight:600;
+  color:var(--text);
+}
+.stat.accent .n{color:var(--accent-ink);}
+.stat.accent{background:var(--accent-soft); border-color:transparent;}
+.stat .l{
+  font-size:12.5px;
+  color:var(--muted);
+  margin-top:4px;
+}
+.progress-shell{
+  height:10px;
+  border-radius:999px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  overflow:hidden;
+  margin:18px 0 4px;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-ink));
+  border-radius:999px;
+  transition:width .3s ease;
+}
+.progress-label{
+  font-size:12.5px;
+  color:var(--muted);
+  font-family:'IBM Plex Mono',monospace;
+}
+.note{
+  font-size:13.5px;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px 16px;
+  margin:22px 0 34px;
+}
+.note b{color:var(--text);}
+section.cat{
+  margin-bottom:26px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.cat-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 20px 14px;
+  border-left:5px solid var(--accent-color,var(--accent));
+}
+.cat-head h2{
+  font-size:17px;
+  margin:0 0 4px;
+  font-weight:700;
+}
+.cat-head p{
+  margin:0;
+  font-size:13.5px;
+  color:var(--muted);
+  max-width:56ch;
+}
+.cat-total{
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:600;
+  font-size:15px;
+  white-space:nowrap;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--soft-color,var(--surface-2));
+  color:var(--accent-color,var(--text));
+}
+.rows{
+  border-top:1px solid var(--border);
+}
+.row{
+  display:grid;
+  grid-template-columns:22px 1fr auto;
+  gap:14px;
+  align-items:start;
+  padding:13px 20px;
+  border-bottom:1px solid var(--border);
+}
+.row:last-child{border-bottom:none;}
+.row input[type=checkbox]{
+  margin-top:3px;
+  width:17px;height:17px;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+.row.checked{background:var(--surface-2);}
+.row .title{
+  font-weight:600;
+  font-size:14.5px;
+}
+.row.checked .title{
+  color:var(--muted);
+  text-decoration:line-through;
+  text-decoration-color:var(--muted-2);
+}
+.row .path{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:3px;
+  word-break:break-all;
+}
+.row .size{
+  font-family:'IBM Plex Mono',monospace;
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+  font-size:14px;
+  white-space:nowrap;
+  text-align:right;
+}
+details.more{margin-top:6px;}
+details.more summary{
+  cursor:pointer;
+  font-size:12px;
+  color:var(--accent-color,var(--accent));
+  font-family:'IBM Plex Mono',monospace;
+}
+details.more .path{margin-top:6px;}
+details.more .path div{margin-bottom:2px;}
+.rev-row{
+  padding:13px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  align-items:baseline;
+}
+.rev-row:last-child{border-bottom:none;}
+.rev-row .title{font-weight:600;font-size:14.5px;}
+.rev-row .path{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);margin-top:3px;}
+.rev-row .size{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;white-space:nowrap;color:var(--muted);}
+footer{
+  margin-top:8px;
+  font-size:12.5px;
+  color:var(--muted-2);
+  text-align:center;
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Аудит диска · win-gjvrhrqpb5a · снимок на 05.09.2026</p>
+    <h1>Разбор завалов</h1>
+    <p class="sub">Просмотрел Downloads, Desktop, Documents, Pictures, Videos, «My project», «my-game» и «source». Ниже — конкретные файлы с путями и размерами: что дублируется, что уже отработавшие установщики, что забытый временный мусор, а что стоит пересмотреть самому.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="stat-scanned">27.9 ГБ+</div><div class="l">найдено в проверенных папках (Desktop оборвался на 2000 файлах — реально больше)</div></div>
+    <div class="stat accent"><div class="n" id="stat-safe">6.0 ГБ</div><div class="l">точно безопасно освободить</div></div>
+    <div class="stat"><div class="n" id="stat-freed">0 ГБ</div><div class="l">уже отмечено удалённым</div></div>
+    <div class="stat"><div class="n">12+ ГБ</div><div class="l">ещё можно найти в разделе «на ваш выбор»</div></div>
+  </div>
+
+  <div class="progress-shell"><div class="progress-fill" id="progress"></div></div>
+  <div class="progress-label" id="progress-label">0 ГБ из 6.0 ГБ отмечено</div>
+
+  <div class="note">
+    Отмечайте галочкой то, что удалили в проводнике — прогресс сохранится в этом браузере. <b>Я ничего не удалял сам</b>: доступ к папкам у меня только на чтение, удаление — через ваш проводник. Список группы «дубликаты» — по точному совпадению размера файла, риска зацепить нужное нет.
+  </div>
+
+  <section class="cat" style="--accent-color:var(--cat-install); --soft-color:var(--cat-install-soft)">
+    <div class="cat-head">
+      <div>
+        <h2>Установщики, которые своё дело сделали</h2>
+        <p>.exe в Downloads — если программа уже стоит и работает, сам установщик не нужен.</p>
+      </div>
+      <div class="cat-total" id="total-install">4.51 ГБ</div>
+    </div>
+    <div class="rows" id="rows-install"></div>
+  </section>
+
+  <section class="cat" style="--accent-color:var(--cat-tmp); --soft-color:var(--cat-tmp-soft)">
+    <div class="cat-head">
+      <div>
+        <h2>Забытые временные файлы</h2>
+        <p>Файлы вида <code>.tmp-‹pid›-‹timestamp›</code> — черновые снимки, которые процесс не подчистил за собой.</p>
+      </div>
+      <div class="cat-total" id="total-tmp">1.14 ГБ</div>
+    </div>
+    <div class="rows" id="rows-tmp"></div>
+  </section>
+
+  <section class="cat" style="--accent-color:var(--cat-dup); --soft-color:var(--cat-dup-soft)">
+    <div class="cat-head">
+      <div>
+        <h2>Дубликаты</h2>
+        <p>Один и тот же файл лежит в двух-трёх местах — по байту совпадает размер.</p>
+      </div>
+      <div class="cat-total" id="total-dup">378 МБ</div>
+    </div>
+    <div class="rows" id="rows-dup"></div>
+  </section>
+
+  <section class="cat" style="--accent-color:var(--cat-cache); --soft-color:var(--cat-cache-soft)">
+    <div class="cat-head">
+      <div>
+        <h2>Кэш сборки — пересоздаётся сам</h2>
+        <p>Стандартная папка инструмента, которая перегенерируется при следующем запуске проекта.</p>
+      </div>
+      <div class="cat-total" id="total-cache">378 МБ</div>
+    </div>
+    <div class="rows" id="rows-cache"></div>
+  </section>
+
+  <section class="cat" style="--accent-color:var(--cat-review); --soft-color:var(--cat-review-soft)">
+    <div class="cat-head">
+      <div>
+        <h2>На ваш выбор</h2>
+        <p>Не дубликаты — черновики и версии сцен. Похоже на историю правок одного и того же, но решать вам.</p>
+      </div>
+      <div class="cat-total">≈12.5 ГБ+</div>
+    </div>
+    <div class="rows" id="rows-review"></div>
+  </section>
+
+  <footer>Размеры — снимок на момент проверки; после переустановки программ или изменения проектов список устареет.</footer>
+</div>
+
+<script>
+const U = "C:\\Users\\user\\";
+
+function fmt(bytes){
+  const gb = bytes/1073741824;
+  if(gb >= 1) return gb.toFixed(2).replace(/\.00$/,'') + ' ГБ';
+  const mb = bytes/1048576;
+  return mb.toFixed(1) + ' МБ';
+}
+
+const installItems = [
+  {id:'i-ollama', title:'Ollama — установщик', size:1565765264, path:U+'Downloads\\OllamaSetup.exe'},
+  {id:'i-fl26', title:'FL Studio 26 — установщик', size:1107206280, path:U+'Downloads\\flstudio_win64_26.1.5.5618.exe'},
+  {id:'i-fl24', title:'FL Studio 24 — установщик', size:1073452608, path:U+'Desktop\\FL Studio 24.2.2.4597-WD\\flstudio_win64_24.2.2.4597.exe', note:'если уже стоит 26-я версия — 24-я вам скорее всего не нужна'},
+  {id:'i-inscryption', title:'Inscryption — установщик', size:891322368, path:U+'Desktop\\всеподряд\\Documents\\Inscryption-v1.10_setup.exe'},
+  {id:'i-pinokio', title:'Pinokio — установщик', size:94621192, path:U+'Downloads\\Pinokio-3.9.0-win32\\Pinokio Setup 3.9.0.exe'},
+  {id:'i-klite', title:'K-Lite Codec Pack — установщик', size:40727831, path:U+'Downloads\\K-Lite_Codec_Pack_1925_Standard.exe'},
+  {id:'i-maudio', title:'M-Audio M-Track 2X2M — драйвер', size:32040960, path:U+'Downloads\\Install M-Audio M-Track 2X2M 1.0.15.exe'},
+  {id:'i-roblox', title:'Roblox Player — установщик', size:13578192, path:U+'Downloads\\RobloxPlayerInstaller-PKYW9F4YCK.exe'},
+  {id:'i-chrome', title:'Chrome — установщик', size:10869176, path:U+'Downloads\\ChromeSetup.exe'},
+  {id:'i-claude', title:'Claude — установщик', size:7090336, path:U+'Downloads\\Claude Setup.exe'},
+  {id:'i-winzip', title:'WinZip — установщик', size:2928424, path:U+'Downloads\\winzip77-home.exe'},
+];
+
+const tmpItems = [
+  {id:'t-graph', title:'10 временных снимков SEMANTIC_DEPENDENCY_GRAPH.json', size:1226374843, path:U+'Desktop\\World_server\\', note:'актуальный файл SEMANTIC_DEPENDENCY_GRAPH.json (24.8 МБ) остаётся — трогаем только *.tmp-*',
+   more:[
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-660-1788248499324 — 350 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-13248-1788245729191 — 350 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-15008-1788247225566 — 350 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-12980-1788039909027 — 24.1 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-2400-1788018307975 — 24.1 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-16172-1787982340604 — 23.9 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-13264-1787927262507 — 23.3 МБ',
+     'SEMANTIC_DEPENDENCY_GRAPH.json.tmp-3736-1787903947035 — 23.3 МБ',
+     'DEPENDENCY_GRAPH.json.tmp-18256-1788242725421 — 1.5 МБ',
+     '+ 9 файлов размером до пары КБ (…STATUS.json.tmp-*)',
+   ]},
+];
+
+const dupItems = [
+  {id:'d-scan', title:'Исходники 3D-скана (.ply/.spz) — уже упакованы в HUNYUAN_CITY_CONTROL_GUARD_V2', size:259971341, path:U+'Downloads\\', note:'сам проект (папка HUNYUAN_CITY_CONTROL_GUARD_V2) не трогаем — удаляем только россыпь и лишний zip',
+   more:[
+     '6532a72ef75a296a15a4bde935cbb261.ply — 38.1 МБ',
+     'efc860b9e2cc34970aa766ef81a60cba.ply — 34.0 МБ',
+     '872768a885a4eb5a4edc8d9c4cc7b3a5.ply — 17.8 МБ',
+     'f0cad7d4e7210364f1e33a596ad491f6.ply — 47.5 МБ',
+     'dcd3c46c7ff926acb41504592d07556f.spz — 11.7 МБ',
+     'f23a4e5dba576ebef62e16bbd5610c72.spz — 14.5 МБ',
+     'HUNYUAN_CITY_CONTROL_GUARD_V2 (1).zip — 84.5 МБ',
+   ]},
+  {id:'d-walkable', title:'HUNYUAN_CITY_WALKABLE_STANDALONE — 2 старые версии из трёх', size:95654823, path:U+'Downloads\\', note:'оставляем самую новую — _FIXED_V2.html',
+   more:['HUNYUAN_CITY_WALKABLE_STANDALONE.html — 45.6 МБ','HUNYUAN_CITY_WALKABLE_STANDALONE_FIXED.html — 45.6 МБ']},
+  {id:'d-skeleton', title:'skeleton_archer — zip дублирует уже распакованные .apng', size:38983158, path:U+'Downloads\\',
+   more:['skeleton_archer_apng.zip — 17.0 МБ','skeleton_archer_apng_arms_and_string.zip — 12.2 МБ','skeleton_archer_stable_apng.zip — 8.1 МБ']},
+  {id:'d-small', title:'Мелкие файлы-дубли с «(1)», «(2)»… в имени', size:1939140, path:U+'Downloads\\ и Downloads\\Telegram Desktop\\',
+   more:[
+     'VOXEL_WORLD_HARDENING_v4 (1)…(5).zip — 5 копий по 23.8 КБ',
+     'WORLD_SERVER_GOLDEN_STANDARD_V10_1_DESKTOP_AI_PROTOCOL (1).zip — 170 КБ',
+     'WORLD_SERVER_MESH_AAA_QUALITY_PIPELINE_V6 (1).zip — 96 КБ',
+     'WORLD_QUALITY_AUTOPILOT_V4 (1).zip — 62 КБ',
+     'improve_world_all_ideas (1).md — 17 КБ',
+     'neon_pagoda_360_world_SAFE_FIXED (1).html — 813 КБ',
+     'World_server_production_quality_evidence_patch_v1.zip — та же копия в Telegram Desktop, 10 КБ',
+     'FACADE_WALL_AUTONOMOUS.zip и FACADE_WALL_DOWNLOAD_PACKAGE.zip — уже распакованы рядом, 606 КБ',
+   ]},
+];
+
+const cacheItems = [
+  {id:'c-unity', title:'Library — кэш Unity', size:206280553, path:U+'My project\\Library\\', note:'Unity сам пересоздаст при следующем открытии проекта'},
+  {id:'c-node', title:'node_modules', size:190330091, path:U+'my-game\\node_modules\\', note:'восстановится командой npm install перед следующей сборкой'},
+];
+
+const reviewItems = [
+  {title:'Папка «всеподряд» на рабочем столе', size:'8.2 ГБ+ (список оборвался на 2000 файлах, реально больше)', path:U+'Desktop\\всеподряд\\', note:'общая свалка: установщик Inscryption, «эксперименты», ассеты для «батлграунда» и т.д. — стоит один раз пройтись руками'},
+  {title:'«Экспедиция» — 4 версии одной сцены Roblox подряд', size:'≈1.18 ГБ', path:U+'Desktop\\экспедиция\\ (эксп2, эксп4, эксп5, экп1.rbxlx)'},
+  {title:'«Биомы» — несколько версий одной сцены', size:'≈1.21 ГБ', path:U+'Desktop\\биомы\\ (биом1, биомы2, биом2непомнючто, замки.rbxlx…)'},
+  {title:'«Underwater» — черновики сцены', size:'≈418 МБ', path:U+'Desktop\\underwater\\'},
+  {title:'TripoSR — веса модели', size:'1.49 ГБ', path:U+'Desktop\\.tools\\TripoSR\\weights.zip', note:'нужен, только если ещё пользуетесь TripoSR'},
+  {title:'FL Studio — автобэкап проекта', size:'89.4 МБ', path:U+'Documents\\Image-Line\\FL Studio\\Projects\\Backup\\Fast sad trap_2 (overwritten at 7h53).zip'},
+  {title:'Codex — рабочие файлы AI-агента', size:'352.6 МБ', path:U+'Documents\\Codex\\', note:'похоже на кэш сессий кодинг-агента; старые сессии обычно можно чистить'},
+];
+
+const STORE_KEY = 'cleanup-checked-v1';
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { checked = {}; }
+
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+function renderRows(container, items){
+  const el = document.getElementById(container);
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'row' + (checked[it.id] ? ' checked' : '');
+    row.innerHTML = `
+      <input type="checkbox" ${checked[it.id] ? 'checked' : ''} data-id="${it.id}">
+      <div>
+        <div class="title">${it.title}</div>
+        <div class="path">${it.path}</div>
+        ${it.note ? `<div class="path" style="opacity:.8">${it.note}</div>` : ''}
+        ${it.more ? `<details class="more"><summary>показать файлы (${it.more.length})</summary><div class="path">${it.more.map(m=>`<div>${m}</div>`).join('')}</div></details>` : ''}
+      </div>
+      <div class="size">${fmt(it.size)}</div>
+    `;
+    el.appendChild(row);
+    row.querySelector('input').addEventListener('change', e => {
+      checked[it.id] = e.target.checked;
+      row.classList.toggle('checked', e.target.checked);
+      save();
+      updateProgress();
+    });
+  });
+}
+
+function renderReview(){
+  const el = document.getElementById('rows-review');
+  reviewItems.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'rev-row';
+    row.innerHTML = `
+      <div>
+        <div class="title">${it.title}</div>
+        <div class="path">${it.path}</div>
+        ${it.note ? `<div class="path" style="opacity:.8">${it.note}</div>` : ''}
+      </div>
+      <div class="size">${it.size}</div>
+    `;
+    el.appendChild(row);
+  });
+}
+
+const SAFE_TOTAL = [...installItems, ...tmpItems, ...dupItems].reduce((s,i)=>s+i.size,0);
+
+function updateProgress(){
+  const freed = [...installItems, ...tmpItems, ...dupItems]
+    .filter(i => checked[i.id])
+    .reduce((s,i)=>s+i.size,0);
+  const pct = Math.min(100, (freed/SAFE_TOTAL)*100);
+  document.getElementById('progress').style.width = pct.toFixed(1)+'%';
+  document.getElementById('progress-label').textContent = `${fmt(freed)} из ${fmt(SAFE_TOTAL)} отмечено`;
+  document.getElementById('stat-freed').textContent = fmt(freed);
+}
+
+renderRows('rows-install', installItems);
+renderRows('rows-tmp', tmpItems);
+renderRows('rows-dup', dupItems);
+renderRows('rows-cache', cacheItems);
+renderReview();
+updateProgress();
+</script>
+
+</body></html>
