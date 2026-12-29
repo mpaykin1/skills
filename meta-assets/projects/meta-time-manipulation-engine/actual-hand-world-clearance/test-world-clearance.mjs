@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {worldClearance,advanceHandPhases} from './hand-world-clearance.mjs';
+const axis=[-3,-1,1,3], tri={lo:[0,1,0],hi:[1,1,1],asset:{I:[0,1,2]},world:[0,1,0,1,1,0,0,1,1],chunks:[{f:0,count:3,lo:[0,1,0],hi:[1,1,1]}]};
+const check=[];
+const ck=(name,ok)=>{assert.ok(ok,name);check.push(name)};
+ck('real triangle AABB rejection in fixture',!worldClearance({lo:[.2,.97,.2],hi:[.3,1.03,.3]},[tri],()=>0,axis).ok);
+ck('empty volume clears',worldClearance({lo:[.2,1.2,.2],hi:[.3,1.3,.3]},[tri],()=>0,axis).ok);
+ck('ground fail',!worldClearance({lo:[.2,-.01,.2],hi:[.3,.03,.3]},[tri],()=>0,axis).ok);
+ck('terrain full cell conservative',!worldClearance({lo:[.2,.8,.2],hi:[.3,.9,.3]},[],(x,z)=>x===1&&z===1?1:0,axis).ok);
+ck('malformed rejected',!worldClearance({lo:[NaN,1,0],hi:[1,1,1]},[],()=>0,axis).ok);
+ck('outside bounds rejected',!worldClearance({lo:[4,1,0],hi:[5,2,1]},[],()=>0,axis).ok);
+let s=advanceHandPhases([0,0],.1,true,false);ck('left independent',s[0]===.45&&s[1]===0);
+s=advanceHandPhases(s,.2,false,true);ck('release and right independent',s[0]===0&&s[1]===.9);
+s=advanceHandPhases(s,1,false,false);ck('both return',s.every(x=>x===0));
+console.log(JSON.stringify({status:'PASS_SYNTHETIC_GENERIC',checks:check},null,2));
