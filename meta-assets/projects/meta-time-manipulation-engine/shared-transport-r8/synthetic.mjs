@@ -1,0 +1,11 @@
+import {sourceRegions,restoreSharedRange} from './reconstruct.mjs';
+import assert from 'node:assert/strict';
+const raw=Uint8Array.from([10,20,30,40,50,60,70,80,20,30,90,100,111,112]);
+const first=1,second=8,length=2,p=Uint8Array.from([...raw.slice(0,second),...raw.slice(second+length)]);
+let r=sourceRegions(p,[4,3,5],first,second,length);assert.deepEqual(r.regions.map(x=>Array.from(x)),[[10,20,30,40],[50,60,70],[80,20,30,90,100]]);assert.deepEqual([...r.main],[111,112]);assert.deepEqual(restoreSharedRange(p,first,second,length,raw.length),raw);
+assert.throws(()=>sourceRegions(p,[4,3,2,3],first,second,length));
+assert.throws(()=>sourceRegions(p,[4,3,8],first,second,length));
+assert.throws(()=>sourceRegions(p,[0,12],first,second,length));
+assert.throws(()=>sourceRegions(p,[4,3,5],first,2,length));
+assert.throws(()=>restoreSharedRange(p,first,second,length,raw.length+1));
+console.log(JSON.stringify({checks:8,scope:'public synthetic exact reconstruction and malformed ledgers'}));
