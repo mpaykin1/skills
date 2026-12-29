@@ -50,7 +50,7 @@ const LOOK = () => { const small = [], cut = [], W = innerWidth, H = innerHeight
 
 const srv = await serve(target), chrome = await playwright().chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 // Размеры рамки CrazyGames, которых нет у доктора.
-const small = [], cut = [], ru = new Set(); let dialogs = 0, calls = new Set(), started = true, sel = '', loud = 0, muted = null, saved = null;
+const small = [], cut = [], ru = new Set(); let dialogs = 0, calls = new Set(), started = true, sel = '', loud = 0, muted = null, saved = null, taught = null;
 for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, false], [1920, 1080, false]]) {
   const ctx = await chrome.newContext({ viewport: { width: w, height: h }, locale: 'en-US', isMobile: touch, hasTouch: touch }); await ctx.addInitScript(INIT);
   await ctx.route('**/sdk.crazygames.com/**', r => r.fulfill({ body: SDK, contentType: 'text/javascript' }));
@@ -62,6 +62,11 @@ for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, fal
     const listen = async sec => { let m = 0; for (let i = 0; i < sec * 5; i++) { if (i % 4 === 0) await page.mouse.click(w / 2, h * .45).catch(() => {}); m = Math.max(m, await page.evaluate(() => __pt.rms())); await page.waitForTimeout(200); } return m; };
     loud = await listen(4); if (await page.evaluate(() => typeof __ptMute === 'function')) { await page.evaluate(() => __ptMute(true)); await page.waitForTimeout(800); muted = await listen(3); }
   }
+  if (w === 1920) { // новичок на компьютере, меню не открывал: видит ли он, чем управлять. Надпись или значок с aria-label; нарисованное на холсте бот не прочтёт.
+    const p2 = await (await chrome.newContext({ viewport: { width: 1280, height: 720 }, locale: 'en-US' })).newPage(); await p2.goto(srv.url, { waitUntil: 'load', timeout: 60000 }); await p2.waitForTimeout(1500); await startGame(p2, opt('--start'));
+    const keys = await p2.evaluate(() => { let s = ''; for (const f of document.scripts) s += f.src ? '' : f.textContent; return s; }) + code; taught = !/keydown/.test(keys) ? 'нет клавиш' : false;
+    for (let i = 0; i < 16 && !taught; i++) { taught = await p2.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const t = (e.getAttribute('aria-label') || '') + ' ' + [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(' '); if (/\bWASD\b|W[ ,/]+A[ ,/]+S[ ,/]+D|arrows?\b|\bspace|\b(tap|click|hold|drag|swipe|press)\b|стрелк|пробел|нажми|коснись|тапни|удержива|зажми/i.test(t) && !/^(SCRIPT|STYLE|TITLE)$/.test(e.tagName) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) { const r = e.getBoundingClientRect(); if (r.width && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight) return t.trim().slice(0, 60); } } return false; }); await p2.waitForTimeout(500); }
+    await p2.screenshot({ path: path.join(out, 'novichok.png') }); await p2.context().close(); }
   if (w === 821) { // вернувшийся игрок: сохранение обязано прочитаться. Bridge отдаёт уже разобранный объект, и лишний JSON.parse роняет весь запуск
     const read = () => page.evaluate(() => { const o = {}, walk = (v, p) => { if (typeof v === 'string' && /^[{[]/.test(v)) try { v = JSON.parse(v); } catch {} if (v && typeof v === 'object') for (const k in v) walk(v[k], p + '.' + k); else if (typeof v === 'number') o[p] = v; }; walk(localStorage.getItem('__ptsave') || '{}', ''); return o; });
     // Каждому числу сохранения добавляем 5: так видно, прочитала ли игра именно его, даже если бот ничего не заработал.
@@ -95,6 +100,7 @@ add(!dialogs, 'dialogs', 'Нет окон alert / confirm / prompt', dialogs);
 add(sel === 'none', 'select', 'Текст страницы не выделяется пальцем (user-select: none)', sel, true);
 add(started, 'gameplay-start', 'Игра сообщает площадке, что бой начался', [...calls].filter(x => !/^ad\./.test(x)).join(', '), !basic);
 if (basic) add(![...calls].some(x => /^ad\./.test(x)), 'no-ads', 'На первом запуске рекламы нет', [...calls].filter(x => /^ad\./.test(x)).join(', '));
+add(!!taught, 'controls', 'Новичок на компьютере видит управление без меню', taught || 'за 8 секунд ни одной подсказки; если она нарисована на холсте — проверить novichok.png глазами');
 if (!saved?.n) add(null, 'saves', 'Возвращение игрока: игра ничего не сохранила через площадку, НЕ проверено'); else add(!saved.log.length && saved.lost.length * 2 < saved.n /* отметку вроде «играл = 1» игра вправе ставить заново */, 'saves', 'Вернувшийся игрок получает своё сохранение', [...saved.log, ...saved.lost].slice(0, 4).join(' | '));
 if (loud < .001) add(null, 'mute', 'Выключение звука площадкой: звука не было слышно, НЕ проверено'); else if (muted === null) add(null, 'mute', 'Выключение звука площадкой: игра не подключает SDK, НЕ проверено'); else add(muted <= .001, 'mute', 'Площадка выключила звук — тишина', `${loud.toFixed(3)} → ${muted.toFixed(4)}`);
 

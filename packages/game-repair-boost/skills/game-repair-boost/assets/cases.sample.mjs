@@ -13,4 +13,11 @@ export default [
       await reach('герой упал и появился снова', () => page.evaluate(() => { const g = window.GAME; if (!g.__d) { g.__d = g.deaths + 1; g.kill(); } return g.deaths >= g.__d && g.alive === true; }));
       await expect('герой жив после 6 секунд без движения', () => page.waitForTimeout(6000), () => page.evaluate(() => window.GAME.alive === true && window.GAME.deaths === window.GAME.__d || 'падений: ' + window.GAME.deaths), 500);
     } },
+  { id: 'respawn-walk', title: 'Упал и продолжает держать «вперёд» — не падает по кругу', from: 'Veil Terraces, 29.12.2026: герой появлялся на самом краю дыры и падал каждые 1,5 секунды', clock: true,
+    async run(page, { reach, expect, pass }) { // стоять на месте мало: живой игрок клавишу не отпускает. Круг начинается не всегда с первого падения, поэтому идти долго
+      const hold = d => page.evaluate(d => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { key: 'w', code: 'KeyW', bubbles: true })), d);
+      await reach('игра началась', () => page.evaluate(() => { window.GAME?.start?.(); return window.GAME?.playing === true; })); await hold(true);
+      await reach('герой упал и появился снова', () => page.evaluate(() => { const g = window.GAME; if (!g.__d) { g.__d = g.deaths + 1; g.kill(); } return g.deaths >= g.__d && g.alive === true; }));
+      await expect('за 20 секунд с зажатой клавишей не больше двух новых падений', () => pass(20000), () => page.evaluate(() => { const n = window.GAME.deaths - window.GAME.__d; return n <= 2 || 'новых падений: ' + n; }), 300);
+    } },
 ];
