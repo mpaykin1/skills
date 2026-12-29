@@ -30,17 +30,17 @@ add(!/requestFullscreen/.test(code), 'fullscreen', 'Своей кнопки «н
 const fat = files.filter(f => /\.(png|jpe?g)$/i.test(f) && fs.statSync(f).size > 500 * 1024).map(f => path.basename(f)); add(!fat.length, 'images', 'Нет картинок PNG/JPEG тяжелее 500 КБ', fat.slice(0, 5), true);
 
 // ── 2. Учебный SDK CrazyGames: игра думает, что она на площадке. Свой SDK игры не нужен: Playgama Bridge включает этот режим сам. ──
-const SDK = `(()=>{const log=n=>(...a)=>{__pt.msg.push(n)};const st={};const ls=[];window.__ptMute=v=>{game.settings.muteAudio=v;ls.forEach(f=>f({...game.settings}))};
+const SDK = `(()=>{const log=n=>(...a)=>{__pt.msg.push(n)};const ST='__ptsave',rd=()=>JSON.parse(localStorage.getItem(ST)||'{}'),wr=o=>localStorage.setItem(ST,JSON.stringify(o));const ls=[];window.__ptMute=v=>{game.settings.muteAudio=v;ls.forEach(f=>f({...game.settings}))};
 const base={settings:{muteAudio:false,disableChat:false},addSettingsChangeListener(f){ls.push(f)},isInstantMultiplayer:false};
 const game=new Proxy(base,{get:(t,k)=>k in t?t[k]:log(String(k))});
 const user={isUserAccountAvailable:false,getUser:async()=>null,addAuthListener(){},systemInfo:{countryCode:'US',locale:'en-US',device:{type:'desktop'},os:{name:'Windows'},browser:{name:'Chrome'}}};
 const ad=new Proxy({},{get:(t,k)=>(a,cb)=>{__pt.msg.push('ad.'+String(k));cb?.adError?.({code:'other'});return Promise.resolve(false)}});
-const data={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v);__pt.msg.push('save')},removeItem:k=>{delete st[k]},clear(){}};
+const data={getItem:k=>rd()[k]??null,setItem:(k,v)=>{const o=rd();o[k]=String(v);wr(o);__pt.msg.push('save')},removeItem:k=>{const o=rd();delete o[k];wr(o)},clear(){}};
 window.CrazyGames={SDK:{init:async()=>{},environment:'crazygames',game,user,ad,data,banner:new Proxy({},{get:()=>async()=>{}})}}})()`;
 const INIT = () => {
   const S = window.__pt = { msg: [], ru: new Set(), dialogs: 0, an: [] };
   // Надпись, которая мелькнула и погасла, тоже считается. Кнопка выбора языка — нет.
-  new MutationObserver(L => { for (const m of L) for (const n0 of [m.target, ...m.addedNodes]) { const n = n0.nodeType === 3 ? n0.parentElement : n0, t = n?.textContent || ''; if (n?.closest && !n.closest('script,style,#lang,[data-lang]') && n.children.length < 3 && /[а-яё]{3}/i.test(t)) S.ru.add(t.trim().slice(0, 60)); } }).observe(document, { subtree: true, childList: true, characterData: true });
+  new MutationObserver(L => { for (const m of L) for (const n0 of [m.target, ...m.addedNodes]) { const n = n0.nodeType === 3 ? n0.parentElement : n0, t = n?.textContent || ''; if (n?.closest && !n.closest('head,script,style,#lang,[data-lang]') && !/^(HTML|BODY)$/.test(n.tagName) && n.children.length < 3 && /[а-яё]{3}/i.test(t)) S.ru.add(t.trim().slice(0, 60)); } }).observe(document, { subtree: true, childList: true, characterData: true });
   for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { S.dialogs++; return null; };
   // Громкость меряем на выходе, а не верим значку.
   const C = window.AudioNode?.prototype, o = C?.connect; if (o) C.connect = function (d, ...a) { if (d === this.context?.destination && !this.__pt) { try { const an = this.context.createAnalyser(); an.fftSize = 2048; o.call(this, an); an.__pt = 1; S.an.push(an); } catch {} } return o.call(this, d, ...a); };
@@ -50,7 +50,7 @@ const LOOK = () => { const small = [], cut = [], W = innerWidth, H = innerHeight
 
 const srv = await serve(target), chrome = await playwright().chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 // Размеры рамки CrazyGames, которых нет у доктора.
-const small = [], cut = [], ru = new Set(); let dialogs = 0, calls = new Set(), started = true, sel = '', loud = 0, muted = null;
+const small = [], cut = [], ru = new Set(); let dialogs = 0, calls = new Set(), started = true, sel = '', loud = 0, muted = null, saved = null;
 for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, false], [1920, 1080, false]]) {
   const ctx = await chrome.newContext({ viewport: { width: w, height: h }, locale: 'en-US', isMobile: touch, hasTouch: touch }); await ctx.addInitScript(INIT);
   await ctx.route('**/sdk.crazygames.com/**', r => r.fulfill({ body: SDK, contentType: 'text/javascript' }));
@@ -62,6 +62,12 @@ for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, fal
     const listen = async sec => { let m = 0; for (let i = 0; i < sec * 5; i++) { if (i % 4 === 0) await page.mouse.click(w / 2, h * .45).catch(() => {}); m = Math.max(m, await page.evaluate(() => __pt.rms())); await page.waitForTimeout(200); } return m; };
     loud = await listen(4); if (await page.evaluate(() => typeof __ptMute === 'function')) { await page.evaluate(() => __ptMute(true)); await page.waitForTimeout(800); muted = await listen(3); }
   }
+  if (w === 821) { // вернувшийся игрок: сохранение обязано прочитаться. Bridge отдаёт уже разобранный объект, и лишний JSON.parse роняет весь запуск
+    const read = () => page.evaluate(() => { const o = {}, walk = (v, p) => { if (typeof v === 'string' && /^[{[]/.test(v)) try { v = JSON.parse(v); } catch {} if (v && typeof v === 'object') for (const k in v) walk(v[k], p + '.' + k); else if (typeof v === 'number') o[p] = v; }; walk(localStorage.getItem('__ptsave') || '{}', ''); return o; });
+    // Каждому числу сохранения добавляем 5: так видно, прочитала ли игра именно его, даже если бот ничего не заработал.
+    await page.waitForTimeout(1500); await page.evaluate(() => { const up = v => typeof v === 'string' && /^[{[]/.test(v) ? (() => { try { return JSON.stringify(up(JSON.parse(v))); } catch { return v; } })() : Array.isArray(v) ? v : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /day|date|time|ver|seed/i.test(k) ? x : up(x)])) : Number.isInteger(v) && v < 1e6 ? v + 5 : v; const s = localStorage.getItem('__ptsave'); if (s) window.__up = up(s); });
+    const up = await page.evaluate(() => window.__up); if (up) { await ctx.addInitScript(s => { if (!sessionStorage.__up) { sessionStorage.__up = 1; localStorage.setItem('__ptsave', s); } }, up);
+      const log = []; page.on('console', m => /JSON|SyntaxError/.test(m.text()) && log.push(m.text().replace(/\s+/g, ' ').slice(0, 160))); page.on('pageerror', e => /JSON|SyntaxError/.test(e) && log.push(String(e).slice(0, 160))); await page.evaluate(() => sessionStorage.removeItem('__up')); await page.reload({ waitUntil: 'load' }); const a = await read(); await page.waitForTimeout(3000); await startGame(page, opt('--start')); await play(page, 4); await page.waitForTimeout(1500); const b = await read(), lost = Object.keys(a).filter(k => a[k] > 0 && !(b[k] >= a[k] - 4)); saved = { log, lost: lost.map(k => `${k.slice(1)}: ${a[k]} → ${b[k] ?? 'нет'}`), n: Object.keys(a).length }; } }
   await ctx.close();
 }
 // ── 2а. Диагностика открытыми инструментами (идея — PR #458, ChatGPT). Находки — WARN: инструмент вмешивается в игру, сначала повторить без него. ──
@@ -89,6 +95,7 @@ add(!dialogs, 'dialogs', 'Нет окон alert / confirm / prompt', dialogs);
 add(sel === 'none', 'select', 'Текст страницы не выделяется пальцем (user-select: none)', sel, true);
 add(started, 'gameplay-start', 'Игра сообщает площадке, что бой начался', [...calls].filter(x => !/^ad\./.test(x)).join(', '), !basic);
 if (basic) add(![...calls].some(x => /^ad\./.test(x)), 'no-ads', 'На первом запуске рекламы нет', [...calls].filter(x => /^ad\./.test(x)).join(', '));
+if (!saved?.n) add(null, 'saves', 'Возвращение игрока: игра ничего не сохранила через площадку, НЕ проверено'); else add(!saved.log.length && saved.lost.length * 2 < saved.n /* отметку вроде «играл = 1» игра вправе ставить заново */, 'saves', 'Вернувшийся игрок получает своё сохранение', [...saved.log, ...saved.lost].slice(0, 4).join(' | '));
 if (loud < .001) add(null, 'mute', 'Выключение звука площадкой: звука не было слышно, НЕ проверено'); else if (muted === null) add(null, 'mute', 'Выключение звука площадкой: игра не подключает SDK, НЕ проверено'); else add(muted <= .001, 'mute', 'Площадка выключила звук — тишина', `${loud.toFixed(3)} → ${muted.toFixed(4)}`);
 
 // ── 3. Открытый робот Gamealia: из 56 проверок показываем только чужие для нас находки. ──
