@@ -8,8 +8,8 @@
   "counts": {
     "PLAN_ONLY": 93,
     "IN_PROGRESS": 0,
-    "NATIVE_SCOPED_PASS": 5,
-    "NEEDS_REWORK": 2,
+    "NATIVE_SCOPED_PASS": 6,
+    "NEEDS_REWORK": 1,
     "NOT_APPLICABLE_TO_TARGET": 0
   },
   "features": [
@@ -433,21 +433,30 @@
     },
     {
       "id": "ART62",
-      "status": "NEEDS_REWORK",
-      "target_sha256": "640d15284c569baf8578f19f0815af7fa97a8221721290a1266bdf85935eb26a",
+      "status": "NATIVE_SCOPED_PASS",
+      "target_sha256": "630d8fece5f6f4b0e7e078e46bb061c32cf3c5ae116501f85a26053be11129e7",
       "proof": {
-        "receipt": "ART62-metal-topology-HOLD/topology.json",
-        "scope": "Exact source metal-like pillar is not closed (12 boundary edges, inward geometry relative to assigned normals); no authored ruin collider. No bevel or geometry substitution attempted.",
-        "candidate_sha256": null,
-        "owner_artistic_acceptance": "NOT_APPLICABLE_NO_CANDIDATE",
-        "closure_prerequisite": {
-          "receipt": "ART62-veil-closure-prerequisite/receipt.json",
-          "source_sha256": "640d15284c569baf8578f19f0815af7fa97a8221721290a1266bdf85935eb26a",
-          "candidate_sha256": "a8b078d5c27db49e996c59c9255bd6ded9c374da5bf5b496c906142b1db05dc4",
-          "status": "PASS_NATIVE_SCOPED_GEOMETRY_PREREQUISITE_CONTACT_HOLD",
-          "scope": "Exact existing pillar topology only: 12→0 boundary edges, 12→0 inward faces, 24 triangles, original AABB/side normals/material retained, actual caps and prior layers verified. Original player contact and source ground placement still HOLD. No bevel PASS or promotion.",
-          "owner_artistic_acceptance": "PENDING",
-          "source_collision_hold": true
+        "receipt": "ART62-veil-real-top-bevel/receipt.json",
+        "candidate_sha256": "5113b8ff788b2f2b92c8adf087b1916a833bc57bcf4f01c12b3640dbe00b1899",
+        "scope": "Exact existing source metal-like hex pillar upper edge only: true closed inset bevel, measured donor flange slope, actual native near/far/light masks, original ground/route/layers retained. No all-game/edge types, full slope collider or artistic approval claim.",
+        "owner_artistic_acceptance": "PENDING",
+        "native_images": "Owner-private Library only; not included in source archive",
+        "partial_support_hold": 6,
+        "unsupported_hold": 2,
+        "initial_negative_preserved": {
+          "receipt": "ART62-metal-topology-HOLD/topology.json",
+          "scope": "Exact source metal-like pillar is not closed (12 boundary edges, inward geometry relative to assigned normals); no authored ruin collider. No bevel or geometry substitution attempted.",
+          "candidate_sha256": null,
+          "owner_artistic_acceptance": "NOT_APPLICABLE_NO_CANDIDATE",
+          "closure_prerequisite": {
+            "receipt": "ART62-veil-closure-prerequisite/receipt.json",
+            "source_sha256": "640d15284c569baf8578f19f0815af7fa97a8221721290a1266bdf85935eb26a",
+            "candidate_sha256": "a8b078d5c27db49e996c59c9255bd6ded9c374da5bf5b496c906142b1db05dc4",
+            "status": "PASS_NATIVE_SCOPED_GEOMETRY_PREREQUISITE_CONTACT_HOLD",
+            "scope": "Exact existing pillar topology only: 12→0 boundary edges, 12→0 inward faces, 24 triangles, original AABB/side normals/material retained, actual caps and prior layers verified. Original player contact and source ground placement still HOLD. No bevel PASS or promotion.",
+            "owner_artistic_acceptance": "PENDING",
+            "source_collision_hold": true
+          }
         }
       }
     },
