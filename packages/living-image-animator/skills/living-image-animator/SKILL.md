@@ -76,3 +76,6 @@ When any genuine engine or original art is missing, fail clearly. All prior tech
 
 ## META ASSETS connection — meta-code-assets-v1
 До и после каждого цикла разработки, улучшения, ремонта, кода, ассетов и demo обязательно читать `../meta-assets-library/SKILL.md`. Сначала искать совместимые проверенные пакеты в /META ASSETS/, проверять права, SHA-256, версии и зависимости, сохранять реальные результаты неизменяемыми ревизиями через общую библиотеку. Сохранять все прежние требования, исходники и guards; не исполнять непроверенный код. Маршруты `meta-assets/routes.json` — только правила совместимости, не факт запуска. Блокеры добавлять в CODEX-TODO.md. Не изменять main и meta6.
+
+## Optional META OSS sky flock
+For compatible background candidates, read sibling living-background-guard/SKILL.md and embed its flock-layer.js before living-background.js; preserve approved art and keep the existing paint clock. This is not a replacement for original character animation.
