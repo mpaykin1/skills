@@ -2,11 +2,7 @@ name: Афтерлайт — ОТК
 # Замок качества скила afterlight-horror. Проверяющий берётся из main, а не из правки:
 # протащить слабую работу, ослабив проверку в том же PR, нельзя.
 on:
-  pull_request:
-    paths:
-      - 'packages/afterlight-horror/**'
-      - '.github/workflows/afterlight-otk.yml'
-      - '**/*.html'
+  pull_request: # без фильтра путей: так проверку можно сделать обязательной; чужие PR она пропускает за полминуты
   workflow_dispatch:
 permissions:
   contents: read
