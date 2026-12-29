@@ -34,3 +34,4 @@ function geroyVosmyorki(W) {
     const ax = -armR.rotation.x - .06 * sw * 2 - sp * .03, az = -armR.rotation.z - turn * .4; st.lvx += (ax - st.lx) * dt * 60; st.lvz += (az - st.lz) * dt * 60; st.lvx *= Math.exp(-dt * 3.2); st.lvz *= Math.exp(-dt * 3.2); st.lx += st.lvx * dt; st.lz += st.lvz * dt; lamp.rotation.x = st.lx; lamp.rotation.z = st.lz;
   } };
 }
+window.GEROY = geroyVosmyorki;

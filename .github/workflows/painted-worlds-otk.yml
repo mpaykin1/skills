@@ -73,6 +73,10 @@ jobs:
     if: needs.chto.outputs.skill == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mir: [mir, gavan]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,9 +94,11 @@ jobs:
             echo "OTK=/tmp/main/$SKILL/scripts" >> "$GITHUB_ENV"
           else echo "OTK=$PWD/$SKILL/scripts" >> "$GITHUB_ENV"; fi
       - name: Образец собран, принят, паспорт настоящий и ломается от одной буквы
+        env:
+          MIR: ${{ matrix.mir }}
         run: |
           mkdir -p /tmp/out /tmp/lom && P="$SKILL/assets/primer"
-          node "$SKILL/scripts/sborka.mjs" страница "$P/stranica.html" /tmp/out/primer.html --vnutr "$P/mir.js" "$P/geroy.js" "$P/igra.js"
+          node "$SKILL/scripts/sborka.mjs" страница "$P/stranica.html" /tmp/out/primer.html --vnutr "$P/$MIR.js" "$P/geroy.js" "$P/igra.js"
           node "$OTK/otk.mjs" /tmp/out/primer.html --obrazec --stamp --out /tmp/out/otk
           node "$OTK/otk.mjs" --verify /tmp/out/primer.html
           sed 's#</title># </title>#' /tmp/out/primer.html > /tmp/lom/primer.html
@@ -102,7 +108,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: otk-painted-worlds
+          name: otk-painted-worlds-${{ matrix.mir }}
           path: /tmp/out
           if-no-files-found: ignore
           retention-days: 14

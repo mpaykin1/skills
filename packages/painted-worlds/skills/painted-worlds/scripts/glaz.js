@@ -27,9 +27,9 @@
   function turn(c) {
     if (c.__otk) return; c.__otk = true; const own = c.updateMatrixWorld; let clean = null;
     c.updateMatrixWorld = function (force) {
-      if (clean && !this.matrixAutoUpdate) this.matrixWorld.copy(clean); own.call(this, force); const o = T.over; T.base = Array.from(this.matrixWorld.elements); if (!o) { clean = null; return; }
-      clean = this.matrixWorld.clone(); const m = this.matrixWorld.elements, V = this.position.constructor, R = (x, y, z, w) => { const M = clean.clone(); M.makeRotationFromQuaternion(new this.quaternion.constructor(x, y, z, w)); return M; };
-      const p = new V(m[12], m[13], m[14]), rot = clean.clone(); rot.elements[12] = rot.elements[13] = rot.elements[14] = 0; if (o.yaw) rot.premultiply(R(0, Math.sin(o.yaw / 2), 0, Math.cos(o.yaw / 2))); if (o.pitch) rot.multiply(R(Math.sin(o.pitch / 2), 0, 0, Math.cos(o.pitch / 2)));
+      if (clean && !this.matrixAutoUpdate) this.matrixWorld.copy(clean); own.call(this, force); const o = T.over || (T.hold ? {} : null); T.base = Array.from(this.matrixWorld.elements); if (!o) { clean = null; return; }
+      clean = this.matrixWorld.clone(); if (T.hold) this.matrixWorld.fromArray(T.hold); /* голова закреплена: игра может вести героя дальше, снимки остаются из одной точки */ const m = this.matrixWorld.elements, V = this.position.constructor, R = (x, y, z, w) => { const M = clean.clone(); M.makeRotationFromQuaternion(new this.quaternion.constructor(x, y, z, w)); return M; };
+      const p = new V(m[12], m[13], m[14]), rot = this.matrixWorld.clone(); rot.elements[12] = rot.elements[13] = rot.elements[14] = 0; if (o.yaw) rot.premultiply(R(0, Math.sin(o.yaw / 2), 0, Math.cos(o.yaw / 2))); if (o.pitch) rot.multiply(R(Math.sin(o.pitch / 2), 0, 0, Math.cos(o.pitch / 2)));
       const e = rot.elements; if (o.pivot) { // обход вокруг точки, на которую смотрит игрок (камера за спиной героя)
         const k = o.pivot, f0 = new V(-m[8], -m[9], -m[10]), q = p.clone().addScaledVector(f0, k); p.set(q.x + e[8] * k, q.y + e[9] * k, q.z + e[10] * k); }
       if (o.fwd) { const d = new V(-e[8], 0, -e[10]).normalize(); p.addScaledVector(d, o.fwd); } if (o.side) { p.x += e[0] * o.side; p.y += e[1] * o.side; p.z += e[2] * o.side; } if (o.up) p.y += o.up;
