@@ -1,0 +1,118 @@
+{
+ "net-sha256": {
+  "uznat": "нет \\S+\\.sha256 с SHA-256",
+  "prichina": "файл выложен текстом .b64 без паспорта .sha256; ветки, выросшие из этой, краснеют все",
+  "lechenie": "положить рядом .sha256 оригинала в первой ветке, где файл появился, и влить её в дочерние. Хеш берёт автор с исходного файла. Из самой .b64 его можно считать только там, где целость видна иначе: .gz (своя контрольная сумма)",
+  "bot": "предложить"
+ },
+ "robot-doski": {
+  "uznat": "Commit if changed",
+  "prichina": "два запуска пишут в main одновременно; при повторе у git не было имени автора",
+  "lechenie": "имя автора задаётся до повтора; при столкновении доска пересчитывается от свежей main, а не склеивается",
+  "bot": "нет",
+  "dokazatelstvo": "https://github.com/mpaykin1/skills/actions/runs/52048809224"
+ },
+ "zamok-fayla": {
+  "uznat": "TASK LOCK: FAIL",
+  "prichina": "это не поломка: файл уже правит более ранний открытый PR",
+  "lechenie": "дождаться его, влить main, проверить снова. Замок не обходить",
+  "bot": "нет"
+ },
+ "playwright-ubuntu": {
+  "uznat": "Playwright does not support|Cannot install dependencies for ubuntu",
+  "prichina": "ubuntu-latest обновилась, старый Playwright её не знает",
+  "lechenie": "runs-on: ubuntu-24.04 или свежая версия Playwright",
+  "bot": "предложить"
+ },
+ "dlinnoe-opisanie": {
+  "uznat": "\\bS3 description",
+  "prichina": "описание скила длиннее 1024 знаков",
+  "lechenie": "сократить description, смысл сохранить",
+  "bot": "предложить"
+ },
+ "s2-schetchik": {
+  "uznat": "\\bS2 ",
+  "prichina": "число файлов в каталоге не совпало с пакетом",
+  "lechenie": "python3 tools/fix_catalog.py",
+  "bot": "да"
+ },
+ "net-fayla": {
+  "uznat": "\\bS4 |\\bS5 |missing demo\\.html",
+  "prichina": "код или SKILL.md называет файл, которого нет в пакете",
+  "lechenie": "выложить настоящий файл или убрать ссылку; пустышку не класть",
+  "bot": "нет"
+ },
+ "pohozhe-na-sekret": {
+  "uznat": "\\bS8 ",
+  "prichina": "в файле строка, похожая на ключ",
+  "lechenie": "настоящий ключ отозвать; учебный собирать из частей",
+  "bot": "нет"
+ },
+ "raznye-kopii": {
+  "uznat": "\\bS9 ",
+  "prichina": "одна часть лежит в пакетах разными версиями",
+  "lechenie": "взять общую версию из shared/",
+  "bot": "нет"
+ },
+ "action-ne-nayden": {
+  "uznat": "Unable to resolve action",
+  "prichina": "в workflow неверный или обрезанный SHA действия",
+  "lechenie": "поставить существующий SHA и проверить его через gh api",
+  "bot": "предложить"
+ },
+ "igra-iz-interneta": {
+  "uznat": "берёт файлы из интернета",
+  "prichina": "игра тянет библиотеку с чужого сайта",
+  "lechenie": "вложить библиотеку в файл: sobrat.mjs --vnutr",
+  "bot": "предложить",
+  "dokazatelstvo": "https://github.com/mpaykin1/skills/actions/runs/52507918572"
+ },
+ "net-modulya-python": {
+  "uznat": "No module named",
+  "prichina": "в новой версии Python или setuptools нет нужного модуля",
+  "lechenie": "закрепить версию или доустановить модуль в workflow",
+  "bot": "предложить"
+ },
+ "set-otkazala": {
+  "uznat": "returned error: 403|GitHub HTTP 403|Failed to connect",
+  "prichina": "чужой сервер отказал или локальный не поднялся",
+  "lechenie": "один повтор; если снова — токен GitHub или другой источник",
+  "bot": "предложить"
+ },
+ "net-bibliotek-linux": {
+  "uznat": "cannot open shared object file",
+  "prichina": "программе не хватает системных библиотек",
+  "lechenie": "доставить пакеты apt в workflow",
+  "bot": "предложить"
+ },
+ "narochno-zakryto": {
+  "uznat": "T5 blocked|T11 candidate:",
+  "prichina": "это не поломка: проверка нарочно красная, пока работа не закончена",
+  "lechenie": "закончить работу; проверку не ослаблять",
+  "bot": "нет"
+ },
+ "nechego-menyat": {
+  "uznat": "No improvement or source changed",
+  "prichina": "кандидат не лучше прежнего либо исходник изменился",
+  "lechenie": "сверить исходник; порог не снижать",
+  "bot": "нет"
+ },
+ "ascii-kartinka": {
+  "uznat": "ASCII (visual|color)|restore color|No frozen game frame",
+  "prichina": "ASCII-версия не прошла проверку картинки или не вернула цвет",
+  "lechenie": "чинить игру или готовность кадра в проверке по снимкам",
+  "bot": "нет"
+ },
+ "test-ne-soshelsya": {
+  "uznat": "AssertionError|testCodeFailure|TimeoutError|TypeError|IndexError|SyntaxError",
+  "prichina": "настоящая ошибка в коде или тесте",
+  "lechenie": "читать лог, повторить у себя, чинить причину",
+  "bot": "нет"
+ },
+ "blender-bez-kartinki": {
+  "uznat": "Blender render produced no output",
+  "prichina": "Blender отработал, но картинку не записал",
+  "lechenie": "смотреть лог самого Blender: драйвер, движок рендера, путь",
+  "bot": "нет"
+ }
+}
