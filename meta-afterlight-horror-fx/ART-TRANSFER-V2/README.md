@@ -25,3 +25,6 @@ f21d766ba6d378fbfe113105cc139242565e73a61e94137d59587f92f6e1a43d → d9d75c87552
 
 ## Реальный перенос 04 · Veil7 → Veil8
 d9d75c87552de21a528c8e8f74a1ac2c4a2a4cebcdba12c05e09184ee4f951aa → 640d15284c569baf8578f19f0815af7fa97a8221721290a1266bdf85935eb26a. ART47 — [дистанционно-высотная атмосфера реальных поверхностей](ART47-veil-r8/README.md), [нативная квитанция](ART47-veil-r8/receipt.json). R1 отклонён за недостаточный контраст дальнего силуэта; R2 исправил эффект при неизменном пороге. 4 scoped technical pass на точной цепочке, 96 PLAN_ONLY; художественная приёмка не пройдена. Отдельно применять [проверенные межскилловые маршруты бесконечных миров](INFINITE-TRAINING-ROUTES.md), не засчитывать их как другие ART pass. 85 A02 неизменны.
+
+## Отрицательные маршруты · точный Veil8
+ART62 NEEDS_REWORK: [actual topology guard](ART62-metal-topology-HOLD/README.md), исходная металлическая опора незамкнута, исходного collision нет; не подменять её. ART79 NEEDS_REWORK: [rejected metric motes](ART79-metric-motes-HOLD/README.md), обе версии не прошли неизменный landscape energy gate ≥35%, несмотря на реальные полезные результаты temporal, masks и ближнего ракурса. Не публиковать R1/R2 как готовую игру. **4 scoped passes unchanged, 2 NEEDS_REWORK, 94 PLAN_ONLY**. 85 A02 unchanged.
