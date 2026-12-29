@@ -44,6 +44,19 @@ ok('Когти тумана', '7 дождь по материалам: потё�
 ok('Когти тумана', '8 ткань балахона от ветра по месту', () => poly.includes('WIND['));
 ok('Когти тумана', '9 два героя по-разному: фонарь видит тайник, балахон проходит у спящей руки', () => poly.includes('cacheMark') && poly.includes('wake'));
 ok('Когти тумана', '10 борозды когтей, мох в них, сколы колонн', () => T.some(t => some(t, L => L.parts.some(p => p.part === 'groove'), 3)));
+/* 28 декабря: туманный лес с замками и настоящая лапа */
+const models = (await import('./models_data.mjs')).modelsData(path.join(ROOT, 'assets')), mods = fs.existsSync(path.join(ROOT, 'assets/arch-models.js')) ? A('arch-models.js') : '';
+ok('28 дек', 'тип «Туманный лес с замками» по NightForest: деревья, валуны, замки владельца', () => T.includes('forest') && some('forest', L => L.forest.trees.length > 20 && L.forest.rocks.length >= 4 && L.forest.keeps.length >= 1, 3));
+ok('28 дек', 'лес разный по seed (деревья, замки, тропа)', () => { const a = lv('forest', 1), b = lv('forest', 2); return a.forest.trees.length !== b.forest.trees.length && a.forest.keeps[0].x !== b.forest.keeps[0].x; });
+ok('28 дек', 'стиль «Синий туман»', () => three.includes('STYLES.mist') && poly.includes("'mist'"));
+ok('28 дек', 'лапа — GLB владельца из GiantMist (скелет, анимация, его GLSL)', () => models.includes('hand:') && mods.includes('gm_fissure') && mods.includes('AnimationMixer') && mods.includes('cloneSkinned'));
+ok('28 дек', 'лапа нависает над героем, а не из палочек', () => mods.includes('зависает перед путником') && three.includes('MOD.hand(') && html.includes('GIANT_HAND_SKIN'));
+ok('28 дек', 'деревья и замок в полигоне', () => html.includes('nf-tree') && html.includes('nf-keep'));
+/* 29 декабря: все лапы — его модель */
+ok('29 дек', 'ладонь у пути и палец-мост — его GLB (позы palm и bridge), примитивы с моделями не рисуются', () => mods.includes("'palm'") && mods.includes("'bridge'") && three.includes('p.gm') && some('castle', L => L.parts.some(p => p.hand && p.hand.pose === 'palm')) && some('bridges', L => L.parts.some(p => p.hand && p.hand.pose === 'bridge'), 10));
+ok('29 дек', 'все детали лежащих лап помечены gm и имеют модель рядом', () => T.every(t => [1, 2, 3, 4, 5, 6, 7, 8].every(sd => { const L = lv(t, sd), g = L.parts.filter(p => p.gm); return !g.length || L.parts.some(p => p.hand); })));
+ok('29 дек', 'второй движок рисует лапу его моделью (bakeTris)', () => mods.includes('bakeTris') && A('arch-gl2.js').includes('handTris'));
+ok('29 дек', 'потеря WebGL-контекста: новый холст и рендерер', () => poly.includes('webglcontextlost') && poly.includes('revive') && poly.includes('watchLost2'));
 /* Вариации */
 ok('Вариации', 'правило в SKILL.md', () => skill.includes('Правило вариаций'));
 ok('Вариации', 'бот вариаций есть', () => fs.existsSync(path.join(ROOT, 'scripts/variant_bot.mjs')));

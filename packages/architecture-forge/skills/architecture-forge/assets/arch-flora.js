@@ -30,7 +30,7 @@ function make(L, st, U = {}) { const q = F.rng(F.hash(L.seed, L.type, 'flora')),
   /* кучками, а не ковром: гладкое поле густоты по seed, трава гуще в пятнах, между ними плешь */
   const ph = [q.r(0, 9), q.r(0, 9), q.r(.18, .32), q.r(.22, .4)], clump = (x, z) => Math.max(0, .5 + .5 * Math.sin(x * ph[2] + ph[0]) * Math.sin(z * ph[3] + ph[1]) + .35 * Math.sin((x + z) * .53 + ph[1]));
   const grass = [], fern = [];
-  for (const s of L.nodes()) { if (s.ramp >= 0 || s.kind === 'stair' || s.mat === F.M.water || s.mat === F.M.metal) continue; const green = s.kind === 'ground' || (s.overgrow || 0) > .25 || s.mat === F.M.soil || s.mat === F.M.moss; if (!green) continue;
+  for (const s of L.nodes()) { if (s.ramp >= 0 || s.kind === 'stair' || s.mat === F.M.water || s.mat === F.M.metal || L.type === 'forest' && s.mat === F.M.soil) continue; /* мокрая тропа леса — без травы */ const green = s.kind === 'ground' || (s.overgrow || 0) > .25 || s.mat === F.M.soil || s.mat === F.M.moss; if (!green) continue;
     const t = tr.get(L.id(s)) || 0, route = onR.has(L.id(s)), y = L.top(s);
     const cl = clump(L.cx(s.i), L.cz(s.j)), nG = Math.round((route ? .6 : 4.2 * cl * cl * (1 - t * .6)) * dens * (s.kind === 'ground' ? 1 : .7) + q.r(0, .9)), nF = !route && t < .05 && (s.overgrow > .3 || s.kind === 'ground') && q.yes(.38 * dens) ? 1 : 0;
     for (let k = 0; k < nG; k++) { const u = q.r(.08, .92), v = q.r(.08, .92), x = L.x0 + (s.i + u) * F.C, z = L.z0 + (s.j + v) * F.C; if (route && Math.abs(u - .5) < .3 && Math.abs(v - .5) < .3) continue; if (!inside(x, y, z)) grass.push([x, y, z, q.r(0, 6.28), (route ? .45 : 1) * tall * q.r(.7, 1.3), q.r(-.06, .06)]); }

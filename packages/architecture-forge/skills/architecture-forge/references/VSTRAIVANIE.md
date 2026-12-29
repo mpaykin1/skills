@@ -24,3 +24,14 @@ const V = A.show(L, { style: 'noir', life: true, hero: () => heroPos });
 
 ## Бюджет
 Полигон: 28–60 отрисовок, 25–85 тыс. треугольников. Каждый слой (трава, окна, вороны, лучи, морось, ворота) — 1–2 отрисовки и всё движение в шейдере.
+
+## Модели владельца (лапа, лес, замки)
+```js
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+// models-data.js (ArchModelData: node scripts/models_data.mjs > models-data.js) и arch-models.js — подключить до arch-three.js
+const models = ArchModels({ THREE, GLTFLoader, MeshoptDecoder, cloneSkinned }); models.preload();
+const A = ArchThree({ THREE, scene, camera, models });   // руки уровня — его лапа, тип forest — его лес и замки
+```
+Лапа загружается один раз, у каждой руки свой скелет и своя анимация (`GIANT_REACH_BREATHE`). Тянущаяся подходит только туда, где над героем открытое небо (нет пола и крыши в его клетке). Цена: лапа 34 тыс. треугольников и 6 отрисовок, спящая и ворота по 4 тыс.; лес — 9 видов деревьев, 8 валунов и замок инстансами, по одной отрисовке на вид. Всё вместе 559 КБ.

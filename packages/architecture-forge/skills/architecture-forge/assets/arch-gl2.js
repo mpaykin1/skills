@@ -17,6 +17,7 @@ const MOOD = {
   voxel: null };
 MOOD.voxel = MOOD.day;
 MOOD.lantern = { haze: 0x07090e, top: 0x030408, sun: [0.3, 0.6, 0.4], sunColor: 0x41506e, light: 0.25, fog: 0.03, night: 1 };
+MOOD.mist = { haze: 0x21414a, top: 0x1c3940, sun: [0.3, 0.6, 0.4], sunColor: 0x9ec6d2, light: 0.55, fog: 0.022, night: .6 };
 /* какой «вид» поверхности движка подходит материалу уровня: 1 — ровный цвет с грязью, 2 — кровля, 3 — стекло, 4 — свет, 6 — ткань на ветру, 7 — металл, 11 — вода */
 const KIND_OF = { roof: KIND.roof, glass: KIND.glass, lamp: KIND.neon, cloth: KIND.banner, metal: KIND.metal, water: KIND.water };
 
@@ -24,7 +25,7 @@ export function mountGL2(canvas, deps = {}) {
   const A = deps.ArchForge || globalThis.ArchForge, AM = deps.ArchMesh || globalThis.ArchMesh, engine = create(canvas), World = WORLDS.lavender().constructor;
   let scene = null, heroId = 'hero';
   function chunk(L, st) { /* весь уровень — один буфер «куска города» */
-    const B = AM.build(L, { decor: true, zguard: true, skip: p => p.shape === 'zm' }), kit = B.kit, b = new Builder(true), d0 = dice(A.hash(L.seed, 'gl2'));
+    const hands = deps.handTris ? deps.handTris(L) : null, B = AM.build(L, { decor: true, zguard: true, skip: p => p.shape === 'zm' || hands && p.gm }), kit = B.kit, b = new Builder(true), d0 = dice(A.hash(L.seed, 'gl2'));
     const col = A.MAT.map(name => hexRGB(st.mat[name] ?? 0x888888)), lamp = hexRGB(st.mat.lamp), moss = hexRGB(st.mat.moss);
     for (const p of L.parts) if (p.shape === 'zm') { const d = dice(p.seed >>> 0); b.at(p.p[0], p.p[1], p.p[2], p.turn || 0); const n0 = b.n; b.paint(p.style, d); building(b, p.style, d, p.R, p.H, p.mass ?? null); if (p.dress !== false) dress(b, d, p.R, p.H); AM.zmClamp(b.f, n0, b.n, p); }
     b.at(0, 0, 0);
@@ -33,6 +34,9 @@ export function mountGL2(canvas, deps = {}) {
       b.mat = { wall: c, trim: c, light: lamp, win: 0, W: 1, fh: 1, seed: [(t * 7) & 255, (t * 13) & 255, 0] };
       const P = k => [kit.C[o + k * 3], kit.C[o + k * 3 + 1], kit.C[o + k * 3 + 2]], kind = KIND_OF[name] ?? KIND.trim;
       const a = P(0), bb = P(1), cc = P(2), q = name === 'water' ? .12 : 1; b.tri(a, bb, cc, kind, [a[0] * q, a[2] * q], [bb[0] * q, bb[2] * q], [cc[0] * q, cc[2] * q]); }
+    /* лапы владельца (ладонь, палец-мост, ворота, спящая) — его модель, запечённая в позе из Three.js, вместо стержней */
+    for (const h of hands || []) { const c = h.color.map(v => Math.round(v * 255)); b.mat = { wall: c, trim: c, light: lamp, win: 0, W: 1, fh: 1, seed: [31, 77, 0] }; const C = h.C;
+      for (let o = 0; o < C.length; o += 9) { const a = [C[o], C[o + 1], C[o + 2]], bb = [C[o + 3], C[o + 4], C[o + 5]], cc = [C[o + 6], C[o + 7], C[o + 8]]; b.tri(a, bb, cc, KIND.trim, [a[0], a[2]], [bb[0], bb[2]], [cc[0], cc[2]]); } }
     return { x: -0.5, z: -0.5, simple: false, covered: false, data: new Uint8Array(b.raw, 0, b.n * TOWN_STRIDE).slice(), count: b.n, top: b.top, tris: b.n / 3, zguard: B.zguard };
   }
   function floorBelow(L, x, y, z) { const [i, j] = L.cellOf(x, z); let best = -1e9; for (const s of L.slabs(i, j)) { const t = L.top(s); if (t <= y + .05 && t > best) best = t; } if (best > -1e9) return best; const g = L.terrainH ? L.terrainH(x, z) : 0; return Math.max(g, L.waterY ?? -1e9); }

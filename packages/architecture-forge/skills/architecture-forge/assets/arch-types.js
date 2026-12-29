@@ -119,10 +119,11 @@ function bridge(L, T, a, b, kind, tag) { const ax = a.cj === b.cj, sg = Math.sig
   if (kind === 'finger') { /* палец-мост (Когти тумана, 2): окаменевший палец руки-гиганта лёг через пропасть — три фаланги, верх ровно по плите, суставы толще снизу, на конце коготь вниз; ладонь — глыба под первой скалой */
     const dx = Math.cos(yaw), dz = Math.sin(yaw), y = a.y, R0 = r.r(.95, 1.05), seg = [0, r.r(.36, .42), r.r(.68, .74), 1], look = r.of([M.stone, M.rock, M.plaster]);
     for (let k = 0; k < 3; k++) { const rr = R0 * (1 - k * .07), A = [lerp(x0, x1, seg[k]) - dx * .1, y - rr, lerp(z0, z1, seg[k]) - dz * .1], B = [lerp(x0, x1, seg[k + 1]) + dx * .1, y - rr, lerp(z0, z1, seg[k + 1]) + dz * .1];
-      const ph = L.part('root', { p: A, to: B, r: rr, sides: 10, mat: look, part: 'finger', solid: true, nodecor: true }); L.part('root', { p: [lerp(A[0], B[0], .12), y - rr * 1.02, lerp(A[2], B[2], .12)], to: [lerp(A[0], B[0], .3), y - rr * 1.02, lerp(A[2], B[2], .3)], r: rr * 1.06, sides: 10, mat: look, part: 'finger', solid: true, nodecor: true }); if (k) L.part('rock', { p: [A[0], y - rr * 2.25, A[2]], r: rr * 1.08, h: rr * 1.15, mat: look, part: 'knuckle', solid: true, nodecor: true, seed: hash(L.seed, k, 'kn') });
+      const ph = L.part('root', { p: A, to: B, r: rr, sides: 10, mat: look, part: 'finger', solid: true, nodecor: true, gm: 1 }); L.part('root', { p: [lerp(A[0], B[0], .12), y - rr * 1.02, lerp(A[2], B[2], .12)], to: [lerp(A[0], B[0], .3), y - rr * 1.02, lerp(A[2], B[2], .3)], r: rr * 1.06, sides: 10, mat: look, part: 'finger', solid: true, nodecor: true, gm: 1 }); if (k) L.part('rock', { p: [A[0], y - rr * 2.25, A[2]], r: rr * 1.08, h: rr * 1.15, mat: look, part: 'knuckle', solid: true, nodecor: true, gm: 1, seed: hash(L.seed, k, 'kn') });
       L.spot(k === 1 ? 'crack' : 'drip', [lerp(A[0], B[0], .5), y - rr * 1.6, lerp(A[2], B[2], .5)], [0, -1, 0], { part: ph.id, mat: look, why: k === 1 ? 'трещина в фаланге' : 'низ пальца' }); }
-    L.part('root', { p: [x1 - dx * .4, y - .5, z1 - dz * .4], to: [x1 + dx * .5, y - 2.6, z1 + dz * .5], r: .34, sides: 6, mat: M.dark, part: 'claw', solid: false, nodecor: true });
-    L.part('rock', { p: [x0 - dx * 1.2, y - 6, z0 - dz * 1.2], r: 2.4, h: 4.6, mat: look, part: 'palm', solid: true, nodecor: true, seed: hash(L.seed, 'palm')}); }
+    L.part('root', { p: [x1 - dx * .4, y - .5, z1 - dz * .4], to: [x1 + dx * .5, y - 2.6, z1 + dz * .5], r: .34, sides: 6, mat: M.dark, part: 'claw', solid: false, nodecor: true, gm: 1 });
+    const pr = L.part('rock', { p: [x0 - dx * 1.2, y - 6, z0 - dz * 1.2], r: 2.4, h: 4.6, mat: look, part: 'palm', solid: true, nodecor: true, gm: 1, seed: hash(L.seed, 'palm')});
+    /* с моделями: вся лапа владельца лежит ладонью вниз поперёк пропасти, по тыльной стороне идут, когти вцепились в дальнюю скалу */ pr.hand = { pose: 'bridge', pos: [x0 - dx * 1.4, y, z0 - dz * 1.4], yaw: Math.atan2(dx, dz), len: Math.hypot(x1 - x0, z1 - z0) + 2.6, seed: hash(L.seed, 'finger-hand', x0, z0) }; }
   if (kind === 'arch') { /* каменная арка под настилом: стена с полукруглым проёмом */ const H = 9, ar = L.part('archwall', { p: [px, ny - .6 - H, pz], s: [len + 1.2, H, 1.9], yaw, ow: len * .78, hs: H - len * .39 - .9, k: 12, mat: M.stone, part: 'arch', role: 'arch', age: .8 });
     L.part('rock', { p: [x0, -44, z0], r: 1.6, h: (ny - .6 - H + 44) / 1.02, flat: true, mat: M.stone, part: 'pier', solid: true, nodecor: true }); L.part('rock', { p: [x1, -44, z1], r: 1.6, h: (ny - .6 - H + 44) / 1.02, flat: true, mat: M.stone, part: 'pier', solid: true, nodecor: true });
     L.spot('drip', [px, ny - .6 - 1.2, pz], [0, -1, 0], { part: ar.id, wet: .9, why: 'свод арки' }); L.spot('nest', [px + Math.cos(yaw) * len * .35, ny - 3, pz + Math.sin(yaw) * len * .35], [-Math.sin(yaw), 0, Math.cos(yaw)], { part: ar.id, shelter: .9, why: 'пазуха арки' }); }
@@ -456,4 +457,50 @@ define('baths', { ru: 'Готические купальни', N: 34, style: 'ho
     const pr = L.part('box', { ...al, p: [ex, 0, z], s: [.36, h, 1.3], mat: M.wood, part: 'dolls', solid: true }); L.spot('ledge', [ex, h, z], [0, 1, 0], { part: pr.id, size: [.4, .2, 1.2], why: 'верх шкафа с куклами' }); }
   L.afterlight = { box: [x0 + .9, x1 - .9, z0 + .9, z1 - .9, H - 1.5], pool: { seed: id, S, ox, oz, mode }, dolls, why: 'оригиналы Afterlight: makeGothicPool и makeDollKit' };
   L.terrainH = () => -1.7 * S; L.edge = 'walls'; } });
+/* ===================================== 13. ТУМАННЫЙ ЛЕС С ЗАМКАМИ («Синий туман», NightForest_v9 владельца) =====================================
+   Мокрая тропа змейкой через лес его кривых деревьев, валуны у тропы, поляны с обломками кладки и фонарями; впереди в тумане — его крепость со шпилями,
+   по сторонам ещё 0–2 замка дальше. Края нет: за поляной лес густеет и уходит в туман. Деревья, валуны и замки рисуются его моделями (arch-models.js) */
+define('forest', { ru: 'Туманный лес с замками', N: 26, style: 'mist', build(L, T) { const r = L.r, N = L.N, cx = (N - 1) / 2;
+  const R0 = r.r(10.2, 11.6), ph = r.r(0, 6.28), edge = a => R0 + (fbm(Math.cos(a + ph) * 1.6 + 9, Math.sin(a + ph) * 1.6, L.seed) - .5) * 4.5, inside = (i, j) => Math.hypot(i - cx, j - cx) < edge(Math.atan2(j - cx, i - cx));
+  for (let i = 1; i < N - 1; i++) for (let j = 1; j < N - 1; j++) if (inside(i, j)) L.floor(i, j, 0, { kind: 'ground', mat: M.ground });
+  const near = (i, j) => { let best = null, bd = 1e9; for (let a = 1; a < N - 1; a++) for (let b = 1; b < N - 1; b++) if (L.at(a, b, 0)) { const d = (a - i) ** 2 + (b - j) ** 2; if (d < bd) { bd = d; best = [a, b]; } } return best; };
+  /* тропа: от края к замку, змейкой (1–3 изгиба), ширина 1–2 клетки */
+  const a0 = r.r(0, 6.283), a1 = a0 + Math.PI + r.r(-.7, .7), P0 = near(cx + Math.cos(a0) * (edge(a0) - 2), cx + Math.sin(a0) * (edge(a0) - 2)), P1 = near(cx + Math.cos(a1) * (edge(a1) - 2.2), cx + Math.sin(a1) * (edge(a1) - 2.2));
+  const bends = r.int(1, 3), amp = r.r(2, 4.5) * r.sign(), wide = r.yes(.45) ? 1.25 : .8, trail = new Set(), pts = [];
+  for (let k = 0; k <= 120; k++) { const t = k / 120, nx = -(P1[1] - P0[1]), nz = P1[0] - P0[0], nl = Math.hypot(nx, nz) || 1, off = Math.sin(t * Math.PI * bends) * amp * Math.sin(t * Math.PI), x = lerp(P0[0], P1[0], t) + nx / nl * off, z = lerp(P0[1], P1[1], t) + nz / nl * off; pts.push([x, z, t]);
+    for (let a = Math.floor(x - 2); a <= Math.ceil(x + 2); a++) for (let b = Math.floor(z - 2); b <= Math.ceil(z + 2); b++) if (Math.hypot(a - x, b - z) <= wide && L.at(a, b, 0)) trail.add(L.key(a, b)); }
+  const onTrail = (i, j) => trail.has(L.key(i, j)), dTrail = (i, j) => { let d = 9; for (const [x, z] of pts) d = Math.min(d, Math.hypot(i - x, j - z)); return d; };
+  for (const [x, z] of pts) { const s = L.at(Math.round(x), Math.round(z), 0); if (s) s.mat = M.soil; }
+  /* мокрая тропа как у владельца: светлее земли, пятнами, местами стоит вода; всё плоское */
+  for (let k = 0, last = null; k < pts.length; k++) { const [x, z] = pts[k], wx = L.x0 + (x + .5) * C, wz = L.z0 + (z + .5) * C; if (last && Math.hypot(wx - last[0], wz - last[1]) < 2.05) continue; last = [wx, wz]; /* пятна не накладываются: иначе плоскости спорят и мерцают */
+    L.part('puddle', { p: [wx, .01, wz], r: r.r(.72, .86), mat: M.soil, part: 'trail', solid: false, nodecor: true, wet: 1 });
+    if (r.yes(.18)) { const pd = L.part('puddle', { p: [wx + r.r(-.3, .3), .035, wz + r.r(-.3, .3)], r: r.r(.3, .5), mat: M.water, part: 'trail-water', solid: false, wet: 1 }); L.spot('foot', [wx, 0, wz], [0, 1, 0], { part: pd.id, wet: 1, size: [.8, .2, .8], why: 'лужа на тропе' }); } }
+  /* поляны вдоль тропы: отдых, обломки кладки, фонарь */
+  const clear = []; for (let k = 0; k < r.int(1, 3); k++) { const [x, z] = pts[Math.floor(pts.length * r.r(.22, .78))], rr = r.r(1.8, 2.8); clear.push([x, z, rr]); }
+  const inClear = (i, j) => clear.some(([x, z, rr]) => Math.hypot(i - x, j - z) < rr);
+  L.forest = { trees: [], rocks: [], keeps: [], why: 'модели владельца из NightForest_v9: кривые деревья, валуны, крепость со шпилями' };
+  /* деревья: не на тропе и не на полянах; густота по seed; между стволами хотя бы клетка; каждое — свой вид, рост, поворот, лёгкий наклон */
+  const dens = r.r(.18, .28), mix = r.shuffle ? r.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]) : [0, 1, 2, 3, 4, 5, 6, 7, 8], kinds = mix.slice(0, r.int(4, 7)), taken = new Set();
+  const tree = (x, z, y, s) => L.forest.trees.push({ x, y, z, t: r.of(kinds), s, yaw: r.r(0, 6.283), flip: r.yes(.5), sy: r.r(.88, 1.12), tilt: [r.r(-.05, .05), r.r(-.05, .05)] });
+  for (let i = 1; i < N - 1; i++) for (let j = 1; j < N - 1; j++) { const s = L.at(i, j, 0); if (!s || onTrail(i, j) || inClear(i, j) || dTrail(i, j) < 1.6 || !r.yes(dens)) continue;
+    let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1; b++) if (taken.has(L.key(i + a, j + b))) { ok = false; break; } if (!ok) continue;
+    taken.add(L.key(i, j)); s.blocked = true; tree(L.cx(i) + r.r(-.35, .35), L.cz(j) + r.r(-.35, .35), 0, r.r(.62, .95)); L.spot('foot', [L.cx(i) + 1, 0, L.cz(j)], [1, 0, 0], { size: [.8, .2, .8], why: 'корни у ствола' }); }
+  /* валуны у тропы: его камни, по 1 клетке, разные по размеру */
+  for (let k = 0, made = 0; k < 80 && made < r.int(5, 10); k++) { const i = r.int(2, N - 3), j = r.int(2, N - 3), s = L.at(i, j, 0); if (!s || s.blocked || onTrail(i, j) || inClear(i, j) || dTrail(i, j) > 3.2 || i === P0[0] && j === P0[1]) continue;
+    s.blocked = true; made++; L.forest.rocks.push({ x: L.cx(i), y: -.15, z: L.cz(j), t: r.int(0, 7), s: r.r(.45, .85), yaw: r.r(0, 6.283), flip: r.yes(.5) }); L.spot('foot', [L.cx(i), 0, L.cz(j) + .9], [0, 0, 1], { size: [1, .2, 1], why: 'у валуна' }); }
+  /* поляны: обломки стены и фонарь на столбе */
+  for (const [x, z, rr] of clear) { const i = Math.round(x), j = Math.round(z); L.spot('yard', [L.cx(i), 0, L.cz(j)], [0, 1, 0], { size: [rr * 1.6, 0, rr * 1.6], why: 'поляна у тропы' });
+    if (r.yes(.65)) { const a = r.r(0, 6.28), wi = Math.round(x + Math.cos(a) * (rr + .6)), wj = Math.round(z + Math.sin(a) * (rr + .6)), s = L.at(wi, wj, 0); if (s && !s.blocked && !onTrail(wi, wj)) { s.blocked = true; L.part('box', { p: [L.cx(wi), 0, L.cz(wj)], s: [r.r(1.4, 1.9), r.r(.8, 2.4), .45], yaw: r.r(0, 3.14), mat: M.stone, part: 'wall', role: 'wall', age: .95 }); L.spot('crack', [L.cx(wi), 1, L.cz(wj)], [0, 0, 1], { part: L.parts.length - 1, why: 'старая кладка в лесу' }); } }
+  }
+  /* фонари вдоль тропы: столб на клетке у обочины (клетка закрыта), свет тёплый */
+  const lamps = r.int(2, 4); for (let k = 1; k <= lamps; k++) { const [x, z] = pts[Math.floor(pts.length * k / (lamps + 1))]; let put = null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { const i = Math.round(x) + a * 2, j = Math.round(z) + b * 2, s = L.at(i, j, 0); if (s && !s.blocked && !onTrail(i, j)) { put = [i, j, s]; break; } }
+    if (!put) continue; const [i, j, s] = put; s.blocked = true; L.part('box', { p: [L.cx(i), 0, L.cz(j)], s: [.12, 2.7, .12], mat: M.metal, part: 'post', solid: false, nodecor: true }); T.lamp(L, L.cx(i), 2.75, L.cz(j), { hang: 0, power: 1.05 }); }
+  L.marks.start = [P0[0], P0[1], 0]; L.marks.goal = [P1[0], P1[1], 0]; { const [x, z] = clear[0] || pts[60]; L.marks.rest = [Math.round(x), Math.round(z), 0]; }
+  /* замки в тумане: главный — за концом тропы, к ней воротами; ещё 0–2 дальше по сторонам; масштаб и поворот по seed */
+  const gx = L.cx(P1[0]), gz = L.cz(P1[1]), ccx = L.cx(Math.round(cx)), ccz = L.cz(Math.round(cx)), dx = gx - ccx, dz = gz - ccz, dl = Math.hypot(dx, dz) || 1, kd = r.r(9, 14);
+  const kx = gx + dx / dl * kd, kz = gz + dz / dl * kd; L.forest.keeps.push({ x: kx, y: -.3, z: kz, s: r.r(.62, .85), yaw: Math.atan2(gx - kx, gz - kz) + r.r(-.25, .25) });
+  for (let k = 0, n = r.int(0, 2); k < n; k++) { const a = Math.atan2(dz, dx) + r.sign() * r.r(.9, 2.2), d = r.r(40, 58), x = ccx + Math.cos(a) * d, z = ccz + Math.sin(a) * d; L.forest.keeps.push({ x, y: -.5, z, s: r.r(.5, 1), yaw: Math.atan2(ccx - x, ccz - z), flip: r.yes(.5) }); }
+  /* лес до горизонта: за краем поляны стволы гуще и уходят в туман; на линии взгляда к главному замку — просвет */
+  const ka = Math.atan2(kz - ccz, kx - ccx); for (let k = 0, n = r.int(18, 25); k < n; k++) { const a = r.r(0, 6.283), da = Math.atan2(Math.sin(a - ka), Math.cos(a - ka)); if (Math.abs(da) < .32) continue; const d = (edge(a) + r.r(1.2, 8)) * C, x = ccx + Math.cos(a) * d, z = ccz + Math.sin(a) * d, [i, j] = L.cellOf(x, z); if (L.slabs(i, j).some(t => !t.blocked)) continue; tree(x, z, -.1, r.r(.7, 1.1)); }
+  L.terrainH = (x, z) => -.06 + hillsLow(40, L.seed, -.06, 14)(x, z) + .02; L.terrainMat = M.ground; L.edge = 'hills'; } });
 })();
