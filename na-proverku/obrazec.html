@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Афтерлайт хоррор 2 — до и после</title>
+<meta name="claude:search" content="Interactive 3D horror scene: an abandoned pool hall at night, shown before (plain boxes) and after processing. One button switches between them, a menu turns each effect on or off, a drag looks around. Stone masonry, leaded glass vault, gear machine, lanterns, water reflections, moonlight, rain. WebGL, Three.js, dark cinematic mood.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{height:100%;margin:0;background:#07121b;overflow:hidden;position:fixed;inset:0;touch-action:none;overscroll-behavior:none;font:15px/1.4 system-ui,sans-serif;color:#dfe8ec}
+canvas{display:block;touch-action:none}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 60% 35%,#1c3245,#0a1520 55%,#050d15);transition:opacity 1s;z-index:5}
+#wait.off{opacity:0;pointer-events:none}
+.ib{position:fixed;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff2a;background:#0b1820b0;display:grid;place-items:center;cursor:pointer;z-index:4;-webkit-tap-highlight-color:transparent}
+.ib svg{width:26px;height:26px;stroke:#e8d7b8;fill:none;stroke-width:1.8;stroke-linecap:round}
+#menuB{top:14px;right:14px}#cmp{bottom:22px;right:14px;width:64px;height:64px}#scare{bottom:22px;right:90px}
+#cmp.after svg{stroke:#ffb36b}
+#menu{position:fixed;top:70px;right:14px;width:min(300px,calc(100vw - 28px));max-height:calc(100vh - 170px);overflow:auto;background:#0b1820ee;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px;z-index:4;display:none}
+#menu.on{display:block}
+#menu label{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff10;cursor:pointer}
+#menu input{width:20px;height:20px;accent-color:#ffb36b}
+#menu small{display:block;color:#9fb3bb;font-size:13px}
+#tag{position:fixed;left:14px;bottom:26px;z-index:4;pointer-events:none;opacity:.0;transition:opacity .4s}
+#tag svg{width:34px;height:34px}
+</style></head><body>
+<div id="wait"><svg viewBox="0 0 200 200" width="140" fill="none"><circle cx="100" cy="100" r="80" stroke="#22394a" stroke-width="10"/><circle id="ring" cx="100" cy="100" r="80" stroke="#e59a4a" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="5 100" transform="rotate(-90 100 100)"/></svg></div>
+<button class="ib" id="menuB" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="ib after" id="cmp" aria-label="До и после"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7l-2 5 2 5"/><path d="M19 7l2 5-2 5"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button class="ib" id="scare" aria-label="Испуг"><svg viewBox="0 0 24 24"><path d="M12 3c4 0 7 3 7 7v9l-2.3-1.6L14.4 19 12 17.4 9.6 19l-2.3-1.6L5 19v-9c0-4 3-7 7-7z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg></button>
+<div id="menu"></div>
+<script>
+/* «Афтерлайт хоррор» — подключаемый слой атмосферы для игр на Three.js (r150+).
+ * Приёмы взяты из эталонов владельца: Башни 1–3 и Затопленный город (см. references/PRIEMY.md).
+ * Подключение:
+ *   const AH = AfterlightHorror.apply(THREE, renderer, scene, camera, { mood:'pool', lamps:[...], windows:[...] });
+ *   в цикле вместо renderer.render(scene, camera):   AH.render(dt);
+ * Всё живёт в своей функции (не трогает глобальные t, P, g...), игра работает как прежде:
+ * слой только добавляет объекты, дописывает в материалы и рисует кадр через пост-обработку.
+ */
+(function (root) {
+  'use strict';
+
+  // ---------- настроения: цвета и сила (из эталонов) ----------
+  const MOODS = {
+    tower:  { sky: [0x2b4559, 0x08131f], fog: 0x182b39, fogD: .028, hemi: [0xa0b4cc, 0x242731, .58], moon: [0x9dd0ff, 1.9], lamp: 0xffa961, exp: .95, grime: .9, wet: .7, moss: .5, caust: 0, mist: .25, rain: 1 },
+    flood:  { sky: [0x26394a, 0x050d15], fog: 0x263745, fogD: .016, hemi: [0xb3c8d4, 0x4b4a40, .9], moon: [0xb6d6ed, 1.35], lamp: 0xffb37a, exp: 1.03, grime: 1, wet: 1, moss: .7, caust: .35, mist: .45, rain: 1 },
+    abyss:  { sky: [0x0d3346, 0x03121c], fog: 0x082431, fogD: .045, hemi: [0x77a7ae, 0x30241e, .91], moon: [0x4ca5d7, 1.6], lamp: 0xffa668, exp: 1.08, grime: .8, wet: .6, moss: .8, caust: .6, mist: .6, rain: 0 },
+    pool:   { sky: [0x2a4352, 0x07121b], fog: 0x15252f, fogD: .034, hemi: [0x9fb9c6, 0x262829, .62], moon: [0xa6d8f2, 1.7], lamp: 0xffb070, exp: 1.2, grime: 1, wet: .9, moss: .6, caust: .55, mist: .3, rain: .6 },
+    greenhouse: { sky: [0x2f4a55, 0x0a1418], fog: 0x1e3134, fogD: .026, hemi: [0xa7c4bc, 0x2b2a22, .7], moon: [0xb9e2e8, 1.6], lamp: 0xffb878, exp: 1.0, grime: .8, wet: .8, moss: 1, caust: .2, mist: .55, rain: 1 }
+  };
+
+  const isPhone = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) || (typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600);
+
+  // общий GLSL-шум (без pow от минуса: безопасно для iPhone)
+  const NOISE = `
+float ahH(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float ahN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(ahH(i),ahH(i+vec3(1,0,0)),f.x),mix(ahH(i+vec3(0,1,0)),ahH(i+vec3(1,1,0)),f.x),f.y),mix(mix(ahH(i+vec3(0,0,1)),ahH(i+vec3(1,0,1)),f.x),mix(ahH(i+vec3(0,1,1)),ahH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float ahH2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float ahN2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(ahH2(i),ahH2(i+vec2(1,0)),f.x),mix(ahH2(i+vec2(0,1)),ahH2(i+1.),f.x),f.y);}
+`;
+
+  // =====================================================================================
+  // 1. ТЕКСТУРЫ КОДОМ НА ВИДЕОКАРТЕ (М2): печём 1 раз, rgb = цвет-множитель (среднее ≈ .5), a = высота
+  // =====================================================================================
+  const BAKE = {
+    // N(kx,ky,o): бесшовный шум с целыми частотами kx,ky (o — сдвиг зерна)
+    stone: `vec2 q=uv*4.;vec2 i=floor(q),f=fract(q);float d1=9.,d2=9.;float id=0.;
+      for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=i+g;vec2 w=mod(c,4.);vec2 o=g+.12+.76*vec2(hh(w+seed),hh(w+seed+7.))-f;float d=length(o*vec2(1.,1.25));if(d<d1){d2=d1;d1=d;id=hh(w+seed+19.);}else if(d<d2)d2=d;}
+      float edge=d2-d1;float mortar=1.-smoothstep(.03,.09,edge+(N(24.,24.,1.)-.5)*.05);
+      float chip=smoothstep(.62,.8,N(9.,9.,id*7.))*(1.-mortar);
+      vec3 st=mix(vec3(.47,.44,.38),vec3(.62,.57,.5),id)*(.85+.3*N(14.,14.,2.));st=mix(st,vec3(.36,.37,.35),chip*.5);
+      col=mix(st,vec3(.3,.32,.3),mortar);h=(1.-mortar)*(.75+.25*N(30.,30.,3.))-chip*.25;`,
+    plaster: `float n=N(3.,3.,1.)*.6+N(9.,9.,2.)*.3+N(27.,27.,3.)*.1;float flake=smoothstep(.52,.56,n);
+      vec2 b=uv*vec2(4.,8.);b.x+=floor(b.y)*.5;vec2 bf=fract(b);float brick=smoothstep(.03,.08,min(min(bf.x,1.-bf.x),min(bf.y,1.-bf.y)));
+      vec3 pl=mix(vec3(.66,.63,.56),vec3(.8,.77,.7),N(6.,6.,4.))*(.9+.2*N(40.,40.,5.));
+      vec3 br=mix(vec3(.33,.31,.29),mix(vec3(.5,.37,.3),vec3(.62,.46,.36),hh(mod(floor(b),vec2(4.,8.)))),brick);
+      float rim=smoothstep(.5,.56,n)-smoothstep(.56,.62,n);
+      col=mix(pl,br,flake);col*=1.-.35*rim;h=mix(.85+.1*N(50.,50.,6.),.35*brick,flake)+rim*.1;`,
+    tile: `vec2 q=uv*8.;vec2 i=floor(q),f=fract(q);float gr=smoothstep(.02,.06,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
+      float t=hh(mod(i,8.)+seed);float miss=step(.93,t);float crack=1.-smoothstep(.0,.02,abs(N(13.,13.,t)*1.4-.7+(f.x-f.y)*.08));
+      vec3 tc=mix(vec3(.62,.72,.72),vec3(.76,.82,.8),t)*(.94+.12*N(60.,60.,1.));
+      float stain=smoothstep(.45,.8,N(6.,2.,3.));tc=mix(tc,tc*vec3(.75,.68,.55),stain*.6);
+      vec3 under=vec3(.35,.33,.3)*(.8+.4*N(30.,30.,2.));
+      col=mix(vec3(.38,.38,.35),tc,gr);col=mix(col,under,miss);col*=1.-crack*.5*gr;h=gr*(1.-miss)*.9+.05-crack*.2;`,
+    rust: `float n=N(3.,3.,1.)*.55+N(7.,7.,2.)*.3+N(21.,21.,3.)*.15;float streak=N(18.,2.,4.);
+      float r=smoothstep(.5,.68,n+streak*.25-.1);float pit=smoothstep(.72,.8,N(55.,55.,5.))*r;
+      vec3 paint=mix(vec3(.42,.5,.5),vec3(.55,.6,.58),N(5.,5.,6.));vec3 ru=mix(vec3(.34,.2,.13),vec3(.6,.36,.2),N(30.,30.,7.));
+      col=mix(paint,ru,r);col=mix(col,vec3(.25,.15,.1),pit);col*=1.-.25*smoothstep(.55,.9,streak)*(1.-r);h=1.-r*.3-pit*.4;`,
+    wood: `vec2 q=uv*vec2(1.,6.);float board=floor(q.y);float g=N(40.,12.,board*7.)*.6+N(120.,36.,board)*.4;
+      float seam=smoothstep(.0,.04,min(fract(q.y),1.-fract(q.y)));vec3 w=mix(vec3(.3,.2,.13),vec3(.55,.4,.28),g)*(.8+.4*hh(vec2(board,seed)));
+      col=w*seam+vec3(.12,.09,.07)*(1.-seam);h=seam*(.6+.4*g);`
+  };
+
+  function bakeTexture(THREE, renderer, kind, { size = 512, seed = 1 } = {}) {
+    const body = BAKE[kind] || BAKE.stone;
+    const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false });
+    rt.texture.colorSpace = THREE.NoColorSpace;
+    // бесшовность: шум периодический (сетка шума повторяется на границе квадрата)
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { seed: { value: seed * 13.37 } },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `precision highp float;varying vec2 vUv;uniform float seed;
+float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float N(float kx,float ky,float o){vec2 k=vec2(kx,ky);vec2 p=vUv*k;vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=mod(i,k),b=mod(i+1.,k);float s=seed+o*1.618;
+  return mix(mix(hh(a+s),hh(vec2(b.x,a.y)+s),f.x),mix(hh(vec2(a.x,b.y)+s),hh(b+s),f.x),f.y);}
+void main(){vec2 uv=vUv;vec3 col=vec3(.5);float h=.5;${body}
+  gl_FragColor=vec4(clamp(col,0.,1.),clamp(h,0.,1.));}`,
+      depthTest: false, depthWrite: false
+    });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
+    const sc = new THREE.Scene(); sc.add(q);
+    const cam = new THREE.Camera();
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.setRenderTarget(prev);
+    mat.dispose(); q.geometry.dispose();
+    return rt;
+  }
+
+  // =====================================================================================
+  // 2. СЛОЙ ПОГОДЫ В МАТЕРИАЛАХ ИГРЫ (М4, М5, Н3, Н5, Н9): грязь, подтёки, мокрость, линия воды, мох,
+  //    текстура и рельеф по мировым координатам (UV игры не нужны), каустики у воды, низкий туман.
+  // =====================================================================================
+  function patchMaterial(mat, U, opt = {}) {
+    if (!mat || !(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return;
+    mat.userData.ahU = U; // повторный apply: новые переменные, перекомпиляция
+    if (mat.userData.ahPatched) { mat.needsUpdate = true; return; }
+    mat.userData.ahPatched = true;
+    const std = !!mat.isMeshStandardMaterial;
+    const texKind = opt.tex || mat.userData.ahTex || null;
+    const local = !!(opt.local || mat.userData.ahLocal);
+    const prevCompile = mat.onBeforeCompile; const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
+    mat.onBeforeCompile = (sh, r) => {
+      if (prevCompile) prevCompile.call(mat, sh, r);
+      const U2 = mat.userData.ahU || U; const hasTex = !!(texKind && U2['ahT_' + texKind]);
+      for (const k of Object.keys(U2)) if (k !== '__id') sh.uniforms[k] = U2[k];
+      if (texKind && U2['ahT_' + texKind]) { sh.uniforms.ahTex = U2['ahT_' + texKind]; sh.uniforms.ahTexScale = { value: opt.scale || mat.userData.ahScale || 1.4 }; }
+      sh.vertexShader = 'varying vec3 vAhW;varying vec3 vAhN;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  vec4 ahWP=vec4(transformed,1.);
+  ${local ? '' : '#ifdef USE_INSTANCING\n ahWP=instanceMatrix*ahWP;\n#endif\n ahWP=modelMatrix*ahWP;'}
+  vAhW=ahWP.xyz; vAhN=normalize(mat3(modelMatrix)*objectNormal);`);
+      let fs = sh.fragmentShader;
+      const head = `varying vec3 vAhW;varying vec3 vAhN;uniform vec4 ahWaterBox;uniform float ahGrime,ahWet,ahMoss,ahFloorY,ahWaterY,ahCaust,ahMist,ahTime,ahOn;uniform vec3 ahMistCol;
+${hasTex ? 'uniform sampler2D ahTex;uniform float ahTexScale;' : ''}
+${NOISE}
+float ahWetK=0.,ahHgt=0.,ahFw=0.;
+`;
+      fs = head + fs;
+      // цвет: текстура трипланаром + погода
+      fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
+if(ahOn>.5){
+ vec3 p=vAhW; vec3 an=abs(normalize(vAhN)); ahFw=length(fwidth(p));
+ float vert=1.-an.y;
+ ${hasTex ? `vec3 bw=pow(an,vec3(4.));bw/=(bw.x+bw.y+bw.z+1e-4);
+ vec4 tx=texture2D(ahTex,p.zy/ahTexScale)*bw.x+texture2D(ahTex,p.xz/ahTexScale)*bw.y+texture2D(ahTex,p.xy/ahTexScale)*bw.z;
+ diffuseColor.rgb*=mix(vec3(1.),tx.rgb*1.9,.6); ahHgt=tx.a;` : ''}
+ float fine=1.-smoothstep(.02,.09,ahFw*24.);
+ float macro=ahN(p*1.6)*.62+ahN(p*6.)*.27+ahN(p*24.)*.11*fine;
+ float trail=ahN(p*vec3(8.2,.45,8.2))*ahN(p*vec3(2.,1.4,2.));
+ diffuseColor.rgb*=mix(1.,.70+.44*macro+.18*smoothstep(.23,.61,macro),ahGrime);
+ diffuseColor.rgb*=1.-.24*smoothstep(.30,.61,trail)*vert*ahGrime;
+ float h=p.y-ahFloorY; float damp=1.-smoothstep(0.,.5,h);
+ float wl=(1.-smoothstep(.005,.04,abs(p.y-ahWaterY)))*vert;
+ float floorWet=step(.7,an.y)*smoothstep(.35,0.,h)*smoothstep(.35,.7,ahN(p*vec3(.9,1.,.9)+3.));
+ ahWetK=clamp(ahWet*max(damp*vert*.8,floorWet),0.,1.);
+ diffuseColor.rgb*=1.-ahWet*(.2*damp*vert+.14*wl)-.22*ahWetK;
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.92,.76),ahMoss*.45*smoothstep(.32,.58,trail+.15*damp)*smoothstep(1.8,0.,h));
+ float g=(ahN(p*103.)-.5)*.69+(ahN(p*257.+7.)-.5)*.31; diffuseColor.rgb*=1.+g*.22*(1.-smoothstep(.002,.009,ahFw));
+}`);
+      if (std) fs = fs.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+if(ahOn>.5){ roughnessFactor=mix(roughnessFactor,roughnessFactor*.28+.04,ahWetK); ${hasTex ? 'roughnessFactor=clamp(roughnessFactor+(.5-ahHgt)*.25,.05,1.);' : ''} }`);
+      if (hasTex) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if(ahOn>.5){ float H=ahHgt*.012*(1.-smoothstep(.004,.02,ahFw))*(1.-.6*ahWetK);
+ vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1)*faceDirection;
+ vec3 gr=sign(det)*(dFdx(H)*r1+dFdy(H)*r2); if(abs(det)>1e-11) normal=normalize(abs(det)*normal-gr); }`);
+      // каустики: свет от воды пляшет на стенах у воды (Н5)
+      fs = fs.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+if(ahOn>.5&&ahCaust>0.){ vec3 p=vAhW; float vv=1.-abs(normalize(vAhN).y); vec2 wq=max(vec2(ahWaterBox.x,ahWaterBox.z)-p.xz,p.xz-vec2(ahWaterBox.y,ahWaterBox.w)); float inBox=1.-smoothstep(0.,1.8,max(wq.x,wq.y)); float band=inBox*vv*smoothstep(-1.4,-.1,p.y-ahWaterY)*(1.-smoothstep(.05,1.3,p.y-ahWaterY));
+ vec2 q=p.xz*1.7+vec2(p.y*.6,-p.y*.4); float t=ahTime*.55;
+ float c1=abs(sin(q.x*2.3+sin(q.y*1.9+t)+t*.8)+sin(q.y*2.7+sin(q.x*1.6-t*.9)-t*.6));
+ float c2=abs(sin(q.x*3.9-sin(q.y*3.1-t*1.1))+sin(q.y*3.3+sin(q.x*2.8+t*1.2)));
+ float c=pow(max(0.,1.-min(c1,c2)*.55),6.);
+ totalEmissiveRadiance+=vec3(.3,.55,.6)*c*band*ahCaust*.3; }`);
+      // низкий туман у пола/воды (Н9) поверх обычного тумана
+      fs = fs.replace('#include <fog_fragment>', `#include <fog_fragment>
+if(ahOn>.5&&ahMist>0.){ float d=length(vAhW-cameraPosition); float m=ahMist*exp(-max(vAhW.y-ahFloorY,0.)*1.7)*(1.-exp(-d*.09))*(.75+.25*ahN(vAhW*.35+vec3(ahTime*.05,0.,ahTime*.03)));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,ahMistCol,clamp(m,0.,.8)); }`);
+      sh.fragmentShader = fs;
+    };
+    mat.customProgramCacheKey = () => prevKey() + '|ah1-' + ((mat.userData.ahU || U).__id || 0) + (texKind && (mat.userData.ahU || U)['ahT_' + texKind] ? texKind : '') + (local ? 'L' : '');
+    mat.needsUpdate = true;
+  }
+
+  // =====================================================================================
+  // 3. ОБЪЕКТЫ АТМОСФЕРЫ
+  // =====================================================================================
+  function makeSky(THREE, U, mood) {
+    const m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { ahTime: U.ahTime, flash: U.ahFlash, low: { value: new THREE.Color(mood.sky[0]) }, high: { value: new THREE.Color(mood.sky[1]) }, moon: { value: new THREE.Vector3(-.33, .34, -1).normalize() } },
+      vertexShader: 'varying vec3 dir;void main(){dir=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
+      fragmentShader: `varying vec3 dir;uniform float ahTime,flash;uniform vec3 low,high,moon;${NOISE}
+void main(){vec3 d=normalize(dir);float y=d.y;vec2 q=d.xz*5./(.44+max(.05,y))+vec2(ahTime*.012,0.);
+float c=.53*ahN2(q)+.25*ahN2(q*2.4)+.15*ahN2(q*5.1)+.07*ahN2(q*10.);
+vec3 base=mix(low,high,smoothstep(-.05,.75,y));base*=mix(.42,1.,smoothstep(.31,.65,c));
+float mn=max(0.,dot(d,moon));base+=vec3(.38,.5,.61)*pow(mn,70.)*.6+vec3(.12,.17,.21)*pow(mn,6.)*.3*c;
+base+=vec3(.5,.6,.75)*flash*(.35+.65*smoothstep(.3,.7,c));
+gl_FragColor=vec4(base,1.);}`
+    });
+    const s = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), m);
+    s.name = 'AH небо'; s.frustumCulled = false; s.renderOrder = -1000;
+    return s;
+  }
+
+  function makeRain(THREE, U, count, area) {
+    const pos = new Float32Array(count * 6), seed = new Float32Array(count * 8);
+    for (let i = 0; i < count; i++) {
+      const s = [Math.random(), Math.random(), Math.random(), .18 + Math.random() * .46, 2.9 + Math.random() * 2.3];
+      for (let e = 0; e < 2; e++) { seed.set([s[0], s[1], s[2], e], (i * 2 + e) * 4); }
+      // скорость и длина — во втором атрибуте
+    }
+    const sp = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) { const L = .18 + Math.random() * .46, v = 6 + Math.random() * 4; sp.set([L, v], i * 4); sp.set([L, v], i * 4 + 2); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+    g.setAttribute('aSp', new THREE.BufferAttribute(sp, 2));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: true,
+      uniforms: Object.assign({ ahTime: U.ahTime, amin: { value: new THREE.Vector3(...(area ? area.min : [-1e5, -1e5, -1e5])) }, amax: { value: new THREE.Vector3(...(area ? area.max : [1e5, 1e5, 1e5])) }, rainK: U.ahRain }, THREE.UniformsLib.fog),
+      vertexShader: `attribute vec4 aSeed;attribute vec2 aSp;uniform float ahTime,rainK;uniform vec3 amin,amax;varying float vA;
+#include <fog_pars_vertex>
+void main(){float S=16.,H=12.;vec3 c=cameraPosition;
+vec2 xz=mod(aSeed.xy*S-c.xz,S)-S*.5+c.xz;float y=mod(aSeed.z*H-ahTime*aSp.y,H)+c.y-H*.4;
+float wind=sin(ahTime*.22+aSeed.x*6.)*.09;vec3 p=vec3(xz.x+y*.13,y,xz.y);
+if(aSeed.w>.5)p+=vec3(-.13*aSp.x+wind,-aSp.x,0.)*1.;
+float inside=step(amin.x,p.x)*step(p.x,amax.x)*step(amin.y,p.y)*step(p.y,amax.y)*step(amin.z,p.z)*step(p.z,amax.z);
+float keep=step(fract(aSeed.x*91.7),rainK);
+vA=inside*keep;vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+      fragmentShader: `varying float vA;
+#include <fog_pars_fragment>
+void main(){if(vA<.5)discard;gl_FragColor=vec4(.62,.72,.82,.28);
+#include <fog_fragment>
+gl_FragColor.a*=1.-fogFactor;}`
+    });
+    const l = new THREE.LineSegments(g, m); l.frustumCulled = false; l.name = 'AH дождь';
+    return l;
+  }
+
+  function makeShaft(THREE, U, { from, to, radius = 1, top = .06, kind = 'cone', color = 0xffc58a, power = 1, fan = 0, blades = 5 }) {
+    const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), len = a.distanceTo(b);
+    const seg = kind === 'window' ? 4 : 24;
+    const g = new THREE.CylinderGeometry(top, radius, len, seg, 1, true);
+    g.translate(0, -len / 2, 0); // вершина в 0, вниз по -Y
+    if (kind === 'window') g.rotateY(Math.PI / 4);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+      uniforms: { ahTime: U.ahTime, col: { value: new THREE.Color(color) }, power: { value: power }, len: { value: len }, fan: { value: fan }, blades: { value: blades }, ahLamp: U.ahLampK, scare: U.ahScare },
+      vertexShader: `varying vec3 vL;varying vec3 vW;varying vec3 vN;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `uniform float ahTime,power,len,fan,blades,ahLamp,scare;uniform vec3 col;varying vec3 vL;varying vec3 vW;varying vec3 vN;${NOISE}
+void main(){float v=clamp(-vL.y/len,0.,1.);vec3 V=normalize(cameraPosition-vW);float edge=smoothstep(.02,.4,abs(dot(normalize(vN),V)));
+float dust=.55+.45*ahN(vW*1.3+vec3(0.,-ahTime*.12,ahTime*.07))*ahN(vW*3.1+vec3(ahTime*.05,0.,0.));
+float ang=atan(vL.x,vL.z);float streak=.45+.55*ahN(vec3(ang*7.,v*1.2-ahTime*.03,1.7))*ahN(vec3(ang*17.,v*.6,5.3));
+float a=power*edge*pow(1.-v,1.3)*smoothstep(0.,.06,v)*dust*streak;
+if(fan>0.){a*=.25+.75*smoothstep(-.15,.35,sin(ang*blades+ahTime*fan));}
+float dc=length(cameraPosition-vW);a*=smoothstep(.5,3.2,dc);a*=mix(1.,ahLamp,.85)*(1.-.7*scare);
+gl_FragColor=vec4(col*a*.3,1.);}`
+    });
+    const mesh = new THREE.Mesh(g, m); mesh.name = 'AH луч'; mesh.position.copy(a);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), b.clone().sub(a).normalize());
+    mesh.renderOrder = 10;
+    return mesh;
+  }
+
+  function makeDust(THREE, U, count, centers) {
+    const p = new Float32Array(count * 3), s = new Float32Array(count);
+    for (let i = 0; i < count; i++) { const c = centers[i % centers.length]; p.set([c[0] + (Math.random() - .5) * c[3] * 2, c[1] + (Math.random() - .5) * c[3] * 1.6, c[2] + (Math.random() - .5) * c[3] * 2], i * 3); s[i] = Math.random(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { ahTime: U.ahTime, lamps: U.ahLampPos, lampCol: U.ahLampCol, px: U.ahPx },
+      vertexShader: `attribute float aS;uniform float ahTime,px;uniform vec4 lamps[4];varying float vB;
+void main(){vec3 q=position;float t=ahTime*(.15+aS*.2);q+=vec3(sin(t+aS*40.)*.25,sin(t*.7+aS*17.)*.18,cos(t*.9+aS*29.)*.25);
+float b=.08;for(int i=0;i<4;i++){float d=distance(q,lamps[i].xyz);b+=lamps[i].w*exp(-d*d*.35);}
+vB=b*(.5+.5*sin(ahTime*1.7+aS*60.));vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp((.012+aS*.02)*px/-mv.z,1.,6.);}`,
+      fragmentShader: `varying float vB;void main(){vec2 c=gl_PointCoord-.5;float a=exp(-dot(c,c)*14.);gl_FragColor=vec4(vec3(1.,.86,.66)*a*vB*.55,1.);}`
+    });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.name = 'AH пыль'; return pts;
+  }
+
+  function glowTexture(THREE) {
+    // ореол рисуется шейдером на маленькой цели не нужен — делаем Sprite с ShaderMaterial
+    return null;
+  }
+
+  function makeGlow(THREE, U, pos, color, size) {
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+      uniforms: { col: { value: new THREE.Color(color) }, k: U.ahLampK, scare: U.ahScare },
+      vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);mv.xy+=position.xy;gl_Position=projectionMatrix*mv;}',
+      fragmentShader: 'uniform vec3 col;uniform float k,scare;varying vec2 v;void main(){float d=length(v);float a=(exp(-d*7.)*1.1+exp(-d*2.6)*.25)*(1.-smoothstep(.7,1.,d));gl_FragColor=vec4(col*a*k*(1.-.8*scare),1.);}'
+    });
+    const g = new THREE.PlaneGeometry(size, size);
+    const me = new THREE.Mesh(g, m); me.position.set(...pos); me.name = 'AH ореол'; me.renderOrder = 11; return me;
+  }
+
+  function makePuddle(THREE, U, { x, y, z, r = 1.2, sx = 1, sz = 1, seed = 1, full = false }) {
+    const g = new THREE.PlaneGeometry(r * 2 * sx, r * 2 * sz, 1, 1); g.rotateX(-Math.PI / 2);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2,
+      uniforms: Object.assign({ ahTime: U.ahTime, lamps: U.ahLampPos, lampCol: U.ahLampCol, moonDir: U.ahMoonDir, skyLow: U.ahSkyLow, skyHigh: U.ahSkyHigh, rainK: { get value() { return U.ahRain.value * U.ahDrip.value; } }, seed: { value: seed }, flash: U.ahFlash, full: { value: full ? 1 : 0 }, deep: { value: new THREE.Color(full ? 0x0a2a30 : 0x03070a) } }, THREE.UniformsLib.fog),
+      vertexShader: `varying vec3 wp;varying vec2 vUv;
+#include <fog_pars_vertex>
+void main(){vUv=uv*2.-1.;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+      fragmentShader: `uniform float ahTime,rainK,seed,flash;uniform vec3 deep;uniform vec4 lamps[4];uniform vec3 lampCol[4];uniform vec3 moonDir,skyLow,skyHigh;varying vec3 wp;varying vec2 vUv;${NOISE}
+#include <fog_pars_fragment>
+float ring(vec2 p){vec2 cell=p*2.7,i=floor(cell),f=fract(cell);float res=0.;for(int j=0;j<=1;j++)for(int k=0;k<=1;k++){vec2 off=vec2(float(j)*(f.x<.5?-1.:1.),float(k)*(f.y<.5?-1.:1.)),id=i+off;
+ float s=ahH2(id+31.7);vec2 c=vec2(ahH2(id+7.),ahH2(id-12.));float per=1.3+s*1.8;float age=mod(ahTime+ahH2(id+17.)*per,per);float dist=length(f-off-c)/2.7;float dl=dist-(.32+.24*ahH2(id+51.))*age;
+ float env=exp(-pow(dl/.02,2.)-age*3.2)*smoothstep(0.,.055,age)*(1.-smoothstep(.49,.78,age));res+=env*cos(dl*115.)*step(.37,s);}return res;}
+uniform float full;
+void main(){float edge=length(vUv)+(ahN2(vUv*2.3+seed)-.5)*.55+(ahN2(vUv*7.+seed)-.5)*.12;float a=full>.5?1.:1.-smoothstep(.62,.86,edge);if(a<.01)discard;
+vec2 p=wp.xz;float e=.0006;float r0=ring(p)*rainK;vec2 gr=vec2(ring(p+vec2(e,0.))-r0,ring(p+vec2(0.,e))-r0)/e*.0011*rainK;
+gr+=vec2(sin(p.x*7.+ahTime*1.3),cos(p.y*6.-ahTime*1.1))*.004;
+vec3 N=normalize(vec3(-gr.x,1.,-gr.y));vec3 V=normalize(cameraPosition-wp);float nv=max(0.,dot(N,V));float fr=.02+.98*pow(1.-nv,5.);
+vec3 R=reflect(-V,N);vec3 sky=mix(skyLow,skyHigh,smoothstep(0.,.7,R.y))*1.3+vec3(.6,.7,.8)*flash;
+vec3 C=mix(deep*(1.+.5*sin(ahTime*.3+wp.x)),sky,fr*.85+.08);
+for(int i=0;i<4;i++){vec3 ld=lamps[i].xyz-wp;float d2=dot(ld,ld);vec3 l=normalize(ld),h=normalize(l+V);
+ vec2 al=normalize(l.xz+1e-4),cr=vec2(-al.y,al.x);vec3 T=h-N*dot(N,h);float lx=dot(T.xz,cr),ly=dot(T.xz,al);
+ float br=smoothstep(.35,.88,ahN2(vec2(dot(p,cr)*8.7,dot(p,al)*25.3)+vec2(-ahTime*.13,ahTime*.08)))*.6+.4;
+ C+=lampCol[i]*lamps[i].w*exp(-.5*pow(lx/.06,2.)-.5*pow(ly/.23,2.))/(1.+d2*.12)*br*pow(max(0.,dot(N,h)),5.)*1.4;}
+{vec3 h=normalize(moonDir+V);vec2 al=normalize(moonDir.xz+1e-4),cr=vec2(-al.y,al.x);vec3 T=h-N*dot(N,h);float lx=dot(T.xz,cr),ly=dot(T.xz,al);
+ C+=vec3(.6,.75,.86)*exp(-.5*pow(lx/.045,2.)-.5*pow(ly/.18,2.))*pow(max(0.,dot(N,h)),5.)*.5;}
+gl_FragColor=vec4(C,full>.5?.94:a*.92);
+#include <fog_fragment>
+}`
+    });
+    const me = new THREE.Mesh(g, m); me.position.set(x, y + .004, z); me.name = 'AH лужа'; me.renderOrder = 2; return me;
+  }
+
+  function makeBolt(THREE) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(40 * 3), 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd8e4ff, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    l.frustumCulled = false; l.name = 'AH молния'; l.renderOrder = -999;
+    l.userData.shape = (cam) => {
+      const a = g.attributes.position; let n = 0;
+      const ang = Math.random() * Math.PI * 2; let x = cam.position.x + Math.cos(ang) * 60, y = cam.position.y + 34, z = cam.position.z + Math.sin(ang) * 60;
+      for (let i = 0; i < 13 && n < 38; i++) { const nx = x + (Math.random() - .5) * 4.4, ny = y - 2.4; a.setXYZ(n++, x, y, z); a.setXYZ(n++, nx, ny, z); if ((i === 4 || i === 7) && n < 38) { a.setXYZ(n++, nx, ny, z); a.setXYZ(n++, nx + 4.4, ny - 6.8, z); } x = nx; y = ny; }
+      for (; n < 40; n++) a.setXYZ(n, x, y, z);
+      a.needsUpdate = true;
+    };
+    return l;
+  }
+
+  // =====================================================================================
+  // 4. ПЛИТЫ ВМЕСТО КВАДРАТИКОВ (М1): неровные восьмиугольные плиты с фаской, одной геометрией
+  // =====================================================================================
+  function flagstones(THREE, { W = 10, H = 10, seed = 337, row = [.66, 1.04], width = [.55, 1.25], gap = .022, relief = [.016, .057], color = [.82, .86, .87], y = 0 } = {}) {
+    let s = seed >>> 0; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const R = (a, b) => a + (b - a) * rnd();
+    const pos = [], col = [], idx = [];
+    const plate = (cx, cz, w, h, rel) => {
+      const x = w / 2, z = h / 2, S = Array.from({ length: 8 }, () => .055 + rnd() * .25);
+      const M = [[-x + S[0] * w, -z], [x - S[1] * w, -z], [x, -z + S[2] * h], [x, z - S[3] * h], [x - S[4] * w, z], [-x + S[5] * w, z], [-x, z - S[6] * h], [-x, -z + S[7] * h]];
+      const V = .75 + rnd() * .3, base = pos.length / 3, bev = .055 + rnd() * .13, tilt = [(rnd() - .5) * .012, (rnd() - .5) * .012];
+      for (let L = 0; L < 3; L++) for (let k = 0; k < 8; k++) {
+        const [px, pz] = M[k], sc = L === 2 ? 1 - bev : 1, hy = L === 0 ? -.08 : L === 1 ? 0 : rel + (rnd() - .5) * .006;
+        const yy = y + hy + (L > 0 ? px * tilt[0] + pz * tilt[1] : 0), sh = L === 0 ? .58 : L === 1 ? .74 : 1;
+        pos.push(cx + px * sc, yy, cz + pz * sc); col.push(...color.map(c => c * V * sh * (.92 + rnd() * .14)));
+      }
+      const top = pos.length / 3; pos.push(cx, y + rel - .004, cz); col.push(...color.map(c => c * V));
+      for (let k = 0; k < 8; k++) {
+        const q = (k + 1) % 8; idx.push(top, base + 16 + q, base + 16 + k);
+        for (let j = 0; j < 2; j++) { const a = base + j * 8 + k, b = base + j * 8 + q; idx.push(a, b + 8, b, a, a + 8, b + 8); }
+      }
+    };
+    let zz = 0;
+    while (zz < H - .035) { let m = Math.min(H - zz, R(...row)); if (H - zz - m < row[0] * .5) m = H - zz; let xx = 0;
+      while (xx < W - .035) { let w = Math.min(W - xx, R(...width)); if (W - xx - w < width[0] * .44) w = W - xx; const g1 = gap * (.7 + rnd() * .7), g2 = gap * (.7 + rnd() * .7);
+        if (w > g1 + .06 && m > g2 + .06) plate(xx + w / 2 - W / 2, zz + m / 2 - H / 2, w - g1, m - g2, R(...relief)); xx += w; }
+      zz += m; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+
+  // =====================================================================================
+  // 5. СТЕКЛО (М7)
+  // =====================================================================================
+  function glass(THREE, kind = 'pressure', tint = 0x2b91a8) {
+    if (kind === 'stained') {
+      const cols = [0x36616c, 0x426a81, 0x6b928d, 0x4b758b, 0x9fb7b2, 0xc5a05e, 0xad7c52];
+      return cols.map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .17, roughness: .19, metalness: .08, transparent: true, opacity: .63, side: THREE.DoubleSide, depthWrite: false }));
+    }
+    return new THREE.ShaderMaterial({
+      name: 'AH толстое стекло', transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { tint: { value: new THREE.Color(tint) } },
+      vertexShader: 'varying vec2 vUV;varying vec3 vWorld;varying vec3 nWorld;void main(){vUV=uv;vec4 q=modelMatrix*vec4(position,1.);vWorld=q.xyz;nWorld=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*q;}',
+      fragmentShader: `uniform vec3 tint;varying vec2 vUV;varying vec3 vWorld;varying vec3 nWorld;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 q=(vUV-.5)*2.;float rr=length(q);float f=pow(1.-abs(dot(normalize(cameraPosition-vWorld),normalize(nWorld))),3.);float salt=smoothstep(.77,1.,rr)*(.32+.68*h(floor(vUV*290.)));
+float scratch=pow(max(0.,sin(q.x*140.+q.y*32.+sin(q.y*8.)*1.3)),65.)*.07;float smudge=sin(q.x*20.+sin(q.y*9.))*sin(q.y*16.);float glint=exp(-pow((q.y-.55-q.x*.23)*3.7,2.))*.024;
+float a=.032+f*.095+salt*.19+scratch+.017*smudge;vec3 c=tint*.24+vec3(.16,.48,.58)*salt+vec3(.15,.22,.23)*glint;gl_FragColor=vec4(c,clamp(a,.015,.43));}`
+    });
+  }
+
+  // =====================================================================================
+  // 6. ПОСТ-ОБРАБОТКА (Н8): сцена 1 раз в цель 80% экрана, мягкий ореол ярких мест, хроматика у краёв,
+  //    виньетка, тонировка «холодные тени — тёплые огни», неподвижное зерно, глитч только при испуге.
+  // =====================================================================================
+  function makePost(THREE, renderer, U, scale, phone) {
+    const fsTri = new THREE.BufferGeometry(); fsTri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const half = THREE.HalfFloatType;
+    const mk = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, Object.assign({ type: half, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, o));
+    let aa = 0; try { const g = renderer.getContext(); aa = Math.max(0, ...(g.getInternalformatParameter(g.RENDERBUFFER, g.RGBA16F, g.SAMPLES) || [])) >= 4 ? 4 : 0; } catch {} // сглаживание и на телефоне, как в Башнях: без него тонкие прутья рябят
+    let rtA = mk(4, 4, { depthBuffer: true, samples: aa }), b1 = mk(2, 2), b2 = mk(2, 2), b3 = mk(2, 2), b4 = mk(2, 2);
+    const quad = (frag, uni) => { const m = new THREE.ShaderMaterial({ uniforms: uni, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: frag }); const me = new THREE.Mesh(fsTri, m); me.frustumCulled = false; const sc = new THREE.Scene(); sc.add(me); return { m, sc }; };
+    const bright = quad(`uniform sampler2D src;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb;float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th*2.2,l);gl_FragColor=vec4(c*k,1.);}`, { src: { value: null }, th: { value: .9 } });
+    const blur = quad(`uniform sampler2D src;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb*.227;c+=(texture2D(src,vUv+dir*1.384).rgb+texture2D(src,vUv-dir*1.384).rgb)*.316;c+=(texture2D(src,vUv+dir*3.231).rgb+texture2D(src,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`, { src: { value: null }, dir: { value: new THREE.Vector2() } });
+    const comp = quad(`uniform sampler2D src,bl1,bl2;uniform float bloom,ca,vig,grain,glitch,flash,scare,time,tone,aspect;varying vec2 vUv;
+float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 uv=vUv;
+ if(glitch>.001){float band=floor(uv.y*64.);float n=hh(vec2(band,floor(time*14.)));uv.x+=step(1.-glitch*.25,n)*(hh(vec2(band,time))-.5)*.06*glitch;}
+ vec2 d=uv-.5;float r2=dot(d,d);float k=ca*(.25+r2)*r2*4.;
+ vec3 c=vec3(texture2D(src,uv+d*k).r,texture2D(src,uv).g,texture2D(src,uv-d*k).b);
+ c+=(texture2D(bl1,uv).rgb*.6+texture2D(bl2,uv).rgb*.9)*bloom;
+ float l=dot(c,vec3(.2126,.7152,.0722));
+ c=mix(c,c*mix(vec3(.9,1.,1.09),vec3(1.07,1.,.9),smoothstep(.15,1.2,l)),tone);
+ c+=vec3(.55,.65,.8)*flash*.18;
+ c=mix(c,vec3(l)*vec3(.85,.95,1.05),scare*.45)*(1.-scare*.25);
+ float v=length(d*vec2(aspect,1.));c*=mix(1.,smoothstep(1.05,.25,v),vig);
+ gl_FragColor=vec4(max(c,vec3(0.)),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ float g=hh(floor(gl_FragCoord.xy)+(scare>.05?floor(time*24.):0.))-.5;gl_FragColor.rgb+=g*grain*(1.+scare*2.);}`,
+      { src: { value: null }, bl1: { value: null }, bl2: { value: null }, bloom: { value: .55 }, ca: U.ahCA, vig: { value: .55 }, grain: { value: .035 }, glitch: U.ahGlitch, flash: U.ahFlash, scare: U.ahScare, time: U.ahTime, tone: { value: .6 }, aspect: { value: 1 } });
+    comp.m.toneMapped = true;
+    let W = 0, H = 0;
+    function size() {
+      const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+      const w = Math.max(2, Math.round(s.x * scale)), h = Math.max(2, Math.round(s.y * scale));
+      if (w === W && h === H) return; W = w; H = h;
+      rtA.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); b3.setSize(w >> 3, h >> 3); b4.setSize(w >> 3, h >> 3);
+      comp.m.uniforms.aspect.value = w / h;
+    }
+    function pass(q, target) { renderer.setRenderTarget(target); renderer.render(q.sc, cam); }
+    function blurTo(src, tmp, dst) {
+      blur.m.uniforms.src.value = src.texture; blur.m.uniforms.dir.value.set(1 / src.width, 0); pass(blur, tmp);
+      blur.m.uniforms.src.value = tmp.texture; blur.m.uniforms.dir.value.set(0, 1 / tmp.height); pass(blur, dst);
+    }
+    return {
+      comp,
+      render(scene, camera) {
+        size();
+        const prevAuto = renderer.autoClear; renderer.autoClear = true;
+        renderer.setRenderTarget(rtA); renderer.render(scene, camera); this.calls = renderer.info.render.calls; this.tris = renderer.info.render.triangles;
+        bright.m.uniforms.src.value = rtA.texture; pass(bright, b1);
+        blurTo(b1, b2, b1);
+        bright.m.uniforms.src.value = b1.texture; bright.m.uniforms.th.value = .0001; pass(bright, b3); bright.m.uniforms.th.value = .9;
+        blurTo(b3, b4, b3);
+        comp.m.uniforms.src.value = rtA.texture; comp.m.uniforms.bl1.value = b1.texture; comp.m.uniforms.bl2.value = b3.texture;
+        pass(comp, null);
+        renderer.autoClear = prevAuto;
+      },
+      dispose() { for (const t of [rtA, b1, b2, b3, b4]) t.dispose(); }
+    };
+  }
+
+  // =====================================================================================
+  // 7. ВОЗВРАТ КАРТИНКИ (правило «никакого чёрного экрана»): из скилла game-repair-boost (gl-recover.js)
+  // =====================================================================================
+  function glRecover(canvas, make, { save, swap, lower } = {}) {
+    let real = make(canvas), view = canvas, busy = false, tries = 0, count = 0, n = 0, errs = 0;
+    const bound = new Map(), ctx = () => real.getContext();
+    const renderer = new Proxy({}, { get(_, k) { const v = real[k]; if (typeof v !== 'function') return v; if (!bound.has(k)) bound.set(k, v.bind(real)); return bound.get(k); }, set(_, k, v) { real[k] = v; return true; } });
+    function lost(e) { e?.preventDefault?.(); if (busy) return; busy = true; try { save?.(); } catch (x) { console.warn('save', x); } setTimeout(change, 150); }
+    function change() {
+      if (document.hidden) return setTimeout(change, 400);
+      const c = document.createElement('canvas'); let r;
+      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      try { r = make(c); if (r.getContext().isContextLost()) throw 0; } catch { return setTimeout(change, Math.min(3000, 400 * ++tries)); }
+      const old = real, was = view; canvas.before(c); c.addEventListener('webglcontextlost', lost);
+      real = r; view = c; bound.clear(); tries = 0; errs = 0; n = 0; count++;
+      try { old.dispose?.(); } catch { }
+      canvas.style.opacity = 0; if (was !== canvas) was.remove();
+      lower?.(count); swap?.(renderer, c); busy = false;
+    }
+    canvas.addEventListener('webglcontextlost', lost);
+    return { renderer, get canvas() { return view; }, get count() { return count; }, get busy() { return busy; }, lost,
+      frame(draw) { if (busy) return; try { draw(); errs = 0; } catch (e) { if (++errs === 1) console.error('draw', e); if (errs === 20 && count < 3) lost(); return; } if (++n % 30 === 0 && ctx().isContextLost()) lost(); } };
+  }
+
+  // =====================================================================================
+  // 8. ГЛАВНОЕ: apply()
+  // =====================================================================================
+  let applyCount = 0;
+  function apply(THREE, renderer, scene, camera, opts = {}) {
+    seal(); try { scene.userData.ahLast?.off(); } catch (e) { console.warn('прежний слой не снялся', e); } // второй раз на ту же сцену: прежний слой снять, иначе свет гаснет, а лучи удваиваются
+    const phone = opts.phone ?? isPhone();
+    const mood = Object.assign({}, MOODS[opts.mood] || MOODS.pool, opts.colors || {});
+    const F = Object.assign({ grade: true, light: true, sky: true, weather: true, textures: true, shafts: true, dust: true, rain: mood.rain > 0, lightning: mood.rain > 0, puddles: true, caustics: mood.caust > 0, mist: true, glow: true, post: true, breath: true }, opts.features || {});
+    const floorY = opts.floorY ?? 0, waterY = opts.waterY ?? floorY + .2;
+    const lamps = (opts.lamps || []).slice(0, 8), windows = opts.windows || [];
+    const group = new THREE.Group(); group.name = 'Афтерлайт хоррор'; scene.add(group);
+
+    const U = {
+      __id: ++applyCount, ahTime: { value: 0 }, ahOn: { value: 1 }, ahGrime: { value: mood.grime }, ahWet: { value: mood.wet }, ahMoss: { value: mood.moss },
+      ahFloorY: { value: floorY }, ahWaterBox: { value: new THREE.Vector4(...(opts.waterBox || [-1e4, 1e4, -1e4, 1e4])) }, ahWaterY: { value: waterY }, ahCaust: { value: mood.caust }, ahMist: { value: mood.mist }, ahMistCol: { value: new THREE.Color(mood.fog).multiplyScalar(1.15) }, ahDrip: { value: opts.rainArea ? .3 : 1 },
+      ahFlash: { value: 0 }, ahScare: { value: 0 }, ahGlitch: { value: 0 }, ahCA: { value: .0035 }, ahRain: { value: mood.rain }, ahLampK: { value: 1 }, ahPx: { value: 300 },
+      ahLampPos: { value: [0, 1, 2, 3].map(i => new THREE.Vector4(0, -999, 0, 0)) }, ahLampCol: { value: [0, 1, 2, 3].map(() => new THREE.Color(mood.lamp)) },
+      ahMoonDir: { value: new THREE.Vector3(-.3, .6, -.75).normalize() }, ahSkyLow: { value: new THREE.Color(mood.sky[0]) }, ahSkyHigh: { value: new THREE.Color(mood.sky[1]) }
+    };
+    lamps.slice(0, 4).forEach((L, i) => { U.ahLampPos.value[i].set(L.position[0], L.position[1], L.position[2], L.power ?? 1); U.ahLampCol.value[i].set(L.color ?? mood.lamp); });
+
+    const st = { added: [], lights: [], realLamps: [], lampBase: [], t: 0, scare: 0, scareT: 0, danger: 0, flashT: 99, nextStrike: 6 + Math.random() * 6, KB: 0, shafts: [], glows: [], puddles: [] };
+    const add = (o) => { group.add(o); st.added.push(o); return o; };
+
+    // --- 8.1 тон и туман (С9, Т1)
+    const saved = { exp: renderer.toneMappingExposure, tm: renderer.toneMapping, fog: scene.fog, bg: scene.background, pr: renderer.getPixelRatio() };
+    if (F.grade) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = opts.exposure ?? mood.exp; renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.sharp ?? (phone ? 1.6 : 1.5)));
+      if (!scene.fog || opts.overrideFog !== false) scene.fog = new THREE.FogExp2(mood.fog, opts.fogDensity ?? mood.fogD);
+      scene.background = new THREE.Color(mood.sky[1]);
+    }
+
+    // --- 8.2 свет: холодная луна + небо + до 2 тёплых ламп; всего ≤4 ламп в сцене (ТЕЛЕФОН БЕЗ ТОРМОЗОВ)
+    let existing = 0; const amb = [];
+    scene.traverse(o => { if (!o.isLight) return; if (!o.isAmbientLight) existing++;
+      // свет игры: общий белый становится холодным и слабее («без общей жёлтой заливки»), лампы игры не трогаем
+      if (F.light && (o.isAmbientLight || o.isHemisphereLight)) amb.push({ o, c: o.color.clone(), i: o.intensity, c2: o.color.clone().lerp(new THREE.Color(mood.hemi[0]), .7), i2: o.intensity * .35 });
+      else if (F.light && o.isDirectionalLight) amb.push({ o, c: o.color.clone(), i: o.intensity, c2: o.color.clone().lerp(new THREE.Color(mood.moon[0]), .8), i2: o.intensity * .4 }); });
+    const setAmb = (on) => amb.forEach(a => { a.o.color.copy(on ? a.c2 : a.c); a.o.intensity = on ? a.i2 : a.i; });
+    setAmb(true);
+    let budget = Math.max(0, 4 - existing);
+    let moon = null;
+    if (F.light) {
+      if (budget > 0 && !opts.keepLights) { const h = new THREE.HemisphereLight(mood.hemi[0], mood.hemi[1], mood.hemi[2]); add(h); budget--; }
+      if (budget > 0) { moon = new THREE.DirectionalLight(mood.moon[0], mood.moon[1]); const md = opts.moonDir || [-2.2, 10.8, -12]; moon.position.set(...md); add(moon); add(moon.target); U.ahMoonDir.value.set(...md).normalize(); budget--; }
+      for (const L of lamps) {
+        if (budget <= 0 || L.real === false) break;
+        const pl = new THREE.PointLight(L.color ?? mood.lamp, (L.power ?? 1) * 22, L.range ?? 9, 1.7); pl.position.set(...L.position); add(pl); st.realLamps.push(pl); st.lampBase.push(pl.intensity); budget--;
+      }
+    }
+    // заморозка теней: тени не считаются каждый кадр (Т7), а 1 раз + по запросу
+    if (renderer.shadowMap.enabled && (opts.shadows ?? (phone ? 'freeze' : 'keep')) === 'freeze') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; }
+
+    // --- 8.3 материалы игры: погода, текстуры, каустики, низкий туман
+    if (F.textures) { for (const k of ['stone', 'plaster', 'tile', 'rust', 'wood']) { const rt = bakeTexture(THREE, renderer, k, { size: phone ? 256 : 512, seed: (opts.seed || 7) + k.length }); U['ahT_' + k] = { value: rt.texture }; st['rt_' + k] = rt; } }
+    const texRules = opts.textureRules || [];
+    const pickTex = (mesh, mat) => { if (mat.userData.ad) return null; /* у деталей набора своя фактура */ if (mat.map || !F.textures) return mat.userData.ahTex || null; for (const r of texRules) if (r.test.test(mesh.name || '') || r.test.test(mat.name || '')) return r.tex; return opts.defaultTexture || null; };
+    const patchAll = (root) => root.traverse(o => {
+      if (!o.isMesh || o === undefined || st.added.includes(o) || o.isSkinnedMesh && !opts.weatherSkinned) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (F.weather) { const tex = pickTex(o, m); patchMaterial(m, U, { tex, local: !!o.userData.dynamic, scale: o.userData.ahScale }); }
+    });
+    patchAll(scene);
+
+    // --- 8.4 небо, дождь, молния
+    let sky = null, rain = null, bolt = null;
+    if (F.sky && opts.sky !== false) { sky = add(makeSky(THREE, U, mood)); sky.onBeforeRender = () => { sky.position.copy(camera.position); sky.scale.setScalar(camera.far * .9); }; }
+    if (F.rain) { rain = add(makeRain(THREE, U, phone ? 1500 : 2400, opts.rainArea)); }
+    if (mood.rain > 0) { bolt = add(makeBolt(THREE)); bolt.visible = !!F.lightning; }
+
+    // --- 8.5 лучи только из видимых источников (С6, Н2), ореолы (С4), пыль (Т6), лужи (М8–М10)
+    if (F.shafts) {
+      for (const L of lamps) if (L.cone !== false) st.shafts.push(add(makeShaft(THREE, U, { from: L.position, to: L.coneTo || [L.position[0], floorY, L.position[2]], radius: L.coneRadius ?? 1.4, top: .08, color: L.color ?? mood.lamp, power: L.power ?? 1 })));
+      for (const Wn of windows) st.shafts.push(add(makeShaft(THREE, U, { from: Wn.from, to: Wn.to, radius: Wn.radius ?? 1.2, top: Wn.top ?? Wn.radius ?? 1, kind: Wn.round ? 'cone' : 'window', color: Wn.color ?? mood.moon[0], power: Wn.power ?? .8, fan: Wn.fan || 0, blades: Wn.blades || 5 })));
+    }
+    if (F.glow) for (const L of lamps) st.glows.push(add(makeGlow(THREE, U, L.position, L.color ?? mood.lamp, L.glowSize ?? .9)));
+    if (F.dust || true) { const centers = lamps.map(L => [L.position[0], (L.position[1] + floorY) / 2, L.position[2], 1.6]).concat(windows.map(w => [(w.from[0] + w.to[0]) / 2, (w.from[1] + w.to[1]) / 2, (w.from[2] + w.to[2]) / 2, 1.6])); if (!centers.length) centers.push([camera.position.x, camera.position.y, camera.position.z, 4]); st.dust = add(makeDust(THREE, U, phone ? 500 : 800, centers)); st.dust.visible = !!F.dust; }
+    if (F.puddles) for (const P of (opts.puddles || [])) st.puddles.push(add(makePuddle(THREE, U, Object.assign({ y: floorY }, P))));
+
+    // вода игры: та же поверхность с бликами-дорожками и кругами (М8–М10), старый материал хранится
+    const waters = (opts.water || []).map(w => { const old = w.material; const pm = makePuddle(THREE, U, { x: 0, y: 0, z: 0, r: 1, full: true, seed: 3 }).material; w.material = pm; w.userData.ahOld = old; return w; });
+    // --- 8.6 пост-обработка
+    const post = F.post ? makePost(THREE, renderer, U, opts.postScale ?? .8, phone) : null;
+
+    // --- 8.7 дыхание камеры (Н1): смещение только на время отрисовки, игра его не видит
+    const camSaved = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, e = new THREE.Euler();
+
+    function render(dt = 1 / 60) {
+      dt = Math.min(.06, Math.max(0, dt)); st.t += dt; const t = st.t;
+      U.ahTime.value = t;
+      // испуг: плавно поднимается и гаснет (эмоциональный рычаг)
+      const target = Math.max(st.danger, st.scareT > 0 ? 1 : 0); st.scareT -= dt;
+      st.scare += (target - st.scare) * (1 - Math.exp(-dt * (target > st.scare ? 9 : 1.6)));
+      U.ahScare.value = st.scare; U.ahGlitch.value = opts.glitch === false ? 0 : Math.max(0, st.scare - .25) * 1.3; U.ahCA.value = .0035 + st.scare * .012;
+      // лампы дышат (С2), при испуге «спотыкаются»
+      let k = .92 + .06 * Math.sin(t * 3.9) + .02 * Math.sin(t * 9.3);
+      if (st.scare > .2) k *= (Math.sin(t * 31) * Math.sin(t * 17.3) > .3 ? .15 : 1);
+      U.ahLampK.value = k; st.realLamps.forEach((l, i) => l.intensity = st.lampBase[i] * k);
+      // молния (Т5)
+      if (F.lightning && bolt) {
+        st.nextStrike -= dt; if (st.nextStrike <= 0) { st.flashT = 0; st.nextStrike = 9 + Math.random() * 13; bolt.userData.shape(camera); opts.onThunder?.(.6 + Math.random() * 1.6); }
+        st.flashT += dt; const m = st.flashT, v = Math.max(0, 1 - Math.abs(m - .05) * 9) + .47 * Math.max(0, 1 - Math.abs(m - .35) * 16);
+        U.ahFlash.value = Math.min(1, v); bolt.material.opacity = Math.min(.88, v); if (moon) moon.intensity = mood.moon[1] * (1 + v * 2.2);
+      }
+      // дыхание камеры
+      const br = F.breath ? (opts.breath ?? 1) * (1 + st.scare * 2) : 0;
+      if (br) { camSaved.p.copy(camera.position); camSaved.q.copy(camera.quaternion);
+        camera.position.y += br * (.012 * Math.sin(t * 1.1) + .004 * Math.sin(t * 2.7));
+        e.set(br * (.0025 * Math.sin(t * .83) + .001 * Math.sin(t * 2.1)), br * .003 * Math.sin(t * .57), br * .0018 * Math.sin(t * .71)); camera.quaternion.multiply(new THREE.Quaternion().setFromEuler(e)); camera.updateMatrixWorld(); }
+      U.ahPx.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y * (post ? (opts.postScale ?? .8) : 1) * .5 / Math.tan((camera.fov || 60) * Math.PI / 360);
+      if (post) post.render(scene, camera); else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+      if (br) { camera.position.copy(camSaved.p); camera.quaternion.copy(camSaved.q); camera.updateMatrixWorld(); }
+    }
+
+    // Чёткость: начинаем с резкой картинки. Телефон не тянет — чуть мягче, не больше трёх раз; не помогло — чёткость возвращается.
+    const tune = { t: 0, n: 0, sum: 0, was: 0, r: 0, left: opts.autoSharp === false ? 0 : 3 };
+    function sharpness() {
+      if (!tune.left) return; const now = performance.now(), d = now - tune.t; tune.t = now; if (d > 250 || document.hidden) { tune.n = tune.sum = 0; return; } tune.sum += d; if (++tune.n < 90) return;
+      const a = tune.sum / tune.n, r = renderer.getPixelRatio(); tune.n = tune.sum = 0; if (tune.was && a > tune.was * .93) { renderer.setPixelRatio(tune.r); tune.left = 0; return; }
+      tune.was = 0; if (a < 24 || r <= 1.05) return; tune.was = a; tune.r = r; tune.left--; renderer.setPixelRatio(Math.max(1, r - .25));
+    }
+
+    function setFeature(name, on) {
+      F[name] = on;
+      if (name === 'weather') U.ahOn.value = on ? 1 : 0;
+      if (name === 'rain' && rain) rain.visible = on;
+      if (name === 'shafts') st.shafts.forEach(s => s.visible = on);
+      if (name === 'glow') st.glows.forEach(s => s.visible = on);
+      if (name === 'puddles') st.puddles.forEach(s => s.visible = on);
+      if (name === 'sky' && sky) sky.visible = on;
+      if (name === 'dust' && st.dust) st.dust.visible = on;
+      if (name === 'lightning' && bolt) { bolt.visible = on; if (!on) { U.ahFlash.value = 0; if (moon) moon.intensity = mood.moon[1]; } }
+      if (name === 'caustics') U.ahCaust.value = on ? mood.caust : 0;
+      if (name === 'mist') U.ahMist.value = on ? mood.mist : 0;
+    }
+
+    let enabled = true;
+    function enable(on) {
+      enabled = on; group.visible = on; U.ahOn.value = on ? 1 : 0; setAmb(on);
+      waters.forEach(w => { const cur = w.material; w.material = w.userData.ahOld; w.userData.ahOld = cur; });
+      if (on) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = opts.exposure ?? mood.exp; scene.fog = st.fogOn; scene.background = st.bgOn; }
+      else { st.fogOn = scene.fog; st.bgOn = scene.background; renderer.toneMapping = saved.tm; renderer.toneMappingExposure = saved.exp; scene.fog = saved.fog; scene.background = saved.bg; }
+    }
+    const api = {
+      U, F, mood, group, setFeature, phone, enable, get enabled() { return enabled; },
+      render(dt) { sharpness(); if (enabled) return render(dt); renderer.setRenderTarget(null); renderer.render(scene, camera); },
+      patch: (root) => patchAll(root || scene),              // новые объекты игры: AH.patch(obj)
+      scare: (s = 1.2) => { st.scareT = s; },                // испуг на s секунд
+      danger: (x) => { st.danger = Math.max(0, Math.min(1, x)); }, // постоянная опасность 0..1 (близость монстра)
+      strike: () => { st.nextStrike = 0; },
+      refreshShadows: () => { renderer.shadowMap.needsUpdate = true; },
+      glass: (kind, tint) => glass(THREE, kind, tint),
+      flagstones: (o) => flagstones(THREE, o),
+      off() { // вернуть как было
+        if (scene.userData.ahLast !== api) return; scene.userData.ahLast = null; if (enabled) enable(false); group.removeFromParent(); U.ahOn.value = 0; waters.forEach(w => { const cur = w.material; if (cur !== w.userData.ahOld && w.userData.ahOld && w.userData.ahOld.isShaderMaterial) { cur.dispose?.(); } }); renderer.toneMappingExposure = saved.exp; renderer.toneMapping = saved.tm; scene.fog = saved.fog; scene.background = saved.bg; renderer.setPixelRatio(saved.pr); post?.dispose();
+      },
+      stats() { const i = renderer.info.render; let lights = 0; scene.traverseVisible(o => { if (o.isLight && !o.isAmbientLight) lights++; }); return { calls: enabled && post ? post.calls : i.calls, triangles: enabled && post ? post.tris : i.triangles, lights, scare: +st.scare.toFixed(2) }; }
+    };
+    Object.defineProperty(scene.userData, 'ahLast', { value: api, writable: true, configurable: true, enumerable: false });
+    return api;
+  }
+
+  // =====================================================================================
+  // ЛЕНТА «ЧЕРНОВИК». Видна всегда, пока в страницу не вложен настоящий паспорт ОТК (scripts/otk.mjs --stamp).
+  // Поправил код после проверки — отпечаток не совпал — лента вернулась. Так владелец видит пропуск проверки с телефона.
+  // =====================================================================================
+  function sha256(text) { // свой счёт отпечатка: работает и там, где crypto.subtle закрыт
+    const b = new TextEncoder().encode(text), n = b.length, L = ((n + 8 >> 6) + 1) * 16, M = new Uint32Array(L), K = [], H = []; const fr = x => (x - Math.floor(x)) * 4294967296 | 0; for (let p = 2; K.length < 64; p++) { let q = 2; while (q * q <= p && p % q) q++; if (q * q > p) { if (H.length < 8) H.push(fr(Math.sqrt(p))); K.push(fr(Math.cbrt(p))); } }
+    for (let i = 0; i < n; i++) M[i >> 2] |= b[i] << 24 - i % 4 * 8; M[n >> 2] |= 128 << 24 - n % 4 * 8; M[L - 1] = n * 8; M[L - 2] = Math.floor(n / 536870912); const w = new Int32Array(64), r = (x, k) => x >>> k | x << 32 - k;
+    for (let o = 0; o < L; o += 16) { for (let i = 0; i < 64; i++) w[i] = i < 16 ? M[o + i] : (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10) + w[i - 7] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 16] | 0; let [a, c, d, e, f, g, h, k] = H; for (let i = 0; i < 64; i++) { const t = k + (r(f, 6) ^ r(f, 11) ^ r(f, 25)) + (f & g ^ ~f & h) + K[i] + w[i] | 0, u = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & c ^ a & d ^ c & d) | 0; k = h; h = g; g = f; f = e + t | 0; e = d; d = c; c = a; a = t + u | 0; } [a, c, d, e, f, g, h, k].forEach((v, i) => H[i] = H[i] + v | 0); }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  function seal() {
+    if (typeof document === 'undefined' || seal.done) return; seal.done = true;
+    const run = () => {
+      let P = null; try { P = JSON.parse(document.getElementById('otk-passport')?.textContent || 'null'); } catch {}
+      const mine = [...document.scripts].filter(s => !s.src && !/json/.test(s.type)).map(s => sha256(s.textContent)), ok = !!P && P.verdict === 'ПРИНЯТО' && P.scripts?.length > 0 && P.scripts.every(h => mine.includes(h)); root.AfterlightHorror.passport = ok ? P : null; if (ok) return;
+      const d = document.createElement('div'); d.id = 'otk-chernovik'; d.textContent = 'ЧЕРНОВИК'; d.style.cssText = 'position:fixed;left:-46px;top:26px;width:180px;padding:5px 0;transform:rotate(-45deg);background:#c2361f;color:#fff;font:700 15px/1.3 system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2147483647;pointer-events:none;box-shadow:0 2px 10px #0008'; document.body.appendChild(d);
+    };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', run, { once: true }) : run();
+  }
+
+  root.AfterlightHorror = { apply, MOODS, bakeTexture, flagstones, glass, patchMaterial, glRecover, seal, sha256, passport: null, version: '2.0.0' };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Материалы эталонов: 13 наборов байт в байт из Башен 1–3 + глазурованный кафель. Считаются в отдельном потоке. */
+(typeof window!=="undefined"?window:globalThis).AfterlightDetailWorker="\nvar tileMat=(()=>{const hs=(a,b,c)=>{let e=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1442695041);e=Math.imul(e^e>>>13,1274126177);return((e^e>>>16)>>>0)/4294967295};const u=t=>t*t*(3-2*t),md=(a,n)=>(a%n+n)%n;\nconst N=(x,y,n,s)=>{x*=n;y*=n;const i=Math.floor(x),j=Math.floor(y),a=u(x-i),b=u(y-j),h=(p,q)=>hs(md(p,n),md(q,n),s);const p=h(i,j)+(h(i+1,j)-h(i,j))*a,q=h(i,j+1)+(h(i+1,j+1)-h(i,j+1))*a;return p+(q-p)*b};\nconst cell=(x,y,n,s)=>{x*=n;y*=n;const i=Math.floor(x),j=Math.floor(y);let d=9,e=9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const p=i+a,q=j+b,k=Math.hypot(p+.1+.8*hs(md(p,n),md(q,n),s)-x,q+.1+.8*hs(md(p,n),md(q,n),s+57)-y);if(k<d){e=d;d=k}else if(k<e)e=k}return e-d};\nconst c1=(v,a,b)=>Math.max(a,Math.min(b,v)),S=(a,b,v)=>u(c1((v-a)/(b-a),0,1)),L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);\nreturn(seed,size)=>{const n=size*size,C=new Uint8Array(4*n),R=new Uint8Array(4*n),M=new Uint8Array(4*n),H=new Float32Array(n);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const p=x/size,q=y/size,k=y*size+x;\nconst big=N(p,q,4,seed)*.6+N(p,q,9,seed+3)*.4,mid=N(p,q,23,seed+5),fine=N(p,q,97,seed+7),gr=N(p,q,211,seed+9),wx=p+(N(p,q,13,seed+21)-.5)*.02,wy=q+(N(p,q,13,seed+22)-.5)*.02;\nconst craze=(1-S(.0,.035,cell(wx,wy,34,seed+11)))*S(.38,.62,big),chip=S(.735,.775,N(p,q,31,seed+13)*.72+mid*.28),rim=S(.70,.735,N(p,q,31,seed+13)*.72+mid*.28)-chip,run=S(.55,.85,N(p,q*.12,41,seed+17)*.7+big*.3),lime=S(.6,.8,mid*.6+fine*.4)*S(.45,.7,1-big);\nlet c=L([182,204,199],[214,226,216],big);c=L(c,[150,176,170],S(.5,.8,mid)*.4);c=L(c,[134,112,82],run*.42);c=L(c,[228,226,210],lime*.45);c=L(c,[66,70,62],craze*.62);c=L(c,[142,112,88],chip);c=L(c,[90,82,70],rim*.6);const g=(gr-.5)*13+(fine-.5)*9;\nH[k]=-chip*.0042-craze*.0009+(mid-.5)*.0012+(fine-.5)*.0004+lime*.0007;const r=c1(.2+run*.22+lime*.38+chip*.6+craze*.25+(fine-.5)*.12,.1,.97);C.set([c1(c[0]+g,0,255),c1(c[1]+g,0,255),c1(c[2]+g,0,255),255],k*4);R.set([255,r*255|0,0,255],k*4)}\nconst m=1.42/size,h=(x,y)=>H[md(y,size)*size+md(x,size)];for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=(h(x+1,y)-h(x-1,y))/(2*m),b=(h(x,y+1)-h(x,y-1))/(2*m),l=1/Math.hypot(a,b,1),k=(y*size+x)*4;M.set([Math.round((-.5*a*l+.5)*255),Math.round((-.5*b*l+.5)*255),Math.round((l*.5+.5)*255),255],k)}return{C,R,M,H}}})();\n(()=>{var _=[\"brick\",\"deep-plaster\",\"flaking-plaster\",\"pavement\",\"rust-pipe\",\"painted-steel\",\"bark\",\"aged-grille\"],G=(e,r=0,t=1)=>Math.max(r,Math.min(t,e)),D=(e,r,t)=>e+(r-e)*t,O=e=>e-Math.floor(e),C=e=>(e=G(e),e*e*(3-2*e));function N(e,r,t){let a=Math.imul(e|0,374761393)+Math.imul(r|0,668265263)+Math.imul(t|0,1442695041);return a=Math.imul(a^a>>>13,1274126177),((a^a>>>16)>>>0)/4294967295}function q(e,r,t){let a=Math.floor(e),l=Math.floor(r),p=C(e-a),h=C(r-l);return D(D(N(a,l,t),N(a+1,l,t),p),D(N(a,l+1,t),N(a+1,l+1,t),p),h)}function F(e,r,t){return q(e,r,t)*.53+q(e*2.13,r*2.13,t+11)*.28+q(e*4.87,r*4.87,t+27)*.13+q(e*11,r*11,t+43)*.06}function W(e,r,t){let a=Math.floor(e),l=Math.floor(r),p=100,h=100,u=0;for(let w=-1;w<=1;w++)for(let b=-1;b<=1;b++){let g=a+w,n=l+b,c=Math.hypot(g+.12+.76*N(g,n,t)-e,n+.12+.76*N(g,n,t+87)-r);c<p?(h=p,p=c,u=N(g,n,t+19)):c<h&&(h=c)}return[h-p,u]}var k=(e,r,t)=>[D(e[0],r[0],t),D(e[1],r[1],t),D(e[2],r[2],t)];function I(e,r,t,a=123){if(!_.includes(e))throw Error(\"unknown material \"+e);let l=F(r*4,t*4,a),p=F(r*17,t*17,a+7),h=q(r*220,t*220,a+123),u=Math.pow(q(r*91,t*91,a+41),3),w=F(r*1.4,t*1.4,a+193),b=(l-.5)*.032,g=r+b,n=t+(p-.5)*.017,c,v,o=.85,M=0;if(e===\"brick\"){let i=Math.floor(n/.115),s=i%2*.18+(N(i,0,a)-.5)*.054,S=(g+s)/.36,A=Math.floor(S),m=O(S)*.36,B=O(n/.115)*.115,U=Math.min(m,.36-m,B,.115-B),j=(F(r*45,t*45,a+3)-.5)*.015,X=C((U+j-.009)/.021),P=N(A,i,a+8),K=k([145,121,106],[197,155,126],P),Q=k([78,85,81],[139,141,131],p);c=k(Q,k(K,[158,157,143],G((l-.35)*2)),X),v=-.021+X*.037+(p-.5)*.009+u*.003,o=.88}else if(e===\"deep-plaster\"||e===\"flaking-plaster\"){let i=e===\"deep-plaster\",[s,S]=W((g+(F(r*11,t*11,a+99)-.5)*.12)*(i?2.4:4.1),(n+(F(r*13,t*10,a+81)-.5)*.09)*(i?2.4:4.1),a+12),A=i?Math.hypot((r-.07)*1.53,(t+.04)*.92)+(l-.5)*.45:l+(p-.5)*.15,m=C(i?(.29-A)/.025:(.48-A)/.055),B=(1-C((s-.008)/.019))*C((F(r*3.1,t*3.1,a+74)-.43)/.18),U=C((m-.1)/.18)-C((m-.8)/.17),j=k([173,165,148],[211,203,186],l),X=k([83,80,77],[152,144,130],p),P=G((F(r*35,t*31,a+42)-.56)*5)*m;c=k(k(j,X,m),[203,207,193],P),c=k(c,[77,74,70],B*(i?.44:.58)*(1-m*.65)),v=(i?.026:.017)*(1-m)-B*.007+(l-.5)*.01+u*.002+U*.009+(p-.5)*.006,o=.91}else if(e===\"pavement\"){let[i,s]=W((g+(F(r*10,t*10,a+93)-.5)*.19)*3.6,(n+(F(r*12,t*7,a+101)-.5)*.16)*3,a+95),S=(1-C((i-.009)/.025))*C((F(r*3,t*3,a+3)-.29)/.24),A=k([104,108,109],[143,139,130],s),m=C((p-.49)/.19);c=k(A,[177,169,151],m*.65),c=k(c,[52,48,41],S*.66),v=s*.01-S*.014+(l-.5)*.012+(p-.5)*.007+u*.002,o=.89}else if(e===\"rust-pipe\"||e===\"painted-steel\"||e===\"aged-grille\"){let i=e===\"rust-pipe\",s=e===\"aged-grille\",S=F(r*31,t*2,a+44),A=F(r*67,t*57,a+83),m=F(r*4.2,t*5.2,a+29),B=G((m-.46)*4+(S-.47)*1.65+(i?.24:s?-.48:-.13)),U=C((B-.37)/.22),j=1-G(Math.abs(B-.45)*10),X=i?[119,102,91]:s?[99,104,104]:k([171,174,162],[210,205,186],l),P=k([82,54,43],[148,94,66],G(.16+A*.64+S*.22));c=k(X,P,U),c=k(c,[60,39,30],j*.36),s&&(c=k(c,[144,146,140],G((p-.57)*2))),v=-U*.006+j*.004+(A-.5)*.007+u*.0015,o=D(s?.72:.78,.94,U),M=D(s?.42:.2,.02,U)}else{let i=r+Math.sin(t*5+a)*.008+(F(r*9,t*2,a)-.5)*.05,s=F(i*42,t*2.3,a+59),S=1-C((s-.21)/.26),A=q(i*155,t*5.3,a+83);c=k([66,39,28],[163,109,77],G(s*.87+A*.23)),c=k(c,[185,151,116],G((l-.54)*2.9)),v=.022*s-.012*S+(A-.5)*.004+(p-.5)*.006,o=.91}return c=c.map(i=>G(i+(h-.5)*16+(p-.5)*19+(w-.5)*13,0,255)),{c,h:v,r:o,metal:M}}var f=(e,r=0,t=1)=>Math.max(r,Math.min(t,e)),V=(e,r,t)=>e+(r-e)*t,Y=e=>(e=f(e),e*e*(3-2*e));function Z(e,r,t){let a=Math.imul(e|0,374761393)+Math.imul(r|0,668265263)+Math.imul(t|0,1442695041);return a=Math.imul(a^a>>>13,1274126177),((a^a>>>16)>>>0)/4294967295}function H(e,r,t){let a=Math.floor(e),l=Math.floor(r),p=Y(e-a),h=Y(r-l);return V(V(Z(a,l,t),Z(a+1,l,t),p),V(Z(a,l+1,t),Z(a+1,l+1,t),p),h)}function R(e,r,t){return H(e,r,t)*.5+H(e*2.17,r*2.17,t+11)*.27+H(e*4.13,r*4.13,t+23)*.15+H(e*9.27,r*9.27,t+37)*.08}var d=(e,r,t)=>e.map((a,l)=>V(a,r[l],t)),$=[\"masonry-face\",\"mortar\",\"pavement\",\"deep-plaster\",\"flaking-plaster\",\"rust-pipe\",\"painted-steel\",\"aged-grille\",\"wood-fibre\",\"brick\",\"bark\",\"tram-steel\",\"barkwood-detail\"];function E(e,r,t,a=73){if(!$.includes(e))throw Error(\"unknown role \"+e);let l=R(r*3.4,t*3.4,a+19),p=R(r*13,t*2.5,a+44),h=R(r*85,t*83,a+79),u=f((.36-h)*7),w=R(r*190,t*170,a+91),b=f((R(r*29,t*25,a+98)-.57)*3.8),g=f((R(r*32,t*28,a+41)-.56)*4),n;if(e===\"masonry-face\"||e===\"mortar\"){let o=R(r*22,t*21,a+1),M=f((R(r*5,t*7,a+4)-.35)*1.8),i=e===\"mortar\"?d([119,119,108],[165,164,151],o):d([140,133,120],[180,145,115],M),s=d(i,[190,185,167],b*.44);s=d(s,[72,78,74],f((l-.52)*2.1)*.36),n={c:s,h:(o-.5)*.005-u*.0025+g*.0015,r:.85,metal:0}}else if(e===\"tram-steel\"){let o=R(r*29,t*26,a+97),M=R(r*102,t*99,a+101),i=R(r*3.1,t*2.9,a+73),s=R(r*21,t*1.8,a+43),S=f((o-.55)*4)*.58+f((i-.57)*4.1)*.54+f((s-.62)*2.4)*.26,A=f((M-.6)*5)*.65,m=f((i-.69)*11),B=d([158,168,167],[196,191,173],l),U=d([101,68,46],[179,130,77],h),j=d(B,U,f(S+A*.42));j=d(j,[68,76,82],m*.7),j=d(j,[216,214,199],b*.12),n={c:j,h:-S*.004-u*.0015+m*.003+(w-.5)*9e-4,r:f(.61+S*.27-s*.15,.34,.95),metal:f(.26+m*.52-S*.2)}}else if(e===\"barkwood-detail\"){let o=r+(R(r*3,t*2.1,a+61)-.5)*.1+Math.sin(t*4.2+a*.07)*.011,M=R(o*43,t*2.3,a+79),i=H(o*250,t*6,a+82),s=f((.38-M)*6),S=R(r*6,t*4,a+94),A=f((S-.52)*3.8),m=d([66,43,29],[173,132,101],f(M*.85+i*.24));m=d(m,[192,163,128],f((l-.48)*1.8)*.32),m=d(m,[61,41,28],s*.62+A*.18),n={c:m,h:M*.009-s*.006+(i-.5)*.0018,r:.89,metal:0}}else if(e===\"wood-fibre\"){let o=I(\"bark\",r*.78,t,a);n={...o,h:o.h*.27,c:d(o.c,[100,83,64],.42),metal:0,r:.83}}else n=I(e,r,t,a);let c=[\"rust-pipe\",\"painted-steel\",\"aged-grille\",\"tram-steel\"].includes(e);if([\"masonry-face\",\"mortar\",\"pavement\",\"deep-plaster\",\"flaking-plaster\",\"brick\"].includes(e)&&(n.c=d(n.c,[75,74,65],u*.32),n.c=d(n.c,[217,211,190],b*.35),n.h+=-u*.0018+(w-.5)*.0011+b*8e-4,n.r=f(.51+.33*f((n.r-.4)/.6)+u*.05-.3*f((p-.36)*2.4)+b*.06,.32,.95),e===\"pavement\"&&(n.r=f(n.r-.16,.26,.83),n.c=d(n.c,[95,108,100],.22+f((l-.44)*1.2)*.22)),e===\"masonry-face\"&&(n.c=d(n.c,[87,93,85],.26+f((l-.41)*1.5)*.26))),c){let o=f((n.c[0]-n.c[2]-8)/36),M=f((p-.52)*3.5)*(.2+.8*o),i=f((R(r*135,t*16,a+87)-.65)*4)*(.15+.85*(1-o));n.c=d(n.c,[84,53,38],M*.34),n.c=d(n.c,[153,151,140],i*.44),n.h+=-u*.0015+g*.0013+(w-.5)*7e-4,n.r=f(n.r-M*.17-i*.24-.16*f((p-.25)*1.4),.24,.92),n.metal=f(n.metal+i*.32),e===\"painted-steel\"&&(n.c=d(n.c,[103,112,107],.3*(1-o)),n.r=f(n.r-.08,.25,.9))}if(e===\"bark\"||e===\"wood-fibre\"||e===\"barkwood-detail\"){let o=H(r*260,t*7,a+3);n.c=d(n.c,[58,44,31],f((.3-o)*2)*.32),n.h+=(o-.5)*8e-4-u*6e-4}return n.c=n.c.map(o=>f(o+(w-.5)*12,0,255)),n}function L(e,r,t,a,l){let p=r/l+.5,h=t/l+.5,u=.1,w=p<u?Y((u-p)/u)*.5:p>1-u?Y((p-1+u)/u)*.5:0,b=h<u?Y((u-h)/u)*.5:h>1-u?Y((h-1+u)/u)*.5:0,g=E(e,r,t,a),n=r+(p<u?l:-l),c=t+(h<u?l:-l);function v(o,M,i){return{c:d(o.c,M.c,i),h:V(o.h,M.h,i),r:V(o.r,M.r,i),metal:V(o.metal,M.metal,i)}}if(w>0&&(g=v(g,E(e,n,t,a),w)),b>0){let o=E(e,r,c,a);w>0&&(o=v(o,E(e,n,c,a),w)),g=v(g,o,b)}return g}function J(e,r,t=512,a=1.42){let l=t*t,p=new Uint8Array(4*l),h=new Uint8Array(4*l),u=new Uint8Array(4*l),w=new Float32Array(l);for(let n=0;n<t;n++)for(let c=0;c<t;c++){let v=n*t+c,o=L(e,(c/(t-1)-.5)*a,(n/(t-1)-.5)*a,r,a);p.set([...o.c.map(Math.round),255],v*4),h.set([255,Math.round(o.r*255),Math.round(o.metal*255),255],v*4),w[v]=o.h}let b=(n,c)=>w[(c+t-1)%(t-1)*t+(n+t-1)%(t-1)],g=a/(t-1);for(let n=0;n<t;n++)for(let c=0;c<t;c++){let v=(b(c+1,n)-b(c-1,n))/(2*g),o=(b(c,n+1)-b(c,n-1))/(2*g),M=1/Math.hypot(v,o,1);u.set([Math.round((-.5*v*M+.5)*255),Math.round((-.5*o*M+.5)*255),Math.round((M*.5+.5)*255),255],(n*t+c)*4)}return{C:p,R:h,M:u,H:w}}self.onmessage=e=>{let r=e.data;try{let t=r.role===\"*tile\"?tileMat(r.seed,r.size):J(r.role,r.seed,r.size);self.postMessage({job:r,arrays:t},[t.C.buffer,t.R.buffer,t.M.buffer,t.H.buffer])}catch(t){self.postMessage({error:t.message})}};})();\n";
+
+</script>
+<script>
+/* «Мастерская Афтерлайта» — детали вместо коробок. Подключается рядом с afterlight-horror.js (Three.js r150+).
+ * Приёмы и числа перенесены из кода эталонов владельца: Башня 1, Башня 2, Башня 3 (Бездна), Затопленный город.
+ *   const AD = AfterlightDetail(THREE, { seed: 7 });
+ *   AD.upgrade(scene, { inside: camera.position });   // найти голые коробки и построить на их месте настоящие детали
+ *   AD.dress({ ... });                                 // трубы, провода, обломки, приборы
+ *   await AD.done(renderer, scene, opts);              // собрать, запечь тени и отражения, включить текстуры
+ * Старые предметы игры не удаляются: они становятся невидимыми и дальше работают как столкновения и цели для луча.
+ */
+(function (root) {
+'use strict';
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const rng = s => () => { s |= 0; s = s + 1831565813 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]), nor = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function AfterlightDetail(THREE, opt = {}) {
+  const R = rng(opt.seed ?? 7), rr = (a, b) => a + (b - a) * R();
+  const phone = opt.phone ?? (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches);
+  const CHUNK = opt.chunk ?? 14, DENS = opt.density ?? 1; // density 1 — телефон, 1.6 — витрина для компьютера: камень мельче, как в Башне 2
+
+  // ───────────── материалы: семь основных наборов «цвет + шероховатость + рельеф», 360 точек на метр, как в эталонах ─────────────
+  const ROLE = { stone: ['masonry-face', 997, 0xa6afae, [0.228, 0.2, 0.152]], plaster: ['flaking-plaster', 472, 0xbeb9ae, [0.411, 0.377, 0.308]], mortar: ['mortar', 278, 0x5b625f, [0.274, 0.271, 0.223]], slab: ['pavement', 341, 0x9fa4a3, [0.199, 0.206, 0.181]], pipe: ['rust-pipe', 726, 0xb7b3aa, [0.175, 0.096, 0.066]], iron: ['aged-grille', 811, 0x9da6a5, [0.139, 0.137, 0.131]], paint: ['painted-steel', 419, 0x7f8c86, [0.326, 0.293, 0.237]], wood: ['barkwood-detail', 841, 0x9a8c7c, [0.201, 0.107, 0.059]], tile: ['*tile', 63, 0xc2d3d0, [0.481, 0.554, 0.495]] };
+  const mats = {}, wet = new Set(['slab', 'pipe', 'iron', 'paint', 'tile']);
+  function mat(k) {
+    if (mats[k]) return mats[k]; let m;
+    if (ROLE[k]) { const P = wet.has(k) && !phone; m = new (P ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ name: 'AD ' + k, color: ROLE[k][2], roughness: wet.has(k) ? .62 : .88, metalness: k === 'iron' ? .4 : k === 'pipe' ? .25 : 0, vertexColors: true }); if (P) { m.clearcoat = k === 'slab' ? .36 : .22; m.clearcoatRoughness = .26; } m.userData.role = k; m.color.multiply(new THREE.Color(...ROLE[k][3])); /* пока фактуры нет, цвет средний по ней: без вспышки на старте, и отражения запекаются верно */ }
+    else if (k === 'brass') m = new THREE.MeshStandardMaterial({ name: 'AD brass', color: 0xb4935c, metalness: .72, roughness: .44, vertexColors: true });
+    else if (k === 'dark') m = new THREE.MeshStandardMaterial({ name: 'AD dark', color: 0x24292a, roughness: .9, vertexColors: true });
+    else if (k === 'rope') m = new THREE.MeshStandardMaterial({ name: 'AD rope', color: 0x74583e, roughness: .92, vertexColors: true });
+    else if (k === 'dial') m = new THREE.MeshStandardMaterial({ name: 'AD dial', color: 0xc9c2a6, roughness: .8, vertexColors: true });
+    else if (k === 'glass') m = new THREE.MeshPhysicalMaterial({ name: 'AD glass', color: 0xffffff, vertexColors: true, roughness: .26, metalness: .08, transparent: true, opacity: .56, side: THREE.DoubleSide, depthWrite: false, emissive: 0x4b6c78, emissiveIntensity: .3 });
+    else if (k === 'pane') m = new THREE.MeshPhysicalMaterial({ name: 'AD pane', color: 0xffffff, vertexColors: true, roughness: .2, metalness: .05, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, emissive: 0x3d5c6c, emissiveIntensity: .16 });
+    else if (k === 'glow') m = new THREE.MeshBasicMaterial({ name: 'AD glow', color: 0xffbb68, vertexColors: true });
+    else if (k === 'ember') m = new THREE.MeshBasicMaterial({ name: 'AD ember', color: 0xffa24d, vertexColors: true, fog: true });
+    else throw Error('нет материала ' + k);
+    m.userData.ad = true; if (m.isMeshStandardMaterial) { m.onBeforeCompile = sh => { sh.uniforms.adK = FL; Object.assign(sh.uniforms, MOON); sh.vertexShader = 'attribute vec3 aGlow;varying vec3 vGlow;varying vec3 vAdW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=aGlow;vAdW=(modelMatrix*vec4(position,1.)).xyz;'); sh.fragmentShader = MOONG + sh.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\([^;]*;/, q => q + '\nif(UNROLLED_LOOP_INDEX==adMi)directLight.color*=adMoon(clamp(dot(normal,directLight.direction),0.,1.));')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vGlow*adK;'); }; m.customProgramCacheKey = () => 'ad-2'; }
+    return mats[k] = m;
+  }
+  const FL = { value: 1 }, baked = [], MOON = { adS: { value: null }, adM: { value: new THREE.Matrix4() }, adZ: { value: 0 }, adB: { value: 0 }, adMi: { value: -1 } };
+  const MOONG = `varying vec3 vGlow;varying vec3 vAdW;uniform float adK,adZ,adB;uniform sampler2D adS;uniform highp mat4 adM;uniform int adMi;
+float adD(vec2 u){return dot(texture2D(adS,u).rgb,vec3(1.,1./255.,1./65025.));}
+float adMoon(float k){if(adZ<1.)return 1.;highp vec3 p=(adM*vec4(vAdW,1.)).xyz;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.)return 1.;p.z-=adB*(.8+1.4*min(3.,sqrt(1.-k*k)/max(k,.05)));vec2 q=p.xy*adZ-.5,f=fract(q),b=(floor(q)+.5)/adZ;float e=1./adZ;vec4 s=step(vec4(p.z),vec4(adD(b),adD(b+vec2(e,0.)),adD(b+vec2(0.,e)),adD(b+vec2(e))));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
+`;
+  // лампа: {at:[x,y,z], color, power, range, dir?:[x,y,z]} — dir делает свет направленным, как из окна
+  function glowOf(pos, nrm) { const n = pos.count, G = new Float32Array(n * 3); if (!baked.length) return G; const C = baked.map(l => new THREE.Color(l.color ?? 0xffa860)); for (let i = 0; i < n; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), a = nrm.getX(i), b = nrm.getY(i), c = nrm.getZ(i); let r = 0, g = 0, h = 0; for (let j = 0; j < baked.length; j++) { const l = baked[j], X = l.at[0] - x, Y = l.at[1] - y, Z = l.at[2] - z, d2 = X * X + Y * Y + Z * Z, R1 = l.range ?? 6; if (d2 > R1 * R1) continue; const d = Math.sqrt(d2) + 1e-4; let q = Math.max(0, (a * X + b * Y + c * Z) / d) * .86 + .14; if (l.dir) q *= clamp(-(l.dir[0] * X + l.dir[1] * Y + l.dir[2] * Z) / d * 1.25 - .1); const w = 1 - Math.pow(d / R1, 4), k = (l.power ?? 1) * q * w * w / (d2 + (l.soft ?? .3)); r += C[j].r * k; g += C[j].g * k; h += C[j].b * k; } G[i * 3] = r; G[i * 3 + 1] = g; G[i * 3 + 2] = h; } return G; }
+
+  // ───────────── накопители: всё, что из одного материала и рядом, рисуется одним вызовом ─────────────
+  const banks = new Map(); let host = null; // host — подвижный родитель, если деталь вращается или качается вместе с ним
+  function bank(k, p) { const key = host ? 'h' + host.id + '|' + k : k + '|' + Math.floor(p[0] / CHUNK) + '|' + Math.floor(p[2] / CHUNK); let b = banks.get(key); if (!b) banks.set(key, b = { k, host, pos: [], uv: [], col: [], idx: [], parts: 0 }); return b; }
+  const vtx = (b, p, u, v, c) => { b.pos.push(p[0], p[1], p[2]); b.uv.push(u, v); b.col.push(c[0], c[1], c[2]); return b.pos.length / 3 - 1; };
+  const frame = (o, u, v) => { u = nor(u); v = nor(v); return { o, u, v, n: nor(cross(u, v)) }; };
+  const at = (f, x, y, z) => [f.o[0] + f.u[0] * x + f.v[0] * y + f.n[0] * z, f.o[1] + f.u[1] * x + f.v[1] * y + f.n[1] * z, f.o[2] + f.u[2] * x + f.v[2] * y + f.n[2] * z];
+  const tint = (c, k) => [c[0] * k, c[1] * k, c[2] * k], W1 = [1, 1, 1];
+
+  // Скол: неровный восьмиугольник из прямоугольника (приём plate() из Башен)
+  function chip(w, h, k = 1) { const x = w / 2, y = h / 2, s = () => (.05 + R() * .24 * k), j = () => (R() - .5) * .02, a = [[-x + s() * w, -y], [x - s() * w, -y], [x, -y + s() * h], [x, y - s() * h], [x - s() * w, y], [-x + s() * w, y], [-x, y - s() * h], [-x, -y + s() * h]]; return a.map(([p, q]) => [p + j() * w, q + j() * h]); }
+  const chip4 = (w, h) => { const j = () => (R() - .5) * .03, x = w / 2, y = h / 2, c = R() < .12 ? .2 : 0; return [[-x + j() * w, -y + j() * h], [x + j() * w, -y + j() * h], ...(c ? [[x, y - h * c], [x - w * c, y]] : [[x + j() * w, y + j() * h]]), [-x + j() * w, y + j() * h]]; }; // плитка: четыре угла, у каждой восьмой отбит край
+  // Камень: контур → борт → фаска → неровная лицевая грань. Тень в швах запечена в цвет вершин.
+  function prism(k, f, M, z0, z1, { bevel = .02, wear = .012, color = W1, back = false, rim = true, tone = .75 + R() * .32 } = {}) {
+    const n = M.length, b = bank(k, f.o); let cx = 0, cy = 0; for (const p of M) { cx += p[0] / n; cy += p[1] / n; }
+    const ou = R() * 7, ov = R() * 7, S = .7, c0 = tint(color, tone), rings = []; const put = (x, y, z, sh) => vtx(b, at(f, x, y, z), x * S + ou, y * S + ov, tint(c0, sh * (.92 + R() * .14)));
+    const side = Math.min(Math.abs(z1 - z0) * .8, bevel);
+    if (rim) rings.push(M.map(([x, y]) => put(x, y, z0, .46)));
+    rings.push(M.map(([x, y]) => put(x, y, z1 - side, .74)));
+    rings.push(M.map(([x, y]) => { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1, q = Math.max(.35, 1 - bevel * 1.25 / l); return put(cx + dx * q, cy + dy * q, z1 + (R() - .5) * wear, 1); }));
+    const c = put(cx, cy, z1 - wear * (.2 + R() * .8), 1.02);
+    for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, A = rings[r], B = rings[r + 1]; b.idx.push(A[i], A[j], B[j], A[i], B[j], B[i]); }
+    const T = rings[rings.length - 1]; for (let i = 0; i < n; i++) b.idx.push(c, T[i], T[(i + 1) % n]);
+    if (back) { const d = put(cx, cy, z0, .4), B = rings[0]; for (let i = 0; i < n; i++) b.idx.push(d, B[(i + 1) % n], B[i]); }
+    b.parts++;
+  }
+  // Брусок между двумя точками: 4–12 граней, с торцами
+  function bar(k, a, c, r, sides = 6, { r2 = r, color = W1, caps = true, up = null, tone = .8 + R() * .3 } = {}) {
+    const d = nor(sub(c, a)), L = len(sub(c, a)); let u = up || (Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0]); u = nor(sub(u, d.map(x => x * dot(u, d)))); const v = cross(d, u), b = bank(k, a), A = [], B = [], o = R() * 5, c0 = tint(color, tone);
+    for (let i = 0; i <= sides; i++) { const t = (i + .5) / sides * Math.PI * 2, e = add([u[0] * Math.cos(t), u[1] * Math.cos(t), u[2] * Math.cos(t)], v, Math.sin(t)); A.push(vtx(b, add(a, e, r), i / sides * r * 6.28 * .7 + o, o, tint(c0, .86 + R() * .1))); B.push(vtx(b, add(c, e, r2), i / sides * r * 6.28 * .7 + o, L * .7 + o, tint(c0, .94 + R() * .1))); }
+    for (let i = 0; i < sides; i++) b.idx.push(A[i], B[i], B[i + 1], A[i], B[i + 1], A[i + 1]);
+    if (caps) { const p = vtx(b, a, o, o, tint(c0, .8)), q = vtx(b, c, o, o, tint(c0, 1.05)), A2 = [], B2 = []; for (let i = 0; i < sides; i++) { const m = i * 3; A2.push(vtx(b, b.pos.slice(A[i] * 3, A[i] * 3 + 3), o + .02 * i, o, tint(c0, .8))); B2.push(vtx(b, b.pos.slice(B[i] * 3, B[i] * 3 + 3), o + .02 * i, o, tint(c0, 1.05))); } for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; b.idx.push(p, A2[i], A2[j], q, B2[j], B2[i]); } }
+    b.parts++;
+  }
+  function bolt(p, n, r = .035, k = 'pipe') { n = nor(n); let u = Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; u = nor(sub(u, n.map(x => x * dot(u, n)))); const v = cross(n, u), b = bank(k, p), o = R() * 5, t0 = R(), A = [], B = [], q = .95 + R() * .3, m = r < .03 ? 4 : 5; for (let i = 0; i < m; i++) { const a = (i + t0) / m * 6.2832, e = add([u[0] * Math.cos(a), u[1] * Math.cos(a), u[2] * Math.cos(a)], v, Math.sin(a)); A.push(vtx(b, add(p, e, r), o + i * .02, o, tint(W1, q * .6))); B.push(vtx(b, add(add(p, e, r * .82), n, r * .95), o + i * .02, o + .03, tint(W1, q))); } const c = vtx(b, add(p, n, r * 1.05), o, o, tint(W1, q * 1.1)); for (let i = 0; i < m; i++) { const j = (i + 1) % m; b.idx.push(A[i], A[j], B[j], A[i], B[j], B[i], c, B[i], B[j]); } b.parts++; }
+  // Труба по плавной линии
+  function smooth(P, seg) { const c = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p)), false, 'centripetal'); return c.getSpacedPoints(seg).map(p => p.toArray()); }
+  function tube(k, P, r, sides = 10, { color = W1, closed = false, tone = .85 + R() * .2 } = {}) {
+    const b = bank(k, P[P.length >> 1]), n = P.length; let u = null, L = 0; const rows = [], o = R() * 5;
+    for (let i = 0; i < n; i++) { const d = nor(sub(P[Math.min(n - 1, i + 1)], P[Math.max(0, i - 1)])); if (!u) { u = Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; } u = nor(sub(u, d.map(x => x * dot(u, d)))); const v = cross(d, u), row = []; if (i) L += len(sub(P[i], P[i - 1])); const g = .9 + R() * .12;
+      for (let s = 0; s <= sides; s++) { const t = s / sides * Math.PI * 2, e = add([u[0] * Math.cos(t), u[1] * Math.cos(t), u[2] * Math.cos(t)], v, Math.sin(t)); row.push(vtx(b, add(P[i], e, r), s / sides * r * 6.28 * .7 + o, L * .7 + o, tint(color, tone * g * (.82 + .18 * (e[1] * .5 + .5))))); } rows.push(row); }
+    for (let i = 0; i < n - 1; i++) for (let s = 0; s < sides; s++) b.idx.push(rows[i][s], rows[i + 1][s], rows[i + 1][s + 1], rows[i][s], rows[i + 1][s + 1], rows[i][s + 1]);
+    b.parts++;
+  }
+  // Точёное кольцо по профилю [[радиус, высота]...] вокруг оси n: фланцы, обода, капители
+  function ring(k, c, n, prof, seg = 40, { color = W1, tone = .9, wob = .003, closed = true, ell = 1, sh = null } = {}) {
+    n = nor(n); let u = Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; u = nor(sub(u, n.map(x => x * dot(u, n)))); const v = cross(n, u), b = bank(k, c), m = prof.length, ph = R() * 6, I = []; let W = 0; const pw = prof.map((p, i) => i ? (W += Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1])) : 0);
+    for (let s = 0; s <= seg; s++) { const a = s / seg * Math.PI * 2, e = add([u[0] * Math.cos(a), u[1] * Math.cos(a), u[2] * Math.cos(a)], v, Math.sin(a) * ell), w = wob * (Math.sin(a * 11 + ph) + .6 * Math.sin(a * 29 + ph * 2)); I.push(prof.map(([r, h], i) => vtx(b, add(add(c, e, r + w), n, h), a * r * .7, pw[i] * .7, tint(color, tone * (sh ? sh[i] : 1) * (.86 + R() * .2))))); }
+    for (let s = 0; s < seg; s++) for (let i = 0; i < (closed ? m : m - 1); i++) { const j = (i + 1) % m; b.idx.push(I[s][i], I[s + 1][i], I[s + 1][j], I[s][i], I[s + 1][j], I[s][j]); }
+    b.parts++;
+  }
+
+  // ───────────── кладка: каждый камень отдельный, проёмы обходит, поверх местами держится штукатурка ─────────────
+  // проём — многоугольник в координатах стены; span(y) даёт его края на высоте y
+  const spans = (H, y) => { const x = []; for (let i = 0; i < H.length; i++) { const [ax, ay] = H[i], [bx, by] = H[(i + 1) % H.length]; if ((ay > y) !== (by > y)) x.push(ax + (y - ay) / (by - ay) * (bx - ax)); } return x.length ? [Math.min(...x), Math.max(...x)] : null; };
+  function masonry(f, W, H, { holes = [], row = [.36, .7], width = [.52, 1.24], gap = .018, relief = [.016, .07], bevel = .034, wear = .034, plaster = .26, k = 'stone', k2 = 'plaster', color = [.93, .91, .85], margin = .06, wash = null, corners = 8 } = {}) {
+    let y = 0, r = 0; while (y < H - .03) { const big = (k === 'stone' ? 1 + (DENS > 1.2 ? 0 : .7) * clamp((y - 2.9) / 2) : 1) / (k === 'tile' ? 1 : DENS); let h = Math.min(H - y, rr(...row) * big); if (H - y - h < row[0] * .5) h = H - y; let x = -R() * width[0] * .6, runs;
+      while (x < W - .03) { let w = rr(...width) * big; if (R() < .12) w *= .55; let a = Math.max(0, x), c = Math.min(W, x + w); if (W - c < width[0] * .4) c = W; x = c === W ? W : x + w; runs = [[a, c]];
+        for (const Q of holes) { let lo = 1e9, hi = -1e9; for (const q of [.04, .35, .65, .96]) { const s = spans(Q, y + h * q); if (s) { lo = Math.min(lo, s[0]); hi = Math.max(hi, s[1]); } } if (hi < lo) continue; lo -= margin; hi += margin; runs = runs.flatMap(([p, q]) => q <= lo || p >= hi ? [[p, q]] : [[p, Math.min(q, lo)], [Math.max(p, hi), q]].filter(z => z[1] - z[0] > .07)); }
+        for (const [p, q] of runs) { const ww = q - p - gap * (.7 + R() * .7), hh = h - gap * (.7 + R() * .7); if (ww < .05 || hh < .05) continue; const mx = (p + q) / 2, my = y + h / 2, z = rr(...relief), fr = { o: at(f, mx, my, 0), u: f.u, v: f.v, n: f.n }, old = wash ? wash(mx, my) : 1;
+          prism(k, fr, corners === 4 ? chip4(ww, hh) : chip(ww, hh, .8), -.02, z, { bevel: Math.min(bevel * (.7 + R() * .9), ww * .25, hh * .25), wear, color: tint(color, old), rim: false, tone: k === 'tile' ? .66 + R() * .5 : .46 + R() * .8 });
+          if (R() < plaster) { const pw = ww * rr(.5, .92), ph = hh * rr(.45, .9); prism(k2, { ...fr, o: at(f, mx + (R() - .5) * (ww - pw) * .7, my + (R() - .5) * (hh - ph) * .7, 0) }, chip(pw, ph, 1.1), z - .02, z + rr(.018, .045), { bevel: .014, wear: .014, color: tint([.86, .88, .8], old), rim: false }); } } }
+      y += h; r++; }
+  }
+  // Подложка стены с проёмами: раствор в швах, чтобы сквозь стену не было видно пустоту
+  function backing(f, W, H, holes = [], k = 'mortar', z = -.012, shade = .62, low = 0) { const s = new THREE.Shape(); s.moveTo(-low, -low); s.lineTo(W + low, -low); s.lineTo(W + low, H + low); s.lineTo(-low, H + low); s.closePath(); for (const h of holes) { const p = new THREE.Path(); h.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); s.holes.push(p); } const g = new THREE.ShapeGeometry(s), a = g.attributes.position, b = bank(k, at(f, W / 2, H / 2, 0)), I = []; for (let i = 0; i < a.count; i++) I.push(vtx(b, at(f, a.getX(i), a.getY(i), z), a.getX(i) * .7, a.getY(i) * .7, [shade, shade, shade])); for (let i = 0; i < g.index.count; i++) b.idx.push(I[g.index.getX(i)]); g.dispose(); }
+  // Клинья вокруг проёма: замковый камень крупнее, боковые блоки через один длинные
+  function voussoirs(f, Q, { rim = .27, depth = .5, out = .07, k = 'stone', step = .4, color = [1, .97, .9], skipSill = true } = {}) {
+    let minY = 1e9, cx = 0, cy = 0; for (const p of Q) { minY = Math.min(minY, p[1]); cx += p[0] / Q.length; cy += p[1] / Q.length; } const top = Math.max(...Q.map(p => p[1]));
+    const S = []; const n = Q.length; let P = [Q[0]]; for (let i = 1; i <= n; i++) { const a = Q[i - 1], b = Q[i % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / step)); for (let j = 1; j <= m; j++) P.push([mix(a[0], b[0], j / m), mix(a[1], b[1], j / m)]); }
+    const R2 = [P[0]]; let acc = 0; for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc > step * .92) { R2.push(P[i]); acc = 0; } } if (Math.hypot(R2.at(-1)[0] - P[0][0], R2.at(-1)[1] - P[0][1]) > .12) R2.push(P[0]); else R2[R2.length - 1] = P[0];
+    for (let i = 0; i < R2.length - 1; i++) { const a = R2[i], b = R2[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey); if (L < .05) continue; const sill = skipSill && Math.abs(ey) < .02 && a[1] < minY + .03; let nx = ey / L, ny = -ex / L; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+      const key = my > top - .12, jamb = Math.abs(ex) < .04, t = rim * (key ? 1.35 : jamb ? (i % 2 ? 1.45 : .92) : .92 + R() * .2), g = .012;
+      if (sill) { prism(k, { o: at(f, mx, my - .1, 0), u: f.u, v: f.v, n: f.n }, chip(L - g, .19, .3), -depth * .9, out + .1, { bevel: .025, wear: .012, color }); continue; }
+      const A = [a[0] + ex / L * g, a[1] + ey / L * g], B = [b[0] - ex / L * g, b[1] - ey / L * g], M = [A, [mix(A[0], B[0], .52), mix(A[1], B[1], .52)], B, [B[0] + nx * t * .55, B[1] + ny * t * .55], [B[0] + nx * t * (.95 + R() * .1) - ex * .04, B[1] + ny * t * (.95 + R() * .1) - ey * .04], [A[0] + nx * t * (.95 + R() * .1) + ex * .05, A[1] + ny * t * (.95 + R() * .1) + ey * .05], [A[0] + nx * t * .5, A[1] + ny * t * .5]];
+      let ar = 0; for (let q = 0; q < M.length; q++) { const p = M[q], w = M[(q + 1) % M.length]; ar += p[0] * w[1] - w[0] * p[1]; } if (ar < 0) M.reverse(); const c = M.reduce((s, p) => [s[0] + p[0] / M.length, s[1] + p[1] / M.length], [0, 0]);
+      prism(k, { o: at(f, c[0], c[1], 0), u: f.u, v: f.v, n: f.n }, M.map(p => [p[0] - c[0], p[1] - c[1]]), -depth, out + (key ? .06 : 0) + R() * .02, { bevel: .022, wear: .016, color, tone: .82 + R() * .28 }); }
+  }
+  // Тёмная обойма проёма за клиньями: в швах раствор, а не просвет на улицу
+  function reveal(f, Q, depth) { const cx = Q.reduce((a, p) => a + p[0], 0) / Q.length, cy = Q.reduce((a, p) => a + p[1], 0) / Q.length, n = Q.length, b = bank('mortar', at(f, cx, cy, 0)), O = Q.map((p, i) => { const a = Q[(i + n - 1) % n], c = Q[(i + 1) % n]; let nx = c[1] - a[1], ny = a[0] - c[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if ((p[0] - cx) * nx + (p[1] - cy) * ny < 0) { nx = -nx; ny = -ny; } return [p[0] + nx * .04, p[1] + ny * .04]; }); for (let i = 0; i < n; i++) { const p = O[i], q = O[(i + 1) % n], I = [[p, .01], [q, .01], [q, -depth], [p, -depth]].map(([v, z]) => vtx(b, at(f, v[0], v[1], z), v[0] + v[1], z, tint(W1, .34))); b.idx.push(I[0], I[1], I[2], I[0], I[2], I[3], I[0], I[2], I[1], I[0], I[3], I[2]); } }
+  const TINTS = [[.21, .38, .42], [.26, .42, .5], [.42, .57, .55], [.29, .46, .54], [.62, .72, .7], [.77, .63, .37], [.68, .49, .32]];
+  // Окно: свинцовая сетка с кривизной, стёкла разных оттенков, часть выбита, у края торчат осколки
+  function glazing(f, Q, { cols = 5, rowH = .46, broken = .28, z = -.24, came = .014, art = false, rose = false } = {}) {
+    const y0 = Math.min(...Q.map(p => p[1])), y1 = Math.max(...Q.map(p => p[1])), n = Math.max(3, Math.round((y1 - y0) / rowH)), G = [];
+    for (let j = 0; j <= n; j++) { let y = y0 + (y1 - y0) * j / n; const s = spans(Q, clamp(y, y0 + .004, y1 - .004)) || [0, 0], row = []; for (let i = 0; i <= cols; i++) { const e = i === 0 || i === cols; row.push([mix(s[0], s[1], i / cols) + (e ? 0 : .05 * Math.sin(j * 1.9 + i * 4) + (R() - .5) * .03), y + (e || j === 0 || j === n ? 0 : .05 * Math.sin(j * 3 + i * 2))]); } G.push(row); }
+    const seen = new Set(), lead = (a, b, r = came) => { const q = [a, b].map(p => p.map(v => v.toFixed(3)).join()).sort().join('|'); if (seen.has(q)) return; seen.add(q); bar('iron', at(f, a[0], a[1], z + .02), at(f, b[0], b[1], z + .02), r, 3, { caps: false, tone: .55 + R() * .2 }); };
+    const pane = (T, c) => { const b = bank('glass', at(f, T[0][0], T[0][1], z)), q = .45 + R() * .95, I = T.map(p => vtx(b, at(f, p[0], p[1], z), p[0], p[1], tint(c, q * (.85 + R() * .3)))); for (let i = 1; i < I.length - 1; i++) b.idx.push(I[0], I[i], I[i + 1]); };
+    for (let j = 0; j < n; j++) for (let i = 0; i < cols; i++) { const a = G[j][i], b = G[j][i + 1], c = G[j + 1][i + 1], d = G[j + 1][i], t = TINTS[(art && (i + j) % 3 === 0 ? 5 + (j & 1) : R() * 5) | 0]; if (R() < broken) { if (R() < .5) { const m = [mix(a[0], c[0], rr(.3, .6)), mix(a[1], c[1], rr(.25, .5))]; pane([a, b, m], t); } if (R() < .4) continue; } else if (R() < .17) { pane([a, b, c], t); pane([a, c, d], TINTS[R() * 5 | 0]); lead(a, c, came * .75); } else pane([a, b, c, d], t); lead(a, b); lead(b, c); lead(c, d); lead(d, a); }
+    for (let i = 0; i < Q.length; i++) bar('iron', at(f, Q[i][0], Q[i][1], z + .02), at(f, Q[(i + 1) % Q.length][0], Q[(i + 1) % Q.length][1], z + .02), .032, 5, { caps: false, tone: .7 });
+    if (rose) { const xs = Q.map(p => p[0]), w = Math.max(...xs) - Math.min(...xs), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = y1 - w * .62, r = w * .33, o = at(f, cx, cy, z + .045), m = 10, X = (a, q) => [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; ring('iron', o, f.n, [[r - .02, -.02], [r + .025, -.02], [r + .025, .025], [r - .02, .025]], 30); ring('iron', o, f.n, [[r * .24, -.02], [r * .24 + .03, -.02], [r * .24 + .03, .03], [r * .24, .03]], 14); for (let i = 0; i < m; i++) { const a = i / m * 6.2832, b = a + .24, c = (i + 1) / m * 6.2832; bar('iron', at(f, ...X(a, r * .26), z + .05), at(f, ...X(b, r), z + .05), .012, 4, { caps: false }); if (R() > .16) { const T = [X(a, r * .28), X(b, r * .97), X(c + .24, r * .97), X(c, r * .28)], B = bank('glass', o), t = TINTS[i % 3 ? 5 : 6], q = .7 + R() * .8, I = T.map(p => vtx(B, at(f, p[0], p[1], z + .035), p[0], p[1], tint(t, q))); B.idx.push(I[0], I[1], I[2], I[0], I[2], I[3]); } } }
+  }
+
+  // ───────────── готовые предметы ─────────────
+  // Столб: база в три ступени, курсы камня с разной фаской и лёгким сдвигом, железный хомут, капитель
+  function drum(k, c, y0, y1, rx, rz, { sq = 3.2, n = 14, bev = .02, turn = 0, color = W1, tone = .78 + R() * .3, top = true } = {}) {
+    const b = bank(k, [c[0], y0, c[1]]), o = R() * 7, dent = Array.from({ length: n }, () => R() < .18 ? -.035 * R() : (R() - .5) * .012), pt = (i, s, y, sh) => { const a = i / n * Math.PI * 2 + turn, co = Math.cos(a), si = Math.sin(a), q = 1 / Math.pow(Math.pow(Math.abs(co), sq) + Math.pow(Math.abs(si), sq), 1 / sq), d = dent[i % n]; return vtx(b, [c[0] + co * q * (rx + d - s), y, c[1] + si * q * (rz + d - s)], a * rx * .7 + o, y * .7 + o, tint(color, tone * sh * (.92 + R() * .14))); };
+    const Y = [[bev, y0, .5], [0, y0 + bev * 1.3, .9], [0, y1 - bev * 1.3, 1], [bev, y1, .72]], rows = Y.map(([s, y, sh]) => Array.from({ length: n + 1 }, (_, i) => pt(i, s, y, sh)));
+    for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < n; i++) b.idx.push(rows[r][i], rows[r + 1][i], rows[r + 1][i + 1], rows[r][i], rows[r + 1][i + 1], rows[r][i + 1]);
+    if (top) { const t = vtx(b, [c[0], y1, c[1]], o, o, tint(color, tone * .8)); for (let i = 0; i < n; i++) b.idx.push(t, rows[3][i + 1], rows[3][i]); } b.parts++;
+  }
+  function column(x, z, y0, y1, w, d = w, { k = 'stone', color = [.97, .95, .88], strap = R() < .6 } = {}) {
+    const rx = w / 2, rz = d / 2, c = [x, z]; let y = y0; bar('dark', [x, y0, z], [x, y1, z], Math.min(rx, rz) * .93, 8, { caps: false, tone: .5 }); for (const [e, h] of [[.17, .16], [.11, .1], [.06, .07]]) { drum(k, c, y, y + h, rx + e, rz + e, { sq: 7, n: 16, color }); y += h; }
+    const cap = [[.05, .08], [.1, .1], [.17, .12], [.22, .12]], ch = .42, end = y1 - ch; while (y < end - .02) { let h = Math.min(end - y, rr(.38, .66)); if (end - y - h < .2) h = end - y; const j = () => (R() - .5) * .018; drum(k, [x + j(), z + j()], y + .004, y + h - .006, rx + j() * .6, rz + j() * .6, { sq: 5, n: 10, bev: rr(.018, .036), color, tone: .56 + R() * .62, top: false }); y += h; }
+    for (const [e, h] of cap) { drum(k, c, y, y + h, rx + e, rz + e, { sq: 6, n: 16, color }); y += h; }
+    if (strap) { const ys = y0 + rr(1.1, 1.7); for (const q of [ys, ys + rr(1.4, 2)]) { drum('iron', c, q, q + .11, rx + .025, rz + .025, { sq: 6, n: 16, bev: .012, tone: .8 }); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const s of [-.45, .45]) bolt([x + a * (rx + .025) + b * s * rx, q + .055, z + b * (rz + .025) + a * s * rz], [a, 0, b], .024); } }
+  }
+  // Каменный обломок: сколотый блок с шестью неровными гранями
+  function lump(k, p, sx, sy, sz, { turn = R() * 6.28, tilt = (R() - .5) * .3, color = W1 } = {}) { const c = Math.cos(turn), s = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt), u = [c * ct, st, s * ct], v = nor(sub([-s, 0, c], u.map(q => q * dot([-s, 0, c], u)))); const f = { o: p, u, v: nor(cross(cross(u, v), u)), n: null }; f.n = nor(cross(f.u, f.v)); if (f.n[1] < 0) { f.v = f.v.map(q => -q); f.n = f.n.map(q => -q); } prism(k, f, chip(sx, sz, 1.3), -sy / 2, sy / 2, { bevel: Math.min(sx, sy, sz) * .22, wear: sy * .16, color, back: true }); }
+  // Доски: щели, разная длина, гвозди
+  function planks(f, W, L, T, { board = .19, k = 'wood', nails = true, broken = .06, color = [1, .97, .92], cheap = false } = {}) { const n = Math.max(1, Math.round(W / board)), w = W / n; for (let i = 0; i < n; i++) { let a = 0; const cut = L > 2.6 ? rr(.35, .65) * L : L; for (const [s, e] of cut < L ? [[0, cut], [cut, L]] : [[0, L]]) { if (R() < broken) continue; const l = e - s - .012, x = (i + .5) * w - W / 2, y = (s + e) / 2 - L / 2, ww = w - .012 - R() * .008; prism(k, { o: at(f, x, y, (R() - .5) * .006), u: f.u, v: f.v, n: f.n }, [[-ww / 2, -l / 2 + R() * .02], [ww / 2, -l / 2 + R() * .02], [ww / 2, l / 2 - R() * .03], [ww * .1, l / 2 - R() * .015], [-ww / 2, l / 2 - R() * .03]], -T / 2, T / 2, { bevel: .009, wear: .006, color, tone: .62 + R() * .46, back: !cheap }); if (nails) for (const q of [-l / 2 + .05, l / 2 - .05]) for (const t of [-.28, .28]) bolt(at(f, x + t * ww, y + q, T / 2 - .002), f.n, .009, 'iron'); } } }
+  // Клёпаная пластина
+  function plateIron(f, W, H, T, { k = 'paint', rivet = .16, color = W1 } = {}) { const a = Math.min(W, H) * .06; prism(k, f, [[-W / 2 + a, -H / 2], [W / 2 - a, -H / 2], [W / 2, -H / 2 + a], [W / 2, H / 2 - a], [W / 2 - a, H / 2], [-W / 2 + a, H / 2], [-W / 2, H / 2 - a], [-W / 2, -H / 2 + a]], -T / 2, T / 2, { bevel: Math.min(.012, T * .4), wear: .003, color, back: true }); const m = Math.min(.05, W * .18, H * .18); for (const s of [-1, 1]) { const nx = Math.max(1, Math.round(W / rivet)), ny = Math.max(1, Math.round(H / rivet)); if (W > H) for (let i = 0; i < nx; i++) bolt(at(f, (i + .5) / nx * W - W / 2, s * (H / 2 - m), T / 2), f.n, Math.min(.02, m * .5)); else for (let i = 0; i < ny; i++) bolt(at(f, s * (W / 2 - m), (i + .5) / ny * H - H / 2, T / 2), f.n, Math.min(.02, m * .5)); } }
+  // Фланец на трубе: диск и болты
+  function flange(c, n, r, { k = 'iron', bolts = 8 } = {}) { ring(k, c, n, [[r * .98, -.03], [r * 1.42, -.03], [r * 1.46, 0], [r * 1.42, .03], [r * .98, .03]], 16, { closed: false }); let u = Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; u = nor(sub(u, n.map(x => x * dot(u, n)))); const v = cross(n, u); for (let i = 0; i < bolts; i++) { const a = i / bolts * 6.283; bolt(add(add(add(c, u, Math.cos(a) * r * 1.22), v, Math.sin(a) * r * 1.22), n, .028), n, r * .13 + .008, 'pipe'); } }
+  function pipe(P, r, { k = 'pipe', every = 2.4, seg = null, sides = 12, brackets = null } = {}) { const L = P.reduce((s, p, i) => i ? s + len(sub(p, P[i - 1])) : 0, 0), n = seg || Math.max(6, Math.round(L / .75)), Q = smooth(P, n); tube(k, Q, r, Math.min(sides, r > .1 ? 10 : 8)); const m = Math.max(1, Math.floor(L / every)); for (let i = 0; i <= m; i++) { const j = clamp(Math.round((i + .5) / (m + 1) * n), 1, n - 1); flange(Q[j], nor(sub(Q[j + 1] || Q[j], Q[j - 1])), r, { bolts: r > .09 ? 8 : 6 }); } }
+  const cable = (a, b, sag = .4, r = .018, k = 'dark') => { const P = []; for (let i = 0; i <= 10; i++) { const t = i / 10; P.push([mix(a[0], b[0], t) + (R() - .5) * .02, mix(a[1], b[1], t) - sag * 4 * t * (1 - t), mix(a[2], b[2], t) + (R() - .5) * .02]); } tube(k, P, r, 5); };
+  // Прибор со шкалой
+  function gauge(p, n, r = .16) { const f = frame(p, cross([0, 1, 0], n), [0, 1, 0]); bar('pipe', add(p, n, -.03), add(p, n, .05), r, 20); ring('brass', p, n, [[r * .86, .04], [r * 1.1, .04], [r * 1.12, .07], [r * .98, .085], [r * .86, .07]], 26); bar('dial', add(p, n, .045), add(p, n, .056), r * .88, 20); const q = rr(-.6, .7) * Math.PI; for (let i = 0; i < 11; i++) { const a = (-.78 + i * .156) * Math.PI + Math.PI / 2; bar('dark', at(f, Math.cos(a) * r * .66, Math.sin(a) * r * .66, .06), at(f, Math.cos(a) * r * .8, Math.sin(a) * r * .8, .06), .005, 4, { caps: false }); } bar('dark', at(f, 0, 0, .066), at(f, Math.cos(q + 1.57) * r * .62, Math.sin(q + 1.57) * r * .62, .066), .008, 4); }
+  // Фонарь в клетке (Башня 1: Bd)
+  function lantern(p, s = 1) { const y = [0, 1, 0], P = (x, h, z) => [p[0] + x * s, p[1] + h * s, p[2] + z * s]; bar('pipe', P(0, -.3, 0), P(0, -.2, 0), .16 * s, 14, { r2: .14 * s }); bar('brass', P(0, .2, 0), P(0, .34, 0), .19 * s, 14, { r2: .11 * s }); bar('glow', P(0, -.14, 0), P(0, .12, 0), .055 * s, 8, { tone: 1.2 }); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), d = Math.sin(a); bar('pipe', P(.145 * c, -.22, .145 * d), P(.135 * c, .22, .135 * d), .011 * s, 5, { caps: false }); } for (const h of [-.19, .05, .19]) ring('brass', P(0, h, 0), y, [[.138 * s, -.012 * s], [.162 * s, -.012 * s], [.162 * s, .012 * s], [.138 * s, .012 * s]], 20); ring('iron', P(0, .44, 0), [0, 0, 1], [[.09 * s, -.012 * s], [.115 * s, -.012 * s], [.115 * s, .012 * s], [.09 * s, .012 * s]], 16); }
+  // Шестерня с настоящими зубьями (Башня 1: tg)
+  function gear(c, n, r, teeth, { k = 'brass', T = .13, spokes = 6 } = {}) { const f = frame(c, Math.abs(n[1]) > .9 ? [1, 0, 0] : cross([0, 1, 0], n), Math.abs(n[1]) > .9 ? [0, 0, -1] : [0, 1, 0]); if (dot(f.n, n) < 0) f.v = f.v.map(x => -x), f.n = nor(n); const b = bank(k, c), ro = [], ri = [], st = teeth * 4, q = r * .76; for (let i = 0; i < st; i++) { const a = (i + .5) / st * 6.2832, t = i % 4 === 1 || i % 4 === 2 ? r * 1.05 : r * .92, C = Math.cos(a), S = Math.sin(a); for (const [z, sh] of [[-T / 2, .5], [T / 2, 1]]) { ro.push(vtx(b, at(f, t * C, t * S, z), t * C * .7, t * S * .7, tint(W1, sh * (.9 + R() * .15)))); ri.push(vtx(b, at(f, q * C, q * S, z), q * C * .7, q * S * .7, tint(W1, sh * .8))); } } for (let i = 0; i < st; i++) { const j = (i + 1) % st, a = i * 2, d = j * 2; b.idx.push(ro[a + 1], ro[d + 1], ri[d + 1], ro[a + 1], ri[d + 1], ri[a + 1], ro[a], ro[d], ro[d + 1], ro[a], ro[d + 1], ro[a + 1], ri[a], ri[d + 1], ri[d], ri[a], ri[a + 1], ri[d + 1]); }
+    for (let i = 0; i < spokes; i++) { const a = i / spokes * 6.2832; bar(k, at(f, .16 * r * Math.cos(a), .16 * r * Math.sin(a), 0), at(f, r * .8 * Math.cos(a), r * .8 * Math.sin(a), 0), r * .075, 6, { r2: r * .055 }); } bar('pipe', at(f, 0, 0, -T), at(f, 0, 0, T * 1.2), r * .2, 14); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; bolt(at(f, Math.cos(a) * r * .14, Math.sin(a) * r * .14, T * 1.2), f.n, r * .03); } for (let i = 0; i < teeth; i += 3) { const a = i / teeth * 6.2832; bolt(at(f, Math.cos(a) * r * .84, Math.sin(a) * r * .84, T / 2), f.n, r * .025); } b.parts++; }
+  // Клёпаная арочная ферма под потолком (Затопленный город)
+  function truss(a, b, y, rise, { h = .34, n = 18, k = 'iron' } = {}) { const top = [], bot = [], d = sub(b, a); for (let i = 0; i <= n; i++) { const t = i / n, q = Math.sin(t * Math.PI), p = [a[0] + d[0] * t, y + rise * q, a[2] + d[2] * t]; bot.push(p); top.push([p[0], p[1] + h * (.75 + .25 * q), p[2]]); } for (const L of [bot, top]) for (let i = 0; i < n; i++) bar(k, L[i], L[i + 1], .055, 4, { caps: false }); for (let i = 0; i < n; i++) { bar(k, bot[i], top[i], .026, 4, { caps: false }); bar(k, i % 2 ? bot[i] : top[i], i % 2 ? top[i + 1] : bot[i + 1], .024, 4, { caps: false }); if (i & 1) continue; const w = nor(cross(nor(d), [0, 1, 0])); for (const s of [-1, 1]) bolt(add(bot[i], w, s * .052), w.map(x => x * s), .024); } }
+  // Скала: гребни и сколы вместо гладкого шара
+  function crag(p, s, seed = R() * 99, k = 'stone', detail = 3) { const g = new THREE.IcosahedronGeometry(1, detail), a = g.attributes.position, b = bank(k, p), I = new Map(), hs = (x, y, z) => { const q = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed) * 43758.5453; return q - Math.floor(q); }, ns = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), l = Math.floor(z), fx = x - i, fy = y - j, fz = z - l, u = q => q * q * (3 - 2 * q), X = u(fx), Y = u(fy), Z = u(fz), m = (e, f, t) => e + (f - e) * t; return m(m(m(hs(i, j, l), hs(i + 1, j, l), X), m(hs(i, j + 1, l), hs(i + 1, j + 1, l), X), Y), m(m(hs(i, j, l + 1), hs(i + 1, j, l + 1), X), m(hs(i, j + 1, l + 1), hs(i + 1, j + 1, l + 1), X), Y), Z); }, T = [];
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), key = [x, y, z].map(q => q.toFixed(3)).join(); if (!I.has(key)) { const rd = 1 - Math.abs(ns(x * 2.1 + seed, y * 1.1, z * 2.1) * 2 - 1), r = .55 + .42 * rd * rd + .2 * ns(x * 5, y * 3, z * 5) + .1 * ns(x * 11, y * 7, z * 11), st = Math.round(y * 5 + ns(x * 3, 0, z * 3) * 1.4) * .035; const q = [p[0] + x * r * s[0], p[1] + (y * r + st) * s[1], p[2] + z * r * s[2]]; I.set(key, vtx(b, q, (x + z) * s[0] * .35, y * s[1] * .35, tint(W1, .5 + .5 * rd))); } T.push(I.get(key)); } b.idx.push(...T); b.parts++; g.dispose(); }
+
+  // ───────────── «обработай игру»: найти голые коробки и поставить вместо них детали ─────────────
+  const log = { walls: 0, floors: 0, ceilings: 0, columns: 0, blocks: 0, planks: 0, plates: 0, pipes: 0, rocks: 0, kept: 0, left: [] };
+  const KIND = [[/wood|bench|plank|дерев|доск|лав|стол|ящик/i, 'wood'], [/metal|iron|steel|rust|rail|pipe|fan|метал|желез|ржав|труб/i, 'metal'], [/tile|pool|bath|кафел|плитк|бассейн/i, 'tile'], [/plaster|штукат/i, 'plaster'], [/stone|column|brick|камен|кирпич|колон/i, 'stone'], [/rock|скал/i, 'rock']];
+  const kindOf = m => { const s = (m.name || '') + ' ' + (m.material?.name || ''); for (const [r, k] of KIND) if (r.test(s)) return k; return null; };
+  function upgrade(scene, o = {}) {
+    scene.updateMatrixWorld(true); const inside = o.inside ? [o.inside.x ?? o.inside[0], o.inside.y ?? o.inside[1], o.inside.z ?? o.inside[2]] : [0, 1.6, 0], list = []; const floorY = o.floorY ?? 0;
+    waterDip = o.waterDip ?? .5; const PM = []; scene.traverse(m => { if (m.isMesh && m.geometry.type === 'BoxGeometry' && kindOf(m) === 'tile') PM.push(m.matrixWorld.elements.slice(12, 15)); }); const poolMid = PM.length ? PM.reduce((a, p) => add(a, p, 1 / PM.length), [0, 0, 0]) : null; const dyn = m => { for (let q = m; q; q = q.parent) if (q.userData?.dynamic) return q; return null; };
+    scene.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.visible || m.userData.keep || m.userData.adDone || Array.isArray(m.material) || m.material?.transparent || m.material?.emissiveIntensity > 1 && m.material?.emissive?.getHex?.() || m.material?.isShaderMaterial || m.name.startsWith('AH ') || m.name.startsWith('AD ')) return; if (o.skip?.(m)) return; list.push(m); });
+    const count = () => { let n = 0; for (const b of banks.values()) n += b.idx.length / 3; return n; }; log.tri = {};
+    for (const m of list) { const was = count();
+      const g = m.geometry, P = g.parameters || {}, host0 = dyn(m); host = host0 ? m.parent : null; const M = host ? m.matrix : m.matrixWorld, e = M.elements; m.updateMatrix(); const X = [e[0], e[1], e[2]], Y = [e[4], e[5], e[6]], Z = [e[8], e[9], e[10]], sx = len(X), sy = len(Y), sz = len(Z), C = [e[12], e[13], e[14]], ux = nor(X), uy = nor(Y), uz = nor(Z), kind = kindOf(m); let ok = true;
+      if (g.type === 'BoxGeometry') {
+        const w = P.width * sx, h = P.height * sy, d = P.depth * sz, ax = [[w, ux], [h, uy], [d, uz]]; const up = Math.abs(uy[1]) > .97;
+        if (kind === 'wood') { const s = ax.slice().sort((a, b) => a[0] - b[0]); if (s[2][0] / s[1][0] > 1.6 && s[1][0] / s[0][0] > 1.8) { const f = frame(C, s[1][1], s[2][1]); if (f.n[1] < -.5) { f.u = f.u.map(x => -x); f.n = f.n.map(x => -x); } planks(f, s[1][0], s[2][0], s[0][0]); } else { const f = frame(C, s[0][1], s[2][1]); prism('wood', f, chip(s[0][0], s[2][0], .25), -s[1][0] / 2, s[1][0] / 2, { bevel: .014, wear: .006, back: true, tone: .7 + R() * .2 }); } log.planks++; }
+        else if (kind === 'metal') { const s = ax.slice().sort((a, b) => a[0] - b[0]); plateIron(frame(C, s[1][1], s[2][1]), s[1][0], s[2][0], s[0][0]); log.plates++; }
+        else if (up && h >= 2 && Math.max(w, d) >= 2.4 && Math.min(w, d) <= 1.1) { const alongX = w > d, L = alongX ? w : d, T = alongX ? d : w, u = alongX ? ux : uz, n = alongX ? uz : ux; wall({ c: C, u, n, L, H: h, T, y0: C[1] - h / 2, inside, both: o.both, kind, seed: o.seed }); log.walls++; }
+        else if (up && Math.min(w, d) >= 1.2 && h <= .8) { const top = C[1] + h / 2, bot = C[1] - h / 2; if (bot > inside[1]) { ceiling({ c: C, w, d, y: bot, ux, uz }, o); log.ceilings++; } else if (w * d > 420) { ground({ c: C, w, d, y: top, ux, uz }, inside); log.floors++; } else { floor({ c: C, w, d, y: top, ux, uz }, kind); log.floors++; } }
+        else if (up && h >= 1.6 && w <= 1.6 && d <= 1.6) { column(C[0], C[2], C[1] - h / 2, C[1] + h / 2, w, d); log.columns++; }
+        else if (kind === 'tile') { tileWall(C, w, h, d, ux, uy, uz, inside, poolMid || inside); log.walls++; }
+        else { if (up && Math.abs(w - d) < .12 && h < .6 && w > .5) drum('stone', [C[0], C[2]], C[1] - h / 2, C[1] + h / 2, w / 2 + .05, d / 2 + .05, { sq: 7, n: 16, bev: .035 }); else lump('stone', C, w, h, d, { turn: Math.atan2(ux[2], ux[0]), tilt: (R() - .5) * .12 }); log.blocks++; }
+      } else if (g.type === 'ExtrudeGeometry' && P.shapes) {
+        for (const S of [].concat(P.shapes)) { const E = S.extractPoints(P.options?.curveSegments || 12), xs = E.shape.map(p => p.x), ys = E.shape.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), T = (P.options?.depth || .3) * sz, f = { o: add(add(C, X, x0), Y, y0), u: ux, v: uy, n: uz }, holes = E.holes.map(h => h.map(p => [(p.x - x0) * sx, (p.y - y0) * sy])), Lw = (x1 - x0) * sx, Hw = (y1 - y0) * sy; const face = { ...f, o: add(f.o, uz, T) }, s = dot(sub(inside, face.o), uz); let F = face, H2 = holes; if (s < 0) { F = { o: add(f.o, ux, Lw), u: ux.map(x => -x), v: uy, n: uz.map(x => -x) }; H2 = holes.map(h => h.map(([x, y]) => [Lw - x, y])); } wallFace(F, Lw, Hw, H2, { depth: T, kind, glaze: o.glaze ?? 'windows', floorY }); if (o.both) wallFace(s < 0 ? face : { o: add(f.o, ux, Lw), u: ux.map(x => -x), v: uy, n: uz.map(x => -x) }, Lw, Hw, s < 0 ? holes : holes.map(h => h.map(([x, y]) => [Lw - x, y])), { depth: T, kind, back: true }); log.walls++; }
+      } else if (g.type === 'CylinderGeometry' && Math.max(P.radiusTop, P.radiusBottom) * sx <= .3 && P.height * sy > .8) { const a = add(C, Y, -P.height / 2), b = add(C, Y, P.height / 2), r = Math.max(P.radiusTop, P.radiusBottom) * sx; if (r < .03) tube('dark', smooth([a, add(add(a, sub(b, a), .5), [.012, 0, .01]), b], 8), r, 6); else pipe([a, add(a, sub(b, a), .5), b], r, { every: 1.8 }); log.pipes++; }
+      else if (/Icosa|Dodeca|Octa|Tetra/.test(g.type) && (kind === 'rock' || len(sub(C, inside)) > 9 || Math.max(sx, sy, sz) > 1.5)) { crag(C, [sx * (P.radius || 1), sy * (P.radius || 1), sz * (P.radius || 1)], R() * 99, 'stone', 2); log.rocks++; }
+      else if (g.type === 'ConeGeometry' || g.type === 'CylinderGeometry') { const r = (P.radius ?? P.radiusBottom) * sx, H = P.height * sy, t = (P.radiusTop ?? .06) * sx, a = add(C, uy, -H / 2); ring(kind === 'metal' ? 'paint' : 'iron', a, uy, [[r, 0], [r * 1.03, .015], [r * .97, .05], [mix(r, t, .55), H * .5], [t + .05, H * .92], [t + .05, H * 1.06], [t * .5, H * 1.08], [t * .5, H * .95], [mix(r, t, .55) - .02, H * .48], [r * .94, .03]], 28, { sh: [1, 1, 1, .9, .8, .8, .5, .06, .07, .1] }); for (let i = 0; i < 10; i++) { const q = i / 10 * 6.283; bolt(add(add(add(a, ux, Math.cos(q) * r * .9), uz, Math.sin(q) * r * .9), uy, H * .12 + .02), nor(add(add([0, .8, 0], ux, Math.cos(q)), uz, Math.sin(q))), .014); } log.plates++; }
+      else if (g.type === 'TorusGeometry') { const r = P.radius * sx, t = P.tube * sx, full = P.arc > 6.2; if (full && r > .5) bigRing(C, uz, r, t); else { const Q = []; for (let i = 0; i <= 22; i++) { const a = i / 22 * P.arc; Q.push(add(add(C, ux, Math.cos(a) * r), uy, Math.sin(a) * r)); } tube('pipe', Q, t, 10); if (!full) for (const [q, w2] of [[Q[0], 0], [Q.at(-1), 1]]) flange(q, uy, t * 1.2, { bolts: 5 }); } log.pipes++; }
+      else { ok = false; log.kept++; const k = kind === 'metal' ? 'pipe' : kind === 'wood' ? 'wood' : kind === 'tile' ? 'tile' : 'stone'; if (o.rematerial !== false && g.attributes.position.count > 200) { m.material = mat(k); } else log.left.push(g.type + ' ' + (m.name || m.material?.name || '')); }
+      if (ok) { m.userData.adDone = true; m.userData.adWas = m.visible; m.visible = false; swapped.push(m); const t = g.type + ':' + (kind || '-'); log.tri[t] = (log.tri[t] || 0) + count() - was; } host = null;
+    }
+    return log;
+  }
+  const swapped = [];
+  // Стена коробкой → кладка на той стороне, что видна игроку
+  function wall({ c, u, n, L, H, T, y0, inside, both, kind }) { const s = dot(sub(inside, c), n) >= 0 ? 1 : -1; for (const q of both ? [s, -s] : [s]) { const nn = n.map(x => x * q), uu = cross([0, 1, 0], nn); const o = [c[0] + nn[0] * T / 2 - uu[0] * L / 2, y0, c[2] + nn[2] * T / 2 - uu[2] * L / 2]; wallFace({ o, u: uu, v: [0, 1, 0], n: nn }, L, H, [], { depth: T, kind }); } }
+  let waterDip = .5, roses = 0; const TILE = { row: [.196, .204], width: [.196, .204], gap: .012, relief: [.007, .013], bevel: .006, wear: .001, plaster: 0, k: 'tile', color: [.95, 1, .98], margin: .02, corners: 4 };
+  function wallFace(f, W, H, holes, { depth = .5, kind = null, glaze = null, back = false, floorY = 0 } = {}) {
+    backing(f, W, H, holes, 'mortar', -.012, .62, .16); if (back) return; const sd = R() * 90, N2 = (x, y) => { const h = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7 + sd) * 43758.5453; return q - Math.floor(q); }, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v); }; const wash = (x, y) => (.74 + .26 * clamp(y / 1.6) - .1 * clamp((y - H + 1) / 1)) * (.66 + .62 * N2(x * .62, y * .4)) * (1 - .3 * clamp(N2(x * 1.9, y * .22 + 7) * 2.2 - 1.2)); // сырость у пола и под потолком, большие пятна и потёки: ни одна стена не ровная
+    if (kind === 'tile') masonry(f, W, H, { holes, ...TILE }); else masonry(f, W, H, { holes, plaster: kind === 'stone' ? .14 : .28, wash, ...(back ? { row: [.5, .8], width: [.8, 1.4], plaster: 0 } : {}) });
+    for (const Q of holes) { const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), roundish = Math.abs(w - h) < .12 * w && Q.length > 14; if (back) { if (!roundish) continue; continue; } reveal(f, Q, depth); voussoirs(f, Q, { depth, rim: roundish ? .24 : .27, step: roundish ? .36 : .42, skipSill: !roundish }); if (glaze === 'windows' && !roundish && w > .7 && h > 1.2) glazing(f, Q, { cols: Math.max(3, Math.round(w / .48)), rowH: .47, z: -depth * .55, art: R() < .5, rose: roses++ % 2 === 0 }); }
+    if (!back && kind !== 'tile') { // пояс из тёсаного камня и цоколь: крупная форма поверх мелкой
+      const belt = y => { let x = 0; while (x < W - .05) { let w = Math.min(W - x, rr(.7, 1.25)); if (W - x - w < .3) w = W - x; const free = holes.every(Q => { const s = spans(Q, clamp(y, 0, H)); return !s || x + w < s[0] - .3 || x > s[1] + .3; }); if (free) prism('stone', { o: at(f, x + w / 2, y, 0), u: f.u, v: f.v, n: f.n }, chip(w - .014, .17, .35), 0, .1 + R() * .02, { bevel: .03, wear: .012, color: [1, .97, .9] }); x += w; } };
+      belt(.12); if (H > 4) belt(H - .3); }
+  }
+  function floor({ c, w, d, y, ux, uz }, kind) { const o = add(add([c[0], y, c[2]], ux, -w / 2), uz, d / 2), f = { o, u: ux, v: uz.map(x => -x), n: [0, 1, 0] }; backing(f, w, d, [], 'mortar', -.03, .5, .1); if (kind === 'tile') masonry(f, w, d, { ...TILE, row: [.78, .78], width: [.78, .78], relief: [.004, .026] }); else masonry(f, w, d, { row: [.6, .98], width: [.55, 1.25], gap: .022, relief: [-.02, .026], bevel: .03, wear: .052, plaster: 0, k: 'slab', color: [.86, .9, .9] }); }
+  // Большая земля снаружи: неровная, с грядами камня; сетка гуще у зала
+  function ground({ c, w, d, y, ux, uz }, near) { const n = 30, b = bank('slab', c), I = [], h2 = (x, z) => { const q = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return q - Math.floor(q); }, ns = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, a = f * f * (3 - 2 * f), e = g * g * (3 - 2 * g); return mix(mix(h2(i, j), h2(i + 1, j), a), mix(h2(i, j + 1), h2(i + 1, j + 1), a), e); }, warp = (t, o) => { const q = t - o; return o + Math.sign(q) * Math.pow(Math.abs(q) / (q > 0 ? 1 - o : o || 1), 1.7) * (q > 0 ? 1 - o : o); }; const rel = sub(near, c), ox = clamp(dot(rel, ux) / w + .5), oz = clamp(dot(rel, uz) / d + .5);
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = (warp(i / n, ox) - .5) * w, e = (warp(j / n, oz) - .5) * d, p = add(add([c[0], y, c[2]], ux, a), uz, e), r = 1 - Math.abs(ns(p[0] * .22, p[2] * .22) * 2 - 1); p[1] = y + (ns(p[0] * .09, p[2] * .09) - .5) * 1.3 + (r * r - .5) * .45 + (ns(p[0] * .9, p[2] * .9) - .5) * .22 - .35; I.push(vtx(b, p, p[0] * .4, p[2] * .4, tint(W1, .42 + .5 * r + R() * .1))); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; b.idx.push(I[a], I[a + n + 1], I[a + n + 2], I[a], I[a + n + 2], I[a + 1]); } b.parts++; }
+  function tileWall(C, w, h, d, ux, uy, uz, inside, mid) { const a = w > d, L = a ? w : d, T = a ? d : w, u = a ? ux : uz, n = a ? uz : ux; for (const q of [dot(sub(mid, C), n) >= 0 ? 1 : -1]) { const nn = n.map(x => x * q), uu = cross([0, 1, 0], nn), o = [C[0] + nn[0] * T / 2 - uu[0] * L / 2, C[1] - h / 2, C[2] + nn[2] * T / 2 - uu[2] * L / 2], f = { o, u: uu, v: [0, 1, 0], n: nn }; backing(f, L, h, [], 'mortar', -.006, .8); const vis = Math.min(h, waterDip); if (h > vis) masonry(f, L, h - vis, { ...TILE, row: [.3, .3], width: [.45, .45] }); masonry({ ...f, o: [f.o[0], f.o[1] + h - vis, f.o[2]] }, L, vis, TILE); }
+    const tf = { o: [C[0] - u[0] * L / 2, C[1] + h / 2, C[2] - u[2] * L / 2], u, v: cross([0, 1, 0], u).map(x => x), n: [0, 1, 0] }; let x = 0; while (x < L - .05) { let ww = Math.min(L - x, rr(.55, .85)); if (L - x - ww < .3) ww = L - x; prism('slab', { o: add([tf.o[0] + u[0] * (x + ww / 2), tf.o[1], tf.o[2] + u[2] * (x + ww / 2)], [0, 0, 0]), u, v: cross([0, 1, 0], u), n: [0, 1, 0] }, chip(ww - .012, T + .16, .22), -.03, .075, { bevel: .032, wear: .008, color: [.98, 1, .97] }); x += ww; } }
+  function bigRing(c, n, r, t) { ring('pipe', c, n, [[r - .08, -.06], [r + .22, -.06], [r + .3, .02], [r + .26, .13], [r - .08, .13]], 72); ring('iron', c, n, [[r - .13, 0], [r - .06, -.02], [r - .06, .17], [r - .13, .17]], 72); ring('brass', c, n, [[r + .03, .135], [r + .06, .137], [r + .06, .155], [r + .03, .153]], 72); let u = [0, 1, 0]; const v = cross(n, u); for (let i = 0; i < 36; i++) { const a = (i + .2) / 36 * 6.2832; bolt(add(add(add(c, u, Math.cos(a) * (r + .16)), v, Math.sin(a) * (r + .16)), n, .13), n, .034); } }
+  // Потолок: клёпаные арочные фермы, прогоны, доски с провалами
+  function ceiling({ c, w, d, y, ux, uz }, o) { const long = d >= w, L = long ? d : w, S = long ? w : d, ul = long ? uz : ux, us = long ? ux : uz, step = o.bay ?? 2.3, n = Math.max(2, Math.round(L / step)); const P = (l, s, h) => [c[0] + ul[0] * l + us[0] * s, h, c[2] + ul[2] * l + us[2] * s]; if (o.roof === 'glass') return vault(P, L, S, y, n, o); backing(frame(P(-L / 2, S / 2, y + .5), ul, us.map(x => -x)), L, S, [], 'dark', 0, .35);
+    for (let i = 0; i <= n; i++) truss(P(-L / 2 + L * i / n, -S / 2 + .1, 0), P(-L / 2 + L * i / n, S / 2 - .1, 0), y - 1.05, .82, { n: 14 });
+    for (let j = 0; j < 7; j++) { const s = -S / 2 + S * (j + .5) / 7, q = Math.sin((j + .5) / 7 * Math.PI); bar('iron', P(-L / 2, s, y - .22 + .02 * q), P(L / 2, s, y - .22 + .02 * q), .06, 4, { up: [0, 1, 0] }); }
+    const f = frame(P(0, 0, y - .02), ul, us); if (f.n[1] > 0) { f.u = f.u.map(x => -x); f.n = f.n.map(x => -x); } const bays = Math.max(2, Math.round(L / 2.6)); for (let i = 0; i < bays; i++) planks({ o: at(f, -L / 2 + L * (i + .5) / bays, 0, 0), u: f.u, v: f.v, n: f.n }, L / bays, S, .05, { board: .33, nails: false, broken: .1, color: [.62, .6, .58], cheap: true }); }
+
+  // Стеклянный свод (Башни 1 и 2): клёпаные дуги, прогоны, свинцовая сетка, часть стёкол выбита — сверху видно небо
+  function vault(P, L, S, y, n, o) { const m = 12, rise = o.rise ?? 1.6, y0 = y - 1.05, cols = Math.round(L / .92), top = t => y0 + .3 + (rise + .1) * Math.sin(t * Math.PI), X = t => -S / 2 + .1 + (S - .2) * t, gone = o.broken ?? .2, hole = Array.from({ length: 5 }, () => [R() * cols, R() * m, rr(1.2, 2.6)]);
+    for (let i = 0; i <= n; i++) truss(P(-L / 2 + L * i / n, -S / 2 + .1, 0), P(-L / 2 + L * i / n, S / 2 - .1, 0), y0, rise, { n: m, h: .3 });
+    for (let j = 0; j <= m; j++) bar('iron', P(-L / 2, X(j / m), top(j / m) + .05), P(L / 2, X(j / m), top(j / m) + .05), j % 3 ? .022 : .045, 4, { caps: false, up: [0, 1, 0] });
+    for (let i = 0; i <= cols; i++) { const l = -L / 2 + L * i / cols; for (let j = 0; j < m; j++) { const a = j / m, c = (j + 1) / m, A = P(l, X(a), top(a) + .06), B = P(l, X(c), top(c) + .06); bar('iron', A, B, .015, 3, { caps: false, tone: .6 }); if (i === cols) continue; const l2 = l + L / cols, D = P(l2, X(c), top(c) + .06), E = P(l2, X(a), top(a) + .06), out = R() < gone || hole.some(h => Math.hypot(i - h[0], j - h[1]) < h[2]), b = bank('pane', A), t = TINTS[R() < .08 ? 5 : R() * 5 | 0], q = .4 + R() * .9; let T = [A, B, D, E]; if (out) { if (R() < .55) continue; const mid = add(add(A, sub(D, A), rr(.25, .5)), sub(E, A), rr(0, .2)); T = R() < .5 ? [A, B, mid] : [D, E, mid]; } const I = T.map((p, k2) => vtx(b, p, k2 & 1, k2 >> 1, tint(t, q * (.85 + R() * .3)))); for (let k2 = 1; k2 < I.length - 1; k2++) b.idx.push(I[0], I[k2], I[k2 + 1]); } }
+    for (const e of [-1, 1]) { const Q = [], f = frame(P(e * (L / 2 - .02), -S / 2, 0), sub(P(0, 1, 0), P(0, 0, 0)), [0, 1, 0]); for (let i = 0; i <= 16; i++) { const t = mix(.02, .98, i / 16); Q.push([X(t) + S / 2, top(t)]); } const base = o.wallTop ?? y - .02, C = Q.filter(q => q[1] > base); if (C.length > 2) glazing(f, [[C[0][0], base], ...C, [C.at(-1)[0], base]].reverse(), { cols: Math.round(S / .7), rowH: .46, z: 0, broken: .3 }); } }
+
+  // ───────────── убранство: то, чего коробок в игре не было, но без чего зал пустой ─────────────
+  function rubble(area, n = 26, { k = 'stone', y = 0, size = [.06, .34] } = {}) { for (let i = 0; i < n; i++) { const t = R(), s = mix(size[0], size[1], t * t * t), x = rr(area[0], area[1]), z = rr(area[2], area[3]); lump(R() < .25 ? 'plaster' : k, [x, y + s * .28, z], s * rr(1, 1.7), s * rr(.5, .9), s * rr(.8, 1.3)); } }
+  function regulator(p, n, s = 1) { // настенный механизм: шестерни, вал, манометры, вентиль — фокус зала
+    const f = frame(p, cross([0, 1, 0], n), [0, 1, 0]), Q = (x, y, z) => at(f, x * s, y * s, z * s); prism('paint', { o: Q(0, 0, .02), u: f.u, v: f.v, n: f.n }, chip(2.1 * s, 2.7 * s, .3), -.05, .07, { bevel: .03, wear: .004 }); for (let i = 0; i < 9; i++) for (const x of [-.95, .95]) bolt(Q(x, -1.2 + i * .3, .09 / s), f.n, .026);
+    const a = []; gears.push({ c: Q(-.34, .42, .24), n: f.n, r: .62 * s, t: 32, w: .22 }, { c: Q(.46, -.3, .24), n: f.n, r: .43 * s, t: 22, w: -.22 * 32 / 22 }, { c: Q(-.42, -.62, .2), n: f.n, r: .32 * s, t: 16, w: .32 }); bar('pipe', Q(-.34, .42, .05), Q(-.34, .42, .42), .09 * s, 14); bar('pipe', Q(.46, -.3, .05), Q(.46, -.3, .42), .08 * s, 14); gauge(Q(.62, .72, .12), f.n, .2 * s); gauge(Q(.62, 1.1, .12), f.n, .13 * s); gauge(Q(.02, -1.05, .12), f.n, .15 * s); for (const x of [-1.25, 1.25]) pipe([Q(x, -1.6, .2), Q(x, -.2, .24), Q(x * .98, 1.2, .2), Q(x * 1.02, 2.4, .16)], .085 * s, { every: 1 }); pipe([Q(-1.25, 1.25, .2), Q(-.4, 1.5, .26), Q(.5, 1.46, .26), Q(1.25, 1.2, .2)], .06 * s, { every: .8 }); lantern(Q(0, 1.75, .34), .9 * s); baked.push({ at: Q(0, 1.7, .62), color: 0xffa85c, power: 2.6 * s, range: 6 }); return a; }
+  // Подъёмная машина (Башня 1): клёпаный котёл, пара шестерён с честным передаточным числом, барабан с тросом, армиллярная сфера
+  function machine(p, n, s = 1) {
+    n = nor([n[0], 0, n[2]]); const y = [0, 1, 0], f = frame(p, cross(y, n), y), Q = (a, b, c) => at(f, a * s, b * s, c * s), S = q => q.map(v => v * s), round = (r, h, a) => Q(Math.sin(a) * r, h, Math.cos(a) * r), dir = a => nor(sub(round(1, 0, a), p));
+    ring('paint', p, y, [[.02, 0], [1.14, 0], [1.14, .1], [1.03, .14], [1.03, .27], [.9, .33], [.84, .42], [.8, 1.2], [.78, 2.02], [.88, 2.1], [.95, 2.2], [.95, 2.3], [.86, 2.36], [.6, 2.4], [.4, 2.56], [.16, 2.62], [.02, 2.62]].map(S), 40, { closed: false, wob: .006, sh: [.4, .5, .9, .7, 1, .6, .7, 1, .8, .7, 1, 1, .8, .7, .9, 1, 1] });
+    for (const h of [.5, 1.22, 1.94]) { ring('iron', Q(0, h, 0), y, [[.79, -.055], [.865, -.05], [.865, .05], [.79, .055]].map(S), 40, { closed: false }); for (let i = 0; i < 18; i++) bolt(round(.865, h, i / 18 * 6.2832), dir(i / 18 * 6.2832), .024 * s); }
+    for (let i = 0; i < 9; i++) { const a = (i + .5) / 9 * 6.2832; bar('iron', round(.85, .4, a), round(.8, 2.05, a), .034 * s, 4, { caps: false }); }
+    const r1 = .62, r2 = r1 * 26 / 36, D = .985 * (r1 + r2), g1 = [-.06, .82], g2 = [.16, .82 + Math.sqrt(D * D - .22 * .22)]; gears.push({ c: Q(g1[0], g1[1], 1.06), n: f.n, r: r1 * s, t: 36, w: .2 }, { c: Q(g2[0], g2[1], 1.06), n: f.n, r: r2 * s, t: 26, w: -.2 * 36 / 26 }); for (const g of [g1, g2]) { bar('pipe', Q(g[0], g[1], .7), Q(g[0], g[1], 1.3), .075 * s, 12); prism('iron', { o: Q(g[0], g[1], .86), u: f.u, v: f.v, n: f.n }, chip(.5 * s, .34 * s, .6), -.06 * s, .05 * s, { bevel: .02, wear: .003 }); for (const x of [-.17, .17]) for (const h of [-.1, .1]) bolt(Q(g[0] + x, g[1] + h, .91), f.n, .024 * s); }
+    const w = (x, r) => ring('iron', Q(x, .74, .12), f.u, [[.05, -.03], [r, -.03], [r + .02, 0], [r, .03], [.05, .03]].map(S), 26, { closed: false }); bar('wood', Q(.8, .74, .12), Q(1.86, .74, .12), .24 * s, 14); w(.98, .4); w(1.82, .4); const T = []; for (let i = 0; i <= 108; i++) { const a = i / 12 * 6.2832; T.push(Q(1.03 + .74 * i / 108, .74 + Math.cos(a) * .27, .12 + Math.sin(a) * .27)); } tube('iron', T, .034 * s, 5, { color: [1.25, 1.1, .85] }); tube('iron', smooth([Q(1.77, .74, .39), Q(1.8, .4, .5), Q(1.72, .06, .9), Q(1.3, .04, 1.3), Q(.9, .04, 1.55)], 16), .03 * s, 5, { color: [1.25, 1.1, .85] }); for (const x of [1.92]) { bar('iron', Q(x, 0, -.22), Q(x, .74, .12), .045 * s, 5); bar('iron', Q(x, 0, .46), Q(x, .74, .12), .045 * s, 5); bar('pipe', Q(x - .1, .74, .12), Q(x + .12, .74, .12), .08 * s, 12); }
+    const c = Q(0, 3.16, 0), nn = [f.n, nor(add(f.n, y, .9)), nor(add(f.u, y, .7)), y]; for (let i = 0; i < 4; i++) ring(i & 1 ? 'pipe' : 'brass', c, nn[i], [[.5 - i * .03, -.018], [.535 - i * .03, -.018], [.535 - i * .03, .018], [.5 - i * .03, .018]].map(S), 34); ring('brass', c, y, [[.002, -.15], [.09, -.12], [.145, -.04], [.145, .04], [.09, .12], [.002, .15]].map(S), 16, { closed: false }); bar('pipe', Q(0, 2.6, 0), Q(0, 3.02, 0), .035 * s, 8);
+    for (const x of [-1, 1]) pipe([Q(x * .98, .1, .18), Q(x * .97, 1.1, .2), Q(x * .95, 1.9, .16), Q(x * .7, 2.32, .1)], .062 * s, { every: .9 }); gauge(Q(-.5, 1.62, .74), dir(-.62), .16 * s); gauge(Q(-.56, 2.0, .66), dir(-.7), .1 * s); gauge(Q(.62, 1.5, .62), dir(.8), .12 * s);
+    lantern(Q(.66, 2.68, .42), .82 * s); baked.push({ at: Q(.66, 2.62, .8), color: 0xffa85c, power: 3 * s, range: 7 }); return { light: Q(.66, 2.68, .42) };
+  }
+  const gears = [], lamps = [], spin = [];
+  function dress(o = {}) { for (const r of o.rubble || []) rubble(r.area, r.n, r); for (const p of o.pipes || []) pipe(p.path, p.r ?? .1, p); for (const l of o.glows || []) baked.push(l); for (const c of o.cables || []) cable(c[0], c[1], c[2] ?? .45, c[3] ?? .02); for (const l of o.lanterns || []) { lantern(l.at || l, l.scale ?? 1); baked.push({ at: l.at || l, color: l.color ?? 0xffa85c, power: l.power ?? 2.4, range: l.range ?? 6.5 }); } for (const m of o.regulators || []) regulator(m.at, m.n, m.scale ?? 1); for (const m of o.machines || []) machine(m.at, m.n, m.scale ?? 1); for (const g of o.gauges || []) gauge(g.at, g.n, g.r); for (const s of o.crags || []) crag(s.at, s.size, s.seed, 'stone', s.detail ?? 2); }
+
+  // ───────────── сборка ─────────────
+  const group = new THREE.Group(); group.name = 'AD детали';
+  function flush() {
+    for (const G of gears.splice(0)) { const p = new THREE.Group(); p.position.set(...G.c); p.userData.dynamic = true; group.add(p); host = p; gear([0, 0, 0], G.n, G.r, G.t); host = null; spin.push([p, new THREE.Vector3(...G.n), G.w]); }
+    for (const [key, b] of banks) { if (!b.idx.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3)); g.setIndex(b.idx); g.computeVertexNormals(); g.computeBoundingSphere(); g.setAttribute('aGlow', new THREE.Float32BufferAttribute(b.host ? new Float32Array(b.pos.length) : glowOf(g.attributes.position, g.attributes.normal), 3)); const m = new THREE.Mesh(g, mat(b.k)); m.name = 'AD ' + b.k; m.castShadow = b.k !== 'glass' && b.k !== 'pane' && b.k !== 'glow'; m.receiveShadow = true; m.userData.parts = b.parts; m.userData.adDone = true; if (b.k === 'glass' || b.k === 'pane') m.renderOrder = 1; if (b.host) { m.userData.dynamic = true; b.host.add(m); extra.push(m); } else group.add(m); }
+    banks.clear();
+  }
+  const extra = [];
+  let worker = null, texReady = false, texDone = null; const ready = new Promise(r => texDone = r);
+  function textures() { // текстуры считает отдельный поток, экран не замирает: сначала быстрые 128, потом чёткие 512
+    const code = root.AfterlightDetailWorker; if (!code) { texDone(); return; } const keys = Object.keys(mats).filter(k => ROLE[k]), size = opt.texSize ?? 512, jobs = [128, size].flatMap(s => keys.map(k => ({ key: k, role: ROLE[k][0], seed: ROLE[k][1], size: s })));
+    worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); let i = 0; const next = () => { if (i < jobs.length) worker.postMessage(jobs[i++]); else { worker.terminate(); texReady = true; texDone(); } };
+    worker.onmessage = e => { const { job, arrays: A, error } = e.data; if (error) console.error('текстура', error); else { const m = mats[job.key], T = (d, c) => { const t = new THREE.DataTexture(d, job.size, job.size, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = c ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }; const old = [m.map, m.roughnessMap, m.normalMap]; if (!m.map) m.color.set(ROLE[job.key][2]); m.map = T(A.C, true); m.roughnessMap = m.metalnessMap = T(A.R); m.normalMap = T(A.M); m.roughness = 1; m.metalness = 1; m.normalScale = m.normalScale || new THREE.Vector2(); m.normalScale.set(.8, .8); if (m.isMeshPhysicalMaterial) m.clearcoatRoughnessMap = m.roughnessMap; m.needsUpdate = true; old.forEach(t => t?.dispose()); } next(); };
+    worker.onerror = e => { console.error('текстуры', e.message); texDone(); }; next();
+  }
+  // Тени и отражения запекаются один раз: на телефоне каждый кадр они ничего не стоят
+  function bakeLight(renderer, scene, { moon = null, moonPower = 0, bounds = null, probe = null, envPower = .5 } = {}) {
+    if (moon) { if (moonPower) moon.intensity = moonPower; const b = bounds || new THREE.Box3().setFromObject(group), sp = b.getBoundingSphere(new THREE.Sphere()), d = moon.position.clone().sub(moon.target.position).normalize(), size = phone ? 1536 : 2048, r = sp.radius, cam = new THREE.OrthographicCamera(-r, r, r, -r, .5, r * 2 + 12); cam.position.copy(sp.center).addScaledVector(d, r + 6); cam.lookAt(sp.center); cam.updateMatrixWorld(); cam.layers.set(30); const V = new THREE.Box3(); for (let i = 0; i < 8; i++) V.expandByPoint(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(cam.matrixWorldInverse)); cam.left = V.min.x; cam.right = V.max.x; cam.bottom = V.min.y; cam.top = V.max.y; cam.far = 1 - V.min.z; cam.updateProjectionMatrix(); // карта точно по залу: точки мельче, тень плотнее прилегает
+      const mat1 = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;}', fragmentShader: 'void main(){highp float z=min(gl_FragCoord.z,.999999);highp vec3 e=fract(z*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);gl_FragColor=vec4(e,1.);}' }), on = [], big = new THREE.Vector3();
+      scene.updateMatrixWorld(true); scene.traverseVisible(o => { const m = o.material; if (!o.isMesh || Array.isArray(m) || m.transparent || m.isShaderMaterial || m.isMeshBasicMaterial || o.name.startsWith('AH ') || (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)).radius * o.getWorldScale(big).x > 90) return; o.layers.enable(30); on.push(o); });
+      MOON.adS.value?.dispose?.(); const rt = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), keep = [scene.overrideMaterial, scene.background, renderer.getRenderTarget(), renderer.autoClear, renderer.getClearColor(new THREE.Color()), renderer.getClearAlpha(), renderer.shadowMap.autoUpdate]; scene.overrideMaterial = mat1; scene.background = null; renderer.autoClear = true; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(keep[2]); scene.overrideMaterial = keep[0]; scene.background = keep[1]; renderer.autoClear = keep[3]; renderer.setClearColor(keep[4], keep[5]); renderer.shadowMap.autoUpdate = keep[6]; on.forEach(o => o.layers.disable(30)); mat1.dispose();
+      MOON.adS.value = rt.texture; MOON.adZ.value = size; MOON.adB.value = Math.max(V.max.x - V.min.x, V.max.y - V.min.y) / size / (cam.far - cam.near); MOON.adM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse); let n = 0; MOON.adMi.value = -1; scene.traverseVisible(o => { if (o.isDirectionalLight) { if (o === moon) MOON.adMi.value = n; n++; } }); }
+    if (probe) { const rt = new THREE.WebGLCubeRenderTarget(phone ? 128 : 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 120, rt); cc.position.set(...probe); scene.add(cc); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; cc.update(renderer, scene); renderer.toneMapping = tm; cc.removeFromParent(); const pm = new THREE.PMREMGenerator(renderer), env = pm.fromCubemap(rt.texture).texture; scene.environment = env; if ('environmentIntensity' in scene) scene.environmentIntensity = envPower; for (const m of Object.values(mats)) if (m.isMeshStandardMaterial) m.envMapIntensity = envPower; pm.dispose(); api.cube = rt.texture; api.probe = probe; }
+  }
+  function water(mesh, { color = 0x0b2f36, rain = 1, box = null, lights = [], power = 1 } = {}) {
+    const b = box || new THREE.Box3().setFromObject(group), U = { t: { value: 0 }, cube: { value: api.cube || null }, probe: { value: new THREE.Vector3(...(api.probe || [0, 1.5, 0])) }, lo: { value: b.min.clone() }, hi: { value: b.max.clone() }, deep: { value: new THREE.Color(color) }, rain: { value: rain }, power: { value: power }, L: { value: Array.from({ length: 3 }, (_, i) => new THREE.Vector4(...(lights[i]?.at || [0, -99, 0]), lights[i]?.power ?? 0)) }, Lc: { value: Array.from({ length: 3 }, (_, i) => new THREE.Color(lights[i]?.color ?? 0xffb070)) } };
+    const m = new THREE.ShaderMaterial({ name: 'AD вода', transparent: true, depthWrite: false, fog: true, uniforms: Object.assign(U, THREE.UniformsUtils.clone(THREE.UniformsLib.fog)),
+      vertexShader: `varying vec3 w;\n#include <fog_pars_vertex>\nvoid main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 mvPosition=viewMatrix*q;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+      fragmentShader: `uniform float t,rain,power;uniform samplerCube cube;uniform vec3 probe,lo,hi,deep,Lc[3];uniform vec4 L[3];varying vec3 w;
+#include <fog_pars_fragment>
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float ring(vec2 p){vec2 c=p*2.3,i=floor(c),f=fract(c);float r=0.;for(int j=0;j<=1;j++)for(int k=0;k<=1;k++){vec2 o=vec2(float(j)*(f.x<.5?-1.:1.),float(k)*(f.y<.5?-1.:1.)),d=i+o;float s=h(d+31.7),per=1.5+s*2.2,a=mod(t+h(d+17.)*per,per);vec2 e=vec2(h(d+7.),h(d-12.));float q=length(f-o-e)/2.3,g=q-(.32+.24*h(d+51.))*a;r+=exp(-pow(g/.02,2.)-a*3.)*smoothstep(0.,.05,a)*cos(g*115.)*step(.55,s);}return r;}
+float H(vec2 p){return .010*n(p*1.7+vec2(t*.21,-t*.16))+.0055*n(p*4.3+vec2(-t*.33,t*.27))+.0022*n(p*11.+vec2(t*.5,t*.41));}
+void main(){vec2 p=w.xz;float e=.012,h0=H(p);vec2 g=vec2(H(p+vec2(e,0.))-h0,H(p+vec2(0.,e))-h0)/e;if(rain>0.){float q=.0008,r0=ring(p);g+=vec2(ring(p+vec2(q,0.))-r0,ring(p+vec2(0.,q))-r0)/q*.0009*rain;}
+vec3 N=normalize(vec3(-g.x,1.,-g.y)),V=normalize(cameraPosition-w),R=reflect(-V,N);R.y=abs(R.y)+.001;float nv=max(0.,dot(N,V)),F=.2+.8*pow(1.-nv,2.4);
+vec3 a=(hi-w)/R,b=(lo-w)/R,m=max(a,b);float d=min(min(m.x,m.y),m.z);vec3 Q=w+R*d-probe;vec3 c=textureCube(cube,Q).rgb*power;
+vec3 C=mix(deep*(.75+.5*n(p*.9+t*.05)),c,clamp(F*1.25,0.,1.));
+for(int i=0;i<3;i++){vec3 l=L[i].xyz-w;float d2=dot(l,l);vec3 k=normalize(normalize(l)+V);C+=Lc[i]*L[i].w*pow(max(0.,dot(N,k)),700.)*8./(1.+d2*.05);C+=Lc[i]*L[i].w*pow(max(0.,dot(N,k)),90.)*.14/(1.+d2*.09);}
+gl_FragColor=vec4(C,mix(.72,.97,F));
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>
+}` });
+    m.userData.ad = true; mesh.userData.adWater = mesh.userData.adWater || mesh.material; mesh.material = m; mesh.userData.adNew = m; ticks.push(t => U.t.value = t); waters.push(mesh); return m;
+  }
+  const waters = [], ticks = [];
+  function build(scene) { root.AfterlightHorror?.seal?.(); flush(); if (!group.parent) scene.add(group); textures(); return api; }
+  const api = { upgrade, dress, build, bakeLight, water, ready, group, mats, mat, log, rnd: R, get texReady() { return texReady; }, tick(t) { FL.value = .94 + .045 * Math.sin(t * 3.7) + .02 * Math.sin(t * 9.1); for (const [p, n, w] of spin) p.quaternion.setFromAxisAngle(n, t * w); for (const f of ticks) f(t); }, show(on) { group.visible = on; extra.forEach(m => m.visible = on); swapped.forEach(m => m.visible = !on); waters.forEach(w => w.material = on ? w.userData.adNew : w.userData.adWater); },
+    stats() { let tri = 0, parts = 0, calls = 0; const f = m => { if (!m.isMesh) return; tri += m.geometry.index.count / 3; parts += m.userData.parts || 0; calls++; }; group.traverse(f); extra.forEach(m => { if (!m.parent || !group.getObjectById(m.id)) f(m); }); return { tri, parts, calls }; },
+    kit: { prism, bar, bolt, tube, smooth, ring, masonry, backing, voussoirs, glazing, column, drum, lump, planks, plateIron, flange, pipe, cable, gauge, lantern, gear, truss, crag, rubble, regulator, machine, wallFace, frame, chip } };
+  return api;
+}
+root.AfterlightDetail = AfterlightDetail; AfterlightDetail.version = '1.0.0';
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+{
+const AHL = window.AfterlightHorror;
+const ring = document.getElementById('ring'), wait = document.getElementById('wait');
+const prog = p => ring.setAttribute('stroke-dasharray', (5 + p * 95).toFixed(1) + ' 100');
+const STEP = p => new Promise(r => { prog(p); setTimeout(r, 0); });
+
+// ---------------- обычная игровая сцена «до»: заброшенный бассейн из простых форм ----------------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x3a4650);
+const camera = new THREE.PerspectiveCamera(62, 1, .05, 160);
+let gl, renderer, AH, AD;
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o));
+const mats = {
+  floor: M(0x8b8f8c, { name: 'floor walkway' }), pool: M(0x86b8c0, { name: 'pool tile' }), wall: M(0xa39d90, { name: 'wall plaster' }),
+  col: M(0x9a958a, { name: 'column stone' }), metal: M(0x5d6b6c, { name: 'metal rust', metalness: .4, roughness: .55 }), wood: M(0x6a4d36, { name: 'bench wood' }),
+  water: new THREE.MeshStandardMaterial({ color: 0x3d7f9a, transparent: true, opacity: .75, roughness: .2, name: 'water' }), dark: M(0x24282a, { name: 'dark' }),
+  bulb: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 1.6 }), rock: M(0x3c4046, { name: 'far rock' })
+};
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+const L = 26, W = 12, Hh = 7.2, Z0 = 6;
+function wallWithArches(x, side) { // стена с высокими арками до потолка
+  const sh = new THREE.Shape(); sh.moveTo(-Z0, 0); sh.lineTo(L - Z0, 0); sh.lineTo(L - Z0, Hh); sh.lineTo(-Z0, Hh); sh.closePath();
+  for (let i = 0; i < 5; i++) { const zc = -i * 4.6 + 1.2 + Z0 - 6, hw = 1.25, top = 5.4; const hole = new THREE.Path(); hole.moveTo(zc - hw, .9); hole.lineTo(zc + hw, .9); hole.lineTo(zc + hw, top); hole.absarc(zc, top, hw, 0, Math.PI, false); hole.lineTo(zc - hw, .9); sh.holes.push(hole); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .45, bevelEnabled: false, curveSegments: 18 });
+  const m = new THREE.Mesh(g, mats.wall); m.rotation.y = Math.PI / 2 * side; m.position.set(x, 0, side > 0 ? -Z0 + L - Z0 - L + Z0 : 0); scene.add(m); return m;
+}
+function build() {
+  const fl = box(W, .2, L, mats.floor, 0, -.1, Z0 - L / 2); fl.name = 'floor walkway';
+  // бассейн: углубление
+  box(6, .2, 10, mats.pool, 0, -1.7, -7); box(.3, 1.6, 10, mats.pool, -3, -.85, -7); box(.3, 1.6, 10, mats.pool, 3, -.85, -7); box(6, 1.6, .3, mats.pool, 0, -.85, -2); box(6, 1.6, .3, mats.pool, 0, -.85, -12);
+  fl.geometry.dispose(); fl.geometry = new THREE.BoxGeometry(W, .2, L); // пол с вырезом под воду — просто поднят по краям
+  scene.remove(fl);
+  for (const [w, d, x, z] of [[W, 8, 0, 2], [W, L - 18, 0, -12 - (L - 18) / 2 + 0], [3, 10, -4.5, -7], [3, 10, 4.5, -7]]) { const f = box(w, .2, d, mats.floor, x, -.1, z); f.name = 'floor walkway'; }
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 9.7), mats.water); water.rotation.x = -Math.PI / 2; water.position.set(0, -.38, -7); water.name = 'water'; scene.add(water);
+  // стены
+  const left = new THREE.Mesh(new THREE.ExtrudeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-L, 0); sh.lineTo(0, 0); sh.lineTo(0, Hh); sh.lineTo(-L, Hh); sh.closePath(); for (let i = 0; i < 5; i++) { const zc = -2.6 - i * 4.6, hw = 1.25, top = 5.2; const h = new THREE.Path(); h.moveTo(zc - hw, .9); h.lineTo(zc + hw, .9); h.lineTo(zc + hw, top); h.absarc(zc, top, hw, 0, Math.PI, false); h.lineTo(zc - hw, .9); sh.holes.push(h); } return sh; })(), { depth: .5, bevelEnabled: false, curveSegments: 18 }), mats.wall);
+  left.rotation.y = Math.PI / 2; left.position.set(-W / 2 - .5, 0, Z0 - L); left.name = 'wall plaster'; scene.add(left);
+  box(.5, Hh, L, mats.wall, W / 2 + .25, Hh / 2, Z0 - L / 2).name = 'wall plaster';
+  // торцевая стена с круглым вентилятором
+  const endW = new THREE.Mesh(new THREE.ExtrudeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, Hh); sh.lineTo(-W / 2, Hh); sh.closePath(); const h = new THREE.Path(); h.absarc(0, 4.2, 1.6, 0, Math.PI * 2, true); sh.holes.push(h); return sh; })(), { depth: .5, bevelEnabled: false, curveSegments: 40 }), mats.wall);
+  endW.position.set(0, 0, Z0 - L - .5); endW.name = 'wall plaster'; scene.add(endW);
+  const fan = new THREE.Group(); fan.position.set(0, 4.2, Z0 - L - .2); scene.add(fan); fan.userData.dynamic = true;
+  for (let i = 0; i < 5; i++) { const b = box(.45, 1.45, .05, mats.metal, 0, .78, 0, new THREE.Group()); b.rotation.y = .5; const g = b.parent; g.rotation.z = i * Math.PI * 2 / 5; fan.add(g); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .2, 20), mats.metal); hub.rotation.x = Math.PI / 2; fan.add(hub);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.62, .07, 8, 48), mats.metal); rim.position.set(0, 4.2, Z0 - L); scene.add(rim);
+  scene.userData.fan = fan;
+  // потолок со световым фонарём
+  box(W + 1, .3, L, mats.wall, 0, Hh + .15, Z0 - L / 2).name = 'ceiling plaster';
+  // колонны и балки до потолка
+  for (let i = 0; i < 6; i++) { const z = 3.5 - i * 4.6; for (const x of [-4.4, 4.4]) { const c = box(.7, Hh, .7, mats.col, x, Hh / 2, z); c.name = 'column stone'; box(.9, .35, .9, mats.col, x, .17, z).name = 'column stone'; } }
+  // лестница-поручни у бассейна
+  for (const x of [-2.6, -2.1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.45, .04, 8, 20, Math.PI), mats.metal); r.position.set(x, .45, -2.05); r.rotation.y = Math.PI / 2; scene.add(r); }
+  // скамьи, ящики, обломки
+  for (let i = 0; i < 3; i++) { box(2, .12, .45, mats.wood, 5, .5, 1 - i * 5).name = 'bench wood'; box(.12, .5, .4, mats.wood, 4.2, .25, 1 - i * 5); box(.12, .5, .4, mats.wood, 5.8, .25, 1 - i * 5); }
+  for (let i = 0; i < 7; i++) box(.3 + Math.random() * .5, .2 + Math.random() * .3, .3 + Math.random() * .5, mats.col, -5 + Math.random() * 1.5, .12, 2 - Math.random() * 16).rotation.y = Math.random() * 3;
+  // висячая лампа над краем бассейна и бра у двери
+  const lamp = new THREE.Group(); lamp.position.set(2.2, 3.5, -4.2); scene.add(lamp);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 3.8), mats.dark); cable.position.y = 1.9; lamp.add(cable);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(.45, .4, 24, 1, true), mats.metal); shade.position.y = .1; lamp.add(shade); shade.material = mats.metal;
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 12), mats.bulb); bulb.position.y = -.05; lamp.add(bulb);
+  scene.userData.lamp = lamp;
+  const wl = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 12), mats.bulb); wl.position.set(5.7, 2.6, 2.6); scene.add(wl);
+  // снаружи: силуэты скал за арками
+  for (let i = 0; i < 18; i++) { const g = new THREE.IcosahedronGeometry(1, 1); const r = new THREE.Mesh(g, mats.rock); r.position.set(-14 - Math.random() * 30, -1 + Math.random() * 2, 6 - Math.random() * 40); r.scale.set(2 + Math.random() * 3, 2 + Math.random() * 7, 2 + Math.random() * 3); r.name = 'far rock'; scene.add(r); }
+  box(80, .2, 80, mats.rock, -46.8, -1.4, -14).name = 'far ground';
+  // обычный свет игры
+  scene.add(new THREE.AmbientLight(0xffffff, .55));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(-6, 10, 4); scene.add(sun);
+  return water;
+}
+
+// ---------------- камера: тяжёлая, с инерцией (движется сама, палец/мышь поворачивает) ----------------
+const cam = { yaw: 0, pitch: -.08, vy: 0, vp: 0, ty: 0, tp: -.08, auto: 1 };
+const path = t => { const s = (Math.sin(t * .05) * .5 + .5); return new THREE.Vector3(-1.2 + Math.sin(t * .11) * 1.2, 1.72, 4.6 - s * 9); };
+let drag = null;
+addEventListener('pointerdown', e => { if (e.target.closest('.ib,#menu')) return; drag = [e.clientX, e.clientY]; cam.auto = 0; });
+addEventListener('pointermove', e => { if (!drag) return; cam.ty -= (e.clientX - drag[0]) * .005; cam.tp = Math.max(-.9, Math.min(.9, cam.tp - (e.clientY - drag[1]) * .004)); drag = [e.clientX, e.clientY]; });
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, () => { drag = null; setTimeout(() => cam.auto = 1, 2500); });
+const camPos = new THREE.Vector3(0, 1.72, 4.6);
+function moveCamera(t, dt) {
+  const target = path(t); camPos.lerp(target, 1 - Math.exp(-dt * 1.4));
+  if (cam.auto) { cam.ty += ((Math.sin(t * .07) * .35) - cam.ty) * (1 - Math.exp(-dt * .6)); cam.tp += ((-.06 + Math.sin(t * .09) * .05) - cam.tp) * (1 - Math.exp(-dt * .6)); }
+  cam.yaw += (cam.ty - cam.yaw) * (1 - Math.exp(-dt * 4)); cam.pitch += (cam.tp - cam.pitch) * (1 - Math.exp(-dt * 4));
+  camera.position.copy(camPos); camera.rotation.set(cam.pitch, cam.yaw, 0, 'YXZ');
+}
+
+// ---------------- меню: каждый пункт скилла включается отдельно ----------------
+const FEATS = [
+  ['grade', 'Тон и туман', 'ACES, холодный туман в цвет неба'], ['light', 'Холодное окно + тёплая лампа', 'луна, небо, лампа дышит'], ['sky', 'Небо', 'облака, луна, ореол луны'],
+  ['weather', 'Износ и мокрость', 'грязь, подтёки, линия воды, мох'], ['textures', 'Текстуры кодом', 'кафель, камень, штукатурка, ржавчина'], ['shafts', 'Лучи из источников', 'лампа, арки, вентилятор'],
+  ['dust', 'Пыль в лучах', 'светится рядом с лампой'], ['rain', 'Дождь за арками', 'гаснет в тумане'], ['lightning', 'Молния', 'двойная вспышка'],
+  ['puddles', 'Лужи и вода', 'дорожки бликов, круги от капель'], ['caustics', 'Блики воды на стенах', 'каустики у воды'], ['mist', 'Низкий туман', 'пар над полом и водой'],
+  ['glow', 'Ореолы ламп', 'мягкое свечение'], ['post', 'Плёнка', 'виньетка, зерно, хроматика, свечение'], ['breath', 'Дыхание камеры', 'медленное покачивание']
+];
+const menu = document.getElementById('menu');
+menu.innerHTML = FEATS.map(([k, n, d]) => `<label><input type="checkbox" id="f_${k}" checked><span>${n}<small>${d}</small></span></label>`).join('');
+document.getElementById('menuB').onclick = () => menu.classList.toggle('on');
+const cmp = document.getElementById('cmp');
+
+async function start() {
+  const canvas = document.createElement('canvas'); document.body.prepend(canvas);
+  const make = c => { const r = new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' }); r.setSize(innerWidth, innerHeight); return r; };
+  let water;
+  gl = AHL.glRecover(canvas, make, { swap: (r) => { AH = makeAH(); light(); resize(); } });
+  renderer = gl.renderer;
+  await STEP(.1); water = build(); await STEP(.2);
+  AD = window.AD = window.AfterlightDetail(THREE, { seed: 11 });
+  AD.upgrade(scene, { inside: [0, 1.7, 0], floorY: 0, roof: 'glass' }); await STEP(.3);
+  AD.dress({
+    rubble: [{ area: [-5.7, -4.9, -18, 4], n: 24 }, { area: [4.9, 5.7, -18, 4], n: 18 }, { area: [-5, 5, -19.4, -17.6], n: 14 }, { area: [-4.3, -3.3, -6, -3], n: 7, size: [.04, .16] }],
+    pipes: [{ path: [[5.62, 3.35, 5], [5.66, 3.3, -2], [5.6, 3.36, -10], [5.64, 3.3, -19.4]], r: .13 }, { path: [[5.68, 2.92, 5], [5.66, 2.96, -6], [5.7, 2.9, -19.4]], r: .075 }, { path: [[5.66, 3.72, 5], [5.7, 3.7, -7], [5.66, 3.74, -19.4]], r: .055 }, { path: [[5.6, 3.3, -9.6], [5.58, 2, -9.62], [5.62, .1, -9.6]], r: .09, every: 1.1 }],
+    cables: [[[-4.4, 5.9, -1.1], [4.4, 5.8, -1.1], .55], [[-4.4, 6, -5.7], [4.4, 5.7, -10.3], .9], [[4.4, 5.6, -1.1], [2.2, 6.1, -4.2], .35], [[-4.4, 5.7, -10.3], [-4.4, 5.8, -5.7], .5], [[-4.4, 6.1, -14.9], [4.4, 6, -10.3], .8]],
+    regulators: [{ at: [3.5, 2.2, -19.93], n: [0, 0, 1], scale: 1.05 }, ], machines: [{ at: [4.5, 0, -8], n: [-.62, 0, .78], scale: 1.02 }], lanterns: [{ at: [-3.95, 2.5, -10.3], scale: 1.05 }, { at: [-3.55, .36, -6.5], scale: 1.15, power: 3.2, range: 7.5 }], gauges: [{ at: [5.95, 1.55, -3.2], n: [-1, 0, 0], r: .19 }, { at: [5.95, 1.95, -3.55], n: [-1, 0, 0], r: .13 }],
+    glows: [1, -3.6, -8.2, -12.8, -17.4].map(z => ({ at: [-5.7, 3.6, z], dir: [1, -.1, 0], color: 0x9fcbe6, power: 5.5, range: 12, soft: 2 })).concat([-3.5, -7, -10.5].map(z => ({ at: [0, -.3, z], dir: [0, 1, 0], color: 0x6fb9c0, power: 5, range: 11, soft: 3 })), [{ at: [2.2, 3.1, -4.2], color: 0xffa85c, power: 5, range: 9 }, { at: [0, 4.6, -4], dir: [0, 1, 0], color: 0x9db4bd, power: 6, range: 13, soft: 4 }, { at: [0, 4.6, -13], dir: [0, 1, 0], color: 0x9db4bd, power: 6, range: 13, soft: 4 }, { at: [0, 2.4, -13], dir: [0, 0, -1], color: 0xa9c6d2, power: 7, range: 12, soft: 4 }]),
+  });
+  AD.build(scene); console.log('AD', JSON.stringify(AD.log.tri), JSON.stringify(AD.stats()));
+  const makeAH = () => AHL.apply(THREE, renderer, scene, camera, {
+    mood: 'pool', colors: { hemi: [0xb3c8d4, 0x4c4f49, .62], moon: [0xb6dcf5, 5.2], exp: 1.2, mist: .22 }, floorY: 0, waterY: -.38, seed: 11, waterBox: [-3, 3, -12, -2],
+    lamps: [{ position: [2.2, 3.3, -4.2], power: 1, cone: false }, { position: [5.7, 2.6, 2.6], power: .7, cone: false, glowSize: .6 }, { position: [-3.95, 2.45, -10.3], power: .7, cone: false, real: false, glowSize: 1.1 }, { position: [-3.55, .36, -6.5], power: .8, cone: false, real: false, glowSize: 1 }, { position: [4.5, 2.7, -7.1], power: .8, cone: false, real: false, glowSize: 1.1 }, { position: [3.5, 4, -19.5], power: .8, cone: false, real: false, glowSize: 1.4 }],
+    windows: [1, -3.6, -8.2, -12.8].map(z => ({ from: [-7.4, 6.6, z - 2.2], to: [-.9, .1, z + 1.5], radius: 1.0, top: .9, power: .3 })).concat([{ from: [2.2, 3.5, -4.2], to: [2.2, -.4, -4.2], radius: 1.5, top: .16, round: true, power: .42, color: 0xffb070 }, { from: [0, 4.2, -20.2], to: [0, .6, -10.5], radius: 2.1, top: 1.5, round: true, power: .5, fan: 2.2, blades: 5, color: 0xbfe3ff }]),
+    puddles: [],
+    rainArea: { min: [-80, -5, -80], max: [-6.6, 40, 40] },
+    water: [], moonDir: [-9, 8.2, -3.4],
+    textureRules: [{ test: /floor|walkway/, tex: 'stone' }, { test: /pool/, tex: 'tile' }, { test: /wall|ceiling|plaster/, tex: 'plaster' }, { test: /column|stone/, tex: 'stone' }, { test: /metal|rust/, tex: 'rust' }, { test: /wood|bench/, tex: 'wood' }]
+  });
+  AH = makeAH(); await STEP(.6);
+  function light() { const moon = AH.group.children.find(o => o.isDirectionalLight); AD.bakeLight(renderer, scene, { moon, probe: [0, 1.5, -6.5], bounds: new THREE.Box3(new THREE.Vector3(-7, -2, -21), new THREE.Vector3(7, 8, 6)), envPower: .46 }); AD.water(water, { box: new THREE.Box3(new THREE.Vector3(-6.2, -1.6, -20), new THREE.Vector3(6, 7.2, 6)), lights: [{ at: [2.2, 3.4, -4.2], power: 1 }, { at: [-3.95, 2.5, -10.3], power: .6 }, { at: [3.5, 4, -19.5], power: .8 }] }); }
+  light();
+  for (const [k] of FEATS) document.getElementById('f_' + k).onchange = e => { AH.setFeature(k, e.target.checked); if (!['weather', 'rain', 'shafts', 'glow', 'puddles', 'sky', 'caustics', 'mist', 'breath', 'lightning'].includes(k)) rebuild(); };
+  cmp.onclick = () => { AH.enable(!AH.enabled); AD.show(AH.enabled); cmp.classList.toggle('after', AH.enabled); };
+  document.getElementById('scare').onclick = () => AH.scare(1.4);
+  resize(); addEventListener('resize', resize);
+  // прогрев шейдеров по кадру, без рывка
+  for (let i = 0; i < 3; i++) { moveCamera(i, .016); AH.render(.016); await STEP(.7 + i * .1); }
+  wait.classList.add('off');
+  let last = performance.now(), T = 0;
+  function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.06, (now - last) / 1000); last = now; if (window.DEMO.frozen) return; T += dt; tick(T, dt); }
+  requestAnimationFrame(loop);
+  function rebuild() { const f = {}; for (const [k] of FEATS) f[k] = document.getElementById('f_' + k).checked; AH.off(); AH = makeAHf(f); light(); }
+  const makeAHf = f => { const a = makeAH(); for (const k in f) if (!f[k]) a.setFeature(k, false); return a; };
+  window.DEMO = {
+    frozen: false, get AH() { return AH; }, renderer, scene, camera,
+    shot(t, mode, feats) { // для бота: один и тот же кадр в нужном режиме
+      this.frozen = true; camPos.copy(path(t)); cam.auto = 1; cam.ty = cam.yaw = Math.sin(t * .07) * .35; cam.tp = cam.pitch = -.06 + Math.sin(t * .09) * .05; const f = {}; for (const [k] of FEATS) f[k] = feats ? feats.includes(k) : true;
+      AH.off(); AH = makeAH(); light(); for (const k in f) if (!f[k]) AH.setFeature(k, false);
+      AD.show(mode !== 'before'); if (mode === 'before') AH.enable(false);
+      for (let i = 0; i < 4; i++) tick(t + i * .016, .016); return AH.stats();
+    },
+    feats: FEATS.map(f => f[0]),
+    stats: () => AH.stats()
+  };
+}
+function tick(t, dt) {
+  moveCamera(t, dt);
+  AD?.tick(t); const fan = scene.userData.fan; if (fan) fan.rotation.z = t * 2.2 / 1;
+  const lamp = scene.userData.lamp; if (lamp) { lamp.rotation.z = .035 * Math.sin(t * .7) + .012 * Math.sin(t * 1.9); lamp.rotation.x = .02 * Math.sin(t * .53); }
+  gl.frame(() => AH.render(dt));
+}
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 92 : 62; camera.updateProjectionMatrix(); }
+start().catch(e => { console.error(e); document.body.dataset.error = e.message; });
+}
+</script>
+</body></html>
