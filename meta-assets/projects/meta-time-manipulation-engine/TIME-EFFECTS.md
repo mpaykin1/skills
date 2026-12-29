@@ -8,7 +8,7 @@
 - Doom 3 GPL engine: per-light material interaction and geometric shadows studied separately, no direct time mechanic and no GPL code copied. Endgame Singularity unrelated.
 
 ## Two exact requested models
-User 17:04 explicitly selected **Sci-Fi Robo Hand** by darklord3d and **SciFi Hand Glove** by neshallads. Official API both isDownloadable:true, CC BY 4.0, commercial allowed with attribution, zero published animation clips, 454,848 / 563,232 source-listed triangles respectively. Source files not acquired until login; do not substitute a different gauntlet. Source actual grant metadata receipts saved. Do not assume source rig or texture licensing until files unpacked. Maintain name/author/link/license credit for each as part of offline HTML credits metadata, author not us. Individually inspect, optimize Atlas Lithium, source compatible official motion, collision/hand pose gating, no fake bend. Independently build raw WebGL2 hand adapter on CC0 test mesh, not claim requested two models integrated.
+User 17:04 explicitly selected **Sci-Fi Robo Hand** by darklord3d and **SciFi Hand Glove** by neshallads. Official API both isDownloadable:true, CC BY 4.0, commercial allowed with attribution, zero published animation clips, 454,848 / 563,232 source-listed triangles respectively. Both exact original 2K GLBs acquired through official authorized download; their embedded CC BY 4.0 and absence of skins/clips confirmed. See exact-hand-adapter-r2/ATTRIBUTION.md. Do not substitute. Maintain name/author/link/license credit for each as part of offline HTML credits metadata, author not us. Individually inspect, optimize Atlas Lithium, source compatible official motion, collision/hand pose gating, no fake bend. Independently build raw WebGL2 hand adapter on CC0 test mesh, not claim requested two models integrated.
 
 ## Original game actions (scopes)
 - Left (Sci-Fi Robo Hand): reverse/restore target, stop target, slow selected zone, past echo (if actual recorded history exists).
@@ -18,11 +18,11 @@ Controls need to be real keyboard and pointer/touch without menu; each visible h
 | ID | Direction | Status |
 |---|---|---|
 | T01 | Local reverse / reconstruct bridge and advance destroyed state, real traversal | NATIVE_SCOPED_PASS R3 |
-| T02 | Stop, slow, accelerate independent zones | CPU_CORE_PASS, actual game integration next |
+| T02 | Stop, slow, accelerate independent zones | CPU_CORE_PASS, R4 NATIVE_SCOPED local FX (visual visibility HOLD) |
 | T03 | Accelerated aging of real materials/geometry, reversible | PLAN_ONLY |
 | T04 | Past/future one location, safe state transaction | PLAN_ONLY |
 | T05 | Past-self echo with replay and real puzzle contact | CPU input history, world mechanic PLAN_ONLY |
 | T06 | Nested/independent scoped time and time-immune objects, temporal gates | CPU core disjoint zones PASS, game PLAN_ONLY |
 | T07 | Whole state physics/animation/FX/events lifetimes, exact branch and repeat | CPU scoped PASS, bridge runtime local scoped PASS, general scene HOLD |
 
-Additional source-informed candidates: rewind scrub and step-through, checkpoint replay, separate action timelines, synced temporal phase walls, reversible spawn/despawn, local time trails, immune items, directional moving debris, frozen rain particles, relative clock puzzle. These are proposals, not complete implementations. Never count a feature or art bar as PASS until real native proof with actual input, source and candidate, and safe collision/return. Preserve all prior game mechanics. First priority is implementing both exact hands once authorized download completes, integrating two real distinct effects and verifying visual quality.
+Additional source-informed candidates: rewind scrub and step-through, checkpoint replay, separate action timelines, synced temporal phase walls, reversible spawn/despawn, local time trails, immune items, directional moving debris, frozen rain particles, relative clock puzzle. These are proposals, not complete implementations. Never count a feature or art bar as PASS until real native proof with actual input, source and candidate, and safe collision/return. Preserve all prior game mechanics. First priority is integrating both exact hands (now acquired; scoped material and rigid laboratory proof) and two real effects in one route. Full skeletal animation, city integration, end-device quality remain HOLD.
