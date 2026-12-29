@@ -5,7 +5,7 @@
 // Состояния: open → fixed (заявлено, --fixed) → verified (2 чистых прогона подряд с разным зерном) ; снова упало → open, возврат +1.
 // Итог случая: PASS · FAIL · BLOCKED (до места не дошли — это НЕ пройдено) · NOT-ASKED (случай исчез из файла).
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-import { playwright, serve } from './lib.mjs';
+import { playwright, serve, CLOCK, advance } from './lib.mjs';
 const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf(n); return i < 0 ? d : A[i + 1]; }, target = A[0], file = opt('--cases');
 if (!target || !file) { console.error('node cases.mjs <игра> --cases <файл.cases.mjs> [--out папка] [--fixed id,id]'); process.exit(2); }
 const out = opt('--out', 'cases-out'), book = file.replace(/\.mjs$/, '.json'), J = fs.existsSync(book) ? JSON.parse(fs.readFileSync(book, 'utf8')) : {}, fixed = new Set((opt('--fixed', '') || '').split(',').filter(Boolean)); fs.mkdirSync(out, { recursive: true });
@@ -16,13 +16,15 @@ const srv = await serve(target), chrome = await playwright().chromium.launch({ a
 for (const c of cases) {
   const runs = [];
   for (const seed of [7, 1907]) {
-    const ctx = await chrome.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', ...c.device }); await ctx.addInitScript(seedInit, seed); const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+    const ctx = await chrome.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ru-RU', ...c.device }); await ctx.addInitScript(c.clock ? CLOCK : seedInit, seed); const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
     let n = 0, r = { outcome: 'PASS' }; const shot = async () => { const f = path.join(out, `${c.id}-${seed}-${++n}.png`); await page.screenshot({ path: f }).catch(() => {}); return f; };
     // reach — дошли ли до места; expect — что игрок обязан увидеть. Ждём результат, а не паузу, и сохраняем снимок до и после.
-    const wait = async (fn, ms) => { const t = Date.now(); let v; do { v = await fn(); if (v === true) return true; await page.waitForTimeout(150); } while (Date.now() - t < ms); return v; };
+    // clock: true у случая — свои часы: минуты игры проходят быстро и одинаково на любом компьютере. pass(мс) двигает время игры.
+    const pass = (ms, fps = 30) => c.clock ? advance(page, ms, fps) : page.waitForTimeout(ms);
+    const wait = async (fn, ms) => { const t = Date.now(); let v, gone = 0; do { v = await fn(); if (v === true) return true; await pass(150); gone += 150; } while ((c.clock ? gone : Date.now() - t) < ms); return v; };
     const reach = async (what, fn, ms = 8000) => { if (await wait(fn, ms) !== true) throw { b: 1, step: what, shot: await shot() }; };
     const expect = async (what, act, fn, ms = 4000) => { const before = await shot(); await act?.(); const v = await wait(fn, ms), after = await shot(); if (v !== true) throw { step: what, saw: v === undefined ? 'этого не произошло' : JSON.stringify(v), before, shot: after }; };
-    try { await page.goto(srv.url + (c.query || ''), { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(1200); await c.run(page, { reach, expect, shot }); if (errs.length) throw { step: 'во время случая ошибка в игре', saw: errs[0] }; }
+    try { await page.goto(srv.url + (c.query || ''), { waitUntil: 'load', timeout: 60000 }); await pass(1200); await c.run(page, { reach, expect, shot, pass }); if (errs.length) throw { step: 'во время случая ошибка в игре', saw: errs[0] }; }
     catch (e) { r = e.b ? { outcome: 'BLOCKED', step: e.step, shot: e.shot } : { outcome: e.step ? 'FAIL' : 'BLOCKED', step: e.step || 'сбой сценария: ' + String(e.message || e).split('\n')[0], saw: e.saw, before: e.before, shot: e.shot }; }
     runs.push(r); await ctx.close(); if (r.outcome !== 'PASS') break;
   }
