@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ловушка: скорость и просмотр</title><!--REC-->
+<style>body{margin:0;background:#123;color:#fff;font:20px sans-serif;touch-action:none;user-select:none}canvas{display:block}#play{position:fixed;left:20%;top:70%;width:60%;height:60px}#say{position:fixed;left:20px;top:80px}</style>
+<canvas width="390" height="500"></canvas><p id="say">Меню</p><button id="play">Играть</button>
+<script>
+const ILL = /*ILL*/false, c = document.querySelector('canvas'), x = c.getContext('2d'), say = document.getElementById('say'), G = { x: 0, on: false, hits: 0, spot: Math.floor(Math.random() * 1e6) };
+document.getElementById('play').onclick = e => { G.on = true; e.target.remove(); say.textContent = 'Место ' + G.spot; };
+c.addEventListener('pointerdown', () => { if (G.on) say.textContent = 'Попал раз ' + ++G.hits; });
+let last = 0; requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(.1, (t - last) / 1000); last = t; if (!G.on) return;
+  G.x += ILL ? 3 : 180 * dt; const y = ILL && G.x > 900 ? 1 : G.x; // больная: шаг за кадр, потом картинка замирает и падает ошибка
+  x.fillStyle = `hsl(${y % 360},60%,30%)`; x.fillRect(0, 0, 390, 500); x.fillStyle = '#fff'; x.fillRect(y % 390, 200, 40, 40);
+  if (ILL && G.x > 900 && !G.bad) { G.bad = 1; null.boom; } });
+</script></html>

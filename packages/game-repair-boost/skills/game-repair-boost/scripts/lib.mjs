@@ -127,3 +127,19 @@ export async function play(page, seconds, { cdp = null, onStep = null } = {}) {
     await page.waitForTimeout(250); i++;
   }
 }
+
+// Виртуальные часы: игра идёт кадр за кадром по команде бота. Медленная видеокарта бота больше не портит время, а 30, 60 и 144 кадра в секунду можно сравнить честно.
+// Ставить ДО игры: ctx.addInitScript(CLOCK, seed); двигать: await advance(page, миллисекунды, fps).
+export const CLOCK = seed => {
+  if (window.__clock) return; const T0 = Date.now(), C = window.__clock = { now: 0, q: new Map(), raf: new Map(), id: 1 }, RD = Date;
+  if (seed) { let s = seed >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let r = Math.imul(s ^ (s >>> 15), 1 | s); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+  performance.now = () => C.now; window.Date = class extends RD { constructor(...a) { super(...(a.length ? a : [T0 + C.now])); } static now() { return T0 + C.now; } };
+  const add = (f, ms, every, a) => { const id = C.id++; C.q.set(id, { f, at: C.now + Math.max(every ? 1 : 0, +ms || 0), every: every ? Math.max(1, +ms || 0) : 0, a }); return id; }, real = window.setTimeout.bind(window);
+  window.setTimeout = (f, ms, ...a) => add(typeof f === 'function' ? f : () => (0, eval)(f), ms, false, a); window.setInterval = (f, ms, ...a) => add(f, ms, true, a); window.clearTimeout = window.clearInterval = id => { C.q.delete(id); };
+  window.requestAnimationFrame = f => { const id = C.id++; C.raf.set(id, f); return id; }; window.cancelAnimationFrame = id => { C.raf.delete(id); };
+  const safe = (f, a) => { try { f(...a); } catch (e) { real(() => { throw e; }, 0); } };
+  C.step = async (ms, dt) => { for (const end = C.now + ms; C.now < end - 1e-6;) { const to = Math.min(end, C.now + dt); let n = 0;
+    for (;;) { let k = null, b = null; for (const [i, t] of C.q) if (t.at <= to && (!b || t.at < b.at)) { k = i; b = t; } if (!b || n++ > 5000) break; C.now = Math.max(C.now, b.at); if (b.every) b.at += b.every; else C.q.delete(k); safe(b.f, b.a); }
+    C.now = to; const L = [...C.raf.values()]; C.raf.clear(); for (const f of L) safe(f, [C.now]); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } };
+};
+export const advance = async (page, ms, fps = 60) => { for (let t = 0; t < ms; t += 250) await page.evaluate(([a, d]) => window.__clock.step(a, d), [Math.min(250, ms - t), 1000 / fps]); };
