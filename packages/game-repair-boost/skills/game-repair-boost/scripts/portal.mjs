@@ -3,6 +3,7 @@
 //   node portal.mjs игра.html|папка --out площадка [--basic] [--ru-ok] [--start "#play"] [--gamealia]
 //   --basic    первый запуск на CrazyGames: реклама запрещена, сигнал начала игры обязателен
 //   --ru-ok    игра только на русском, английский не требуется
+//   --lint     ошибки вызовов видеокарты (webgl-lint, MIT) и доступность кнопок (axe-core, MPL-2.0): npm i webgl-lint@1.11.4 axe-core@4.14.1
 //   --gamealia ещё и открытый робот Gamealia (MIT, вход не нужен): npm i gamealia-mcp playwright-core
 // Источники: docs.crazygames.com/requirements (technical, gameplay), autotest Gamealia. Сверено 29.12.2026; лимиты меняются.
 // Код выхода: 0 — обязательное прошло, 1 — есть FAIL.
@@ -21,6 +22,7 @@ if (!fs.existsSync(html)) { console.error('Нет ' + html); process.exit(2); }
 const size = files.reduce((s, f) => s + fs.statSync(f).size, 0) / MB, src = fs.readFileSync(html, 'utf8');
 const code = src + files.filter(f => /\.m?js$/.test(f) && !/bridge|three|\.min\./i.test(path.basename(f))).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 add(size <= 50, 'size', 'Первая загрузка до 50 МБ', size.toFixed(1) + ' МБ'); add(size <= 20, 'size-phone', 'До 20 МБ — для главной страницы на телефоне', size.toFixed(1) + ' МБ', true);
+{ const odd = files.map(f => path.relative(root, f)).filter(f => /[^\x00-\x7f]/.test(f)); add(!isDir || !odd.length, 'latin', 'Имена файлов латиницей', odd.slice(0, 3)); }
 add(files.length <= 1500, 'files', 'Файлов до 1500', files.length);
 add(!/(?:src|href)\s*=\s*["']\/(?!\/)/.test(src), 'paths', 'Пути относительные, не от корня сайта');
 add(!/https?:\/\/(localhost|127\.0\.0\.1)/.test(code), 'localhost', 'Нет ссылок на свой компьютер');
@@ -61,6 +63,23 @@ for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, fal
     loud = await listen(4); if (await page.evaluate(() => typeof __ptMute === 'function')) { await page.evaluate(() => __ptMute(true)); await page.waitForTimeout(800); muted = await listen(3); }
   }
   await ctx.close();
+}
+// ── 2а. Диагностика открытыми инструментами (идея — PR #458, ChatGPT). Находки — WARN: инструмент вмешивается в игру, сначала повторить без него. ──
+if (has('--lint')) {
+  const find = n => { for (const r of [process.cwd() + '/', import.meta.url]) try { return createRequire(r).resolve(n); } catch {} return null; };
+  const lint = find('webgl-lint/webgl-lint.js') || find('webgl-lint'), axe = find('axe-core/axe.min.js');
+  if (!lint) add(null, 'gl-lint', 'webgl-lint не установлен, вызовы видеокарты НЕ проверены'); else {
+    const page = await (await chrome.newContext({ viewport: { width: 960, height: 540 } })).newPage(), errs = new Set(); page.on('pageerror', e => errs.add(String(e.message || e).replace(/\s+/g, ' ').slice(0, 200))); page.on('console', m => m.type() === 'error' && /webgl|gl\.|uniform|attrib/i.test(m.text()) && errs.add(m.text().replace(/\s+/g, ' ').slice(0, 200)));
+    await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { const g = o.call(this, k, ...a); if (g && /webgl/.test(k)) { window.__gl = g; Promise.resolve().then(() => { window.__lint ||= !!g.getExtension('GMAN_debug_helper'); }); } return g; }; }); await page.addInitScript({ path: lint });
+    await page.goto(srv.url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(2000); await startGame(page, opt('--start')); await play(page, 6);
+    if (!await page.evaluate(() => !!window.__gl)) add(null, 'gl-lint', 'WebGL в игре нет, проверять нечего'); else if (!await page.evaluate(() => window.__lint) /* сам отключается после 1000 отрисовок, поэтому отметка ставится сразу */) add(null, 'gl-lint', 'webgl-lint не подключился, НЕ проверено'); else add(!errs.size, 'gl-lint', 'Нет неверных вызовов видеокарты', [...errs].slice(0, 3).join(' | '), true);
+    await page.context().close();
+  }
+  if (!axe) add(null, 'access', 'axe-core не установлен, доступность НЕ проверена'); else {
+    const page = await (await chrome.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage(), seen = new Map(), run = async () => { await page.addScriptTag({ path: axe }); for (const v of await page.evaluate(async () => (await axe.run()).violations.filter(v => /serious|critical/.test(v.impact)).map(v => [v.id, v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')]))) seen.set(v[0], v[1]); };
+    await page.goto(srv.url, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(2000); try { await run(); await startGame(page, opt('--start')); await run(); add(!seen.size, 'access', 'Кнопки и надписи доступны (контраст, имена кнопок)', [...seen].map(x => x.join(': ')).slice(0, 4).join(' | '), true); } catch (e) { add(null, 'access', 'Доступность НЕ проверена: ' + String(e.message).split('\n')[0]); }
+    await page.context().close();
+  }
 }
 await chrome.close(); srv.close();
 if (!has('--ru-ok')) add(!ru.size, 'english', 'В английской версии нет русских надписей, даже мелькнувших', [...ru].slice(0, 5).join(' | '));
