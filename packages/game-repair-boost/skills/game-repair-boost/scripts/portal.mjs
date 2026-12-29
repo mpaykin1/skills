@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// ПЛОЩАДКА — правила игровых сайтов, которых нет в докторе. Ошибки, экран, утечки и чёрный экран здесь НЕ повторяются: их смотрит doctor.mjs.
+//   node portal.mjs игра.html|папка --out площадка [--basic] [--ru-ok] [--start "#play"] [--gamealia]
+//   --basic    первый запуск на CrazyGames: реклама запрещена, сигнал начала игры обязателен
+//   --ru-ok    игра только на русском, английский не требуется
+//   --gamealia ещё и открытый робот Gamealia (MIT, вход не нужен): npm i gamealia-mcp playwright-core
+// Источники: docs.crazygames.com/requirements (technical, gameplay), autotest Gamealia. Сверено 29.12.2026; лимиты меняются.
+// Код выхода: 0 — обязательное прошло, 1 — есть FAIL.
+import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
+import { playwright, serve, startGame, play } from './lib.mjs';
+const A = process.argv.slice(2), has = n => A.includes(n), opt = (n, d) => { const i = A.indexOf(n); return i < 0 ? d : A[i + 1]; };
+const target = A[0]; if (!target || target.startsWith('--')) { console.error('node portal.mjs <игра.html|папка> [--out папка] [--basic] [--ru-ok] [--gamealia]'); process.exit(2); }
+const out = opt('--out', 'portal-out'), basic = has('--basic'), F = []; fs.mkdirSync(out, { recursive: true });
+const add = (ok, id, text, fact = '', soft = false) => F.push({ level: ok === null ? 'SKIP' : ok ? 'OK' : soft ? 'WARN' : 'FAIL', id, text, fact: String(fact).slice(0, 300) });
+
+// ── 1. Файлы ──
+const isDir = fs.existsSync(target) && fs.statSync(target).isDirectory(), root = isDir ? path.resolve(target) : path.dirname(path.resolve(target));
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const files = isDir ? walk(root) : [path.resolve(target)], html = isDir ? path.join(root, 'index.html') : files[0], MB = 1048576;
+if (!fs.existsSync(html)) { console.error('Нет ' + html); process.exit(2); }
+const size = files.reduce((s, f) => s + fs.statSync(f).size, 0) / MB, src = fs.readFileSync(html, 'utf8');
+const code = src + files.filter(f => /\.m?js$/.test(f) && !/bridge|three|\.min\./i.test(path.basename(f))).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+add(size <= 50, 'size', 'Первая загрузка до 50 МБ', size.toFixed(1) + ' МБ'); add(size <= 20, 'size-phone', 'До 20 МБ — для главной страницы на телефоне', size.toFixed(1) + ' МБ', true);
+add(files.length <= 1500, 'files', 'Файлов до 1500', files.length);
+add(!/(?:src|href)\s*=\s*["']\/(?!\/)/.test(src), 'paths', 'Пути относительные, не от корня сайта');
+add(!/https?:\/\/(localhost|127\.0\.0\.1)/.test(code), 'localhost', 'Нет ссылок на свой компьютер');
+add(!/requestFullscreen/.test(code), 'fullscreen', 'Своей кнопки «на весь экран» нет: её даёт площадка', '', true);
+const fat = files.filter(f => /\.(png|jpe?g)$/i.test(f) && fs.statSync(f).size > 500 * 1024).map(f => path.basename(f)); add(!fat.length, 'images', 'Нет картинок PNG/JPEG тяжелее 500 КБ', fat.slice(0, 5), true);
+
+// ── 2. Учебный SDK CrazyGames: игра думает, что она на площадке. Свой SDK игры не нужен: Playgama Bridge включает этот режим сам. ──
+const SDK = `(()=>{const log=n=>(...a)=>{__pt.msg.push(n)};const st={};const ls=[];window.__ptMute=v=>{game.settings.muteAudio=v;ls.forEach(f=>f({...game.settings}))};
+const base={settings:{muteAudio:false,disableChat:false},addSettingsChangeListener(f){ls.push(f)},isInstantMultiplayer:false};
+const game=new Proxy(base,{get:(t,k)=>k in t?t[k]:log(String(k))});
+const user={isUserAccountAvailable:false,getUser:async()=>null,addAuthListener(){},systemInfo:{countryCode:'US',locale:'en-US',device:{type:'desktop'},os:{name:'Windows'},browser:{name:'Chrome'}}};
+const ad=new Proxy({},{get:(t,k)=>(a,cb)=>{__pt.msg.push('ad.'+String(k));cb?.adError?.({code:'other'});return Promise.resolve(false)}});
+const data={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v);__pt.msg.push('save')},removeItem:k=>{delete st[k]},clear(){}};
+window.CrazyGames={SDK:{init:async()=>{},environment:'crazygames',game,user,ad,data,banner:new Proxy({},{get:()=>async()=>{}})}}})()`;
+const INIT = () => {
+  const S = window.__pt = { msg: [], ru: new Set(), dialogs: 0, an: [] };
+  // Надпись, которая мелькнула и погасла, тоже считается. Кнопка выбора языка — нет.
+  new MutationObserver(L => { for (const m of L) for (const n0 of [m.target, ...m.addedNodes]) { const n = n0.nodeType === 3 ? n0.parentElement : n0, t = n?.textContent || ''; if (n?.closest && !n.closest('script,style,#lang,[data-lang]') && n.children.length < 3 && /[а-яё]{3}/i.test(t)) S.ru.add(t.trim().slice(0, 60)); } }).observe(document, { subtree: true, childList: true, characterData: true });
+  for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { S.dialogs++; return null; };
+  // Громкость меряем на выходе, а не верим значку.
+  const C = window.AudioNode?.prototype, o = C?.connect; if (o) C.connect = function (d, ...a) { if (d === this.context?.destination && !this.__pt) { try { const an = this.context.createAnalyser(); an.fftSize = 2048; o.call(this, an); an.__pt = 1; S.an.push(an); } catch {} } return o.call(this, d, ...a); };
+  S.rms = () => Math.max(0, ...S.an.map(n => { if (n.context.state !== 'running') return 0; const b = new Float32Array(n.fftSize); n.getFloatTimeDomainData(b); return Math.sqrt(b.reduce((s, x) => s + x * x, 0) / b.length); }));
+};
+const LOOK = () => { const small = [], cut = [], W = innerWidth, H = innerHeight; for (const e of document.querySelectorAll('body *')) { if (/^(SCRIPT|STYLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; const t = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).join(' ').trim(); if (!t) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 11) small.push(`«${t.slice(0, 24)}» ${f}px`); if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) cut.push(`«${t.slice(0, 24)}»`); } return { small, cut, sel: getComputedStyle(document.body).userSelect }; };
+
+const srv = await serve(target), chrome = await playwright().chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+// Размеры рамки CrazyGames, которых нет у доктора.
+const small = [], cut = [], ru = new Set(); let dialogs = 0, calls = new Set(), started = true, sel = '', loud = 0, muted = null;
+for (const [w, h, touch] of [[800, 450, true], [907, 510, false], [821, 462, false], [1920, 1080, false]]) {
+  const ctx = await chrome.newContext({ viewport: { width: w, height: h }, locale: 'en-US', isMobile: touch, hasTouch: touch }); await ctx.addInitScript(INIT);
+  await ctx.route('**/sdk.crazygames.com/**', r => r.fulfill({ body: SDK, contentType: 'text/javascript' }));
+  const page = await ctx.newPage(); await page.goto(srv.url + '?platform_id=crazy_games', { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(3000);
+  await startGame(page, opt('--start')); await play(page, 6); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, `${w}x${h}.png`) });
+  const v = await page.evaluate(LOOK), s = await page.evaluate(() => ({ msg: [...__pt.msg], ru: [...__pt.ru], d: __pt.dialogs }));
+  if (h === 450) small.push(...v.small); cut.push(...v.cut.map(x => `${w}×${h} ${x}`)); sel = v.sel; s.ru.forEach(x => ru.add(x)); dialogs += s.d; s.msg.forEach(x => calls.add(x)); started &&= s.msg.includes('gameplayStart');
+  if (w === 907) { // площадка выключила звук: на выходе обязана быть тишина
+    const listen = async sec => { let m = 0; for (let i = 0; i < sec * 5; i++) { if (i % 4 === 0) await page.mouse.click(w / 2, h * .45).catch(() => {}); m = Math.max(m, await page.evaluate(() => __pt.rms())); await page.waitForTimeout(200); } return m; };
+    loud = await listen(4); if (await page.evaluate(() => typeof __ptMute === 'function')) { await page.evaluate(() => __ptMute(true)); await page.waitForTimeout(800); muted = await listen(3); }
+  }
+  await ctx.close();
+}
+await chrome.close(); srv.close();
+if (!has('--ru-ok')) add(!ru.size, 'english', 'В английской версии нет русских надписей, даже мелькнувших', [...ru].slice(0, 5).join(' | '));
+add(!small.length, 'text-size', 'Текст не мельче 11 px в рамке 800×450', [...new Set(small)].slice(0, 5).join(', '));
+add(!cut.length, 'text-cut', 'Надписи не выходят за рамку площадки', [...new Set(cut)].slice(0, 5).join(', '));
+add(!dialogs, 'dialogs', 'Нет окон alert / confirm / prompt', dialogs);
+add(sel === 'none', 'select', 'Текст страницы не выделяется пальцем (user-select: none)', sel, true);
+add(started, 'gameplay-start', 'Игра сообщает площадке, что бой начался', [...calls].filter(x => !/^ad\./.test(x)).join(', '), !basic);
+if (basic) add(![...calls].some(x => /^ad\./.test(x)), 'no-ads', 'На первом запуске рекламы нет', [...calls].filter(x => /^ad\./.test(x)).join(', '));
+if (loud < .001) add(null, 'mute', 'Выключение звука площадкой: звука не было слышно, НЕ проверено'); else if (muted === null) add(null, 'mute', 'Выключение звука площадкой: игра не подключает SDK, НЕ проверено'); else add(muted <= .001, 'mute', 'Площадка выключила звук — тишина', `${loud.toFixed(3)} → ${muted.toFixed(4)}`);
+
+// ── 3. Открытый робот Gamealia: из 56 проверок показываем только чужие для нас находки. ──
+if (has('--gamealia')) await new Promise(done => {
+  let bin; for (const r of [process.cwd() + '/', import.meta.url]) try { bin = path.join(path.dirname(createRequire(r).resolve('gamealia-mcp/package.json')), 'dist/gamealia-mcp.mjs'); break; } catch {}
+  if (!bin || !isDir) { add(null, 'gamealia', !bin ? 'Робот Gamealia не установлен: npm i gamealia-mcp playwright-core' : 'Роботу Gamealia нужна папка с index.html'); return done(); }
+  const p = spawn('node', [bin], { env: { ...process.env, GAMEALIA_TELEMETRY: '0', DO_NOT_TRACK: '1' }, stdio: ['pipe', 'pipe', 'ignore'] }), say = o => p.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...o }) + '\n'); let b = '';
+  const end = () => { clearTimeout(t); p.kill(); done(); }, t = setTimeout(() => { add(null, 'gamealia', 'Робот Gamealia не ответил за 5 минут'); end(); }, 300000);
+  p.stdout.on('data', d => { b += d; for (let i; (i = b.indexOf('\n')) >= 0;) { const l = b.slice(0, i); b = b.slice(i + 1); let m; try { m = JSON.parse(l); } catch { continue; }
+    if (m.id === 1) { say({ method: 'notifications/initialized' }); say({ id: 2, method: 'tools/call', params: { name: 'gamealia_run_autotest', arguments: { dir: root, build: false, images: 0 } } }); }
+    else if (m.id === 2) { // их SDK и их реклама нам не нужны; остальное уже смотрим сами
+      const skip = /^(sdk_|locale$|loading_stop|no_external_ads|network_blocklist|remote_code|hardcoded_text|image_compression|size$|permissions)/, seen = new Set(), P = (m.result?.structuredContent?.problems || []).filter(x => !skip.test(x.id) && !seen.has(x.id) && seen.add(x.id));
+      if (!m.result?.structuredContent) add(null, 'gamealia', 'Робот Gamealia ответил ошибкой', JSON.stringify(m.error || m.result)); else if (!P.length) add(true, 'gamealia', 'Робот Gamealia: ничего нового'); for (const x of P) add(false, 'gamealia-' + x.id, 'Gamealia: ' + x.id, x.message, true); end(); } } });
+  say({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'game-repair-boost', version: '1' } } });
+});
+const bad = F.filter(f => f.level === 'FAIL').length; fs.writeFileSync(path.join(out, 'portal.json'), JSON.stringify({ target, verdict: bad ? 'FAIL' : 'PASS', findings: F }, null, 1));
+console.log('═══ ПЛОЩАДКА: ' + target); for (const l of ['FAIL', 'WARN', 'SKIP', 'OK']) for (const f of F.filter(x => x.level === l)) console.log(`${l.padEnd(5)}${f.text}${f.fact ? ' — ' + f.fact : ''}${l === 'FAIL' ? '   → portals.md#' + f.id : ''}`);
+console.log(`Снимки: ${out}/ (посмотреть глазами)\nИТОГ: ${bad ? `FAIL (${bad})` : 'PASS'}`); process.exit(bad ? 1 : 0);
