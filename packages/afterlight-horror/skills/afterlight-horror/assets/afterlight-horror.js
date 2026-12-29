@@ -380,7 +380,8 @@ float a=.032+f*.095+salt*.19+scratch+.017*smudge;vec3 c=tint*.24+vec3(.16,.48,.5
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const half = THREE.HalfFloatType;
     const mk = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, Object.assign({ type: half, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, o));
-    let rtA = mk(4, 4, { depthBuffer: true, samples: phone ? 0 : 4 }), b1 = mk(2, 2), b2 = mk(2, 2), b3 = mk(2, 2), b4 = mk(2, 2);
+    let aa = 0; try { const g = renderer.getContext(); aa = Math.max(0, ...(g.getInternalformatParameter(g.RENDERBUFFER, g.RGBA16F, g.SAMPLES) || [])) >= 4 ? 4 : 0; } catch {} // сглаживание и на телефоне, как в Башнях: без него тонкие прутья рябят
+    let rtA = mk(4, 4, { depthBuffer: true, samples: aa }), b1 = mk(2, 2), b2 = mk(2, 2), b3 = mk(2, 2), b4 = mk(2, 2);
     const quad = (frag, uni) => { const m = new THREE.ShaderMaterial({ uniforms: uni, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: frag }); const me = new THREE.Mesh(fsTri, m); me.frustumCulled = false; const sc = new THREE.Scene(); sc.add(me); return { m, sc }; };
     const bright = quad(`uniform sampler2D src;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb;float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th*2.2,l);gl_FragColor=vec4(c*k,1.);}`, { src: { value: null }, th: { value: .9 } });
     const blur = quad(`uniform sampler2D src;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb*.227;c+=(texture2D(src,vUv+dir*1.384).rgb+texture2D(src,vUv-dir*1.384).rgb)*.316;c+=(texture2D(src,vUv+dir*3.231).rgb+texture2D(src,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`, { src: { value: null }, dir: { value: new THREE.Vector2() } });
@@ -486,7 +487,7 @@ void main(){vec2 uv=vUv;
     const saved = { exp: renderer.toneMappingExposure, tm: renderer.toneMapping, fog: scene.fog, bg: scene.background, pr: renderer.getPixelRatio() };
     if (F.grade) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = opts.exposure ?? mood.exp; renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5));
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.sharp ?? (phone ? 1.6 : 1.5)));
       if (!scene.fog || opts.overrideFog !== false) scene.fog = new THREE.FogExp2(mood.fog, opts.fogDensity ?? mood.fogD);
       scene.background = new THREE.Color(mood.sky[1]);
     }
@@ -573,6 +574,14 @@ void main(){vec2 uv=vUv;
       if (br) { camera.position.copy(camSaved.p); camera.quaternion.copy(camSaved.q); camera.updateMatrixWorld(); }
     }
 
+    // Чёткость: начинаем с резкой картинки. Телефон не тянет — чуть мягче, не больше трёх раз; не помогло — чёткость возвращается.
+    const tune = { t: 0, n: 0, sum: 0, was: 0, r: 0, left: opts.autoSharp === false ? 0 : 3 };
+    function sharpness() {
+      if (!tune.left) return; const now = performance.now(), d = now - tune.t; tune.t = now; if (d > 250 || document.hidden) { tune.n = tune.sum = 0; return; } tune.sum += d; if (++tune.n < 90) return;
+      const a = tune.sum / tune.n, r = renderer.getPixelRatio(); tune.n = tune.sum = 0; if (tune.was && a > tune.was * .93) { renderer.setPixelRatio(tune.r); tune.left = 0; return; }
+      tune.was = 0; if (a < 24 || r <= 1.05) return; tune.was = a; tune.r = r; tune.left--; renderer.setPixelRatio(Math.max(1, r - .25));
+    }
+
     function setFeature(name, on) {
       F[name] = on;
       if (name === 'weather') U.ahOn.value = on ? 1 : 0;
@@ -596,7 +605,7 @@ void main(){vec2 uv=vUv;
     }
     const api = {
       U, F, mood, group, setFeature, phone, enable, get enabled() { return enabled; },
-      render(dt) { if (enabled) return render(dt); renderer.setRenderTarget(null); renderer.render(scene, camera); },
+      render(dt) { sharpness(); if (enabled) return render(dt); renderer.setRenderTarget(null); renderer.render(scene, camera); },
       patch: (root) => patchAll(root || scene),              // новые объекты игры: AH.patch(obj)
       scare: (s = 1.2) => { st.scareT = s; },                // испуг на s секунд
       danger: (x) => { st.danger = Math.max(0, Math.min(1, x)); }, // постоянная опасность 0..1 (близость монстра)

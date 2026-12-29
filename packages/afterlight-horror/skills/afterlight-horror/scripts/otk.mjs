@@ -70,7 +70,7 @@ export async function snyat(file, { ready = '', tap = '', wait = 300, desktop = 
 const PO = { steny: v => v.F.wall, pol: v => v.F.floor, voda: v => v.F.water, lom: v => v.F.crease, lysina: v => v.K.bald, melkaya: v => v.K.oct[0], srednyaya: v => v.K.oct[2], krupnaya: v => v.K.oct[4], ryab: v => v.K.oct[0] / Math.max(1e-6, v.K.oct[3]), dal: v => v.F.far + v.F.sky, bliz: v => v.F.near, zhizn: v => v.mv };
 export function izmerit(sn) {
   const V = sn.views.map(s => ({ name: s.name, ...vse(s, { color: s.color2 }) })), X = {}; for (const k in PO) { const a = V.map(PO[k]); X[k] = { avg: a.reduce((p, q) => p + q, 0) / a.length, min: Math.min(...a), max: Math.max(...a) }; }
-  const L = svet(dec(sn.final), W, H), one = v => ({ one: v }); Object.assign(X, { kontrast: one(L.p95 / Math.max(1, L.p50)), srednyaya_yarkost: one(L.p50), mrak: one(L.crush), peresvet: one(L.burn), teplo: one(L.warm), holod: one(L.cold), vyzovy: one(sn.frame.calls), treugolniki: one(sn.frame.tri), lampy: one(sn.lamps.on), lampy_vykl: one(sn.lamps.off), oshibki: one(sn.errors.length) });
+  const L = svet(dec(sn.final), W, H), one = v => ({ one: v }); Object.assign(X, { kontrast: one(L.p95 / Math.max(1, L.p50)), srednyaya_yarkost: one(L.p50), mrak: one(L.crush), peresvet: one(L.burn), teplo: one(L.warm), holod: one(L.cold), vyzovy: one(Math.max(sn.frame.calls, ...sn.views.map(v => v.calls))), treugolniki: one(Math.max(sn.frame.tri, ...sn.views.map(v => v.tri))), /* худший из взглядов, а не удачный миг */ lampy: one(sn.lamps.on), lampy_vykl: one(sn.lamps.off), oshibki: one(sn.errors.length) });
   return { X, V };
 }
 export function sud(X, { desktop = false } = {}) {
