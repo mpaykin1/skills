@@ -462,7 +462,7 @@ void main(){vec2 uv=vUv;
   // =====================================================================================
   let applyCount = 0;
   function apply(THREE, renderer, scene, camera, opts = {}) {
-    seal();
+    seal(); try { scene.userData.ahLast?.off(); } catch (e) { console.warn('прежний слой не снялся', e); } // второй раз на ту же сцену: прежний слой снять, иначе свет гаснет, а лучи удваиваются
     const phone = opts.phone ?? isPhone();
     const mood = Object.assign({}, MOODS[opts.mood] || MOODS.pool, opts.colors || {});
     const F = Object.assign({ grade: true, light: true, sky: true, weather: true, textures: true, shafts: true, dust: true, rain: mood.rain > 0, lightning: mood.rain > 0, puddles: true, caustics: mood.caust > 0, mist: true, glow: true, post: true, breath: true }, opts.features || {});
@@ -605,10 +605,11 @@ void main(){vec2 uv=vUv;
       glass: (kind, tint) => glass(THREE, kind, tint),
       flagstones: (o) => flagstones(THREE, o),
       off() { // вернуть как было
-        if (enabled) enable(false); group.removeFromParent(); U.ahOn.value = 0; waters.forEach(w => { const cur = w.material; if (cur !== w.userData.ahOld && w.userData.ahOld && w.userData.ahOld.isShaderMaterial) { cur.dispose?.(); } }); renderer.toneMappingExposure = saved.exp; renderer.toneMapping = saved.tm; scene.fog = saved.fog; scene.background = saved.bg; renderer.setPixelRatio(saved.pr); post?.dispose();
+        if (scene.userData.ahLast !== api) return; scene.userData.ahLast = null; if (enabled) enable(false); group.removeFromParent(); U.ahOn.value = 0; waters.forEach(w => { const cur = w.material; if (cur !== w.userData.ahOld && w.userData.ahOld && w.userData.ahOld.isShaderMaterial) { cur.dispose?.(); } }); renderer.toneMappingExposure = saved.exp; renderer.toneMapping = saved.tm; scene.fog = saved.fog; scene.background = saved.bg; renderer.setPixelRatio(saved.pr); post?.dispose();
       },
       stats() { const i = renderer.info.render; let lights = 0; scene.traverseVisible(o => { if (o.isLight && !o.isAmbientLight) lights++; }); return { calls: enabled && post ? post.calls : i.calls, triangles: enabled && post ? post.tris : i.triangles, lights, scare: +st.scare.toFixed(2) }; }
     };
+    Object.defineProperty(scene.userData, 'ahLast', { value: api, writable: true, configurable: true, enumerable: false });
     return api;
   }
 

@@ -27,7 +27,7 @@ function serve(file) {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r({ url: `http://127.0.0.1:${srv.address().port}/${encodeURIComponent(path.basename(file))}`, used, close() { srv.closeAllConnections?.(); srv.close(); } })));
 }
 // Библиотека с CDN: если сети к CDN нет, берём тот же пакет той же версии из npm
-function cdn(url) {
+export function cdn(url) {
   let m = url.match(/^https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/((?:@[\w.-]+\/)?[\w.-]+)@([\w.-]+)\/([\w./@-]+)/); if (!m) { const c = url.match(/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/(?:r|0\.)(\d+)(?:\.\d+)?\/([\w.-]+)/); if (c) m = [0, 'three', `0.${c[1]}.0`, 'build/' + c[2]]; } if (!m || m[3].includes('..')) return null;
   const dir = path.join(os.tmpdir(), 'otk-cdn', m[1].replace('/', '+') + '@' + m[2]), f = path.join(dir, 'package', m[3]);
   if (!fs.existsSync(path.join(dir, 'package'))) { fs.mkdirSync(dir, { recursive: true }); try { const t = execFileSync('npm', ['pack', `${m[1]}@${m[2]}`, '--silent', '--pack-destination', dir], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().split('\n').pop(); execFileSync('tar', ['xzf', path.join(dir, t), '-C', dir]); } catch { return null; } }
