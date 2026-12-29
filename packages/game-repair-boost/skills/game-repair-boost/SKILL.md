@@ -137,3 +137,6 @@ FAIL остался — чинить дальше. После двух неуд�
 Меняли сам доктор, прохожего, эталон, смотрителя, площадку, случаи, скорость или просмотр — запустить `node scripts/selftest.mjs` (быстро, только эталон и смотритель: `node scripts/selftest.mjs etalon`; только площадка и случаи: `node scripts/selftest.mjs portal`; только скорость, просмотр и запись: `node scripts/selftest.mjs eyes`; ловушки: здоровая, больная, зависшая игры и игра с отобранной видеокартой).
 
 Нужны Node 18+, Playwright с chromium и webkit: `npm i -g playwright && npx playwright install chromium webkit`. Для сжатия картинок — `sharp`. Скилл рассчитан на браузерные игры; для Roblox и Godot подходят только порядок работы и checklist.
+
+## Проверки площадок без изменения игры
+Используй [восстановленный независимый маршрут OSS](platform-qa/README.md) **в дополнение** к portal.mjs, playgama-qa.py, etalon.mjs, pace/watch и cases. У [проверки WebGL](platform-qa/WEBGL-LINT-LIFETIME.md) теперь отдельный вердикт об исправности инструмента: не выдавай его за визуальную приёмку игры или сертификат площадки.

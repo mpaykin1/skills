@@ -1,0 +1,884 @@
+{
+  "scope": "instrumentation lifetime and fixed-time native readback, not platform certification or visual art acceptance",
+  "status": "HOLD",
+  "chromium": "143.0.7499.0",
+  "gameSha256": "c71a182be33e11f1cf8ec4df5c72eb63485292c68dc30e430d2a44ad1485f7e4",
+  "gameBytes": 28080,
+  "lintSha256": "17b14abb3ccd4aa57f379c374dc0bb395b31c7ecdb99adb7d6fa5581ddd3572d",
+  "legacyFaultReproduced": true,
+  "selection": [
+    {
+      "device": "desktop",
+      "exactRgbaCaptureKeys": [
+        "launch",
+        "walk",
+        "jump",
+        "pause",
+        "resume"
+      ],
+      "negativeControlsPassed": true,
+      "accepted": true
+    },
+    {
+      "device": "mobile-emulated",
+      "exactRgbaCaptureKeys": [
+        "launch",
+        "walk",
+        "jump",
+        "pause",
+        "resume"
+      ],
+      "negativeControlsPassed": true,
+      "accepted": true
+    }
+  ],
+  "naturalGameplayPassed": true,
+  "stationaryCounterfactualChangedUnderInput": true,
+  "actualInputProof": [
+    {
+      "device": "desktop",
+      "walkDifferentFromNoInput": true,
+      "sameWalkIfJumpNotYetSent": true,
+      "jumpDifferentFromWalkOnly": false
+    },
+    {
+      "device": "mobile-emulated",
+      "walkDifferentFromNoInput": true,
+      "sameWalkIfJumpNotYetSent": true,
+      "jumpDifferentFromWalkOnly": false
+    }
+  ],
+  "runs": [
+    {
+      "mode": "legacy",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "0d49a3b18df0434d952878baa98c8288f8c127623ea7b4eb4327f8e75cf73ba0",
+          "w": 640,
+          "h": 360,
+          "colors": 1551
+        },
+        "walk": {
+          "sha256": "6e9a392501c4d7420453307016c5de9093716f16c5e4f9512179aabed50f03ef",
+          "w": 640,
+          "h": 360,
+          "colors": 1435
+        },
+        "jump": {
+          "sha256": "7301725eefb968381a349bd13e914be6e46bf85c08d8ccb1d500dbc5ffc57027",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "beforeRequery": {
+        "ticks": 33,
+        "draws": 1914,
+        "frames": 33,
+        "gets": 1,
+        "contexts": 1,
+        "removed": true,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "oldHelperVisibleAgain": true,
+      "requeryFailure": "Page.evaluate: TypeError: uniformSamplerInfos is not iterable",
+      "pageErrors": [],
+      "console": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 18
+        },
+        {
+          "message": "warning: [.WebGL-0x20bc00138200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+          "count": 3
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        }
+      ],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "0d49a3b18df0434d952878baa98c8288f8c127623ea7b4eb4327f8e75cf73ba0",
+          "w": 640,
+          "h": 360,
+          "colors": 1551
+        },
+        "walk": {
+          "sha256": "6e9a392501c4d7420453307016c5de9093716f16c5e4f9512179aabed50f03ef",
+          "w": 640,
+          "h": 360,
+          "colors": 1435
+        },
+        "jump": {
+          "sha256": "7301725eefb968381a349bd13e914be6e46bf85c08d8ccb1d500dbc5ffc57027",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        },
+        "pause": {
+          "sha256": "b1bbf9545d35fa7843a38ca34284dc2ee1a916465396cdbe28198cec6deaa458",
+          "w": 640,
+          "h": 360,
+          "colors": 1436
+        },
+        "resume": {
+          "sha256": "ba05362c9329c801a63cc2858b241a20d6358f7578607982de1970ac93a8e83e",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [
+        {
+          "message": "warning: [.WebGL-0x20bc0013b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "count": 1
+        }
+      ],
+      "pageErrors": [],
+      "console": [
+        {
+          "message": "warning: [.WebGL-0x20bc0013b000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+          "count": 1
+        }
+      ],
+      "networkRequests": 0
+    },
+    {
+      "mode": "bound",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "0d49a3b18df0434d952878baa98c8288f8c127623ea7b4eb4327f8e75cf73ba0",
+          "w": 640,
+          "h": 360,
+          "colors": 1551
+        },
+        "walk": {
+          "sha256": "6e9a392501c4d7420453307016c5de9093716f16c5e4f9512179aabed50f03ef",
+          "w": 640,
+          "h": 360,
+          "colors": 1435
+        },
+        "jump": {
+          "sha256": "7301725eefb968381a349bd13e914be6e46bf85c08d8ccb1d500dbc5ffc57027",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        },
+        "pause": {
+          "sha256": "b1bbf9545d35fa7843a38ca34284dc2ee1a916465396cdbe28198cec6deaa458",
+          "w": 640,
+          "h": 360,
+          "colors": 1436
+        },
+        "resume": {
+          "sha256": "ba05362c9329c801a63cc2858b241a20d6358f7578607982de1970ac93a8e83e",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 38
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        }
+      ],
+      "negativeControls": {
+        "invalidEnum": {
+          "rejected": true,
+          "message": "Error: <anonymous>:3450: error in enable(/*UNKNOWN WebGL ENUM*/ 0x-3e7): INVALID_ENUM"
+        },
+        "missingTexture": {
+          "rejected": true,
+          "message": "Error: <anonymous>:2502: error in drawArrays(TRIANGLES, 0, 3): no texture on texture unit 0 referenced by uniform map with WebGLProgram(\"*UNTAGGED:Program4*\") as current program with WebGLVertexArrayObject(\"*UNTAGGED:VertexArray1*\") bound"
+        },
+        "boundTexturePixel": [
+          21,
+          77,
+          191,
+          255
+        ],
+        "unsetUniform": {
+          "rejected": true,
+          "message": "Error: <anonymous>:2471: error in drawArrays(TRIANGLES, 0, 3): uniforms \"val\" have not been set See docs at https://github.com/greggman/webgl-lint/ for how to turn off this check using \"failUnsetUniforms\": false with WebGLProgram(\"*UNTAGGED:Program5*\") as current program"
+        },
+        "setUniformPixel": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      "pageErrors": [],
+      "console": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 38
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        },
+        {
+          "message": "warning: WebGL: INVALID_ENUM: enable: invalid capability",
+          "count": 1
+        }
+      ],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "device": "mobile-emulated",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "2c60601a979ecd8156a6ed583be2ee7064279429a4ec305fcae9ff01b17a90f4",
+          "w": 390,
+          "h": 640,
+          "colors": 1093
+        },
+        "walk": {
+          "sha256": "731e17c29e90190f03e3813d4da15614dd1b74590d6068954ed828ccd8022526",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "jump": {
+          "sha256": "17313cc53651241bf1bef853cac9306d085d291d736769892461ccc02f0f002b",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "pause": {
+          "sha256": "c2de4602e1ba93adcafa785cee0d0a9379e626aec55ef0d4cb8bd27a3f2c2557",
+          "w": 390,
+          "h": 640,
+          "colors": 1159
+        },
+        "resume": {
+          "sha256": "0daa58f9a412e6ae3a5acec355b14f8266ca92db6e2f0ff342cd92c6aa0e0f50",
+          "w": 390,
+          "h": 640,
+          "colors": 1138
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [],
+      "pageErrors": [],
+      "console": [],
+      "networkRequests": 0
+    },
+    {
+      "mode": "bound",
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "device": "mobile-emulated",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "2c60601a979ecd8156a6ed583be2ee7064279429a4ec305fcae9ff01b17a90f4",
+          "w": 390,
+          "h": 640,
+          "colors": 1093
+        },
+        "walk": {
+          "sha256": "731e17c29e90190f03e3813d4da15614dd1b74590d6068954ed828ccd8022526",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "jump": {
+          "sha256": "17313cc53651241bf1bef853cac9306d085d291d736769892461ccc02f0f002b",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "pause": {
+          "sha256": "c2de4602e1ba93adcafa785cee0d0a9379e626aec55ef0d4cb8bd27a3f2c2557",
+          "w": 390,
+          "h": 640,
+          "colors": 1159
+        },
+        "resume": {
+          "sha256": "0daa58f9a412e6ae3a5acec355b14f8266ca92db6e2f0ff342cd92c6aa0e0f50",
+          "w": 390,
+          "h": 640,
+          "colors": 1138
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 38
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        }
+      ],
+      "negativeControls": {
+        "invalidEnum": {
+          "rejected": true,
+          "message": "Error: <anonymous>:3450: error in enable(/*UNKNOWN WebGL ENUM*/ 0x-3e7): INVALID_ENUM"
+        },
+        "missingTexture": {
+          "rejected": true,
+          "message": "Error: <anonymous>:2502: error in drawArrays(TRIANGLES, 0, 3): no texture on texture unit 0 referenced by uniform map with WebGLProgram(\"*UNTAGGED:Program4*\") as current program with WebGLVertexArrayObject(\"*UNTAGGED:VertexArray1*\") bound"
+        },
+        "boundTexturePixel": [
+          21,
+          77,
+          191,
+          255
+        ],
+        "unsetUniform": {
+          "rejected": true,
+          "message": "Error: <anonymous>:2471: error in drawArrays(TRIANGLES, 0, 3): uniforms \"val\" have not been set See docs at https://github.com/greggman/webgl-lint/ for how to turn off this check using \"failUnsetUniforms\": false with WebGLProgram(\"*UNTAGGED:Program5*\") as current program"
+        },
+        "setUniformPixel": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      "pageErrors": [],
+      "console": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 38
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        },
+        {
+          "message": "warning: WebGL: INVALID_ENUM: enable: invalid capability",
+          "count": 1
+        }
+      ],
+      "networkRequests": 0
+    },
+    {
+      "mode": "bound",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": true,
+      "end": {
+        "ticks": 25,
+        "draws": 1450,
+        "frames": 25,
+        "gets": 1,
+        "contexts": 1,
+        "removed": false,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "pageErrors": [],
+      "console": [
+        {
+          "message": "warning: attempt to set non-existent uniform on WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 25
+        },
+        {
+          "message": "warning: error in getUniformLocation(WebGLProgram(\"*UNTAGGED:Program2*\"), time): uniform 'time' does not exist in WebGLProgram(\"*UNTAGGED:Program2*\")",
+          "count": 1
+        }
+      ],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "0d49a3b18df0434d952878baa98c8288f8c127623ea7b4eb4327f8e75cf73ba0",
+          "w": 640,
+          "h": 360,
+          "colors": 1551
+        },
+        "walk": {
+          "sha256": "4b4a7dd6fddebf2fe26fd53144df86c7957ae1a18c583d6c5ade46d6e9d42593",
+          "w": 640,
+          "h": 360,
+          "colors": 1428
+        },
+        "jump": {
+          "sha256": "4a1745a2fbb8d683ee6e38f2778cda15d0e99664ebd3f89b59df7584e7fe5d55",
+          "w": 640,
+          "h": 360,
+          "colors": 1413
+        },
+        "pause": {
+          "sha256": "410b22da19c560e5446f21eaa2b72ffa95cc3b1a58c8bacbd60de7957a095c55",
+          "w": 640,
+          "h": 360,
+          "colors": 1412
+        },
+        "resume": {
+          "sha256": "3a025b92cf8efd863425de5953cd6f217eaacf23be89a600561d4b831abb9f93",
+          "w": 640,
+          "h": 360,
+          "colors": 1419
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [],
+      "pageErrors": [],
+      "console": [],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "device": "mobile-emulated",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "2c60601a979ecd8156a6ed583be2ee7064279429a4ec305fcae9ff01b17a90f4",
+          "w": 390,
+          "h": 640,
+          "colors": 1093
+        },
+        "walk": {
+          "sha256": "f0625473577fd75af36af730e40e3a88f8781a5250a79c1976af11048850366e",
+          "w": 390,
+          "h": 640,
+          "colors": 1183
+        },
+        "jump": {
+          "sha256": "3bd3955216485f343fc07727886d3cf879e56527993b34e30aa113a650162ff3",
+          "w": 390,
+          "h": 640,
+          "colors": 1136
+        },
+        "pause": {
+          "sha256": "d54d4c1186210c34fba78757f450691f4e0b309f3966a88d3f2a2b114241cd3b",
+          "w": 390,
+          "h": 640,
+          "colors": 1148
+        },
+        "resume": {
+          "sha256": "0f346447c0738427bd830b5e026ff9931877a7e7f788d256e1737ed7b8a9f0fc",
+          "w": 390,
+          "h": 640,
+          "colors": 1143
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [],
+      "pageErrors": [],
+      "console": [],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 640,
+        "height": 360
+      },
+      "device": "desktop",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "0d49a3b18df0434d952878baa98c8288f8c127623ea7b4eb4327f8e75cf73ba0",
+          "w": 640,
+          "h": 360,
+          "colors": 1551
+        },
+        "walk": {
+          "sha256": "6e9a392501c4d7420453307016c5de9093716f16c5e4f9512179aabed50f03ef",
+          "w": 640,
+          "h": 360,
+          "colors": 1435
+        },
+        "jump": {
+          "sha256": "7301725eefb968381a349bd13e914be6e46bf85c08d8ccb1d500dbc5ffc57027",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        },
+        "pause": {
+          "sha256": "b1bbf9545d35fa7843a38ca34284dc2ee1a916465396cdbe28198cec6deaa458",
+          "w": 640,
+          "h": 360,
+          "colors": 1436
+        },
+        "resume": {
+          "sha256": "ba05362c9329c801a63cc2858b241a20d6358f7578607982de1970ac93a8e83e",
+          "w": 640,
+          "h": 360,
+          "colors": 1430
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [],
+      "pageErrors": [],
+      "console": [],
+      "networkRequests": 0
+    },
+    {
+      "mode": "clean",
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "device": "mobile-emulated",
+      "naturalSchedule": false,
+      "captures": {
+        "launch": {
+          "sha256": "2c60601a979ecd8156a6ed583be2ee7064279429a4ec305fcae9ff01b17a90f4",
+          "w": 390,
+          "h": 640,
+          "colors": 1093
+        },
+        "walk": {
+          "sha256": "731e17c29e90190f03e3813d4da15614dd1b74590d6068954ed828ccd8022526",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "jump": {
+          "sha256": "17313cc53651241bf1bef853cac9306d085d291d736769892461ccc02f0f002b",
+          "w": 390,
+          "h": 640,
+          "colors": 1175
+        },
+        "pause": {
+          "sha256": "c2de4602e1ba93adcafa785cee0d0a9379e626aec55ef0d4cb8bd27a3f2c2557",
+          "w": 390,
+          "h": 640,
+          "colors": 1159
+        },
+        "resume": {
+          "sha256": "0daa58f9a412e6ae3a5acec355b14f8266ca92db6e2f0ff342cd92c6aa0e0f50",
+          "w": 390,
+          "h": 640,
+          "colors": 1138
+        }
+      },
+      "postStart": {
+        "ticks": 2,
+        "draws": 116,
+        "frames": 2,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "inMenu": {
+        "ticks": 35,
+        "draws": 2030,
+        "frames": 35,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": true
+      },
+      "end": {
+        "ticks": 38,
+        "draws": 2204,
+        "frames": 38,
+        "gets": 1,
+        "contexts": 1,
+        "removed": null,
+        "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "launched": true,
+        "paused": false
+      },
+      "gameWarnings": [],
+      "pageErrors": [],
+      "console": [],
+      "networkRequests": 0
+    }
+  ]
+}
