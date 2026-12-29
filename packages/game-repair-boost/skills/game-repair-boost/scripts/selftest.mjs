@@ -5,6 +5,21 @@ const here = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(
 const run = (n, ...a) => { const out = path.join(tmp, n); const r = spawnSync('node', [path.join(here, 'doctor.mjs'), path.join(here, 'traps', n + '.html'), '--out', out, '--no-webkit', ...a], { encoding: 'utf8', timeout: 400000 }); let j = null; try { j = JSON.parse(fs.readFileSync(path.join(out, 'report.json'))); } catch {} return { code: r.status, j, log: r.stdout + r.stderr }; };
 const check = (ok, t) => { console.log((ok ? 'OK   ' : 'ЛОВУШКА ') + t); if (!ok) bad++; };
 const only = process.argv[2];
+if (!only || only === 'portal') { // площадка и память о поломках: здоровая проходит, больная падает по каждому пункту, починенная подтверждается, повторная поломка замечена
+  const src = fs.readFileSync(path.join(here, 'traps', 'portal.html'), 'utf8'), cs = path.join(tmp, 'игра.cases.mjs'), f = path.join(tmp, 'portal.html'); fs.copyFileSync(path.join(here, '../assets/cases.sample.mjs'), cs);
+  const go = (n, ...a) => spawnSync('node', [path.join(here, n), f, ...a], { encoding: 'utf8', timeout: 400000 }), put = ill => fs.writeFileSync(f, ill ? src.replace('/*ILL*/false', 'true') : src);
+  put(true); const a = go('portal.mjs', '--basic', '--out', path.join(tmp, 'p1')), ill = ['english', 'text-size', 'dialogs', 'gameplay-start', 'no-ads', 'mute'].filter(i => !a.stdout.includes('portals.md#' + i)); check(a.status === 1 && !ill.length, 'площадка нашла все болезни' + (ill.length ? ', пропустила: ' + ill : '')); if (ill.length) console.log(a.stdout + a.stderr);
+  const k = (...x) => go('cases.mjs', '--cases', cs, '--out', path.join(tmp, 'c'), ...x), n = (r, w) => (r.stdout.match(new RegExp('^' + w, 'gm')) || []).length; const c1 = k(); check(c1.status === 1 && n(c1, 'FAIL ') === 2, 'случаи повторили обе поломки'); if (n(c1, 'FAIL ') !== 2) console.log(c1.stdout + c1.stderr);
+  { // неверный вызов видеокарты и безымянная кнопка; без инструментов — SKIP, а не «прошло»
+    const g = path.join(tmp, 'gl.html'), page = bad => `<!doctype html><html lang="en"><title>t</title><style>body{margin:0;user-select:none}</style><canvas></canvas><button ${bad ? '' : 'aria-label="Play"'} style="position:fixed;top:300px;left:100px;width:90px;height:60px"></button><script>const gl=document.querySelector('canvas').getContext('webgl2');gl.clear(gl.COLOR_BUFFER_BIT);${bad ? 'gl.enable(-999)' : ''}</script></html>`;
+    for (const ill of [true, false]) { fs.writeFileSync(g, page(ill)); const o = spawnSync('node', [path.join(here, 'portal.mjs'), g, '--lint', '--out', path.join(tmp, 'gl')], { encoding: 'utf8', timeout: 400000 }).stdout; if (/не установлен/.test(o)) { console.log('SKIP  webgl-lint / axe-core не установлены'); break; } const hit = /WARN Нет неверных/.test(o) && /WARN Кнопки и надписи/.test(o), ok = ill ? hit : /OK   Нет неверных/.test(o) && /OK   Кнопки и надписи/.test(o); check(ok, ill ? 'найдены неверный вызов видеокарты и безымянная кнопка' : 'исправные вызовы и кнопка не ругаются'); if (!ok) console.log(o); }
+  }
+  put(false); const b = go('portal.mjs', '--basic', '--out', path.join(tmp, 'p2')); check(b.status === 0, 'площадка не ругает здоровую игру'); if (b.status) console.log(b.stdout + b.stderr);
+  const c2 = k('--fixed', 'controls-before-need,respawn-safe'); check(c2.status === 0 && /\[verified\]/.test(c2.stdout), 'починка подтверждена двумя прогонами'); if (c2.status) console.log(c2.stdout + c2.stderr);
+  put(true); const c3 = k(); check(/возвращалась 1/.test(c3.stdout), 'вернувшаяся поломка замечена');
+  fs.writeFileSync(f, '<!doctype html><p>пусто'); const c4 = k(); check(c4.status === 1 && n(c4, 'BLOCKED') === 2, 'не дошли до места — BLOCKED, а не «прошло»');
+}
+if (only === 'portal') { console.log(bad ? `ИТОГ: пропущено ${bad}` : 'ИТОГ: площадка и случаи исправны'); process.exit(bad ? 1 : 0); }
 { // эталон: полный отчёт проходит, испорченный — падает по каждой причине
   const et = path.join(here, 'etalon.mjs'), E = JSON.parse(fs.readFileSync(path.join(here, '../assets/etalon-zhivoy-gruz.json'))), f = path.join(tmp, 'etalon.json'), go = (...a) => spawnSync('node', [et, ...a], { encoding: 'utf8' });
   check(go('--blank', f).status === 0 && go(f).status === 1, 'пустой отчёт не проходит');
