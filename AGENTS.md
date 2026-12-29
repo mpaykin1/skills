@@ -73,3 +73,7 @@ ChatGPT хранит и правит скилы у себя внутри, а в�
 6. **Всё бесплатно:** GitHub, Actions, стандартная библиотека Python. Платные API, MCP-серверы и сервисы без «да» владельца не подключают.
 7. **Выпуск только с «да» владельца:** новая версия пакета для всех, тег, публикация в каталог META GAMES или на Playgama, запись в meta6 — только после прямого «да» владельца в чате. Без него — PR и ссылка, не выпуск. Репозиторий `mpaykin1/meta6` из этой работы не меняют.
 8. **Доказательства:** каждое «сделано», «слито», «проверки прошли» — со ссылкой на PR, SHA или прогон Actions; без ссылки не считается.
+
+
+## Mandatory HTML release envelope (owner, 2026-12-29)
+For EVERY future standalone HTML game/scene/demo/atlas delivery across all META skills, follow `meta-cross-skill-orchestrator/quality/html-release-envelope/SKILL.md`: compact lossless direct HTML with short filename and exact decoded/source hashes, visible first paint before heavyweight init, actionable loading failure, actual native offline renderer and input checks in both orientations, readiness classified separately from document import and physical device proof. Preserve original, no visual/physics loss, no unsafe universal loader substitution. If a gate is unsupported, HOLD; do not claim iPhone or readiness. The owner confirmed exact Tide2 opens on iPhone, but original failure cause not uniquely isolated.
