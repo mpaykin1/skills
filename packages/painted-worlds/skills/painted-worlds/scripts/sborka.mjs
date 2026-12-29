@@ -5,8 +5,8 @@
    С ключом --vnutr библиотеки с CDN вшиваются внутрь: страница работает без интернета (Playgama, телефон в дороге).
    Сжатие делает esbuild, если он есть; без него файл просто больше. */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
-const here = path.dirname(fileURLToPath(import.meta.url)), src = path.join(here, '../assets/src'), [cmd, ...a] = process.argv.slice(2);
-export const dvizhok = () => fs.readdirSync(src).filter(f => /^\d.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+import { dvizhok } from './dvizhok.mjs'; export { dvizhok };
+const here = path.dirname(fileURLToPath(import.meta.url)), [cmd, ...a] = process.argv.slice(2);
 const min = async s => { for (const r of [path.join(process.cwd(), 'x.js'), path.join(here, 'x.js'), '/tmp/otk-node/x.js']) try { const e = createRequire(r)('esbuild'); return (await e.transform(s, { minify: true, charset: 'utf8', target: 'es2020', legalComments: 'none' })).code; } catch (e) { if (!/Cannot find module/.test(String(e))) throw e; } return s; };
 const glavnyy = process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (!glavnyy) { /* взяли как библиотеку */ }

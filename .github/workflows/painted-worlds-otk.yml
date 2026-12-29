@@ -1,8 +1,9 @@
 name: Painted Worlds — ОТК
 # Замок качества скила painted-worlds. Проверяющий берётся из main, а не из правки:
 # протащить слабую работу, ослабив проверку в том же PR, нельзя.
+# Обязательной проверкой ставить одну: «otk-painted-worlds» — она собирает итог всех остальных.
 on:
-  pull_request: # без фильтра путей: так проверку можно сделать обязательной; чужие PR она пропускает за полминуты
+  pull_request: # без фильтра путей: чужие PR она пропускает за полминуты
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,17 +12,21 @@ concurrency:
   cancel-in-progress: true
 env:
   SKILL: packages/painted-worlds/skills/painted-worlds
+  PLAYWRIGHT: playwright@1.63.0
 jobs:
-  otk:
+  chto:
+    name: Что проверять
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
+    outputs:
+      skill: ${{ steps.what.outputs.skill }}
+      pages: ${{ steps.what.outputs.pages }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Что проверять
-        id: what
+      - id: what
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -32,44 +37,127 @@ jobs:
             grep -E '\.html$' /tmp/diff.txt | grep -vE "^($SKILL/|achievements/)" | while IFS= read -r f; do grep -qE 'PaintedStrokes ?2|PaintedStrokes\(' "$f" && echo "$f" >> /tmp/pages.txt; done || true
           fi
           echo "skill=$skill" >> "$GITHUB_OUTPUT"; echo "pages=$(wc -l < /tmp/pages.txt)" >> "$GITHUB_OUTPUT"; cat /tmp/pages.txt
+      - uses: actions/upload-artifact@v4
+        if: steps.what.outputs.pages != '0'
+        with:
+          name: spisok-stranic
+          path: /tmp/pages.txt
+          retention-days: 1
+
+  obmanki:
+    name: Обманки
+    needs: chto
+    if: needs.chto.outputs.skill == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        chast: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
-        if: steps.what.outputs.skill == 'true' || steps.what.outputs.pages != '0'
         with:
           node-version: '22'
-      - name: Браузеры
-        if: steps.what.outputs.skill == 'true' || steps.what.outputs.pages != '0'
-        run: npm i -g playwright@1.51.1 && playwright install --with-deps chromium webkit
+      - run: npm i -g "$PLAYWRIGHT" && playwright install --with-deps chromium
+      - name: Обманки пойманы, паспорт не подделать, эталон проходит свою планку
+        env:
+          CHAST: ${{ matrix.chast }}
+        run: node "$SKILL/scripts/samoproverka.mjs" --bystro --chast "$CHAST/4"
+
+  obrazec:
+    name: Образец
+    needs: chto
+    if: needs.chto.outputs.skill == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm i -g "$PLAYWRIGHT" && playwright install --with-deps chromium webkit
       - name: Проверяющий из main, планка не ниже прежней
-        if: steps.what.outputs.skill == 'true' || steps.what.outputs.pages != '0'
         run: |
           if git cat-file -e "origin/main:$SKILL/scripts/otk.mjs" 2>/dev/null; then
             mkdir -p /tmp/main && git archive origin/main "$SKILL" | tar -x -C /tmp/main
             node "$SKILL/scripts/otk.mjs" --ratchet "/tmp/main/$SKILL/scripts/etalon.json" "$SKILL/scripts/etalon.json"
             echo "OTK=/tmp/main/$SKILL/scripts" >> "$GITHUB_ENV"
           else echo "OTK=$PWD/$SKILL/scripts" >> "$GITHUB_ENV"; fi
-      - name: Самопроверка — обманки пойманы, эталон и пример проходят
-        if: steps.what.outputs.skill == 'true'
-        run: node "$SKILL/scripts/samoproverka.mjs"
-      - name: Пример перед проверяющим из main
-        if: steps.what.outputs.skill == 'true'
+      - name: Образец собран, принят, паспорт настоящий и ломается от одной буквы
         run: |
-          mkdir -p /tmp/out && P="$SKILL/assets/primer"
+          mkdir -p /tmp/out /tmp/lom && P="$SKILL/assets/primer"
           node "$SKILL/scripts/sborka.mjs" страница "$P/stranica.html" /tmp/out/primer.html --vnutr "$P/mir.js" "$P/geroy.js" "$P/igra.js"
-          node "$OTK/otk.mjs" /tmp/out/primer.html --stamp --out /tmp/out/otk
+          node "$OTK/otk.mjs" /tmp/out/primer.html --obrazec --stamp --out /tmp/out/otk
           node "$OTK/otk.mjs" --verify /tmp/out/primer.html
-      - name: Пример на движке iPhone, потеря видеокарты, второй заход
-        if: steps.what.outputs.skill == 'true'
+          sed 's#</title># </title>#' /tmp/out/primer.html > /tmp/lom/primer.html
+          if node "$OTK/otk.mjs" --verify /tmp/lom/primer.html; then echo 'Правка после проверки не замечена'; exit 1; fi
+      - name: Образец на движке iPhone, потеря видеокарты, второй заход
         run: node packages/game-repair-boost/skills/game-repair-boost/scripts/doctor.mjs /tmp/out/primer.html --out /tmp/out/doctor --seconds 8
-      - name: Страницы этого PR с нашим скилом
-        if: steps.what.outputs.pages != '0'
-        run: |
-          code=0; n=0; mkdir -p /tmp/out
-          while IFS= read -r f; do n=$((n+1)); echo "::group::$f"; node "$OTK/otk.mjs" "$f" --out "/tmp/out/page-$n" || code=1; echo '::endgroup::'; done < /tmp/pages.txt
-          exit $code
       - uses: actions/upload-artifact@v4
-        if: always() && (steps.what.outputs.skill == 'true' || steps.what.outputs.pages != '0')
+        if: always()
         with:
           name: otk-painted-worlds
           path: /tmp/out
           if-no-files-found: ignore
           retention-days: 14
+
+  stranicy:
+    name: Страницы этого PR
+    needs: chto
+    if: needs.chto.outputs.pages != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: spisok-stranic
+          path: /tmp
+      - run: npm i -g "$PLAYWRIGHT" && playwright install --with-deps chromium
+      - name: Проверяющий из main, планка не ниже прежней
+        run: |
+          if git cat-file -e "origin/main:$SKILL/scripts/otk.mjs" 2>/dev/null; then
+            mkdir -p /tmp/main && git archive origin/main "$SKILL" | tar -x -C /tmp/main
+            node "$SKILL/scripts/otk.mjs" --ratchet "/tmp/main/$SKILL/scripts/etalon.json" "$SKILL/scripts/etalon.json"
+            echo "OTK=/tmp/main/$SKILL/scripts" >> "$GITHUB_ENV"
+          else echo "OTK=$PWD/$SKILL/scripts" >> "$GITHUB_ENV"; fi
+      - name: ОТК
+        run: |
+          code=0; n=0; mkdir -p /tmp/out
+          while IFS= read -r f; do n=$((n+1)); echo "::group::$f"; node "$OTK/otk.mjs" "$f" --out "/tmp/out/page-$n" || code=1; echo '::endgroup::'; done < /tmp/pages.txt
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: otk-painted-worlds-stranicy
+          path: /tmp/out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  otk-painted-worlds:
+    name: otk-painted-worlds
+    needs: [chto, obmanki, obrazec, stranicy]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Итог
+        env:
+          CHTO: ${{ needs.chto.result }}
+          OSTALNOE: ${{ needs.obmanki.result }} ${{ needs.obrazec.result }} ${{ needs.stranicy.result }}
+        run: |
+          echo "что проверять: $CHTO; обманки, образец, страницы: $OSTALNOE"
+          [ "$CHTO" = success ] || exit 1
+          for r in $OSTALNOE; do case "$r" in success|skipped) ;; *) exit 1 ;; esac; done
