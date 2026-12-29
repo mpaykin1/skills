@@ -1,5 +1,17 @@
 # A02 R19 submerged paving material, M02/M04/M08 scoped investigation
 
+## Independent frozen replay, 2026-12-29: scoped pass, art still HOLD
+
+The unchanged #454 compact and HQ candidates were rebuilt from #453 and #454 pinned source. Compact `14b45d587ef6affcb13e2d77129cd9acbb29f7416e082ddd999ae7ebe342dd7b` and HQ `a11d2849e2a9b6edb42bf53161ff6b207b3c106372d597047eb693d330c3d9f6` are both exactly 515,461 bytes; no visual or engine code was changed here.
+
+- **Landscape:** 20 genuine 844×490 WebGL captures. Material OFF and ON match both historical PNGs byte for byte. All original 8 source masks plus the warm-only mask meet the unmodified change/spill bounds; all 9 source re-ONs return exactly. See [numeric mask receipt](NATIVE-9-FROZEN-MASKS.json).
+- **Portrait:** At 390×844 each quality level produced 11 captures. Both material OFF frames match their own historical R19 portrait hero; material re-ON and return after a real touch are pixel-exact in each quality. A tap at (195,650) picks the existing flooded paving sector in both; six distinct sides and one macro captured. HQ vs compact hero mean RGB absolute error 0.319098/255 and 7×7 local RGB SSIM 0.993356. **0 of 7 isolated paving views are byte-identical across HQ and compact.** This test does not quantify per-side differences or certify macro artistic parity. The earlier 7/7 in #453 was a different subject (kiosk), not a paving baseline. Both runs had zero JS/HTTP errors. See [portrait receipt](NATIVE-PORTRAIT-PAVING.json).
+- **HOLD:** the old 53-pixel transmission-disabled negative and its independently demonstrated direct-shore explanation remain. The frozen cobble edge density is still 0.099720 vs reference 0.201660. No owner art acceptance, new pass on the 85-criterion board, production merge, gameplay performance or physical iPhone claim.
+
+Reproduce privately with `native-paving-frozen-r2.cjs` (Playwright 1.62.1, pngjs 7.0.0, Chromium 143.0.7499.0 / SwiftShader). Usage and required environment variables are in that script. Run masks and portrait sequentially in an exclusive slot. Only input/output path configuration and an external guard/hash check were added around the same tested body in the portable wrapper; it was syntax checked, not run as an additional independent test. Copy `compare-paving-portrait.py` to the private receipt directory and run it there to compare its two locally captured hero PNGs. Never publish the private renders.
+
+## Earlier source and evidence (historical)
+
 Owner's frozen near-submerged-cobbles semantic region is 59.33% below the
 reference edge density (.082013 vs .201660). This is not a geometry-only
 finding. On the exact reconstructed R19 hero camera, 768 direct below-water
