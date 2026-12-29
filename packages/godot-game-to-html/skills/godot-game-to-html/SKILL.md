@@ -20,7 +20,7 @@ Preserve real Godot/Unity gameplay, original GDScript/C#, physics/colliders, sou
 
 See `skills/sprite-stacking-scene-parts/SKILL.md` and `skills/sprite-stacking-priority/references/SCENE_PARTS.md` for exact commands and limits. Use `Sprite Stacking Grunge Horror`, `Meta Game Fusion`, `Hero Animator`, `Blender Model Animation Enhancer`, `Game Style Forge`, and `Skill Nexus` under their existing provenance/identity rules. No new competing engine or extra physics loop.
 
-## META OSS import — selective reusable components (v1.31.0)
+## META OSS import — selective reusable components (v1.32.0)
 For a request to find useful technology in Godot/Unity open-source projects, use the existing package's native export routes for whole games, or the selective import route below for independent technologies. Read [OSS_IMPORT.md](references/OSS_IMPORT.md). Scan without execution, review exact source and license notice at a pinned revision, stage only reviewed bytes and dependencies, then convert supported interfaces or manually port the selected technique. Use the canonical META packer and validate a real consumer before promotion. Discovery and source inventory do not constitute authorization; preserve attribution and keep unknown or incompatible-license materials quarantined. Do not automatically execute a source repository or alter original games.
 
 ## OSS discovery and portable flock runtime
@@ -28,6 +28,9 @@ Use the live authorized GitHub repository search and exact repository/branch met
 
 ## R3 compute and consumer
 The HLSL BoidCompute neighbor pass is ported to a bounded WebGL2 GLSL ES MRT kernel in `scripts/boid-neighbors-webgl2.mjs`. Use a dedicated context and CPU fallback; compare performance and outputs rather than assuming GPU advantage. Existing Living Image Animator sky painter uses the R2 CPU flock through its optional embedded layer. See OSS_IMPORT.md; no universal language translation or production game parity claimed.
+
+## R4 pure scalar translation and verified cross-skill route
+Use `scripts/scalar_translate.py` for explicitly reviewed, selected pure scalar GDScript or static float C# functions. It parses a restricted grammar without running source code, emits JS + exact provenance, rejects external calls, state, loops, unsupported types and unbound identifiers. Use the actual orchestrator scalar_bridge.py adapter with pinned rights, samples and source hashes before reusable candidate storage. Ready modules: `portable/easing-gd.mjs` (27 native Godot matched functions) and `portable/noise-cs.mjs` (four float32 reference matched functions, no native C# verification). See OSS_IMPORT.md. No universal game translation.
 
 ## All original routes remain enabled
 
