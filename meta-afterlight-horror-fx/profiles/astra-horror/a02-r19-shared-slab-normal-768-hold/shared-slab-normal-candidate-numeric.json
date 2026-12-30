@@ -1,0 +1,763 @@
+{
+  "scope": "Actual R19 candidate new default shared slab normal-only 768 on Compact. No geometry/water/lighting changes; normal quality rollback diagnostic. Strict art10/85; full Q08, W05 cross-build negative, physical phone and owner art remain HOLD regardless of scoped source-mask results.",
+  "build": {
+    "scope": "A02 candidate only: exact old #512 Compact source rebuilt; shared slab normal channel exact 768, same 512 C/ORM and all other jobs unchanged; QA rollback gated, normal-only H+N worker, fallback exact, no geometry/lighting/water shader modifications. Not promoted.",
+    "parentPR": 543,
+    "boardRevision": 113,
+    "boardBlob": "f7a7510392749c57571ff55351a8353f0c9a3fea",
+    "originalCompactSHA": "524324c95437a5ae80726522f128340c61f183c0e44d20b8102c3ea518202e2f",
+    "referenceHQSHA": "e071f60fb32e73d1764a5b1b097d6677c578229e739897229bc4b4f9922a268d",
+    "originalBundleSHA": "81e861e4ec42170241e2054a9f98446093c0abe808943f2acaa7b5e01b0e0bba",
+    "oldBytes": 515493,
+    "newCompactSHA": "67d815f9cc4cd99afc56b841ea71e77440572107eaffdbb37adef055697f032a",
+    "newBytes": 517524,
+    "deltaBytes": 2031,
+    "newBundleSHA": "ccf90627fea92050934f0eb0df00e9e65c3161877f50c21e4f3fe6996cbcf1d6",
+    "sourceRebuildExact": true,
+    "allOriginalRuntimeReversible": true,
+    "originalWorkerReverseExact": true,
+    "workerOriginalSHA": "443f6d487457004fa755cfb24850d88570c706753cc40ebaf7f5d3c2c78dff4a",
+    "workerCandidateSHA": "02ecbcd7120ce5b63a6d6a82ed21ae224815a19dce57d901046eb5784abf44f4",
+    "workerDeltaRawBytes": 377,
+    "normalOnlyModuleSHA": "325806a7e40d34e5f0b239c65982a04992418decca5254a52a8320ee0de2e417",
+    "normalTargetSHA": "0689e6077a63aef88045014b0eafa48621eff495699842414745da1cc070f13d",
+    "normalDeltaBaseBytes": 1310720,
+    "strictArt": [
+      10,
+      75
+    ]
+  },
+  "board": [
+    10,
+    75
+  ],
+  "exactCPUWorkerOrdinaryCases": 14,
+  "CPUActualMaps": {
+    "C": "6f2ac98a708ff098b5499e11a096fca52e8f07f1113d119693ea02bf244ed110",
+    "R": "5e52089389955958f5f4754e6b633a728f5086f68d03dc293a5d7a6e466c31a3",
+    "M": "f62c0a5715a27c1040ebada331835364248a505a6ca64e898aaaab16a01acb25",
+    "H": "e7caca0cea7e139fb02bda73f1aa33ff0cb67a8b19d6783efb8f16c90dbe9cbb",
+    "HN": "0689e6077a63aef88045014b0eafa48621eff495699842414745da1cc070f13d"
+  },
+  "CPUFixtureSizes": [
+    8,
+    65,
+    127,
+    512,
+    768
+  ],
+  "portrait": {
+    "captures": 13,
+    "allSourceHashesExact": true,
+    "historicalRollbackExact": true,
+    "returnExact": true,
+    "workerMeasuredMs": 3002.2000000029802,
+    "readySeconds": 189.382,
+    "normalHighDriverAllocation": [
+      {
+        "api": "texStorage2D",
+        "levels": 10.584962500721156,
+        "format": 32856,
+        "w": 768,
+        "h": 768
+      },
+      {
+        "api": "texSubImage2D",
+        "level": 0,
+        "w": 768,
+        "h": 768,
+        "bytes": 2359296
+      },
+      {
+        "api": "generateMipmap"
+      }
+    ],
+    "normalLowDriverAllocation": [
+      {
+        "api": "texStorage2D",
+        "levels": 10,
+        "format": 32856,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "api": "texSubImage2D",
+        "level": 0,
+        "w": 512,
+        "h": 512,
+        "bytes": 1048576
+      },
+      {
+        "api": "generateMipmap"
+      }
+    ],
+    "sharedMaterialHolders": 4,
+    "metrics": {
+      "hero": {
+        "originalVsHQ": {
+          "ssim": 0.9933558088840211,
+          "mae": 0.31905861384534373,
+          "mse": 1.688779519585207,
+          "p95": 2.0,
+          "exactRGB": false,
+          "changedAny": 84944,
+          "changed3": 12466,
+          "maxAbs": 75
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9961908280221954,
+          "mae": 0.19561510106533803,
+          "mse": 0.6972313363308624,
+          "p95": 2.0,
+          "exactRGB": false,
+          "changedAny": 69520,
+          "changed3": 6355,
+          "maxAbs": 42
+        }
+      },
+      "side0": {
+        "originalVsHQ": {
+          "ssim": 0.9973868848399948,
+          "mae": 0.09615384615384616,
+          "mse": 0.893298092113258,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 20722,
+          "changed3": 3442,
+          "maxAbs": 164
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9996150290222963,
+          "mae": 0.04053955523149836,
+          "mse": 0.0789727386883785,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 17574,
+          "changed3": 699,
+          "maxAbs": 21
+        }
+      },
+      "side1": {
+        "originalVsHQ": {
+          "ssim": 0.9980124316942378,
+          "mae": 0.0973042491999838,
+          "mse": 1.435042735042735,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 20861,
+          "changed3": 3233,
+          "maxAbs": 181
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9997230402380284,
+          "mae": 0.033961194150767614,
+          "mse": 0.04393000364564346,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 17170,
+          "changed3": 315,
+          "maxAbs": 7
+        }
+      },
+      "side2": {
+        "originalVsHQ": {
+          "ssim": 0.9987126290224955,
+          "mae": 0.07274577712966339,
+          "mse": 0.5488607364199781,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 23438,
+          "changed3": 2236,
+          "maxAbs": 141
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9996312525825415,
+          "mae": 0.03599465305626443,
+          "mse": 0.043537084295378135,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 19430,
+          "changed3": 218,
+          "maxAbs": 8
+        }
+      },
+      "side3": {
+        "originalVsHQ": {
+          "ssim": 0.9984108555164128,
+          "mae": 0.10052456758617896,
+          "mse": 1.4362579495280916,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 22194,
+          "changed3": 3372,
+          "maxAbs": 192
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9997337050466542,
+          "mae": 0.030519099120994854,
+          "mse": 0.03850103293231255,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 16872,
+          "changed3": 196,
+          "maxAbs": 12
+        }
+      },
+      "side4": {
+        "originalVsHQ": {
+          "ssim": 0.9852981311416458,
+          "mae": 0.696239923846559,
+          "mse": 10.010824523028315,
+          "p95": 3.0,
+          "exactRGB": false,
+          "changedAny": 144502,
+          "changed3": 22064,
+          "maxAbs": 171
+        },
+        "candidateVsHQ": {
+          "ssim": 0.996828757910019,
+          "mae": 0.3856392028192976,
+          "mse": 0.8182555596062705,
+          "p95": 2.0,
+          "exactRGB": false,
+          "changedAny": 134637,
+          "changed3": 8754,
+          "maxAbs": 25
+        }
+      },
+      "side5": {
+        "originalVsHQ": {
+          "ssim": 0.999152010831359,
+          "mae": 0.033215862599748854,
+          "mse": 0.20512010369830275,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 19256,
+          "changed3": 521,
+          "maxAbs": 88
+        },
+        "candidateVsHQ": {
+          "ssim": 0.9994726746544095,
+          "mae": 0.021416129946935633,
+          "mse": 0.027188398752379796,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 17347,
+          "changed3": 113,
+          "maxAbs": 11
+        }
+      },
+      "macro": {
+        "originalVsHQ": {
+          "ssim": 0.977654545788436,
+          "mae": 1.5416676793454045,
+          "mse": 29.853983878154494,
+          "p95": 9.0,
+          "exactRGB": false,
+          "changedAny": 159053,
+          "changed3": 61142,
+          "maxAbs": 201
+        },
+        "candidateVsHQ": {
+          "ssim": 0.998209055754467,
+          "mae": 0.238563819014056,
+          "mse": 0.3658838660023494,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 109651,
+          "changed3": 3427,
+          "maxAbs": 17
+        }
+      }
+    },
+    "normalOnlyProofExact": {
+      "side0": true,
+      "side4": true,
+      "macro": true
+    }
+  },
+  "receiptHashes": {
+    "portrait": "06785a95c54e30d1253fadc3b7d1850ee780fe8a7795a3f3fe5a05e1e38e6a5c",
+    "landscape": "5fe2dc53839c0b0cb1e6eef6d6458fe7974baa9221d3a70376ff7bb625376492",
+    "default": "e508e3c688ded7efa39d41962d1630a440ba78d1652690e25c874550d361192e"
+  },
+  "priorW05GateStatus": "HOLD untouched; prior exact53/34>=3/max29 on old normal, new tests independent.",
+  "landscape": {
+    "scope": "New normal-only actual all nine frozen masks, unchanged historical contract. Source full Q08/W05 art remain HOLD.",
+    "captures": 36,
+    "glErrors": 0,
+    "jsErrors": 0,
+    "httpRequests": 0,
+    "readySeconds": 164.927,
+    "maskPasses": 9,
+    "exactReons": 9,
+    "independentMaskRecounts": 9,
+    "checks": {
+      "wet-bounce": {
+        "newChanged3": 42,
+        "newOutside": 0,
+        "oldChanged3": 42,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.15,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "kiosk": {
+        "newChanged3": 8802,
+        "newOutside": 0,
+        "oldChanged3": 8802,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.15,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "cold-arch": {
+        "newChanged3": 66827,
+        "newOutside": 0,
+        "oldChanged3": 66828,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.15,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "cold-tram": {
+        "newChanged3": 42482,
+        "newOutside": 585,
+        "oldChanged3": 42503,
+        "oldOutside": 585,
+        "originalMaxOutsideRatio": 0.15,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.013770538110258463
+      },
+      "reflection": {
+        "newChanged3": 97428,
+        "newOutside": 22,
+        "oldChanged3": 97499,
+        "oldOutside": 22,
+        "originalMaxOutsideRatio": 0.1,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.00022580777599868622
+      },
+      "transmission": {
+        "newChanged3": 91976,
+        "newOutside": 0,
+        "oldChanged3": 91950,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.1,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "moon-glint": {
+        "newChanged3": 9627,
+        "newOutside": 0,
+        "oldChanged3": 9635,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.15,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "rain-impact": {
+        "newChanged3": 137,
+        "newOutside": 0,
+        "oldChanged3": 141,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0.1,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      },
+      "actual-local-flame-glass-increment": {
+        "newChanged3": 4436,
+        "newOutside": 0,
+        "oldChanged3": 4435,
+        "oldOutside": 0,
+        "originalMaxOutsideRatio": 0,
+        "pass": true,
+        "exactReon": true,
+        "flags": [],
+        "newOutsideRatio": 0.0
+      }
+    },
+    "sameHighNormalTransferDisabledCrossPaving": {
+      "ssim": 0.9999533942300709,
+      "mae": 0.0008519521552696908,
+      "mse": 0.01418496308475997,
+      "p95": 0.0,
+      "exactRGB": false,
+      "changedAny": 53,
+      "changed3": 35,
+      "maxAbs": 29,
+      "supportXorVsOld": 0,
+      "signedMaxDeltaVsOld": 1,
+      "status": "HOLD"
+    },
+    "sameHighVsOldSourceDisabled": {
+      "ssim": 0.999984722642874,
+      "mae": 0.001086500951091337,
+      "mse": 0.0018054615211013315,
+      "p95": 0.0,
+      "exactRGB": false,
+      "changedAny": 851,
+      "changed3": 13,
+      "maxAbs": 11
+    },
+    "phasePairs": {
+      "far-hero-1.15": {
+        "oldVsHQ": {
+          "ssim": 0.9975774648032626,
+          "mae": 0.13702727536512235,
+          "mse": 0.4555687203791469,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 62156,
+          "changed3": 5562,
+          "maxAbs": 61
+        },
+        "newVsHQ": {
+          "ssim": 0.9977348382591258,
+          "mae": 0.12166392623400071,
+          "mse": 0.40086243028016894,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 56530,
+          "changed3": 4932,
+          "maxAbs": 61
+        }
+      },
+      "far-hero-1.65": {
+        "oldVsHQ": {
+          "ssim": 0.9975987119033649,
+          "mae": 0.13549746912983202,
+          "mse": 0.4510711867685463,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 61768,
+          "changed3": 5486,
+          "maxAbs": 64
+        },
+        "newVsHQ": {
+          "ssim": 0.997737329781802,
+          "mae": 0.12094577167359835,
+          "mse": 0.40488522423187284,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 56279,
+          "changed3": 4884,
+          "maxAbs": 64
+        }
+      },
+      "far-hero-2.15": {
+        "oldVsHQ": {
+          "ssim": 0.9975962615141393,
+          "mae": 0.13670487152206853,
+          "mse": 0.4522270045458942,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 62202,
+          "changed3": 5528,
+          "maxAbs": 60
+        },
+        "newVsHQ": {
+          "ssim": 0.9977518345973182,
+          "mae": 0.12146403585130734,
+          "mse": 0.3995180062546346,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 56733,
+          "changed3": 4889,
+          "maxAbs": 60
+        }
+      },
+      "near-c24-guide-1.15": {
+        "oldVsHQ": {
+          "ssim": 0.9999828337672785,
+          "mae": 0.0019376470967533933,
+          "mse": 0.0029645033368797757,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1548,
+          "changed3": 21,
+          "maxAbs": 11
+        },
+        "newVsHQ": {
+          "ssim": 0.9999838003386848,
+          "mae": 0.0018159396460005804,
+          "mse": 0.0027380146371344745,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1486,
+          "changed3": 19,
+          "maxAbs": 10
+        }
+      },
+      "near-c24-guide-1.65": {
+        "oldVsHQ": {
+          "ssim": 0.9999843121155882,
+          "mae": 0.0018844504626495148,
+          "mse": 0.0026566076667633876,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1523,
+          "changed3": 22,
+          "maxAbs": 9
+        },
+        "newVsHQ": {
+          "ssim": 0.9999854552596927,
+          "mae": 0.0017571009446432603,
+          "mse": 0.0024002966115356096,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1460,
+          "changed3": 19,
+          "maxAbs": 9
+        }
+      },
+      "near-c24-guide-2.15": {
+        "oldVsHQ": {
+          "ssim": 0.9999834475528455,
+          "mae": 0.001889286520295322,
+          "mse": 0.002875842280039978,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1513,
+          "changed3": 18,
+          "maxAbs": 10
+        },
+        "newVsHQ": {
+          "ssim": 0.999984541323709,
+          "mae": 0.0017699970983654125,
+          "mse": 0.002630815359319083,
+          "p95": 0.0,
+          "exactRGB": false,
+          "changedAny": 1460,
+          "changed3": 16,
+          "maxAbs": 10
+        }
+      },
+      "near-c13-frame-1.15": {
+        "oldVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        },
+        "newVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        }
+      },
+      "near-c13-frame-1.65": {
+        "oldVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        },
+        "newVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        }
+      },
+      "near-c13-frame-2.15": {
+        "oldVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        },
+        "newVsHQ": {
+          "ssim": 0.997867523220658,
+          "mae": 0.14386546087629365,
+          "mse": 0.15935696553502918,
+          "p95": 1.0,
+          "exactRGB": false,
+          "changedAny": 87007,
+          "changed3": 356,
+          "maxAbs": 5
+        }
+      }
+    },
+    "temporalPairs": {
+      "far-hero-1.15-1.65": {
+        "oldVsHQ": {
+          "movingPixels": 29178,
+          "hqMovingPixels": 29260,
+          "union": 31335,
+          "iou": 0.8649433540769108,
+          "deltaMAE": 0.10202469613437792,
+          "deltaMAEInMotionUnion": 0.6165629487793203,
+          "maxTemporalError": 39
+        },
+        "newVsHQ": {
+          "movingPixels": 29101,
+          "hqMovingPixels": 29260,
+          "union": 31147,
+          "iou": 0.8737278068513822,
+          "deltaMAE": 0.09474884740626108,
+          "deltaMAEInMotionUnion": 0.5563938742093941,
+          "maxTemporalError": 39
+        }
+      },
+      "far-hero-1.65-2.15": {
+        "oldVsHQ": {
+          "movingPixels": 29004,
+          "hqMovingPixels": 29102,
+          "union": 31107,
+          "iou": 0.8679396920307326,
+          "deltaMAE": 0.1017909533481639,
+          "deltaMAEInMotionUnion": 0.6105485367709305,
+          "maxTemporalError": 39
+        },
+        "newVsHQ": {
+          "movingPixels": 29020,
+          "hqMovingPixels": 29102,
+          "union": 30968,
+          "iou": 0.8768406096615862,
+          "deltaMAE": 0.09486330077054518,
+          "deltaMAEInMotionUnion": 0.5555412038233015,
+          "maxTemporalError": 39
+        }
+      },
+      "near-c24-guide-1.15-1.65": {
+        "oldVsHQ": {
+          "movingPixels": 92,
+          "hqMovingPixels": 95,
+          "union": 103,
+          "iou": 0.8155339805825242,
+          "deltaMAE": 0.0008172937421414063,
+          "deltaMAEInMotionUnion": 0.3883495145631068,
+          "maxTemporalError": 8
+        },
+        "newVsHQ": {
+          "movingPixels": 91,
+          "hqMovingPixels": 95,
+          "union": 103,
+          "iou": 0.8058252427184466,
+          "deltaMAE": 0.0008197117709643098,
+          "deltaMAEInMotionUnion": 0.4110032362459547,
+          "maxTemporalError": 8
+        }
+      },
+      "near-c24-guide-1.65-2.15": {
+        "oldVsHQ": {
+          "movingPixels": 122,
+          "hqMovingPixels": 117,
+          "union": 132,
+          "iou": 0.8106060606060606,
+          "deltaMAE": 0.0007431408582390302,
+          "deltaMAEInMotionUnion": 0.24242424242424243,
+          "maxTemporalError": 5
+        },
+        "newVsHQ": {
+          "movingPixels": 119,
+          "hqMovingPixels": 117,
+          "union": 130,
+          "iou": 0.8153846153846154,
+          "deltaMAE": 0.0007431408582390302,
+          "deltaMAEInMotionUnion": 0.24615384615384617,
+          "maxTemporalError": 5
+        }
+      },
+      "near-c13-frame-1.15-1.65": {
+        "oldVsHQ": {
+          "movingPixels": 0,
+          "hqMovingPixels": 0,
+          "union": 0,
+          "iou": null,
+          "deltaMAE": 0.0,
+          "deltaMAEInMotionUnion": null,
+          "maxTemporalError": 0
+        },
+        "newVsHQ": {
+          "movingPixels": 0,
+          "hqMovingPixels": 0,
+          "union": 0,
+          "iou": null,
+          "deltaMAE": 0.0,
+          "deltaMAEInMotionUnion": null,
+          "maxTemporalError": 0
+        }
+      },
+      "near-c13-frame-1.65-2.15": {
+        "oldVsHQ": {
+          "movingPixels": 0,
+          "hqMovingPixels": 0,
+          "union": 0,
+          "iou": null,
+          "deltaMAE": 0.0,
+          "deltaMAEInMotionUnion": null,
+          "maxTemporalError": 0
+        },
+        "newVsHQ": {
+          "movingPixels": 0,
+          "hqMovingPixels": 0,
+          "union": 0,
+          "iou": null,
+          "deltaMAE": 0.0,
+          "deltaMAEInMotionUnion": null,
+          "maxTemporalError": 0
+        }
+      }
+    },
+    "oldRollbackExact": true,
+    "returnExact": true
+  },
+  "default": {
+    "status": "DEFAULT_NATIVE_CAPTURED",
+    "readySeconds": 150.725,
+    "captures": 1,
+    "js": 0,
+    "http": 0,
+    "defaultEqualsProofHero": true
+  },
+  "decision": "PRODUCTION_HOLD",
+  "reason": "Actual source masks and near/far HQ quality improved, but W05 same-normal disabled-transmission negative remains and count >=3 changed 34\u219235 at identical 53px support; prior selected candidate retained unchanged.",
+  "nativeTotalCaptures": 50,
+  "nativeTotalDriverGLChecks": 53,
+  "genericModuleTests": {
+    "fivePeriodicSourceFixturesExact": true,
+    "threeInvalidInputsRejected": true,
+    "algorithmSHA256": "325806a7e40d34e5f0b239c65982a04992418decca5254a52a8320ee0de2e417",
+    "testSHA256": "1cda6023d759182c30e8d0e6b95c166f9510112d30055a50721c7481cbecb07d"
+  },
+  "additionalHold": "Sparse C24 1st temporal delta IoU .81553\u2192.80583, delta MAE .000817\u2192.000820. Neither this nor W05 threshold count may be waived. Previous exact candidate retained."
+}
