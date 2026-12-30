@@ -1,0 +1,68 @@
+{
+  "name": "astrobotanyjs",
+  "version": "0.1.0",
+  "description": "Alien plants nobody has seen, for three.js: trees, corals, blooms, grasses and stranger things grown from a seed",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./three": "./src/three/index.js",
+    "./*": "./src/*.js"
+  },
+  "files": [
+    "src",
+    "docs/API.md",
+    "!docs/README.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "sheet": "node tools/sheet.mjs",
+    "dev": "node tools/serve.mjs 5190",
+    "bridge": "node tools/bridge.mjs 47832",
+    "site": "node tools/site.mjs",
+    "build:spawn": "node tools/spawn.mjs",
+    "publish-site": "./tools/publish-site.sh",
+    "check": "node tools/check.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "pack-check": "node tools/pack-check.mjs",
+    "prepublishOnly": "node tools/pack-check.mjs"
+  },
+  "peerDependencies": {
+    "three": ">=0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "playwright-core": "^1.52.0",
+    "three": "0.187.0",
+    "three-cinematic-dof": "github:kajukabla/three-cinematic-dof"
+  },
+  "keywords": [
+    "three",
+    "threejs",
+    "procedural",
+    "plants",
+    "alien",
+    "coral",
+    "trees",
+    "bioluminescence",
+    "gamedev",
+    "webgpu",
+    "webgl",
+    "tsl",
+    "procedural-generation",
+    "vegetation",
+    "foliage",
+    "gltf"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamJSturrock/AstrobotanyJS.git"
+  },
+  "bugs": "https://github.com/AdamJSturrock/AstrobotanyJS/issues",
+  "homepage": "https://adamjsturrock.github.io/AstrobotanyJS/"
+}
