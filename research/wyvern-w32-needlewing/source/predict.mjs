@@ -1,0 +1,4 @@
+import fs from 'node:fs';import {replay} from './source-replay.mjs';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+const load=(n,C)=>{let a=fs.readFileSync(n);return new C(a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength))};
+const raw=load('source-payload-w32.raw',Uint8Array),meta=JSON.parse(fs.readFileSync('source-payload-w32-spec.json')),sail=JSON.parse(fs.readFileSync('../wyvern-w30/sailSpec-1.txt')),mapping=load('../wyvern-w30/original-sentinel-map.bin',Uint32Array);
+let r=replay(raw,meta,sail,mapping,true,(d,t)=>console.log(d,t));let total=0,hashes=[];for(let i=0;i<12;i++){const x=Buffer.from(r.arrays[i].buffer);const y=fs.readFileSync('../wyvern-w30/verified-morph-'+i+'.bin');assert(x.equals(y));hashes.push(crypto.createHash('sha256').update(x).digest('hex'));total+=r.arrays[i].length}delete r.arrays;fs.writeFileSync('source-exact-receipt.json',JSON.stringify({...r,hashes,total},null,2));console.log('exact',total,'ms',r.ms)
