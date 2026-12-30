@@ -1,0 +1,12 @@
+---
+name: blood-animation-verify
+description: CPU-native and VM animation QA gate with Blood 0.0.28 + actual Verify model/property tests; use for independently articulated game-character locomotion, contact, jump and malicious/regression mutations, not to replace rendering or claim FPS gains.
+---
+# Input and provenance
+Use authorized exact source project + immutable release hash. Generate real per-frame scalar observations from actual animated/skinned geometry, not synthetic ticks: observed state, support mask, floor min from every actual leg vertex, planted x/z world anchor, body/root progression, bone constraint error. Preserve owner models and texture bytes privately. Publish only source-only QA code, scalar observations and metrics.
+# Gates
+- Derive independent phase/contact contract from owner controls. Reject invalid state IDs, invalid limb count/support mask, false grounded state, any floor penetration, stance clearance, planted anchor slide, duplicate/stale tick, skipped/reversed jump or false touchdown. Both 4/6 models, all actions (idle/walk/run/attack/jump), exact jump boundaries ± epsilon, cycle seam and support reach must be exercised.
+- Run Blood VM and native Clang independently, version-pinned; use isolated cache/database. Verify actual model checking with .Proved result, not .Bounded/.Unknown or no trials. Real Verify model requires reachable states and strict conformance to actual trace; negative mutations must return .Violated with concrete witnesses, not just reject synthetic unsupported input.
+- Use actual Verify.compare with independent oracle and built-in seeded Tape. Ensure positive cases reject mutated observations. Demonstrate fail-first shrinking and replay separately: intentional negative fixture is never included in default green tests.
+- Compare independent JS oracle and native/VM results. Actual R4 receipt: 422 real source-skinned samples, 13,938,871 vertex evaluations, 412 transitions, 1,688 corrupted real frames rejected, 64 tape cases each VM/native, Verify 200 differential trials each engine, model 10 reachable states/14 edges, two 2-step violation witnesses; bounded independent model enumerated 4,096 sequences.
+- Retain proof and fail reasons with hash. This QA supports Animation Quality but does not substitute for real browser, physics/self-intersection, artistic or mobile device gates. Do not misrepresent as animation generation, compression or graphics/FPS improvement.

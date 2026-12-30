@@ -1,0 +1,20 @@
+pub fn atlas.main() fails { std.sys.IoError, std.compress.gzip.Error, std.Malformed, std.Overflow } {
+  provide { std.sys.Host } {
+    let args = std.os.args()
+    let path=args[0]
+    let out_path=args[1]
+    let level=std.num.parse_u64(args[2])?.to_u8()
+    let count=std.num.parse_u64(args[3])?
+    let data=std.sys.Fs.read(path)?
+    for i in 0..count {
+      let begin=std.perf.now_ns()
+      let zipped=std.compress.gzip.compress_level(data.view_of(),level)
+      let middle=std.perf.now_ns()
+      let raw=std.compress.gzip.decompress(zipped.view_of(),data.len())?
+      let end=std.perf.now_ns()
+      assert raw == data
+      std.sys.Stdio.write_out("$i ${middle-begin} ${end-middle} ${zipped.len()}\n")?
+      if i==0 { std.sys.Fs.write(out_path,zipped)? }
+    }
+  }
+}

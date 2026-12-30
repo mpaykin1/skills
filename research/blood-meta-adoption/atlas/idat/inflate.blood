@@ -1,0 +1,16 @@
+pub fn atlas.main() fails { std.sys.IoError, std.compress.deflate.Error, std.Malformed, std.Overflow } {
+  provide { std.sys.Host } {
+    let args=std.os.args()
+    let data=std.sys.Fs.read(args[0])?
+    let expected=std.sys.Fs.read(args[1])?
+    let count=std.num.parse_u64(args[2])?
+    let opts=std.compress.deflate.Options {max_out:expected.len(),size_hint:expected.len()}
+    for i in 0..count {
+      let begin=std.perf.now_ns()
+      let raw=std.compress.deflate.inflate_zlib(data.view_of(),opts)?
+      let end=std.perf.now_ns()
+      assert raw==expected
+      std.sys.Stdio.write_out("$i ${end-begin} ${raw.len()}\n")?
+    }
+  }
+}

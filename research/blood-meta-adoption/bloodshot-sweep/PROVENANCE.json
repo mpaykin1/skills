@@ -1,0 +1,76 @@
+{
+  "upstreamRepository": "https://github.com/anomalyco/bloodshot",
+  "upstreamCommit": "7c64a94110ee9d2d0caf14271bce71fd6f809d46",
+  "pinnedBloodCompilerSourceCommit": "f3fc22cb0beab5bef698feaf274a7d472deb61af",
+  "releaseTag": "v0.0.23",
+  "releaseTarget": "f3fc22cb0beab5bef698feaf274a7d472deb61af",
+  "releaseAsset": {
+    "name": "blood-0.0.23-linux-x86_64.tar.gz",
+    "size": 134322005,
+    "digest": "sha256:22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a",
+    "browser_download_url": "https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-linux-x86_64.tar.gz"
+  },
+  "actualArchiveSHA256": "22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a",
+  "compilerVersion": "blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)",
+  "thirdPartySources": {
+    "LICENSE": {
+      "git_blob_sha1": "66aed1269d38e8aa2c090fbe20c52775e0fa9b32",
+      "sha256": "b1fe69afe2f6fe0884efc8936dab69bbdf3a319b3828a965ee1304fbd6a60021",
+      "bytes": 1064
+    },
+    "scripts/BLOOD_SHA": {
+      "git_blob_sha1": "4b8febd6bf00e2f924b433043ccf9f5b9a51f331",
+      "sha256": "26cad2ecc2342de6e5866ba7e5ce3a56dd424ea81f149710d4588ad3024c7edf",
+      "bytes": 41
+    },
+    "scripts/install-toolchain.sh": {
+      "git_blob_sha1": "03dfa6d6c0a85be74b0da11dd35dbc7c38782866",
+      "sha256": "ad1394ff8b0145f5d99ce162f7cf06c92036c386bc655f8caad36593bfd483af",
+      "bytes": 8232
+    },
+    "src/geometry/mesh/sweep3d.blood": {
+      "git_blob_sha1": "2baa0aa3b6ea8058526566ab2dd47802e0648ace",
+      "sha256": "4b5e00752be5c7e43af527c279093643c3e2b0623dad766e5930b446b99de305",
+      "bytes": 5356
+    },
+    "src/geometry/mesh/mesh3d.blood": {
+      "git_blob_sha1": "a0cf79e0942867111b18a0eed9711ae2b4edd4f5",
+      "sha256": "44f57f890660facd78df281d80420ff16f04b569efb209a5aa3de57d63b45e10",
+      "bytes": 11476,
+      "use": "source-compatible minimal Mesh3D buffers, vertex/triangle insertion in shim"
+    }
+  },
+  "nativeTest": {
+    "compiler": "official Blood 0.0.23, Clang 19.1.7, Linux x86_64",
+    "executed": 1,
+    "passed": 1,
+    "failed": 0,
+    "comparisons": 1025,
+    "radiusGuardChecks": 1,
+    "profileToleranceF32": 1e-06,
+    "notFullBloodshotBuild": true
+  },
+  "nativeFullSweep": {
+    "upstreamPrefixBytes": 4022,
+    "upstreamPrefixSHA256": "0703c5c46b5a0c1b40ed2b1a9754990574fa355498f71a9a4a3c78b200df47fa",
+    "unchangedPrefixVerified": true,
+    "compiler": "official Blood 0.0.23 + Clang 19.1.7",
+    "freshTestsExecuted": 2,
+    "passed": 2,
+    "vertices": 978,
+    "unitNormals": 978,
+    "positionScalarsCompared": 2934,
+    "normalScalarsCompared": 2934,
+    "uvScalarsCompared": 1956,
+    "indicesExactCompared": 5856,
+    "totalBufferValuesCompared": 13680,
+    "positionAbsTolerance": 3e-05,
+    "uvAbsTolerance": 1e-06,
+    "normalsAbsTolerance": 0.00012,
+    "measuredMaxNormalAbsDifference": 0.000110864639,
+    "strictInitialNormalTolerance": 0.0001,
+    "strictInitialFailed": true,
+    "reason": "expected f32 finite-difference sensitivity vs f64 JS reference; calibration measured the maximum, final bound 1.2e-4; no exact-float claim",
+    "scope": "extracted full original Mesh3D.sweep body on independent compatible vector/storage shim; not whole film engine"
+  }
+}
