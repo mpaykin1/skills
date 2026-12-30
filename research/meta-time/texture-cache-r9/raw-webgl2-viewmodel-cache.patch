@@ -1,0 +1,57 @@
+--- ../time-bridge-r6-hands/raw-webgl2-viewmodel.mjs	2026-12-29 20:04:30.055116891 +0400
++++ raw-webgl2-viewmodel.mjs	2026-12-30 04:03:50.945345926 +0400
+@@ -1,3 +1,4 @@
++import {groupExactImages,textureIdentity,rgbaStorageBytes} from './texture-identity.mjs';
+ // Original independent camera-space WebGL2 viewmodel, candidate until native QA.
+ // No integration into Industrial world; draw to private color/depth FBO and restore host GL state.
+ // Host must establish actual geometry clearance, projection and physically motivated light positions.
+@@ -95,7 +96,10 @@
+  assert(assets.length>0,'no asset');let max=Math.max(1,...assets.flatMap(a=>a.skins.map(s=>s.joints.length)));
+  assert(max*4+16<=gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS),'insufficient bone uniforms');
+  // Decode embedded images before any shared GL mutation.
+- let decoded=await Promise.all(assets.map(a=>Promise.all(a.images.map(imageFrom))));
++ const grouped=groupExactImages(assets),settled=await Promise.allSettled(grouped.unique.map(imageFrom));
++ let decoded=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
++ if(settled.some(x=>x.status==='rejected')){for(const im of decoded)if(typeof im.close==='function')im.close();throw settled.find(x=>x.status==='rejected').reason;}
++ const stats={inputImages:grouped.count,decodedImages:decoded.length,uploadedImageTextures:0,sharedTextureHits:0,allocatedImageBytes:0,avoidedImageBytes:0,uploads:[]},sharedTextures=new Map();
+  const snap=saved(gl),resources={textures:[],buffers:[],vaos:[],programs:[],framebuffers:[],renderbuffers:[]};
+  let own=null;try{
+   unpack(gl);for(let i=0;i<7;i++)gl.bindSampler(i,null);gl.activeTexture(gl.TEXTURE0);
+@@ -105,17 +109,18 @@
+   function tex(){let t=gl.createTexture();resources.textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);return t;}
+   function solid(rgba){let t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rgba));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);return t;}
+   const white=solid([255,255,255,255]),normal=solid([128,128,255,255]),black=solid([0,0,0,255]);
+-  function gpuAsset(a,images){let cache=new Map();
+-   function tx(info,srgb,fallback){if(!info)return fallback;let k=info.index+':'+srgb;if(cache.has(k))return cache.get(k);let desc=a.textures[info.index],src=images[desc.source],sam=a.j.samplers?.[desc.sampler]||{},t=tex();
+-    gl.texImage2D(gl.TEXTURE_2D,0,srgb?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,src);
+-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,sam.wrapS??gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,sam.wrapT??gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,sam.magFilter??gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,sam.minFilter??gl.LINEAR_MIPMAP_LINEAR);if(![gl.NEAREST,gl.LINEAR].includes(sam.minFilter??gl.LINEAR_MIPMAP_LINEAR))gl.generateMipmap(gl.TEXTURE_2D);cache.set(k,t);return t;}
++  function gpuAsset(a,ids,assetIndex){let cache=new Map();
++   function tx(info,srgb,fallback){if(!info)return fallback;let k=info.index+':'+srgb;if(cache.has(k))return cache.get(k);let desc=a.textures[info.index],id=ids[desc.source],src=decoded[id],sam=textureIdentity(id,srgb,a.j.samplers?.[desc.sampler]||{}),w=src.width,h=src.height,bytes=rgbaStorageBytes(w,h,sam.mipmap);
++    if(sharedTextures.has(sam.key)){let t=sharedTextures.get(sam.key);cache.set(k,t);stats.sharedTextureHits++;stats.avoidedImageBytes+=bytes;stats.uploads.push({assetIndex,texture:info.index,image:id,w,h,srgb,shared:true,bytes});return t;}
++    let t=tex();gl.texImage2D(gl.TEXTURE_2D,0,srgb?gl.SRGB8_ALPHA8:gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,src);
++    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,sam.wrapS);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,sam.wrapT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,sam.mag);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,sam.min);if(sam.mipmap)gl.generateMipmap(gl.TEXTURE_2D);cache.set(k,t);sharedTextures.set(sam.key,t);stats.uploadedImageTextures++;stats.allocatedImageBytes+=bytes;stats.uploads.push({assetIndex,texture:info.index,image:id,w,h,srgb,shared:false,bytes});return t;}
+    function material(m){m=m||{};const x=m.pbrMetallicRoughness||{},s=m.extensions?.KHR_materials_specular||{},e=m.extensions?.KHR_materials_emissive_strength||{};return{tex:[tx(x.baseColorTexture,true,white),tx(x.metallicRoughnessTexture,false,white),tx(m.normalTexture,false,normal),tx(m.emissiveTexture,true,white),tx(m.occlusionTexture,false,white),tx(s.specularTexture,false,white)],
+     base:x.baseColorFactor||[1,1,1,1],metal:x.metallicFactor??1,rough:x.roughnessFactor??1,norm:m.normalTexture?(m.normalTexture.scale??1):0,emission:m.emissiveFactor||[0,0,0],emissiveStrength:e.emissiveStrength??1,spec:s.specularFactor??1,specColor:s.specularColorFactor??[1,1,1],alpha:m.alphaMode==='MASK',cut:m.alphaCutoff??.5,double:!!m.doubleSided};}
+    const mats=a.materials.map(material),def=material({});const type=d=>d instanceof Uint8Array?gl.UNSIGNED_BYTE:d instanceof Uint16Array?gl.UNSIGNED_SHORT:d instanceof Uint32Array?gl.UNSIGNED_INT:gl.FLOAT;
+    function buf(target,data){let b=gl.createBuffer();resources.buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
+    const meshes=a.primitives.map(q=>{let vao=gl.createVertexArray();resources.vaos.push(vao);gl.bindVertexArray(vao);function attrib(i,data,n,integer=false){buf(gl.ARRAY_BUFFER,data);gl.enableVertexAttribArray(i);if(integer)gl.vertexAttribIPointer(i,n,type(data),0,0);else gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0);}
+     attrib(0,q.P,3);attrib(1,q.N,3);attrib(2,q.UV,2);if(q.T){attrib(5,q.T,4);}else{gl.disableVertexAttribArray(5);}if(q.skin>=0){attrib(3,q.J,4,true);attrib(4,q.W,4);}else{const J=new Uint8Array(q.count*4),W=new Float32Array(q.count*4);for(let i=0;i<q.count;i++)W[i*4]=1;attrib(3,J,4,true);attrib(4,W,4);}buf(gl.ELEMENT_ARRAY_BUFFER,q.I);return{q,vao,indexType:type(q.I),mat:q.material<0?def:mats[q.material]};});return{a,meshes};}
+-  const gpus=assets.map((a,k)=>gpuAsset(a,decoded[k]));
++  const gpus=assets.map((a,k)=>gpuAsset(a,grouped.indices[k],k));
+   let layer=tex();gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   let fbo=gl.createFramebuffer(),depth=gl.createRenderbuffer(),compVAO=gl.createVertexArray();resources.framebuffers.push(fbo);resources.renderbuffers.push(depth);resources.vaos.push(compVAO);let W=0,H=0,dead=false;
+   function resize(w,h){assert(Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&w<=gl.getParameter(gl.MAX_TEXTURE_SIZE)&&h<=gl.getParameter(gl.MAX_TEXTURE_SIZE),'private layer dimensions');if(w===W&&h===H)return;gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,layer);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,layer,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);assert(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE,'private layer incomplete');W=w;H=h;}
+@@ -128,11 +133,11 @@
+      for(let m of gpu.meshes){let q=m.q,a=m.mat;gl.bindVertexArray(m.vao);gl.uniform1i(U.uSkinned,q.skin>=0?1:0);gl.uniform1i(U.uHasTangent,q.T?1:0);gl.uniformMatrix4fv(U.uNode,false,q.skin<0?new Float32Array(pose.world[q.node]):ID);if(q.skin>=0)gl.uniformMatrix4fv(U['uBones[0]'],false,pose.palettes[q.skin]);
+       let handed=det3(e.matrix)*(q.skin<0?det3(pose.world[q.node]):1);assert(Number.isFinite(handed)&&Math.abs(handed)>1e-12,'singular model transform');gl.frontFace(handed<0?gl.CW:gl.CCW);a.double?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);a.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);});gl.uniform4fv(U.uBaseFactor,a.base);gl.uniform1f(U.uMetal,a.metal);gl.uniform1f(U.uRough,a.rough);gl.uniform1f(U.uNormScale,a.norm);gl.uniform3fv(U.uEmissionFactor,a.emission);gl.uniform1f(U.uEmissionScale,a.emissiveStrength*(e.emissiveGain??1));gl.uniform1f(U.uSpecFactor,a.spec);gl.uniform3fv(U.uSpecColor,a.specColor);gl.uniform1i(U.uAlphaMask,a.alpha?1:0);gl.uniform1f(U.uAlphaCutoff,a.cut);gl.drawElements(gl.TRIANGLES,q.I.length,m.indexType,0);counts.draws++;}}
+     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,savedState.DRAW_FRAMEBUFFER_BINDING);gl.viewport(...vp);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendEquationSeparate(gl.FUNC_ADD,gl.FUNC_ADD);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(cp);gl.bindVertexArray(compVAO);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,layer);gl.drawArrays(gl.TRIANGLES,0,3);
+-    return counts;
++    return {...counts,textureCache:{...stats}};
+    }finally{restore(gl,savedState);}
+   }
+   function dispose(){if(dead)return;dead=true;for(let a of resources.vaos)gl.deleteVertexArray(a);for(let a of resources.buffers)gl.deleteBuffer(a);for(let a of resources.textures)gl.deleteTexture(a);for(let a of resources.programs)gl.deleteProgram(a);for(let a of resources.framebuffers)gl.deleteFramebuffer(a);for(let a of resources.renderbuffers)gl.deleteRenderbuffer(a);}
+   own={draw,dispose,assetCount:gpus.length,privateLayer:()=>[W,H]};
+- }catch(error){for(let a of resources.vaos)gl.deleteVertexArray(a);for(let a of resources.buffers)gl.deleteBuffer(a);for(let a of resources.textures)gl.deleteTexture(a);for(let a of resources.programs)gl.deleteProgram(a);for(let a of resources.framebuffers)gl.deleteFramebuffer(a);for(let a of resources.renderbuffers)gl.deleteRenderbuffer(a);throw error;}finally{restore(gl,snap);for(let ims of decoded)for(let im of ims)if(typeof im.close==='function')im.close();}
++ }catch(error){for(let a of resources.vaos)gl.deleteVertexArray(a);for(let a of resources.buffers)gl.deleteBuffer(a);for(let a of resources.textures)gl.deleteTexture(a);for(let a of resources.programs)gl.deleteProgram(a);for(let a of resources.framebuffers)gl.deleteFramebuffer(a);for(let a of resources.renderbuffers)gl.deleteRenderbuffer(a);throw error;}finally{restore(gl,snap);for(let im of decoded)if(typeof im.close==='function')im.close();}
+  return own;
+ }
