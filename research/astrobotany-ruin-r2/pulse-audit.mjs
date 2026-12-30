@@ -1,0 +1,5 @@
+import fs from 'node:fs';import {build,distances} from './host.mjs';
+const R=[];for(let seed of [17,27,83]){let f=build(seed,0),d=distances(f.visual,0),n=f.network,orig=n.pulse(0),ev=orig.events.map(e=>({plant:e.plant,sourceDelay:e.delay,correctedDelay:d[f.visual.heart[e.plant]]/n.speed}));let times=[0,.2,.6,1.2,2.4,3.2],states=[];for(let t of times){let active=0,max=0,minArrival=Infinity,maxArrival=0;for(let m of f.meshes)for(let i of m.node){let a=d[i]/n.speed;if(!Number.isFinite(a))continue;let q=Math.exp(-Math.pow((t-a)*5.5,2));if(q>.3){active++;minArrival=Math.min(minArrival,a);maxArrival=Math.max(maxArrival,a)}max=Math.max(max,q)}
+ states.push({time:t,active,peak:max,minArrival:Number.isFinite(minArrival)?minArrival:null,maxArrival})}
+ if(!ev.length||states[1].active===states[3].active)throw Error('pulse did not propagate');R.push({seed,events:ev,states});}
+fs.writeFileSync('pulse-audit.json',JSON.stringify(R,null,2));console.log(R.map(x=>({seed:x.seed,active:x.states.map(q=>q.active)})));
