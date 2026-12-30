@@ -14,7 +14,7 @@ env:
 jobs:
   otk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,16 +50,31 @@ jobs:
       - name: Самопроверка — обманки пойманы, эталоны и образец проходят
         if: steps.what.outputs.skill == 'true'
         run: node "$SKILL/scripts/samoproverka.mjs"
-      - name: Образец перед проверяющим из main
+      - name: Образцы (зал и улица) перед проверяющим из main
         if: steps.what.outputs.skill == 'true'
         run: |
-          mkdir -p /tmp/out && node "$SKILL/scripts/sobrat.mjs" "$SKILL/assets/obrazec/index.html" /tmp/out/obrazec.html
-          node "$OTK/otk.mjs" /tmp/out/obrazec.html --out /tmp/out/otk
-      - name: Образец на движке iPhone и второй заход
+          mkdir -p /tmp/out
+          for s in obrazec obrazec-ulitsa; do
+            node "$SKILL/scripts/sobrat.mjs" "$SKILL/assets/$s/index.html" "/tmp/out/$s.html"
+            # улицу судит ОТК, который знает вид сверху; пока его нет в main, её судит только самопроверка шагом выше
+            if [ "$s" = obrazec-ulitsa ] && ! grep -q '"sverhu"' "$OTK/etalon.json"; then echo "::notice::в main ещё нет планок вида сверху: улицу проверила самопроверка"; continue; fi
+            node "$OTK/otk.mjs" "/tmp/out/$s.html" --out "/tmp/out/otk-$s"
+          done
+      - name: Образцы на движке iPhone и второй заход
         if: steps.what.outputs.skill == 'true'
         run: |
-          node "$SKILL/scripts/sobrat.mjs" "$SKILL/assets/obrazec/index.html" /tmp/obrazec-vnutri.html --vnutr
-          node packages/game-repair-boost/skills/game-repair-boost/scripts/doctor.mjs /tmp/obrazec-vnutri.html --out /tmp/out/doctor --seconds 8
+          for s in obrazec obrazec-ulitsa; do
+            node "$SKILL/scripts/sobrat.mjs" "$SKILL/assets/$s/index.html" "/tmp/$s-vnutri.html" --vnutr
+            node packages/game-repair-boost/skills/game-repair-boost/scripts/doctor.mjs "/tmp/$s-vnutri.html" --out "/tmp/out/doctor-$s" --seconds 8
+          done
+      - name: Глаз бота на образце улицы — мерцание, рябь, дубли, битые кадры
+        if: steps.what.outputs.skill == 'true'
+        run: |
+          # сам образец берёт скил из соседней папки, поэтому glaz-bota.yml его не откроет: здесь он уже собран в один файл
+          mkdir -p /tmp/glaz && cd /tmp/glaz && echo '{"name":"glaz","private":true}' > package.json
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 pixelmatch@5.3.0 pngjs@7.0.0 ssim.js@3.5.0 webgl-lint@1.11.4 three@0.160.0
+          npx playwright install chromium webkit
+          VISUAL_NPM_DIR=/tmp/glaz/node_modules NODE_PATH=/tmp/glaz/node_modules node "$GITHUB_WORKSPACE/packages/game-repair-boost/skills/game-repair-boost/scripts/visual.mjs" /tmp/obrazec-ulitsa-vnutri.html --quick --out /tmp/out/glaz
       - name: Страницы этого PR с нашим скилом
         if: steps.what.outputs.pages != '0'
         run: |
