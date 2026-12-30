@@ -55,7 +55,7 @@ function frame(now) {
   for (let i = 1; i < N * 3; i += 3) { rp[i] -= dt * 14; if (rp[i] < 0) { rp[i] += 15; rp[i - 1] = C.position.x + (Math.random() - 0.5) * 30; rp[i + 1] = z - Math.random() * 30; } }
   rain.geometry.attributes.position.needsUpdate = true;
   hemi.intensity = (t % 0.25) < 0.034 ? 5 : 1.1; // молния — вспышка, а не глитч
-  if (flick) flick.visible = Math.random() < 0.5;
+  if (flick) flick.visible = !flick.visible; // две системы спорят о видимости — объект мигает каждый кадр
   if (bug.has('pole') && !fallen && C.position.z < poles[0].position.z + 3) { fallen = new THREE.Mesh(poleGeo, poleMat); fallen.position.copy(poles[0].position); S.add(fallen); }
   if (fallen && fallen.rotation.z < Math.PI / 2 - 0.05) { fallen.rotation.z += dt * 2; fallen.position.set(poles[0].position.x + Math.sin(fallen.rotation.z) * 2, Math.cos(fallen.rotation.z) * 2, poles[0].position.z); }
   grainU.seed.value = Math.random() * 100;
