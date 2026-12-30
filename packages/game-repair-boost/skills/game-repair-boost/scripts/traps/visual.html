@@ -40,7 +40,7 @@ if (bug.has('zfight')) { // две почти совпадающие плоск�
   a.position.set(0, 3, -40); b.position.set(0, 3, -40.0002); S.add(a, b);
 }
 if (bug.has('zsame')) { const h = houses[2], z = new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: 0xff00ff })); z.position.copy(h.position); z.scale.copy(h.scale); S.add(z); }
-if (bug.has('dupe')) { const h = houses[0], d = new THREE.Mesh(box, h.material); d.position.copy(h.position); d.scale.copy(h.scale); S.add(d); }
+if (bug.has('dupe')) { const h = houses[6], d = new THREE.Mesh(box, h.material); d.position.copy(h.position); d.scale.copy(h.scale); S.add(d); }
 if (bug.has('glerror')) { const gl = R.getContext(); setInterval(() => gl.texParameteri(gl.TEXTURE_2D, 0x9999, 1), 30); }
 if (bug.has('shader')) { const m = new THREE.Mesh(box, new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(oops,1.);}' })); m.position.set(-2, 1, -6); S.add(m); }
 const flash = document.createElement('div'); flash.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.9;pointer-events:none;display:none'; document.body.appendChild(flash); // вспышка выстрела — тоже не глитч
@@ -50,16 +50,17 @@ let go = false; const on = e => { if (!e.key || /^(w|W|ArrowUp)$/.test(e.key)) g
 addEventListener('keydown', on); addEventListener('keyup', e => /^(w|W|ArrowUp)$/.test(e.key) && off()); addEventListener('pointerdown', on); addEventListener('pointerup', off);
 let z = 2, last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now;
+  const dt = Math.min(0.1, (now - last) / 1000), t = now / 1000; last = now;
   if (go) z -= dt * 6;
   C.position.set(Math.sin(t * 0.7) * 0.4, 1.7 + Math.sin(t * 1.3) * 0.05, z); C.lookAt(Math.sin(t * 0.5) * 0.6, 1.4, z - 10);
   for (let i = 1; i < N * 3; i += 3) { rp[i] -= dt * 14; if (rp[i] < 0) { rp[i] += 15; rp[i - 1] = C.position.x + (Math.random() - 0.5) * 30; rp[i + 1] = z - Math.random() * 30; } }
   rain.geometry.attributes.position.needsUpdate = true;
   hemi.intensity = (t % 0.25) < 0.034 ? 5 : 1.1; // молния — вспышка, а не глитч
   if (flick) flick.visible = !flick.visible; // две системы спорят о видимости — объект мигает каждый кадр
-  if (bug.has('pole') && !fallen && C.position.z < poles[0].position.z + 3) { fallen = new THREE.Mesh(poleGeo, poleMat); fallen.position.copy(poles[0].position); S.add(fallen); }
-  if (fallen && fallen.rotation.z < Math.PI / 2 - 0.05) { fallen.rotation.z += dt * 2; fallen.position.set(poles[0].position.x + Math.sin(fallen.rotation.z) * 2, Math.cos(fallen.rotation.z) * 2, poles[0].position.z); }
-  flash.style.display = (t % 0.2) < 0.017 ? 'block' : 'none';
+  if (bug.has('pole') && !fallen && C.position.z < poles[3].position.z + 20) { fallen = new THREE.Mesh(poleGeo, poleMat); fallen.position.copy(poles[3].position); S.add(fallen); }
+  if (fallen && fallen.rotation.z < Math.PI / 2 - 0.05) { fallen.rotation.z += dt * 2; fallen.position.set(poles[3].position.x + Math.sin(fallen.rotation.z) * 2, Math.cos(fallen.rotation.z) * 2, poles[3].position.z); }
+  // вспышка не совпадает с подложенными поломками: глич на 0,0 с, пустой кадр на 0,1 с, вспышка на 0,05 с каждого отрезка 0,2 с
+  flash.style.display = Math.abs((t % 0.2) - 0.05) < 0.0085 ? 'block' : 'none';
   grainU.seed.value = Math.random() * 100;
   const tick = Math.floor(t * 10) !== Math.floor((t - dt) * 10);
   R.clear();
