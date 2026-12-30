@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Восьмёрки · живая картина</title>
+<meta name="claude:search" content="Прогулка в 3D внутри живой картины: рыжий зверёк с шарфом и фонарём идёт по саду к великому розовому дереву, через каменный мост. Деревья, замок, фонари, цветы, люди и вода сложены из настоящих мазков в пространстве, а не из фильтра. Левый палец ведёт героя, правый поворачивает взгляд, движения рисуют восьмёрки. Кисть меняет краски, в меню справа сверху 20 палитр и 17 стилей: импасто, акварель, вихри, гравюра.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#3a2a6a radial-gradient(120% 80% at 62% 34%,#ffc48c 0,#c86f8e 26%,#6a4596 52%,#241a52 100%) fixed}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s ease;touch-action:none}
+.go canvas#gl{opacity:1}
+.hint{position:fixed;width:160px;height:100px;margin:0;pointer-events:none;opacity:0;transform:scale(.86);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.hint.on{opacity:.92;transform:none}.hint.done{opacity:0;transform:scale(1.4);transition:opacity .7s ease,transform .9s ease}
+.hint canvas{position:absolute;inset:0;width:160px;height:100px}
+.hint .dot{position:absolute;left:80px;top:42px;width:0;height:0}
+.hint svg{position:absolute;left:-9px;top:-7px;width:40px;height:46px;overflow:visible}
+#hL{left:max(5%,14px);bottom:calc(8% + env(safe-area-inset-bottom))}#hR{right:max(5%,14px);bottom:calc(20% + env(safe-area-inset-bottom))}
+#joy{position:fixed;left:-60px;top:-60px;width:120px;height:120px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:3}
+#joy b{position:absolute;inset:0;background:conic-gradient(from 20deg,rgba(255,226,170,0) 0,rgba(255,226,170,.8) 18%,rgba(255,170,90,.55) 40%,rgba(255,226,170,.12) 52%,rgba(255,226,170,.75) 74%,rgba(255,170,90,0) 100%);-webkit-mask:radial-gradient(circle,transparent 50px,#000 52px,#000 57px,transparent 60px);mask:radial-gradient(circle,transparent 50px,#000 52px,#000 57px,transparent 60px)}
+#joy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:52% 48% 55% 45%/46% 54% 47% 53%;background:radial-gradient(circle at 38% 34%,#fff3d2,#ffb25c 52%,rgba(214,92,40,.75));box-shadow:0 0 20px rgba(255,170,90,.6)}
+.kn{position:fixed;right:calc(12px + env(safe-area-inset-right));width:50px;height:50px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;z-index:5;filter:drop-shadow(0 2px 5px rgba(20,8,40,.55));transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.kn:active{transform:scale(.9)}.kn svg{width:100%;height:100%;display:block}
+#burger{top:calc(12px + env(safe-area-inset-top))}#kist{top:calc(70px + env(safe-area-inset-top))}
+#burger.on{transform:rotate(90deg)}.menu #kist{opacity:0;pointer-events:none;transform:translateX(40px)}
+#menu{position:fixed;z-index:4;right:0;top:0;bottom:0;width:min(330px,86vw);padding:calc(74px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);background:linear-gradient(270deg,rgba(24,14,48,.90),rgba(24,14,48,.62) 78%,rgba(24,14,48,0))}
+#menu.on{transform:none}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 0 18px}
+.gr button{position:relative;padding:0;border:0;background:none;aspect-ratio:1;cursor:pointer;touch-action:manipulation;border-radius:9px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.gr canvas{width:100%;height:100%;display:block;border-radius:9px}
+.gr button.on{transform:scale(1.07);box-shadow:0 0 0 2.5px #ffe2a4,0 0 18px rgba(255,190,100,.6)}
+.gr button:focus-visible,.kn:focus-visible{outline:2px solid #ffe2a4;outline-offset:2px}
+#otk-mesto{font:600 13px/1.4 Georgia,serif;letter-spacing:.08em;color:#e9c98c;text-align:right;opacity:.85;min-height:18px}
+.ic{width:34px;height:34px;margin:0 0 8px 2px;display:block}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hint" id="hL"><canvas></canvas><div class="dot"><svg viewBox="0 0 40 46"><path d="M9 25V6.500a4 4 0 0 1 8 0V18m0 1v-4a4 4 0 0 1 8 0v5m0 0v-2.500a4 4 0 0 1 7.500 0V28c0 9-4.500 15-12.500 15-6 0-9-2.500-12-7.500L3.300 28a3.600 3.600 0 0 1 5.700-4.300" fill="#fff3da" stroke="#3a2146" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg></div></div>
+<div class="hint" id="hR"><canvas></canvas><div class="dot"><svg viewBox="0 0 40 46"><path d="M9 25V6.500a4 4 0 0 1 8 0V18m0 1v-4a4 4 0 0 1 8 0v5m0 0v-2.500a4 4 0 0 1 7.500 0V28c0 9-4.500 15-12.500 15-6 0-9-2.500-12-7.500L3.300 28a3.600 3.600 0 0 1 5.700-4.300" fill="#eaf6ff" stroke="#22305c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg></div></div>
+<div id="joy"><b></b><i></i></div>
+<button class="kn" id="burger" aria-label="Меню"><svg viewBox="0 0 50 50"><g fill="none" stroke-linecap="round"><g stroke="#2a1840" stroke-width="8.500"><path d="M12 15.500c8-2 17 1 26-1"/><path d="M12.500 25.500c8 1.500 17-1.500 25 .5"/><path d="M12 35.500c9-1.500 16 1.500 26-.5"/></g><g stroke="#ffe6b4" stroke-width="5"><path d="M12 15.500c8-2 17 1 26-1"/><path d="M12.500 25.500c8 1.500 17-1.500 25 .5" stroke="#ffb469"/><path d="M12 35.500c9-1.500 16 1.500 26-.5"/></g></g></svg></button>
+<button class="kn" id="kist" aria-label="Следующая кисть"><svg viewBox="0 0 50 50"><path d="M41 6c-7 5-15 13-19.500 20l5 4.500C33 25 40 15.500 43.500 8.500 44 6.500 42.500 5 41 6z" fill="#ffd9a0" stroke="#2a1840" stroke-width="2.600" stroke-linejoin="round"/><path d="M20 27.500l5 4.600-3 3.400-5.400-4.800z" fill="#c9d6ee" stroke="#2a1840" stroke-width="2.400" stroke-linejoin="round"/><path d="M15.500 31.500c-5 1-5.500 6-10 9.500 6 3.500 15 2 16-5.500z" fill="#ff7a4a" stroke="#2a1840" stroke-width="2.600" stroke-linejoin="round"/><path d="M27 42c5-2 11 1 17-1.500" fill="none" stroke="#7fd4d0" stroke-width="4" stroke-linecap="round"/></svg></button>
+<div id="menu"><svg class="ic" viewBox="0 0 50 50"><path d="M25 5C13 5 4 13.500 4 24.500S13 45 23 45c4 0 5-3 3.500-6s0-6 4-6h6c6 0 9.500-4 9.500-9.500C46 12 37 5 25 5z" fill="#f3d9b0" stroke="#2a1840" stroke-width="2.600"/><circle cx="15" cy="18" r="4" fill="#ff6b4a"/><circle cx="26" cy="13" r="4" fill="#ffd24a"/><circle cx="36" cy="19" r="4" fill="#63b8ff"/><circle cx="13" cy="29" r="4" fill="#7a5ad0"/></svg><div class="gr" id="pals"></div><svg class="ic" viewBox="0 0 50 50"><path d="M41 6c-7 5-15 13-19.500 20l5 4.500C33 25 40 15.500 43.500 8.500 44 6.500 42.500 5 41 6z" fill="#ffd9a0" stroke="#2a1840" stroke-width="2.600"/><path d="M15.500 31.500c-5 1-5.500 6-10 9.500 6 3.500 15 2 16-5.500z" fill="#ff7a4a" stroke="#2a1840" stroke-width="2.600"/></svg><div class="gr" id="stys"></div><div id="otk-mesto"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<!--ДВИЖОК-->
+</body>
+</html>
