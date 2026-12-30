@@ -1,0 +1,3 @@
+import {replay} from './source-replay.mjs';
+async function unpack(data){return JSON.parse(new TextDecoder().decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()))}
+self.onmessage=async e=>{try{const t=performance.now(),meta=await unpack(e.data.spec),sail=await unpack(e.data.sail),r=replay(new Uint8Array(e.data.map),meta,sail,new Uint32Array(e.data.mapping),true,(done,total)=>self.postMessage({progress:[done,total]}));self.postMessage({arrays:r.arrays,ms:performance.now()-t,proof:r.proof},r.arrays.map(x=>x.buffer))}catch(err){self.postMessage({error:String(err.message||err)})}}
