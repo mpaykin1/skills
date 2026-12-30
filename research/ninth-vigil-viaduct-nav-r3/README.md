@@ -1,0 +1,9 @@
+# META Ninth Vigil Viaduct source-derived navigation R3 (CPU scoped)
+Source-only extension to META Ninth Vigil integration R2, upstream MIT d476c9ba4ac39cee16c7391aa9c9bcc76acf7aa8. Requires previous bridge public modules, pinned upstream modules/Three and exact separately authorized Industrial-Noir-Viaduct-Component-Exact.glb SHA recorded in receipt. No owner art, game music, binary or stock-game modification bundled.
+
+Run from this repository's working checkout with the original Ninth Vigil bridge layout:
+`node ninth-vigil-meta-bridge/viaduct-nav-r3/test-viaduct.mjs /absolute/authorized/Industrial-Noir-Viaduct-Component-Exact.glb`.
+
+The tested fixture intentionally scales source geometry by 70 with explicit offset and source node translation; only the isolated 5.67 m side-deck segment is certified. It is not original-scale playability. 4x4 real highest-triangle ray samples per cell; fail closed on missing/deep hits, downward/low normals or high local range. Use the same authoritative surface for dungeon and terrain to prevent unrelated world fallback. Route clearance is checked against actual upstream NavGrid and PhysWorld and independent real mesh support rays. Blocked cells are not reclassified; center/height tests, exact source SHA and rejected malformed input required. The 1,778-cell walk mask is byte-identical to the independent worker calculation; blocked-cell height tie handling differs, so do not claim exact height binary parity between the two implementations. Root replay independently tested 2,086 interior blocked-cell contacts.
+
+Do not promote beyond this scope: full bridge/city nav, real original-scale layout, target attack reach/animation, browser and physical iPhone remain HOLD. For multi-level scenes derive separate layers and portal transitions; this single layer must not be treated as general mesh collision.
