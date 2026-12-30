@@ -1,0 +1,7 @@
+import fs from 'node:fs';import {build} from './host.mjs';import {ROOT_LEVELS} from './fixture.mjs';
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),dot=(a,b)=>a.reduce((q,v,i)=>q+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
+function segment(p,a,b){let e=sub(b,a),den=dot(e,e);if(!den)return dist(p,a);let t=Math.max(0,Math.min(1,dot(sub(p,a),e)/den));return dist(p,a.map((x,i)=>x+e[i]*t))}
+let R=[];for(let seed of [17,27,83]){let f=build(seed,0),n=f.visual,p=i=>[n.position.x[i],n.position.y[i],n.position.z[i]],baseLength=0,levels=[];for(let r of n.runs)for(let k=1;k<r.nodes.length;k++)baseLength+=dist(p(r.nodes[k]),p(r.nodes[k-1]));
+ for(let level of [1,2]){let a=ROOT_LEVELS[level],keep=0,err=[],missRuns=0,retainedRuns=0;for(let run of n.runs){let x=run.nodes;if(n.radius[x[1]]<a.thin){missRuns++;continue}retainedRuns++;let coarse=x.filter((_,i)=>i%a.skip===0||i===x.length-1).map(p);for(let i=1;i<x.length;i++)keep+=dist(p(x[i]),p(x[i-1]));for(let i of x){let q=p(i),e=Infinity;for(let j=1;j<coarse.length;j++)e=Math.min(e,segment(q,coarse[j-1],coarse[j]));err.push(e)}}err.sort((a,b)=>a-b);levels.push({level,retainedRuns,missRuns,retainedPathLengthRatio:keep/baseLength,centerlineSamples:err.length,centerlineP95:err[Math.floor(.95*(err.length-1))],centerlineMax:err.at(-1),sourceRecommendedFarMeters:a.far})}
+ R.push({seed,levels});}
+fs.writeFileSync('lod-audit.json',JSON.stringify(R,null,2));console.log(R.map(x=>({seed:x.seed,levels:x.levels})));
