@@ -50,4 +50,9 @@ export function svet(rgba, W, H) { // свет: темнота, пересвет
 export function dvizh(a, b, W, H) { // что изменилось между двумя кадрами одного ракурса
   const A = lum(a, W, H), B = lum(b, W, H), m = new Uint8Array(W * H); let n = 0; for (let i = 0; i < m.length; i++) if (Math.abs(A[i] - B[i]) > 3 + .04 * A[i]) { m[i] = 1; n++; } m.share = n / m.length; return m;
 }
-export const vse = (s, s2) => { const W = s.W, H = s.H, mv = s2 ? dvizh(dec(s.color), dec(s2.color), W, H) : null, F = forma(dec(s.clay), s.proj, W, H, s.up, mv), c = dec(s.color), K = faktura(c, F, W, H); return { F, K, S: svet(c, W, H), c, mv: mv ? mv.share : null, tri: s.tri, calls: s.calls }; };
+// Откуда смотрят: наклон камеры вниз (градусы) и сколько метров до того, на что она смотрит (середина кадра)
+export function vzglyad(F, up, W, H) { const z = []; for (let y = (H * .35) | 0; y < H * .65; y += 2) for (let x = (W * .35) | 0; x < W * .65; x += 2) { const v = F._Z[y * W + x]; if (v !== Infinity) z.push(v); } z.sort((a, b) => a - b); return { nak: Math.asin(Math.max(-1, Math.min(1, up[2]))) * 180 / Math.PI, dal: z.length ? z[z.length >> 1] : 0 }; }
+export const blizhe = (F, m) => { let n = 0; for (const z of F._Z) if (z < m) n++; return n / F._Z.length; }; // какая доля кадра ближе m метров
+// Готовый кадр против картинки владельца: те же октавы детали и тот же свет. Ничего не сравнивается точка в точку: цель — уровень проработки, а не копия.
+export function kartina(rgba, W, H) { const N = W * H, F = { _ok: new Uint8Array(N).fill(1), _edge: new Uint8Array(N) }, K = faktura(rgba, F, W, H), S = svet(rgba, W, H); return { oct: K.oct, bald: K.bald, p5: S.p5, p50: S.p50, p95: S.p95, warm: S.warm, cold: S.cold }; }
+export const vse = (s, s2) => { const W = s.W, H = s.H, mv = s2 ? dvizh(dec(s.color), dec(s2.color), W, H) : null, F = forma(dec(s.clay), s.proj, W, H, s.up, mv), c = dec(s.color), K = faktura(c, F, W, H); return { F, K, S: svet(c, W, H), c, vz: vzglyad(F, s.up, W, H), mv: mv ? mv.share : null, tri: s.tri, calls: s.calls }; };

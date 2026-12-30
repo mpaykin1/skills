@@ -375,7 +375,7 @@ float a=.032+f*.095+salt*.19+scratch+.017*smudge;vec3 c=tint*.24+vec3(.16,.48,.5
   // 6. ПОСТ-ОБРАБОТКА (Н8): сцена 1 раз в цель 80% экрана, мягкий ореол ярких мест, хроматика у краёв,
   //    виньетка, тонировка «холодные тени — тёплые огни», неподвижное зерно, глитч только при испуге.
   // =====================================================================================
-  function makePost(THREE, renderer, U, scale, phone) {
+  function makePost(THREE, renderer, U, scale, phone, sharpen = 0, contrast = 0) {
     const fsTri = new THREE.BufferGeometry(); fsTri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const half = THREE.HalfFloatType;
@@ -385,23 +385,26 @@ float a=.032+f*.095+salt*.19+scratch+.017*smudge;vec3 c=tint*.24+vec3(.16,.48,.5
     const quad = (frag, uni) => { const m = new THREE.ShaderMaterial({ uniforms: uni, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: frag }); const me = new THREE.Mesh(fsTri, m); me.frustumCulled = false; const sc = new THREE.Scene(); sc.add(me); return { m, sc }; };
     const bright = quad(`uniform sampler2D src;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb;float l=max(c.r,max(c.g,c.b));float k=smoothstep(th,th*2.2,l);gl_FragColor=vec4(c*k,1.);}`, { src: { value: null }, th: { value: .9 } });
     const blur = quad(`uniform sampler2D src;uniform vec2 dir;varying vec2 vUv;void main(){vec3 c=texture2D(src,vUv).rgb*.227;c+=(texture2D(src,vUv+dir*1.384).rgb+texture2D(src,vUv-dir*1.384).rgb)*.316;c+=(texture2D(src,vUv+dir*3.231).rgb+texture2D(src,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`, { src: { value: null }, dir: { value: new THREE.Vector2() } });
-    const comp = quad(`uniform sampler2D src,bl1,bl2;uniform float bloom,ca,vig,grain,glitch,flash,scare,time,tone,aspect;varying vec2 vUv;
+    const comp = quad(`uniform sampler2D src,bl1,bl2;uniform float bloom,ca,vig,grain,glitch,flash,scare,time,tone,aspect;uniform vec3 shp;uniform float con;uniform vec4 cover;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 uv=vUv;
  if(glitch>.001){float band=floor(uv.y*64.);float n=hh(vec2(band,floor(time*14.)));uv.x+=step(1.-glitch*.25,n)*(hh(vec2(band,time))-.5)*.06*glitch;}
  vec2 d=uv-.5;float r2=dot(d,d);float k=ca*(.25+r2)*r2*4.;
  vec3 c=vec3(texture2D(src,uv+d*k).r,texture2D(src,uv).g,texture2D(src,uv-d*k).b);
+ if(shp.z>.001){vec3 a=(texture2D(src,uv+vec2(shp.x,0.)).rgb+texture2D(src,uv-vec2(shp.x,0.)).rgb+texture2D(src,uv+vec2(0.,shp.y)).rgb+texture2D(src,uv-vec2(0.,shp.y)).rgb)*.25;float lc=dot(c,vec3(.33)),la=dot(a,vec3(.33));c*=clamp(1.+shp.z*(lc-la)/(la+.02),.72,1.45);} // чёткость: мелкий рельеф не теряется на телефоне
  c+=(texture2D(bl1,uv).rgb*.6+texture2D(bl2,uv).rgb*.9)*bloom;
  float l=dot(c,vec3(.2126,.7152,.0722));
  c=mix(c,c*mix(vec3(.9,1.,1.09),vec3(1.07,1.,.9),smoothstep(.15,1.2,l)),tone);
  c+=vec3(.55,.65,.8)*flash*.18;
  c=mix(c,vec3(l)*vec3(.85,.95,1.05),scare*.45)*(1.-scare*.25);
  float v=length(d*vec2(aspect,1.));c*=mix(1.,smoothstep(1.05,.25,v),vig);
+ c=mix(c,cover.rgb*(.85+.3*uv.y),cover.a); // завеса тумана на весь кадр: смена уровня без чёрного экрана
  gl_FragColor=vec4(max(c,vec3(0.)),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
+ if(con>.001){vec3 s=max(gl_FragColor.rgb,vec3(1e-4));gl_FragColor.rgb=mix(.25*pow(s*4.,vec3(1.+con)),s,smoothstep(.45,.95,max(s.r,max(s.g,s.b))));} // контраст вокруг полутени: тёмное глубже, света не выгорают
  float g=hh(floor(gl_FragCoord.xy)+(scare>.05?floor(time*24.):0.))-.5;gl_FragColor.rgb+=g*grain*(1.+scare*2.);}`,
-      { src: { value: null }, bl1: { value: null }, bl2: { value: null }, bloom: { value: .55 }, ca: U.ahCA, vig: { value: .55 }, grain: { value: .035 }, glitch: U.ahGlitch, flash: U.ahFlash, scare: U.ahScare, time: U.ahTime, tone: { value: .6 }, aspect: { value: 1 } });
+      { src: { value: null }, bl1: { value: null }, bl2: { value: null }, bloom: { value: .55 }, ca: U.ahCA, vig: { value: .55 }, grain: { value: .035 }, glitch: U.ahGlitch, flash: U.ahFlash, scare: U.ahScare, time: U.ahTime, tone: { value: .6 }, aspect: { value: 1 }, shp: { value: new THREE.Vector3(0, 0, sharpen) }, con: { value: contrast }, cover: { value: new THREE.Vector4(0, 0, 0, 0) } });
     comp.m.toneMapped = true;
     let W = 0, H = 0;
     function size() {
@@ -409,7 +412,7 @@ void main(){vec2 uv=vUv;
       const w = Math.max(2, Math.round(s.x * scale)), h = Math.max(2, Math.round(s.y * scale));
       if (w === W && h === H) return; W = w; H = h;
       rtA.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); b3.setSize(w >> 3, h >> 3); b4.setSize(w >> 3, h >> 3);
-      comp.m.uniforms.aspect.value = w / h;
+      comp.m.uniforms.aspect.value = w / h; comp.m.uniforms.shp.value.set(1 / w, 1 / h, sharpen);
     }
     function pass(q, target) { renderer.setRenderTarget(target); renderer.render(q.sc, cam); }
     function blurTo(src, tmp, dst) {
@@ -542,7 +545,7 @@ void main(){vec2 uv=vUv;
     // вода игры: та же поверхность с бликами-дорожками и кругами (М8–М10), старый материал хранится
     const waters = (opts.water || []).map(w => { const old = w.material; const pm = makePuddle(THREE, U, { x: 0, y: 0, z: 0, r: 1, full: true, seed: 3 }).material; w.material = pm; w.userData.ahOld = old; return w; });
     // --- 8.6 пост-обработка
-    const post = F.post ? makePost(THREE, renderer, U, opts.postScale ?? .8, phone) : null;
+    const post = F.post ? makePost(THREE, renderer, U, opts.postScale ?? .8, phone, opts.sharpen ?? 0, opts.contrast ?? 0) : null;
 
     // --- 8.7 дыхание камеры (Н1): смещение только на время отрисовки, игра его не видит
     const camSaved = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, e = new THREE.Euler();
@@ -642,5 +645,5 @@ void main(){vec2 uv=vUv;
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', run, { once: true }) : run();
   }
 
-  root.AfterlightHorror = { apply, MOODS, bakeTexture, flagstones, glass, patchMaterial, glRecover, seal, sha256, passport: null, version: '2.0.0' };
+  root.AfterlightHorror = { apply, MOODS, bakeTexture, flagstones, glass, patchMaterial, glRecover, seal, sha256, passport: null, version: '2.1.0' };
 })(typeof window !== 'undefined' ? window : globalThis);
