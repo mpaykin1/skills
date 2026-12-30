@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {ContactSparks} from './contact-sparks.mjs';
+const native=JSON.parse(fs.readFileSync('godot/receipt.json','utf8'));let checks=0,max=0;const ck=(x,msg)=>{assert.ok(x,msg);checks++};
+const a=new ContactSparks(),b=new ContactSparks(),origin=[41.25,19.5],dir=[.6,.8];ck(a.emit(1,origin,dir)&&b.emit(1,origin,dir),'spawn');let s=a.snapshot();ck(s.length===14,'count');
+for(let p of s){ck(p.p[0]===origin[0]&&p.p[1]===origin[1],'actual root');let l=Math.hypot(...p.v),dot=(p.v[0]*dir[0]+p.v[1]*dir[1])/l;ck(l>=90&&l<=280&&Math.acos(dot)<=.62,'cone')}
+ck(!a.emit(1,origin,dir)&&!a.emit(2,origin,[0,0])&&!a.emit(2,[Infinity,0],dir)&&!a.emit(2,origin,[1e30,1e30])&&!a.emit(2,[2e7,0],dir)&&!a.emit(9007199254740992,origin,dir),'bad/duplicate');
+for(let t=1;t<=60;t++){ck(a.advance(t)&&b.advance(t),'step');assert.deepEqual(a.snapshot(),b.snapshot());checks++;let n=native.samples.find(q=>q.tick===t);if(n){let z=a.snapshot();ck(z.length===n.values.length,'native count');for(let i=0;i<z.length;i++)for(let j=0;j<4;j++){let d=Math.abs([...z[i].p,...z[i].v][j]-n.values[i][j]);max=Math.max(max,d);ck(d<.001,'native Float32 tolerance')}}}
+ck(a.snapshot().length===0&&a.streaks().length===0,'expiry');
+a.reset();for(let i=0;i<16;i++)ck(a.emit(i,origin,dir),'pool');ck(a.snapshot().length===224&&!a.emit(16,origin,dir),'atomic cap');ck(a.advance(5e5)&&a.snapshot().length===0,'large advance');
+for(let i=0;i<10000;i++){ck(a.emit(16+i,origin,dir),'stress emit');ck(a.advance(a.tick+60)&&a.snapshot().length===0,'stress expire')}
+a.setEnabled(false);ck(!a.emit(20000,origin,dir)&&a.streaks().length===0,'off');a.setEnabled(true);ck(a.emit(20000,origin,dir),'re-on');a.reducedMotion=true;ck(a.streaks().length===0&&a.advance(a.tick+1)&&a.snapshot().length===0,'reduced');ck(!a.advance(a.tick-1),'monotonic');let r={checks,cycles:10000,native_max_component_difference_px_or_px_per_s:max,source_parameter_match:true,simulation:'independent fixed 120 Hz, not upstream CPUParticles2D path parity'};fs.writeFileSync('js-receipt.json',JSON.stringify(r,null,2));console.log(r);
