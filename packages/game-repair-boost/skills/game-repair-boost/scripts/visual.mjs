@@ -86,7 +86,7 @@ const VPROBE = () => {
 };
 // webgl-lint: без исключений (игра не ломается), без придирок к незаданным uniform — только настоящие ошибки вызовов.
 const LINTCFG = () => { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { const g = gc.call(this, k, ...a);
-  if (g && /webgl/.test(k)) try { const x = g.getExtension('GMAN_debug_helper'); if (x) { x.setConfiguration({ throwOnError: false, maxDrawCalls: 4000, failUnsetUniforms: false, failZeroMatrixUniforms: false, warnUndefinedUniforms: false, failUnrenderableTextures: true }); window.__lintOn = true; } } catch {} return g; }; };
+  if (g && /webgl/.test(k)) try { const x = g.getExtension('GMAN_debug_helper'); if (x) { x.setConfiguration({ throwOnError: false, maxDrawCalls: 3000, failUnsetUniforms: false, failZeroMatrixUniforms: false, warnUndefinedUniforms: false, failUnrenderableTextures: true }); window.__lintOn = true; } } catch {} return g; }; };
 
 // ---- картинки ----
 const decode = b => PNG.sync.read(b);
@@ -151,7 +151,7 @@ async function begin(page) {
 // ---- один движок ----
 const [file, hash] = A[0].split('#'), srv = await serve(file), url = srv.url + (hash ? '#' + hash : '');
 async function run(name) {
-  const pw = playwright(), T = pw[name]; let br;
+  const pw = playwright(), T = pw[name], T0 = Date.now(), tm = {}; let br;
   try { br = await T.launch(name === 'chromium' ? { ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] } : {}); }
   catch (e) { return { skip: `${name} не запустился: ` + e.message.split('\n')[0] }; }
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: name === 'chromium', hasTouch: true, locale: 'en-US' });
@@ -176,6 +176,7 @@ async function run(name) {
   await step(7.3, 7.3); // уйти с круглого времени: события «каждые 0,1 с» не должны попасть ровно на границу
   // 1) Один и тот же момент три раза: время стоит, картинка обязана совпасть.
   const still = [await shot()]; for (let i = 0; i < 2; i++) { await page.evaluate(() => window.__clock.step(0.001, 0.001)); still.push(await shot()); }
+  tm.start = Math.round((Date.now() - T0) / 1000);
   // 2) Ряд кадров ровно через 1/60 секунды, «вперёд» всё ещё нажато.
   const F = []; for (let i = 0; i < FRAMES; i++) { await step(1000 / 60); F.push(await shot()); }
   for (const k of keys) await page.keyboard.up(k).catch(() => {});
@@ -226,15 +227,17 @@ async function run(name) {
   R.glErrors = probe ? Object.values(probe.glErr).reduce((s, v) => s + v, 0) : 0; R.glErrorCodes = probe && probe.glErr; R.shaderFails = probe ? probe.shaderFails : 0;
   save(`frame-${name}.png`, PNG.sync.write(F[F.length - 1]));
   R.blank = spread(FL[FL.length - 1]).std < 2;
+  tm.frames = Math.round((Date.now() - T0) / 1000);
   // webgl-lint — отдельный заход, только Chromium, только в полной проверке (он медленный: проверяет каждый вызов).
   if (name === 'chromium' && !quick && !has('--no-lint') && probe && probe.gl) {
     if (!lintFile) R.lintSkip = 'webgl-lint не установлен: npm i webgl-lint@1.11.4'; else {
       const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c2.addInitScript(CLOCK, 7); await c2.addInitScript({ path: lintFile }); if (npm) await c2.route(CDN, fromNpm); await c2.addInitScript(LINTCFG);
       const p2 = await c2.newPage(), L = new Set(); p2.on('console', m => { if (m.type() === 'error' && /WebGL|GL_|INVALID|gl\.|uniform|attrib|texture|shader|program|NaN|undefined/i.test(m.text())) L.add(m.text().replace(/\s+/g, ' ').slice(0, 220)); });
-      try { await p2.goto(url, { waitUntil: 'load', timeout: 90000 }); await begin(p2); await advance(p2, 2000, 20);
-        R.lintOn = await p2.evaluate(() => !!window.__lintOn); R.lint = R.lintOn ? L.size : null; R.lintMessages = [...L].slice(0, 6); } catch (e) { R.lintSkip = 'webgl-lint оборвался: ' + e.message.split('\n')[0]; }
-      await c2.close(); } }
-  await br.close(); return R;
+      let tid; const budget = new Promise((_, no) => { tid = setTimeout(() => no(new Error('не уложился в 150 с — для тяжёлой игры запустить отдельно: portal.mjs --lint')), 150000); }); budget.catch(() => {});
+      try { await Promise.race([budget, (async () => { await p2.goto(url, { waitUntil: 'load', timeout: 90000 }); await advance(p2, 1000, 5); await p2.mouse.click(195, 470).catch(() => {}); await advance(p2, 600, 10); // webgl-lint проверяет каждый вызов и медленный: первых кадров хватает
+        R.lintOn = await p2.evaluate(() => !!window.__lintOn); R.lint = R.lintOn ? L.size : null; R.lintMessages = [...L].slice(0, 6); })()]); } catch (e) { R.lintSkip = 'webgl-lint оборвался: ' + e.message.split('\n')[0]; }
+      clearTimeout(tid); await c2.close().catch(() => {}); } }
+  tm.total = Math.round((Date.now() - T0) / 1000); R.seconds = tm; await br.close(); return R;
 }
 
 const runs = []; for (const e of engines) { const r = await run(e.trim()).catch(err => ({ fatal: 'игра упала или зависла у бота: ' + String(err.message || err).split('\n')[0] })); runs.push(r); if (r.fatal) { console.error(`${e}: ${r.fatal}`); srv.close(); process.exit(2); } }

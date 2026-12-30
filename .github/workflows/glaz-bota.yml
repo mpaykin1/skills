@@ -58,16 +58,16 @@ jobs:
             n=$(echo "$g" | tr '/' '_'); out="glaz-out/$n"; mkdir -p "$out"; bl=""
             echo "::group::$g"
             # сначала «стало»; «было» меряется, только если нашлась поломка — чтобы отличить новую от старого долга
-            timeout 900 node "$V" "$g" $q --out "$out" > "$out/report.txt" 2>&1; rc=$?
+            timeout 1200 node "$V" "$g" $q --out "$out" > "$out/report.txt" 2>&1; rc=$?
             if [ $rc -eq 1 ] && [ -n "${BASE:-}" ] && [ -f "/tmp/base/$g" ]; then
-              rm -f /tmp/base.json; timeout 900 node "$V" "/tmp/base/$g" $q --out "$out/bylo" --json /tmp/base.json > "$out/bylo.txt" 2>&1
-              if [ -f /tmp/base.json ]; then timeout 900 node "$V" "$g" $q --out "$out" --baseline /tmp/base.json > "$out/report.txt" 2>&1; rc=$?; fi
+              rm -f /tmp/base.json; timeout 1200 node "$V" "/tmp/base/$g" $q --out "$out/bylo" --json /tmp/base.json > "$out/bylo.txt" 2>&1
+              if [ -f /tmp/base.json ]; then timeout 1200 node "$V" "$g" $q --out "$out" --baseline /tmp/base.json > "$out/report.txt" 2>&1; rc=$?; fi
             fi
             cat "$out/report.txt"
             echo "::endgroup::"
             echo "### $g" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; grep -E '^(OK|OLD|FAIL|SKIP)|ИТОГ|НЕ ПРОВЕРЕНО|дубль|копия|z-fighting|кадр №' "$out/report.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
             if [ $rc -eq 1 ]; then echo "::error file=$g::ГЛАЗ БОТА: новая визуальная поломка — см. лог, снимки в артефакте glaz-bota и rules/01-stil-i-grafika/GLAZ_BOTA.md"; fail=1
-            elif [ $rc -ne 0 ]; then echo "::warning file=$g::ГЛАЗ БОТА: игра не нарисовала картинку у бота или не уложилась в 15 минут — НЕ ПРОВЕРЕНО (код $rc)"; fi
+            elif [ $rc -ne 0 ]; then echo "::warning file=$g::ГЛАЗ БОТА: игра не нарисовала картинку у бота или не уложилась в 20 минут — НЕ ПРОВЕРЕНО (код $rc)"; fi
           done
           exit $fail
       - name: Снимки (кадр игры и обведённые находки)
