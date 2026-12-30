@@ -1,0 +1,7 @@
+# META source-derived multilegged monster
+This source-only package requires the owner's original ChitinMonster-v1 GLB, which is deliberately not included. For other authorized models calibrate region planes, rig rest positions, topology and texture mapping anew. Read ../SKILL.md. R1 assets are not released publicly.
+- npm install (Three.js 0.160.0 MIT / esbuild 0.25.12), python build.py INPUT.glb; node audit-gait.mjs; python check.py
+- python build_export.py; python export.py; (cd meshopt && g++ -O3 -fPIC -shared vertexcodec.cpp indexcodec.cpp allocator.cpp -o libmeshopt.so); python compress_glb.py INPUT.glb; python verify_export.py.
+- Native browser uses Playwright; set CHROMIUM_PATH to the available Chromium executable, otherwise use Playwright's installed browser. In workspaces with unavailable dependencies mark HOLD.
+- Meshoptimizer v0.18 exact source blobs: vertexcodec.cpp 7925ea862c48c41f35f98dead68a73f036822af0; indexcodec.cpp e4495b8586287a4d6cbd56896e12d5c6f8ae617e; meshoptimizer.h f94dbaf9dda20e963c08f37b64291a39b6040d2b; allocator.cpp 072e8e51ac8e5fd51affd4dee922885aaae56ba3; LICENSE.md b673c248b22c9e5a448e07610cb0bd34abcce636. Source pinned tag https://github.com/zeux/meshoptimizer/tree/v0.18. Runtime uses actual compatible upstream decoder via Three.js. Fallback fflate source MIT. 
+- Results: receipt-summary.json; full private evidence retained by user. Original authorized input and HQ/compact assets are separated. No full self-collision or arbitrary-source universal auto-rig claim.
