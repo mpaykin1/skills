@@ -1,0 +1,5 @@
+// Original generic qualification contract. Rendering uses source shader highp sin;
+// JS double precision here is an analytic source-phase diagnostic, not GPU equivalence.
+export function sourceFlicker(id,t){if(!Number.isSafeInteger(id)||id<0||!Number.isFinite(t)||t<0)throw Error('invalid original emitter/time');return .82+.18*Math.sin(t*7.+id*3.17)*Math.sin(t*19.+id);}
+export function qualifyDynamicBasis(r){if(!r||!Number.isInteger(r.region)||r.region<0||r.region>7||!Number.isSafeInteger(r.emitterId)||r.emitterId<0||!Number.isSafeInteger(r.dynamicRadiantCells)||r.dynamicRadiantCells<=0||r.sharedRadianceCells!==0||r.sharedChannels!==0||r.crossingChannels!==0||r.sourceAlphaExact!==true)throw Error('dynamic source basis is not independently additive');return true;}
+export function combineQualifiedRadiance(s,d,q,gain=.44,cap=.12){if(!Array.isArray(s)||!Array.isArray(d)||s.length!==3||d.length!==3||[...s,...d].some(x=>!Number.isFinite(x)||x<0||x>1)||!Number.isFinite(q)||q<.64-1e-12||q>1+1e-12||!Number.isFinite(gain)||gain<0||!Number.isFinite(cap)||cap<0)throw Error('invalid radiance sample');return s.map((x,i)=>Math.min(cap,(x+d[i]*q)*gain));}
