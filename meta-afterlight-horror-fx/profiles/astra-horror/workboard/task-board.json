@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 115,
-  "updated_utc": "2026-12-30T20:41:45Z",
+  "revision": 116,
+  "updated_utc": "2026-12-30T23:10:01Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -2280,6 +2280,30 @@
       "branch": "lab/astra-a02-m12-tram-repair-20261231",
       "lease_until": "2026-12-31T00:02:00Z",
       "claim_id": "dot-a02-m12-20261230T2002Z"
+    },
+    {
+      "id": "A02-ASTRA-M13-TRAM-TIMBER-GRAIN",
+      "title": "Астра: продольные волокна настоящих деревянных сидений и планок трамвая (M13)",
+      "kind": "ASSETS",
+      "scope": "A02/M13/tram-interior-seat-backrest-timber-uv-only",
+      "steps": [
+        "Точный проверенный R19 #453; существующие длинные деревянные сиденья, спинки и отдельные планки, без креплений C25, стекла, пола, новой геометрии или другой сцены.",
+        "Измерить фактическую длинную ось деталей, направление существующего barkwood-detail atlas и UV на видимых продольных гранях. Исправить лишь физически неверно ориентированные волокна исходных деталей, без глобального усиления/новых карт."
+      ],
+      "acceptance": [
+        "Идентичность исходных объектов, геометрии, нормалей, карт albedo/normal/ORM и реальных креплений; количественное подтверждение улучшения продольного направления на actual source triangles; никаких новых draw/sampler/colliders.",
+        "Native обе ориентации, свет/макро и реальные source OFF/reON, 9 frozen masks, строгие исходные фазы/возврат, неизменные эталоны и HQ/compact по мере доступности. Не считать весь M13 или 85 принятыми."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Независимый M13, exact R19 #453; прежний M12, C24/C25, грунт, вода, стекло и старые плиты защищены. CPU first, native after root slot. Строгий 10/85, ни одного художественного повышения; без кадров владельцу. Pre-existing full board validator HOLD retained; isolated new claim and exact G01 dependency passed.",
+      "evidence": [],
+      "owner": "dot-astra-6.2-timber-grain",
+      "branch": "lab/astra-horror-a02-m13-wood-fiber-20261231",
+      "lease_until": "2026-12-31T03:10:01Z",
+      "claim_id": "9168600e-96a0-43ec-9bee-00d6a9c59748"
     }
   ]
 }
