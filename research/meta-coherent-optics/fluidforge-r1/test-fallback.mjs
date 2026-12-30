@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {createMetaRipple} from './meta-ripple.mjs';
+const u={uMetaRippleEnabled:{value:1}},r={extensions:{has(){return false;}}};const g=createMetaRipple(r,u);assert.equal(g.supported,false);g.step(1);assert.equal(u.uMetaRippleEnabled.value,0);assert.equal(g.queueWorld(1,2,.1,1),false);console.log(JSON.stringify({noFloatFallback:true,sourceWaterEnabled:!u.uMetaRippleEnabled.value,allocated:false}));
