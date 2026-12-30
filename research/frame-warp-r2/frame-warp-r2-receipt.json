@@ -1,0 +1,1469 @@
+{
+  "scope": "GPU mask transport R2 only; R1 GLSL and limits byte-identical. Actual Time18 offline WebGL2 SwiftShader. Do not ship automatic realtime frame skip. Evidence-only path after deadline is never accepted for presentation. Source-only package excludes owner code, geometry, screenshots and HTML assets.",
+  "status": "SCOPED_TRANSPORT_AND_VISUAL_PASS__PRODUCTION_REALTIME_HOLD",
+  "source": {
+    "build": {
+      "originalSHA": "6d33dfd586748449897bb1421e25e5f43ab5bbee3db820852993027e64ef156a",
+      "newSHA": "d88131254048f828e7e0148bc06a018a31f79bbd3c939837c07fc632b6690aeb",
+      "originalBytes": 20011779,
+      "newBytes": 20147561,
+      "delta": 135782,
+      "originalPackAndWholeDisabledSourceExact": true,
+      "ownerRuntimeSHA": "3daf9f33815bbac926e2f16a3b07e7a4aff6c153aaa5fcc44e9340b1f191fe02",
+      "optionalRuntimeSHA": "19c88e71383c3c906b2aec141cb31ab151f3c9bf169f217b1d1d4af4870c2a05",
+      "optionalRuntimeDecodedBytes": 288261,
+      "optionalRuntimeGzipBytes": 100482,
+      "originalDefaultRoute": "still original evaluated owner source",
+      "scope": "separate opt-in Time18 experimental asynchronous mask host only"
+    },
+    "sameR1ShaderAndPolicyPrefixSHA": "53798ad89643d9b51103528fe423e6df41b49d3f5cfd4b3d9a8660a7cfe03912",
+    "R2ModuleSHA": "b4e77837ba793203ead60b93c504b5ae88d20c3c70002efed6ebc6985e50f9d1",
+    "gpuMaskModuleSHA": "c8afc2d3a5183ac557d97fe1c8aad306c3d4974597beeca73bfadda0a4baa356",
+    "nativeFirstReceiptSHA": "289f5858cba8ce46b29ae0b438a4fe2281594febd8451afb514aeffeee7b5683",
+    "nativeLinkedTransportReceiptSHA": "7692bb3daf14e2a8892574f0015fd901fc6b3ce7151aa9168bb47442de74cfa6",
+    "gpuFixtureReceiptSHA": "f60a2f16434ceec21ea89cdba28a8e80018cc604225788d2e69116d4c81b46af"
+  },
+  "cpu": {
+    "exactOddEvenAndCornerPatterns": 6105,
+    "packedLimits": 7,
+    "rejectedInvalid": 7,
+    "maxCount": 16777215
+  },
+  "gpuFixture": {
+    "exactCases": 32,
+    "largestMaskPixels": 131841,
+    "readbackAllCasesBytes": 128,
+    "everyReadbackExactly4Bytes": true,
+    "code": "gpu-mask.mjs and mask-fixture.html"
+  },
+  "method": {
+    "maxCount": 16777215,
+    "alphaInvalid": "alpha < 255 at any pixel, no tolerance widening",
+    "reduction": "exact ceil-2x2 sum with neutral padded edges, uint24 RGB byte packing, no dithering; two RGBA8 ping-pong surfaces",
+    "synchronousFullRuntimeMaskReadbackBytes": 0,
+    "runtimeAsyncReadbackBytes": 4,
+    "readbackProtocol": "PBO offset readPixels to 4B, fenceSync, flush, zero-timeout clientWaitSync, getBufferSubData only after signaled",
+    "token": "same object job, source generation, exact latest VP/inverseVP/eye, latest timestamp, world key, framebuffer & color attachment, dimensions and reflection state",
+    "fallback": "strict path checks age deadline before and after fence result; pending at presentation is rejected; all mismatched/invalid tokens and uncertainty force current full renderer",
+    "testNote": "First native setup did not invoke the JS transport observer, so its transport flag is explicitly false and status HOLD. Linked second cold test repeated each diagnostic frame and raw layer with exact hashes and exact GPU counts, verified actual 4-byte reads; no source modification between those native sessions.",
+    "syntheticPoseAgeMs": 16.7,
+    "actualInputToPhotonLatencyMs": null,
+    "actualHardwareGpuTimeMs": null
+  },
+  "runs": [
+    {
+      "mode": "landscape",
+      "viewport": [
+        480,
+        310
+      ],
+      "firstNativeCaptures": 19,
+      "firstNativeCaptureHashes": {
+        "full": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "rotation-stale": "aa7ed24d2d7977db4db4210f63d1e00701ef941bad410f1f33a67ae181210667",
+        "rotation-evidence": "5780bf291bc8d8539413dfc72e916d47046cdc2df0cd5f36f3a6d5dc81509045",
+        "rotation-live-safe": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "translation-stale": "a1a54bf42e7069800556f541386ae85067d76fad8936ee9807adaeee89185a43",
+        "translation-raw": "cca328cd42b33c6a27c4fa0d0818d3bfb295fb256fe0a38a0cda2c4581460d71",
+        "translation-safe": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "overscan-evidence": "00e8d83596a24083a422dbe006ad3b8ba25ab030c48c7e54206310707a1e05ce",
+        "overscan-fallback": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "age-fallback": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "world-fallback": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "token-world": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "token-camera": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "token-time": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "token-size": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "token-target": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "reflection-full": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "reflection-fallback": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "return-full": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0"
+      },
+      "linkedNativeCaptures": 4,
+      "linkedNativeCaptureHashes": {
+        "full": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+        "rotation-evidence": "5780bf291bc8d8539413dfc72e916d47046cdc2df0cd5f36f3a6d5dc81509045",
+        "translation-raw": "cca328cd42b33c6a27c4fa0d0818d3bfb295fb256fe0a38a0cda2c4581460d71",
+        "overscan-evidence": "00e8d83596a24083a422dbe006ad3b8ba25ab030c48c7e54206310707a1e05ce"
+      },
+      "nativeJsErrors": 0,
+      "nativeHttpRequests": 0,
+      "nonzeroGlSamples": 0,
+      "maskTransportBytesBefore": 595200,
+      "maskTransportBytesNow": 4,
+      "maskTransportReductionFactor": 148800,
+      "exactR1MaskCounts": {
+        "rot": 0,
+        "translation": 35040,
+        "overscan": 12134
+      },
+      "exactR1RenderedFrameAndPng": {
+        "full": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "rotation-evidence": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "translation-raw": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "translation-safe": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "overscan-fallback": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "return-full": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        }
+      },
+      "linkedTransport": {
+        "rotation-evidence": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 480,
+              "height": 310,
+              "pbo": false,
+              "bytes": 595200
+            }
+          ],
+          "transportExact": true
+        },
+        "translation-raw": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 480,
+              "height": 310,
+              "pbo": false,
+              "bytes": 595200
+            }
+          ],
+          "transportExact": true
+        },
+        "overscan-evidence": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 480,
+              "height": 310,
+              "pbo": false,
+              "bytes": 595200
+            }
+          ],
+          "transportExact": true
+        }
+      },
+      "latestLayersUnchanged": true,
+      "actualClock": 4,
+      "fxCount": 26,
+      "handDraws": 10,
+      "metrics": {
+        "rotationStaleVsFull": {
+          "mae": 6.82825940860215,
+          "mse": 205.96477374551972,
+          "p95": 38.0,
+          "changed3": 71425,
+          "pixels": 148800,
+          "exact": false
+        },
+        "rotationEvidenceVsFull": {
+          "mae": 0.6697670250896057,
+          "mse": 6.281904121863799,
+          "p95": 3.0,
+          "changed3": 12205,
+          "pixels": 148800,
+          "exact": false
+        },
+        "rotationLiveSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 148800,
+          "exact": true
+        },
+        "translationStaleVsFull": {
+          "mae": 4.825421146953405,
+          "mse": 131.81737903225806,
+          "p95": 26.0,
+          "changed3": 56774,
+          "pixels": 148800,
+          "exact": false
+        },
+        "translationRawVsFull": {
+          "mae": 2.4834296594982077,
+          "mse": 63.00329973118279,
+          "p95": 14.0,
+          "changed3": 32175,
+          "pixels": 148800,
+          "exact": false
+        },
+        "translationRawValidOpaqueVsCurrent": {
+          "mae": 0.5724595639943741,
+          "mse": 2.254620839193624,
+          "p95": 3.0,
+          "changed3": 6665,
+          "pixels": 113760,
+          "exact": false
+        },
+        "translationSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 148800,
+          "exact": true
+        },
+        "overscanExactFallback": true,
+        "ageExactFallback": true,
+        "worldExactFallback": true,
+        "reflectionExactFallback": true,
+        "returnExact": true,
+        "tokenExactFallbacks": {
+          "world": true,
+          "camera": true,
+          "time": true,
+          "size": true,
+          "target": true
+        }
+      },
+      "actualSafeRotation": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 5.0999999940395355,
+        "submitCpuMs": 5.0999999940395355,
+        "maskExtraBytes": 297600,
+        "copyMs": 0
+      },
+      "actualSafeTranslation": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 5.5999999940395355,
+        "submitCpuMs": 5.5999999940395355,
+        "maskExtraBytes": 297600,
+        "copyMs": 0.20000000298023224
+      },
+      "actualSafeOverscan": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 5.399999991059303,
+        "submitCpuMs": 5.299999997019768,
+        "maskExtraBytes": 297600,
+        "copyMs": 0.09999999403953552
+      },
+      "realInputLatencyMeasurement": null,
+      "timing": {
+        "rotation-evidence": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 0,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 14.900000005960464,
+              "reductionSubmitCpuMs": 0.20000000298023224,
+              "packFenceSubmitCpuMs": 0.10000000894069672,
+              "fenceWallMs": 817.6000000089407,
+              "polls": 156,
+              "waitCallCpuMs": 5.900000065565109,
+              "tinyRetrieveCpuMs": 0.09999999403953552,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 23.74645
+            },
+            "elapsedWallMs": 835.7999999970198,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.09999999403953552,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 54.976133,
+            "accepted": false,
+            "validMask": true,
+            "deadlineMissed": true,
+            "reason": "zero-invalid-evidence-only",
+            "submitCpuMs": 17.700000002980232,
+            "maskExtraBytes": 297600,
+            "copyMs": 1.7000000029802322
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 0,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 4.9000000059604645,
+              "reductionSubmitCpuMs": 0.09999999403953552,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 428.40000000596046,
+              "polls": 95,
+              "waitCallCpuMs": 1.4999999850988388,
+              "tinyRetrieveCpuMs": 0.20000000298023224,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 35.492611
+            },
+            "elapsedWallMs": 435.59999999403954,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 39.09762,
+            "accepted": false,
+            "validMask": true,
+            "deadlineMissed": true,
+            "reason": "zero-invalid-evidence-only",
+            "submitCpuMs": 6.799999997019768,
+            "maskExtraBytes": 297600,
+            "copyMs": 0.7000000029802322
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        },
+        "translation-raw": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 35040,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0.09999999403953552,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 364.90000000596046,
+              "polls": 79,
+              "waitCallCpuMs": 1.7000000476837158,
+              "tinyRetrieveCpuMs": 0.10000000894069672,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 1.067218
+            },
+            "elapsedWallMs": 366.29999999701977,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 9.162912,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 1.199999988079071,
+            "maskExtraBytes": 297600,
+            "copyMs": 0
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 35040,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 372,
+              "polls": 84,
+              "waitCallCpuMs": 0.8999999910593033,
+              "tinyRetrieveCpuMs": 0,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 1.316174
+            },
+            "elapsedWallMs": 375.90000000596046,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.09999999403953552,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 8.078516,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 3.5,
+            "maskExtraBytes": 297600,
+            "copyMs": 0.09999999403953552
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        },
+        "overscan-evidence": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 12134,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0.10000000894069672,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 417.79999999701977,
+              "polls": 82,
+              "waitCallCpuMs": 4.400000050663948,
+              "tinyRetrieveCpuMs": 0,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 1.417581
+            },
+            "elapsedWallMs": 423.20000000298023,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.10000000894069672,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 7.208391,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 5,
+            "maskExtraBytes": 297600,
+            "copyMs": 0.10000000894069672
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 12134,
+            "total": 148800,
+            "timing": {
+              "levels": [
+                [
+                  240,
+                  155
+                ],
+                [
+                  120,
+                  78
+                ],
+                [
+                  60,
+                  39
+                ],
+                [
+                  30,
+                  20
+                ],
+                [
+                  15,
+                  10
+                ],
+                [
+                  8,
+                  5
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0.10000000894069672,
+              "fenceWallMs": 327.29999999701977,
+              "polls": 73,
+              "waitCallCpuMs": 1.0999999642372131,
+              "tinyRetrieveCpuMs": 0.4000000059604645,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 1.209105
+            },
+            "elapsedWallMs": 331.40000000596046,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.09999999403953552,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 5.117564,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 3.300000011920929,
+            "maskExtraBytes": 297600,
+            "copyMs": 0.09999999403953552
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        }
+      }
+    },
+    {
+      "mode": "portrait",
+      "viewport": [
+        320,
+        480
+      ],
+      "firstNativeCaptures": 19,
+      "firstNativeCaptureHashes": {
+        "full": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "rotation-stale": "1edc49bb4112857cb7cf07a090402c1aafc34802f70947ca64120f89d827edf0",
+        "rotation-evidence": "6b5b5fee2a2a5539ad1581360ea55fe9cbc6ea90a2756414f2535a53e9189b0d",
+        "rotation-live-safe": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "translation-stale": "fefb05e9e8b0a686c91d5e8e519848bc085ed46e8e5a657734467893516f70fc",
+        "translation-raw": "4557e6bee0c48bbabbf24bf57784ac7911764036eb0269e6928671815fec9826",
+        "translation-safe": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "overscan-evidence": "e9d8301409a79906683e8d2f6a4a464e54af3ad629badf55ee20fda24e642204",
+        "overscan-fallback": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "age-fallback": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "world-fallback": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "token-world": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "token-camera": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "token-time": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "token-size": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "token-target": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "reflection-full": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "reflection-fallback": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "return-full": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2"
+      },
+      "linkedNativeCaptures": 4,
+      "linkedNativeCaptureHashes": {
+        "full": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+        "rotation-evidence": "6b5b5fee2a2a5539ad1581360ea55fe9cbc6ea90a2756414f2535a53e9189b0d",
+        "translation-raw": "4557e6bee0c48bbabbf24bf57784ac7911764036eb0269e6928671815fec9826",
+        "overscan-evidence": "e9d8301409a79906683e8d2f6a4a464e54af3ad629badf55ee20fda24e642204"
+      },
+      "nativeJsErrors": 0,
+      "nativeHttpRequests": 0,
+      "nonzeroGlSamples": 0,
+      "maskTransportBytesBefore": 614400,
+      "maskTransportBytesNow": 4,
+      "maskTransportReductionFactor": 153600,
+      "exactR1MaskCounts": {
+        "rot": 0,
+        "translation": 27748,
+        "overscan": 14530
+      },
+      "exactR1RenderedFrameAndPng": {
+        "full": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "rotation-evidence": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "translation-raw": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "translation-safe": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "overscan-fallback": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        },
+        "return-full": {
+          "pixelExactR1": true,
+          "pngHashExactR1": true
+        }
+      },
+      "linkedTransport": {
+        "rotation-evidence": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 320,
+              "height": 480,
+              "pbo": false,
+              "bytes": 614400
+            }
+          ],
+          "transportExact": true
+        },
+        "translation-raw": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 320,
+              "height": 480,
+              "pbo": false,
+              "bytes": 614400
+            }
+          ],
+          "transportExact": true
+        },
+        "overscan-evidence": {
+          "exactFirstNativePng": true,
+          "exactFirstNativeOpaque": true,
+          "exactUncertainCount": true,
+          "pbo": [
+            {
+              "api": "readPixels",
+              "width": 1,
+              "height": 1,
+              "pbo": true,
+              "bytes": null
+            }
+          ],
+          "tinyRetrieval": [
+            4
+          ],
+          "actualRawQAOnly": [
+            {
+              "api": "readPixels",
+              "width": 320,
+              "height": 480,
+              "pbo": false,
+              "bytes": 614400
+            }
+          ],
+          "transportExact": true
+        }
+      },
+      "latestLayersUnchanged": true,
+      "actualClock": 4,
+      "fxCount": 26,
+      "handDraws": 10,
+      "metrics": {
+        "rotationStaleVsFull": {
+          "mae": 4.2429839409722225,
+          "mse": 100.0193337673611,
+          "p95": 23.0,
+          "changed3": 54056,
+          "pixels": 153600,
+          "exact": false
+        },
+        "rotationEvidenceVsFull": {
+          "mae": 0.45395616319444443,
+          "mse": 2.7959223090277776,
+          "p95": 3.0,
+          "changed3": 8922,
+          "pixels": 153600,
+          "exact": false
+        },
+        "rotationLiveSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 153600,
+          "exact": true
+        },
+        "translationStaleVsFull": {
+          "mae": 3.223363715277778,
+          "mse": 70.45269965277778,
+          "p95": 19.0,
+          "changed3": 43712,
+          "pixels": 153600,
+          "exact": false
+        },
+        "translationRawVsFull": {
+          "mae": 1.6834049479166666,
+          "mse": 40.80222873263889,
+          "p95": 11.0,
+          "changed3": 23372,
+          "pixels": 153600,
+          "exact": false
+        },
+        "translationRawValidOpaqueVsCurrent": {
+          "mae": 0.46732405259087395,
+          "mse": 1.3223283433450932,
+          "p95": 2.0,
+          "changed3": 5937,
+          "pixels": 125852,
+          "exact": false
+        },
+        "translationSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 153600,
+          "exact": true
+        },
+        "overscanExactFallback": true,
+        "ageExactFallback": true,
+        "worldExactFallback": true,
+        "reflectionExactFallback": true,
+        "returnExact": true,
+        "tokenExactFallbacks": {
+          "world": true,
+          "camera": true,
+          "time": true,
+          "size": true,
+          "target": true
+        }
+      },
+      "actualSafeRotation": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 5.299999997019768,
+        "submitCpuMs": 5.299999997019768,
+        "maskExtraBytes": 307200,
+        "copyMs": 0
+      },
+      "actualSafeTranslation": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 18.799999997019768,
+        "submitCpuMs": 18.799999997019768,
+        "maskExtraBytes": 307200,
+        "copyMs": 0.20000000298023224
+      },
+      "actualSafeOverscan": {
+        "state": "fallback",
+        "accepted": false,
+        "reason": "mask-not-ready-at-presentation",
+        "elapsedWallMs": 8.799999997019768,
+        "submitCpuMs": 8.5,
+        "maskExtraBytes": 307200,
+        "copyMs": 0
+      },
+      "realInputLatencyMeasurement": null,
+      "timing": {
+        "rotation-evidence": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 0,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 134.59999999403954,
+              "reductionSubmitCpuMs": 0.5,
+              "packFenceSubmitCpuMs": 4.299999997019768,
+              "fenceWallMs": 652.1000000089407,
+              "polls": 114,
+              "waitCallCpuMs": 4.4000000059604645,
+              "tinyRetrieveCpuMs": 0,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 23.490912
+            },
+            "elapsedWallMs": 841.2000000029802,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.19999998807907104,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 62.944691,
+            "accepted": false,
+            "validMask": true,
+            "deadlineMissed": true,
+            "reason": "zero-invalid-evidence-only",
+            "submitCpuMs": 188.40000000596046,
+            "maskExtraBytes": 307200,
+            "copyMs": 2.3999999910593033
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 0,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 137.79999999701977,
+              "reductionSubmitCpuMs": 0.3999999910593033,
+              "packFenceSubmitCpuMs": 1.5,
+              "fenceWallMs": 1025.2999999970198,
+              "polls": 152,
+              "waitCallCpuMs": 9.599999949336052,
+              "tinyRetrieveCpuMs": 0.19999998807907104,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 25.709703
+            },
+            "elapsedWallMs": 1184.800000011921,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0.20000000298023224,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 59.90546,
+            "accepted": false,
+            "validMask": true,
+            "deadlineMissed": true,
+            "reason": "zero-invalid-evidence-only",
+            "submitCpuMs": 164.40000000596046,
+            "maskExtraBytes": 307200,
+            "copyMs": 3.4000000059604645
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        },
+        "translation-raw": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 27748,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0.09999999403953552,
+              "fenceWallMs": 598.8999999910593,
+              "polls": 103,
+              "waitCallCpuMs": 3.4000000059604645,
+              "tinyRetrieveCpuMs": 0,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 5.336785
+            },
+            "elapsedWallMs": 607.5,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 23.295155,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 8.099999994039536,
+            "maskExtraBytes": 307200,
+            "copyMs": 0.09999999403953552
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 27748,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0.10000000894069672,
+              "fenceWallMs": 945,
+              "polls": 162,
+              "waitCallCpuMs": 6.500000074505806,
+              "tinyRetrieveCpuMs": 0,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 10.010689
+            },
+            "elapsedWallMs": 952.7999999970198,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 27.425703,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 7.299999997019768,
+            "maskExtraBytes": 307200,
+            "copyMs": 0.10000000894069672
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        },
+        "overscan-evidence": {
+          "first": {
+            "state": "evidence",
+            "uncertain": 14530,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 605.2999999970198,
+              "polls": 111,
+              "waitCallCpuMs": 10.400000050663948,
+              "tinyRetrieveCpuMs": 0.09999999403953552,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 5.944256
+            },
+            "elapsedWallMs": 614.8999999910593,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0.09999999403953552,
+            "copySubmitCpuMs": 0.10000000894069672,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 8.30036,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 9,
+            "maskExtraBytes": 307200,
+            "copyMs": 0.4000000059604645
+          },
+          "linked": {
+            "state": "evidence",
+            "uncertain": 14530,
+            "total": 153600,
+            "timing": {
+              "levels": [
+                [
+                  160,
+                  240
+                ],
+                [
+                  80,
+                  120
+                ],
+                [
+                  40,
+                  60
+                ],
+                [
+                  20,
+                  30
+                ],
+                [
+                  10,
+                  15
+                ],
+                [
+                  5,
+                  8
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "allocationCpuMs": 0,
+              "reductionSubmitCpuMs": 0,
+              "packFenceSubmitCpuMs": 0,
+              "fenceWallMs": 725.7999999970198,
+              "polls": 138,
+              "waitCallCpuMs": 2,
+              "tinyRetrieveCpuMs": 0.29999999701976776,
+              "readbackBytes": 4,
+              "fullReadbackBytes": 0,
+              "timerExtension": true,
+              "timerDisjoint": false,
+              "timerAvailable": true,
+              "gpuReductionMs": 13.435688
+            },
+            "elapsedWallMs": 728,
+            "syntheticAgeMs": 16.700000000000045,
+            "warpDrawSubmitCpuMs": 0,
+            "copySubmitCpuMs": 0,
+            "warpTimerExtension": true,
+            "warpTimerDisjoint": false,
+            "warpTimerAvailable": true,
+            "warpGpuMs": 35.000785,
+            "accepted": false,
+            "validMask": false,
+            "deadlineMissed": true,
+            "reason": "invalid-depth-or-overscan-evidence-only",
+            "submitCpuMs": 2.0999999940395355,
+            "maskExtraBytes": 307200,
+            "copyMs": 0.10000000894069672
+          },
+          "gpuTimerInterpretation": "EXT_disjoint_timer_query_webgl2, software SwiftShader only; not hardware benchmark. GPU query fields valid only when availability true, disjoint false, never input latency or FPS."
+        }
+      }
+    }
+  ]
+}
