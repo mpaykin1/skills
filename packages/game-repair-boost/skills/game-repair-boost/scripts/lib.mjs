@@ -92,7 +92,7 @@ export const PROBE = seed => {
 
 export const cap = (p, ms = 5000, v = '__hang') => { let t; return Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => { t = setTimeout(() => r(v), ms); })]).finally(() => clearTimeout(t)); };
 
-const START = /^\s*[▶►▷]?\s*(играть|начать|старт|новая игра|продолжить|вперёд|в путь|поехали|play|start|new game|begin|continue|go|ok|tap to (start|play).*|нажми.*|коснись.*)\s*[!.…▶►]*\s*$/i;
+export const START = /^\s*[▶►▷]?\s*(играть|начать|старт|новая игра|продолжить|вперёд|в путь|поехали|play|start|new game|begin|continue|go|ok|tap to (start|play).*|нажми.*|коснись.*)\s*[!.…▶►]*\s*$/i;
 // Бот-игрок: сначала жмёт кнопку старта, потом джойстик, тапы и клавиши.
 export async function startGame(page, sel) {
   if (sel) { await page.locator(sel).first().click({ timeout: 8000, force: true }).catch(e => console.log('  кнопка старта не нажалась: ' + e.message.split('\n')[0])); await page.waitForTimeout(1200); return; }

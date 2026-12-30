@@ -1,0 +1,76 @@
+# ГЛАЗ БОТА — визуальная проверка каждой изменённой игры: мерцание, рябь, z-fighting, гличи, пустые кадры,
+# дубли объектов, копия поверх старого (сбитый столб), ошибки WebGL. Телефон Chromium + iPhone WebKit + webgl-lint.
+# Правило: mpaykin1/meta6 rules/01-stil-i-grafika/GLAZ_BOTA.md (владелец, 30.12.2026). Бот — scripts/visual.mjs скила game-repair-boost
+# из этого же PR (так проверяется и сам бот). Новая игра или демо — все лимиты; старая — правка не должна сделать хуже (+10%).
+name: glaz-bota
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+on:
+  pull_request:
+    paths: ['**/*.html', '**/*.js', '**/*.mjs', 'packages/game-repair-boost/**', '.github/workflows/glaz-bota.yml']
+  workflow_dispatch:
+    inputs:
+      games: { description: 'Пути к играм через пробел (index.html или .html); пусто — ловушки бота', required: false, default: '' }
+      mode: { description: 'full или quick', required: false, default: 'full' }
+permissions:
+  contents: read
+jobs:
+  glaz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: mkdir -p .glaz
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Playwright, Chromium, WebKit и опенсорсы проверки (в игру не попадают)
+        working-directory: .glaz
+        run: |
+          echo '{"name":"glaz-bota","private":true}' > package.json
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 pixelmatch@5.3.0 pngjs@7.0.0 ssim.js@3.5.0 webgl-lint@1.11.4 three@0.160.0
+          npx playwright install --with-deps chromium webkit
+      - name: Ловушки бота (честная сцена проходит, каждая подложенная поломка поймана)
+        working-directory: .glaz
+        run: node ../packages/game-repair-boost/skills/game-repair-boost/scripts/selftest.mjs visual
+      - name: Визуальная проверка изменённых игр
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GAMES: ${{ github.event.inputs.games }}
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          set +e; set -u; fail=0; V="$PWD/packages/game-repair-boost/skills/game-repair-boost/scripts/visual.mjs"
+          export VISUAL_NPM_DIR="$PWD/.glaz/node_modules"; export NODE_PATH="$PWD/.glaz/node_modules"
+          q=""; [ "${MODE:-full}" = "quick" ] && q="--quick"
+          mark='WebGLRenderer|getContext\(.(webgl|2d)'
+          if [ -n "${GAMES:-}" ]; then list="$GAMES"; elif [ -n "${BASE:-}" ]; then
+            # игра = изменённый .html с холстом или index.html в папке изменённого файла
+            list=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD | grep -E '\.(html|js|mjs)$' | grep -v -E '^(\.github|achievements)/|/scripts/traps/' | while read f; do
+                [ -f "$f" ] || continue
+                case "$f" in *.html) grep -lqE "$mark" "$f" && echo "$f" ;; *) d=$(dirname "$f"); [ -f "$d/index.html" ] && grep -lqE "$mark" "$d/index.html" && echo "$d/index.html" ;; esac
+              done | sort -u | head -4)
+          else list=""; fi
+          [ -n "$list" ] || { echo "Изменённых игр с холстом нет — проверены только ловушки бота"; exit 0; }
+          [ -n "${BASE:-}" ] && git worktree add -q /tmp/base "$BASE"
+          echo "## Глаз бота" >> "$GITHUB_STEP_SUMMARY"
+          for g in $list; do
+            n=$(echo "$g" | tr '/' '_'); out="glaz-out/$n"; mkdir -p "$out"; bl=""
+            echo "::group::$g"
+            # сначала «стало»; «было» меряется, только если нашлась поломка — чтобы отличить новую от старого долга
+            timeout 1200 node "$V" "$g" $q --out "$out" > "$out/report.txt" 2>&1; rc=$?
+            if [ $rc -eq 1 ] && [ -n "${BASE:-}" ] && [ -f "/tmp/base/$g" ]; then
+              rm -f /tmp/base.json; timeout 1200 node "$V" "/tmp/base/$g" $q --out "$out/bylo" --json /tmp/base.json > "$out/bylo.txt" 2>&1
+              if [ -f /tmp/base.json ]; then timeout 1200 node "$V" "$g" $q --out "$out" --baseline /tmp/base.json > "$out/report.txt" 2>&1; rc=$?; fi
+            fi
+            cat "$out/report.txt"
+            echo "::endgroup::"
+            echo "### $g" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; grep -E '^(OK|OLD|FAIL|SKIP)|ИТОГ|НЕ ПРОВЕРЕНО|дубль|копия|z-fighting|кадр №' "$out/report.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+            if [ $rc -eq 1 ]; then echo "::error file=$g::ГЛАЗ БОТА: новая визуальная поломка — см. лог, снимки в артефакте glaz-bota и rules/01-stil-i-grafika/GLAZ_BOTA.md"; fail=1
+            elif [ $rc -ne 0 ]; then echo "::warning file=$g::ГЛАЗ БОТА: игра не нарисовала картинку у бота или не уложилась в 20 минут — НЕ ПРОВЕРЕНО (код $rc)"; fi
+          done
+          exit $fail
+      - name: Снимки (кадр игры и обведённые находки)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: glaz-bota, path: glaz-out, if-no-files-found: ignore, retention-days: 14 }

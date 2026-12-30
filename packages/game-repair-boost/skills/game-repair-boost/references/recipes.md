@@ -2,7 +2,7 @@
 
 Имена разделов совпадают со ссылками в отчёте доктора.
 
-**Содержание.** Поломки: [errors](#errors) · [freeze](#freeze) · [black](#black) · [offline](#offline) · [gpu-lost](#gpu-lost). Мир и цель: [world-stuck](#world-stuck) · [checkpoint](#checkpoint) · [dialogue-triggers](#dialogue-triggers) · [player-settings](#player-settings) · [no-copies](#no-copies). Экран и ввод: [screen-lock](#screen-lock) · [screen-fit](#screen-fit) · [input-cancel](#input-cancel). Звук: [audio-iphone](#audio-iphone) · [audio-leak](#audio-leak). Видеокарта: [gpu-lights](#gpu-lights) · [gpu-shadows](#gpu-shadows) · [gpu-passes](#gpu-passes) · [gpu-draws](#gpu-draws) · [gpu-upload](#gpu-upload) · [gpu-pixels](#gpu-pixels) · [gpu-warm](#gpu-warm). Процессор: [cpu-hot](#cpu-hot) · [cpu-alloc](#cpu-alloc) · [loop-dt](#loop-dt) · [loop-double](#loop-double) · [loop-hidden](#loop-hidden) · [leak](#leak). Сверка: [compare](#compare).
+**Содержание.** Поломки: [errors](#errors) · [freeze](#freeze) · [black](#black) · [offline](#offline) · [gpu-lost](#gpu-lost). Мир и цель: [world-stuck](#world-stuck) · [checkpoint](#checkpoint) · [dialogue-triggers](#dialogue-triggers) · [player-settings](#player-settings) · [no-copies](#no-copies). Экран и ввод: [screen-lock](#screen-lock) · [screen-fit](#screen-fit) · [input-cancel](#input-cancel). Звук: [audio-iphone](#audio-iphone) · [audio-leak](#audio-leak). Видеокарта: [gpu-lights](#gpu-lights) · [gpu-shadows](#gpu-shadows) · [gpu-passes](#gpu-passes) · [gpu-draws](#gpu-draws) · [gpu-upload](#gpu-upload) · [gpu-pixels](#gpu-pixels) · [gpu-warm](#gpu-warm). Процессор: [cpu-hot](#cpu-hot) · [cpu-alloc](#cpu-alloc) · [loop-dt](#loop-dt) · [loop-double](#loop-double) · [loop-hidden](#loop-hidden) · [leak](#leak). Глаз (`visual.mjs`): [still](#still) · [shimmer](#shimmer) · [glitch](#glitch) · [dupes](#dupes) · [zfight](#zfight) · [copies](#copies) · [gl-errors](#gl-errors). Сверка: [compare](#compare).
 
 ---
 
@@ -254,6 +254,72 @@ document.addEventListener('visibilitychange', () => { paused = document.hidden; 
 - **Элементы страницы**: одна надпись меняется, а не создаётся новая.
 - **Память**: массивы следов, событий, трупов — с потолком; снять обработчики удалённых врагов.
 - Проверять рестартами: 5 раз начать заново, цифры возвращаются к исходным.
+
+## still
+Время в игре стояло, а картинка изменилась. Причины две: что-то зависит от `Math.random()` прямо при рисовании (мигающая лампа, прыгающая искра, видимость «через раз»), или анимация идёт по счётчику кадров (`frame++`), а не по времени. Лечение — всё, что меняется, считать от времени:
+```js
+// было: lamp.intensity = 1 + Math.random() * .4;   (60 разных значений в секунду = стробоскоп)
+const flick = t => .5 + .5 * Math.sin(t * 7.1) * Math.sin(t * 2.3 + 1.7);   // плавное «живое» мерцание
+lamp.intensity = 1 + .4 * flick(time);
+// случайность, но одна на отрезок времени: меняется 8 раз в секунду, а не каждый кадр
+const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+spark.visible = hash(Math.floor(time * 8)) > .3;
+```
+Зерно плёнки в шейдере — от `uTime`, а не от `Math.random()` в JS. Счётчик кадров → [loop-dt](#loop-dt).
+
+## shimmer
+Пятно на экране 5 раз за 20 кадров резко меняется туда-обратно. Это объект, который то есть, то нет, две поверхности, дерущиеся за глубину ([zfight](#zfight)), или рябь мелкого узора вдали. Открыть `shimmer-*.png`: красное — где мигает.
+- **То есть, то нет**: видимость не должна зависеть от кадра или случайности. Появление и исчезновение — плавно, прозрачностью за 0,2–0,4 с.
+- **Рябь узора вдали** (кирпич, решётка, трава, рельсы): включить mip-карты и анизотропию у текстуры, а дальний мелкий узор гасить по расстоянию.
+```js
+tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+// в шейдере: чем дальше, тем мягче узор — fwidth() знает, сколько узора приходится на точку экрана
+float w = fwidth(uv.x * 40.); float lines = smoothstep(.5 - w, .5 + w, fract(uv.x * 40.)); lines = mix(lines, .5, clamp(w * 2., 0., 1.));
+```
+- **Тонкие линии и провода** мерцают, когда тоньше точки экрана: рисовать их не тоньше 1,5 точки или гасить вдали.
+- **Ближняя плоскость камеры** `near` поднять (0,1 → 0,3–0,5): глубине станет хватать точности на весь мир.
+
+## glitch
+Один кадр между нормальными битый (другой вид, мусор) или пустой. На `glitch-*.png` три кадра: до, битый, после. Частые причины: камера или матрица на один кадр стала `NaN` или нулевой; кадр нарисован до загрузки или после потери видеокарты; рендер пропущен в одном из путей кода; два цикла рисуют по очереди разное ([loop-double](#loop-double)).
+```js
+// камера никогда не получает NaN: проверка перед рендером, иначе остаётся прошлый кадр
+if (![cam.position.x, cam.position.y, cam.position.z].every(Number.isFinite)) cam.position.copy(lastGoodCamPos); else lastGoodCamPos.copy(cam.position);
+renderer.render(scene, cam);   // рисовать каждый кадр по одному пути; «пропустить кадр» = не трогать холст
+```
+Вспышка молнии — не глитч: бот отличает общую смену света от сломанной картинки.
+
+## dupes
+Два одинаковых объекта стоят в одной точке: одна форма, один материал, одна матрица. Видно не больше, а рисуется вдвое, прозрачное темнеет, сверху — мерцание. Причина почти всегда: объект создаётся повторно (второй вызов `init`, повторная загрузка уровня, `scene.add` в цикле без удаления старого). Лечение — создавать один раз и при повторе переиспользовать:
+```js
+const spawned = new Map();                          // id → объект
+function place(id, make) { let o = spawned.get(id); if (!o) { o = make(); spawned.set(id, o); scene.add(o); } return o; }
+// при перезапуске уровня — убрать старое, а не добавить второе поверх
+function clearLevel() { for (const o of spawned.values()) { scene.remove(o); } spawned.clear(); }
+```
+Для `InstancedMesh`: у двух экземпляров одинаковая матрица — счётчик `count` не уменьшился после удаления. Свободные экземпляры прятать масштабом 0 (бот такие не считает).
+
+## zfight
+Одна и та же форма в одном месте с двумя разными непрозрачными материалами: поверхности дерутся за глубину и рябят полосами. Нужен один материал, или верхний слой со сдвигом:
+```js
+decal.material.polygonOffset = true; decal.material.polygonOffsetFactor = -1; decal.material.polygonOffsetUnits = -4;
+decal.material.depthWrite = false;   // наклейки, следы, лужи, разметка
+// или просто приподнять: decal.position.y += 0.01 * размер_сцены
+```
+Обводка «вывернутой оболочкой» (`side: BackSide` + сдвиг вершин) — не ошибка, бот её пропускает.
+
+## copies
+Новая копия появилась поверх старого объекта, а старый остался: сбитый столб и стоит, и лежит; сломанный ящик и целый, и обломки; подобранный предмет и в руке, и на земле. Причина: обломки или «падающая версия» создаются, а исходный объект не прячется. Лечение — в одной функции и спрятать, и создать:
+```js
+function knockDown(pole) {
+  if (pole.userData.down) return;                    // второй удар не делает второй копии
+  pole.userData.down = true; pole.visible = false;   // стоящий исчез…
+  const fallen = pole.clone(); fallen.visible = true; scene.add(fallen); animateFall(fallen);   // …лежащий появился
+}
+```
+Исходный объект физики тоже убрать из столкновений, иначе невидимый столб будет держать машину.
+
+## gl-errors
+Ошибки WebGL (`getError`), несобранные шейдеры и замечания webgl-lint. После такой ошибки кадр рисуется не до конца: чёрные пятна, пропавшие объекты, мусор на экране, а на iPhone — чёрный экран. Код ошибки: 1280 — неверное имя параметра, 1281 — неверное значение, 1282 — вызов не к месту (не та программа, удалённая текстура), 1286 — неполный кадровый буфер. Текст несобранного шейдера three.js пишет в консоль: чинить строку, на которую он показывает. Частые причины: текстура не степени двойки с повтором в WebGL1, `NaN` в uniform, пустой буфер, `texImage2D` с неверным форматом, использование удалённой текстуры.
 
 ## compare
 «Стало хуже» — сначала повторить замер: бот каждый раз играет чуть по-разному. Подтвердилось — отменить последнюю правку. «Рисуется намного меньше» — открыть `compare.mjs`: либо хорошая склейка, либо что-то исчезло. Проверить день и ночь, бой, даль, прозрачное, лица. Свет изменился после `suns` — подправить `rest.intensity`, а не цвета игры.

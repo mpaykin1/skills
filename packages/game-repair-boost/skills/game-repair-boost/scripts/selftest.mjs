@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Ловушки для самого доктора: здоровая игра обязана пройти, больная — упасть по каждой болезни, замёрзшая — не подвесить бота.
-import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const here = path.dirname(fileURLToPath(import.meta.url)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-')); let bad = 0;
 const run = (n, ...a) => { const out = path.join(tmp, n); const r = spawnSync('node', [path.join(here, 'doctor.mjs'), path.join(here, 'traps', n + '.html'), '--out', out, '--no-webkit', ...a], { encoding: 'utf8', timeout: 400000 }); let j = null; try { j = JSON.parse(fs.readFileSync(path.join(out, 'report.json'))); } catch {} return { code: r.status, j, log: r.stdout + r.stderr }; };
 const check = (ok, t) => { console.log((ok ? 'OK   ' : 'ЛОВУШКА ') + t); if (!ok) bad++; };
@@ -26,6 +26,17 @@ if (!only || only === 'eyes') { // скорость на разных экран
   put(false, true); const { playwright, serve } = await import('./lib.mjs'), srv = await serve(f), b = await playwright().chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] }), g = await c.newPage(); await g.goto(srv.url + '#rec'); await g.waitForTimeout(500); await g.tap('#play'); const spot = await g.evaluate(() => G.spot); for (let i = 0; i < 3; i++) { await g.waitForTimeout(400); await g.touchscreen.tap(200, 300); } await g.tap('[aria-label="Остановить запись"]'); await g.waitForTimeout(200);
   const j = path.join(tmp, 'запись.json'); fs.writeFileSync(j, await g.evaluate(() => navigator.clipboard.readText())); await b.close(); srv.close(); put(false); const w = go('watch.mjs', '--out', o, '--replay', j), T = JSON.parse(fs.readFileSync(path.join(o, 'просмотр.json'))).texts.map(t => t[1]), same = T.includes('Место ' + spot) && T.includes('Попал раз 3') && !T.includes('Попал раз 4'); check(same, 'запись живого игрока повторяется: то же место, те же три попадания'); show(same, w);
   if (only) { console.log(bad ? `ИТОГ: пропущено ${bad}` : 'ИТОГ: глаза бота исправны'); process.exit(bad ? 1 : 0); }
+}
+if (!only || only === 'visual') { // глаз бота: честная сцена (дождь, зерно, молния, едущая камера) проходит, каждая подложенная поломка поймана
+  const three = (() => { for (const r of [process.cwd() + '/', import.meta.url]) try { const f = path.join(path.dirname(createRequire(r).resolve('three')), 'three.module.js'); if (fs.existsSync(f)) return f; } catch {} return null; })();
+  if (!three) console.log('SKIP  визуальная проверка: нет three (npm i three@0.160.0)'); else {
+    const dir = path.join(tmp, 'vis'); fs.mkdirSync(dir); fs.copyFileSync(path.join(here, 'traps', 'visual.html'), path.join(dir, 'visual.html')); fs.copyFileSync(three, path.join(dir, 'three.module.js'));
+    const go = (bug, k) => { const o = path.join(tmp, 'vis-' + (bug || 'ok')), r = spawnSync('node', [path.join(here, 'visual.mjs'), path.join(dir, 'visual.html') + (bug ? '#bug=' + bug : ''), '--quick', '--out', o], { encoding: 'utf8', timeout: 400000 }); let m = {}; try { m = JSON.parse(fs.readFileSync(path.join(o, 'visual.json'))).metrics; } catch {} return { r, m }; };
+    const ok = go(''); check(ok.r.status === 0, 'честная сцена с дождём, зерном и молнией проходит'); if (ok.r.status) console.log(ok.r.stdout + ok.r.stderr);
+    for (const [bug, keys] of [['flicker', ['shimmerPct', 'stillPct', 'glitches']], ['zfight', ['shimmerPct', 'zfight']], ['zsame', ['zfight']], ['glitch', ['glitches']], ['black', ['glitches']], ['dupe', ['dupes']], ['pole', ['copies']], ['glerror', ['glErrors']], ['shader', ['shaderFails']]]) {
+      const x = go(bug), LIM = { stillPct: 5, shimmerPct: 0.3 }, hit = keys.some(k => x.m[k] > (LIM[k] ?? 0)); check(x.r.status === 1 && hit, 'визуальная проверка поймала: ' + bug); if (!(x.r.status === 1 && hit)) console.log(x.r.stdout + x.r.stderr); }
+  }
+  if (only) { console.log(bad ? `ИТОГ: пропущено ${bad}` : 'ИТОГ: глаз бота исправен'); process.exit(bad ? 1 : 0); }
 }
 if (only === 'portal') { console.log(bad ? `ИТОГ: пропущено ${bad}` : 'ИТОГ: площадка и случаи исправны'); process.exit(bad ? 1 : 0); }
 { // эталон: полный отчёт проходит, испорченный — падает по каждой причине
