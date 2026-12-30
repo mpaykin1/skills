@@ -1,0 +1,7 @@
+# Rebuild source-only R3 overlay
+Only code, licenses and metrics; no source/generated model/texture/HTML data. Exact owner-approved Violet8.html is private input. Verify W_HERO SHA record first.
+1. In src install pinned package dependencies (Three 0.160.0, esbuild 0.25.12). Copy authorized private Violet8.html into work dir; copy Three examples/jsm/libs/draco/gltf/draco_decoder.js to draco_decoder.cjs for Node CommonJS wrapper.
+2. Run python extract.py and node decode.cjs for verified Draco, original color and detail streams plus decoded POS/UV/index. Retain privately.
+3. Supply native meshoptimizer simplify library supporting meshopt_simplifyWithAttributes vertex locks/weights and codec library meshoptimizer 0.18 matching Three decoder. Set MESHOPT_SIMPLIFY_LIBRARY and MESHOPT_CODEC_LIBRARY to approved compiled shared libraries. Run python simplify.py and python codec.py to create asset module privately; never commit generated asset to public Git.
+4. Run node audit.mjs, node audit-mesh.mjs, node shoulder-audit.mjs. CPU preview optional: python preview.py makes raster texture privately; compile raster.cpp using C++17; node cpu-preview.mjs writes binary raster input.
+5. Copy Three-LICENSE and FFLATE-LICENSE from ../licenses into packing work dir; run npx esbuild viewer.mjs --bundle --minify --format=iife --platform=browser --outfile=viewer.js; python pack.py. This produces private Archivist4.html. Browser tests required separately.
