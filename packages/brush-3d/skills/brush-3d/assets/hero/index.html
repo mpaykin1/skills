@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Герой из эскиза</title>
+<meta name="claude:search" content="Герой из эскиза: лист рисунков персонажа (спереди, сбоку, три четверти) превращается в живого 3D-героя прямо в браузере. Рыцарь-тварь в шипастой броне дышит, ходит, бьёт когтями и рычит; рваный плащ догоняет тело, линии рисунка лежат на модели как тушь. Можно загрузить свой эскиз.">
+<style>
+:root{--ink:#e8e2d6;--glass:rgba(20,26,30,.6);--edge:rgba(230,210,180,.16);--am:#ffb35c;--cy:#7fd8ee}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:radial-gradient(120% 80% at 50% 70%,#26303a 0%,#11171c 60%,#080b0e 100%);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.btn{position:relative;width:50px;height:50px;border-radius:50%;border:1px solid var(--edge);background:radial-gradient(120% 120% at 30% 25%,rgba(120,110,95,.4),var(--glass) 60%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.5);transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,color .3s,border-color .3s;touch-action:none}
+.btn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.btn:active{transform:scale(.9)}
+.btn.on{color:#160c05;border-color:rgba(255,179,92,.75);background:radial-gradient(120% 120% at 30% 25%,#ffe6c2,var(--am) 55%,#9c4f18);box-shadow:0 0 20px rgba(255,150,70,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.off{opacity:.35}
+.col{position:fixed;display:flex;gap:12px;z-index:3}
+#tl{top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left))}
+#tr{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
+#acts{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));padding:7px;border-radius:34px;background:rgba(8,10,12,.35);border:1px solid rgba(230,210,180,.08)}
+#menu{position:fixed;z-index:6;top:0;right:0;bottom:0;width:min(360px,92vw);padding:calc(16px + env(safe-area-inset-top)) 18px 22px;background:linear-gradient(180deg,rgba(18,20,22,.96),rgba(10,11,13,.97));border-left:1px solid var(--edge);transform:translateX(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.25,1),visibility 0s .35s;overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#menu.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+#menu h2{font-size:17px;font-weight:600;margin:6px 0 10px;color:#f3ead9}
+#menu h3{font-size:13px;font-weight:600;color:var(--am);margin:18px 0 8px}
+#menu p,#menu li{font-size:14px;color:#cfccc4}
+#menu ul{padding-left:18px}
+#menu .act{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin:6px 0;border-radius:14px;border:1px solid var(--edge);background:rgba(60,55,48,.4);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+#menu .act svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--am);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#menu .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+#flash{position:fixed;z-index:7;left:50%;top:calc(74px + env(safe-area-inset-top));width:54px;height:54px;margin-left:-27px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;background:rgba(10,12,14,.75);border:1px solid var(--edge)}
+#flash.show{opacity:1;transform:none}
+#flash svg{width:30px;height:30px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#flash.ok svg.ok{display:block;stroke:#9fe6a0}#flash.ok svg.bad{display:none}
+#flash.bad svg.bad{display:block;stroke:#ff8a6a}#flash.bad svg.ok{display:none}
+#hint{position:fixed;z-index:2;left:50%;top:58%;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none;opacity:0;transition:opacity .6s}
+#hint.show{opacity:.9;animation:fing 2.2s ease-in-out infinite}
+#hint svg{width:70px;height:70px;fill:rgba(232,226,214,.85);stroke:#0b1115;stroke-width:1;filter:drop-shadow(0 0 10px rgba(255,170,90,.6))}
+@keyframes fing{0%{transform:translate(70px,0) rotate(6deg)}45%{transform:translate(-70px,0) rotate(-8deg)}55%{transform:translate(-70px,0) rotate(-8deg)}100%{transform:translate(70px,0) rotate(6deg)}}
+#file{position:fixed;left:-9999px;opacity:0}
+@media (max-width:420px){.btn{width:46px;height:46px}.btn svg{width:25px;height:25px}#acts{gap:9px}}
+@media (prefers-reduced-motion:reduce){#hint.show{animation:none}.btn{transition:none}}
+</style>
+<!-- Библиотеки: three@0.187.0 (MIT) с CDN; для артефакта Claude — своя сборка hero-vendor.js рядом (см. assets/build). -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M12 17v-7M9 12.5 12 9.5l3 3"/></symbol>
+<symbol id="i-idle" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M8 10l4-2 4 2M10 21l2-7 2 7"/><path d="M4 9c-1.3 1.8-1.3 4.2 0 6M20 9c1.3 1.8 1.3 4.2 0 6" opacity=".6"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M12.5 7 10 13l3 3 1 5M10 13l-3 7M11.5 8.5 16 11M11.5 8.5 7.5 11"/><path d="M3 22h18" opacity=".5"/></symbol>
+<symbol id="i-claw" viewBox="0 0 24 24"><path d="M5 20C8 14 9 8 8 3M10 20c3-6 4-12 3-17M15 20c3-5 4-10 3-15"/><path d="M4 21h16" opacity=".5"/></symbol>
+<symbol id="i-roar" viewBox="0 0 24 24"><path d="M4 10c2-4 6-6 9-5l7 2-3 3 3 3-7 1c-3 1-7-1-9-4"/><path d="M11 9.5l1.5 2 1.5-2" /><circle cx="9" cy="8" r=".8"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/></symbol>
+<symbol id="i-glb" viewBox="0 0 24 24"><path d="m12 2 8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11v9M4 6.5l8 4.5 8-4.5"/><path d="M12 23v-3" opacity=".5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 64 64"><path d="M26 30V10a4 4 0 0 1 8 0v18l2-2a4 4 0 0 1 6 0l2 2a4 4 0 0 1 6 0l1 1a4 4 0 0 1 6 1v14c0 9-6 16-16 16h-4c-7 0-11-4-15-10l-7-11a4 4 0 0 1 6-5z"/></symbol>
+</svg>
+<div id="stage"></div>
+<div class="col" id="tl"><button class="btn" id="upBtn" aria-label="Загрузить свой эскиз"><svg><use href="#i-up"/></svg></button></div>
+<div class="col" id="tr"><button class="btn" id="menuBtn" aria-label="Меню"><svg><use href="#i-menu"/></svg></button></div>
+<div class="col" id="acts">
+  <button class="btn on" data-s="idle" aria-label="Дыхание"><svg><use href="#i-idle"/></svg></button>
+  <button class="btn" data-s="walk" aria-label="Ходьба"><svg><use href="#i-walk"/></svg></button>
+  <button class="btn" data-s="attack" aria-label="Удар когтями"><svg><use href="#i-claw"/></svg></button>
+  <button class="btn" data-s="roar" aria-label="Рёв"><svg><use href="#i-roar"/></svg></button>
+</div>
+<input type="file" id="file" accept="image/*">
+<div id="flash"><svg class="ok" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg><svg class="bad" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+<div id="hint"><svg><use href="#i-hand"/></svg></div>
+<aside id="menu">
+  <button class="btn x" id="menuX" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  <h2>Герой из эскиза</h2>
+  <p>Лист рисунков (спереди, сбоку, три четверти) становится живым 3D-героем: контуры читаются прямо в браузере, броня собирается из пластин, линии рисунка лежат на модели как тушь.</p>
+  <h3>Как управлять</h3>
+  <ul>
+    <li>Палец или мышь по экрану — повернуть героя.</li>
+    <li>Быстрый взмах влево или вправо — следующее движение.</li>
+    <li>Значки внизу: дыхание, ходьба, удар когтями, рёв. Клавиши 1–4 и стрелки.</li>
+    <li>Значок с листом слева вверху — загрузить свой эскиз (лучше всего чёрные линии на белом, виды рядом: спереди, сбоку).</li>
+  </ul>
+  <h3>Что прочитано с листа</h3>
+  <p id="info">—</p>
+  <button class="act" id="sndBtn"><svg><use href="#i-snd"/></svg><span>Звук вкл/выкл</span></button>
+  <button class="act" id="glbBtn"><svg><use href="#i-glb"/></svg><span>Скачать героя (.glb со скелетом)</span></button>
+  <h3>Открытый код</h3>
+  <p>three.js 0.187.0 (MIT). Остальное написано заново для этой страницы.</p>
+</aside>
+<script type="module" src="./hero.js"></script>
+</body>
+</html>
