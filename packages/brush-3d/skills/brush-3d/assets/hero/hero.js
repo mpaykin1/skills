@@ -262,11 +262,15 @@ function sheetTexture(img) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
-function makeHero(img) {
-  const { g, w, h } = sheetToGray(img);
-  const sheet = readSheet(g, w, h); const d = analyzeFigure(sheet); d.sheetW = w; d.sheetH = h;
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));   // тяжёлую работу — по кадрам, без долгой остановки картинки
+async function makeHero(img) {
+  const { g, w, h } = sheetToGray(img); await nextFrame();
+  const sheet = readSheet(g, w, h); await nextFrame();
+  const d = analyzeFigure(sheet); d.sheetW = w; d.sheetH = h;
   if (!d.ok || !d.trunk || d.trunk.length < 20) return false;
-  const ey = findEyes(sheet, d); const built = buildHero(d, ey);
+  await nextFrame();
+  const ey = findEyes(sheet, d); const built = buildHero(d, ey); await nextFrame();
+  const tex = sheetTexture(img); renderer.initTexture?.(tex); await nextFrame();
   // убрать старого
   if (mesh) { heroRoot.remove(mesh, outline, cloakMesh, eyes); mesh.geometry.dispose(); cloakMesh.geometry.dispose(); eyes.geometry.dispose(); HU.tSheet.value?.dispose(); }
   D = d; H = built; sheetInfo = { views: sheet.views.length, warnings: d.warnings };
@@ -278,7 +282,7 @@ function makeHero(img) {
   const f = d.map.front; HU.uFM.value.set(1 / (f.s * w), (f.x0 + f.cx) / w, -1 / (f.s * h), (f.y0 + f.bot) / h);
   if (d.map.side) { const s = d.map.side; HU.uSM.value.set(s.dir / (s.s * w), (s.x0 + s.zc) / w, -1 / (s.s * h), (s.y0 + s.bot) / h); HU.uHasSide.value = 1; } else HU.uHasSide.value = 0;
   HU.uPaper.value = Math.min(1, (sheet.T / .62) / 255);
-  HU.tSheet.value = sheetTexture(img);
+  HU.tSheet.value = tex;
   // плащ: длины полос по силуэту (спереди — до колен, по бокам и сзади — ниже)
   const knee = (built.legs.L.kneeY), top = built.skirtTop;
   cloak = new Cloak(built, { strips: PHONE ? 16 : 20, flare: .7, lenFront: (top - knee) * 1.05, lenSide: (top - knee) * 1.45, lenBack: (top - knee) * 1.75 }, rng(11));
@@ -400,7 +404,7 @@ addEventListener('keydown', e => { const k = e.key; if ('1234'.includes(k) && k)
 $('upBtn').addEventListener('click', () => { audio(); $('file').click(); });
 $('file').addEventListener('change', e => { const f = e.target.files?.[0]; if (!f) return; const url = URL.createObjectURL(f); loadSheet(url, true).finally(() => URL.revokeObjectURL(url)); e.target.value = ''; });
 function loadSheet(url, user) {
-  return new Promise(res => { const img = new Image(); img.onload = () => { const ok = makeHero(img); if (ok) { placePaper(); uiInfo(); } flash(ok ? 'ok' : 'bad'); res(ok); }; img.onerror = () => { flash('bad'); res(false); }; img.src = url; });
+  return new Promise(res => { const img = new Image(); img.onload = async () => { const ok = await makeHero(img); if (ok) { placePaper(); uiInfo(); } flash(ok ? 'ok' : 'bad'); res(ok); }; img.onerror = () => { flash('bad'); res(false); }; img.src = url; });
 }
 function flash(kind) { const t = $('flash'); t.className = 'show ' + kind; clearTimeout(flash.t); flash.t = setTimeout(() => t.className = '', 1600); }
 // меню ☰

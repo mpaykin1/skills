@@ -21,7 +21,7 @@ try {
   console.log('webgl2', await js('const c=document.createElement("canvas");return !!c.getContext("webgl2")'), 'ready', await js('return [__hero.frames(), __hero.info()]'));
   for (const st of ['idle', 'walk', 'attack', 'roar']) { await js('__hero.setState(arguments[0])', [st]); await wait(2200); await shot('wk-' + st); }
   // свой эскиз: тот же лист как «загруженный»
-  console.log('upload', await js('const d=arguments[arguments.length-1]; return 1'), await W3('POST', S + '/execute/async', { script: 'const done=arguments[arguments.length-1]; __hero.loadSheet("./rycar-eskiz.webp", true).then(done)', args: [] }));
+  console.log('upload', await js('const d=arguments[arguments.length-1]; return 1'), await W3('POST', S + '/execute/async', { script: 'const done=arguments[arguments.length-1]; __hero.loadSheet("rycar-eskiz.webp", true).then(done)', args: [] }));
   await wait(3000);
   await js('const c=document.querySelector("#stage canvas"); (c.getContext("webgl2")||c.getContext("webgl")).getExtension("WEBGL_lose_context").loseContext(); return 1');
   await wait(3000); await shot('wk-lost');
