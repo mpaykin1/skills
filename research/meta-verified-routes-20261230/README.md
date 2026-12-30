@@ -1,0 +1,2 @@
+# META verified routes, 30 Dec 2026
+This record references separately executed, guarded, source-only evidence branches. It is a routing aid, not runtime execution or performance proof. Keep exact current owner source and use actual relevant skill, then native regression. Frame Warp production remains HOLD; voxel R1 variable LOD and physical actor collisions open; Blood build-only pack optional when smaller and decoded exact. See numbered source-only PRs.
