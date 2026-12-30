@@ -1,0 +1,35 @@
+--- exact-triple-entry-tail.mjs
++++ entry-tail.mjs
+@@ -371,6 +371,19 @@
+  state.kioskStudyTransfer={source:'K4-microprofile',guard:kioskK4Guard,mode:kioskStudy?'candidate-available':'HOLD: inherited L12 or actual R2 source changed; exact R18-R2 baseline retained',visibility:kioskR2Visibility.probe()};
+  state.kioskStudyTransfer.reflection=bindKioskR2Reflection(reflectionSources,kioskStudy);
+  window.kioskStudyMode=v=>{if(!kioskStudy)throw Error('K4 inherited physical source HOLD');kioskStudy.set(!!v);kioskR2Visibility.set(!!v);state.kioskStudyTransfer.visibility=kioskR2Visibility.probe();reflectionSources.prepare();water.userData.initWater();water.userData.invalidate();};window.kioskStudyProbe=()=>kioskStudy?kioskStudy.probe():state.kioskStudyTransfer;window.kioskStudyLight=on=>{if(!kioskStudy)throw Error('K4 inherited physical source HOLD');kioskStudy.optics(!!on);water.userData.invalidate();};if(kioskStudy)motionObjects.push(kioskStudy);
++ // Exact original source frame remains present for cold OFF. Stage ONLY the repaired frame group on a detached clone.
++ const c24OrigFrame=tram.children.find(g=>g.isGroup&&g.name.includes('/ frame and actual doors'));
++ const c24Old=[];c24OrigFrame.traverse(o=>{if(o.isMesh&&o.position.x>1&&((o.name==='door sliding guide track'&&o.position.y>1.5)||o.name==='door leaf top'))c24Old.push(o)});
++ if(c24Old.length!==2)throw Error('manifested C24 old source anchor count changed');
++ const c24Copy=tram.clone(true);const c24OnSrc=installTramGuideC24(T,c24Copy,tramM,{enabled:true});
++ const c24AltFrame=c24Copy.children.find(g=>g.isGroup&&g.name===c24OrigFrame.name);
++ c24Copy.updateMatrixWorld(true);const c24NewColliders=c24OnSrc.group.children.map(o=>({userData:{aabb:new T.Box3().setFromObject(o,true)}}));
++ if(!new URLSearchParams(location.search).has('unbatched'))compactAsset(T,mergeGeometries,c24AltFrame,new Set(),N===512);
++ c24AltFrame.removeFromParent();let c24On=false;const c24Proof=c24OnSrc.probe();
++ const c24OldColliderIndices=c24Old.map(o=>colliders.indexOf(o));
++ const c24Stats=()=>({enabled:c24On,source:c24Proof,oldVisible:c24OrigFrame.visible,activeAlternative:c24AltFrame.parent===tram,alternativeTriangles:(()=>{let n=0;c24AltFrame.traverse(o=>{if(o.isMesh&&visibleTree(o))n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});return n})(),route:state.route});
++ window.tramGuideProbe=c24Stats;
++ window.tramGuideMacroTarget=()=>{tram.updateMatrixWorld(true);const p=new T.Vector3(1.420,1.968,2.76).applyMatrix4(tram.matrixWorld),e=new T.Vector3(1.87,2.045,2.82).applyMatrix4(tram.matrixWorld),d=p.clone().sub(e);return{p:p.toArray(),camera:[1.15,e.toArray(),[Math.atan2(d.x,-d.z),Math.atan2(d.y,Math.hypot(d.x,d.z))]]};};
+  root.updateMatrixWorld(true);state.assetIntegration={base:'1d07e64608ad55fd660d6b4898c7c8f73f358f35',clock:{contract:clockBuild.contract,stats:clockBuild.stats,materialManifest:clockBuild.materialManifest,terrainContact:state.clockTerrainContact},tram:auditAsset(T,tram,'tram'),kiosk:auditAsset(T,kiosk,'kiosk'),kioskLamp:{anchor:kioskBuild.lamp.position.toArray(),world:kioskBuild.light.getWorldPosition(V(0,0,0)).toArray(),emitterNames:kioskBuild.emitters.map(o=>o.name),transmissionScatterMaterialCount:kioskTransmittedGlow.size,sourceLight:kioskBuild.light.name},preservedOtherProps:'R6 tram/kiosk exact modules; R7 replaces clock and skyline only; no duplicate dressing'};
+  for(const x of colliders)x.userData.aabb=new T.Box3().setFromObject(x);state.route=sampleRoute();state.plateStats=surf.map(topology);state.surfaceDigest=surfaceDigest();state.materials=24;state.materialUse={};root.traverse(o=>{if(o.isMesh){const name=o.material?.name||'protected original (glass/brass/special)';state.materialUse[name]=(state.materialUse[name]||0)+1}});if(!new URLSearchParams(location.search).has('unbatched')){for(const o of pickRoots)if(o!==tram&&o!==kiosk&&o!==fallenClock&&!o.userData.roofFabric&&!o.name.startsWith('Hanging'))mergeStaticRoot(o);
+  state.assetIntegration.batches={tram:compactAsset(T,mergeGeometries,tram,componentRoots,N===512),kiosk:compactAsset(T,mergeGeometries,kiosk,componentRoots,N===512),clock:compactAsset(T,mergeGeometries,fallenClock,componentRoots,N===512)};}if(!new URLSearchParams(location.search).has('city-unbatched'))state.cityBatch=batchDistantCity();else state.cityBatch={objects:0,before:0,after:0,triangles:0};state.staticBatch=staticBatch;
+@@ -406,6 +419,12 @@
+  window.capitalProbe=()=>({enabled:capitalOn,selected:capital.chosen.map(q=>({owner:q.r.owner,kind:q.r.kind,old:q.r.oldTriangles,on:q.r.newTriangles})),batches:Array.from(capitalAlt).filter(([o,q])=>q.spansOff).map(([o,q])=>({name:o.name,actual:(o.geometry.index?.count??o.geometry.attributes.position.count)/3,off:(q.off.index?.count??q.off.attributes.position.count)/3,on:(q.on.index?.count??q.on.attributes.position.count)/3,visible:o.visible,correct:o.geometry===expectedCapital(o,q),currentSpans:cityBatchMeta.get(o)?.length})),intradosProtected:intradosProbe().batches.every(q=>q.currentCorrect)});
+  const capitalDefault=!new URLSearchParams(location.search).has('capital-base'),quayDefault=!new URLSearchParams(location.search).has('quay-base'),corniceDefault=!new URLSearchParams(location.search).has('cornice-base');
+  if(capitalDefault||quayDefault||corniceDefault)window.tripleMode(capitalDefault,quayDefault,corniceDefault);
++ window.tramGuideMode=on=>{on=!!on;if(on===c24On)return c24Stats();c24On=on;
++ if(on){c24OrigFrame.visible=false;tram.add(c24AltFrame);componentRoots.add(c24AltFrame);for(const o of c24Old){const i=colliders.indexOf(o);if(i>=0)colliders.splice(i,1)}for(const o of c24NewColliders)colliders.push(o);}
++ else{c24AltFrame.removeFromParent();componentRoots.delete(c24AltFrame);c24OrigFrame.visible=true;for(const o of c24NewColliders){const i=colliders.indexOf(o);if(i>=0)colliders.splice(i,1)}for(let k=0;k<c24Old.length;k++)if(c24OldColliderIndices[k]>=0&&!colliders.includes(c24Old[k]))colliders.splice(c24OldColliderIndices[k],0,c24Old[k]);}
++ root.updateMatrixWorld(true);state.route=sampleRoute();reflectionSources.prepare();water.userData.initWater();water.userData.invalidate();return c24Stats();};
++ if(!new URLSearchParams(location.search).has('tram-guide-base'))window.tramGuideMode(true);
++
+ 
+  reflectionSources.prepare();
+  water.userData.initWater();state.previewReady=true;look();

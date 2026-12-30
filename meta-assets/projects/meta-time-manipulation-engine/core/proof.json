@@ -1,0 +1,120 @@
+{
+  "runtime": "v24.24.0",
+  "tests": 10,
+  "results": [
+    {
+      "name": "lossless XOR typed data, 100 deterministic trials, malformed packets reject",
+      "result": "PASS",
+      "raw": 409600,
+      "encoded": 15667
+    },
+    {
+      "name": "actual 3D physics, rewind/branch replay, identity lifetimes and exact SHA256",
+      "result": "PASS",
+      "comparedHashes": 190,
+      "end": {
+        "oldestTick": 0,
+        "tick": 100,
+        "newestTick": 100,
+        "frames": 101,
+        "bytes": 19139,
+        "rawBytes": 41608,
+        "branch": 0,
+        "rate": 1,
+        "error": null
+      },
+      "final": {
+        "oldestTick": 0,
+        "tick": 100,
+        "newestTick": 100,
+        "frames": 101,
+        "bytes": 19139,
+        "rawBytes": 41608,
+        "branch": 1,
+        "rate": 1,
+        "error": null
+      },
+      "floorContacts": 1020,
+      "pairContacts": 4,
+      "impulses": 4,
+      "contactChecks": 942
+    },
+    {
+      "name": "independent local clocks: slow, accelerate, freeze, reverse plus deterministic rates",
+      "result": "PASS",
+      "wallTicks": 30,
+      "localTicks": [
+        10,
+        20,
+        10
+      ],
+      "floorContacts": 2,
+      "pairContacts": 2,
+      "impulses": 2,
+      "contactChecks": 289
+    },
+    {
+      "name": "collision-safe transactional restore: outside obstacle blocks historical transform",
+      "result": "PASS",
+      "floorContacts": 0,
+      "pairContacts": 0,
+      "impulses": 0,
+      "contactChecks": 104,
+      "restoredTick": 0
+    },
+    {
+      "name": "scope isolation detects and rolls back illegal host mutation",
+      "result": "PASS",
+      "error": "out-of-zone mutation"
+    },
+    {
+      "name": "ring eviction rebases keyframes; global budget prevents oversized history",
+      "result": "PASS",
+      "peak": 4500,
+      "checked": 27,
+      "historyA": {
+        "oldestTick": 132,
+        "tick": 150,
+        "newestTick": 150,
+        "frames": 19,
+        "bytes": 2892,
+        "rawBytes": 7828,
+        "branch": 0,
+        "rate": 1,
+        "error": "tick outside retained history"
+      },
+      "historyB": {
+        "oldestTick": 68,
+        "tick": 75,
+        "newestTick": 75,
+        "frames": 8,
+        "bytes": 1497,
+        "rawBytes": 3296,
+        "branch": 0,
+        "rate": 0.5,
+        "error": null
+      }
+    },
+    {
+      "name": "incoming input and returned echo copies; branch truncates future only upon actual advance",
+      "result": "PASS",
+      "branch": 1
+    },
+    {
+      "name": "overlapping IDs, oversized input, exact restore mismatch, poisoned rollback",
+      "result": "PASS",
+      "oversizedRejected": true,
+      "fatalFailsClosed": true
+    },
+    {
+      "name": "variable snapshot lengths and retained history roundtrip",
+      "result": "PASS",
+      "checks": 19
+    },
+    {
+      "name": "restore corrupts exactly once: transaction catches hash mismatch and restores host",
+      "result": "PASS",
+      "contained": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+--- ../drowned-city-reference-round14/entry-head.mjs	2026-12-28 01:47:23.064479926 +0400
++++ entry-head.mjs	2026-12-28 02:56:25.045314049 +0400
+@@ -21,3 +21,5 @@
+ import {installArcadeMasonryLayers} from './arcade-masonry-layer.mjs';
+ 
+ import {createClockComposition,CLOCK_PLACEMENT,clockLocalIdentity} from './clock-composition.mjs';
++
++import {installHangingCableSource} from './hanging-cable-source.mjs';
+--- ../drowned-city-reference-round14/entry-tail.mjs	2026-12-28 01:47:50.389857155 +0400
++++ entry-tail.mjs	2026-12-28 02:56:25.046512536 +0400
+@@ -222,6 +222,9 @@
+    state.clockComposition.finalMasonryCheck={selected:actual,old,unchangedSelectedPose:JSON.stringify(actual.pose.position)===JSON.stringify(selectedOriginal.position),scope:'actual post-masonry original support triangles; selected final physical pose, old narrow collision negative only in QA'};
+    finalClockCheck.dispose();
+  }
++ const cableSource=installHangingCableSource(T,root,materials,{addProp,colliders,legacy,enabled:!new URLSearchParams(location.search).has('cable-base')});
++ state.cableSource=cableSource.probe();window.cableProbe=()=>cableSource.probe();
++ window.cableScreenProbes=()=>{let r=[];root.updateMatrixWorld(true);for(let g of cableSource.roots)g.traverse(o=>{if(!o.isMesh)return;let a=o.geometry.attributes.position;for(let i=0;i<a.count;i+=Math.max(1,Math.floor(a.count/25))){let x=V().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).project(camera);if(x.z<1&&Math.abs(x.x)<1&&Math.abs(x.y)<1)r.push({name:g.name,x:(x.x*.5+.5)*innerWidth,y:(.5-x.y*.5)*innerHeight})}});return r};
+  const sampleRoot=new T.Group(),legacySamples=new Map();root.updateMatrixWorld(true);
+  for(const g of legacyGroups)g.traverse(o=>{if(!o.isMesh||!o.material?.userData?.std08)return;const role=o.material.userData.std08.role,bb=new T.Box3().setFromObject(o,true),d=bb.getSize(new T.Vector3()).length(),ctr=bb.getCenter(new T.Vector3()),target=role==='roof-iron'||role==='roof-glass'?1.0:.45;const near=role.startsWith('rail-')||role==='limestone'||role==='mortar';const score=Math.abs(Math.log(Math.max(d,.01)/target))+(near?Math.min(2,Math.abs(ctr.y-.225)):0)+.005*Math.abs(ctr.z-3);let v=legacySamples.get(role);if(!v||score<v.score){const q=o.clone(false);q.applyMatrix4(o.parent.matrixWorld);q.name='STD08 source '+role+' / '+o.name;v?.mesh.removeFromParent();sampleRoot.add(q);legacySamples.set(role,{mesh:q,score,owner:g.name,source:o.name,bounds:{min:bb.min.toArray(),max:bb.max.toArray()},vertices:o.geometry.attributes.position.count});}});
+  window.legacySample=(role)=>{const v=legacySamples.get(role);if(!v)return null;sampleRoot.updateMatrixWorld(true);startInspect({object:v.mesh,faceIndex:0},v.mesh);draw(lastTime,0);return{...v,mesh:undefined,sourceDigest:window.weatherRestProbe(),dist:inspect.dist};};

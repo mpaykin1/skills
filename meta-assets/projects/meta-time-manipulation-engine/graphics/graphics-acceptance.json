@@ -1,0 +1,215 @@
+{
+  "schema": "META-time-graphics-acceptance-v1",
+  "scope": "actual source observed vs original target; not art parity",
+  "statusLegend": [
+    "SOURCE_ONLY",
+    "CPU_SCOPED_PASS",
+    "NATIVE_SCOPED_PASS",
+    "NEEDS_REWORK",
+    "BLOCKED",
+    "OWNER_ACCEPTED"
+  ],
+  "criteria": [
+    {
+      "id": "TG01",
+      "source": "FPP",
+      "sourceObserved": "75° perspective + resize; solid puzzle rooms",
+      "targetGate": "Real landscape/portrait route with camera FOV stable; no camera penetration; touch input functional",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG02",
+      "source": "FPP",
+      "sourceObserved": "Textured Phong rooms, active ambient .7; spotlight block disabled",
+      "targetGate": "Local independent lights, directional normal response and true occlusion A/B; no global tint",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG03",
+      "source": "Doom3",
+      "sourceObserved": "Projected light/falloff and bump/diffuse/specular",
+      "targetGate": "Independent physical materials, linear/sRGB correct; 3 light positions, independent light response",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG04",
+      "source": "Doom3",
+      "sourceObserved": "Light-linked surfaces and stencil shadows",
+      "targetGate": "Blocked/unblocked source rays, closed geometric casters, contact shadows; no overlay",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG05",
+      "source": "Doom3",
+      "sourceObserved": "Material stages and decals",
+      "targetGate": "Original localized 3-scale wear and independent roughness/normal; outside mask exact",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG06",
+      "source": "TimeFall",
+      "sourceObserved": "Parallax .8 vs other layers; 14 mid-sprites/3 source silhouettes",
+      "targetGate": "3 real world depth bands, 2 related camera views, foreground/mid/far and real geometry",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG07",
+      "source": "FPP",
+      "sourceObserved": "Echo MeshPhong .4, time UI",
+      "targetGate": "Real replay-input echo, depth-correct translucent surface, distinct mode/trajectory; no duplicate ID",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG08",
+      "source": "TimeFall",
+      "sourceObserved": "Idle/Run source sprite clips",
+      "targetGate": "Source-approved skeletal/walk clips, fixed-tick phase, no foot sliding or idle half-bent knees",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG09",
+      "source": "TimeFall",
+      "sourceObserved": "Alternate scene travel retains x/y",
+      "targetGate": "Transactional continuity incl validity, existence and orientation; exact retained state",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG10",
+      "source": "Rewinder",
+      "sourceObserved": "Property history and rewind accumulator",
+      "targetGate": "Exact state bytes at retained frames; fixed tick independent render FPS",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG11",
+      "source": "Delta",
+      "sourceObserved": "Physics records, quantized deltas, suspension",
+      "targetGate": "Exact bounded history incl geometry/animation/visibility/VFX; no quantization drift",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG12",
+      "source": "XR",
+      "sourceObserved": "CC0 source mesh 5 fingers / 26 joints",
+      "targetGate": "Original mesh/weights retained, all 26 joints, finite normalized weights within 1e-5",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "proof/glb-exact-audit.json: 1764 distinct vertices mapped, all3052 triangle winding, all26 joints, source max P67nm, UV exact, weights1.2e-7, target normalized weight sum error1.12e-7; source normal discrepancy3.23e-4; native pending"
+      ]
+    },
+    {
+      "id": "TG13",
+      "source": "XR",
+      "sourceObserved": "19 tracked source rotations per pose",
+      "targetGate": "Exact licensed pose rotations, continuous interpolation, zero unintended self-intersections",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "proof/official-pose-envelope.json: 10/16 source transitions at51 samples clear; rejected Grip401 and PinchLarge246 end hits",
+        "proof/mesh-report-r2.json: selected full licensed Grip2/PinchFlat + rest 363 BVH samples zero nonadjacent intersections",
+        "proof/gltf-animation-exact.json: 242 GLB CPU samples match source at <80nm; native game pending"
+      ]
+    },
+    {
+      "id": "TG14",
+      "source": "owner visual",
+      "sourceObserved": "Natural glove and forearm connection",
+      "targetGate": "No wrist gap in six views, cuff attaches actual wrist, all fingers deform; no rigid proxies",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "proof/assembly-contact.json: all60 intended fixed components within connected support graph (77 edges), 93 dynamic hand-cuff tests 0 unintended beyond wrist -13mm; 69 fixed component intersection pairs explicitly logged, semantic review not completed",
+        "six R2 CPU renders; real first-person native activation pending"
+      ]
+    },
+    {
+      "id": "TG15",
+      "source": "owner visual",
+      "sourceObserved": "Detailed black textile and worn metal",
+      "targetGate": "Cloth/steel/brass PBR differentiated, original weave/normal/roughness, macro evidence",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "materials.py produces original 8 textures 512px, three-scale steel/grain/corrosion, dark weave, independent roughness and normal; R2 six Cycles CPU frames incl macro",
+        "not artistic approval or in-game light"
+      ]
+    },
+    {
+      "id": "TG16",
+      "source": "owner visual",
+      "sourceObserved": "Complex physical equipment",
+      "targetGate": "Original layered asymmetrical device, closed bevel panels, zero boundary/nonmanifold/degenerate, positive volume",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "proof/mesh-report-r2.json: 60 layered custom meshes,24376 tris,0 boundaries/nonmanifold/degen/negative volume",
+        "proof/assembly-contact.json: fixed support graph connected, source hand articulation retained; semantic review of all69 static interlocking pairs pending; no native/owner pass"
+      ]
+    },
+    {
+      "id": "TG17",
+      "source": "owner visual",
+      "sourceObserved": "Warm emissive control",
+      "targetGate": "Original independent energy crystal + indicator; actual local light on nearby surfaces, not merely glow",
+      "status": "CPU_SCOPED_PASS",
+      "proof": [
+        "proof/cpu-light-differential.json: actual Cycles 480x480 at160 samples, same camera/exposure;17,770 projected emitter pixels, mean luma difference +35.13; near2-15px external surfaces +8.30, mid15-40px +0.72, far >40px −0.058; all230,400 decoded pixels ON/reON exact. Far path-trace variance/outliers are not zero. Native lighting and state control pending."
+      ]
+    },
+    {
+      "id": "TG18",
+      "source": "owner visual",
+      "sourceObserved": "First-person activation",
+      "targetGate": "True gameplay camera, wrist turn reveals controller, source pose state target visible; no clipping",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG19",
+      "source": "new mechanic",
+      "sourceObserved": "No source comparison of four mode VFX",
+      "targetGate": "Normal/freeze/slow/rewind/accelerate distinct also color-independently; actual state and exact return",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG20",
+      "source": "Doom3/FPP",
+      "sourceObserved": "Close material/navigation concepts",
+      "targetGate": "Native walk/orbit/pinch, exact camera and animation return, both orientations",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG21",
+      "source": "Delta/Atlas",
+      "sourceObserved": "Memory optimization",
+      "targetGate": "Measured HQ→lossless compact bytes/tri/draw/heap, native pixels exact and weights preserved",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG22",
+      "source": "new mechanic",
+      "sourceObserved": "No source mobile parity evidence",
+      "targetGate": "Cold offline file://, strict Lint known negative, 0 JS/HTTP/GL, both orientations, real inputs; iPhone FPS physical only",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    },
+    {
+      "id": "TG23",
+      "source": "owner visual",
+      "sourceObserved": "Original design quality target",
+      "targetGate": "Actual matched game camera, authorized reference, no copied distinctive form, owner aesthetic after QA",
+      "status": "SOURCE_ONLY",
+      "proof": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const paths=process.argv.slice(2),hashes=['11c79e8286963d3d37548640a028da238202345d95594cd6ba0d88cd27d9971a','66ec59855116f123846c7d7379114bc0b81e9f24d9292a20d168c2ecb3ebc267','a5cbe49f6b20aacec9888932c0f85665367a01c053062d4ea1f6bfadaa71aa16','39cc98c9dbbc6a6b5c77b1b33d3a28c72ec68ba4de8d993b96d43a56951afcda'];
+const s=paths.map((p,i)=>{let x=fs.readFileSync(p,'utf8');assert.equal(sha(x),hashes[i]);return x});
+for(const i of [0,2])assert(s[i].includes('Torn original storm warning banners'));
+assert(s[0].includes('if(D>5&&V>11&&zt()<.58)continue;')&&s[2].includes('if(D>4&&z>9&&bt()<.63)continue;'));
+const m=s[1].match(/float fieldPaint=broad\*(\.[0-9]+)\+middle\*(\.[0-9]+)\+fine\*(\.[0-9]+);/);assert(m);
+const w=m.slice(1).map(Number);assert.deepEqual(w,[.63,.25,.12]);assert(s[1].includes('threshold=mix(.41,.54,panelSeed)+.13*seam+.16*teFlow+.10*wet')&&s[1].includes('tePaint=smoothstep(threshold-.035,threshold+.035,fieldPaint)')&&s[1].includes('diffuseColor.rgb=mix(diffuseColor.rgb,layer,teMask*layerWeight)'));
+assert(s[1].includes('raised Roman/tick stroke')&&s[1].includes('fine true raised hairline enamel fracture'));
+const i=s[3].indexOf('radial gauge tick');assert(i>0&&s[3].slice(i-300,i).includes('for(let l=0;l<18;l++)'));
+console.log(JSON.stringify({status:'PASS_ACTUAL_SOURCE_MARK_WEATHER_CUES',sourceSHA256:hashes,actualPaintSurvivalWeights:w,sourceThresholdHalfwidth:.035,sourceTornBannerSubregionProbabilities:[.58,.63],sourceGaugeTicks:18,scope:'Actual source custom enamel layer, original glyph/mark geometry and selective loss. Transfer causal survival weights and irregular damage principle only, independent original target V00-V99. No source artwork, sign, text or motif copied.'},null,2));

@@ -1,0 +1,299 @@
+{
+  "baselineCompactSHA256": "6d6566b7005d8e5cb886a6ac1459ffbd6dc87e4cc6764b96945d81c77cbd8e0a",
+  "baselineCommit": "91b85c960c0d0dadbf386b7c73abda8f5b937747",
+  "scope": "source-only startup characterization. One trial per instrumentation set. No speedup proof; no actual Windows/iPhone or art result.",
+  "tests": {
+    "assertions": 41,
+    "syntheticNegativeScenarios": 10,
+    "syntheticPositiveScenarios": 1,
+    "callbackSemantics": true
+  },
+  "A": {
+    "diagnosticSHA256": "f1744551883d6c0f5690187fb24c6a8d9ee4a978f3f317d1903ce69b12f72f31",
+    "rendererBackendRequested": "Chromium 143 + CPU SwiftShader",
+    "browserVersion": "143.0.7499.0",
+    "viewport": [
+      844,
+      390
+    ],
+    "sourceLabel": "R19 compact exact",
+    "events": [
+      {
+        "label": "entry.begin",
+        "ms": 155.60000000009313
+      },
+      {
+        "label": "renderer.create.begin",
+        "ms": 157.20000000006985
+      },
+      {
+        "label": "renderer.create.end",
+        "ms": 173.10000000009313
+      },
+      {
+        "label": "clock.seat.begin",
+        "ms": 4431.100000000093
+      },
+      {
+        "label": "clock.seat.end",
+        "ms": 4586.300000000047,
+        "triangles": 39820,
+        "pairs": 165926,
+        "minGap": 0.0015000000000000013
+      },
+      {
+        "label": "clock.verify.begin",
+        "ms": 4587.400000000023
+      },
+      {
+        "label": "clock.verify.end",
+        "ms": 4734.900000000023,
+        "triangles": 39820,
+        "pairs": 165926,
+        "minGap": 0.0014999999999999875
+      },
+      {
+        "label": "water.init.begin",
+        "ms": 22988.600000000093
+      },
+      {
+        "label": "water.init.end",
+        "ms": 22989.900000000023
+      },
+      {
+        "label": "preview.flag",
+        "ms": 22990.20000000007
+      },
+      {
+        "label": "water.firstTransmission.begin",
+        "ms": 22998.900000000023
+      },
+      {
+        "label": "water.firstTransmission.end",
+        "ms": 26929.600000000093
+      },
+      {
+        "label": "scene.firstRenderSubmit.begin",
+        "ms": 26929.900000000023
+      },
+      {
+        "label": "scene.firstRenderSubmit.end",
+        "ms": 42540.40000000002
+      },
+      {
+        "label": "readPixels.begin",
+        "ms": 42540.90000000002
+      },
+      {
+        "label": "frame.nonempty",
+        "ms": 49660.60000000009,
+        "w": 844,
+        "h": 390,
+        "nonempty": true,
+        "bins": 146,
+        "samples": 1024,
+        "span": 192.20703125,
+        "calls": 1017,
+        "triangles": 2742408
+      }
+    ],
+    "faultCounts": {
+      "pageError": 0,
+      "error": 0,
+      "requestFailed": 0,
+      "crash": 0
+    },
+    "hasExpectedReadPixelsStallNotice": true,
+    "result": {
+      "observed": true,
+      "proof": {
+        "time": 49660.5,
+        "nonempty": true,
+        "bins": 146,
+        "samples": 1024,
+        "span": 192.20703125,
+        "calls": 1017,
+        "triangles": 2742408
+      },
+      "scope": "nonflat native default framebuffer; not a screenshot, compositor or art approval"
+    }
+  },
+  "B": {
+    "diagnosticSHA256": "60cc9dd42ce8180627d16213b982d863beda416baeaab0fadd370a6e02ab4f24",
+    "rendererBackendRequested": "Chromium 143 + CPU SwiftShader",
+    "browserVersion": "143.0.7499.0",
+    "viewport": [
+      844,
+      390
+    ],
+    "sourceLabel": "R19 compact exact",
+    "events": [
+      {
+        "label": "entry.begin",
+        "ms": 139.10000000009313
+      },
+      {
+        "label": "renderer.create.begin",
+        "ms": 140.5
+      },
+      {
+        "label": "renderer.create.end",
+        "ms": 155
+      },
+      {
+        "label": "clock.seat.begin",
+        "ms": 4558
+      },
+      {
+        "label": "clock.seat.end",
+        "ms": 4707.5,
+        "triangles": 39820,
+        "pairs": 165926,
+        "minGap": 0.0015000000000000013
+      },
+      {
+        "label": "clock.verify.begin",
+        "ms": 4708.700000000186
+      },
+      {
+        "label": "clock.verify.end",
+        "ms": 4864.300000000047,
+        "triangles": 39820,
+        "pairs": 165926,
+        "minGap": 0.0014999999999999875
+      },
+      {
+        "label": "clock.composition.begin",
+        "ms": 5166.800000000047
+      },
+      {
+        "label": "clock.composition.end",
+        "ms": 5495,
+        "triangles": 39820,
+        "pairs": 171834,
+        "minGap": 0.0014999999999999597
+      },
+      {
+        "label": "route.sample.begin",
+        "ms": 22470
+      },
+      {
+        "label": "route.sample.end",
+        "ms": 22501.800000000047,
+        "samples": 551,
+        "hits": 0,
+        "minDist": 0.842758707494253
+      },
+      {
+        "label": "route.sample.begin",
+        "ms": 23764.100000000093
+      },
+      {
+        "label": "route.sample.end",
+        "ms": 23789.100000000093,
+        "samples": 551,
+        "hits": 0,
+        "minDist": 0.842758707494253
+      },
+      {
+        "label": "route.sample.begin",
+        "ms": 23793.40000000014
+      },
+      {
+        "label": "route.sample.end",
+        "ms": 23818,
+        "samples": 551,
+        "hits": 0,
+        "minDist": 0.842758707494253
+      },
+      {
+        "label": "route.sample.begin",
+        "ms": 23822.40000000014
+      },
+      {
+        "label": "route.sample.end",
+        "ms": 23844,
+        "samples": 551,
+        "hits": 0,
+        "minDist": 0.842758707494253
+      },
+      {
+        "label": "water.init.begin",
+        "ms": 23846.800000000047
+      },
+      {
+        "label": "water.init.end",
+        "ms": 23848.100000000093
+      },
+      {
+        "label": "preview.flag",
+        "ms": 23848.300000000047
+      },
+      {
+        "label": "water.firstTransmission.begin",
+        "ms": 23860.600000000093
+      },
+      {
+        "label": "water.firstTransmission.end",
+        "ms": 27754.600000000093
+      },
+      {
+        "label": "scene.firstRenderSubmit.begin",
+        "ms": 27754.600000000093
+      },
+      {
+        "label": "water.reflectionCallback.begin",
+        "ms": 34570
+      },
+      {
+        "label": "water.reflectionCallback.end",
+        "ms": 44228.700000000186
+      },
+      {
+        "label": "scene.firstRenderSubmit.end",
+        "ms": 46415.40000000014
+      },
+      {
+        "label": "readPixels.begin",
+        "ms": 46416.200000000186
+      },
+      {
+        "label": "frame.nonempty",
+        "ms": 55488.200000000186,
+        "w": 844,
+        "h": 390,
+        "nonempty": true,
+        "bins": 142,
+        "samples": 1024,
+        "span": 192.20703125,
+        "calls": 1017,
+        "triangles": 2742408
+      }
+    ],
+    "faultCounts": {
+      "pageError": 0,
+      "error": 0,
+      "requestFailed": 0,
+      "crash": 0
+    },
+    "hasExpectedReadPixelsStallNotice": true,
+    "result": {
+      "observed": true,
+      "proof": {
+        "time": 55488.10000000009,
+        "nonempty": true,
+        "bins": 142,
+        "samples": 1024,
+        "span": 192.20703125,
+        "calls": 1017,
+        "triangles": 2742408
+      },
+      "scope": "nonflat native default framebuffer; not a screenshot, compositor or art approval"
+    }
+  },
+  "A02STRICT": {
+    "observedScoped": 10,
+    "needsRework": 75,
+    "newArtPass": 0
+  }
+}
