@@ -3,9 +3,9 @@ function bakePatch(p){const G=R.G,gl=R.gl,n=GRID,rt=G.rt(n,n,G.FMT.rgba8,false),
   for(const mode of[0,1]){G.target(rt);R.P.bake.use().t('uDisp',p.gpu.tgt.t).t('uSdf',p.gpu.sdf.t).f('uMode',mode);G.full();const px=new Uint8Array(n*n*4);gl.readPixels(0,0,n,n,gl.RGBA,gl.UNSIGNED_BYTE,px);out.push(px);}
   rt.free();const un=(a,b)=>(a*256+b)/65535,F=new Float32Array(n*n),B=new Float32Array(n*n),D=new Float32Array(n*n);
   for(let i=0;i<n*n;i++){const a=out[0],s=out[1];F[i]=un(a[i*4],a[i*4+1])*4-2;B[i]=un(a[i*4+2],a[i*4+3])*4-2;D[i]=un(s[i*4],s[i*4+1])*2-1;}return{F,B,D,n};}
-function meshOf(p){const{F,B,D,n}=bakePatch(p),cell=1/(n-1),sheet=p.kind==='sheet',pos=[],idx=[],fid=new Int32Array(n*n).fill(-1),bid=new Int32Array(n*n).fill(-1);
+function meshOf(p){const{F,B,D,n}=bakePatch(p),cell=1/(n-1),sheet=p.kind==='sheet',pos=[],uv=[],idx=[],fid=new Int32Array(n*n).fill(-1),bid=new Int32Array(n*n).fill(-1);
   const samp=(A,u,v)=>{const x=Math.min(n-1.001,Math.max(0,u*(n-1))),y=Math.min(n-1.001,Math.max(0,v*(n-1))),i=x|0,j=y|0,fx=x-i,fy=y-j,k=j*n+i;return A[k]*(1-fx)*(1-fy)+A[k+1]*fx*(1-fy)+A[k+n]*(1-fx)*fy+A[k+n+1]*fx*fy;};
-  const W=(u,v,z)=>{const q=V3.add(p.O,V3.add(V3.mul(p.R,(u-.5)*p.S),V3.add(V3.mul(p.U,(v-.5)*p.S),V3.mul(p.N,z*p.S))));pos.push(q[0],q[1],q[2]);return pos.length/3-1;};
+  const W=(u,v,z)=>{const q=V3.add(p.O,V3.add(V3.mul(p.R,(u-.5)*p.S),V3.add(V3.mul(p.U,(v-.5)*p.S),V3.mul(p.N,z*p.S))));pos.push(q[0],q[1],q[2]);uv.push(u,v);return pos.length/3-1;};
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,s=D[k];if(s>cell*.7)continue;let u=i*cell,v=j*cell;
     if(s>0){const gx=samp(D,u+cell*.5,v)-samp(D,u-cell*.5,v),gy=samp(D,u,v+cell*.5)-samp(D,u,v-cell*.5),l=Math.hypot(gx,gy)||1;u-=gx/l*s;v-=gy/l*s;
       const z=(samp(F,u,v)+samp(B,u,v))/2;fid[k]=bid[k]=W(u,v,z);}
@@ -14,7 +14,7 @@ function meshOf(p){const{F,B,D,n}=bakePatch(p),cell=1/(n-1),sheet=p.kind==='shee
     idx.push(fid[a],fid[b],fid[d],fid[a],fid[d],fid[c]);if(!sheet)idx.push(bid[a],bid[d],bid[b],bid[a],bid[c],bid[d]);}
   const P=new Float32Array(pos),I=new Uint32Array(idx),Nm=new Float32Array(P.length);
   for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,e1=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],e2=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]],nn=V3.cross(e1,e2);for(const q of[a,b,c]){Nm[q]+=nn[0];Nm[q+1]+=nn[1];Nm[q+2]+=nn[2];}}
-  for(let q=0;q<Nm.length;q+=3){const l=Math.hypot(Nm[q],Nm[q+1],Nm[q+2])||1;Nm[q]/=l;Nm[q+1]/=l;Nm[q+2]/=l;}return{P,N:Nm,I,color:p.color,sheet};}
+  for(let q=0;q<Nm.length;q+=3){const l=Math.hypot(Nm[q],Nm[q+1],Nm[q+2])||1;Nm[q]/=l;Nm[q+1]/=l;Nm[q+2]/=l;}return{P,N:Nm,I,color:p.color,sheet,UV:uv};}
 function toGLB(){const ms=S.patches.filter(p=>p.gpu).map(meshOf).filter(m=>m.I.length);if(!ms.length)return null;
   const bins=[],views=[],acc=[],prims=[],mats=[];let off=0;const push=(arr,target)=>{const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);bins.push(b);const pad=(4-b.length%4)%4;if(pad)bins.push(new Uint8Array(pad));views.push({buffer:0,byteOffset:off,byteLength:b.length,target});off+=b.length+pad;return views.length-1;};
   ms.forEach((m,i)=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<m.P.length;k+=3)for(let c=0;c<3;c++){mn[c]=Math.min(mn[c],m.P[k+c]);mx[c]=Math.max(mx[c],m.P[k+c]);}

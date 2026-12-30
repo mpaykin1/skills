@@ -69,7 +69,7 @@ function analyze(im){const{th,ink}=readSmall(im),W=im.aw,H=im.ah,N=W*H;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<N;i++)if(obj[i]){const x=i%W,y=(i/W)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
   im.partMask=big.length>1?pm:null;im.geoParts=geo&&geo.n>1;
   return{loops:loops.map(L=>L.map(p=>[p[0]/W,p[1]/H])),folds,parts:big,bbox:[x0/W,y0/H,(x1+1)/W,(y1+1)/H],axis:big[0]?big[0].ang:Math.PI/2};}
-function splitByThickness(obj,W,H,q){const N=W*H,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=obj[i]?1e6:0;
+function splitByThickness(obj,W,H,q,minLimbs=2){const N=W*H,d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=obj[i]?1e6:0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!d[i])continue;let v=d[i];if(x>0)v=Math.min(v,d[i-1]+1);if(y>0){v=Math.min(v,d[i-W]+1);if(x>0)v=Math.min(v,d[i-W-1]+1.414);if(x<W-1)v=Math.min(v,d[i-W+1]+1.414);}if(x===0||y===0||x===W-1||y===H-1)v=Math.min(v,1);d[i]=v;}
   for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!d[i])continue;let v=d[i];if(x<W-1)v=Math.min(v,d[i+1]+1);if(y<H-1){v=Math.min(v,d[i+W]+1);if(x<W-1)v=Math.min(v,d[i+W+1]+1.414);if(x>0)v=Math.min(v,d[i+W-1]+1.414);}d[i]=v;}
   let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,d[i]);const core=new Uint8Array(N);for(let i=0;i<N;i++)core[i]=d[i]>mx*.42?1:0;
@@ -81,7 +81,7 @@ function splitByThickness(obj,W,H,q){const N=W*H,d=new Float32Array(N);for(let i
   const id=new Uint8Array(N),parts=[];let k=0;const lab=(test)=>{for(let i=0;i<N;i++){if(!test(i)||id[i])continue;let h=0,t=0,n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;k++;if(k>15){k=15;}q[t++]=i;id[i]=k;
     while(h<t){const c=q[h++];n++;const x=c%W,y=(c/W)|0;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;for(const j of[c-1,c+1,c-W,c+W]){if(j<0||j>=N||Math.abs((j%W)-x)>1)continue;if(!id[j]&&test(j)){id[j]=k;q[t++]=j}}}
     const m1=sx/n,m2=sy/n;parts.push({k,n,cx:m1,cy:m2,ang:.5*Math.atan2(2*(sxy/n-m1*m2),(sxx/n-m1*m1)-(syy/n-m2*m2))});}};
-  lab(i=>core[i]);const nc=k;lab(i=>obj[i]&&!core[i]);const limbs=parts.filter(p=>p.k>nc&&p.n>=parts.reduce((a,p)=>a+p.n,0)*.006).length;splitByThickness.dbg={mx,nc,limbs,parts:parts.map(p=>p.n)};if(limbs<2)return{n:1,id,parts:[]};
+  lab(i=>core[i]);const nc=k;lab(i=>obj[i]&&!core[i]);const limbs=parts.filter(p=>p.k>nc&&p.n>=parts.reduce((a,p)=>a+p.n,0)*.006).length;splitByThickness.dbg={mx,nc,limbs,parts:parts.map(p=>p.n)};if(limbs<minLimbs)return{n:1,id,parts:[]};
   // крошки (меньше 0,6%) отдаём соседней части; шов между частями = 0 (на нём купола сходятся складкой)
   const tot=parts.reduce((a,p)=>a+p.n,0),small=new Set(parts.filter(p=>p.n<tot*.006).map(p=>p.k));
   for(let it=0;it<4;it++)for(let i=0;i<N;i++)if(small.has(id[i])){for(const j of[i-1,i+1,i-W,i+W])if(j>=0&&j<N&&id[j]&&!small.has(id[j])){id[i]=id[j];break;}}
