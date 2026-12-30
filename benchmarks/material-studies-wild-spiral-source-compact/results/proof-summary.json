@@ -1,0 +1,147 @@
+{
+  "sourceCommit": "8ffb238f7b7eca2e5e053b61719b1ffe5f8c2381",
+  "license": "MIT © 2026 pradeepxkapoor",
+  "fullBytes": {
+    "Wild-Spiral-Compact.html": 194734,
+    "Wild-Spiral-HQ.html": 539486,
+    "Wild-Spiral-Source-Baseline.html": 531995
+  },
+  "sha256": {
+    "Wild-Spiral-Compact.html": "983e11e0c6c4b824e3826ec50adcc358d0902cf72c11322670a9c6c958524eee",
+    "Wild-Spiral-HQ.html": "0f4eafbb03c106e8a6c90bbe9eff1c91647c3cb703b3763aba92b57067c28809",
+    "Wild-Spiral-Source-Baseline.html": "092a5dbfc696009a5a8764948c1a9efd7af1ef65b48dcfb4a99e4d94a9e1a8c4",
+    "Wild-Spiral-Actual-Close.png": "2cc0bfe3f14d10acea944657183f251df2d3742414f68ce33345939ce705010f",
+    "Wild-Spiral-Actual.png": "b0e567d968482666f012d6b1768bce83d3603d6d0df2a8b5a7d2697f95dc9a5a"
+  },
+  "geometryTriangles": {
+    "sourceHigh": 1405928,
+    "sourceLow": 517992
+  },
+  "gate": {
+    "sourceRuntimeCounts": true,
+    "hqCompact": true,
+    "baselineHQ": true,
+    "loop": true,
+    "sourceMotion": true,
+    "return": true,
+    "interaction": true,
+    "noErrorsOrNetwork": true
+  },
+  "comparisons": {
+    "baselineHQ": {
+      "pairs": 10,
+      "exact": 10,
+      "maxRGBDelta": 0
+    },
+    "hqCompact": {
+      "pairs": 10,
+      "exact": 10,
+      "maxRGBDelta": 0
+    },
+    "loop": {
+      "pairs": 6,
+      "exact": 6,
+      "maxRGBDelta": 0
+    },
+    "sourceMotion": {
+      "pairs": 6,
+      "exact": 0,
+      "maxRGBDelta": 247
+    },
+    "return": {
+      "pairs": 2,
+      "exact": 2,
+      "maxRGBDelta": 0
+    }
+  },
+  "nativeCold": [
+    {
+      "mode": "Source-Baseline",
+      "label": "portrait",
+      "w": 390,
+      "h": 844,
+      "ready": true,
+      "elapsedMs": 490,
+      "networkOffline": true
+    },
+    {
+      "mode": "HQ",
+      "label": "portrait",
+      "w": 390,
+      "h": 844,
+      "ready": true,
+      "elapsedMs": 460,
+      "networkOffline": true
+    },
+    {
+      "mode": "Compact",
+      "label": "portrait",
+      "w": 390,
+      "h": 844,
+      "ready": true,
+      "elapsedMs": 360,
+      "networkOffline": true
+    },
+    {
+      "mode": "Source-Baseline",
+      "label": "landscape",
+      "w": 844,
+      "h": 390,
+      "ready": true,
+      "elapsedMs": 294,
+      "networkOffline": true
+    },
+    {
+      "mode": "HQ",
+      "label": "landscape",
+      "w": 844,
+      "h": 390,
+      "ready": true,
+      "elapsedMs": 390,
+      "networkOffline": true
+    },
+    {
+      "mode": "Compact",
+      "label": "landscape",
+      "w": 844,
+      "h": 390,
+      "ready": true,
+      "elapsedMs": 366,
+      "networkOffline": true
+    }
+  ],
+  "nativeErrors": [],
+  "nativeExternal": [],
+  "touch": [
+    {
+      "orientation": "portrait",
+      "type": "LEAF",
+      "phaseFrozen": true,
+      "realTapMatches": true,
+      "orbitMoved": true,
+      "pinchMoved": true,
+      "autoplayAdvanced": true,
+      "beforeSHA": "9164dd3cc89e14f46b8b6430ed074a07ac40693da09805056b3c1727814b6524",
+      "returnSHA": "9164dd3cc89e14f46b8b6430ed074a07ac40693da09805056b3c1727814b6524"
+    },
+    {
+      "orientation": "landscape",
+      "type": "LEAF",
+      "phaseFrozen": true,
+      "realTapMatches": true,
+      "orbitMoved": true,
+      "pinchMoved": true,
+      "autoplayAdvanced": true,
+      "beforeSHA": "b0e567d968482666f012d6b1768bce83d3603d6d0df2a8b5a7d2697f95dc9a5a",
+      "returnSHA": "b0e567d968482666f012d6b1768bce83d3603d6d0df2a8b5a7d2697f95dc9a5a"
+    }
+  ],
+  "limitations": [
+    "Chromium SwiftShader native CPU render only; no physical iPhone or hardware FPS",
+    "Compact native gzip decompression supported by tested Chromium only, explicit HQ fallback",
+    "Compression changes transport only, not runtime triangle counts or GPU memory",
+    "Only leaf interaction exercised in both orientations; other type picking uses same exact shader-ID path but not individually qualified",
+    "Original licensed source design and motion; no new motion created; not a full world or skeletal GLB",
+    "No A02 city changes"
+  ]
+}

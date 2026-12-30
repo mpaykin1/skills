@@ -1,0 +1,1 @@
+W19 combined candidate passed direct fresh W17 native comparison, all 96 frames, 24 diagnostic macros, 3288 original pose groups, 16 clips and four cold/manual file:// models. W18 intermediate remains CPU-only. See w19/proof.json. Earlier CPU HOLD README is historical.

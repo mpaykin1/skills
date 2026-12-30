@@ -1,0 +1,244 @@
+{
+  "chromiumWasm": true,
+  "exports": [
+    "memory",
+    "capacity",
+    "decode_packet",
+    "input_ptr",
+    "output_ptr"
+  ],
+  "imports": [],
+  "memoryBytes": 3145728,
+  "capacity": 1048576,
+  "report": [
+    {
+      "id": "real-alpha-bestlocal",
+      "codec": "rle",
+      "decodedBytes": 442368,
+      "encodedBytes": 28792,
+      "exact": true
+    },
+    {
+      "id": "real-vessels-bestlocal",
+      "codec": "lz4",
+      "decodedBytes": 140907,
+      "encodedBytes": 114402,
+      "exact": true
+    },
+    {
+      "id": "legacy-voxels-bestlocal",
+      "codec": "lz4",
+      "decodedBytes": 8192,
+      "encodedBytes": 6349,
+      "exact": true
+    },
+    {
+      "id": "legacy-noise-bestlocal",
+      "codec": "raw",
+      "decodedBytes": 4096,
+      "encodedBytes": 4096,
+      "exact": true
+    },
+    {
+      "id": "alpha-rle",
+      "codec": "rle",
+      "decodedBytes": 442368,
+      "encodedBytes": 28792,
+      "exact": true
+    },
+    {
+      "id": "alpha-lz4",
+      "codec": "lz4",
+      "decodedBytes": 442368,
+      "encodedBytes": 34107,
+      "exact": true
+    },
+    {
+      "id": "vessels-lz4",
+      "codec": "lz4",
+      "decodedBytes": 140907,
+      "encodedBytes": 114402,
+      "exact": true
+    },
+    {
+      "id": "empty",
+      "codec": "raw",
+      "decodedBytes": 0,
+      "encodedBytes": 0,
+      "exact": true
+    },
+    {
+      "id": "uniform",
+      "codec": "uniform",
+      "decodedBytes": 4096,
+      "encodedBytes": 1,
+      "exact": true
+    },
+    {
+      "id": "rle",
+      "codec": "rle",
+      "decodedBytes": 10000,
+      "encodedBytes": 134,
+      "exact": true
+    },
+    {
+      "id": "rle-tail",
+      "codec": "rle",
+      "decodedBytes": 10003,
+      "encodedBytes": 134,
+      "exact": true
+    },
+    {
+      "id": "palette",
+      "codec": "palette",
+      "decodedBytes": 10007,
+      "encodedBytes": 3759,
+      "exact": true
+    },
+    {
+      "id": "delta-rle",
+      "codec": "delta-rle",
+      "decodedBytes": 50000,
+      "encodedBytes": 396,
+      "exact": true
+    },
+    {
+      "id": "lz4",
+      "codec": "lz4",
+      "decodedBytes": 123000,
+      "encodedBytes": 534,
+      "exact": true
+    }
+  ],
+  "neg": [
+    {
+      "id": "unknown codec",
+      "code": 1,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "raw length",
+      "code": 3,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "uniform empty",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "uniform extra bytes",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "RLE truncated",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "RLE zero count",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "RLE exceeds output",
+      "code": 3,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "RLE short output",
+      "code": 3,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "palette bad size",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "palette invalid index",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "palette truncated",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "LZ4 invalid offset zero",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "LZ4 past prefix",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "LZ4 truncated literals",
+      "code": 2,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "LZ4 overflow",
+      "code": 3,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "hash mismatch",
+      "code": 4,
+      "pass": true,
+      "zeroed": true
+    },
+    {
+      "id": "native capacity overshoot",
+      "code": [
+        3,
+        3
+      ],
+      "pass": true
+    }
+  ],
+  "timing": [
+    {
+      "id": "real-alpha-bestlocal",
+      "medianMilliseconds": 2.699999999254942,
+      "p95Milliseconds": 17,
+      "iterations": 50,
+      "includesCopyChecksum": true
+    },
+    {
+      "id": "real-vessels-bestlocal",
+      "medianMilliseconds": 0.8999999985098839,
+      "p95Milliseconds": 9,
+      "iterations": 50,
+      "includesCopyChecksum": true
+    },
+    {
+      "id": "alpha-lz4",
+      "medianMilliseconds": 5.699999999254942,
+      "p95Milliseconds": 11.399999998509884,
+      "iterations": 50,
+      "includesCopyChecksum": true
+    }
+  ],
+  "errors": [],
+  "external": []
+}

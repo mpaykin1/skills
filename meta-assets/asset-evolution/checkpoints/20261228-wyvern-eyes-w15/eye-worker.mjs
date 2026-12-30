@@ -1,0 +1,4 @@
+import{decodeEyes}from'./codec.mjs';import{decompress}from'../w8/tools/esbuild-local/node_modules/fzstd/esm/index.mjs';
+async function get(u){const r=await fetch(u);if(!r.ok)throw Error('missing eye source');return new Uint8Array(await r.arrayBuffer())}
+async function spec(u){return JSON.parse(new TextDecoder().decode(await new Response(new Blob([await get(u)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()))}
+self.onmessage=async e=>{try{const t=performance.now(),out={};for(const mesh of ['Iris','Cornea']){const key=e.data.name+'-'+mesh,[s,m]=await Promise.all([spec('recipes/'+key+'.spec.deflate'),get('recipes/'+key+'.map.zst')]);out[mesh]=decodeEyes(decompress(m),s)}self.postMessage({a:out,ms:performance.now()-t},Object.values(out).flatMap(x=>Object.values(x).map(v=>v.buffer)))}catch(err){self.postMessage({error:err.message})}}
