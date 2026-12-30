@@ -1,0 +1,12 @@
+# Ownership-safe readiness guard (Chongdashu R3)
+Source concept from MIT chongdashu/phaserjs-oakwoods exact commit b3ccb0c31cd35212c0211d06cf00c5831248efaa. The included unmodified upstream with_server.py Git blob 279f645ce787892aa2b767f2de82805c60eb849d and LICENSE 1475998fa67a427385a39323e06cbf1168ac0e94 are independently checked. Original uses only TCP open-port readiness. This is not enough to confirm the intended build: actual old owner HTML R6 was already occupying the desired port, upstream returned success from wrong bytes while instructed to start R7.
+ 
+The independent guard requires local 127.0.0.1, unprivileged explicit port, shell-free argv, preflight free address, a new owned POSIX session and a random per-run readiness token in an HTTP response header. Start the test-only server with `META_QA_PORT` and `META_QA_NONCE`; at `/__meta_ready`, return 503 + exact `X-META-QA-Nonce` while warming, then 200 + exact nonce once genuinely ready. A different token even with status 200 means HOLD; never kill or adopt an existing listening process. The test command receives the port, not the nonce. Probe again before/after test; bound server/test lifetime and clean only own process groups. Keep child unreaped with POSIX waitid/WNOWAIT during cleanup so the group's PID cannot be recycled. Escaped/reparented external sessions and Windows are unsupported, not silently declared OK. This is an accidental stale-server protection, not a hostile process authentication security boundary.
+ 
+Use `python owned_server.py --config qa.json`:
+```json
+{"server":{"argv":["python","fixture_server.py","--port","5173"],"port":5173,"timeout":5},"command":{"argv":["python","-c","print('test-ready')"],"timeout":10}}
+```
+For a real game, perform exact artifact hash and first actual renderer-ready checks separately. HTTP nonce confirms the test environment, not playable art, a valid renderer or physical iPhone. Existing file:// offline release tests remain mandatory.
+ 
+Run `python test_owned_server.py` for actual local process/socket integration: 11 passes include stale TCP false pass, owned warmup, exact bytes, wrong nonce, early exit, parent fork, ignored SIGTERM, test nonzero, timeout, server death during test, invalid nonlocal/shell/port/path. Private source-test receipt compares actual two owner HTMLs byte-exact without publishing artifact code. The real proof serves exact R7 and Claywood3; no browser, no FPS or iOS native build claim.
