@@ -1,0 +1,499 @@
+{
+  "scope": "actual source-only R3 conservative negative fallback; positive GPU R2 path unmodified. No hardware/latency/FPS or shipping claim.",
+  "build": {
+    "originalSHA": "6d33dfd586748449897bb1421e25e5f43ab5bbee3db820852993027e64ef156a",
+    "newSHA": "6b2d856618b4fbbc3cbe08f1c32d742ac3f20146ce59c8a8b2c754220bb530e4",
+    "originalBytes": 20011779,
+    "newBytes": 20151165,
+    "delta": 139386,
+    "originalPackAndWholeDisabledSourceExact": true,
+    "ownerRuntimeSHA": "3daf9f33815bbac926e2f16a3b07e7a4aff6c153aaa5fcc44e9340b1f191fe02",
+    "optionalRuntimeSHA": "3c8e262b85de3f70106a0a69bf1162051737cd1fdc94699de3d788c3d2056748",
+    "optionalRuntimeDecodedBytes": 295879,
+    "optionalRuntimeGzipBytes": 103185,
+    "originalDefaultRoute": "still original evaluated owner source",
+    "r2SHA": "d88131254048f828e7e0148bc06a018a31f79bbd3c939837c07fc632b6690aeb",
+    "r2OptionalRuntimeSHA": "19c88e71383c3c906b2aec141cb31ab151f3c9bf169f217b1d1d4af4870c2a05",
+    "exactR2Rebuild": true,
+    "r2ShaderAndMaskExact": true,
+    "coverageModuleSHA": "60f340639178b6b85dbb4363291e043980b66ad8eae1ddba4e0bf67a9bb69b8b",
+    "cpuReceiptSHA": "1057a1ffe71ebab0563d15373eeecec9f6823461d66d96fcb3c625bf28659967",
+    "preregisterSHA": "db82182185a5cf7e297a04f8e90db1ef65b9e17d85595d930ddac61e0cf76e69",
+    "scope": "separate opt-in Time18 R3 negative-only analytic corner coverage guard; unchanged exact R2 warp, GPU mask and original disabled route"
+  },
+  "nativeReceiptSHA": "0b17fd40917658a3a82acdd026df69153918b5f32c4acc961dc593ddb1f9fee1",
+  "cpuReceiptSHA": "1057a1ffe71ebab0563d15373eeecec9f6823461d66d96fcb3c625bf28659967",
+  "cpu": {
+    "exactSourceHashes": [
+      {
+        "name": "Time18",
+        "runtimeSHA": "e523602da3045cdc518f3e97f0901d8e725b7a31b038a1e7f70d0908d2a40de0",
+        "cameraSourceSHA": "a2fa5a7fb7be7b94f6ffd33fb88213268ec90c5dfdbeba72412b2f5aa481752c"
+      },
+      {
+        "name": "Time25",
+        "runtimeSHA": "301f08d475de238e502324eeae284a55d694578ae485f58d966aa460570b5e90",
+        "cameraSourceSHA": "a2fa5a7fb7be7b94f6ffd33fb88213268ec90c5dfdbeba72412b2f5aa481752c"
+      }
+    ],
+    "pixels": 5443200,
+    "rows": 48,
+    "malformedControls": 42
+  },
+  "nativeStatus": "SCOPED_PASS",
+  "runs": [
+    {
+      "orientation": "landscape",
+      "nativeStatus": "SCOPED_PASS",
+      "frames": 25,
+      "defaultOriginalExact": true,
+      "sourceBaselineExact": true,
+      "freshFXHandsExact": true,
+      "exactReturn": true,
+      "errors": 0,
+      "http": 0,
+      "GLChecks": 25,
+      "glErrors": 0,
+      "metrics": {
+        "staleVsFresh": {
+          "mae": 6.82825940860215,
+          "mse": 205.96477374551972,
+          "p95": 38.0,
+          "changed3": 71425,
+          "any": 122080,
+          "pixels": 148800,
+          "exact": false
+        },
+        "warpedVsFresh": {
+          "mae": 0.6697670250896057,
+          "mse": 6.281904121863799,
+          "p95": 3.0,
+          "changed3": 12205,
+          "any": 59180,
+          "pixels": 148800,
+          "exact": false
+        },
+        "safeVsFresh": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "any": 0,
+          "pixels": 148800,
+          "exact": true
+        },
+        "rawR2Exact": true,
+        "imageR2Exact": true
+      },
+      "positive": {
+        "gpuMask": 0,
+        "positiveBypass": false,
+        "maskDrawRetained": true,
+        "safeAcceptedOnlyR2": true,
+        "oldOverRawExact": true,
+        "oldOverPNGExact": true
+      },
+      "negative": {
+        "age": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-age"
+        },
+        "world": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "changed-world"
+        },
+        "token-world": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-camera": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-time": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-size": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-target": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "reflection": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "view-dependent-reflections"
+        }
+      },
+      "translation": {
+        "rawR2Exact": true,
+        "safeExactFresh": true,
+        "tinyIneligible": true,
+        "rawIneligible": true,
+        "tinyMaskRetained": true,
+        "exactR2InvalidCount": true
+      },
+      "cases": {
+        "zero": {
+          "actualGpuMask": 0,
+          "cpuCoverageInvalid": 0,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": false,
+          "nativePredictedReject": false,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": true,
+          "intervalCornersContained": true,
+          "definiteCornerCount": 0,
+          "observeOldGPUValidityRetained": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "2dc43f98eb1ccf191a6d058ec3fbf6bf7cd113bbe75ab0797f6cfb1c3451de46",
+          "observeOpaqueHash": "1bed549e5cd7580cc9b7da7f7aa1ab27369a8960b90c9289a8685d20c37de55f"
+        },
+        "neg2": {
+          "actualGpuMask": 0,
+          "cpuCoverageInvalid": 0,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": false,
+          "nativePredictedReject": false,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": true,
+          "intervalCornersContained": true,
+          "definiteCornerCount": 0,
+          "observeOldGPUValidityRetained": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "43e569b0db118c8b7760b280dbfb83fe97b77b262219c3938f52d9ee72e7238a",
+          "observeOpaqueHash": "8df4900acadcdd53563d7bd5e5c091ed8da1c95bda36104cdd00e927ca386d7a"
+        },
+        "pos4": {
+          "actualGpuMask": 12134,
+          "cpuCoverageInvalid": 12134,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 3,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "00e8d83596a24083a422dbe006ad3b8ba25ab030c48c7e54206310707a1e05ce",
+          "observeOpaqueHash": "cdf02c88c43b38e22b606e902e5badd7a740d8cf0e5e6087c9efb2114ab12ac3",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.20000000298023224,
+          "guardPNGHash": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "guardOpaqueHash": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805"
+        },
+        "neg4": {
+          "actualGpuMask": 12134,
+          "cpuCoverageInvalid": 12134,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 3,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "5adb19b38864e620d756f283d9da960abc651370ca6e948df3aa563fb353b725",
+          "observeOpaqueHash": "490dd1d8c4ac2564d4a01dcbfd3f3edba263a0d5990d6896c9c84d1d68d17b07",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.20000000298023224,
+          "guardPNGHash": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "guardOpaqueHash": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805"
+        },
+        "border4": {
+          "actualGpuMask": 7867,
+          "cpuCoverageInvalid": 7867,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 2,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "c5c74dfda9359163b504c398379f82f4fd6f5c20ba5d2d53013cae956d9acbee",
+          "observeOpaqueHash": "380f6fee847313728eacb9977b8b0f39c6fea223bc23ffd73b9caf1db4cf964c",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.20000000298023224,
+          "guardPNGHash": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "guardOpaqueHash": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805"
+        }
+      }
+    },
+    {
+      "orientation": "portrait",
+      "nativeStatus": "SCOPED_PASS",
+      "frames": 25,
+      "defaultOriginalExact": true,
+      "sourceBaselineExact": true,
+      "freshFXHandsExact": true,
+      "exactReturn": true,
+      "errors": 0,
+      "http": 0,
+      "GLChecks": 25,
+      "glErrors": 0,
+      "metrics": {
+        "staleVsFresh": {
+          "mae": 4.2429839409722225,
+          "mse": 100.0193337673611,
+          "p95": 23.0,
+          "changed3": 54056,
+          "any": 110513,
+          "pixels": 153600,
+          "exact": false
+        },
+        "warpedVsFresh": {
+          "mae": 0.45395616319444443,
+          "mse": 2.7959223090277776,
+          "p95": 3.0,
+          "changed3": 8922,
+          "any": 46979,
+          "pixels": 153600,
+          "exact": false
+        },
+        "safeVsFresh": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "any": 0,
+          "pixels": 153600,
+          "exact": true
+        },
+        "rawR2Exact": true,
+        "imageR2Exact": true
+      },
+      "positive": {
+        "gpuMask": 0,
+        "positiveBypass": false,
+        "maskDrawRetained": true,
+        "safeAcceptedOnlyR2": true,
+        "oldOverRawExact": true,
+        "oldOverPNGExact": true
+      },
+      "negative": {
+        "age": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-age"
+        },
+        "world": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "changed-world"
+        },
+        "token-world": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-camera": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-time": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-size": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "token-target": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "pose-world-target-token-mismatch"
+        },
+        "reflection": {
+          "exactFresh": true,
+          "fallback": true,
+          "reason": "view-dependent-reflections"
+        }
+      },
+      "translation": {
+        "rawR2Exact": true,
+        "safeExactFresh": true,
+        "tinyIneligible": true,
+        "rawIneligible": true,
+        "tinyMaskRetained": true,
+        "exactR2InvalidCount": true
+      },
+      "cases": {
+        "zero": {
+          "actualGpuMask": 0,
+          "cpuCoverageInvalid": 0,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": false,
+          "nativePredictedReject": false,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": true,
+          "intervalCornersContained": true,
+          "definiteCornerCount": 0,
+          "observeOldGPUValidityRetained": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "68a1e8ae07ee2a5fcada2b084ec79192dec8087f1aa64b270d79303562f29a48",
+          "observeOpaqueHash": "0a8f4115f82732d70afc7044c74cc05cad0e9b386a4e0e5a4dece736154f8106"
+        },
+        "neg2": {
+          "actualGpuMask": 0,
+          "cpuCoverageInvalid": 0,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": false,
+          "nativePredictedReject": false,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": true,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 0,
+          "observeOldGPUValidityRetained": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "091d56b00649a85cd1c9f69bbe4bbd1163181f87229f462e4b695e8c863d3c9c",
+          "observeOpaqueHash": "39f16e26b204f0018333a5cca4306b9bd5d228c61f8a34f9dcb86bfc7dae1aeb"
+        },
+        "pos4": {
+          "actualGpuMask": 14530,
+          "cpuCoverageInvalid": 14530,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 3,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "e9d8301409a79906683e8d2f6a4a464e54af3ad629badf55ee20fda24e642204",
+          "observeOpaqueHash": "eb7e19a603379f2fa2075788208e78f7c71a28bc5e9c164ac6b310c32f171057",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.30000001192092896,
+          "guardPNGHash": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "guardOpaqueHash": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22"
+        },
+        "neg4": {
+          "actualGpuMask": 14530,
+          "cpuCoverageInvalid": 14530,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 3,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "d7e112b4d814651ec6bb06ba38ba40903646e03fcff2d95578191b79b143746c",
+          "observeOpaqueHash": "d65bdcbf057c416c6b80707d2a6387f1d3003e5d97b6f7f078a6129fc5e48e20",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.19999998807907104,
+          "guardPNGHash": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "guardOpaqueHash": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22"
+        },
+        "border4": {
+          "actualGpuMask": 10466,
+          "cpuCoverageInvalid": 10466,
+          "coverageCPUMaskExact": true,
+          "cpuPredictedReject": true,
+          "nativePredictedReject": true,
+          "nativeEligible": true,
+          "positiveBypass": false,
+          "nominalContained": false,
+          "intervalCornersContained": false,
+          "definiteCornerCount": 2,
+          "observeOldGPUValidityRetained": true,
+          "guardExactFresh": true,
+          "guardReason": "rotation-source-frustum-uncovered",
+          "guardNoWarpOrMaskDraw": true,
+          "guardFallback": true,
+          "guardCert": true,
+          "scopedPass": true,
+          "actualObservedWarpStageDrawArrays": 10,
+          "actualObservedMaskPBOs": 1,
+          "actualObservedFences": 1,
+          "observePNGHash": "dc6bee7be8e0f17a96db24043a9491f95c881167d2ef9492d8b4e228c9d0310b",
+          "observeOpaqueHash": "f2cfdd311f7bfaa8d75738fee54dbcdc3a6a4741fcf1c754ad3de51d6523c7db",
+          "actualNegativeWarpStageCalls": 0,
+          "guardSubmitCpuMs": 0.09999999403953552,
+          "guardPNGHash": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "guardOpaqueHash": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22"
+        }
+      }
+    }
+  ],
+  "productionStatus": "HOLD_POSITIVE_MASK_AND_HARDWARE"
+}
