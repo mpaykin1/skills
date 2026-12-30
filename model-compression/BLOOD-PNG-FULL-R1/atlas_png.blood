@@ -1,0 +1,33 @@
+pub fn atlaspng.main() fails { std.sys.IoError, std.Malformed, std.Overflow, image.Error } {
+  provide { std.sys.Host } {
+    let args=std.os.args()
+    let data=std.sys.Fs.read(args[0])?
+    let count=std.num.parse_u64(args[2])?
+    let caps=image.Caps {max_pixels: 16_000_000,max_chunks:4096}
+    if count==999 {
+      let total=std.num.parse_u64(args[3])?
+      assert total>0 && total<=64
+      for i in 0..total {
+        let b=std.sys.Fs.read(args[4+i*2])?
+        let img=image.png_decode(b.view_of(),caps,.Pillow)?
+        std.sys.Stdio.write_out("${img.w} ${img.h} ${img.pixels.len()}\n")?
+        std.sys.Fs.write(args[5+i*2],img.pixels)?
+      }
+      return
+    }
+    if count==0 {
+      let img=image.png_decode(data.view_of(),caps,.Pillow)?
+      std.sys.Stdio.write_out("${img.w} ${img.h} ${img.pixels.len()}\n")?
+      std.sys.Fs.write(args[1],img.pixels)?
+      return
+    }
+    let expected=std.sys.Fs.read(args[1])?
+    for i in 0..count {
+      let begin=std.perf.now_ns()
+      let img=image.png_decode(data.view_of(),caps,.Pillow)?
+      let end=std.perf.now_ns()
+      assert img.pixels==expected
+      std.sys.Stdio.write_out("$i ${end-begin} ${img.w} ${img.h} ${img.pixels.len()}\n")?
+    }
+  }
+}
