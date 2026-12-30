@@ -8,7 +8,7 @@
 // Как устроено: время в игре идёт только по команде бота (виртуальные часы из lib.mjs), поэтому один и тот же момент можно нарисовать дважды,
 // а соседние кадры — ровно через 1/60 секунды. Тормоза программной видеокарты на результат не влияют.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-import { need, playwright, serve, startGame, CLOCK, advance } from './lib.mjs';
+import { need, playwright, serve, START, CLOCK, advance } from './lib.mjs';
 
 // Лимиты. Менять только с решения владельца. Старая игра, уже хуже лимита: правка не должна делать хуже (+10%), см. --baseline.
 export const LIMITS = {
@@ -135,6 +135,19 @@ const save = (name, buf) => { if (out) fs.writeFileSync(path.join(out, name), bu
 const npm = opt('--npm-dir') || process.env.VISUAL_NPM_DIR, CDN = /^https:\/\/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\//;
 const fromNpm = async r => { const m = r.request().url().match(/\/(?:npm\/)?((?:@[^/]+\/)?[^/@]+)@[^/]+\/([^?#]*)/), f = m && path.join(npm, m[1], m[2]);
   if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return r.fulfill({ path: f, headers: { 'content-type': /\.m?js$/.test(f) ? 'text/javascript' : 'application/octet-stream', 'access-control-allow-origin': '*' } }); return r.continue(); };
+// Старт как у игрока, но по игровым часам: 2 с заставки, затем до 4 нажатий «Играть» (или в центр), после каждого 0,6 с игры.
+// Время в игре не зависит от скорости машины — поэтому «было» и «стало» сравнимы, а прогоны повторяются.
+async function begin(page) {
+  await advance(page, 2000, 10).catch(() => {});
+  if (opt('--start')) { await page.locator(opt('--start')).first().click({ timeout: 8000, force: true }).catch(() => {}); await advance(page, 600, 20).catch(() => {}); return; }
+  for (let i = 0; i < 4; i++) {
+    const p = await page.evaluate(re => { const R = new RegExp(re, 'i');
+      for (const el of document.querySelectorAll('button,a,[role=button],[onclick],div,span')) { const s = (el.innerText || el.getAttribute('aria-label') || el.id || '').trim(); if (!s || s.length > 40 || !R.test(s)) continue;
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (r.width < 8 || r.height < 8 || cs.visibility === 'hidden' || +cs.opacity < .05 || r.bottom < 0 || r.top > innerHeight) continue; return [r.x + r.width / 2, r.y + r.height / 2]; } return null; }, START.source).catch(() => null);
+    if (p) await page.mouse.click(...p).catch(() => {}); else if (i < 2) await page.mouse.click(195, 470).catch(() => {}); else break;
+    await advance(page, 600, 20).catch(() => {});
+  }
+}
 // ---- один движок ----
 const [file, hash] = A[0].split('#'), srv = await serve(file), url = srv.url + (hash ? '#' + hash : '');
 async function run(name) {
@@ -146,12 +159,14 @@ async function run(name) {
   if (npm) await ctx.route(CDN, fromNpm);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
   // Перед снимком — два настоящих кадра браузера (часы игры при этом стоят): иначе тяжёлая игра может отдать старый кадр или ждать снимка минуту.
-  const shot = async () => { await page.evaluate(() => new Promise(r => window.__realRaf ? __realRaf(() => __realRaf(r)) : r())).catch(() => {}); return decode(await page.screenshot({ animations: 'disabled', caret: 'hide', timeout: 120000 })); };
+  const shot = async () => { await page.evaluate(() => new Promise(r => window.__realRaf ? __realRaf(() => __realRaf(r)) : r())).catch(() => {}); // Снимок принимается, когда два подряд совпали байт в байт: часы игры стоят, значит, картинка обязана быть неподвижной — иначе это ещё не дорисованный кадр.
+    let a = await page.screenshot({ animations: 'disabled', caret: 'hide', timeout: 120000 });
+    for (let i = 0; i < 4; i++) { const b = await page.screenshot({ animations: 'disabled', caret: 'hide', timeout: 120000 }); if (b.equals(a)) break; a = b; }
+    return decode(a); };
   const step = async (ms, dt = 1000 / 60) => { await advance(page, ms, 1000 / dt); await page.evaluate(() => window.__vis.errors()).catch(() => {}); };
   try { await page.goto(url, { waitUntil: 'load', timeout: 90000 }); } catch (e) { await br.close(); return { fatal: 'игра не открылась: ' + e.message.split('\n')[0] }; }
   // Старт как у игрока: часы идут, пока бот ищет кнопку «Играть» и тапает.
-  let going = false; const pump = (async () => { while (!going) { await advance(page, 100, 10).catch(() => {}); await new Promise(r => setTimeout(r, 10)); } })();
-  await page.waitForTimeout(800); await startGame(page, opt('--start')); going = true; await pump;
+  await begin(page);
   await step(1000, 100); await shot(); // первый снимок у тяжёлых игр долгий — делаем его заранее, в счёт не идёт
   const scanA = await page.evaluate(() => window.__vis.scan()).catch(() => null);
   // Едем/идём: держим «вперёд» (клавиши), палец на левом краю — так камера двигается, а рябь и сбитые предметы проявляются.
@@ -183,7 +198,9 @@ async function run(name) {
     R.shimmerPct = z.pct; R.findings.shimmer = z.zones.slice(0, 3).map(q => q.box.map(v => v * f)); if (z.pct > 0) save(`shimmer-${name}.png`, mark(F[0], f, z.zones)); }
   { const FS = F.map(p => small(p)), FSL = FS.map(p => luma(p, 1)), S = []; for (let i = 0; i + 1 < F.length; i++) S.push(mssim(FS[i], FS[i + 1])); const sp = FL.map(spread), bad = [];
     for (let i = 1; i + 1 < F.length; i++) { const a = S[i - 1], b = S[i], c = mssim(FS[i - 1], FS[i + 1]);
-      const black = sp[i].std < 3 && sp[i].mean < 24 && sp[i - 1].std > 8 && sp[i + 1].std > 8;
+      // Почти ровный кадр между нормальными: тёмный — пустой кадр (глич), светлый — вспышка (выстрел, молния, удар), её не судим.
+      const flat = sp[i].std < 0.35 * Math.min(sp[i - 1].std, sp[i + 1].std), black = flat && sp[i].mean < 24 && sp[i - 1].std > 8 && sp[i + 1].std > 8;
+      if (flat && sp[i].mean > Math.max(sp[i - 1].mean, sp[i + 1].mean) + 25) continue;
       const sa = structure(FSL[i - 1], FSL[i]), sb = structure(FSL[i], FSL[i + 1]), sc = structure(FSL[i - 1], FSL[i + 1]);
       const broken = (sa < 0.2 && sb < 0.2 && sc > Math.max(sa, sb) + 0.25) || (a < 0.6 && b < 0.6 && c > Math.max(a, b) + 0.25 && sa < 0.6);
       if (black || broken) bad.push({ i, kind: black ? 'пустой кадр' : 'битый кадр', ssim: [a, b, c].map(v => +v.toFixed(2)) }); }
@@ -214,7 +231,7 @@ async function run(name) {
     if (!lintFile) R.lintSkip = 'webgl-lint не установлен: npm i webgl-lint@1.11.4'; else {
       const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c2.addInitScript(CLOCK, 7); await c2.addInitScript({ path: lintFile }); if (npm) await c2.route(CDN, fromNpm); await c2.addInitScript(LINTCFG);
       const p2 = await c2.newPage(), L = new Set(); p2.on('console', m => { if (m.type() === 'error' && /WebGL|GL_|INVALID|gl\.|uniform|attrib|texture|shader|program|NaN|undefined/i.test(m.text())) L.add(m.text().replace(/\s+/g, ' ').slice(0, 220)); });
-      try { await p2.goto(url, { waitUntil: 'load', timeout: 90000 }); let go2 = false; const pm = (async () => { while (!go2) { await advance(p2, 100, 10).catch(() => {}); await new Promise(r => setTimeout(r, 10)); } })(); await p2.waitForTimeout(800); await startGame(p2, opt('--start')); go2 = true; await pm; await advance(p2, 2000, 20);
+      try { await p2.goto(url, { waitUntil: 'load', timeout: 90000 }); await begin(p2); await advance(p2, 2000, 20);
         R.lintOn = await p2.evaluate(() => !!window.__lintOn); R.lint = R.lintOn ? L.size : null; R.lintMessages = [...L].slice(0, 6); } catch (e) { R.lintSkip = 'webgl-lint оборвался: ' + e.message.split('\n')[0]; }
       await c2.close(); } }
   await br.close(); return R;

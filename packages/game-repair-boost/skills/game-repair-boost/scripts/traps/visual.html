@@ -43,6 +43,7 @@ if (bug.has('zsame')) { const h = houses[2], z = new THREE.Mesh(box, new THREE.M
 if (bug.has('dupe')) { const h = houses[0], d = new THREE.Mesh(box, h.material); d.position.copy(h.position); d.scale.copy(h.scale); S.add(d); }
 if (bug.has('glerror')) { const gl = R.getContext(); setInterval(() => gl.texParameteri(gl.TEXTURE_2D, 0x9999, 1), 30); }
 if (bug.has('shader')) { const m = new THREE.Mesh(box, new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(oops,1.);}' })); m.position.set(-2, 1, -6); S.add(m); }
+const flash = document.createElement('div'); flash.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.9;pointer-events:none;display:none'; document.body.appendChild(flash); // вспышка выстрела — тоже не глитч
 let fallen = null; // сбитый столб: падающая копия появилась, а сам столб остался стоять
 // ---- управление: вперёд — клавиша или палец ----
 let go = false; const on = e => { if (!e.key || /^(w|W|ArrowUp)$/.test(e.key)) go = true; }, off = () => { go = false; };
@@ -58,6 +59,7 @@ function frame(now) {
   if (flick) flick.visible = !flick.visible; // две системы спорят о видимости — объект мигает каждый кадр
   if (bug.has('pole') && !fallen && C.position.z < poles[0].position.z + 3) { fallen = new THREE.Mesh(poleGeo, poleMat); fallen.position.copy(poles[0].position); S.add(fallen); }
   if (fallen && fallen.rotation.z < Math.PI / 2 - 0.05) { fallen.rotation.z += dt * 2; fallen.position.set(poles[0].position.x + Math.sin(fallen.rotation.z) * 2, Math.cos(fallen.rotation.z) * 2, poles[0].position.z); }
+  flash.style.display = (t % 0.2) < 0.017 ? 'block' : 'none';
   grainU.seed.value = Math.random() * 100;
   const tick = Math.floor(t * 10) !== Math.floor((t - dt) * 10);
   R.clear();
