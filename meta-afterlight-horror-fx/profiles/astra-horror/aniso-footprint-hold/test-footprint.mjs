@@ -1,0 +1,16 @@
+import {installFootprintNormal} from './footprint.mjs';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createHash} from 'node:crypto';import {readFileSync,writeFileSync} from 'node:fs';
+const h=x=>createHash('sha256').update(x).digest('hex'), pre=readFileSync('preregister.json');assert.equal(h(pre),'cf8bb4c34e4c0f8251be08bf0f782906d3fdeaf809a59d93015b8621adf99a73');
+const high=new T.DataTexture(new Uint8Array(768*768*4),768,768),low=new T.DataTexture(new Uint8Array(512*512*4),512,512);
+high.anisotropy=low.anisotropy=4;
+const a=new T.MeshPhysicalMaterial({normalMap:high}),b=a.clone();
+const anchor='#include <normal_fragment_maps>';a.onBeforeCompile=sh=>{sh.fragmentShader+= '\n// preserved source';};b.onBeforeCompile=function(sh,r){a.onBeforeCompile.call(this,sh,r);sh.fragmentShader+='\n// preserved coat';}
+const probe=installFootprintNormal(T,new Set([a,b]),high,low),go=m=>{const sh={fragmentShader:anchor,uniforms:{}};m.onBeforeCompile(sh,{});return sh;};
+for(const m of [a,b]){const sh=go(m);assert.equal(sh.uniforms.slabFarNormal.value,low);assert.equal(sh.fragmentShader.match(/uniform sampler2D slabFarNormal/g)?.length,1);assert(sh.fragmentShader.includes('max(length(sdx),length(sdy))'));assert(sh.fragmentShader.includes('preserved source'));}
+assert(go(b).fragmentShader.includes('preserved coat'));assert(go(b).fragmentShader.includes('smoothstep(1.5,2.,major)'));assert(go(b).fragmentShader.includes('major*.25'));assert(go(b).fragmentShader.includes('max(oldWeight,supplemental)'));const before=a.customProgramCacheKey();a.normalMap=low;const off=go(a);assert.equal(a.customProgramCacheKey(),before);assert(go(b).uniforms.slabFarNormal.value===low);assert(off.uniforms.slabFarNormal.value===low && off.fragmentShader.includes('if(textureSize(normalMap,0).x==768)') && off.fragmentShader.includes('vec3 mapN=nearN*2.-1.;'));
+const weight=r=>{const t=Math.max(0,Math.min(1,(r-.75)/.75));return 1-t*t*(3-2*t)};assert.deepEqual([0,.75,1.125,1.5,2].map(weight),[1,1,.5,0,0]);assert.throws(()=>installFootprintNormal(T,new Set([a]),high,low));assert.throws(()=>installFootprintNormal(T,new Set(),high,low));assert.throws(()=>installFootprintNormal(T,new Set([b]),low,high));assert.throws(()=>installFootprintNormal(T,new Set([b]),high,high));
+const sample=(x,y)=>Math.max(weight(Math.max(Math.abs(x),Math.abs(y))),weight(Math.max(Math.min(Math.abs(x),Math.abs(y)),Math.max(Math.abs(x),Math.abs(y))*.25))*(1-(t=>t*t*(3-2*t))(Math.max(0,Math.min(1,(Math.max(Math.abs(x),Math.abs(y))-1.5)/.5)))));
+assert.equal(sample(.45,.60),1);assert.equal(sample(2,.1),0);assert.equal(sample(4,0),0);assert(sample(1.8,.2)>0&&sample(1.8,.2)<1);assert.equal(sample(0,0),1);high.anisotropy=1;assert.throws(()=>installFootprintNormal(T,new Set([b]),high,low));high.anisotropy=4;
+writeFileSync('fixture-receipt.json',JSON.stringify({preregisterSHA:h(pre),highNear:[0,.75],blendAtMid:weight(1.125),legacyFarAtOrAbove:1.5,shaderChunkSHA:h(T.ShaderChunk.normal_fragment_maps),holderCount:probe().holders,nestedSourceAndCoatExact:true,oneUniformOnly:true,fixedSamplerAcrossRebind:true,identicalProgramKeyAcrossEndpoints:true,originalSamplingBranchWhen512:true,negativeRejected:5,majorMipBoundary:2,anisotropy:4,monotonicR1:true},null,2));
