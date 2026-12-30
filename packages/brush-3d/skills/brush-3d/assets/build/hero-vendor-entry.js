@@ -1,0 +1,4 @@
+// Сборка библиотек для «Героя из эскиза»: только нужные части three.js 0.187.0 (MIT) + GLTFExporter.
+// esbuild hero-vendor-entry.js --bundle --format=esm --minify --outfile=hero-vendor.js
+export { AdditiveBlending, BackSide, Bone, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Clock, Color, DoubleSide, DynamicDrawUsage, Euler, Float32BufferAttribute, FogExp2, Group, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Quaternion, SRGBColorSpace, Scene, ShaderMaterial, Skeleton, SkinnedMesh, Sphere, SphereGeometry, Uint16BufferAttribute, Uint32BufferAttribute, UniformsLib, UniformsUtils, UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer } from 'three';
+export { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
