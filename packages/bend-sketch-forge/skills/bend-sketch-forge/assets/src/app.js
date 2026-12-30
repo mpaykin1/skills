@@ -107,13 +107,13 @@ function updatePatches(dt){for(const p of S.patches){gpu(p);if(p.d.sdf){patchSDF
 // ---------- кадр ----------
 function frame(dt){
   const gl=R.gl,G=R.G;G.draws=0;sizeTargets();updCam(dt);S.t+=dt;S.idle+=dt;S.glitch=Math.max(0,S.glitch-dt*1.5);S.flash=Math.max(0,S.flash-dt*1.2);
-  updatePatches(dt);
+  updatePatches(dt);animUpdate(dt);
   if(S.patches.length){let mn=1e9;for(const p of S.patches)mn=Math.min(mn,p.O[1]-p.S*.62);S.floorY+=(Math.min(-.4,mn-.08)-S.floorY)*(1-Math.exp(-dt*1.5));}
   const cf=camFrame();
   G.target(R.scene);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);
   R.P.bg.use().m('uIVP',cf.IVP).f('uEye',...cf.eye).f('uT',S.t).f('uFloor',S.floorY).f('uCtr',...S.view.tgt);G.full();
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);drawPatches(cf,false);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);drawRibbons(cf);drawImages(cf);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);drawRibbons(cf);drawImages(cf);drawBones(cf);
   R.P.dust.use().m('uVP',cf.VP).f('uT',S.t).f('uPx',R.scene.h*.006).f('uCtr',...S.view.tgt);gl.bindVertexArray(R.dustVao);gl.drawArrays(gl.POINTS,0,600);G.draws++;
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
   const bloom=R.frames>40;
@@ -123,12 +123,12 @@ function frame(dt){
 }
 function drawPatches(cf,pick){const gl=R.gl,pr=R.P.patch.use();gl.bindVertexArray(R.gridVao);
   pr.m('uVP',cf.VP).f('uT',S.t).f('uCell',1/(GRID-1)).f('uEye',...cf.eye).f('uFog',.03,.05,.08).f('uFogD',.09).f('uPick',pick?1:0);
-  S.patches.forEach((p,i)=>{if(!p.gpu)return;pr.t('uDisp',p.gpu.dA.t).t('uSdf',p.gpu.sdf.t).f('uO',...p.O).f('uR',...p.R).f('uU',...p.U).f('uN',...p.N).f('uS',p.S).f('uSeed',p.seed).f('uCol',...p.color)
+  S.patches.forEach((p,i)=>{if(!p.gpu)return;pr.use();rigBind(pr,p);pr.t('uDisp',p.gpu.dA.t).t('uSdf',p.gpu.sdf.t).f('uO',...p.O).f('uR',...p.R).f('uU',...p.U).f('uN',...p.N).f('uS',p.S).f('uSeed',p.seed).f('uCol',...p.color)
     .f('uSheet',p.kind==='sheet'?1:0).f('uId',i).f('uFlash',Math.max(0,1-(S.t-p.born)*.8)*.6);gl.drawElementsInstanced(gl.TRIANGLES,R.gridN,gl.UNSIGNED_SHORT,0,p.kind==='sheet'?1:2);R.G.draws++;});}
 function drawRibbons(cf){const gl=R.gl,pr=R.P.rib.use();gl.bindVertexArray(R.segVao);pr.m('uVP',cf.VP).f('uView',R.scene.w*.5,R.scene.h*.5).f('uT',S.t);
-  for(const p of S.patches){const g=p.gpu;if(!g||!g.ribN)continue;bindRib(g.rib);pr.t('uDisp',g.dA.t).f('uO',...p.O).f('uR',...p.R).f('uU',...p.U).f('uN',...p.N).f('uS',p.S).f('uScreen',0).f('uW',R.scene.h*.0035).f('uA',.5);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,g.ribN);R.G.draws++;}
+  for(const p of S.patches){const g=p.gpu;if(!g||!g.ribN)continue;bindRib(g.rib);pr.use();rigBind(pr,p);pr.t('uDisp',g.dA.t).f('uO',...p.O).f('uR',...p.R).f('uU',...p.U).f('uN',...p.N).f('uS',p.S).f('uScreen',0).f('uW',R.scene.h*.0035).f('uA',.5);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,g.ribN);R.G.draws++;}
   const L=S.live;if(L&&L.kind===0&&L.pts.length>1){const nd=L.pts.map(q=>[q[0]/innerWidth*2-1,1-q[1]/innerHeight*2]);const a=segArr(nd,0,S.t);gl.bindBuffer(gl.ARRAY_BUFFER,R.segBuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);bindRib(R.segBuf);
-    pr.t('uDisp',R.zero).f('uScreen',1).f('uW',R.scene.h*.006).f('uA',1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,a.length/6);R.G.draws++;}}
+    pr.use().f('uSkin',0).t('uDisp',R.zero).f('uScreen',1).f('uW',R.scene.h*.006).f('uA',1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,a.length/6);R.G.draws++;}}
 function bindRib(buf){const gl=R.gl;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,0);gl.vertexAttribPointer(2,2,gl.FLOAT,false,24,16);}
 function drawImages(cf){for(const im of S.images){const a=1-Math.min(1,(performance.now()-im.shownW)/3200);if(a<=0||!im.gpu||im.gpu.gen!==R.gen||!im.plane)continue;const pl=im.plane;
   R.P.img.use().m('uVP',cf.VP).f('uO',...pl.O).f('uR',...pl.R).f('uU',...pl.U).f('uWH',pl.w,pl.h).t('uImg',im.gpu.tex).f('uA',a*a).f('uPaper',.9);R.G.full();}}
@@ -146,7 +146,7 @@ function pick(x,y,cf){const dir=rayAt(cf,x,y);let best=null;
 
 // ---------- штрихи ----------
 function beginStroke(x,y){const cf=camFrame(),hit=pick(x,y,cf);S.idle=0;
-  if(S.tool==='contour'){const O=hit?hit.pos:S.cam.tgt.slice();S.live={kind:0,pts:[[x,y]],cf,plane:{O,N:V3.mul(cf.fwd,-1),R:cf.right,U:cf.up}};return true;}
+  if(S.tool==='contour'){const O=hit?hit.pos:S.cam.tgt.slice();S.live={kind:0,pts:[[x,y]],cf,host:hit?hit.p:null,plane:{O,N:V3.mul(cf.fwd,-1),R:cf.right,U:cf.up}};return true;}
   if(!hit)return false;const k=S.tool==='ridge'?1:S.tool==='valley'?2:S.tool==='fold'?(S.foldSign>0?3:4):5;
   const p=hit.p,st={k,pts:[],t:S.t};p.strokes.push(st);S.live={kind:k,p,st,cf,off:hit.z};addPt(x,y);return true;}
 function toUV(p,x,y,cf,off){const d=rayAt(cf,x,y),P0=V3.add(p.O,V3.mul(p.N,(off||0)*p.S)),h=hitPlane(cf.eye,d,P0,p.N);if(!h)return null;const q=V3.sub(h,P0);return[V3.dot(q,p.R)/p.S+.5,V3.dot(q,p.U)/p.S+.5];}
@@ -155,7 +155,7 @@ function addPt(x,y){const L=S.live;if(!L)return;S.idle=0;if(L.kind===0){const l=
 function endStroke(cancel){const L=S.live;S.live=null;if(!L)return;
   if(L.kind===0){if(cancel)return;let len=0;for(let i=1;i<L.pts.length;i++)len+=Math.hypot(L.pts[i][0]-L.pts[i-1][0],L.pts[i][1]-L.pts[i-1][1]);if(L.pts.length<8||len<60)return;
     const pl=L.plane,pts=[];for(const q of L.pts){const h=hitPlane(L.cf.eye,rayAt(L.cf,q[0],q[1]),pl.O,pl.N);if(h){const r=V3.sub(h,pl.O);pts.push([V3.dot(r,pl.R),V3.dot(r,pl.U)]);}}
-    if(pts.length<8)return;addPatchFromPlane([smoothLoop(resample(pts,140),2)],pl,{});sound(70);return;}
+    if(pts.length<8)return;addPatchFromPlane([smoothLoop(resample(pts,140),2)],pl,{host:L.host});sound(70);return;}
   if(cancel||L.st.pts.length<2){L.p.strokes.splice(L.p.strokes.indexOf(L.st),1);L.p.d.src=1;L.p.d.comb=1;return;}
   S.undo.push({t:'stroke',p:L.p,s:L.st});L.p.d.src=1;L.p.d.comb=1;sound(L.kind===3||L.kind===4?55:85);}
 function addPatchFromPlane(loops,pl,opt){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const L of loops)for(const q of L){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}

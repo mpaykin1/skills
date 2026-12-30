@@ -40,7 +40,12 @@ void main(){float s=texture(uSdf,vUv).r;vec4 S=texture(uSol,vUv),B=textureLod(uS
  f=max(f,b+.0015*rim);o=vec4(f,uSheet>.5?f:b,s,1);}`;
 SH.MORPH=`uniform sampler2D uA,uB;uniform float uK;in vec2 vUv;out vec4 o;void main(){o=mix(texture(uA,vUv),texture(uB,vUv),uK);}`;
 // поверхность патча: сетка, два экземпляра (перед/зад); вершины снаружи контура прилипают к краю по градиенту расстояния
-SH.VS_PATCH=`layout(location=0) in vec2 g;uniform sampler2D uDisp,uSdf;uniform vec3 uO,uR,uU,uN;uniform float uS,uT,uCell,uSheet,uSeed;uniform mat4 uVP;
+// v1.1 слой «Оживить»: линейное смешивание костей (LBS) в вершинном шейдере; веса — 4 текстуры по 4 кости, до 16 костей на патч
+SH.SKIN=`uniform sampler2D uW0,uW1,uW2,uW3;uniform mat4 uB[16];uniform float uSkin;
+mat4 skinM(vec2 q){vec4 w[4];w[0]=texture(uW0,q);w[1]=texture(uW1,q);w[2]=texture(uW2,q);w[3]=texture(uW3,q);mat4 M=mat4(0.);float s=0.;
+ for(int i=0;i<16;i++){float x=w[i>>2][i&3];if(x>.004){M+=x*uB[i];s+=x;}}return s>.01?M*(1./s):mat4(1.);}
+`;
+SH.VS_PATCH=`layout(location=0) in vec2 g;${SH.SKIN}uniform sampler2D uTear;out float vTear;out vec3 vRest;uniform sampler2D uDisp,uSdf;uniform vec3 uO,uR,uU,uN;uniform float uS,uT,uCell,uSheet,uSeed;uniform mat4 uVP;
 out vec3 vW;out vec3 vNrm;out vec2 vQ;out float vSd;out float vSide;out float vH;
 float sd(vec2 p){return texture(uSdf,p).r;}
 void main(){int side=gl_InstanceID;vec2 q=g;float s=sd(q);vSd=s;
@@ -52,10 +57,12 @@ void main(){int side=gl_InstanceID;vec2 q=g;float s=sd(q);vSd=s;
  z*=br;vH=(D.r-D.g)*br;
  vec3 W=uO+uR*(q.x-.5)*uS+uU*(q.y-.5)*uS+uN*z*uS;
  vec3 n=normalize(cross(uR+uN*zx,uU+uN*zy));if(side==1)n=-n;
+ vRest=W;vTear=-1.;if(uSkin>.5){mat4 M=skinM(q);W=(M*vec4(W,1)).xyz;n=normalize(mat3(M)*n);vTear=texture(uTear,q).r;}
  vW=W;vNrm=n;vQ=q;vSide=float(side);gl_Position=uVP*vec4(W,1);}`;
-SH.FS_PATCH=`in vec3 vW;in vec3 vNrm;in vec2 vQ;in float vSd;in float vSide;in float vH;uniform vec3 uEye,uCol,uFog;uniform float uT,uCell,uFogD,uFlash,uPick,uId;uniform vec3 uO;out vec4 o;
+SH.FS_PATCH=`in float vTear;in vec3 vRest;in vec3 vW;in vec3 vNrm;in vec2 vQ;in float vSd;in float vSide;in float vH;uniform vec3 uEye,uCol,uFog;uniform float uT,uCell,uFogD,uFlash,uPick,uId;uniform vec3 uO;out vec4 o;
 float h1(float x){return fract(sin(x)*43758.5453);}
 void main(){if(vSd>uCell*.7)discard;
+ if(vTear>-.5){float st=length(cross(dFdx(vW),dFdy(vW)))/max(length(cross(dFdx(vRest),dFdy(vRest))),1e-12);if(st>(vTear>.05?2.:4.))discard;}// растяжение площади: жёсткий поворот = 1, перепонка ≫ 1
  if(uPick>.5){o=vec4(vW,uId+1.+vSide*.25);return;}
  vec3 n=normalize(vNrm);if(!gl_FrontFacing)n=-n;vec3 V=normalize(uEye-vW);if(dot(n,V)<0.)n=normalize(n+V*(-dot(n,V)*1.02));
  vec3 Lk=normalize(vec3(-.55,.75,.5)),Lr=normalize(vec3(.7,.25,-.65));
@@ -71,10 +78,14 @@ void main(){if(vSd>uCell*.7)discard;
  float dist=length(uEye-vW);float fg=1.-exp(-dist*uFogD);
  o=vec4(mix(base,uFog,fg*.85),1);}`;
 // светящиеся ленты штрихов: лежат на поверхности (высота берётся из поля) или на экране, если патча ещё нет
-SH.VS_RIB=`layout(location=0) in vec2 corner;layout(location=1) in vec4 seg;layout(location=2) in vec2 meta;
-uniform sampler2D uDisp;uniform vec3 uO,uR,uU,uN;uniform float uS,uScreen,uW,uT;uniform mat4 uVP;uniform vec2 uView;out float vSide;out float vKind;out float vAge;
-vec4 P(vec2 q){if(uScreen>.5)return vec4(q,0,1);vec4 D=texture(uDisp,q);float z=meta.x<.5?(D.r+D.g)*.5:D.r+.006;vec3 W=uO+uR*(q.x-.5)*uS+uU*(q.y-.5)*uS+uN*z*uS;return uVP*vec4(W,1);}
-void main(){vec4 a=P(seg.xy),b=P(seg.zw);vec2 sa=a.xy/a.w,sb=b.xy/b.w;vec2 d=(sb-sa)*uView;float l=length(d);vec2 n=l>1e-5?vec2(-d.y,d.x)/l:vec2(0,1);
+SH.VS_RIB=`${SH.SKIN}layout(location=0) in vec2 corner;layout(location=1) in vec4 seg;layout(location=2) in vec2 meta;
+uniform sampler2D uDisp,uTear;uniform vec3 uO,uR,uU,uN;uniform float uS,uScreen,uW,uT;uniform mat4 uVP;uniform vec2 uView;out float vSide;out float vKind;out float vAge;
+vec3 gR,gW;
+vec4 P(vec2 q){if(uScreen>.5)return vec4(q,0,1);vec4 D=texture(uDisp,q);float z=meta.x<.5?(D.r+D.g)*.5:D.r+.006;vec3 W=uO+uR*(q.x-.5)*uS+uU*(q.y-.5)*uS+uN*z*uS;gR=W;if(uSkin>.5)W=(skinM(q)*vec4(W,1)).xyz;gW=W;return uVP*vec4(W,1);}
+void main(){vec4 a=P(seg.xy);vec3 ra=gR,wa=gW;vec4 b=P(seg.zw);
+ // разрыв: отрезок ленты через место, где части только касаются, не тянется нитью
+ if(uSkin>.5&&length(gW-wa)>(max(texture(uTear,seg.xy).r,texture(uTear,seg.zw).r)>.05?2.:3.5)*length(gR-ra)+.002*uS){gl_Position=vec4(2,2,2,1);vSide=0.;vKind=0.;vAge=0.;return;}
+vec2 sa=a.xy/a.w,sb=b.xy/b.w;vec2 d=(sb-sa)*uView;float l=length(d);vec2 n=l>1e-5?vec2(-d.y,d.x)/l:vec2(0,1);
  vec4 c=mix(a,b,corner.x);c.xy+=n/uView*corner.y*uW*c.w;if(uScreen<.5)c.z-=.0006*c.w;vSide=corner.y;vKind=meta.x;vAge=meta.y;gl_Position=c;}`;
 SH.FS_RIB=`in float vSide;in float vKind;in float vAge;uniform float uT,uA;out vec4 o;
 void main(){vec3 c=vKind<.5?vec3(.35,.9,1.):vKind<1.5?vec3(1.,.55,.2):vKind<2.5?vec3(.25,.55,1.):vKind<3.5?vec3(1.,.3,.7):vKind<4.5?vec3(.65,.35,1.):vec3(.3,1.,.6);

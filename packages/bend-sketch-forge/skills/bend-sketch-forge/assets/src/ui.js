@@ -59,7 +59,7 @@ function runDemo(dt){const D=S.demo;if(!D)return;D.t+=dt;const st=D.steps[D.i];i
   if(D.t<st.wait)return;const k=Math.min(1,(D.t-st.wait)/st.dur),n=Math.floor(k*(st.pts.length-1));
   if(!D.started){S.tool=st.tool;if(st.sign)S.foldSign=st.sign;refreshBar();if(!beginStroke(...st.pts[0])){D.i++;D.t=0;return;}D.started=true;D.n=0;}
   while(D.n<n){D.n++;addPt(...st.pts[D.n]);}if(k>=1){endStroke(false);D.started=false;D.i++;D.t=0;}}
-function loadURL(u){stopDemo();const im=new Image();im.onload=()=>{if(!R)return;clearAll();if(!buildFromImage(im,u))showSheet('<p>Не нашёл жирный замкнутый контур. Посмотрите '+svg('help')+' «Как рисовать».</p>');};im.src=u;}
+function loadURL(u,cb){stopDemo();const im=new Image();im.onload=()=>{if(!R)return;clearAll();if(!buildFromImage(im,u))showSheet('<p>Не нашёл жирный замкнутый контур. Посмотрите '+svg('help')+' «Как рисовать».</p>');else if(cb)cb();};im.src=u;}
 // ---------- цикл и возврат картинки ----------
 let last=0,lostAt=0,tries=0;
 function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return;}const dt=Math.min(.05,Math.max(0,(now-last)/1000||.016));last=now;if(!R||R.dead)return;
