@@ -1,0 +1,699 @@
+{
+  "scope": "R19 isolated derivative-based two-source slab normal sample, not a shipped candidate or criterion promotion. Art 10/85, 75 NEEDS_REWORK. No map dumps, images, protected geometry or private source in public evidence.",
+  "source": {
+    "parentPR": 551,
+    "boardRevision": 113,
+    "boardBlob": "f7a7510392749c57571ff55351a8353f0c9a3fea",
+    "originalCompactSHA": "524324c95437a5ae80726522f128340c61f183c0e44d20b8102c3ea518202e2f",
+    "parentHighSHA": "67d815f9cc4cd99afc56b841ea71e77440572107eaffdbb37adef055697f032a",
+    "referenceHQSHA": "e071f60fb32e73d1764a5b1b097d6677c578229e739897229bc4b4f9922a268d",
+    "newCompactSHA": "0497ca3d2bf327416612059a1348bdd6ac8423888dcdcf4b37b38365c32a3b36",
+    "newBundleSHA": "5f9397ced0627bbfa14c07da8cc333f6413b129dc7db9f89bfde34bc650972ec",
+    "newBytes": 518368,
+    "deltaBytes": 2875,
+    "deltaVsParentHigh": 844,
+    "footprintPreregisterSHA": "94150753bdb662f7bc9125dff2fedc5d88d4cf6e392b0fc48538298634f81cd2",
+    "footprintShaderSHA": "bb9b0b5c5f80e64ced728bc20cc3aee3966c39fe0a4ab0ed0bdafaacad3192dd",
+    "farTextureAdditionalBaseBytes": 1048576,
+    "farTextureAdditionalCompleteMipBytes": 1398100
+  },
+  "frozenRule": {
+    "route": "Footprint-only shared slab normal LOD",
+    "frozenBeforeFirstRender": "2026-12-30T17:13Z",
+    "measure": "rho=512*max(length(dFdx(vNormalMapUv)),length(dFdy(vNormalMapUv)))",
+    "nearFull768AtOrBelow": 0.75,
+    "farFull512AtOrAbove": 1.5,
+    "blend": "1-smoothstep(0.75,1.5,rho); mix exact tangent map RGB prior to original built-in normal scale and TBN",
+    "rationale": "One factor-two transition enclosing one 512-source texel per pixel; sample map mipmaps with original repeat/filter settings and derivatives. Same rule all slabs/views, including reflections and inspection; never choose from original masks, coordinates, camera, frame, or thresholds.",
+    "gates": [
+      "historical 512 control exact",
+      "nine original masks exact restoration",
+      "W05 signed support no growth; retain earlier HOLD if residual persists",
+      "old C24 first temporal IoU nonregression",
+      "eight portrait vs original HQ and nine phase pairs",
+      "no canonical promotion from selected numerical gains; investigate performance/extra resident texture"
+    ],
+    "boardRevision": 113,
+    "boardBlob": "f7a7510392749c57571ff55351a8353f0c9a3fea"
+  },
+  "genericFixture": {
+    "preregisterSHA": "94150753bdb662f7bc9125dff2fedc5d88d4cf6e392b0fc48538298634f81cd2",
+    "highNear": [
+      0,
+      0.75
+    ],
+    "blendAtMid": 0.5,
+    "farAtOrAbove": 1.5,
+    "shaderChunkSHA": "2512879d7cc207334a0725f549a41963f1d411b158d853d59aba5dc93028420d",
+    "holderCount": 2,
+    "nestedSourceAndCoatExact": true,
+    "oneUniformOnly": true,
+    "fixedSamplerAcrossRebind": true,
+    "identicalProgramKeyAcrossEndpoints": true,
+    "originalSamplingBranchWhen512": true,
+    "negativeRejected": 4
+  },
+  "runtime": {
+    "landscape": {
+      "coldSec": 191.595,
+      "physicalCaptures": 36,
+      "glChecks": 37,
+      "maxSampledGL": 0,
+      "js": 0,
+      "http": 0,
+      "returnExact": true,
+      "drawShaderBindings": {
+        "holders": 4,
+        "shaderInstalls": 9
+      },
+      "split": {
+        "firstColdSec": 191.595,
+        "secondColdSec": 169.71,
+        "savedPNGsFirst": 26,
+        "savedPNGsSecond": 11,
+        "uniqueCanonicalFrames": 36,
+        "additionalFirstPhaseHashOnlyBeforeHandoff": 1,
+        "exactDuplicateHero": true,
+        "exactFirstPhaseBoundary": true,
+        "exactSourceAndMapDigests": true,
+        "segmentAReceiptSHA": "ac720d7a1d289f6f9e445979010eb0dd03d863a684163c2360643dafe507f3b9",
+        "segmentBReceiptSHA": "467b222adf04e8ae90d7c9b961706e3a20029651c809f617d85619a8bbf945ae",
+        "firstProcessExit": "deliberate checkpoint to yield browser to higher-priority owner requests; completed first phase rendered and hashed but not counted as a saved PNG in segment A"
+      },
+      "savedCapturesIncludingDuplicateHero": 37,
+      "glChecksIncludingBoundaryAndBothPreviews": 40
+    },
+    "portrait": {
+      "coldSec": 178.621,
+      "physicalCaptures": 13,
+      "glChecks": 14,
+      "maxSampledGL": 0,
+      "js": 0,
+      "http": 0,
+      "returnExact": true,
+      "drawShaderBindings": {
+        "holders": 4,
+        "shaderInstalls": 9
+      }
+    },
+    "default": {
+      "coldSec": 169.511,
+      "physicalCaptures": 1,
+      "glChecks": 2,
+      "maxSampledGL": 0,
+      "js": 0,
+      "http": 0,
+      "returnExact": null,
+      "drawShaderBindings": null
+    }
+  },
+  "portrait": {
+    "hero": {
+      "old": 0.9933558088840211,
+      "prior768": 0.9961908280221954,
+      "new": 0.9933558088840211,
+      "p95Old": 2.0,
+      "p95New": 2.0,
+      "p95Prior768": 2.0
+    },
+    "side0": {
+      "old": 0.9973868848399948,
+      "prior768": 0.9996150290222963,
+      "new": 0.9994513832375649,
+      "p95Old": 1.0,
+      "p95New": 1.0,
+      "p95Prior768": 1.0
+    },
+    "side1": {
+      "old": 0.9980124316942378,
+      "prior768": 0.9997230402380284,
+      "new": 0.999113717016932,
+      "p95Old": 1.0,
+      "p95New": 1.0,
+      "p95Prior768": 1.0
+    },
+    "side2": {
+      "old": 0.9987126290224955,
+      "prior768": 0.9996312525825415,
+      "new": 0.9996280111849578,
+      "p95Old": 1.0,
+      "p95New": 1.0,
+      "p95Prior768": 1.0
+    },
+    "side3": {
+      "old": 0.9984108555164128,
+      "prior768": 0.9997337050466542,
+      "new": 0.9995146731927281,
+      "p95Old": 1.0,
+      "p95New": 1.0,
+      "p95Prior768": 1.0
+    },
+    "side4": {
+      "old": 0.9852981311416458,
+      "prior768": 0.996828757910019,
+      "new": 0.996285481245627,
+      "p95Old": 3.0,
+      "p95New": 2.0,
+      "p95Prior768": 2.0
+    },
+    "side5": {
+      "old": 0.999152010831359,
+      "prior768": 0.9994726746544095,
+      "new": 0.9994115467374407,
+      "p95Old": 1.0,
+      "p95New": 1.0,
+      "p95Prior768": 1.0
+    },
+    "macro": {
+      "old": 0.977654545788436,
+      "prior768": 0.998209055754467,
+      "new": 0.9873294442323981,
+      "p95Old": 9.0,
+      "p95New": 6.0,
+      "p95Prior768": 1.0
+    }
+  },
+  "nineMasks": {
+    "wet-bounce": {
+      "newChanged3": 42,
+      "newOutside": 0,
+      "oldChanged3": 42,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.15,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "kiosk": {
+      "newChanged3": 8802,
+      "newOutside": 0,
+      "oldChanged3": 8802,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.15,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "cold-arch": {
+      "newChanged3": 66828,
+      "newOutside": 0,
+      "oldChanged3": 66828,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.15,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "cold-tram": {
+      "newChanged3": 42503,
+      "newOutside": 585,
+      "oldChanged3": 42503,
+      "oldOutside": 585,
+      "originalMaxOutsideRatio": 0.15,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.013763734324635908
+    },
+    "reflection": {
+      "newChanged3": 97499,
+      "newOutside": 22,
+      "oldChanged3": 97499,
+      "oldOutside": 22,
+      "originalMaxOutsideRatio": 0.1,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0002256433399316916
+    },
+    "transmission": {
+      "newChanged3": 91950,
+      "newOutside": 0,
+      "oldChanged3": 91950,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.1,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "moon-glint": {
+      "newChanged3": 9635,
+      "newOutside": 0,
+      "oldChanged3": 9635,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.15,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "rain-impact": {
+      "newChanged3": 141,
+      "newOutside": 0,
+      "oldChanged3": 141,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0.1,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    },
+    "actual-local-flame-glass-increment": {
+      "newChanged3": 4435,
+      "newOutside": 0,
+      "oldChanged3": 4435,
+      "oldOutside": 0,
+      "originalMaxOutsideRatio": 0,
+      "pass": true,
+      "exactReon": true,
+      "flags": [],
+      "newOutsideRatio": 0.0
+    }
+  },
+  "W05": {
+    "ssim": 0.9999533686032677,
+    "mae": 0.0008559822033078634,
+    "mse": 0.014229293613179868,
+    "p95": 0.0,
+    "exactRGB": false,
+    "changedAny": 53,
+    "changed3": 34,
+    "maxAbs": 29,
+    "supportXorVsOld": 0,
+    "signedMaxDeltaVsOld": 0,
+    "status": "HOLD"
+  },
+  "physicalFramePairs": {
+    "far-hero-1.15": {
+      "previous": 0.9975774648032626,
+      "prior768": 0.9977348382591258,
+      "new": 0.9975774648032626
+    },
+    "far-hero-1.65": {
+      "previous": 0.9975987119033649,
+      "prior768": 0.997737329781802,
+      "new": 0.9975987119033649
+    },
+    "far-hero-2.15": {
+      "previous": 0.9975962615141393,
+      "prior768": 0.9977518345973182,
+      "new": 0.9975962615141393
+    },
+    "near-c24-guide-1.15": {
+      "previous": 0.9999828337672785,
+      "prior768": 0.9999838003386848,
+      "new": 0.9999828337672785
+    },
+    "near-c24-guide-1.65": {
+      "previous": 0.9999843121155882,
+      "prior768": 0.9999854552596927,
+      "new": 0.9999843121155882
+    },
+    "near-c24-guide-2.15": {
+      "previous": 0.9999834475528455,
+      "prior768": 0.999984541323709,
+      "new": 0.9999834475528455
+    },
+    "near-c13-frame-1.15": {
+      "previous": 0.997867523220658,
+      "prior768": 0.997867523220658,
+      "new": 0.997867523220658
+    },
+    "near-c13-frame-1.65": {
+      "previous": 0.997867523220658,
+      "prior768": 0.997867523220658,
+      "new": 0.997867523220658
+    },
+    "near-c13-frame-2.15": {
+      "previous": 0.997867523220658,
+      "prior768": 0.997867523220658,
+      "new": 0.997867523220658
+    }
+  },
+  "temporal": {
+    "far-hero-1.15-1.65": {
+      "previous": {
+        "movingPixels": 29178,
+        "hqMovingPixels": 29260,
+        "union": 31335,
+        "iou": 0.8649433540769108,
+        "deltaMAE": 0.10202469613437792,
+        "deltaMAEInMotionUnion": 0.6165629487793203,
+        "maxTemporalError": 39
+      },
+      "prior768": {
+        "movingPixels": 29101,
+        "hqMovingPixels": 29260,
+        "union": 31147,
+        "iou": 0.8737278068513822,
+        "deltaMAE": 0.09474884740626108,
+        "deltaMAEInMotionUnion": 0.5563938742093941,
+        "maxTemporalError": 39
+      },
+      "new": {
+        "movingPixels": 29178,
+        "hqMovingPixels": 29260,
+        "union": 31335,
+        "iou": 0.8649433540769108,
+        "deltaMAE": 0.10202469613437792,
+        "deltaMAEInMotionUnion": 0.6165629487793203,
+        "maxTemporalError": 39
+      }
+    },
+    "far-hero-1.65-2.15": {
+      "previous": {
+        "movingPixels": 29004,
+        "hqMovingPixels": 29102,
+        "union": 31107,
+        "iou": 0.8679396920307326,
+        "deltaMAE": 0.1017909533481639,
+        "deltaMAEInMotionUnion": 0.6105485367709305,
+        "maxTemporalError": 39
+      },
+      "prior768": {
+        "movingPixels": 29020,
+        "hqMovingPixels": 29102,
+        "union": 30968,
+        "iou": 0.8768406096615862,
+        "deltaMAE": 0.09486330077054518,
+        "deltaMAEInMotionUnion": 0.5555412038233015,
+        "maxTemporalError": 39
+      },
+      "new": {
+        "movingPixels": 29004,
+        "hqMovingPixels": 29102,
+        "union": 31107,
+        "iou": 0.8679396920307326,
+        "deltaMAE": 0.1017909533481639,
+        "deltaMAEInMotionUnion": 0.6105485367709305,
+        "maxTemporalError": 39
+      }
+    },
+    "near-c24-guide-1.15-1.65": {
+      "previous": {
+        "movingPixels": 92,
+        "hqMovingPixels": 95,
+        "union": 103,
+        "iou": 0.8155339805825242,
+        "deltaMAE": 0.0008172937421414063,
+        "deltaMAEInMotionUnion": 0.3883495145631068,
+        "maxTemporalError": 8
+      },
+      "prior768": {
+        "movingPixels": 91,
+        "hqMovingPixels": 95,
+        "union": 103,
+        "iou": 0.8058252427184466,
+        "deltaMAE": 0.0008197117709643098,
+        "deltaMAEInMotionUnion": 0.4110032362459547,
+        "maxTemporalError": 8
+      },
+      "new": {
+        "movingPixels": 92,
+        "hqMovingPixels": 95,
+        "union": 103,
+        "iou": 0.8155339805825242,
+        "deltaMAE": 0.0008172937421414063,
+        "deltaMAEInMotionUnion": 0.3883495145631068,
+        "maxTemporalError": 8
+      }
+    },
+    "near-c24-guide-1.65-2.15": {
+      "previous": {
+        "movingPixels": 122,
+        "hqMovingPixels": 117,
+        "union": 132,
+        "iou": 0.8106060606060606,
+        "deltaMAE": 0.0007431408582390302,
+        "deltaMAEInMotionUnion": 0.24242424242424243,
+        "maxTemporalError": 5
+      },
+      "prior768": {
+        "movingPixels": 119,
+        "hqMovingPixels": 117,
+        "union": 130,
+        "iou": 0.8153846153846154,
+        "deltaMAE": 0.0007431408582390302,
+        "deltaMAEInMotionUnion": 0.24615384615384617,
+        "maxTemporalError": 5
+      },
+      "new": {
+        "movingPixels": 122,
+        "hqMovingPixels": 117,
+        "union": 132,
+        "iou": 0.8106060606060606,
+        "deltaMAE": 0.0007431408582390302,
+        "deltaMAEInMotionUnion": 0.24242424242424243,
+        "maxTemporalError": 5
+      }
+    },
+    "near-c13-frame-1.15-1.65": {
+      "previous": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      },
+      "prior768": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      },
+      "new": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      }
+    },
+    "near-c13-frame-1.65-2.15": {
+      "previous": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      },
+      "prior768": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      },
+      "new": {
+        "movingPixels": 0,
+        "hqMovingPixels": 0,
+        "union": 0,
+        "iou": null,
+        "deltaMAE": 0.0,
+        "deltaMAEInMotionUnion": null,
+        "maxTemporalError": 0
+      }
+    }
+  },
+  "proof": {
+    "portrait": "eced0eda46b8e2df98ef6b0a333623a7bfa24f38a547c0e8cc90fd506ac2b379",
+    "landscape": "c4ecf20daa8710ed9c58c655edc3d553fb78ac8efdb5f1625c498d9bcf2e3d98",
+    "default": "e432440b837a6abca009c3819b1f8e7a17b432b22cf51efb9c64a2a2b244f0b3"
+  },
+  "default": {
+    "status": "DEFAULT_NATIVE_CAPTURED",
+    "readySeconds": 169.511,
+    "captures": 1,
+    "js": 0,
+    "http": 0,
+    "defaultEqualsProofHero": true
+  },
+  "frozenMaskNumerics": {
+    "maskPasses": 9,
+    "exactReons": 9,
+    "independentMaskRecounts": 9,
+    "oldRollbackExact": true,
+    "returnExact": true
+  },
+  "w05PriorHigh": {
+    "ssim": 0.9999533942300709,
+    "mae": 0.0008519521552696908,
+    "mse": 0.01418496308475997,
+    "p95": 0.0,
+    "exactRGB": false,
+    "changedAny": 53,
+    "changed3": 35,
+    "maxAbs": 29,
+    "supportXorVsOld": 0,
+    "signedMaxDeltaVsOld": 1,
+    "status": "HOLD"
+  },
+  "sourceBakes": {
+    "oldAndHiHashes": {
+      "C": "6f2ac98a708ff098b5499e11a096fca52e8f07f1113d119693ea02bf244ed110",
+      "R": "5e52089389955958f5f4754e6b633a728f5086f68d03dc293a5d7a6e466c31a3",
+      "M": "0689e6077a63aef88045014b0eafa48621eff495699842414745da1cc070f13d"
+    },
+    "oldNormal": "f62c0a5715a27c1040ebada331835364248a505a6ca64e898aaaab16a01acb25",
+    "extraGPUCostStatus": "two normal sampler operations per affected shade and retained 512 chain. GPU wall-time and physical device cost are not established."
+  },
+  "rejectedFirstImplementation": {
+    "candidateSHA": "d60ba9dc7de5f792d0d37e8eedf9dedcf4fd864cb0f5d04c88f2c42835c7a42e",
+    "failure": "Original QA rollback succeeded, but switching to the patched cached program failed exact re-enable (109139 pixels RGB changed, maximum 188). Recompiled with one stable uniform layout for both endpoints. No change to pre-registered footprint or acceptance thresholds.",
+    "priorCaptureCount": 5,
+    "attemptsUseSamePreregister": true
+  },
+  "portraitChangeCount": {
+    "improvedVsOld": 7,
+    "equalVsOld": 1,
+    "improvedVsPriorAll768": 0
+  },
+  "decision": "HOLD, preserve all originals. No threshold widening. New source useful only as an isolated controlled blending experiment.",
+  "endpointAttribution": {
+    "portrait-hero": {
+      "differentEndpoints": 41968,
+      "exactFarOnDisagreement": 41968,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "portrait-side0": {
+      "differentEndpoints": 16287,
+      "exactFarOnDisagreement": 1369,
+      "exactNearOnDisagreement": 12927,
+      "otherOnDisagreement": 1991,
+      "changedOutsideDisagreement": 12
+    },
+    "portrait-side1": {
+      "differentEndpoints": 16092,
+      "exactFarOnDisagreement": 3516,
+      "exactNearOnDisagreement": 10636,
+      "otherOnDisagreement": 1940,
+      "changedOutsideDisagreement": 3
+    },
+    "portrait-side2": {
+      "differentEndpoints": 17675,
+      "exactFarOnDisagreement": 164,
+      "exactNearOnDisagreement": 17401,
+      "otherOnDisagreement": 110,
+      "changedOutsideDisagreement": 1
+    },
+    "portrait-side3": {
+      "differentEndpoints": 18201,
+      "exactFarOnDisagreement": 2292,
+      "exactNearOnDisagreement": 13346,
+      "otherOnDisagreement": 2563,
+      "changedOutsideDisagreement": 7
+    },
+    "portrait-side4": {
+      "differentEndpoints": 94136,
+      "exactFarOnDisagreement": 8436,
+      "exactNearOnDisagreement": 67366,
+      "otherOnDisagreement": 18334,
+      "changedOutsideDisagreement": 13
+    },
+    "portrait-side5": {
+      "differentEndpoints": 3715,
+      "exactFarOnDisagreement": 2003,
+      "exactNearOnDisagreement": 1554,
+      "otherOnDisagreement": 158,
+      "changedOutsideDisagreement": 0
+    },
+    "portrait-macro": {
+      "differentEndpoints": 138769,
+      "exactFarOnDisagreement": 56099,
+      "exactNearOnDisagreement": 57976,
+      "otherOnDisagreement": 24694,
+      "changedOutsideDisagreement": 38
+    },
+    "far-hero-1.15": {
+      "differentEndpoints": 16154,
+      "exactFarOnDisagreement": 16154,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "far-hero-1.65": {
+      "differentEndpoints": 15988,
+      "exactFarOnDisagreement": 15988,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "far-hero-2.15": {
+      "differentEndpoints": 16116,
+      "exactFarOnDisagreement": 16116,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c24-guide-1.15": {
+      "differentEndpoints": 460,
+      "exactFarOnDisagreement": 460,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c24-guide-1.65": {
+      "differentEndpoints": 464,
+      "exactFarOnDisagreement": 464,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c24-guide-2.15": {
+      "differentEndpoints": 463,
+      "exactFarOnDisagreement": 463,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c13-frame-1.15": {
+      "differentEndpoints": 0,
+      "exactFarOnDisagreement": 0,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c13-frame-1.65": {
+      "differentEndpoints": 0,
+      "exactFarOnDisagreement": 0,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    },
+    "near-c13-frame-2.15": {
+      "differentEndpoints": 0,
+      "exactFarOnDisagreement": 0,
+      "exactNearOnDisagreement": 0,
+      "otherOnDisagreement": 0,
+      "changedOutsideDisagreement": 0
+    }
+  },
+  "historicalQ08FrameHashesExact": {
+    "far-hero-1.15": true,
+    "far-hero-1.65": true,
+    "far-hero-2.15": true,
+    "near-c24-guide-1.15": true,
+    "near-c24-guide-1.65": true,
+    "near-c24-guide-2.15": true,
+    "near-c13-frame-1.15": true,
+    "near-c13-frame-1.65": true,
+    "near-c13-frame-2.15": true
+  }
+}
