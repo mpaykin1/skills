@@ -1,0 +1,575 @@
+{
+  "scope": "Native Chromium WebGL2 SwiftShader, actual opt-in owner Time18. Controlled camera-only rotational reprojection, depth translation candidate rejects unknowns. Not a production speed claim. No automated world skipping. Source only; no owner payload in ZIP.",
+  "nativeReceiptSHA": "ee2515a52f4422b026c748eee8861d283e3c5e827d9b5a814aa570727bf45d50",
+  "build": {
+    "originalSHA": "6d33dfd586748449897bb1421e25e5f43ab5bbee3db820852993027e64ef156a",
+    "newSHA": "2ba5eb2ee0e0faeaec3631a4b21f108c72c9c3fe1cc4b9380588c10d03f82785",
+    "originalBytes": 20011779,
+    "newBytes": 20142978,
+    "delta": 131199,
+    "originalPackAndWholeDisabledSourceExact": true,
+    "ownerRuntimeSHA": "3daf9f33815bbac926e2f16a3b07e7a4aff6c153aaa5fcc44e9340b1f191fe02",
+    "optionalRuntimeSHA": "cf1c041f713446365682e47e79e337c980844c542ae2c5a4d1076663ddeabdd5",
+    "optionalRuntimeDecodedBytes": 278441,
+    "optionalRuntimeGzipBytes": 97053,
+    "originalDefaultRoute": "still original evaluated owner source",
+    "scope": "separate opt-in Time18 experimental host only"
+  },
+  "cpu": {
+    "validCases": 2,
+    "rejectedInvalid": 11,
+    "limits": {
+      "overscan": 1.12,
+      "maxFrameAgeMs": 50,
+      "maxTranslation": 0.08,
+      "maxAngleDeg": 4,
+      "maxUncertain": 0,
+      "near": 0.12,
+      "far": 400
+    }
+  },
+  "upstream": {
+    "Openwarp": {
+      "repo": "Zee2/openwarp",
+      "commit": "12c2e3aa03f04ad22c521b97a2757c930028176f",
+      "paths": [
+        "LICENSE",
+        "resources/shaders/openwarp_mesh.frag",
+        "resources/shaders/openwarp_mesh.vert",
+        "resources/shaders/openwarp_ray.frag",
+        "resources/shaders/openwarp_ray.vert"
+      ]
+    },
+    "ILLIXR": {
+      "repo": "ILLIXR/ILLIXR",
+      "commit": "153fc6b3b201086a5333f0f9af9f6f7757722dca",
+      "paths": [
+        "LICENSE",
+        "plugins/openwarp_vk/shaders/distortion_correction.frag",
+        "plugins/openwarp_vk/shaders/distortion_correction.vert",
+        "plugins/openwarp_vk/shaders/openwarp_mesh.frag",
+        "plugins/openwarp_vk/shaders/openwarp_mesh.vert",
+        "plugins/timewarp_vk/shaders/tw.frag",
+        "plugins/timewarp_vk/shaders/tw.vert"
+      ]
+    }
+  },
+  "policy": {
+    "globalRuntimeDecision": "HOLD_AUTOMATIC_REALTIME",
+    "testedRotation": "scoped visual pass",
+    "testedTranslation": "unsafe candidate rejected; exact full render fallback",
+    "syntheticAgeMs": 16.7,
+    "measuredRealInputToPhotonLatencyMs": null,
+    "independentGpuExecutionMs": null,
+    "reasonGpuTimingNotAvailable": "gl.finish() draw wall-time 0ms in this run; actual execution can be deferred to readPixels; no timer-query receipt. Readback times include deferred renderer work, transfer and CPU validation. Do not count as GPU-only duration or latency.",
+    "overscan": "1.12 in projection at unchanged raster dimensions; no overscan clipping in accepted 2deg cases; effective sampling density falls. No FOV changes in the current truth renderer.",
+    "holePolicy": "zero tolerance; fallback current full renderer on any uncertainty. Reflection-enabled and changed world also always fallback.",
+    "next": "Replace readPixels with GPU conservative reduction + asynchronous fence and nonblocking tiny result, prevalidate safe rot/overscan motion analytically, and use local full-render refresh on invalid tiles only when proven; real GPU timer query with disjoint detection, actual input timestamps, authored object motion/visibility stamps. Keep current full-render mandatory fallback and HOLD automated frame skip."
+  },
+  "runs": [
+    {
+      "mode": "landscape",
+      "viewport": [
+        480,
+        310
+      ],
+      "scopedStatus": "SCOPED_PASS",
+      "rendererErrors": 0,
+      "http": 0,
+      "glErrors": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ownerRenderExact": true,
+      "fullRestoreExact": true,
+      "metrics": {
+        "rotationStaleVsFull": {
+          "mae": 6.82825940860215,
+          "mse": 205.96477374551972,
+          "p95": 38.0,
+          "changed3": 71425,
+          "pixels": 148800,
+          "exact": false
+        },
+        "rotationSafeVsFull": {
+          "mae": 0.6697670250896057,
+          "mse": 6.281904121863799,
+          "p95": 3.0,
+          "changed3": 12205,
+          "pixels": 148800,
+          "exact": false
+        },
+        "translationStaleVsFull": {
+          "mae": 4.825421146953405,
+          "mse": 131.81737903225806,
+          "p95": 26.0,
+          "changed3": 56774,
+          "pixels": 148800,
+          "exact": false
+        },
+        "translationRawVsFull": {
+          "mae": 2.4834296594982077,
+          "mse": 63.00329973118279,
+          "p95": 14.0,
+          "changed3": 32175,
+          "pixels": 148800,
+          "exact": false
+        },
+        "translationRawValidOpaqueVsCurrent": {
+          "mae": 0.5724595639943741,
+          "mse": 2.254620839193624,
+          "p95": 3.0,
+          "changed3": 6665,
+          "pixels": 113760,
+          "exact": false
+        },
+        "translationSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 148800,
+          "exact": true
+        },
+        "overscanExactFallback": true,
+        "ageExactFallback": true,
+        "worldExactFallback": true,
+        "reflectionExactFallback": true,
+        "returnExact": true
+      },
+      "latestLayers": {
+        "countsMatch": true,
+        "fxDrawParticles": 26,
+        "handDraws": 10,
+        "worldClock": 4,
+        "worldKeySHA": "d03684a3d54d2b7b6abd7e2f8e89fb7ba6f4f0185aeefa3d54fcf4ef15578f93",
+        "clockSameForAllRuns": true,
+        "latestCameraSameForAllCases": true
+      },
+      "runtimeMoves": {
+        "full": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 411.70000000298023,
+          "opaqueSHA": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805"
+        },
+        "rotation-stale": {
+          "pngSHA": "aa7ed24d2d7977db4db4210f63d1e00701ef941bad410f1f33a67ae181210667",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 404.1000000089407,
+          "opaqueSHA": "ccd0aff4d9ba6d7e18b2c4ecc2bc5af54e288fa54f1b3fe9fe186a2ceda6b016"
+        },
+        "rotation-safe": {
+          "pngSHA": "5780bf291bc8d8539413dfc72e916d47046cdc2df0cd5f36f3a6d5dc81509045",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 490.5,
+          "opaqueSHA": "96cbe12ac0afe59edb2fdbee24cb45f858612129605e6cab7babebfa51ad3a32",
+          "reason": "reprojected",
+          "accepted": true,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 2,
+          "uncertainPixels": 0,
+          "totalPixels": 148800,
+          "validPixels": 148800,
+          "validCoverage": 1.0,
+          "observedReadPixelsAndValidationMs": 471.40000000596046,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0.699999988079071
+        },
+        "translation-stale": {
+          "pngSHA": "a1a54bf42e7069800556f541386ae85067d76fad8936ee9807adaeee89185a43",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 702.1000000089407,
+          "opaqueSHA": "c40f392318cc8b2145dbfd5b6c359174c8410284626e6a8974a2b9a7b11b52ce"
+        },
+        "translation-raw": {
+          "pngSHA": "cca328cd42b33c6a27c4fa0d0818d3bfb295fb256fe0a38a0cda2c4581460d71",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1436.2000000029802,
+          "opaqueSHA": "4c82fca197047928f905b9e79001def428e64d1979dc06f0dc3540c3b156baea",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0.03500000000000014,
+          "angleDeg": 1,
+          "uncertainPixels": 35040,
+          "totalPixels": 148800,
+          "validPixels": 113760,
+          "validCoverage": 0.7645161290322581,
+          "observedReadPixelsAndValidationMs": 1366.2000000029802,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0
+        },
+        "translation-safe": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 2048.7000000029802,
+          "opaqueSHA": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0.03500000000000014,
+          "angleDeg": 1,
+          "uncertainPixels": 35040,
+          "totalPixels": 148800,
+          "validPixels": 113760,
+          "validCoverage": 0.7645161290322581,
+          "observedReadPixelsAndValidationMs": 1173.1000000089407,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0.20000000298023224
+        },
+        "overscan-fallback": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1955.5999999940395,
+          "opaqueSHA": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 4,
+          "uncertainPixels": 12134,
+          "totalPixels": 148800,
+          "validPixels": 136666,
+          "validCoverage": 0.9184543010752688,
+          "observedReadPixelsAndValidationMs": 864.7999999970198,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0.09999999403953552
+        },
+        "age-fallback": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1490.5,
+          "opaqueSHA": null,
+          "reason": "pose-age",
+          "accepted": false,
+          "ageMs": 60,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "world-fallback": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1583.3999999910593,
+          "opaqueSHA": null,
+          "reason": "changed-world",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "reflection-full": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1656.300000011921,
+          "opaqueSHA": null
+        },
+        "reflection-fallback": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 1967.1000000089407,
+          "opaqueSHA": null,
+          "reason": "view-dependent-reflections",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "return-full": {
+          "pngSHA": "97b539b0171c230d13a02e93a50fa53f497c50496e0cb3eaa2174e2356a743b0",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 687.0999999940395,
+          "opaqueSHA": "eb6baf066af61473d9cefa71e46c81e5951fa098c1afb718cdf6efeafeac2805"
+        }
+      },
+      "rotationMAEReductionPct": 90.19124809104584
+    },
+    {
+      "mode": "portrait",
+      "viewport": [
+        320,
+        480
+      ],
+      "scopedStatus": "SCOPED_PASS",
+      "rendererErrors": 0,
+      "http": 0,
+      "glErrors": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ownerRenderExact": true,
+      "fullRestoreExact": true,
+      "metrics": {
+        "rotationStaleVsFull": {
+          "mae": 4.2429839409722225,
+          "mse": 100.0193337673611,
+          "p95": 23.0,
+          "changed3": 54056,
+          "pixels": 153600,
+          "exact": false
+        },
+        "rotationSafeVsFull": {
+          "mae": 0.45395616319444443,
+          "mse": 2.7959223090277776,
+          "p95": 3.0,
+          "changed3": 8922,
+          "pixels": 153600,
+          "exact": false
+        },
+        "translationStaleVsFull": {
+          "mae": 3.223363715277778,
+          "mse": 70.45269965277778,
+          "p95": 19.0,
+          "changed3": 43712,
+          "pixels": 153600,
+          "exact": false
+        },
+        "translationRawVsFull": {
+          "mae": 1.6834049479166666,
+          "mse": 40.80222873263889,
+          "p95": 11.0,
+          "changed3": 23372,
+          "pixels": 153600,
+          "exact": false
+        },
+        "translationRawValidOpaqueVsCurrent": {
+          "mae": 0.46732405259087395,
+          "mse": 1.3223283433450932,
+          "p95": 2.0,
+          "changed3": 5937,
+          "pixels": 125852,
+          "exact": false
+        },
+        "translationSafeVsFull": {
+          "mae": 0.0,
+          "mse": 0.0,
+          "p95": 0.0,
+          "changed3": 0,
+          "pixels": 153600,
+          "exact": true
+        },
+        "overscanExactFallback": true,
+        "ageExactFallback": true,
+        "worldExactFallback": true,
+        "reflectionExactFallback": true,
+        "returnExact": true
+      },
+      "latestLayers": {
+        "countsMatch": true,
+        "fxDrawParticles": 26,
+        "handDraws": 10,
+        "worldClock": 4,
+        "worldKeySHA": "d03684a3d54d2b7b6abd7e2f8e89fb7ba6f4f0185aeefa3d54fcf4ef15578f93",
+        "clockSameForAllRuns": true,
+        "latestCameraSameForAllCases": true
+      },
+      "runtimeMoves": {
+        "full": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 239.90000000596046,
+          "opaqueSHA": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22"
+        },
+        "rotation-stale": {
+          "pngSHA": "1edc49bb4112857cb7cf07a090402c1aafc34802f70947ca64120f89d827edf0",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 646.9000000059605,
+          "opaqueSHA": "df1a2a21a48a83b5b1ed76d5617fd4fbf6761095fab96ad4de8a7eec8533a2c9"
+        },
+        "rotation-safe": {
+          "pngSHA": "6b5b5fee2a2a5539ad1581360ea55fe9cbc6ea90a2756414f2535a53e9189b0d",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 828,
+          "opaqueSHA": "5ead817189905b03fdcc238bb6c8dd29acbdc23798411a2258a37894a336ee57",
+          "reason": "reprojected",
+          "accepted": true,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 2,
+          "uncertainPixels": 0,
+          "totalPixels": 153600,
+          "validPixels": 153600,
+          "validCoverage": 1.0,
+          "observedReadPixelsAndValidationMs": 778.5,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 1.7999999970197678
+        },
+        "translation-stale": {
+          "pngSHA": "fefb05e9e8b0a686c91d5e8e519848bc085ed46e8e5a657734467893516f70fc",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 383.6000000089407,
+          "opaqueSHA": "2af7c30665f6cc03bfa19778fd7647a7f73e3c6f8c05492e06e5c740452cae0e"
+        },
+        "translation-raw": {
+          "pngSHA": "4557e6bee0c48bbabbf24bf57784ac7911764036eb0269e6928671815fec9826",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": null,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 461.29999999701977,
+          "opaqueSHA": "aba2ff644644f483fe0f3a541eda1fe0c0dba22d6b15205162cda30dc2f7e24e",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0.03500000000000014,
+          "angleDeg": 1,
+          "uncertainPixels": 27748,
+          "totalPixels": 153600,
+          "validPixels": 125852,
+          "validCoverage": 0.8193489583333333,
+          "observedReadPixelsAndValidationMs": 427.29999999701977,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0
+        },
+        "translation-safe": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 852.6000000089407,
+          "opaqueSHA": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0.03500000000000014,
+          "angleDeg": 1,
+          "uncertainPixels": 27748,
+          "totalPixels": 153600,
+          "validPixels": 125852,
+          "validCoverage": 0.8193489583333333,
+          "observedReadPixelsAndValidationMs": 533,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0.09999999403953552
+        },
+        "overscan-fallback": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 561.7999999970198,
+          "opaqueSHA": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22",
+          "reason": "disocclusion-or-overscan",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 4,
+          "uncertainPixels": 14530,
+          "totalPixels": 153600,
+          "validPixels": 139070,
+          "validCoverage": 0.9054036458333333,
+          "observedReadPixelsAndValidationMs": 268.09999999403954,
+          "gpuExecutionMs": null,
+          "hostCopyWallMs": 0.10000000894069672
+        },
+        "age-fallback": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 821.5,
+          "opaqueSHA": null,
+          "reason": "pose-age",
+          "accepted": false,
+          "ageMs": 60,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "world-fallback": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 586.4000000059605,
+          "opaqueSHA": null,
+          "reason": "changed-world",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "reflection-full": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 384.69999998807907,
+          "opaqueSHA": null
+        },
+        "reflection-fallback": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": true,
+          "sourceOpaqueDrawObjects": 3,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 855.7999999970198,
+          "opaqueSHA": null,
+          "reason": "view-dependent-reflections",
+          "accepted": false,
+          "ageMs": 16.700000000000045,
+          "translation": 0,
+          "angleDeg": 1
+        },
+        "return-full": {
+          "pngSHA": "11e7d82bec4171cd2c3c5bfc3c1aeb6c14516ecd22d9119e7e27b43e287aaac2",
+          "fallback": false,
+          "sourceOpaqueDrawObjects": null,
+          "currentOpaqueDrawObjects": 3,
+          "actualWallMsIncludingSceneAndValidationAndLayers": 365.40000000596046,
+          "opaqueSHA": "895e512b65cddd05a8ebd0366758a8da15d70872a5a49ebd64324b4e6fcb3a22"
+        }
+      },
+      "rotationMAEReductionPct": 89.30101623032714
+    }
+  ]
+}
