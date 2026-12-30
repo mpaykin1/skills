@@ -1,0 +1,102 @@
+{
+  "scope": "CPU-only causal attribution of preserved historical W05 cross-build optical-off residual; no candidate, mask/threshold or source change. Board 10/85 unchanged. Actual R2 and prior native image bytes were recounted privately; no new native browser.",
+  "status": "HOLD_PHYSICALLY_JUSTIFIED_SOURCE_CHANGE_ABSENT",
+  "sourcePins": {
+    "R2CandidateSHA": "e91cc766e13163228f37c7d2eeb49cb422faf891bb1d29e5c39e982871538d28",
+    "R19WaterOpticsSHA": "d6da8b91c4a0150b1027f0587000f62c421fd09cccfa0cf1fa699509f8a62d84",
+    "R19ContactSHA": "5724b8389f878805d9ac64c591068775d424504b05bbcc83121c5bc97350102b",
+    "actualPavingShaderSHA": "1631c6f92013b3012bff15eb1be7c6c1412c17f6eb77c0be73308ad12cd3afd2",
+    "reconstructedContactSHA": "4d90c4c91fa85146433369aef915b741cc36a35aa2df3f92f130ef7ef11427f0",
+    "historicalPublishedContactSHA": "4d90c4c91fa85146433369aef915b741cc36a35aa2df3f92f130ef7ef11427f0",
+    "priorGitCPUProofBlob": "b243f7f3a121d344f6898b201cd2672dba94505f",
+    "priorGitSourceAttributionBlob": "b4a593c3bc43f22b11f5c79bbc925668ba92c4db",
+    "primaryStageReceiptSHA": "496ebc7ab9e15b262fb0291fc785758d8e349b3457ac64785bb46af5e8f8135a",
+    "CPUReconstructionPrivateReceiptSHA": "603ec0356002ee464a836e7cd7e694cdf7f36085d386a8e20911f4e12c55f2d5",
+    "R2NativeNumericReceiptSHA": "e5e90c7f2864ce45f38c6811e26255cd22c2c4bae5ea0f98831657440bd55ead"
+  },
+  "sourceReconstruction": {
+    "contactMeshCount": 525,
+    "solidSourceMeshCount": 21137,
+    "contactSlices": [
+      {
+        "level": 0.20701000000000003,
+        "occupied": 167084,
+        "candidateMeshes": 525,
+        "owners": 413,
+        "segments": 7521
+      },
+      {
+        "level": 0.22501000000000002,
+        "occupied": 160627,
+        "candidateMeshes": 525,
+        "owners": 410,
+        "segments": 7336
+      },
+      {
+        "level": 0.24301,
+        "occupied": 155492,
+        "candidateMeshes": 525,
+        "owners": 419,
+        "segments": 6991
+      }
+    ],
+    "originalGeometryAndContactRecipe": true,
+    "sourceSamplerContract": {
+      "signedShoreRangeM": 2,
+      "waveRangeM": 0.018,
+      "originalDiscardM": 0.004,
+      "slices": 3,
+      "textureLinear": true,
+      "cellM": 0.08333333333333333
+    },
+    "renderingStubOnly": "Node CPU reconstruction up to actual pre-water build; inert 2D canvas texel paint not used for geometry/contact. Exact contact SHA confirms independent source field. No physical rasterizer or new image."
+  },
+  "signedNativeExisting": {
+    "R2HistoricalAnyRGB": 53,
+    "R2HistoricalRGBAt3": 34,
+    "R2HistoricalMaxRGB": 29,
+    "R2DeltaExactHistorical": true,
+    "priorBothOpticalChannelsDisabledExact53": true,
+    "priorMaterialIndependentWaterDebugExact53": true,
+    "correctedScreenOnlySupport": 53,
+    "correctedRtonlySupport": 61642,
+    "screenAndRtonlyOverlap": 0,
+    "exactEnabledSignedRGBAReconstruction": true,
+    "R2NativeHeroEqualsCorrectedPrior": true,
+    "suppressScreenSourceChangesNormalOn53": true
+  },
+  "physicalRayDiagnostic": {
+    "pixels": 53,
+    "subpixelRaysPerPixel": 16,
+    "totalRays": 848,
+    "actualSelectedFloorPossiblePixels": 53,
+    "anyNearShorePixels": 53,
+    "actualFloorRaySamples": 548,
+    "possibleDirectDiscardFloorPixels": 52,
+    "possibleDirectDiscardFloorSamples": 482,
+    "verticallyWetPossibleFringeSamples": 482,
+    "verticallyDryPossibleFringeSamples": 0,
+    "minVerticalSignedShoreMeters": 0.04897136277118602,
+    "maxVerticalSignedShoreMeters": 2,
+    "oneMissingDirectEnvelopePixel": "53/53 in native stage proof; 52/53 reproduced by finite CPU subpixel and wave-height envelope. No claim CPU computed exact native MSAA offsets or shader displacement. None guaranteed discard at all wave heights."
+  },
+  "rejectedRepairs": [
+    {
+      "route": "Gate material by current transmission flag",
+      "reason": "Direct source weathering would depend on a debug optical channel: physically invalid, breaks channel isolation."
+    },
+    {
+      "route": "Gate material only to intermediate framebuffer",
+      "reason": "Actual prior native stage intervention proves the 53 direct pixels also form a real disjoint signed contribution in the normal enabled hero. Removing them necessarily alters the validated normal frame at the same time/camera and the source appearance."
+    },
+    {
+      "route": "Gate by source vertical contact / dry region",
+      "reason": "All 482 possible-direct-fringe CPU rays hit source points that are vertically in wet world domain. Camera ray and source occupancy are different. Not a genuine source dry-mask correction."
+    },
+    {
+      "route": "Change contact discard cutoff, frame masks, or camera-specific correction",
+      "reason": "No established actual geometry/volume defect or physical justification. Violates frozen optics/masks or introduces test-specific behavior."
+    }
+  ],
+  "decision": "Do not modify source. Keep 53-pixel strict negative as W05 HOLD and preserve native R2 gain. No candidate or tool/skill claim. Later independent physics research can validate water-contact volume and raster precision against actual source solids across phases, but must not be selected to merely zero this test."
+}
