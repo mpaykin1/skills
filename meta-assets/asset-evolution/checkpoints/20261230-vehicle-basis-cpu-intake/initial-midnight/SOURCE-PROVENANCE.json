@@ -1,0 +1,288 @@
+{
+  "repository": "https://github.com/krishhgg/initial-midnight",
+  "commit": "c38e2d8fc95fef3696e91c7d3d70de20b0a3e41c",
+  "tree": "128952dc5061216aef9f2616aeb610ddc2e8b4b0",
+  "license_blob": "e762cfc748fb74fcebca5f713f1ed872e6d81f3b",
+  "license": "MIT Krish Garg 2026; original procedural vehicle loft code, no third-party asset authorization claimed",
+  "source_files": [
+    {
+      "path": "tools/blender/vehicles.py",
+      "blob": "288aa95242e0cb265c964bdec4ff543206d3c1bb",
+      "bytes": 52720,
+      "sha256": "7ad61f05cdefad9539db0e164243773bda273ee5c1389041725a9268404abe00",
+      "imports": [
+        "bisect",
+        "bodywork",
+        "coachwork",
+        "door_mirrors",
+        "fascia",
+        "helmet",
+        "lamps",
+        "lettering",
+        "math",
+        "mesh",
+        "popups",
+        "projectors",
+        "quarters",
+        "rolling",
+        "running_gear",
+        "saloon",
+        "seats",
+        "tails",
+        "wipers"
+      ]
+    },
+    {
+      "path": "tools/blender/mesh.py",
+      "blob": "1e84519c6bd7e07b4a408ce7aeeec4e05601aaef",
+      "bytes": 8136,
+      "sha256": "7ae488b6af4455785750096aae0cf1409fa0845e548fa1184e65099ba773d623",
+      "imports": [
+        "bpy",
+        "collections",
+        "math",
+        "mathutils"
+      ]
+    },
+    {
+      "path": "tools/blender/helmet.py",
+      "blob": "35060c569cdb8a033fa59dbf4e83db3806511b1e",
+      "bytes": 13479,
+      "sha256": "546adfcf816973d721a6fee0021db09fe99eea040b43ae3d7d8d3f30f1290192",
+      "imports": [
+        "mesh",
+        "sleeves"
+      ]
+    },
+    {
+      "path": "tools/blender/saloon.py",
+      "blob": "c13ce9f7a406bb8f477be35dd7dd974cbbf07f8e",
+      "bytes": 10112,
+      "sha256": "c22eb910d8d45ca6d11f15ef20dea07126f25d162fa1eebedaa187774079c060",
+      "imports": [
+        "cabin",
+        "mesh",
+        "sleeves"
+      ]
+    },
+    {
+      "path": "tools/blender/seats.py",
+      "blob": "838033431c113bc617b8e2ae9ccd7a121fc791f9",
+      "bytes": 7424,
+      "sha256": "571029d76da67ed9d7857b70bd661b7124edf6c6fca35f660796cde15236bd7d",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/bodywork.py",
+      "blob": "0d085a05cef96fe5fee4c8c1502b70d6694cc639",
+      "bytes": 9799,
+      "sha256": "026ee3bef7afc3f1ad2edba9340f15b70d63c177f877602a42dfbc395af900e1",
+      "imports": [
+        "json",
+        "math",
+        "mesh",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tools/blender/quarters.py",
+      "blob": "bb68b1c61da0234902b4ba3895dc1aeabc91a55a",
+      "bytes": 5204,
+      "sha256": "fb328b3b7b23df6e5ec4ee08042e822554ad8819b6813f2be2e48cbb7d886fa6",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/tails.py",
+      "blob": "efba1120eb5cc15b402446e3d448fca26b9e15c0",
+      "bytes": 6926,
+      "sha256": "7606eb7e0bb1f5375e0d05d97dc31f188ddd2f49fe6d708186c705e3c8d78957",
+      "imports": [
+        "coachwork",
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/lettering.py",
+      "blob": "0ad2b30ae66d12f5b506c89fa12ff8e3a72cdb4f",
+      "bytes": 4958,
+      "sha256": "84bbe1d65454e9dda9acbaaad1fb29ef5651f9cdc2e6bb0b3a3a525c96d09393",
+      "imports": [
+        "mathutils",
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/running_gear.py",
+      "blob": "ac92f41560e8f3df52bd52552a831b1e543b3a8d",
+      "bytes": 8085,
+      "sha256": "93071ffdc11c12c2f78db3c82af9b6bee2d3909e216b8613d7774e7b8a31afc1",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/fascia.py",
+      "blob": "3dc3893ce0c2a1512a6483915a40247b41747456",
+      "bytes": 21310,
+      "sha256": "286bb1928e7895f71278bd3b022c27ae65ab6c0b4daf90906ff2460454a39a55",
+      "imports": [
+        "bisect",
+        "math",
+        "mesh",
+        "projectors"
+      ]
+    },
+    {
+      "path": "tools/blender/wipers.py",
+      "blob": "bff69b627dcfacae15cd7d6f6ef5cab1e31028f8",
+      "bytes": 4590,
+      "sha256": "b25c733fd024478e08292722b2d04e5624b3e220849b7ed27b3ab1efd8a0d87a",
+      "imports": [
+        "mesh",
+        "struct"
+      ]
+    },
+    {
+      "path": "tools/blender/popups.py",
+      "blob": "48e18e50580ab41efb4e4594fa7e0580c6f185d7",
+      "bytes": 6010,
+      "sha256": "a7aeab05168162c8bd39fe787909b4a37becf6d2e17584b1af53d142db77ac3b",
+      "imports": [
+        "bisect",
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/lamps.py",
+      "blob": "84c034796791482320783c26ebe45f5b0d5e1617",
+      "bytes": 8412,
+      "sha256": "599d344a6131ea1b4c91aa90f7aa1ab4189d0283f510b16b955ad72cebce4f6d",
+      "imports": [
+        "fascia",
+        "mesh",
+        "projectors"
+      ]
+    },
+    {
+      "path": "tools/blender/door_mirrors.py",
+      "blob": "8712ce5dd47ffcbd745741e3336cbe9d6654dc55",
+      "bytes": 5409,
+      "sha256": "9f9eae59c4e9c52ece00dba5271ade608156890a882188b5e86a98f9e4e67fdc",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/coachwork.py",
+      "blob": "fdfd3a5f417b25754d14a023c956b2751f5a9f41",
+      "bytes": 11313,
+      "sha256": "92c2b5550b505f7898997721824cd132e694810cfca84c33d2e67a7a576b191b",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/rolling.py",
+      "blob": "033dca0915017fa604e9cbc4780bc7519d8d3919",
+      "bytes": 15337,
+      "sha256": "d87dd7ca66d48505f4ace71b21ebcd3cd1094dcd0476cf849e0e33d286b52f71",
+      "imports": [
+        "lettering",
+        "math",
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/projectors.py",
+      "blob": "2fca50e6dc5e27b762cd220254360b317c30ffd5",
+      "bytes": 7398,
+      "sha256": "a2fabb2da6b332a751013100cf6fd2f4676b3d968bf7456183d6017cd0ca7ecf",
+      "imports": [
+        "math",
+        "mathutils",
+        "mesh"
+      ]
+    },
+    {
+      "path": "tools/blender/sleeves.py",
+      "blob": "fc9011879a24461ce16e858aa4855ae687338835",
+      "bytes": 2293,
+      "sha256": "ddb79a84bf664ccc4a8c57c1680aca74f22ee5ee33409d1f21e652af00f6cb48",
+      "imports": [
+        "json",
+        "mesh",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tools/blender/cabin.py",
+      "blob": "1ed998259c0841172f8adcb739bf5a238c8f9e4f",
+      "bytes": 17050,
+      "sha256": "bb2feb5777bb85f1550dcafe3e07c17334a10f86eaa1bd0bc2a4686dfa9a85aa",
+      "imports": [
+        "math",
+        "mesh",
+        "sleeves",
+        "upholstery",
+        "vehicles"
+      ]
+    },
+    {
+      "path": "tools/blender/upholstery.py",
+      "blob": "6bf08871ccce490c77aa3ed227dd8db3e8802d3b",
+      "bytes": 10332,
+      "sha256": "ae12960569f1929860b455e8bb54f592adcab2e57df182f3d9cc01c374619ec0",
+      "imports": [
+        "mesh"
+      ]
+    },
+    {
+      "path": "src/sim/cars.ts",
+      "blob": "f34318eb6063264162470cda3fc3d3451d8f528c",
+      "bytes": 3855,
+      "sha256": "7ea228a12f5dcdcc88c31c8489f5e52ff5938e216d54dfd0711346bddd95a08d"
+    },
+    {
+      "path": "src/sim/seat.ts",
+      "blob": "db86e6eb97393202b35f04de6357c67a994b165f",
+      "bytes": 2290,
+      "sha256": "a3b3d4f5ec032cf6a435ffea566c2d6a4198f6386a1d16dd9d9a461d07afdc20"
+    },
+    {
+      "path": "src/sim/math.ts",
+      "blob": "62b8202e07975ec86888ba55710852daecc3df7f",
+      "bytes": 1962,
+      "sha256": "d5a134300c40fa5e56f1643d76dc8a17175cda502b274b5b9141d7db0569d821"
+    },
+    {
+      "path": "src/sim/dynamics.ts",
+      "blob": "21735f4686f66d6b170b6aff74eab6f470e8bb99",
+      "bytes": 27466,
+      "sha256": "a422a43b4c324063b1d363f138971faa137a1cb4114cad38d0c18aaf9a889fdb"
+    },
+    {
+      "path": "src/sim/tailpipes.json",
+      "blob": "fb488f84798e181707bcdfcc8606efa28e3c4dc8",
+      "bytes": 822,
+      "sha256": "6ce0e0c7b5bf72494cb1e80c81ed95dca6244a4127233d2b47c1ac19620364db"
+    },
+    {
+      "path": "src/sim/arms.json",
+      "blob": "ee762c57304051a4279ac84f61aa55e82f32b22c",
+      "bytes": 214,
+      "sha256": "9bd19eb9a15f10af09501b93746bffef09ad2ce23fc24f47ebf538d2e532d59e"
+    },
+    {
+      "path": "src/render/articulation.ts",
+      "blob": "90bd08d6d02440cd3665f7aedfe51f39d361bc6f",
+      "bytes": 3316,
+      "sha256": "577b214958e484d8ba924c7d7e25424ae243fbdba2f536bbdb1dfb3f7bb08e63"
+    }
+  ],
+  "three_math": "r187 (package.json exact 0.187.0), local actual Three core, no native WebGPU render",
+  "three_file_sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+}
