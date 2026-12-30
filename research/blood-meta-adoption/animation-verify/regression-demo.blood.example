@@ -1,0 +1,9 @@
+// Intentional failing sample. Kept outside default suite after demonstration.
+test "intentional missed floor penetration" (seed:u64, mut tape:std.Tape) {
+ let rows=animqa.observed()
+ let i=tape.pick(422)
+ let depth=tape.pick(10000)
+ let f=rows[i]
+ f.ground[0]=-depth.to_i64()
+ assert animqa.validate(f)==0
+}

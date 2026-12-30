@@ -1,0 +1,2 @@
+# Verified Blood adoption source-only
+Three independent routes: native Atlas packing / bounded IDAT inflate, animation state/contact Verify, Bloodshot tapered closed sweep. Original owner assets remain private. The exact owner-derived scalar animation trace and generated observed.blood are intentionally omitted from this public branch; authorized owners can regenerate with export-trace.mjs using their archived source, or retrieve the private skill copy. No bundled GLB, PNG, HTML, or proprietary source assets. Scope only, no whole-game FPS claim.

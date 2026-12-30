@@ -1,0 +1,20 @@
+query-v2 test scope=declarations
+intentional missed floor penetration (depth 0, Direct) vm
+  fail cases=1 seed=42: assertion_failed: 6 != 0
+  original: bt1_36_intentional missed floor penetration_42_401_2291
+  shrink: 21/128 probes
+  reduced: bt1_36_intentional missed floor penetration_42_0_1
+  rerun: blood test --replay 'bt1_36_intentional missed floor penetration_42_0_1' --engine vm
+  stack:
+  animqa:intentional missed floor penetration
+    local0 = 42
+    local1 = {14 fields}
+    local2 = [422 items]
+    local3 = 0
+    local4 = 1
+    local5 = {11 fields}
+  entry.report
+    idx = 0
+    w0 = 42
+    case0 a1 = {0 fields}
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0

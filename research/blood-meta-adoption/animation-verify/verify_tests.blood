@@ -1,0 +1,57 @@
+@derive(Eq, Ord, Hash, Copy)
+pub struct JumpStage { stage:u64, count:u64, support:u64, seen_air:bool, seen_land:bool }
+@derive(Eq, Ord, Hash, Copy)
+pub struct JumpEvent { event:u64 }
+@derive(Copy)
+pub struct JumpModel { mutation:u64 }
+impl verify.Named<JumpEvent> for JumpModel {
+ fn action_name(m:Self,a:JumpEvent)->str {
+  match a.event { 0=> "launch", 1=>"takeoff", 2=>"land", _=>"complete" }
+ }
+}
+impl verify.Model<JumpStage,JumpEvent> for JumpModel {
+ fn init(m:Self,mut out:Vec<JumpStage>) {
+  out.push(JumpStage { stage:0,count:4,support:4,seen_air:false,seen_land:false })
+  out.push(JumpStage { stage:0,count:6,support:6,seen_air:false,seen_land:false })
+ }
+ fn actions(m:Self,s:JumpStage,mut out:Vec<JumpEvent>) {
+  if s.stage!=4 { for i:u64 in 0..4 { out.push(JumpEvent {event:i}) } }
+ }
+ fn step(m:Self,s:JumpStage,a:JumpEvent)->Option<JumpStage> {
+  let next=if m.mutation==1 && s.stage==1 && a.event==2 {3} else {animqa.step_state(s.stage,a.event)}
+  if next==99 { .None }
+  else {
+   let support=if next==2 {if m.mutation==2 {1} else {0}} else {s.count}
+   .Some(JumpStage {stage:next,count:s.count,support,seen_air:s.seen_air||next==2,seen_land:s.seen_land||next==3})
+  }
+ }
+ fn check(m:Self,s:JumpStage,mut broken:Vec<verify.FailureId>) {
+  if s.stage>=3 && !s.seen_air { broken.push(verify.FailureId.invariant("jump-order",verify.FailureKind.Custom("landing-before-takeoff"))) }
+  if s.stage==4 && !s.seen_land { broken.push(verify.FailureId.invariant("jump-order",verify.FailureKind.Custom("completion-before-contact"))) }
+  if s.stage==2 && s.support!=0 { broken.push(verify.FailureId.invariant("jump-contact",verify.FailureKind.Custom("ground-support-in-flight"))) }
+  if s.stage!=2 && s.support!=s.count { broken.push(verify.FailureId.invariant("jump-contact",verify.FailureKind.Custom("lost-ground-support"))) }
+ }
+}
+test "Verify reachable jump model exact proof and negative witnesses" {
+ let found=verify.spec<JumpModel,JumpStage,JumpEvent>(JumpModel {mutation:0}).try_explore(.{name:"archivist-jump",max_states:.Some(100)})
+ let assert .Proved {stats:.Graph {states,edges,depth,..}} = found.verdict
+ assert states==10 && edges==14 && depth==4
+ let bypass=verify.spec<JumpModel,JumpStage,JumpEvent>(JumpModel {mutation:1}).try_explore(.{name:"archivist-jump"})
+ let assert .Violated {id,witness:.Trace {steps,..},..} = bypass.verdict
+ assert id==verify.FailureId.in_suite("archivist-jump","jump-order",.Custom("landing-before-takeoff"))
+ assert steps.len()==2
+ let ghost=verify.spec<JumpModel,JumpStage,JumpEvent>(JumpModel {mutation:2}).try_explore(.{name:"archivist-jump"})
+ let assert .Violated {id:badId,witness:.Trace {steps:badSteps,..},..} = ghost.verdict
+ assert badId==verify.FailureId.in_suite("archivist-jump","jump-contact",.Custom("ground-support-in-flight"))
+ assert badSteps.len()==2
+}
+@derive(Copy, Show)
+pub struct FrameCase { sample:u64, mutation:u64 }
+test "Verify differential actual trace mutations" {
+ verify.compare<FrameCase,u64>(
+  .{name:"archivist-actual-frame",seed:42,trials:200,shrink_replays:128},
+  { mut t:std.Tape => FrameCase {sample:t.pick(422),mutation:t.pick(4)} },
+  { x:FrameCase => let rows=animqa.observed(); animqa.validate(animqa.frame_mutant(rows[x.sample],x.mutation)) },
+  { x:FrameCase => match x.mutation {0=>6,1=>3,2=>2,_=>5} }
+ )
+}
