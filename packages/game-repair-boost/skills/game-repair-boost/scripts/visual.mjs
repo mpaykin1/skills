@@ -191,7 +191,7 @@ async function run(name) {
     if (bad.length && out) { const g = bad[0].i, ws = F[g].width, hs = F[g].height, o = new PNG({ width: ws * 3, height: hs });
       for (let k = 0; k < 3; k++) PNG.bitblt(F[g - 1 + k], o, 0, 0, ws, hs, ws * k, 0); save(`glitch-${name}.png`, PNG.sync.write(o)); } }
   // Дубли и z-fighting по сцене three.js; копия поверх старого — сравнение до и после езды.
-  R.three = !!(scanB && (scanB.list.length || scanB.inst.length));
+  R.three = !!(scanB && (scanB.list.length || scanB.inst.length)); R.objects = scanB ? scanB.list.length : 0; if (process.env.VISUAL_DEBUG) { R.debugScan = scanB; R.injected = await page.evaluate(() => window.__injected).catch(() => null); }
   if (R.three) { const by = new Map(); for (const o of scanB.list) { const k = o.scene + '|' + o.geo + '|' + o.mx; if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
     const dupes = [], zf = [], parked = [];
     for (const g of by.values()) { if (g.length < 2) continue; if (g.length > 3) { parked.push({ name: g[0].name, n: g.length }); continue; }

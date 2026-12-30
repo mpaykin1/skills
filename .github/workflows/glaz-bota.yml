@@ -40,7 +40,7 @@ jobs:
           GAMES: ${{ github.event.inputs.games }}
           MODE: ${{ github.event.inputs.mode }}
         run: |
-          set -u; fail=0; V="$PWD/packages/game-repair-boost/skills/game-repair-boost/scripts/visual.mjs"
+          set +e; set -u; fail=0; V="$PWD/packages/game-repair-boost/skills/game-repair-boost/scripts/visual.mjs"
           export VISUAL_NPM_DIR="$PWD/.glaz/node_modules"; export NODE_PATH="$PWD/.glaz/node_modules"
           q=""; [ "${MODE:-full}" = "quick" ] && q="--quick"
           mark='WebGLRenderer|getContext\(.(webgl|2d)'
