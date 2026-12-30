@@ -1,0 +1,5 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {vesselRows,numpyNormalTables}from './vessel-generator.mjs';
+const t=numpyNormalTables(fs.readFileSync('numpy-ziggurat-tables.bin')),recipe=JSON.parse(fs.readFileSync('meta.json')).packed.recipes,p=JSON.parse(fs.readFileSync('vessel-source-audit.json'));let rows=[],states=[],counts=[];
+for(let i=0;i<recipe.panels.length;i++){const x=recipe.panels[i];let start=rows.length;const st=vesselRows(...recipe.initial[x.seed],t,(...r)=>rows.push(r));states.push(st);counts.push(rows.length-start);console.log(x.seed,rows.length-start,x.segments,st);assert.equal(st.state,x.state[0]);assert.equal(st.inc,x.state[1]);assert.equal(rows.length-start,x.segments)}
+const o=Buffer.alloc(rows.length*13);for(let i=0;i<rows.length;i++){o[i*13]=rows[i][0];for(let j=1;j<=6;j++)o.writeInt16LE(rows[i][j],i*13+1+2*(j-1))}
+fs.writeFileSync('vessels-js-source-records.bin',o);fs.writeFileSync('js-vessel-state-receipt.json',JSON.stringify({states,counts},null,2));
