@@ -1,0 +1,9 @@
+float mp=mpPrint(vClayPos,uMPOffset)*uMPPrint*uMPStrength;float fin=uMPFinish*step(.5,uMPKind)*step(uMPKind,3.5);
+if(fin>.5){float press=pressedLayer(vClayPos,uMPOffset)*uMPPrint*uMPStrength;vec2 fine=fineClay(vClayPos,uMPOffset);mp=mix(mp,press,.92);
+float lum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+if(uMPKind<1.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lum)*vec3(.86,.96,1.10),.78)*.52;diffuseColor.rgb*=1.-.14*fine.x-.08*fine.y;}
+else if(uMPKind<2.5){diffuseColor.rgb=diffuseColor.rgb*vec3(.53,.42,.48);diffuseColor.rgb*=1.-.10*fine.x;}
+else {diffuseColor.rgb*=.79;}
+clayH-=.00055*fine.x+.00040*fine.y;
+}
+clayH += mp*mix(.0065,.0022,fin);diffuseColor.rgb*=clamp(1.+mp*mix(.76,1.18,fin),.67,1.29);
