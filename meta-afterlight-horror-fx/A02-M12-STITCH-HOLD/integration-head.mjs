@@ -1,0 +1,5 @@
+// In the actual existing tram build, after refineTramSource, before source compactAsset batching.
+import {selectOldSheet as m12Select, buildSourceStitches as m12Build, fnvGeometry as m12FNV, appendGeometryExact as m12AppendGeometry} from './weld-repair.mjs';
+const M12GeometryIdentity={plate:3830460124,panel:235083840,newStitch:2560387144,edge:[6,7]};
+const m12QA=new URLSearchParams(location.search).has('m12-proof')&&!new URLSearchParams(location.search).has('unbatched');
+const m12Prepared=m12QA?(()=>{const selected=m12Select(T,tram);if(m12FNV(selected.plate.geometry)!==M12GeometryIdentity.plate||m12FNV(selected.panel.geometry)!==M12GeometryIdentity.panel)throw Error('M12 source identity');const stitches=m12Build(T,selected).filter(q=>q.geometry&&q.edge.join(',')===M12GeometryIdentity.edge.join(','));if(stitches.length!==1||m12FNV(stitches[0].geometry)!==M12GeometryIdentity.newStitch)throw Error('M12 physical stitch identity');return{selected,stitches,group:selected.panel.parent};})():null;
