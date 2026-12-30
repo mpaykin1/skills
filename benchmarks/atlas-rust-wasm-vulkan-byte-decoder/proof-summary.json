@@ -1,0 +1,160 @@
+{
+  "scope": "source-only native CPU/WASM/Vulkan benchmark, not deployed",
+  "rustCompiler": "rustc 1.101.0 (4fe83d837 2026-12-22), LLVM 23.1.8",
+  "wasmBytes": 1883,
+  "wasmSha256": "51d649be2217eeb9e71bb979397ccbf5074351a95b4ce55ad9dced21c30a7f37",
+  "wasmBase64Bytes": 2512,
+  "wrapperBytes": 2543,
+  "memoryBytes": 3145728,
+  "capBytes": 1048576,
+  "noImports": true,
+  "referenceSourceSha256": "1e0d63017fd7f3388d8275c087f95100ee83738b0480cd78e821e9526aa653aa",
+  "nativeRustPasses": [
+    14,
+    14
+  ],
+  "chromiumWasmPasses": [
+    14,
+    14
+  ],
+  "chromiumNegative": [
+    17,
+    17
+  ],
+  "wrapperRoutes": [
+    {
+      "id": "real-alpha-bestlocal",
+      "route": "rust-wasm",
+      "bytes": 442368,
+      "exact": true
+    },
+    {
+      "id": "real-vessels-bestlocal",
+      "route": "rust-wasm",
+      "bytes": 140907,
+      "exact": true
+    },
+    {
+      "id": "native-deflate",
+      "route": "source-fallback",
+      "bytes": 442368,
+      "exact": true
+    },
+    {
+      "id": "oversize",
+      "route": "source-fallback",
+      "bytes": 1048577,
+      "exact": true
+    }
+  ],
+  "wrapperNegative": {
+    "corruptSupported": true,
+    "unknownRejected": true,
+    "invalidHash": true,
+    "noFallbackForCorrupt": true
+  },
+  "browserErrors": [],
+  "browserExternalRequests": [],
+  "endToEndTimings": [
+    {
+      "id": "real-alpha-bestlocal",
+      "js": {
+        "medianMs": 24,
+        "p95Ms": 45.900000002235174,
+        "iterations": 25
+      },
+      "wasm": {
+        "medianMs": 25.599999997764826,
+        "p95Ms": 69.5,
+        "iterations": 25
+      }
+    },
+    {
+      "id": "real-vessels-bestlocal",
+      "js": {
+        "medianMs": 25,
+        "p95Ms": 41.600000001490116,
+        "iterations": 25
+      },
+      "wasm": {
+        "medianMs": 24.399999998509884,
+        "p95Ms": 45.400000002235174,
+        "iterations": 25
+      }
+    },
+    {
+      "id": "palette",
+      "js": {
+        "medianMs": 0.8999999985098839,
+        "p95Ms": 10.899999998509884,
+        "iterations": 25
+      },
+      "wasm": {
+        "medianMs": 0.8000000007450581,
+        "p95Ms": 4.300000000745058,
+        "iterations": 25
+      }
+    },
+    {
+      "id": "alpha-lz4",
+      "js": {
+        "medianMs": 26.899999998509884,
+        "p95Ms": 51.899999998509884,
+        "iterations": 25
+      },
+      "wasm": {
+        "medianMs": 31.599999997764826,
+        "p95Ms": 56,
+        "iterations": 25
+      }
+    }
+  ],
+  "vulkanCompute": [
+    {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "physicalDeviceType": "CPU",
+      "decodedBytes": 442368,
+      "packetBytes": 28792,
+      "prefixBytes": 115168,
+      "runs": 14396,
+      "dispatchGroups": 1728,
+      "shaderOutputExact": true,
+      "fnv32": 2900355159,
+      "queueSubmitWaitMs": 20.74825,
+      "vvlCoreSyncErrors": 0,
+      "hostNegativeTests": 4
+    },
+    {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "physicalDeviceType": "CPU",
+      "decodedBytes": 10000,
+      "packetBytes": 134,
+      "prefixBytes": 536,
+      "runs": 67,
+      "dispatchGroups": 40,
+      "shaderOutputExact": true,
+      "fnv32": 194357363,
+      "queueSubmitWaitMs": 10.984436,
+      "vvlCoreSyncErrors": 0,
+      "hostNegativeTests": 4
+    },
+    {
+      "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "physicalDeviceType": "CPU",
+      "decodedBytes": 10003,
+      "packetBytes": 134,
+      "prefixBytes": 536,
+      "runs": 67,
+      "dispatchGroups": 40,
+      "shaderOutputExact": true,
+      "fnv32": 2012439834,
+      "queueSubmitWaitMs": 10.294725,
+      "vvlCoreSyncErrors": 0,
+      "hostNegativeTests": 4
+    }
+  ],
+  "vulkanSpirvBytes": 3212,
+  "vulkanSpirvSha256": "f0d3fcd5dffad1b9addd74f254c83807e3b8457a4ad51db053b97bce37f97ecc",
+  "deliberateNegativeVUID": "VUID-VkBufferCreateInfo-size-00912 intercepted",
+  "recommendation": "HOLD production adoption: no reliable acceleration or total HTML reduction established; optional source candidate, offline Vulkan validation."
+}

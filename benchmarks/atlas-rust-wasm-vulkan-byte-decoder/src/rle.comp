@@ -1,0 +1,15 @@
+#version 450
+layout(local_size_x=64) in;
+layout(set=0,binding=0,std430) readonly buffer Runs { uvec2 data[]; } runs;
+layout(set=0,binding=1,std430) writeonly buffer Out { uint data[]; } dst;
+layout(push_constant) uniform Params { uint count; uint decodedBytes; } p;
+uint byteAt(uint n){
+ uint lo=0,hi=p.count;
+ while(lo<hi){uint mid=lo+(hi-lo)/2u;if(n<runs.data[mid].x)hi=mid;else lo=mid+1u;}
+ return lo<p.count?runs.data[lo].y:0u;
+}
+void main(){
+ uint i=gl_GlobalInvocationID.x;uint n=i*4u;if(n>=p.decodedBytes)return;uint w=0;
+ for(uint k=0;k<4u && n+k<p.decodedBytes;k++)w|=byteAt(n+k)<<(8u*k);
+ dst.data[i]=w;
+}
