@@ -142,16 +142,18 @@ async function run(name) {
   try { br = await T.launch(name === 'chromium' ? { ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--no-sandbox'] } : {}); }
   catch (e) { return { skip: `${name} не запустился: ` + e.message.split('\n')[0] }; }
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: name === 'chromium', hasTouch: true, locale: 'en-US' });
-  await ctx.addInitScript(CLOCK, 7); await ctx.addInitScript(VPROBE);
+  await ctx.addInitScript(() => { window.__realRaf = window.requestAnimationFrame.bind(window); }); await ctx.addInitScript(CLOCK, 7); await ctx.addInitScript(VPROBE);
   if (npm) await ctx.route(CDN, fromNpm);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
-  const shot = async () => decode(await page.screenshot({ animations: 'disabled', caret: 'hide', timeout: 60000 }));
+  // Перед снимком — два настоящих кадра браузера (часы игры при этом стоят): иначе тяжёлая игра может отдать старый кадр или ждать снимка минуту.
+  const shot = async () => { await page.evaluate(() => new Promise(r => window.__realRaf ? __realRaf(() => __realRaf(r)) : r())).catch(() => {}); return decode(await page.screenshot({ animations: 'disabled', caret: 'hide', timeout: 120000 })); };
   const step = async (ms, dt = 1000 / 60) => { await advance(page, ms, 1000 / dt); await page.evaluate(() => window.__vis.errors()).catch(() => {}); };
   try { await page.goto(url, { waitUntil: 'load', timeout: 90000 }); } catch (e) { await br.close(); return { fatal: 'игра не открылась: ' + e.message.split('\n')[0] }; }
   // Старт как у игрока: часы идут, пока бот ищет кнопку «Играть» и тапает.
   let going = false; const pump = (async () => { while (!going) { await advance(page, 100, 10).catch(() => {}); await new Promise(r => setTimeout(r, 10)); } })();
   await page.waitForTimeout(800); await startGame(page, opt('--start')); going = true; await pump;
-  await step(1000, 100); const scanA = await page.evaluate(() => window.__vis.scan()).catch(() => null);
+  await step(1000, 100); await shot(); // первый снимок у тяжёлых игр долгий — делаем его заранее, в счёт не идёт
+  const scanA = await page.evaluate(() => window.__vis.scan()).catch(() => null);
   // Едем/идём: держим «вперёд» (клавиши), палец на левом краю — так камера двигается, а рябь и сбитые предметы проявляются.
   const keys = ['KeyW', 'ArrowUp']; for (const k of keys) await page.keyboard.down(k).catch(() => {});
   await step(3000, 100); // разгон крупным шагом (10 кадров в секунду): тяжёлая игра на программной видеокарте иначе идёт минутами
