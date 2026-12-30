@@ -58,3 +58,6 @@ ART53 — [функциональные защитные решётки двух
 
 ### ART14 WinterInfinity R15 — actual brass families and localized wear
 See [ART14-winter-r15-patina/README.md](ART14-winter-r15-patina/README.md). Two actual owner-source fixture families have distinct original brass bases and stable locally authored runoff/deposit/polish variation. Original source geometry, illumination, route, contact, and 16 paired native camera/clock captures verified with exact OFF and reON; 45,464 changed only on actual affected material, 29,542 significant, zero outside. Full ART14/art approval/physical phone are pending. Raw WebGL canonical Three.js OTK is unsupported. 10 scoped PASS, 2 rework, 88 plan; no screenshot until full owner gate.
+
+
+ART38 partial proof only (not entire criterion): WinterInfinity R16 exact six source fastener assemblies, 8 integrated paired views, original OFF/reON/return exact, 0 outside receiver. Tiny near detail; distant views unchanged. Full status counts remain 10 NATIVE_SCOPED_PASS / 2 NEEDS_REWORK / 88 PLAN_ONLY, no user screenshots before all 100. See ART38-winter-r16-fasteners/README.md.
