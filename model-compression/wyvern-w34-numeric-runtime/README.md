@@ -7,3 +7,6 @@ See [scope and source-preserving verification](calibrations/ironback-w34.md) and
 
 ## Independent Crownback W34 calibration
 See [Crownback verification](calibrations/crownback-w34.md) and [aggregate-only receipt](calibrations/crownback-w34-aggregate.json). Preserve the original 12-phase relaxed solver. Current native scoped PASS; previous absolute HOLD, 500KB target and physical device checks remain open.
+
+## Independent Reedclaw W34 calibration
+See [Reedclaw verification](calibrations/reedclaw-w34.md) and [aggregate-only receipt](calibrations/reedclaw-w34-aggregate.json). Existing codec unchanged. Current same-backend native scoped PASS; historical absolute HOLD, 500KB target and physical-device performance remain open.
