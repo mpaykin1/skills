@@ -1,0 +1,11 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import crypto from 'node:crypto';import zlib from 'node:zlib';
+const D=process.env.W34_SOURCE_DIR||'../wyvern-w33/needlewing-private',sha=x=>crypto.createHash('sha256').update(x).digest('hex'),crc=x=>zlib.crc32(x)>>>0,ctx=vm.createContext({window:{},Uint8Array,Uint16Array,Uint32Array,Int16Array,Int32Array,Float32Array,Float64Array,BigInt,DataView,ArrayBuffer,Math,Error,Set,Map,Number});
+vm.runInContext(fs.readFileSync('actual-packed-bootstrap.raw','utf8'),ctx);
+const fz=ctx.window.W20decompress,coded=fz(new Uint8Array(fs.readFileSync('actual-packed-runtime.bin'))),man=JSON.parse(fs.readFileSync('actual-packed-jobs.json')),proof={};
+const raw=ctx.window.W34restoreRuntime(coded,man.jobs,man.runtimeCheck,crc,proof),orig=fs.readFileSync(D+'/seg-9-runtime.bin.raw');assert(Buffer.from(raw).equals(orig));
+let off=0;for(let j of man.jobs){let a=raw.subarray(off,off+=j[3]);assert(crc(a)===j[4]&&Buffer.from(a).equals(fs.readFileSync(D+'/job-'+j[0]+'-'+j[1]+'.bin')))}
+const runtime=raw.subarray(off);assert(crc(runtime)===man.runtimeCheck[1]&&Buffer.from(runtime).equals(fs.readFileSync(D+'/runtime.js')));
+const recipe=fz(new Uint8Array(fs.readFileSync(D+'/vessel-recipe-w33.zst'))),restored=ctx.window.W33restoreVessels(recipe),wv=fz(restored),old=fz(new Uint8Array(fs.readFileSync(D+'/seg-1-vessels.bin')));assert(Buffer.from(wv).equals(Buffer.from(old)));
+const source=Buffer.from(runtime).toString('utf8'),start=source.indexOf('function wc('),end=source.indexOf('function ru(',start);vm.runInContext(source.slice(start,end)+';window.originalDecode=wc;',ctx);const records=ctx.window.originalDecode(wv);assert(Buffer.from(records).equals(fs.readFileSync(D+'/vessels-original-records.bin')));
+let r={actualEmbeddedBootstrap:true,actualEmbeddedFzstd:true,actualW34RuntimeRestore:true,actualW33VesselRestore:true,all16OriginalJobsExact:true,originalRendererExact:true,originalRuntimeSHA:sha(raw),originalRendererSHA:sha(runtime),originalVesselFlatSHA:sha(records),proof,oldW33VesselProof:ctx.window.__w33VesselProof};
+fs.writeFileSync('actual-bootstrap-receipt.json',JSON.stringify(r,null,2));console.log(r)
