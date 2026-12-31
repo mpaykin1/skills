@@ -1,0 +1,30 @@
+{
+  "sourceExactOriginalAndCandidate": [
+    {
+      "source": "if(realSparks>.5&&vKind.x>2.5)discard;",
+      "exactOccurrences": 2
+    },
+    {
+      "source": "a.uniform1f(u0.realSparks,U1?.supported&&a2&&!c2?1:0)",
+      "exactOccurrences": 1
+    },
+    {
+      "source": "a.uniform1f(A.realSparks,U1?.supported&&a2&&!c2?1:0)",
+      "exactOccurrences": 1
+    },
+    {
+      "source": "l.blendFunc(l.SRC_ALPHA,l.ONE),l.drawArraysInstanced(l.TRIANGLES,0,6,d)",
+      "exactOccurrences": 1
+    }
+  ],
+  "actualOutsideCoordinates": 43,
+  "rawPairsAllVanishWithOriginalSparkToggle": 43,
+  "actualOpaqueFallbackColors": {
+    "black": 36,
+    "orange": 7
+  },
+  "contactRejected": true,
+  "oldSameBackendOFFExact": 11,
+  "depthProbeRestoreExact": 11,
+  "scope": "Actual source setting toggles both physical GPU particle draw and legacy opaque spark triangle discard; observed black/orange occlusion strongly indicates diagnostic coupling. Need independent realSparks-true draw-only suppression test to prove actual receiver. Prior frozen R23 HOLD remains unchanged."
+}

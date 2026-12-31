@@ -1,0 +1,1 @@
+Material Maker RodZill4/material-maker MIT exact commit bc8ed144edba4229d50913ad485664b7bc40b6af. Exact upstream Dilate/Bevel source and LICENSE.md included (same R23 source-authentic bake); no upstream art or owner raw assets. Native historical Chrome143 software rendering diagnostic only.
