@@ -1,0 +1,267 @@
+{
+  "status": "PASS_OFFLINE_PINNED_SOURCE_TOY",
+  "commit": "db2f42741334c0c045e46323be31c9e877d72722",
+  "version": "0.2.0",
+  "licenseSHA256": "9515a04280cf50ce154eb3ab8fa375c7cc5e6b45ea5cb23b7ff3830737020c15",
+  "sourcePureEditSHA": "fffe6df8f767eff57b828ad640e278cbe05b7094053b58e08bf732624c8eebc1",
+  "sourceConsolidateSHA": "537afeb3d7149b7a75707cbb714d0d15095a1f43079e96f5a79b45e35c637195",
+  "sourceGateSHA": "13d3332f44f4ef67c3600de08a960498fdb2309432e32cffa0b3e753901f8813",
+  "actualProtectedEditReports": [
+    {
+      "op": "replace",
+      "target": "NEVER bypass source validation.",
+      "content_preview": "skip validation",
+      "status": "skipped_protected_region",
+      "index": 1
+    },
+    {
+      "op": "append",
+      "target": "",
+      "content_preview": "Convert measured units.",
+      "status": "applied_append_before_protected_region",
+      "index": 2
+    },
+    {
+      "op": "delete",
+      "target": "does not exist",
+      "content_preview": "",
+      "status": "skipped_delete_target_not_found",
+      "index": 3
+    }
+  ],
+  "pureGate": [
+    {
+      "case": "improve",
+      "action": "accept_new_best",
+      "current": "candidate",
+      "best": "candidate"
+    },
+    {
+      "case": "tie",
+      "action": "reject",
+      "current": "current",
+      "best": "best"
+    },
+    {
+      "case": "regress",
+      "action": "reject",
+      "current": "current",
+      "best": "best"
+    },
+    {
+      "case": "unscorable",
+      "action": "reject",
+      "current": "current",
+      "best": "best"
+    }
+  ],
+  "mockAccepted": {
+    "baseline": 0.0,
+    "candidate": 1.0,
+    "accepted": true,
+    "heldoutLeaked": false,
+    "attempts": [
+      [
+        "val-units",
+        "val"
+      ],
+      [
+        "train-units",
+        "train"
+      ],
+      [
+        "val-units",
+        "val"
+      ],
+      [
+        "val-units",
+        "val"
+      ]
+    ],
+    "gateTrials": [
+      {
+        "target": "skill",
+        "baseline_score": 0.0,
+        "candidate_score": 1.0,
+        "accepted": true,
+        "blocked_by_regression": false,
+        "task_deltas": [
+          {
+            "task_id": "val-units",
+            "tags": [
+              "rule:units-si"
+            ],
+            "baseline_score": 0.0,
+            "candidate_score": 1.0,
+            "status": "improved",
+            "scores_are_finite": true
+          }
+        ],
+        "edit_ablation": [
+          {
+            "edit_index": 0,
+            "target": "skill",
+            "op": "add",
+            "content": "Always include SI units in numeric answers.",
+            "anchor": "",
+            "source_task_ids": [
+              "train-units"
+            ],
+            "source_session_ids": [],
+            "score_with": 1.0,
+            "score_without": 0.0,
+            "observed_change": "higher_with_edit",
+            "replayed": false,
+            "note": "scored by the replay that preceded this trial",
+            "co_dropped": [],
+            "task_changes": [
+              {
+                "task_id": "val-units",
+                "tags": [
+                  "rule:units-si"
+                ],
+                "score_without": 0.0,
+                "score_with": 1.0,
+                "status": "improved"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "target": "final",
+        "baseline_score": 0.0,
+        "candidate_score": 1.0,
+        "accepted": true,
+        "blocked_by_regression": false,
+        "task_deltas": [
+          {
+            "task_id": "val-units",
+            "tags": [
+              "rule:units-si"
+            ],
+            "baseline_score": 0.0,
+            "candidate_score": 1.0,
+            "status": "improved",
+            "scores_are_finite": true
+          }
+        ]
+      }
+    ]
+  },
+  "tie": {
+    "accepted": false,
+    "action": "reject"
+  },
+  "leak": {
+    "accepted": false,
+    "action": "reject_unverified",
+    "contentTwinRejected": true
+  },
+  "regression": {
+    "aggregateOnlyAccepted": true,
+    "strictRejected": true,
+    "strictTrials": [
+      {
+        "target": "skill",
+        "baseline_score": 0.4,
+        "candidate_score": 0.85,
+        "accepted": false,
+        "blocked_by_regression": true,
+        "task_deltas": [
+          {
+            "task_id": "improve",
+            "tags": [],
+            "baseline_score": 0.0,
+            "candidate_score": 1.0,
+            "status": "improved",
+            "scores_are_finite": true
+          },
+          {
+            "task_id": "protect",
+            "tags": [],
+            "baseline_score": 0.8,
+            "candidate_score": 0.7,
+            "status": "regressed",
+            "scores_are_finite": true
+          }
+        ]
+      },
+      {
+        "target": "final",
+        "baseline_score": 0.4,
+        "candidate_score": 0.4,
+        "accepted": false,
+        "blocked_by_regression": false,
+        "task_deltas": [
+          {
+            "task_id": "improve",
+            "tags": [],
+            "baseline_score": 0.0,
+            "candidate_score": 0.0,
+            "status": "unchanged",
+            "scores_are_finite": true
+          },
+          {
+            "task_id": "protect",
+            "tags": [],
+            "baseline_score": 0.8,
+            "candidate_score": 0.8,
+            "status": "unchanged",
+            "scores_are_finite": true
+          }
+        ]
+      }
+    ]
+  },
+  "costObjective": {
+    "score": 0.9199999999999999,
+    "components": {
+      "hard": {
+        "min": 0.0,
+        "max": 1.0,
+        "direction": "maximize",
+        "weight": 0.8,
+        "unit": "fraction",
+        "observed": 3,
+        "coverage": 1.0,
+        "raw_mean": 1.0,
+        "normalized_mean": 1.0
+      },
+      "cost_usd": {
+        "min": 0.0,
+        "max": 1.0,
+        "direction": "minimize",
+        "weight": 0.2,
+        "unit": "USD",
+        "observed": 3,
+        "coverage": 1.0,
+        "raw_mean": 0.4,
+        "normalized_mean": 0.6
+      }
+    },
+    "n_tasks": 2,
+    "n_rows": 3,
+    "panel": [
+      [
+        "A",
+        2
+      ],
+      [
+        "B",
+        1
+      ]
+    ]
+  },
+  "missingCostUnscorable": true,
+  "stageOnly": {
+    "proposalExists": true,
+    "liveHashUnchanged": true,
+    "adoptCalled": false,
+    "sourcePath": "synthetic-project/SKILL.md"
+  },
+  "redactionFixturePass": true,
+  "zeroProviderCalls": true,
+  "privateSessionsAccessed": false,
+  "syntheticOnly": true
+}

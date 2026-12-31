@@ -1,0 +1,26 @@
+# META offline skill evolution: SkillOpt + EvoSkill
+This is an optional proposal-and-review lane inside the existing Nexus Skill Evolution workflow. It does not automatically rewrite a deployed skill or replace the real project gate.
+- SkillOpt: exact upstream commit db2f42741334c0c045e46323be31c9e877d72722, MIT, selected actual pure optimizer/gate plus minimal protected adapter and focused offline upstream tests.
+- EvoSkill: exact upstream commit 36f6f04952293d7054145550c2b9f0b0411bff1c, Apache-2.0, selected actual failure query, FeedbackDescent, ProgramManager, stratified split and isolated provider shims, safe candidate-only local Git adapter.
+- The existing Nexus measured artifact gate remains authoritative. `scripts/nexus_heldout_skill_gate.py` extends it with frozen study manifest SHA, distinct case IDs/input-content SHA/family groups across train, validation, test, explicit evidence scope, bounded single-skill diff, protected literals, artifact and receipt hashes, strict no per-case regressions, improvement on both validation and test, no live adoption.
+## Mandatory route
+1. Authorize an explicit current skill and set immutable source revision; never read private agent session or transcript directories, repository secrets, or unauthorized files. Use manually curated minimal structured evidence of real prior successes and failures and independently allocated held-out tasks. Group near-duplicates by family/source, not just IDs; keep final test unavailable to proposer. Lock the manifest SHA before proposing. Do not claim an AI model has been trained from these offline checks.
+2. Extract reusable failure mechanism, not per-project details. Use EvoSkill adapter for synthetic or authorized isolated candidate program and Git review patch only. Use SkillOpt adapter for one bounded add/replace/delete through its actual gate, with `gate_no_regression=True`; do not run session harvest, online providers, auto-adopt, unsafe external tools, or open-ended paid rollouts.
+3. Run actual project-specific tests on distinct validation and final test tasks, with input, versions, measurements, raw receipt SHA, environment and scope. Generic renderer/CPU tests are never physical phone evidence. Physics/contact, art floor, offline startup, exact preservation, source and licence vetoes remain mandatory. Measured cost must be real; no zero substitution for unknown cost. The wrapper calls the existing Nexus gate rather than inventing observations.
+4. A passing synthetic fixture is `SYNTHETIC_GATE_PASS` only. A real pass is `STAGED_REVIEW` only; the owner-authorized controlled release process must independently check actual files and target plugin release ID before any promotion. Keep rollback SHA and failed cases; no main or automatic live edits. A regression/missing/invalid/tie is REJECT/BLOCKED/NO_GAIN and preserves incumbent.
+5. Use a separate evaluation run for new candidate, renew held-out data after repeated searches, and do not adapt to final test labels. Never claim all 85/100 art criteria or hardware FPS from a passing scoped check.
+## Reproduce offline
+- `python optimizers/SkillOpt/adapter/test_adapter.py`: actual pinned copied pure SkillOpt gate/skill edit, synthetic deterministic tasks, hard gate and protected text tests.
+- `cd optimizers/EvoSkill && python test.py && python audit_upstream.py && python synthetic_benchmark.py`: actual isolated upstream pure modules and Git ProgramManager, no remotes or provider.
+- `cd scripts && python -m unittest test_nexus_heldout_skill_gate.py`: 12 synthetic cases, real existing Nexus gate with actual temporary artifact files and SHA.
+- No provider credentials, paid calls, session harvest, or automatic adoption. Full upstream model/provider suites not evaluated; the local synthetic tests do not demonstrate real LLM quality improvement.
+## Why strict gates matter
+Actual SkillOpt default aggregate selection can accept mean 0.40→0.85 while a protected held-out score worsens .80→.70; the explicit nonregression guard rejects. Actual EvoSkill frontier can retain a worse candidate while it has capacity, and its normal branch management may delete/re-stash history; never point it at the owner's live repo.
+## Sanitized transfer lessons for future evaluation
+- A projected motion is not a visible rendered gesture: require actual visible pixel contribution and real occlusion control in target camera; unchanged visible pixels must block a visibility claim.
+- A source topology hash mismatch is a real stop, not a reason to whitelist. Recover actual source input and regenerate only additive content against its true shape.
+- A faster microbenchmark can yield a slower complete application. Measure full user route, startup, peak memory and actual renderer, not only cache decode.
+- A localized visual enhancement can pass a region mask while the whole scene fails the artistic reference floor. Keep the scopes separate.
+These are reusable patterns; actual source evidence stays on authorized projects.
+
+Public source-only standalone replay reference. Existing private installed Nexus is the canonical runtime; this package copies its already-authorized generic measured-artifact gate and profiles solely for reproducible offline tests. No owner scenes, assets, transcripts or credentials.

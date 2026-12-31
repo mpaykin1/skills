@@ -1,0 +1,3 @@
+# Upstream notice
+
+The files `vendor/gate.py` and `vendor/skill.py` are unmodified copies from the official Microsoft SkillOpt repository, commit `db2f42741334c0c045e46323be31c9e877d72722`, paths `skillopt/evaluation/gate.py` and `skillopt/optimizer/skill.py`. The exact upstream MIT copyright/license notice ©2026 Microsoft Corporation is retained verbatim in `vendor/LICENSE`. The META wrapper and synthetic fixtures are independent new code. No other SkillOpt code is vendored; actual upstream Sleep consolidation was exercised separately from the pinned clone for evidence. No third-party model, transcripts, owner assets or owner skills are included.
