@@ -1,0 +1,7 @@
+# Provenance and publication scope
+
+The reusable code is original generic three-family instancing architecture, authored from the measured technique of preserving three ordered foliage family prefixes in one batch. No private model, original source geometry, owner texture, source runtime/shader, scene IDs, source positions, screenshots, source pixel hashes, or audio are included. Native aggregate numerical evidence reflects a separate authorized previous implementation, not native execution of this generic code.
+
+The only external runtime dependency is caller-supplied Three.js r160 or r185.1, MIT, copyright 2010–2023 Three.js Authors and subsequent upstream revisions. Test code loads actual Three shader chunks from the installed dependency; no upstream runtime or chunk source files are redistributed. Preserve upstream MIT notices in actual distributed builds. Mesa EGL/GLES test uses the environment's installed implementation; no Mesa binary or source bundled.
+
+Existing Living Architecture / AstroRuin use: source-preserving optimization after approved vegetation generation and attachment; Atlas Lithium role: bounded draw/attribute accounting and original quality gates; Animation Quality role: preserve original wind and source timing/normal hooks. Keep one canonical implementation here, no duplicated skill code. Do not claim new growth/coverage, native whole-project graphics, arbitrary materials, source contact or physical device FPS based on this package.
