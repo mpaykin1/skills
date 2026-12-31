@@ -11,3 +11,7 @@ R34: [bounded local rewind of an existing mechanical source](../../../research/t
 R35: [bounded local material age](../../../research/time-local-surface-age-r35/README.md) adds a source-only generic selector and scoped rewind policy. Actual source material changed and returned exactly in two orientations; no physical device or artwork claim.
 
 R36: [spatial material age](../../../research/time-spatial-material-age-r36/README.md) adds a bounded source-local mask, independent clock, source-visibility gate and exact reverse. The original receiver's material inspection and route were tested in both orientations; no new hand animation, physical decay, art or device claim.
+
+
+### R37 — global environmental stasis
+[Source-only world stasis helper and verification](../../../research/time-world-stasis-r37/README.md). The environment and four local temporal zones pause while the actor remains independent; no blocked-gate bypass and no catch-up. Native actual both orientations; no new hand gesture or physical device claim.
