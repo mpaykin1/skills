@@ -1,0 +1,2 @@
+# Provenance
+Original generic implementation for META Living Architecture and Animation Quality. Three.js r160 is only the pinned external runtime/test dependency (MIT, no upstream implementation vendored here). The fixture and code are synthetic; the separate native result is aggregate only. No owner model, coordinate, camera, source hash, texture, screenshot, HTML, or raw data. Prior method: exact family-prefix batching in #626. Generic GPU/native and physical iPhone remain project-specific gates.
