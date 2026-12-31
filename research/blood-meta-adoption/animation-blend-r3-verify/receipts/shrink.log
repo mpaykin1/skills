@@ -1,0 +1,21 @@
+query-v2 test scope=declarations
+intentional ignored R3 pose snap (depth 0, Direct) vm
+  fail cases=1 seed=42: assertion_failed: 4 != 0
+  original: bt1_32_intentional ignored R3 pose snap_42_5_3
+  shrink: 7/128 probes
+  reduced: bt1_32_intentional ignored R3 pose snap_42_z2
+  rerun: blood test --replay 'bt1_32_intentional ignored R3 pose snap_42_z2' --engine vm
+  stack:
+  blendqa:intentional ignored R3 pose snap
+    local0 = 42
+    local1 = {14 fields}
+    local2 = 0
+    local3 = 0
+    local4 = {9 fields}
+    local5 = {9 fields}
+  entry.report
+    idx = 0
+    w0 = 42
+    case0 a1 = {0 fields}
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+exit=1

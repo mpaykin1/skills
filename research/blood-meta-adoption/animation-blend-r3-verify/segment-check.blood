@@ -1,0 +1,19 @@
+// VM resource-aware exact partitions. Previous-event overlap proves every
+// boundary; each new event counted once, global serial boundaries checked.
+pub fn blendqa.segment_check(d:[u8],start:u64,count:u64,overlap:u64,initial_high:u64,final_high:u64)->u64 {
+ if overlap>1||count==0||blendqa.header(d)!=count+overlap||((start==0)!=(overlap==0)){return 1}
+ let prev=blendqa.read_event(d,0)
+ let high=initial_high
+ if overlap==1 {if prev.seq+1!=start||blendqa.event(prev)!=0{return 9}}
+ else if blendqa.max_serial(prev.before)!=high {return 8}
+ for k in 0..count {
+  let e=blendqa.read_event(d,k+overlap)
+  let v=blendqa.event(e);if v!=0{return v}
+  if e.seq!=start+k || ((k+overlap)>0&&blendqa.transition(prev,e)!=0){return 9}
+  for j in 0..e.after.n {let x=e.after.slots[j];if blendqa.find(e.before,x.serial)==8{if x.serial!=high+1{return 8};high=x.serial}}
+  for m in 0..4 {let want=match m{0=>4,1=>3,2=>1,_=>2};if blendqa.event(blendqa.mutant(e,m))!=want{return 14}}
+  prev=e
+ }
+ if high!=final_high {return 8}
+ 0
+}

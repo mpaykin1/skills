@@ -1,0 +1,171 @@
+@derive(Copy, Eq)
+pub struct BlendSlot { serial:u64, id:u64, dir:u64, w:u64, eff:u64, time:u64, duration:u64, flags:u64, tracks:u64 }
+@derive(Copy, Eq)
+pub struct BlendFrame { id:u64, target:u64, elapsed:u64, fade:u64, n:u64, pose:[u64;8], slots:[BlendSlot;8] }
+@derive(Copy)
+pub struct BlendEvent { seq:u64, op:u64, request:u64, dir:u64, verdict:u64, dt:u64, before:BlendFrame, after:BlendFrame, advance:BlendFrame }
+@derive(Copy, Show)
+pub struct BlendResult { code:u64, index:u64, highest:u64 }
+pub fn blendqa.main()->u8 { 0 }
+pub fn blendqa.u32at(d:[u8],at:u64)->u64 { d[at].to_u64() | (d[at+1].to_u64()<<8) | (d[at+2].to_u64()<<16) | (d[at+3].to_u64()<<24) }
+pub fn blendqa.header(d:[u8])->u64 {
+ if d.len()<16 || blendqa.u32at(d,0)!=861030722 || blendqa.u32at(d,8)!=1044 || blendqa.u32at(d,12)!=0 { return 0 }
+ let n=blendqa.u32at(d,4)
+ if n==0 || n>10000 || d.len()!=16+n*1044 { 0 } else { n }
+}
+pub fn blendqa.read_slot(d:[u8],o:u64)->BlendSlot {
+ BlendSlot {serial:blendqa.u32at(d,o),id:blendqa.u32at(d,o+4),dir:blendqa.u32at(d,o+8),w:blendqa.u32at(d,o+12),eff:blendqa.u32at(d,o+16),time:blendqa.u32at(d,o+20),duration:blendqa.u32at(d,o+24),flags:blendqa.u32at(d,o+28),tracks:blendqa.u32at(d,o+32)}
+}
+pub fn blendqa.read_frame(d:[u8],o:u64)->BlendFrame {
+ BlendFrame {id:blendqa.u32at(d,o),target:blendqa.u32at(d,o+4),elapsed:blendqa.u32at(d,o+8),fade:blendqa.u32at(d,o+12),n:blendqa.u32at(d,o+16),
+ pose:[blendqa.u32at(d,o+20),blendqa.u32at(d,o+24),blendqa.u32at(d,o+28),blendqa.u32at(d,o+32),blendqa.u32at(d,o+36),blendqa.u32at(d,o+40),blendqa.u32at(d,o+44),blendqa.u32at(d,o+48)],
+ slots:[blendqa.read_slot(d,o+52),blendqa.read_slot(d,o+88),blendqa.read_slot(d,o+124),blendqa.read_slot(d,o+160),blendqa.read_slot(d,o+196),blendqa.read_slot(d,o+232),blendqa.read_slot(d,o+268),blendqa.read_slot(d,o+304)]}
+}
+pub fn blendqa.read_event(d:[u8],i:u64)->BlendEvent {
+ let o=16+i*1044
+ BlendEvent {seq:blendqa.u32at(d,o),op:blendqa.u32at(d,o+4),request:blendqa.u32at(d,o+8),dir:blendqa.u32at(d,o+12),verdict:blendqa.u32at(d,o+16),dt:blendqa.u32at(d,o+20),
+ before:blendqa.read_frame(d,o+24),after:blendqa.read_frame(d,o+364),advance:blendqa.read_frame(d,o+704)}
+}
+pub fn blendqa.valid_id(x:u64)->bool { x==1 || x==2 }
+pub fn blendqa.diff(a:u64,b:u64)->u64 { if a>b {a-b} else {b-a} }
+pub fn blendqa.is_paused(s:BlendSlot)->bool { (s.flags & 1)!=0 }
+pub fn blendqa.is_running(s:BlendSlot)->bool { (s.flags & 2)!=0 }
+pub fn blendqa.zero_slot()->BlendSlot { BlendSlot {serial:0,id:0,dir:0,w:0,eff:0,time:0,duration:0,flags:0,tracks:0} }
+pub fn blendqa.find(f:BlendFrame,serial:u64)->u64 {
+ for i in 0..f.n { if f.slots[i].serial==serial {return i} }
+ 8
+}
+pub fn blendqa.target(f:BlendFrame)->BlendSlot { f.slots[blendqa.find(f,f.target)] }
+pub fn blendqa.max_serial(f:BlendFrame)->u64 { let m:u64=0;for i in 0..f.n {if f.slots[i].serial>m {m=f.slots[i].serial}};m }
+pub fn blendqa.frame(f:BlendFrame)->u64 {
+ if !blendqa.valid_id(f.id) || f.target==0 || f.n==0 || f.n>8 || f.fade>2000000000 || f.elapsed>f.fade || (f.fade==0&&f.elapsed!=0) {return 1}
+ for i in 0..f.n {
+  let s=f.slots[i]
+  if s.serial==0 || !blendqa.valid_id(s.id) || !blendqa.valid_id(s.dir) || s.w>1000000000 || s.eff>1000000000 || s.time>s.duration || s.duration!=616666675 || s.flags>7 || (s.flags&4)==0 || (blendqa.is_paused(s)&&blendqa.is_running(s)) || s.tracks!=78 {return 1}
+ }
+ for i in f.n..8 {if f.slots[i]!=blendqa.zero_slot(){return 1}}
+ let found=false
+ for i in 0..f.n {
+  let s=f.slots[i]
+  if s.serial==f.target&&s.id==f.id {found=true}
+  for j in i+1..f.n {if s.serial==f.slots[j].serial {return 2}}
+ }
+ if !found {return 2}
+ let sum:u64=0
+ for i in 0..f.n {let s=f.slots[i];if s.w!=s.eff{return 3};sum+=s.w}
+ if blendqa.diff(sum,1000000000)>4 || (f.fade==0 && (f.n!=1||f.slots[0].w!=1000000000)) {return 3}
+ 0
+}
+pub fn blendqa.needs_birth(e:BlendEvent)->bool {
+ if e.op==2 {return true}
+ if e.op==3 {return false}
+ let b=e.before
+ let t=blendqa.target(b)
+ if b.id==e.request {return !(t.dir!=e.dir || blendqa.is_running(t))}
+ for i in 0..b.n {
+  let s=b.slots[i]
+  if s.id==e.request && s.w>0 && (blendqa.is_running(s)||s.dir!=e.dir) {return false}
+ }
+ true
+}
+pub fn blendqa.event(e:BlendEvent)->u64 {
+ let b=e.before;let a=e.after;let c=e.advance
+ if e.op<1||e.op>3||!blendqa.valid_id(e.request)||!blendqa.valid_id(e.dir)||e.verdict>2||e.dt==0||e.dt>1000000000 {return 1}
+ for f in [b,a,c] {let v=blendqa.frame(f);if v!=0{return v}}
+ if b.pose!=a.pose {return 4}
+ let bt=blendqa.target(b);let at=blendqa.target(a)
+ if e.verdict!=1 {
+  if b!=a {return 5}
+  if e.verdict==2 {
+   if e.op==3||b.n!=8||!blendqa.needs_birth(e) {return 13}
+  } else if e.op!=1||b.id!=e.request||bt.dir!=e.dir||!blendqa.is_running(bt) {return 6}
+ } else {
+  if a.id!=e.request||at.dir!=e.dir {return 6}
+  let born:u64=0;let newborn=blendqa.zero_slot()
+  for i in 0..a.n {let x=a.slots[i];if blendqa.find(b,x.serial)==8{born+=1;newborn=x}}
+  let birth=blendqa.needs_birth(e)
+  if (birth&&born!=1)||(!birth&&born!=0) {return 8}
+  if birth {
+   let x=newborn
+   let phase=if x.dir==1{0}else{x.duration}
+   if x.serial!=a.target||x.serial<=blendqa.max_serial(b)||x.w!=0||x.eff!=0||x.time!=phase||!blendqa.is_running(x)||blendqa.is_paused(x){return 8}
+  }
+  if (e.op==3||(b.id==e.request&&bt.dir!=e.dir&&e.op==1))&&!birth {
+   if a.target!=b.target||a.elapsed!=b.elapsed||a.fade!=b.fade {return 6}
+  } else if a.elapsed!=0||a.fade!=150000000 {return 6}
+  for i in 0..b.n {
+   let x=b.slots[i];let j=blendqa.find(a,x.serial)
+   if j==8 {if x.w!=0{return 7}}
+   else {
+    let y=a.slots[j]
+    if x.id!=y.id||x.w!=y.w||x.eff!=y.eff||x.time!=y.time||x.duration!=y.duration||x.tracks!=y.tracks{return 7}
+    if x.serial!=a.target&&(x.dir!=y.dir||x.flags!=y.flags){return 7}
+    if x.serial==a.target&&x.dir==y.dir&&x.flags!=y.flags{return 7}
+   }
+  }
+ }
+ if c.id!=a.id||c.target!=a.target{return 10}
+ for i in 0..c.n {
+  let x=c.slots[i];let j=blendqa.find(a,x.serial)
+  if j==8{return 10}
+  let y=a.slots[j];if x.id!=y.id||x.dir!=y.dir||x.duration!=y.duration||x.tracks!=y.tracks{return 10}
+ }
+ let remain=a.fade-a.elapsed
+ let complete=a.fade>0 && e.dt+2>=remain
+ if a.fade==0||complete {
+  if c.fade!=0||c.n!=1 {return 11}
+ } else {
+  if c.fade!=a.fade||blendqa.diff(c.elapsed,a.elapsed+e.dt)>2||c.n!=a.n{return 11}
+  let left=remain-e.dt
+  let tol=4+(2000000000+remain-1)/remain
+  for i in 0..a.n {
+   let x=a.slots[i]
+   if x.serial!=a.target {
+    let j=blendqa.find(c,x.serial);if j==8{return 10}
+    let want=x.w*left/remain
+    if blendqa.diff(c.slots[j].w,want)>tol{return 11}
+   }
+  }
+ }
+ for i in 0..c.n {
+  let x=c.slots[i];let y=a.slots[blendqa.find(a,x.serial)]
+  let exp=y.time.to_i64()
+  if !blendqa.is_paused(y)&&blendqa.is_running(y) {
+   if y.dir==1 {exp+=e.dt.to_i64()}else{exp-=e.dt.to_i64()}
+   let d=y.duration.to_i64()
+   if y.id==2 {if exp<0{exp=0};if exp>d{exp=d}}
+   else {exp=exp%d;if exp<0{exp+=d}}
+  }
+  let err=blendqa.diff(x.time,exp.to_u64())
+  if y.id==1 {let circular=blendqa.diff(err,y.duration);if circular<err {err=circular}}
+  if err>3{return 12}
+ }
+ 0
+}
+pub fn blendqa.transition(a:BlendEvent,b:BlendEvent)->u64 {if a.seq+1==b.seq&&a.advance==b.before{0}else{9}}
+pub fn blendqa.validate_stream(d:[u8])->BlendResult {
+ let n=blendqa.header(d)
+ if n==0{return BlendResult{code:1,index:0,highest:0}}
+ let prev=blendqa.read_event(d,0)
+ let high:u64=0
+ for i in 0..n {
+  let e=blendqa.read_event(d,i)
+  let v=blendqa.event(e)
+  if v!=0{return BlendResult{code:v,index:i,highest:high}}
+  if i==0 {high=blendqa.max_serial(e.before)}
+  if e.seq!=i||(i>0&&blendqa.transition(prev,e)!=0){return BlendResult{code:9,index:i,highest:high}}
+  for j in 0..e.after.n {let x=e.after.slots[j];if blendqa.find(e.before,x.serial)==8 {if x.serial!=high+1{return BlendResult{code:8,index:i,highest:high}};high=x.serial}}
+  prev=e
+ }
+ BlendResult{code:0,index:n,highest:high}
+}
+pub fn blendqa.mutant(e:BlendEvent,k:u64)->BlendEvent {
+ let m=e
+ match k {
+  0=>{m.after.pose[0]=m.after.pose[0]^1},
+  1=>{let i=blendqa.find(m.after,m.after.target);if m.after.slots[i].w==1000000000{m.after.slots[i].w-=100;m.after.slots[i].eff-=100}else{m.after.slots[i].w+=100;m.after.slots[i].eff+=100}},
+  2=>{m.after.slots[0].flags=m.after.slots[0].flags&3},
+  _=>{m.after.target=2147483647}
+ }
+ m
+}
