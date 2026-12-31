@@ -1,0 +1,2347 @@
+{
+  "schema_version": 1,
+  "revision": 119,
+  "updated_utc": "2026-12-31T02:46:53Z",
+  "project": "META Astra Horror",
+  "canonical": {
+    "repo": "mpaykin1/skills",
+    "branch": "meta/astra-horror-workboard",
+    "path": "meta-afterlight-horror-fx/profiles/astra-horror/workboard/task-board.json",
+    "url": "https://github.com/mpaykin1/skills/blob/meta/astra-horror-workboard/meta-afterlight-horror-fx/profiles/astra-horror/workboard/task-board.json"
+  },
+  "status_labels": {
+    "DONE": "ГОТОВО",
+    "IN_PROGRESS": "В РАБОТЕ / ЗАРЕЗЕРВИРОВАНО",
+    "FREE": "СВОБОДНО (при выполненных зависимостях)",
+    "REVIEW": "НА ПРОВЕРКЕ",
+    "BLOCKED": "ЗАБЛОКИРОВАНО"
+  },
+  "tasks": [
+    {
+      "id": "G01",
+      "title": "Художественные правила и исходные профили",
+      "kind": "DESIGN",
+      "scope": "profiles/astra-horror/profiles.json",
+      "steps": [
+        "Пять внешних визуальных ориентиров; три оригинальные художественные грамматики"
+      ],
+      "acceptance": [
+        "Нативный readback профилей GPT и закрепление исходных принципов."
+      ],
+      "status": "DONE",
+      "dependencies": [],
+      "note": "",
+      "evidence": [
+        {
+          "type": "plugin",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "version": "0.36.7",
+          "note": "Непосредственно прочитаны profiles.json с 3 originalArtProfiles и README; это правила, не готовые сцены."
+        }
+      ],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-PILOT",
+      "title": "Сигнальная станция: первый исполняемый пилот",
+      "kind": "SCENE",
+      "scope": "A01/scene",
+      "steps": [
+        "Оригинальный интерьер, три CC0 модели, 4 PBR поверхности; свет и осадки"
+      ],
+      "acceptance": [
+        "Действительный standalone HTML, фактические тесты окружения и 5 пар HQ/compact."
+      ],
+      "status": "DONE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/341",
+          "commit": "fd6aa044755e4a7ffb45009deec9d8c5485bce3d",
+          "note": "Пилот 5 030 804 B, SHA256 70b8269d97a92b0c7e711734ce5a894cc6e826ba14e12b87a6983fb90b46a012; min SSIM своей компрессии .99595; физический iPhone и графическое превосходство не доказаны."
+        }
+      ],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-ART",
+      "title": "Утопленный город: эскизы, оригинальные модели и генераторы",
+      "kind": "ASSETS",
+      "scope": "A02/art-assets",
+      "steps": [
+        "Крупные планы и ракурсы: арки, трамвайное депо, водные границы, погружённые фасады; собрать разрешённые GLB/PBR и процедурные рецепты"
+      ],
+      "acceptance": [
+        "Происхождение каждого файла, high-poly master / compact, конструктивная оригинальность, превью 4+ ракурса."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Поступил общий исходный кандидат City/Abyss (PR #343). Параллельные правки этой ветки запрещены; независимая проверка и интеграция ещё нужны.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/343",
+          "commit": "64aaedbb056e4f97d3ee2fd9cc66798ba66f97f5",
+          "note": "Фактически прочитаны исходники art-kit.js и README, PR открытый. Кандидат содержит статические GLB и процедурный исходник; визуальный рендер/коллизии/точное качество не подтверждены. Требуется реальная приёмка."
+        }
+      ],
+      "owner": "art-lab",
+      "branch": "lab/astra-horror-city-abyss-artkit-20261227",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A02-ART"
+    },
+    {
+      "id": "A03-ART",
+      "title": "Бездна: станция, иллюминаторы, существа и семейства моделей",
+      "kind": "ASSETS",
+      "scope": "A03/art-assets",
+      "steps": [
+        "Герметичные сооружения, швы, болты, изношенный металл, оригинальные силуэты морских сущностей и разрешённые движения"
+      ],
+      "acceptance": [
+        "Лицензии, многовидовые GLB, материалы, риг/исходные клипы при наличии; неподтверждённое движение HOLD."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Поступил общий исходный кандидат City/Abyss (PR #343). Параллельные правки этой ветки запрещены; независимая проверка и интеграция ещё нужны.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/343",
+          "commit": "64aaedbb056e4f97d3ee2fd9cc66798ba66f97f5",
+          "note": "Фактически прочитаны исходники art-kit.js и README, PR открытый. Кандидат содержит статические GLB и процедурный исходник; визуальный рендер/коллизии/точное качество не подтверждены. Требуется реальная приёмка."
+        }
+      ],
+      "owner": "art-lab",
+      "branch": "lab/astra-horror-city-abyss-artkit-20261227",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A03-ART"
+    },
+    {
+      "id": "A02-PILOT",
+      "title": "Утопленный город: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A02/scene",
+      "steps": [
+        "Собственное затопленное депо/порт, глубина воды, каустика, сине-зелёная экстинкция, сilt, водоросли, реальные проходы",
+        "Материалы мокрой кладки, ржавчина, свет и движение; исходные мастер-модели отдельно"
+      ],
+      "acceptance": [
+        "Физически мотивированный свет, несколько глубин, реальные отверстия и контакт объектов",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Реальный автономный пилот Утопленного города и новый параметрический генератор стен/пола/потолка; дальнейшая художественная приёмка, весь город и устройство HOLD.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/346",
+          "commit": "3cefbc759ab9cbeca9cdee8d375207a1018465ad",
+          "note": "4,573,442 B complete HTML, 1,544 closed solid plate pieces, 40,144 verts, 0 nonmanifold edges; 20 matched real pairs; native touch both orientations, 0 JS/HTTP; route AABB 551 zero. Full independent art review not complete."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-a02-pilot",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A02-PILOT"
+    },
+    {
+      "id": "A03-PILOT",
+      "title": "Бездна: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A03/scene",
+      "steps": [
+        "Оригинальная станция давления, видимость по глубине, локальные фонари, контакт стекла/металла, взвесь, дальние силуэты"
+      ],
+      "acceptance": [
+        "Подводная оптика, живое окружение, реальные доступные пути",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "DONE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Владелец 27.12 в 16:38 явно принял фактический скрин пилота Бездны. Принята только художественная версия пилота; HQ, полный мир и физический iPhone отдельно открыты.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/353",
+          "commit": "c16721f391c7dbf8db64b1d962ffcc5733baf065",
+          "note": "277254B, four actual apertures, 384 inside/384 exterior ray proofs, 441 route clear, native tap six views return, 9 HQ/compact pairs minSSIM .999612, physical iPhone and artistic parity OPEN"
+        },
+        {
+          "type": "owner-review",
+          "uri": "https://github.com/mpaykin1/skills/pull/353",
+          "commit": "c16721f391c7dbf8db64b1d962ffcc5733baf065",
+          "note": "Explicit owner acceptance of actual scene screenshot; preserve accepted source and HTML."
+        },
+        {
+          "type": "github-archive",
+          "uri": "https://github.com/mpaykin1/skills/pull/357",
+          "commit": "66e2ad7f83ce527fc6eeacb4c0abc5cadc4455ad",
+          "note": "Accepted exact standalone SHA256 fe4c54ee..., Git blob 2e16a14c6a92ba95d0027929b838c718e867e800 verified 277254 bytes. Archive-only, original source untouched."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-abyss-viewport",
+      "lease_until": null,
+      "claim_id": "dot-a03-viewport-20261227",
+      "reviewer": "owner"
+    },
+    {
+      "id": "A04-ART",
+      "title": "Ночной поезд: ассеты и художественный пакет",
+      "kind": "ASSETS",
+      "scope": "A04/art-assets",
+      "steps": [
+        "Самостоятельная конструкция вагона, сиденья, поручни, окна, панели, фурнитура, визуальные правила света"
+      ],
+      "acceptance": [
+        "Лицензии, модели с нескольких сторон, не копировать чужие знаки и планировку."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-PILOT",
+      "title": "Ночной поезд: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A04/scene",
+      "steps": [
+        "Вагон обслуживания с иной планировкой, глубокой перспективой, световыми полосами, движением поручней и внешнего света"
+      ],
+      "acceptance": [
+        "Неповторяющиеся детали, реальные прозрачные окна, никакого пересечения при движении",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-ART",
+      "title": "Космический хоррор: оригинальная оптическая композиция",
+      "kind": "ASSETS",
+      "scope": "A05/art-assets",
+      "steps": [
+        "Разработать уникальный горизонт и архитектуру, корону/световой разлом, атмосферные цвета и дальние силуэты"
+      ],
+      "acceptance": [
+        "Оригинальный силуэт и компоновка, без узнаваемой копии чужого объекта; исходные параметры."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-PILOT",
+      "title": "Космическая дорога: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A05/scene",
+      "steps": [
+        "Собственный разлом неба, оптические слои, перспектива, параллакс, движение света и облаков"
+      ],
+      "acceptance": [
+        "Объёмная световая структура, собственный горизонт, реальные ходы и ориентиры",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Возвращён к первоначальной области Cosmic Road. Исторический ошибочный Tower scope/evidence/active claim сохранены под A01-STORM-REF. Космическая дорога не была построена данным проходом и не разблокирована.",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-ART",
+      "title": "Башня штормов: детализированные механизмы",
+      "kind": "ASSETS",
+      "scope": "A01/art-assets",
+      "steps": [
+        "Вертикальная архитектура, витражи, спиральные лестницы, гигантские зубчатые приводы, ржавчина, пар, стёртые надписи, дерево"
+      ],
+      "acceptance": [
+        "Оригинальные модели, GLB+PBR, 6 ракурсов, реальные отверстия, движущиеся части."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-HQ",
+      "title": "Башня штормов: развитие пилота до эталонной графики",
+      "kind": "QUALITY",
+      "scope": "A01/hq",
+      "steps": [
+        "Детализировать фоновые объекты, настоящие объёмные световые лучи, вертикальные механизмы, геометрический износ, глубину и отражения"
+      ],
+      "acceptance": [
+        "Проверенные A01 исходник и новое демо, сравнение 6 критериев, качество не ухудшено, собственная композиция."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-HQ",
+      "title": "Утопленный город: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A02/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-PILOT",
+        "A02-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A03-HQ",
+      "title": "Бездна: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A03/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A03-PILOT",
+        "A03-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-HQ",
+      "title": "Ночной поезд: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A04/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A04-PILOT",
+        "A04-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-HQ",
+      "title": "Космический хоррор: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A05/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A05-PILOT",
+        "A05-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S01",
+      "title": "Общие генераторы материалов и процедурной микродетали",
+      "kind": "MODULE",
+      "scope": "shared/materials",
+      "steps": [
+        "Мокрая кладка, коррозия, дерево, вода, стекло, осадки; общий MaterialX/GLSL маршрут лишь при доказанной лицензии и полезности"
+      ],
+      "acceptance": [
+        "Реальный воспроизводимый одиночный модуль, минимум 3 family seeds, нативный PBR close/far, цена памяти и времени."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent shared procedural material families. Do not modify A02/A03 active review or Dot's pilot.",
+      "evidence": [],
+      "owner": "art-lab",
+      "branch": "lab/astra-horror-s01-art-lab",
+      "lease_until": "2026-12-27T14:49:45Z",
+      "claim_id": "s01-art-lab-20261227-104945"
+    },
+    {
+      "id": "S02",
+      "title": "Переиспользуемая подводная оптика",
+      "kind": "MODULE",
+      "scope": "shared/underwater-optics",
+      "steps": [
+        "Упаковать проверенные из A02/A03 эффекты глубины, рассеивания, каустик, взвеси в общий интерфейс; не создавать второй движок"
+      ],
+      "acceptance": [
+        "Нативная проверка в обеих сценах; измерить затраты кадра и отсутствие регрессии."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-PILOT",
+        "A03-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S03",
+      "title": "Переиспользуемая живая архитектура",
+      "kind": "MODULE",
+      "scope": "shared/architecture",
+      "steps": [
+        "Переиспользовать оригинальные двери, окна, механизмы, вывески и конструктивные семейства, Organic Irregularity, реальные проёмы"
+      ],
+      "acceptance": [
+        "Не менее 3 вариантов каждой принятой семьи; коллизии и открывания; реальное движение; нет примитивных финальных моделей."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "A02 surface-forge candidate PR #346 on REVIEW. Use this verified candidate as input for common architecture; do not recreate its floor/wall/ceiling module; validate other families separately.",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S04",
+      "title": "Единый тестовый комплект качества и производительности",
+      "kind": "QA",
+      "scope": "shared/qa",
+      "steps": [
+        "Матched near/far/macro ракурсы, световые фазы, движения, коллизии, HTML cold boot, WebGL ошибки, измерение памяти/drawcalls/frametime, Android/iPhone физический тест отдельно"
+      ],
+      "acceptance": [
+        "Исполняемый тест, положительные и отрицательные примеры; данные не выдавать за физический iPhone, если тест эмулирован."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-ATLAS",
+      "title": "Башня штормов: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A01/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-ATLAS",
+      "title": "Утопленный город: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A02/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A03-ATLAS",
+      "title": "Бездна: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A03/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A03-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-ATLAS",
+      "title": "Ночной поезд: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A04/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A04-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-ATLAS",
+      "title": "Космический хоррор: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A05/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A05-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S05",
+      "title": "Соединённый демонстрационный мир и финальная регрессия",
+      "kind": "INTEGRATION",
+      "scope": "shared/world",
+      "steps": [
+        "Объединить пять принятых локаций без меню; согласовать переходы, свет, масштабы, анимацию и коллизии"
+      ],
+      "acceptance": [
+        "Все локации реально доступны; 0 непреднамеренных пересечений в тестах, офлайн запуск, живое окружение, повторный Atlas без регрессии."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-ATLAS",
+        "A02-ATLAS",
+        "A03-ATLAS",
+        "A04-ATLAS",
+        "A05-ATLAS"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A03-ARMOR",
+      "title": "Бездна: процедурный панцирь оригинального глубоководного организма",
+      "kind": "MODULE",
+      "scope": "A03/armor",
+      "steps": [
+        "Использовать проверенную MIT технологию W10 scute, исходный разрешённый crown organism PR #343 и его существующее движение; разработать оригинальные масштабируемые панцирные пластинки и микродеталь",
+        "Нативные крупные планы, фазы, контролируемая компрессия; сохранить первоначальную модель"
+      ],
+      "acceptance": [
+        "Сохранить фактические исходные трансформации; панцирь геометрически сформирован и видим, заданная вариативность, несколько реальных ракурсов, самостоятельная HTML-демонстрация без меню, не заявлять полную приёмку Бездны."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Готов собственный изолированный исполняемый модуль; независимая приёмка и перенос в полный мир Бездны ещё нужны.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/345",
+          "commit": "012dc25aa0a8127e1dd1ec5b3a4ad6fbb6164af6",
+          "note": "248554 B полный автономный HTML, 1474 scutes, 64856 geometry verts, 121 source poses exact, 0 bad manifold edges/JS/network. Physical iPhone and whole scene integration HOLD."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-abyss-armor-20261227",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "dot-abyss-armor-20261227"
+    },
+    {
+      "id": "S06-OWNER-WEATHERING",
+      "title": "8 видеоэталонов владельца: фактуры и реальный рельеф",
+      "kind": "MODULE",
+      "scope": "shared/owner-video-weathering",
+      "steps": [
+        "Использовать восемь оригинальных процедурных материалов PR #347; общий S01 не дублировать.",
+        "Сравнить макро и средний план с эталоном, добавить реальные слои штукатурки и локальные микродетали, затем перенос в A02/A03 и другие проекты."
+      ],
+      "acceptance": [
+        "Детерминированный код, новые seed, настоящий рельеф, PBR, HQ/compact с реальными кадрами, проверка натуральности и перенос в сцены без регрессии."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Исполняемый стенд готов; натуральность и полная интеграция требуют проверки. S01 остаётся в работе другого чата.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/347",
+          "commit": "98d154d7c11e3b53f904269fd0fc927627542884",
+          "note": "233259 B final HTML, 8 source-coded material families, min compact/HQ SSIM .99125079, 0 JS/HTTP, real touch return; no physical iPhone or visual parity claim."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-owner-weathered-surfaces",
+      "lease_until": "2026-12-27T15:36:00Z",
+      "claim_id": "dot-owner-weathering-20261227"
+    },
+    {
+      "id": "A02-OWNER-WEATHER",
+      "title": "Утопленный город: приоритетные фактуры владельца",
+      "kind": "INTEGRATION",
+      "scope": "A02/owner-weathering",
+      "steps": [
+        "Доработать восемь видеотипов, применить к семантически подходящим поверхностям сцены, оставить неизменными геометрию и движение.",
+        "Проверить макро, близкие ракурсы, повторяемость, HQ и компакт, ранний живой запуск."
+      ],
+      "acceptance": [
+        "Нативные кадры при изменяющемся свете, точная сохранность геометрии, 0 ошибок, совпадение HQ/compact без видимой потери; визуальный паритет внешнего видео — отдельно."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Сцена прошла собственные проверки, независимая визуальная оценка и остальные игровые миры не завершены. Новый приоритет: эти восемь эталонов применять первыми.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/348",
+          "commit": "560da4ef64dd5dec089c0b7290ff49cba7130f82",
+          "note": "263659 B HTML; 566 eligible source meshes; 1544 closed plates geometry digest exact; 11 deterministic roles, 9 runtime maps, 10 HQ/compact pairs minSSIM .994390197; native progressive preview 2.526s, full detail 13.385s; physical iPhone and external parity HOLD."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-a02-owner-weathering",
+      "lease_until": "2026-12-27T15:46:00Z",
+      "claim_id": "dot-a02-owner-weathering-20261227"
+    },
+    {
+      "id": "A02-OWNER-PROPS",
+      "title": "Трамвай, деревянные часы и будка: детальные фактуры",
+      "kind": "INTEGRATION",
+      "scope": "A02/owner-props",
+      "steps": [
+        "Перенести ржавое железо, листья и древесные волокна из новых эталонных видео владельца как независимые процедурные геометрические рецепты.",
+        "Сохранить реальное состояние сцены, проверить макро и шесть ракурсов, оптимизировать Atlas."
+      ],
+      "acceptance": [
+        "Настоящие детали/растения, прочитываемые древесные волокна, 3 реальных тапа и точный возврат; верификация HQ/compact и неизменной архитектуры, независимая оценка натуралистичности и внешний эталон отдельно."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Исполняемый кандидат A02 обновлён. Проверки native прошли; независимая художественная оценка и следующие улучшения остаются открыты.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/349",
+          "commit": "bcffb5a9ece988f81dedbad3a6185ccbeb683d09",
+          "note": "270006 B HTML; 16 repair sheets, 64 rivets, 60 stems, 508 leaves, 25 split timber ribs, 40 boards; 13 native paired views minSSIM .9940205, actual 3 taps/18 orbit frames, route 551 clear; physical iPhone/external parity hold."
+        }
+      ],
+      "owner": "dot",
+      "branch": "lab/astra-horror-a02-prop-weathering",
+      "lease_until": "2026-12-27T16:04:00Z",
+      "claim_id": "dot-a02-owner-props-20261227"
+    },
+    {
+      "id": "A02-REF-ARCH",
+      "title": "Утопленный город: открытая аркада по новому эскизу",
+      "kind": "INTEGRATION",
+      "scope": "A02/reference-architecture",
+      "steps": [
+        "Сохранить трамвай, часы, будку и новые фактуры. Выстроить высокую открытую станцию, реальные направляющие пути, водяную поверхность, дальний город, лунный свет, локальную лампу.",
+        "Проверить реальную сцену и отражения, без меню."
+      ],
+      "acceptance": [
+        "Точная геометрическая идентичность прежних объектов там, где не меняются, видимый маршрут/вода/линии глубины, мотивированный свет и native proof. Не заявлять внешнее графическое совпадение без сравнения."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "R19 exact technical consolidation published separately, full85 reviewed with 10 prior scoped retained,75 NEEDS_REWORK. All9 inherited masks, both orientations/tap and current HQ/compact scoped proof. Art W04 gold/cobble residual open. Previous R18 frozen. No owner image.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/352",
+          "commit": "c1643604219188a776a29eb2292b79b41a0fef31",
+          "note": "276230B, 5 arches, 95 closed stones, 6 trusses, 35 buildings, real water/rails, 551 clear route, actual taps six sides both orientations; minSSIM .998927, no external parity"
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/356",
+          "commit": "7b21811e8f9e689c08a328ecd404f398748bfc6b",
+          "note": "R2 281846B; 551 clear route probes; 6 prop and 4 merged-object taps six-sided; 743→458 batches; min SSIM .99875108. V1 architecture/light diagnostic flags cleared; water/stone/metal material realism still NEEDS_REWORK; V2 A/B not yet verified."
+        },
+        {
+          "type": "quality-gate",
+          "uri": "https://github.com/mpaykin1/skills/pull/359",
+          "commit": "09c9e1aa9f020a38f6669ca931fad216d25c35d6",
+          "note": "39 tests; required schema2 for subsequent new candidates; source local A/B and art owner decision separate."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/362",
+          "commit": "151963c155accf63e8ff9c6e1d1e88f6b26ee8ce",
+          "note": "R3 final 287338 B; actual native V2 local A/B, 551 route probes, real tap/6 orientations, semantic flags clear, 9 material flags remain. Both R3 versions and source/proof readback exact; GPT Afterlight 0.36.19 overlay 40/40 verified. Owner has not accepted."
+        },
+        {
+          "type": "quality-gate",
+          "uri": "https://github.com/mpaykin1/skills/pull/363",
+          "commit": "4fe854817d2d092c1f9f37fcc4c16e729af06a20",
+          "note": "85 required A02 art criteria, 18 features, 25 tests, actual R3 image diagnostics; GPT Orchestrator 0.1.44 and Afterlight 0.36.20 readback exact/semantic 17/17 each. R3 expanded checklist BLOCKED_EVIDENCE, V2 nine material NEEDS_REWORK. No owner acceptance."
+        },
+        {
+          "type": "executor-handoff",
+          "uri": "https://github.com/mpaykin1/skills/blob/draft/astra-horror-standards-v1-0-0/meta-afterlight-horror-fx/profiles/astra-horror/standards/TASKS.json",
+          "blob": "83ddd7399eab0b2e84b43a771a7c75b1294646b3",
+          "note": "Astra handoff v1.0.0: 13 child tasks A02-STD-00..12, proposed BLOCKED pending parent claim/dependencies. GPT Afterlight 0.36.21 verifies same task/prompts/master bytes; 85-rule catalog retained. Current R4 claim continues STD-00/01, no duplicate. STD-02/04 only partial unless actual QA. Assign remaining children after actual dependencies pass, not automatically DONE."
+        },
+        {
+          "type": "executor-assignment",
+          "uri": "https://github.com/mpaykin1/skills/pull/365",
+          "commit": "571ae49fbc52ce25ee589ccbcf737b6c643c13e7",
+          "note": "Owner-requested Astra assignment A02-STD-03 then STD-05, independent original tram/kiosk HQ, procedural families and tested HQ→compact. File readback exact blob 07d535d738cd703ed0fdeb043aec651c986dbfd4. Await Astra child claim and actual proof; parent R4 remains reserved; integration after STD-00/QAs no overwrite."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/366",
+          "commit": "8d8eb4f878c307198a391848509d4a7340d93576",
+          "note": "R4 compact 292314 B SHA75a597669... 1563 closed solids 0 nonmanifold/nonfinite/boundary; 9 V2 material flags, 51 reviewed criteria=13 scoped observed-pass/38 needs-rework, 34 missing; revised local source masks clear, actual routes/taps, HQ/compact minimum SSIM .999100155. Exact 38 GitHub files readback, GPT Afterlight0.36.22 verified 42/42. Scoped STD00 replay/negative and partial STD01 masonry/roof, formal sections/joint negatives remain. Owner not accepted."
+        },
+        {
+          "type": "model-comparison-proposal",
+          "uri": "https://github.com/mpaykin1/skills/blob/06fe55c0a755551eaab1ab9ce99186681fb858ee/meta-afterlight-horror-fx/profiles/astra-horror/standards/MODEL-COMPARISON-A02-CITY-FAMILIES.md",
+          "commit": "06fe55c0a755551eaab1ab9ce99186681fb858ee",
+          "note": "Owner asked comparable weaker model work without duplication. Proposed independent groups A/B of four tiered buildings each, equal baseline/rubric/budget, both useful; no claim until assigned, no duplicated city scope."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "R5 exact compact 299962B SHA a522de5fb81978abaa28f89a08459cc6060f1f282b8745061f693144e63f5e2e, 33/33 Git blob readback. R4 19 nonrail geometry counts identical; 7 source pairs exact re-on, no local source flags; 551 clear samples, native HQ/compact minimum SSIM .998922, batch .999994326. 22 scoped new reviews 3 observed pass/19 rework/63 unreviewed, nine material flags, optional right-pier/key continuous not established, protected A03 unavailable locally but upstream unchanged. No owner screenshot."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Afterlight GPT 0.36.23 release splugrel_6b31298598248191a9b25c8857268978, combined #369 R5 + #367 kiosk + #370 tram 76 exact Git blobs and 80/80 GPT overlay files read back. Kiosk/tram child REVIEW, integration remains HOLD until merged actual native evidence. City/clock standalone work active, no owner screenshot until all85."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/373",
+          "commit": "54fe3050413451ee922be1686b685ec5509a09eb",
+          "note": "R6 323226B compact SHA abbaac4c36c3fad6d25835752014c7ffda73f862863a7a50dc9762de4eb569af, all R5 24 architectural keys exact, 7 exact A/B re-on, independent tram+kiosk true source integrated; 551 route clear, both orientations component taps, HQ/compact 25 matched shots minSSIM .99727646, 14 integrated prop samples identical. Batch macro camera mismatch due approximate setFromObject; fix precise bounds R7, no false claim. V2 nine material flags + booth warm + OPTIMIZATION_REGRESSION, 29/85 reviewed (3 observed pass,26 rework),56 unreviewed. No owner screenshot."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/372",
+          "commit": "7cb624aacb573e8d8f7fd6f2f08402d7a30c32f4",
+          "note": "Private GPT Afterlight 0.36.24 release splugrel_6b312eb072488191ac458875fca4eb1f, #371 clock + #372 skyline exact 49 Git blobs, 53/53 overlay readback. Source-only review."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/373",
+          "commit": "54fe3050413451ee922be1686b685ec5509a09eb",
+          "note": "R6 33 exact Git files, private Afterlight0.36.25 release splugrel_6b31304ba74481918efe7c28c38e6bc9, 37/37 overlay readback. Separate precise bounds diagnostic 18 pairs minSSIM .9998747469; R7 shipping fix still required. All five approved baselines recovered exact from #357/#361 in read-only local paths, removing local missing blocker for next canonical review."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/375",
+          "commit": "486c01d005253bfc5a461134a9511fea1328091e",
+          "note": "R7 compact338174 B SHA86984029d51c33e0e91e570e752a39b507b5422129d67d57cdaa28a9b434c3f6, 38/38 exact. Clock and skyline integrated: actual support gap1.5mm, 124→0 pier overlap, 25 rubble clear, 33 buildings/865 windows, 35/35 supports. 20 R6 fields preserved exact, seven masks exact re-on. Actual touch both orientations, 551 route probes, keyboard clear. 32 HQ/compact minSSIM .99728896, unbatch .999736972, prior optimization flag removed. All five owner baselines exact. 36/85 reviewed,3 observed-pass,33 rework,49 missing. Nine material flags plus warmth remain, no owner preview."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/375",
+          "commit": "486c01d005253bfc5a461134a9511fea1328091e",
+          "note": "Private Afterlight0.36.26 release splugrel_6b31375f37a48191a40c8cb56eee8947, exact #375 R7 + #374 STD08 60/60 Git-source bytes read back, 4 metadata files verified version and both receipts. Independent material source still not integrated in R7; R8 ongoing."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "R8 compact352325 B SHA f6b311e86ed061f12786c844208559fa503ea74a4d836e9b66dcfc3737413a19, 53 exact. Exact #374 legacy material integrated into 3085 meshes; all26 R7 architecture/clock contact exact, all9 768 role maps exact source, 40.108MB raw resident CPU saved. 7 source AB restore exactly, booth chroma raised with real local source, V2 semantic/lighting/optimization flags cleared, 9 material art flags open. Native 32 HQ min .99730473, unbatch .999736972;18 supplemental source macro pairs pixel exact, both orientations and keyboard contact. Actual 85/85 evidence rows now reviewed,5 scoped observed-pass,80 needs-rework,0 unreviewed, canonical NEEDS_REWORK. No user preview."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "Private Afterlight0.36.27 release splugrel_6b313f0d650081918ff3fa1f5f5845e5; exact #377 R8 and #376 independent water 79/79 Git-source files + 4 exact/semantic metadata readback. R8 all85 reviewed,5 scoped pass,80 needs-rework; R9 ongoing."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/383",
+          "commit": "d29353f8845a29e751c1b1d0c0055fe720b13d45",
+          "note": "R9 compact357229B SHA da0c6f263e59689404dfc768ad30d1648db7f28d584864ba2aa06e67260b7f65, 55 exact. Exact #376 water, physical L12 moon→wet surface→kiosk bounded bounce 68px/0 outside exact re-on; 7 inherited masks exact; baseline/candidate 3 repeats exact, actual near/close refraction/depth/Fresnel diagnostics. All26 R8 geometry fields/full768 source exact, 33 HQ minSSIM .9957561986, unbatch .9997369721,18 legacy macro exact, both orientations real touches and routes clear. 85 reviewed 8 scoped observed-pass L01/L03/L12/W01/W02/W09/Q01/Q09,77 rework,0 missing, V2 nine material flags only. No owner screenshots."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/383",
+          "commit": "d29353f8845a29e751c1b1d0c0055fe720b13d45",
+          "note": "Private Afterlight0.36.29 release splugrel_6b314d5723d881918dee3ab0fab2798b; exact #383 R9 + #382 independent fog 103/103 source bytes read back,4/4 exact/semantic metadata. R9 all85 reviewed,8 scoped pass77 rework; R10 ongoing."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/386",
+          "commit": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+          "note": "58 exact local/remote files independently matched. Compact 366457B SHA4bb35d722e1aa9475a57a4c822e4dd33af1fb1f31303b51a517b81d1f026383b, HQ cfb44369ea06adae9cd132a1a9c93123660c301ac4612bc9b647e3e2042204ce. 85 reviewed10 scoped passes L01/L03/L12/A01/A03/W01/W02/W09/Q01/Q09,75 needs rework. V2 11 flags incl two marginal booth warmth/cold aperture regressions. Rain true 272505 tris/87 blocked/587 water/76 solid/8 anchors/77 rays exact, negative 35–58 blocked. Above-water fog independent height/depth and uniform negative, 8 inherited masks, all new sources exact A/B; 33 HQ minSSIM .9957438258, unbatch .9997369721,18 old macro exact, 26 geometry keys/five protected sources exact, both orientations 8 real touch/root orbits, 0 JS/HTTP. No user visuals."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/386",
+          "commit": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+          "note": "Private Afterlight0.36.31 release splugrel_6b315d647360819187f0264fb232b5af, all58 source files independently exact readback,4 semantic metadata. All prior window #384 preserved, R11 active."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/392",
+          "commit": "8cdcd244b60a90f3e7520733698001c944c4bf6f",
+          "note": "R11 64/64 exact source files independently verified, compact/HQ373389B SHA8e9fa54336b57fb9ec638b1d61a8957ae64bc5235f9ffbb17d84b9c4e12366b1 / bd1964ee9b07a98e6f084d9575643b21755addc2c5c5d1bcd0831e77e3ae3660. 23 recessed rooms five families, 27004 local rays/7535 blocked,138/138 aperture,46/46 solids,1788 rod contacts, original33/865/878/14395 RNG and all26 protected architecture exact. Actual window hero/deep/close changed560/2192/17693, zero outside, exact reon; 8 inherited masks, 142 water+201 orbit+64 room native frames, actual local/hardware/contacts, both orientations, 33 HQ min .995741977/unbatch .999730084, four macro .996343464; all legacy full768 exact. +91498 tris/+6 batches/+6932B. Canonical10 observed-pass/75 needs-rework, V2 same11 flags; A02 rain kiosk source0px. No owner visuals."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Private Afterlight0.36.32 release splugrel_6b316e52d67481919f5d590a79f40322; 89/89 source files exact (88 connector text+large R11 orbit receipt1,279,008B exact via current owned archive),4 semantic metadata. R11 #392 and #391 warm scoped positive archived; R12 active."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/396",
+          "commit": "57efdbef3ab815b0b57aca64fc90c22f4f35bca1",
+          "note": "R12 #392 + exact #391 selected warm source. 74/74 files exact. Compact375809B SHA38c82206c9e66b74d4dc94a81445bf0ebf039556205dc4a355cac78607aaf449 HQ721dc6e4c43e4d2f0cdf086a9d70bafcdc5c9b6b28eef985c45e48383feec970. 85/85 reviewed,10 scoped passes75 needs-rework, warm flag cleared cold HOLD, 27 R11 geometry and room keys exact, 8 inherited masks+local warm exact,33 HQ min .9957416615/unbatch .9997300840,18 legacy macros exact,5 protected baselines exact. No owner visuals."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.33 release splugrel_6b31797af81c8191a0896025e3603b70; all113 source files from #396 and #395 independently matched remote Git blobs and current owned archive exact SHA, four metadata exact/semantic. R13 active, no owner art/85 acceptance."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/399",
+          "commit": "198785799e1b02fa2f11190ed7361712696aa2e6",
+          "note": "R13 exact R12+#395 masonry only; 86 exact Git blobs, compact382833B SHA243327118e33f2c10b209eaa0f3415b8d6d36b89c2d97f774a25b05d0ef5a1e0; HQ b9f688bc11e02f6703cb89db9f1682c5729d94e5bfd2920220cb28d7e0ebfa42. 177 genuine closed physical pieces; 10 scoped technical masonry gates positive; 3 native reversible modes OFF exact R12/reON exact, hero8482 near14790 arch22251 changed≥3; all8 masks+warm/windows exact,33 HQ min .99574024/unbatch .99973008,18 legacy HQ/unbatch macros exact, 7 unrelated role macros exact R12. 10/85 scoped,75 rework and V2 10 flags unchanged, no owner art/device claim."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.34 release splugrel_6b3187a855d08191b85a9c994f559d34; 129 R13+#400 source files independently exact remote Git + actual owned archive,4 metadata exact/semantic. R14 active. No all85 or owner art acceptance."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/403",
+          "commit": "c2bb8c9ec770d73caaa13cc4f90b54f254c440dd",
+          "note": "R14 exact #399 + selected #400 clock module;93 source blobs exact. Compact390717B SHA8114fa95f2803be1cb7ccce343bbe4ba82cafe41fb73e4f1570305c45f05f3a4, HQ6ab16f7d245bd8790b86c25b029e7a7ac5e1bd74910a3143a6c11ce1eef34927. 17/17 scoped clock9/9 inherited masonry, real old≥12→0 final post-masonry collision; bbox error−78.89%, crop67→0, booth14475→17012, 551/0 min .8427587075, literal surplus .6027587075 (rounded .603), .9m comfort FAIL explicit. Warm17, rain300042tris 87/586/77, all8 fixed gates and window/masonry exact, native33 HQ min .9957402588/unbatch .999730084,18 legacy exact, 5 protected exact.85 unchanged10/75, V2 10 flags. No art/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.35 release splugrel_6b3197d48538819181260f5817fec808;150 R14+#401 actual source files independently exact remote Git and current owned streamed archive SHA,4 exact/semantic metadata, R15 active. No all85/owner acceptance."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/404",
+          "commit": "6e264d4160ae3ddf79be3a070c7ebcf856c6ec8a",
+          "note": "R15 exact R14 plus #401 selected physical cables; 106 exact Git blobs. 395081 B compact, 3 cables/5 mounts/19 closed meshes/4658 tris, fresh OFF hero/semantic/depth exact R14/reON exact. All8 frozen masks plus warm/window reON exact, 17 clock/9 masonry scoped gates, 551 route/0 hits min .8427587075, .9 comfort FAIL. 33 HQ min .9957400359/unbatch .999730084,18 macros exact. All85 reviewed 10 scoped/75 NEEDS_REWORK; no art/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.36 release splugrel_6b31a970853881919842c05dbb55fe37; independently verified 106 exact Git source paths and four metadata in actual owned archive readback."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/405",
+          "commit": "dd55d43aa99ffe6daa38d123346ec404df93896d",
+          "note": "R16 independent art source exact R15;50 remote files, original material field on tram side/end, worn enamel/runs/metal, actual tram luma .07308→.08548, contrast .10684→.11486, reference approximate .142/.229 still far. 400561 B compact +5480,114 native frames/zero errors,9 exact macros, hero SSIM .99961514, all8 fixed masks/warm/window reON exact, source geometry 732 meshes/67263verts/59978tris hash exact; all leaf/interior/glass/donor retained,7 protected macro families exact. No new triangles/textures/draws; 1 fractional MSAA alias and 1 mixed normal outside strict diagnostic explicitly retained. All material flags open."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight 0.36.37 release splugrel_6b31af5338a08191a12f5845db3e1ffa; 50 actual source paths and four metadata verified streamed archive readback."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/407",
+          "commit": "d984ba6f7d7db6f6a77f488e2fbe031dbd295db6",
+          "note": "R16 canonical exact #405 compact400561B and HQ proven reproducible;103 exact Git blobs. All27 other MJS and5 direct proofs exact R15, #405 114 actual hashes exact reused; supplemental33 HQ min .9957421516/21 exact/unbatch .999730084,18 macros exact; clock17/17 cable7/7 masonry9/9 actual toggles/sources; all weather/water,23 window rooms/27004 rays no spill,5 protected baseline exact.85 reviewed10/75, ten V2 flags unchanged, no owner/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.38 release splugrel_6b31bc54859481919f6d76545b5c91cd;103 actual code/proof source paths +4 metadata verified through owned archive."
+        },
+        {
+          "type": "combined-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "8b3f68f9dde052fb22d2b58434deae7f28c0014b",
+          "note": "481273 B candidate, canonical unchanged10/85; L10 scoped landscape positive, C26/W04/full Q05/strict portrait QA open."
+        },
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/449",
+          "commit": "792158d534ae3493b271f1b23f7beefe086de25e",
+          "note": "Root selected additive C25 for independent R19 combined candidate, not canonical promotion; preserve existing all-OFF comparators."
+        },
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/447",
+          "commit": "870a340a39e290a20b2623bcdbb953e5739633f9",
+          "note": "Root approved actual C13 source scoped for R19 after native proof; no canonical promotion."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/453",
+          "commit": "91b85c960c0d0dadbf386b7c73abda8f5b937747",
+          "note": "90/90 exact source-only, 511945B both builds, 68 actual frames, all9 source masks exact, 7-stage chain/reversal exact, both portrait actual six views/touch/return, HQ/compact SSIM .997479 landscape/.993392 portrait; strict10/85 prior retained,75 open, no art acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight Horror FX0.36.48 release splugrel_6b32ae3e99ec8191b542b5f8e3e1dc60,90 literal and 3 metadata exact; prior cityR5 and R18 preserved."
+        }
+      ],
+      "owner": "dot-r16-integrator",
+      "branch": "lab/astra-horror-a02-reference-round16",
+      "claim_id": "dot-a02-ref-r16-20261228"
+    },
+    {
+      "id": "A01-STORM-REF",
+      "title": "Башня штормов: переделка архитектуры и света по эталону владельца",
+      "kind": "SCENE",
+      "scope": "A01/reference-architecture",
+      "steps": [
+        "Переиспользовать исходную сцену #351 и переделку текущего прохода, не дублировать принятый пилот сигнальной станции A01-PILOT.",
+        "Проверить реальные лестницы, разрушенные витражи, сложные механизмы, холодный шторм и локальный тёплый фонарь; native pair и HQ/compact отдельно."
+      ],
+      "acceptance": [
+        "Фактическое художественное сравнение с башней, все route/inspect/native checks, сохранение незадействованных ассетов, реальное owner approval отдельно."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Владелец выбрал все виды R1 и R2 для сохранения (17:08:55). Тёплая и холодная версии защищены отдельно; #361, GPT 0.36.18. Приёмка полного совпадения с концептом и техническая мобильная проверка отдельно открыты. R3 приостановлен после «Ой стоп», не менять эти версии.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/351",
+          "commit": "4a658680c3097e6b547f96052b1ebc48c0245f30",
+          "note": "265250B, 1125 closed pieces, four arched stained glass, 29 steps and actual gears, 256 sampled route clear, 3 touch six sides, minSSIM .994864, physical iPhone/external parity open"
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/358",
+          "commit": "42653672ebb39996297a598df882c5b8a966b1a2",
+          "note": "R2 272796B; 1861 manifold plates, 417 glass pieces, true gear/shaft/steps; route 256 clear, six views real portrait touch; 21.46% indexed geometry byte reduction, min SSIM .998319. Local regulator ON/OFF 3712 changed pixels all in right third. Timber/metal/glass and full V2 schema need work; inspection world-coordinate stain shift needs fix."
+        },
+        {
+          "type": "quality-gate",
+          "uri": "https://github.com/mpaykin1/skills/pull/359",
+          "commit": "09c9e1aa9f020a38f6669ca931fad216d25c35d6",
+          "note": "39 tests; required schema2 for subsequent new candidates; source local A/B and art owner decision separate."
+        },
+        {
+          "type": "owner-preservation",
+          "uri": "https://github.com/mpaykin1/skills/pull/361",
+          "commit": "b8e73e311c0320499e1cac4f2009ba9cf2e88379",
+          "note": "Owner chose all pictured R1/R2 versions/views to preserve at 17:08:55 Tbilisi. Four exact standalone HQ/compact HTMLs archived and read back. GPT 0.36.18 installed, all 9 changes verified. Art variants protected; no inferred full parity/physical iPhone approval."
+        }
+      ],
+      "owner": "dot-tower-reference",
+      "branch": "lab/astra-horror-a05-reference-round2",
+      "lease_until": null,
+      "claim_id": "dot-a05-ref-20261227",
+      "reviewer": "owner"
+    },
+    {
+      "id": "A02-STD-03-ASSET",
+      "title": "Трамвай: отдельный HQ master и процедурные варианты",
+      "kind": "ASSET",
+      "scope": "A02/standalone-tram-source",
+      "steps": [
+        "Use exact authorized #366 R4/earlier #362 source, preserve approved A01/A03 and current independent R5 branch.",
+        "Independent source/HQ/compact asset only; parent integration waits actual source review, STD00 dependency and updated scene. No full child DONE until those tests.",
+        "Follow #365 assignment and #364 executor definitions, #363 applicable rules, exact HQ/compact render regression, original licensed source; return generator and pivot/contact interface."
+      ],
+      "acceptance": [
+        "Native standalone real macro six views, measured geometry/materials, valid source proof and actual compact non-regression; upstream integration only after parent dependency/owner approval."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "R16 selected original aged enamel integrated in canonical R16, source/previous proof preserved. Directional improvement, reference still much darker/contrast gap; complete art not accepted.",
+      "evidence": [
+        {
+          "type": "executor-handoff",
+          "uri": "https://github.com/mpaykin1/skills/pull/365",
+          "commit": "571ae49fbc52ce25ee589ccbcf737b6c643c13e7",
+          "note": "Original approved assignment for isolated source formation, authorized parent coordinator now reassigns."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/370",
+          "commit": "c86fb6c84255939351ba5d14358a5de0ad7bf7cc",
+          "note": "27/27 verified source/proof. 273304B compact, 14/14 native identical, 3 variants, 216 closed panels, 103 openings rays clear, 4 retained anchors. Source exact, HQ/compact proof. No all85/physical iPhone claim."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/405",
+          "commit": "dd55d43aa99ffe6daa38d123346ec404df93896d",
+          "note": "R16 independent art source exact R15;50 remote files, original material field on tram side/end, worn enamel/runs/metal, actual tram luma .07308→.08548, contrast .10684→.11486, reference approximate .142/.229 still far. 400561 B compact +5480,114 native frames/zero errors,9 exact macros, hero SSIM .99961514, all8 fixed masks/warm/window reON exact, source geometry 732 meshes/67263verts/59978tris hash exact; all leaf/interior/glass/donor retained,7 protected macro families exact. No new triangles/textures/draws; 1 fractional MSAA alias and 1 mixed normal outside strict diagnostic explicitly retained. All material flags open."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight 0.36.37 release splugrel_6b31af5338a08191a12f5845db3e1ffa; 50 actual source paths and four metadata verified streamed archive readback."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/407",
+          "commit": "d984ba6f7d7db6f6a77f488e2fbe031dbd295db6",
+          "note": "R16 canonical exact #405 compact400561B and HQ proven reproducible;103 exact Git blobs. All27 other MJS and5 direct proofs exact R15, #405 114 actual hashes exact reused; supplemental33 HQ min .9957421516/21 exact/unbatch .999730084,18 macros exact; clock17/17 cable7/7 masonry9/9 actual toggles/sources; all weather/water,23 window rooms/27004 rays no spill,5 protected baseline exact.85 reviewed10/75, ten V2 flags unchanged, no owner/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.38 release splugrel_6b31bc54859481919f6d76545b5c91cd;103 actual code/proof source paths +4 metadata verified through owned archive."
+        }
+      ],
+      "owner": "dot-a02-tram-art-r16",
+      "branch": "lab/astra-horror-a02-tram-art-r16",
+      "claim_id": "dot-a02-tram-art-r16-20261228"
+    },
+    {
+      "id": "A02-STD-05-ASSET",
+      "title": "Будка: отдельный HQ master и процедурные варианты",
+      "kind": "ASSET",
+      "scope": "A02/standalone-kiosk-source",
+      "steps": [
+        "Use exact authorized #366 R4/earlier #362 source, preserve approved A01/A03 and current independent R5 branch.",
+        "Independent source/HQ/compact asset only; parent integration waits actual source review, STD00 dependency and updated scene. No full child DONE until those tests.",
+        "Follow #365 assignment and #364 executor definitions, #363 applicable rules, exact HQ/compact render regression, original licensed source; return generator and pivot/contact interface."
+      ],
+      "acceptance": [
+        "Native standalone real macro six views, measured geometry/materials, valid source proof and actual compact non-regression; upstream integration only after parent dependency/owner approval."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Isolated model source delivered. HQ retains individual components; compact merges opaque identities, root pick works. Parent integration must preserve separate object inspection and external water/lights, remove duplicate kiosk dressing, register anchor/emitters. No artistic parity/physical device claim.",
+      "evidence": [
+        {
+          "type": "executor-handoff",
+          "uri": "https://github.com/mpaykin1/skills/pull/365",
+          "commit": "571ae49fbc52ce25ee589ccbcf737b6c643c13e7",
+          "note": "Original approved assignment for isolated source formation, authorized parent coordinator now reassigns."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/367",
+          "commit": "3530783f6e27a17a449a1b6c03d0f67c3c100353",
+          "note": "Independent source-only candidate; 16 files exact readback. Native HQ/compact 12/12 minSSIM .999957535 maxMAE .001336, silhouette1; 3 deterministic variants, true pinch/orbit both orientations. 605→101 calls, 47,196 triangles preserved; file ~249KB. Full city integration and formal STD05 dependencies HOLD. No owner review."
+        }
+      ],
+      "owner": "dot-kiosk-asset",
+      "branch": "lab/dot-a02-std05-kiosk-hq-compact",
+      "lease_until": null,
+      "claim_id": "dot-std05-asset-20261227"
+    },
+    {
+      "id": "A02-STD-02-ASSET",
+      "title": "Ярусный город: независимый исходный генератор фасадов",
+      "kind": "ASSET",
+      "scope": "A02/standalone-hill-city-source",
+      "steps": [
+        "Use exact authorized #369 R5 and #366 R4/source, preserve current source and all approved worlds.",
+        "Independent preproduction source only, full parent integration and dependencies after actual verification.",
+        "Follow #364 executor task, #363 applicable criteria; actual native HQ and compact, source generator and isolated branch."
+      ],
+      "acceptance": [
+        "Real source geometry, original diverse variants and actual native proof. No full STD task completion or owner art acceptance before integration and parent dependency closure."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "R17 independent artistic source #413 complete scoped. 343 genuine supported closed solids, native 94 frames and fixed gates; full C10/C16/C17/C18/C19/C20 still NEEDS_REWORK. Retain selected source for combined canonical integration with independently qualified Astra roof/clock/ground; no owner acceptance.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Exact new city candidate, read-only."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/372",
+          "commit": "7cb624aacb573e8d8f7fd6f2f08402d7a30c32f4",
+          "note": "33 exact readback; city-hill-source.mjs blob 7e84935bf4ecfcb32975b0fa9407aad9ef814407 independently verified. Final compact306802 B SHA9450dff7fba475162125c92124deb21832b7a0c43d2389fe1067907cf6864be8; 33 buildings,865 windows, 3 seeds, 0 footprint overlaps, 35/35 supports each, 7 exact re-on masks, 551 route clear; HQ/compact minSSIM .9989287, unbatch .9999901. 21/85 reviewed (5 scoped observed-pass,16 rework),64 unreviewed, canonical BLOCKED_EVIDENCE. No owner screenshot."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/413",
+          "commit": "3c2d58cac572168300750ac2206043b52cc0bf35",
+          "note": "52 verified blobs,409113B compact,343 closed supported solids/15560 tris,94 actual frames exact, 11 HQ min .997359853, actual lower colonnade depth-visible +76.6% hero/+38.3% deep; old 23 rooms, fixed 8 masks and source contact/rain indices preserved. Correct malformed directed edges/cap normals; no new flags."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.39 release splugrel_6b31ca07fd188191a657ddf2ca57c79f,52 source paths and four metadata independently verified live archive."
+        }
+      ],
+      "owner": "dot-a02-city-depth-r17",
+      "branch": "lab/astra-horror-a02-city-depth-r17",
+      "claim_id": "dot-a02-city-depth-r17-20261228"
+    },
+    {
+      "id": "A02-STD-04-ASSET",
+      "title": "Часы и камни: литой корпус и независимые исходники",
+      "kind": "ASSET",
+      "scope": "A02/standalone-clock-source",
+      "steps": [
+        "Use exact authorized #369 R5 and #366 R4/source, preserve current source and all approved worlds.",
+        "Independent preproduction source only, full parent integration and dependencies after actual verification.",
+        "Follow #364 executor task, #363 applicable criteria; actual native HQ and compact, source generator and isolated branch."
+      ],
+      "acceptance": [
+        "Real source geometry, original diverse variants and actual native proof. No full STD task completion or owner art acceptance before integration and parent dependency closure."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent exact source #371 verified. Source clock is ready for integration review, not city acceptance. Preserve R5 during R6; in R7 recompute true support projected bounds on actual terrain/pier, water and debris; preserve clockLight, register props. No user screenshot until all85.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Exact new city candidate, read-only."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/371",
+          "commit": "d0380c1e79e151ec9896600e01d6558083a9e2e4",
+          "note": "16 exact readback; clock.mjs blob 83782d7255f8f00d0ee27a0f26d33aa0562c5487 verified independently. 3 original seeds, 39820 source tris retained, 12/12 native HQ/compact minSSIM .999982001. Actual tap/pinch/orbit both orientations, 292→14 meshes, 302→24 calls, 7/7 negative tests per mode. City support and all85/physical iPhone HOLD."
+        }
+      ],
+      "owner": "dot-kiosk-asset",
+      "branch": "lab/dot-a02-std04-clock-hq",
+      "lease_until": null,
+      "claim_id": "dot-std04-asset-20261227"
+    },
+    {
+      "id": "A02-STD-08-ASSET",
+      "title": "Натуральная кладка, крыши и рельсы: независимая материальная доработка",
+      "kind": "MODULE",
+      "scope": "A02/legacy-stone-roof-rail-material-source",
+      "steps": [
+        "Independent reusable native PBR source for legacy stone/arch, roof, rail only; base exact #369 or frozen #372 to compare. Do not modify tram/kiosk/clock/city or parent R6/R7 scene files.",
+        "Use exact owner texture references and current R5 V2 material diagnostics; distinguish material from lighting/camera. Recompose continuous metric UV and selective relief, low-cost procedural variation. Original authorized sources only.",
+        "Retest actual neutral/scene macro and HQ/compact fixed precise bounds; individual flags remain open if failed. Keep original masters."
+      ],
+      "acceptance": [
+        "Three native variants per accepted family and source-space stability, exact unchanged geometry/route/light except explicitly scoped material effects, actual A/B and matched visual proofs; separate source, not all85 or full STD08 DONE."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Source-only #374 independent legacy stone/roof/rail. Exact 3 variants, 75 native frames, 65/65 allocation optimization same pixels; 512 rejected close, HQ preserved. Material art flags still open, integrate after R7 exact proof using own wetness, preserve legacyRest and avoid double wet shader. No full STD08 or all85 acceptance.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Exact R5 V2 material flags; candidate only."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/374",
+          "commit": "08a49cd28ec80c1879168d873efb2249c56a4553",
+          "note": "22 exact paths; source module independently verified blob ea50ecd55a55ba7420d62f993003dd44d7997c9d, atlas267315B SHA309f32feb31786a03e60f2147c91d78d9f45f8df50a720288605e86e50bd6366, 3085 meshes/144705 tris geometry exact; 65/65 lossless allocation pixel-exact, 40.108MB retained CPU raw arrays removed at768; 512 near minSSIM .9971453 close .9697093 FAIL. 75 native frames, seven exact re-on, 0 errors. 18 partial source observations, old flags open. No physical iPhone or art parity claim."
+        }
+      ],
+      "owner": "dot-city-material",
+      "branch": "lab/dot-a02-std08-legacy-materials",
+      "lease_until": null,
+      "claim_id": "dot-std08-material-source-20261227"
+    },
+    {
+      "id": "A02-STD-09-OPTICS-ASSET",
+      "title": "Натуральная поверхность затопленной улицы: независимая оптика",
+      "kind": "MODULE",
+      "scope": "A02/standalone-water-optics-material",
+      "steps": [
+        "Use exact R5 #369 water geometry and current finished R7 candidate for read-only reference when available. Do not touch parent scene, legacy material module #374 or asset sources.",
+        "Improve existing water, not replace with generic texture: depth, varied waterline, thin local ripple flows, fragmented reflection and fading caustic/refraction; no grid/repeated swirls. Preserve all existing source A/B semantics and true 3D submerged details. Original code only.",
+        "Actual native close, hero, multiple phases and source A/B, matched HQ/compact precision, no global lighting cheat. Analyze existing water V2 material flags, exact reference and describe limits."
+      ],
+      "acceptance": [
+        "A reusable independent source module with native visual/timing/color/geometry proofs and explicit rejection of any lower-quality path. No claim complete STD09 or all85 without integration/owner."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Source-only #376 exact native candidate. Seven canonical masks and 4 near exact re-on, controlled impact clear exact; 14 R5 protected state exact. Fine nonlocal water detail improved but art remains NEEDS_REWORK; 512 near passes/close fails, retain HQ. R9 integration after R8 actual proof, no duplicate work.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/369",
+          "commit": "4382e2468565e5b6d9e8e5ec37943aba7a44acda",
+          "note": "Exact R5 native source masks pass; V2 water material still NEEDS_REWORK."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/376",
+          "commit": "448a8b411a55137190478f481d1765fe006f1c43",
+          "note": "26 exact paths, module afe7664fc8894b257d8f1e38293e75671153f5fe independently verified. Compact302038B SHA589206260faff92a033d89185324b76c20125d37477d320823cb03d167ecb2db; 137 actual frames, 7+4 exact restore, 14 protected states/10 source files exact, 551 route clear each orientation. HQ hero .9989 near .9970, macro .994837 FAIL; preserve HQ. 13 scoped source observations, water art still rework, no owner screenshot."
+        }
+      ],
+      "owner": "dot-water-material",
+      "branch": "lab/dot-a02-std09-natural-water",
+      "lease_until": null,
+      "claim_id": "dot-std09-optics-source-20261227"
+    },
+    {
+      "id": "A02-ATMOSPHERE-RAIN-ASSET",
+      "title": "Дождь: реальные укрытия, стоки и контакт с поверхностями",
+      "kind": "MODULE",
+      "scope": "A02/standalone-roof-rain-interception",
+      "steps": [
+        "Exact R7 #375 read-only base; independent original rain interception/drip module. A02/A03/A06 rules. Actual geometry of roof holes, intact roof, arches and water; no flat fake rain or rain penetrating roofs.",
+        "Wind and locally lit droplets, bounded actual triangle contact, roof edges and irregular drip routes, localized runoff/wetness. No duplicate of #376 water shader or main integrator.",
+        "Native phase/contact proof, source A/B, 0 network/errors, exact unrelated state, inspect both orientations and variants. Reject expensive or quality-loss candidate."
+      ],
+      "acceptance": [
+        "Actual seeded roof-hit/opening-pass evidence, no covered rain intersections, visible changed native phases, localized lights and quality-preserved compact, explicit incomplete aesthetic/physical device. Archive isolated source/proof."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Source-only independent #380 exact candidate. Actual roofs stop rain, physical 8 edge runoff paths, all prior source A/B preserved. A06 partial; accumulated wetness and dynamic obstacles not resolved. Integrate only exact module after final geometry before batching in next parent pass; preserve 3750 legacy RNG draws and rerun actual roof intersections.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/375",
+          "commit": "486c01d005253bfc5a461134a9511fea1328091e",
+          "note": "Exact physical roof/architecture geometry and native source masks."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/380",
+          "commit": "4a98b0fdedc11491995670ffe5ac2edc4f38afc9",
+          "note": "43 exact readback, roof-rain.mjs blob dd5d3bf63318e75b951c9af3d662e0eef9032181 verified independently. Compact343746B SHA5e55584c27c5b73e31f9a862e815597bc9b01aa0f14b22b89e5f85e6b2600226. 750 actual paths,87 shelter,587 water,76 other,8 real edge runoff anchors,77 independent triangle rays zero mismatch, bypass negative35–58,57 native frames,7 inherited masks clear and all ON restore exact,9 HQ min .9972546,18 protected state groups exact. A02/A03 source scoped, A06 partial, integrated 85 and device HOLD."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://github.com/mpaykin1/skills/pull/380",
+          "commit": "4a98b0fdedc11491995670ffe5ac2edc4f38afc9",
+          "note": "Private Afterlight0.36.28 release splugrel_6b31440ea7748191a67bd3627567abc6;43/43 exact Git-source blobs and4/4 exact/semantic metadata readback. Source-only REVIEW, not integrated or all85."
+        }
+      ],
+      "owner": "dot-rain-material",
+      "branch": "lab/dot-a02-roof-rain-interception",
+      "lease_until": null,
+      "claim_id": "dot-a02-rain-source-20261227"
+    },
+    {
+      "id": "A02-ATMOSPHERE-FOG-ASSET",
+      "title": "Пространственный туман: влажная глубина и дальний город",
+      "kind": "MODULE",
+      "scope": "A02/standalone-height-distance-fog",
+      "steps": [
+        "Exact R8 #377 read-only source. Independently improve A01 actual height- and distance-dependent fog, density near water and between city tiers, nonuniform depth; preserve architecture, all lights and source masks.",
+        "Actual world height/view depth, physically motivated extinction and restrained source scatter, not a blanket post-tint or hiding geometry. Original shader/source only, no duplicate R9 optics or rain #380.",
+        "Native depth/hero/near/walkthrough fixed poses with A/B source masks and negative uniform fog; preserve clear close inspection, test HQ/compact, both orientations."
+      ],
+      "acceptance": [
+        "Actual depth/height local evidence and multiple real frames with source and negative cases, no regression; independent module and exact draft source. Full85/owner acceptance independent."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent above-water physical fog source #382. Exact source/geometry state, actual depth and height proof, 7 masks retained, clear close inspection, no direct water air-path or full art claim. Integrate only module after final geometry/materials, remove old mist; preserve shader wrapper chains and treat reflected paths separately.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "All85 reviewed, A01 fog artistic/technical remains needs-rework."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/382",
+          "commit": "2a8a39090815dd29b9a0f0a7e0cd0b1fc7f089af",
+          "note": "48 exact paths, module512ea26ac1d61c2e7611f3513454e4c41b2841c1 independently verified. 355893B compact SHA671bfb85ec10b2800b795de89ca74d48258416d200f496ebcf5884968703efc6;68 actual frames+25 exact replay,5/5 physical pairs and7 inherited masks,18 runtime groups exact,5 HQ matched minSSIM .9993404,6 actual tram touch pairs pixel exact R8, 640674 actual depth/height diagnostic pixel errors MAE.293-.427 RGB, matched-range lower-upper contrast >18.93 vs uniform max.425. A01 source-only, reflected cusp .054955, water direct absent, visual parity and device HOLD."
+        }
+      ],
+      "owner": "dot-fog-material",
+      "branch": "lab/dot-a02-height-depth-fog",
+      "lease_until": null,
+      "claim_id": "dot-a02-fog-source-20261227"
+    },
+    {
+      "id": "A02-L11-WINDOW-LIGHT-ASSET",
+      "title": "Окна города: мотивированный свет, глубина комнат и занавески",
+      "kind": "MODULE",
+      "scope": "A02/standalone-city-window-interior-light",
+      "steps": [
+        "Exact R8 #377 read-only source and exact existing skyline #372. Improve C18/L11: actual recessed rooms, different frames/shutters and warm local light on true internal visible faces, rare varied lamps and color/brightness, no uniform emissive rectangles.",
+        "Keep existing 33 buildings/865 window geometry unless new strictly local interior material/source with explicit unchanged architecture proof; preserve PRNG and existing R8 source mask identities; do not edit R9 water/L12, #380 rain, #382 fog.",
+        "Native close/far/hero and actual local source A/B, shade geometry/room lit negative, exact HQ/compact and no artificial global lighting or overlay."
+      ],
+      "acceptance": [
+        "Original independent source module, actual light/room cavity geometry and separate valid A/B and matched camera proofs, no global spill or full art claim, isolated exact draft."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Independent exact C18/L11 city-window source #384; integrate only module/narrow hook in R11 after exact R10. Diagnostic-only localized old room glow must be omitted from normal/off geometry/silhouette/semantic override-material QA. No global lights, artistic parity, all85 or mobile FPS claim. Private GPT 0.36.30 exact verified.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/377",
+          "commit": "1d07e64608ad55fd660d6b4898c7c8f73f358f35",
+          "note": "Exact R8 skyline and material source; C18/L11 currently needs-rework."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/384",
+          "commit": "047ab5e710ecfe8b5bea87c51d468d52b2a80907",
+          "note": "37/37 exact Git files independently verified; module3b9f1479fda77ba98b547f45b337d343f6e28630. 23 rooms,36 closed curtains,5 families,27004 source rays/7535 occluded;138/138 apertures clear,46/46 adjacent solid,1788 contacts;64 native frames,7+7 exact masks, 0 outside,4 HQ/compact minSSIM .9962911; actual portrait six-side tap/return; 0 JS/HTTP. 1495704→747852B radiance, +91498 triangles/+6 batches. Static local lights; artistic/device HOLD."
+        },
+        {
+          "type": "gpt",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "0.36.30 release splugrel_6b3154aa3dc88191b6c01f978dbb88d8, 37 exact source and 4 semantic metadata readback."
+        }
+      ],
+      "owner": "dot-city-window-source",
+      "branch": "lab/dot-a02-city-window-interior-light",
+      "lease_until": null,
+      "claim_id": "dot-a02-window-light-source-20261227"
+    },
+    {
+      "id": "A02-LOCAL-LIGHT-CONTRAST-ASSET",
+      "title": "Локальная контрастность: тёплая будка и холодный проём",
+      "kind": "MODULE",
+      "scope": "A02/standalone-local-source-contrast",
+      "steps": [
+        "Exact R10 #386 immutable source; diagnose two new V2 semantic threshold regressions in booth warmth and aperture cold score with frozen masks, exposure, camera and threshold .25.",
+        "Develop local physically motivated source correction only (actual emitter, receiver, visibility/geometry or local optical material as needed), no global tint, no broad brightness exposure changes, no mask widening or arbitrary fog bypass. Separate source branches and per-source local A/B with zero or previously authorized spill; preserve R10 rain, fog, water, legacyRest and approved assets.",
+        "Independent source exact A/B, true negative occlusion/emitter, near/hero/deep and HQ/compact, frozen source masks, transparent art-gap report."
+      ],
+      "acceptance": [
+        "Both semantic regressions measurably corrected under unchanged masks/thresholds, or explicit HOLD with real negative evidence; no artificial scene-wide fill or false parity."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "SCOPED_WARM_POSITIVE only. Integrate exact module/narrow hook into R12 after exact R11, rerun actual source/geometry/masks and full regression. Cold aperture HOLD, four rejected physical experiments archived; do not install cold code or widen thresholds.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/386",
+          "commit": "c4a5d6378b4d23dd5a7019f1c864a6075b5665f2",
+          "note": "R10 V2 warmth ref .559714 vs .304141, cold aperture ref .873297 vs .622493; threshold .25 unchanged."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/391",
+          "commit": "7cb21b76fd7e9a23aa1941c5999ce49669de6c37",
+          "note": "25 actual Git blobs independently verified. Module d1311b09a3ef6474d43fcc4529f1180a26d6a473, actual flame glass scatter14 triangles, hero .31504486 clears unchanged .25 threshold, 3179 changed≥3/0 spill; detail9962, source OFF exact R10, cage negative exact and actual canonical flicker exact. All8 masks,26 geometry groups,18 macro images, route, HQ min .9957435100; compact368937 SHA94673b96…, native0 errors. Cold .623003 vs required .6232966 rejected; V2 cold remains. No owner art claim."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Private Afterlight0.36.32 release splugrel_6b316e52d67481919f5d590a79f40322; 89/89 source files exact (88 connector text+large R11 orbit receipt1,279,008B exact via current owned archive),4 semantic metadata. R11 #392 and #391 warm scoped positive archived; R12 active."
+        }
+      ],
+      "owner": "dot-a02-local-source-contrast",
+      "branch": "lab/dot-a02-local-source-contrast",
+      "lease_until": null,
+      "claim_id": "dot-a02-local-source-contrast-20261227"
+    },
+    {
+      "id": "A02-STONE-LAYER-ASSET",
+      "title": "Аркада и опоры: физические сколы и слоистая старая кладка",
+      "kind": "MODULE",
+      "scope": "A02/standalone-arcade-masonry-layer",
+      "steps": [
+        "Exact immutable R11 #392 read-only and frozen owner reference. Target C09/C10/C15/M02/M06/M10: selected actual existing arc/near pier and cast stone edges with meaningful physical chipped layers, erosion, recessed mortar joints and true surface thickness. Keep existing full768 maps; no texture-only replacement or generic noise.",
+        "Use source-derived closed actual stone solids/metric UV and localized material layer geometry. Preserve original macro structural aperture/arch load-bearing profiles and all unrelated geometry, genuine contacts or intentional joints; actual near/far original/candidate neutral and lit A/B, negative seam/support test. No hidden planar decal/fake dents, no global light change or R12 warm/window/fog/water mutation.",
+        "Proof actual geometry topology, local triangles/mortar contact/voids, exact source identity for unchanged objects, native comparator/camera/near macro, HQ/compact; honest scope and artistic gaps."
+      ],
+      "acceptance": [
+        "Separate reusable module for physically layered arcade stones and pier surfaces, at least one measured direct native geometry/material improvement, actual independent negative controls, no full85/art claim."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Scoped source integrated into exact R12 in R13; native scoped technical proof positive. Full C09/C10/C15/M02/M06/M10 artistic status remains NEEDS_REWORK.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/392",
+          "commit": "8cdcd244b60a90f3e7520733698001c944c4bf6f",
+          "note": "R11 all85 assessed, selected stone/arch bigger physical layers below reference; exact legacy textures preserved."
+        },
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/395",
+          "commit": "6ec9465a2d3e939f06c0d0a75b007810da84b0f3",
+          "note": "39 exact Git blobs per source agent. 177 closed pieces, 46,837 native rays no outward >1mm; 81 native frames, 9 macro HQ/compact exact, C09/C10/C15/M02/M06/M10 remain NEEDS_REWORK. Actual source OFF exact R11. Future integration after legacy maps before rain/wetBounce/batching/fog."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.33 release splugrel_6b31797af81c8191a0896025e3603b70; all113 source files from #396 and #395 independently matched remote Git blobs and current owned archive exact SHA, four metadata exact/semantic. R13 active, no owner art/85 acceptance."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/399",
+          "commit": "198785799e1b02fa2f11190ed7361712696aa2e6",
+          "note": "Integrated source selected module; all10 scoped masonry technical gates positive, no full art acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.34 release splugrel_6b3187a855d08191b85a9c994f559d34; 129 R13+#400 source files independently exact remote Git + actual owned archive,4 metadata exact/semantic. R14 active. No all85 or owner art acceptance."
+        }
+      ],
+      "owner": "dot-a02-masonry-layer",
+      "branch": "lab/dot-a02-arcade-masonry-layer",
+      "claim_id": "dot-a02-masonry-layer-20261228"
+    },
+    {
+      "id": "A02-C02-C05-CLOCK-COMPOSITION-ASSET",
+      "title": "Утопленный город: композиция часов, будки и прохода",
+      "kind": "MODULE",
+      "scope": "A02/independent-clock-composition",
+      "steps": [
+        "Use exact immutable R12 #396 actual 3D source and private frozen reference/camera. Diagnose C02/C05 actual clock silhouette crop and kiosk occlusion vs owner reference; use actual semantic bbox/mask, depth/occlusion and multi-view, no global camera/exposure/color changes.",
+        "If meaningful, reposition/reconfigure clock’s original articulated physical supporting assembly only (not a replacement primitive; preserve all authored components, materials and local animation). Source-derived scale/transform with genuine contact and no route/architecture interpenetration. Preserve kiosk/window/water/warm/rain and other frozen masks; no edit R13 or protected A01/A03.",
+        "A/B ON/OFF/ON at matched actual camera/time, native silhouette/negative space, actual route and source physical attachment tests incl negative, HQ/compact/portrait/landscape/tap six sides exact return. If not better, reject; do not claim all85 or art acceptance."
+      ],
+      "acceptance": [
+        "Scoped original composition improvement with measurable clock bbox/booth occlusion nearer fixed reference, actual support/contacts and inherited source gates; no owner visuals until all85."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-a02-clock-composition",
+      "branch": "lab/dot-a02-clock-composition",
+      "claim_id": "dot-a02-clock-composition-20261228",
+      "note": "Independent clock source integrated into R14; real technical gates positive, full C02/C05 art and portrait crop remain open.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/396",
+          "commit": "57efdbef3ab815b0b57aca64fc90c22f4f35bca1",
+          "note": "R12 canonical C02 clock cropped left; C05 clock intersects kiosk silhouette and negative space still imperfect."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/400",
+          "commit": "f32a56a8902684b49bbbca4d86f83f76f57209b4",
+          "note": "43 exact source files, compact383357B SHA845838e56b86b8f98fbaa27121ef522dbb4561054d26071c566fd1e14689a5c6; source clock bbox MAE−78.886%, crop67→0, kiosk visible14475→17012, overlap .5594→.4780, old ≥12 clock/plank actual intersections removed. 51 narrow pairs/16 closed containment zero, terrain1.5mm, 551 route clear, keyboard .64974m, conservative route margin .963→.843m provisional .9 FAIL explicitly, surplus .603m over radius. 78 native final+41 planning, all8 inherited frozen masks/warm/window exact restore, actual warm 14→17 due unocclusion, rain changed one path, source maps untouched. Scope positive; full C02/C05 still rework, portrait crop remains; no owner/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.34 release splugrel_6b3187a855d08191b85a9c994f559d34; 129 R13+#400 source files independently exact remote Git + actual owned archive,4 metadata exact/semantic. R14 active. No all85 or owner art acceptance."
+        },
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/403",
+          "commit": "c2bb8c9ec770d73caaa13cc4f90b54f254c440dd",
+          "note": "Clock source scoped integrated technical proof, all17; source visual composition improved, provisional .9 comfort FAIL explicit. Full art open."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.35 release splugrel_6b3197d48538819181260f5817fec808;150 R14+#401 actual source files independently exact remote Git and current owned streamed archive SHA,4 exact/semantic metadata, R15 active. No all85/owner acceptance."
+        }
+      ]
+    },
+    {
+      "id": "A02-C30-CABLE-FENCE-ASSET",
+      "title": "Утопленный город: подвесные провода и ограждения аркады",
+      "kind": "MODULE",
+      "scope": "A02/independent-cable-fence-detail",
+      "steps": [
+        "Exact immutable R13 #399 and private fixed owner reference, compare C30 sparse or absent hanging-wire/fence families. Study actual source architecture anchor points and negative-space rhythm. No copy of protected design, own original cable route/knots/supports and irregular corroded rail/fence detail if reference justifies.",
+        "Implement physically attached three-dimensional cable catenaries/insulators/mounts/clips and localized wind or slack if appropriate; no floating endpoints, no objects passing through structures, no cable/fence across traversable route or dominant source silhouettes. Preserve full source geometry/materials outside scope, original camera/light/thresholds, masonry and other existing animation; do not mutate R14 clock work.",
+        "Actual native A/B matched fixed hero and 3D near/far macro, silhouette/route/support/edge/triangle tests (incl deliberate floating endpoint/contact negative), actual 8 inherited frozen optics/light masks plus warm/window and masonry preservation. Recompute rain/wetBounce if actually affected. Exact source OFF and reON. HQ/compact and actual tap close/portrait/landscape; no device or full-art claim."
+      ],
+      "acceptance": [
+        "Scoped original physical hanging-wire/fence source proof with actual attached geometry and visual improvement over R13; no unverified hand-waving, no full85 or owner acceptance."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-a02-cable-fence",
+      "branch": "lab/dot-a02-cable-fence",
+      "claim_id": "dot-a02-cable-fence-20261228",
+      "note": "Selected three physically supported cables integrated in R15 with native A/B exact and all inherited checks. Full C30 art open; no continuous fence warranted by fixed reference.",
+      "evidence": [
+        {
+          "type": "source",
+          "uri": "https://github.com/mpaykin1/skills/pull/399",
+          "commit": "198785799e1b02fa2f11190ed7361712696aa2e6",
+          "note": "R13 canonical scene still lacks dedicated hanging wire/fence families; source scope separate from clock."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/401",
+          "commit": "92d200d38d26b0304e5e74c646158df2c8bcc650",
+          "note": "57 exact Git blobs; selected 3 cables/5 physical mounts/19 closed meshes/4658 tris, actual 28,064 narrow triangle checks, rejected fourth; 5 detached negatives. OFF hero/semantic/depth exact R13/reON exact, 100 final native frames sequential, 2 prior concurrent Target crashed receipts preserved; all8/warm/window/masonry source gates pass, 4 major semantic silhouettes unchanged. 1247 changed≥3 including reflection, 507 top quarter; HQ/compact min .999625874,7 macros exact; route551/0 margin .962995 exact. No continuous fence warranted, no full C30 art/device claim."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.35 release splugrel_6b3197d48538819181260f5817fec808;150 R14+#401 actual source files independently exact remote Git and current owned streamed archive SHA,4 exact/semantic metadata, R15 active. No all85/owner acceptance."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/404",
+          "commit": "6e264d4160ae3ddf79be3a070c7ebcf856c6ec8a",
+          "note": "R15 exact R14 plus #401 selected physical cables; 106 exact Git blobs. 395081 B compact, 3 cables/5 mounts/19 closed meshes/4658 tris, fresh OFF hero/semantic/depth exact R14/reON exact. All8 frozen masks plus warm/window reON exact, 17 clock/9 masonry scoped gates, 551 route/0 hits min .8427587075, .9 comfort FAIL. 33 HQ min .9957400359/unbatch .999730084,18 macros exact. All85 reviewed 10 scoped/75 NEEDS_REWORK; no art/device acceptance."
+        },
+        {
+          "type": "skill-sync",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "note": "Afterlight0.36.36 release splugrel_6b31a970853881919842c05dbb55fe37; independently verified 106 exact Git source paths and four metadata in actual owned archive readback."
+        }
+      ]
+    },
+    {
+      "id": "A02-SOL-VEGETATION-M17-A04-M16",
+      "title": "Соль: органика и причинные контактные материалы (M17, A04, M16)",
+      "kind": "ASSET",
+      "scope": "A02/M17+A04+M16",
+      "steps": [
+        "На точном R16 реализовать реальную разветвлённую органику, рост мха и причинные wet-contact переходы в существующих зонах A02.",
+        "HQ/compact и native art/geometry/collision regression, сохранить исходник и доказательства, отдельный draft; не дублировать R17."
+      ],
+      "acceptance": [
+        "Полноценные доказательства M17/A04/M16 отдельно, без непредусмотренных столкновений/самопересечений; HQ/compact, native кадры, реальные контакты, динамика, source masks. Q05 scoped gate; не заявлять художественное принятие владельцем."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "sol-owner-assignment",
+      "branch": "lab/sol-a02-vegetation-m17-a04-m16",
+      "claim_id": "sol-a02-vegetation-m17-a04-m16-20261228",
+      "note": "PR #414 exact 15/15 files and both R16 standalone builds independently reproduced by Dot. SOL reports scoped technical PASS M17/A04/M16, 14 sampled phases and 8 preserved source masks; canonical criteria await native combined R17+ validation. No owner Q10 claim; no duplicate geometry work.",
+      "evidence": [
+        {
+          "type": "executor-assignment",
+          "uri": "https://github.com/mpaykin1/skills/blob/3e9b1359974c59b19a8c124cf0519e5f8e418ec6/meta-afterlight-horror-fx/profiles/astra-horror/standards/SOL-A02-VEGETATION-ASSIGNMENT.md",
+          "commit": "3e9b1359974c59b19a8c124cf0519e5f8e418ec6",
+          "blob": "edd05e80f1a647283b5e4792677f40c5d9faa875",
+          "note": "Owner-requested independent 3-criterion Soul assignment; exact source/readback; no overlap with current R17."
+        },
+        {
+          "type": "owner-authorized-handoff",
+          "uri": "https://github.com/mpaykin1/skills/tree/cc1f4f4ad3e27d41012ab13bd5a02c8564107c41/meta-afterlight-horror-fx/profiles/astra-horror/sol-a02-handoff",
+          "commit": "cc1f4f4ad3e27d41012ab13bd5a02c8564107c41",
+          "note": "Exact source #407 unchanged; portable ZIP 1,315,645 B SHA5c0066f83d1c96a76af81235a9d7816bcca2d4fc94a40eba99615dba68f39ad0; original owner ref SHA b8a363e4e4673613ea9e7c4914e622356fceb1f63e0f38313eb14a179833d239. Both fetched raw and exact SHA, 3 additive Git blobs, owner explicitly authorized public posting."
+        },
+        {
+          "type": "owner-relayed-status",
+          "note": "Sol 279 moss bundles,8 ivy clusters/21 attachments,14 rail runoff sources; local commit968a379 only. No remote code readback, all3 open."
+        },
+        {
+          "type": "independent-source-rebuild",
+          "uri": "https://github.com/mpaykin1/skills/pull/414",
+          "commit": "25001a260c5fe71063e0489d815993f065aa06cd",
+          "blob": "640e3226ab706421a634ad5304f45f483c50ae36",
+          "note": "All 15 files match remote blobs, patch SHA28328e39b61d931fc52263d0ddaa3a76ac59a4e744f78dd00003c7b22fb91bbe; both rebuilt 417157B match report. R17 three-way merge compiled 425845B each (native pending). Report excludes complete containment, instanced/flexible geometry."
+        }
+      ],
+      "lease_until": "2026-12-29T06:00:00Z"
+    },
+    {
+      "id": "A02-ASTRA-ROOF-C11-C12-C14",
+      "title": "Астра: историческая кровля, крепления и разбитое остекление (C11/C12/C14)",
+      "kind": "ASSET",
+      "scope": "A02/C11+C12+C14/roof-only",
+      "steps": [
+        "Сравнить реальный R16 с эталоном владельца, исправить именно архитектуру кровли и её детали.",
+        "Оригинальная геометрия главных/вторичных ферм, раскосов и крепежей, разбитое остекление с деформацией и реальной физической толщиной. Проверить свет, дождь, контакты, HQ/compact, реальные шесть сторон."
+      ],
+      "acceptance": [
+        "Реальные отдельные художественные доказательства C11,C12,C14; Q05 физические контакты и prior frozen gates; no owner screenshot until all85. Не считать частичный технический проход полным критерием."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-roof",
+      "branch": "lab/astra-a02-roof-c11-c12-c14",
+      "claim_id": "dot-astra-a02-roof-20261228",
+      "lease_until": "2026-12-28T14:00:00Z",
+      "note": "RF2 final isolated roof geometry delivered. 14/15 technical groups; C14 scoped candidate after actual object inspection; C11/C12 and long-frame portrait six-unique gate remain NEEDS_REWORK. Root combined exact module CPU with R17/Sol/Clock; native pending.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/407",
+          "commit": "d984ba6f7d7db6f6a77f488e2fbe031dbd295db6",
+          "note": "Exact current immutable base R16, all85 10/75."
+        },
+        {
+          "type": "owner-authorized-reference",
+          "uri": "https://github.com/mpaykin1/skills/tree/cc1f4f4ad3e27d41012ab13bd5a02c8564107c41/meta-afterlight-horror-fx/profiles/astra-horror/sol-a02-handoff",
+          "commit": "cc1f4f4ad3e27d41012ab13bd5a02c8564107c41",
+          "note": "Owner-approved original reference and exact working source ZIP."
+        },
+        {
+          "type": "native-component-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/410",
+          "commit": "db54d565e198251202442c0d23f3d786ec36f210",
+          "blob": "1311a69e8b014311816a7e8dc33d50281efeb821",
+          "note": "51/51 final files agent validated. Root compared roof module/patch/report/receipt exact, combined 444021B. Eight masks, lunar ROI5452/5452 exact, C14 six actual target glass, HQ minSSIM .9996178. Portrait long frame 5/6 distinct; no global pass."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-CLOCK-C22-C23",
+      "title": "Астра: литые часы и сложный циферблат (C22/C23)",
+      "scope": "A02/C22+C23 clock-only",
+      "branch": "lab/astra-a02-clock-c22-c23",
+      "claim_id": "dot-astra-a02-clock-20261228",
+      "steps": [
+        "Доработать существующий оригинальный clock #407: физическая глубина, бронза, орнамент, крепление, стекло, цифры/стрелки, патина, повреждения, действительный контакт.",
+        "Сохранять исходную посадку/позицию, R16 canvas, источники, native HQ/compact и отдельный источник."
+      ],
+      "kind": "ASSET",
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2",
+      "lease_until": "2026-12-28T15:00:00Z",
+      "acceptance": [
+        "Полные художественные критерии по отдельности, actual source and contact proof, native HQ/compact, no unplanned intersections. Без регрессии R16 frozen gates; no preview before all85."
+      ],
+      "note": "Final #409 exact local source, 94 native observations, 8 frozen masks restored; C22/C23 candidate positive only within separate R16. Combined R17+Sol+Clock build compiled, native pending. Artistic residual remains; not Q10.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "blob": "3b770b50a7a3a23d94696b4b5cdb8ac035403ef1",
+          "note": "Complete 75 open criteria allocation and no-overlap plan, current R16 #407."
+        },
+        {
+          "type": "native-component-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/409",
+          "commit": "b65ff3bad33faccada9121487981cf2773a761c3",
+          "blob": "9a62b8b8bc48d272527c6c8ec8b835d13c91a314",
+          "note": "Agent 47/47 remote files exact; root directly compared module and integration.patch hashes, combined CPU build 434389B. 10/11 pair exact, minimum SSIM .99961558, 551 route probes zero hits. Final artistic angle/scale residual and owner Q10 open."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-GROUND-C27-C28-C29",
+      "title": "Астра: разбитая мостовая, мусор и рельсы (C27/C28/C29)",
+      "scope": "A02/C27+C28+C29 ground-only",
+      "branch": "lab/astra-a02-ground-c27-c28-c29",
+      "claim_id": "dot-astra-a02-ground-20261228",
+      "steps": [
+        "Доработать реальные рельсы, шпалы, неровную разрушенную мостовую, крупные и мелкие обломки по эталону.",
+        "Сохранить путь/воду/источники/целостность чужих объектов, действительные контакты, native HQ/compact."
+      ],
+      "kind": "ASSET",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2",
+      "lease_until": "2026-12-28T15:00:00Z",
+      "acceptance": [
+        "Полные художественные критерии по отдельности, actual source and contact proof, native HQ/compact, no unplanned intersections. Без регрессии R16 frozen gates; no preview before all85."
+      ],
+      "note": "G14 real native 5 frames, no runtime error, reON exact. Strict OFF still 24 pixels ±1; artistic debris still HOLD. Do not promote or duplicate. CPU physical geometry no new intersections; final independent integration pending.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "blob": "3b770b50a7a3a23d94696b4b5cdb8ac035403ef1",
+          "note": "Complete 75 open criteria allocation and no-overlap plan, current R16 #407."
+        },
+        {
+          "type": "native-rejected-component",
+          "uri": "https://github.com/mpaykin1/skills/pull/412",
+          "commit": "643381223b0615f505edbba51dea5d9aaeeb1f9c",
+          "note": "G14 760505 B; 10/10 final files exact; 5 native frames, 0 JS/HTTP/shader errors; OFF24 px±1, reON0 diff, C27–29 open."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-VEGETATION-M17-A04-M16",
+      "title": "Астра: мох, ветвящаяся органика, контактные материалы",
+      "kind": "ASSET",
+      "scope": "A02/M17+A04+M16",
+      "steps": [
+        "Реализовать на exact R16 M17/A04/M16 с реальными связями и контактом, как в задании Соля.",
+        "Исправить недостатки, выявленные отчётом Соля, без претензии на его недоступный код; source A/B exact, no collisions, full native HQ/compact."
+      ],
+      "acceptance": [
+        "Все три полные критерии отдельными доказательствами, при частичном результате NEEDS_REWORK; Q05 physical gate, portrait and 8 source masks exact."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-vegetation",
+      "branch": "lab/astra-a02-vegetation-m17-a04-m16",
+      "claim_id": "dot-astra-vegetation-20261228",
+      "note": "Owner superseded: Sol resumes. Astra stopped partial independent CPU source before native; preserve checkpoint only, no integration or duplicated work.",
+      "evidence": [
+        {
+          "type": "executor-assignment",
+          "uri": "https://github.com/mpaykin1/skills/blob/3e9b1359974c59b19a8c124cf0519e5f8e418ec6/meta-afterlight-horror-fx/profiles/astra-horror/standards/SOL-A02-VEGETATION-ASSIGNMENT.md",
+          "note": "Exact 3 criteria task and R16 source; now GPT-6.2 Astra."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-KIOSK-C26-L10",
+      "title": "Астра: будка и локальный свет лампы (C26/L10)",
+      "kind": "ASSET",
+      "scope": "A02/C26+L10/kiosk-only",
+      "steps": [
+        "Оригинальная трёхмерная будка, рёбра, карнизы, рамы, старые филёнки и видимый светильник; сравнить эталон.",
+        "Физически мотивированный свет источника через стекло и реальные детали, ближайшее отражение; прежний warm/window/water source не ухудшать."
+      ],
+      "acceptance": [
+        "C26/L10 полноценно подтверждены отдельно по actual native, no collisions, no global tint or widened masks; HQ/compact, touch, owner acceptance independent."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-kiosk",
+      "branch": "lab/astra-a02-kiosk-c26-l10",
+      "claim_id": "dot-astra-kiosk-20261228",
+      "lease_until": "2026-12-29T04:00:00Z",
+      "note": "K4 combined R18+R2+microprofile scoped L10 native positive: true R2 OFF exact, 8 frozen masks and #391 exact, real mirror and 7 HQ/compact macros exact. C26, full Q05 and portrait QA still open; live portrait pacing actual final material frame exists, not iPhone/strict QA.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/407",
+          "commit": "d984ba6f7d7db6f6a77f488e2fbe031dbd295db6",
+          "note": "Exact R16 immutable, existing original kiosk and warm source."
+        },
+        {
+          "type": "cpu-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "bfc7cc4a936520f432bb99976775534d37ebdf76",
+          "note": "412529B, CPU checks and recessed oak 16/16; native and art pending, not accepted."
+        },
+        {
+          "type": "native-rejected-component",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "df2decc585877f9b89d963ac053953d3f27369ee",
+          "note": "K3 414241 B, 19/19 exact readback; rejection from native L12 41 < 41.356. K4 separate correction underway."
+        },
+        {
+          "type": "combined-source",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "d0205eb0e48e344c9b75012003ad96178c137526",
+          "note": "481273 B HQ/compact, reversible physical map and microprofile source, 14 Sol phases zero scoped crossings."
+        },
+        {
+          "type": "combined-native-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "8b3f68f9dde052fb22d2b58434deae7f28c0014b",
+          "note": "All8+warm native exact masks; L12 42≥41.356; two mirror sources, real six sides, seven HQ/compact close pairs exact, portrait blocked."
+        },
+        {
+          "type": "native-startup-diagnostic",
+          "uri": "https://github.com/mpaykin1/skills/pull/416",
+          "commit": "42f754bba2713fb7aa6c8c1f32661a9ca28460f0",
+          "note": "Live actual final-material portrait captured211.086s,8/8 GPU completed,max outstanding1, no errors. Strict QA later negative f851ce18; no hardware iPhone."
+        }
+      ]
+    },
+    {
+      "id": "A02-SOL-WATER-W03-W04-W05-W07",
+      "title": "Соль: живая оптика затопленной улицы (W03, W04, W05, W07)",
+      "kind": "ASSET",
+      "scope": "A02/W03+W04+W05+W07/water-only",
+      "steps": [
+        "Ответвиться от результата собственного PR #414 (25001a260c5fe71063e0489d815993f065aa06cd) на R16, использовать имеющиеся water-optics, rain, fog, real source lights, контакты M16/M17/A04; не начинать заново.",
+        "Улучшить мелкую рябь и огибание существующих препятствий, мотивированные реальные отражения и их фрагментацию; W06/W08 не заявлять, геометрию рельсов/мостовой/часов/будки/крыши не удваивать.",
+        "Проверить HQ→compact на одинаковых native фазах, восемь замороженных masks, OFF/ON/reON, масштаб, touch, контакты; подготовить отдельный water-only patch и машиночитаемые доказательства."
+      ],
+      "acceptance": [
+        "Конкретные W03/W04/W05/W07 отдельно, фактический исходник и эталон, причинная связь с реальной геометрией и источниками; не ослаблять прежние проверки, не объявлять Q10."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-water",
+      "branch": "lab/sol-a02-water-w03-w04-w05-w07",
+      "claim_id": "sol-a02-water-20261228",
+      "note": "Astra recovered exact Sol source. R2 actual R17 all-OFF/8 frozen+warm pass. All5 real reflection contributors independent physical BW coverage zero dry leak; old proxy fails arches8/city19 retained. R3 only marginal gold improvement, W04 artistic HOLD; separate mirror-vs-analytic diagnosis ongoing.",
+      "evidence": [
+        {
+          "type": "prior-accepted-technical-source",
+          "uri": "https://github.com/mpaykin1/skills/pull/414",
+          "commit": "25001a260c5fe71063e0489d815993f065aa06cd",
+          "note": "Root independently reproduced both 417157B builds; preserve M16/M17/A04 and all successful gates."
+        },
+        {
+          "type": "source-handoff",
+          "uri": "https://github.com/mpaykin1/skills/pull/418",
+          "commit": "ecf80ff9cfadeca8be49b6760a0510738854b886",
+          "note": "14/14 exact files from Sol, final tests unfinished at token limit."
+        },
+        {
+          "type": "cpu-hardening",
+          "uri": "https://github.com/mpaykin1/skills/pull/422",
+          "commit": "82e8e2c59d0f6aaa804b2e9a07b5d701a5569baf",
+          "note": "9/9 adversarial; true contact field exact; source-isolation defects fixed."
+        },
+        {
+          "type": "native-rejected-integration",
+          "uri": "https://github.com/mpaykin1/skills/pull/423",
+          "commit": "7be7f1f83ea603c8869d202d08fc0ed4ed53e581",
+          "note": "R18 R1 native ON severe silver overblur (26 vs103 components), reON and OFF exact."
+        },
+        {
+          "type": "restorative-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/424",
+          "commit": "78fa0189fb276e5072fa093f22f07694649a9836",
+          "note": "453161 B, 29/29 CPU checks. Actual R2 silver 70 components and highfrequency4.835 vs R1 2.016; gold still weak. Native further checks running, no PASS."
+        },
+        {
+          "type": "independent-native-reflection-proof",
+          "uri": "https://github.com/mpaykin1/skills/pull/424",
+          "commit": "ac89ea9899fe6325b6a49cc4a975672bb715bc2f",
+          "note": "All5 actual contributors, full-frame independent markers, exact restores, zero true dry leak≥3. Old proxy arch8/city19 remain FAIL. R17 matched4/4 exact."
+        },
+        {
+          "type": "native-marginal-art-candidate",
+          "uri": "https://github.com/mpaykin1/skills/pull/426",
+          "commit": "3241952259258d86858d805bea933cb06e5d369c",
+          "note": "R3 exact reversible, nearGold lit2.934→3.303% vs ref12.96%, silver unchanged, W04 open; source path split diagnostic ready."
+        }
+      ],
+      "lease_until": "2026-12-29T09:15:00Z"
+    },
+    {
+      "id": "A02-ASTRA-ARCADE-C09-C10-C15-C30",
+      "title": "Астра: аркада и сложные каменные профили (C09/C10/C15/C30)",
+      "kind": "ASSET",
+      "scope": "A02/C09+C10+C15+C30/arcade-only",
+      "steps": [
+        "Аудит точных текущих R17/R18 и уже созданных каменных модулей; выбрать один реально недоказанный участок C09/C10/C15 или C30, а не переписывать завершённое.",
+        "Физические клиновидные камни, глубина профилей, сложные капители/цоколь или локальные крепления; сохранить прочие модули и все исходные световые пути."
+      ],
+      "acceptance": [
+        "Реальное сравнение neutral/macro/geometry overlap, исходные контакты и старые 8 masks, отдельный reversible источник; не заявлять полный критерий при неполном доказательстве."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-arcade",
+      "branch": "lab/astra-a02-arcade-c09-c10-c15-c30",
+      "claim_id": "dot-astra-a02-arcade-20261228",
+      "lease_until": "2026-12-29T15:00:00Z",
+      "note": "C09/C10/C15/C30 independent scoped source and triple actual proof, W04 reflection/L12 local preservation. Full art and all old8 across combined candidate remain HOLD, no canonical promotion.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "note": "Current complete allocation of open criteria."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "4c5c1e5d48748a06a6692e47331a573feed7c475",
+          "note": "C10 42 real wedge stones, actual cold OFF exact, 13 actual WebGL frames, local intrados art HOLD and physical lighting diagnostic below reference."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "b181f9bdebf24b7d8a845b724c54aa0e453deb59",
+          "note": "C15 three distinct real capital neck profiles, 38–57 mm erosion, 11928 volume probes, 0 outward, 0 Blender nonadjacent; 10 exact files. Right plinth protected SOL. Native/old8 masks and art not closed."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "7a47c5c3125793af3c11c12db6a305f361c6b696",
+          "note": "Actual fresh C10 full exact, C15 cold complete197.697s and hero OFF 0 RGBA delta, ON1077 px/720≥3, reOFF/reON exact. L12 42≥3 outside0 actual OFF only, reON timeout; old8/W04/macros and art HOLD."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "914188a5ccd58624836ad4ba11231a2746cec19a",
+          "note": "C30 two real cast remnants, 832 closed tris, negative self-pair fixed 0, 32 support contacts, 66/66 hero rays; exact old source+water/rain/route."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "d6d9ec721c834bf13462049a86f935a2a28623c9",
+          "note": "Actual combined cold156.429s, bothOFF exact C10; ON/reOFF/reON exact, C30 scoped native macro+neutral, C30 localized hero24>=3 inside exact ROI, L12 full pair42>=3 outside0 exact reON, no W04/old8 art. Lit macro median19.79/255."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "8289e19ff3d3d9b20bf1bf6f503da58f0067e283",
+          "note": "C09 all5 actual open apertures1105/1105, ring rays99/99, wedge depth0.995–1.026m. Bay4 detached cornice repaired 48→96 tris,50/50 actual bearing rays,0 volume/unrelated contact, Blender0 nonadjacent. Old sources/route/visibility/rain unchanged. Bay3 stone attachment unresolved; native/art HOLD."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/432",
+          "commit": "7479192cded538ac01b8bb5bd957ecbbd9e1644c",
+          "note": "Triple actual allOFF exact fresh C10, allON exact previous C15+C30, reOFF/reON exact. W04 reflection 97492>=3/22outside (0.0226%) exact reON, rear neutral C09 8944>=3 and full hero return exact. 10 actual frames, zero errors. Art/full old8 HOLD."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-TRAM-C24-C25",
+      "title": "Астра: конструктивные детали трамвая C24/C25",
+      "kind": "ASSET",
+      "scope": "A02/C24+C25/tram-only",
+      "steps": [
+        "Аудит точного актуального R17/R18 и уже имеющейся старой эмали/погружения, choose one genuinely missing physical detail from owner reference.",
+        "Раздельные панели/дверные рельсы/рамки/вентиляция или настоящие сиденья/перегородки только при подтверждённой недостаче; не менять принятую привязку, источники воды/света, не дублировать #407/#413."
+      ],
+      "acceptance": [
+        "Actual source/geometry contact/visible macro and native independent A/B source guard where feasible; preserve old 8 masks, HQ/compact, no claim full art/85 for partial source."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-tram",
+      "branch": "lab/astra-a02-tram-c24-c25",
+      "claim_id": "dot-astra-a02-tram-20261228",
+      "lease_until": "2026-12-29T17:00:00Z",
+      "note": "C24/C25 local both verified actual native and protected L12; source candidates selected for R19 integration. Full art/full old8 remain HOLD.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "note": "C24/C25 remaining canonical plan."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/446",
+          "commit": "6a0df10f78fa65c59a504179d1b04a082fb03de1",
+          "note": "8 closed volumes/168tri,36 actual support rays, no unwanted penetration or new topology defects. Cold OFF exact, hero ON max2/8px, macro lit12503>=3 neutral4535>=3, retoggle exact, actual pick+camera return, L12 42>=3 outside0 exact. Rain receiver ordinal +6 only, physical contacts exact. 17/17 file readback; C24/C25 art HOLD."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/449",
+          "commit": "574841b44bc21dc98656f57b9f3394d26ab4b978",
+          "note": "8 open grab-rail ends old gap27.60mm, actual socket closed416tri/120 support rays exact contacts, initial roof bow collision rejected, final no unwanted envelope.17 protected CPU guards, rain23 raw ordinal-only, four actual Mesa frames4867/3261>=3.14 exact files, full game native/art HOLD."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/449",
+          "commit": "792158d534ae3493b271f1b23f7beefe086de25e",
+          "note": "C25 cold OFF exact prior C24 ON, two actual macro pairs 1229/1268 and1262/1275>=3, hero3px max1;17 frames, real touch inspect+drag 28500>=3 exact return, L12 42>=3 outside0 exact reON;24/24 file readback. C25 scoped positive not art/full criteria."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-LIGHT-L05-L06",
+      "title": "Астра: физический полутон и микроблики L05/L06",
+      "kind": "MODULE",
+      "scope": "A02/L05+L06/local-source-material-light-only",
+      "steps": [
+        "Измерить exact R18/K4 actual source ROI and current shader, determine a concrete physically justified missing mechanism, not blanket amplification or changing source radiance.",
+        "Implement source and camera dependent local specular/penumbra with actual material normal/roughness and measured visibility; retain all old source masks and protected geometry/water source. Stop if no valid physical route."
+      ],
+      "acceptance": [
+        "Actual independent source A/B, rotating-light or camera, macro and native proof, no global adjustment or threshold widening; preserve old8 and exact OFF. No full art claim without reference."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-light-local",
+      "branch": "lab/astra-a02-light-l05-l06",
+      "claim_id": "dot-astra-a02-light-20261228",
+      "lease_until": "2026-12-29T17:05:00Z",
+      "note": "Localized physically correct RF light transfer technically positive macros; hero gain insufficient and L05 darkens canopy. Default OFF; no art/full old8 promotion.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "note": "L05/L06 remaining plan."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/448",
+          "commit": "6661a99ac844972221bb01e602879a7bbc51950f",
+          "note": "248 RF parts6710verts;107360 hemisphere and13420 directional rays, legacy source exact. Actual cold OFF exact; L05 hero277 darker, L06 hero20 brighter, zero outside RF; macro2927/7265 brighter>=3, max56/75, sun+coolOFF exact, reON/return exact. Combined artistic darkening/HOLD, no all8/HQ/portrait.20/20 exact."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-STRUCTURE-C13-C21",
+      "title": "Астра: конструктивная толщина и назначение деталей C13/C21",
+      "kind": "ASSET",
+      "scope": "A02/C13+C21/city-window-and-architectural-detail-only",
+      "steps": [
+        "Audit actual R18 city window/facade/independent props geometry against source reference, identify current plane/proxy or missing meaningful thickness/support; exclude tram/kiosk/roof/arcade active modules.",
+        "Localized source-derived actual closed geometry, preserves aperture dimensions and illumination, existing contacts/map, source camera silhouette and approved old mesh. No decorative duplications."
+      ],
+      "acceptance": [
+        "Physical closed depth/actual inspection, source A/B and no unintended overlap, prior maps and existing sources exact; local proof only, no full criterion claim."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-structure",
+      "branch": "lab/astra-a02-structure-c13-c21",
+      "claim_id": "dot-astra-a02-structure-20261228",
+      "lease_until": "2026-12-29T17:12:00Z",
+      "note": "C13 isolated actual native R2 verified; now selected for R19. Full C13/C21 optical art and old8/HQ/portrait remain HOLD.",
+      "evidence": [
+        {
+          "type": "executor-plan",
+          "uri": "https://github.com/mpaykin1/skills/blob/5fa3c3ee4c48cbc3950455e32cfa515973b82ef8/meta-afterlight-horror-fx/profiles/astra-horror/workboard/ASTRA-62-85-CRITERIA-EXECUTION.md",
+          "commit": "5fa3c3ee4c48cbc3950455e32cfa515973b82ef8",
+          "note": "C13/C21 remaining plan."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/447",
+          "commit": "544e80e6a5d2ce2e5a44a35b0303fbcfb22b1555",
+          "note": "6mm true closed pane19→152tri, old hidden overlap32.73cm² removed, max numeric .092µm. 5329 actual aperture rays 4234 hits exact,79 thickness/21 seating, Blender zero nonadj;23 protected rooms +138clear/46solid rays, water/rain/light/route exact. Source-only 14/14; native/art HOLD."
+        },
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/447",
+          "commit": "870a340a39e290a20b2623bcdbb953e5739633f9",
+          "note": "Actual R2 12 frames, 6.000519mm, 6 fixed positive rays+central known mullion negative, near73>=3/edge708>=3, hero and reON/reOFF exact, W04 reflection97492/22 and return same,23 rooms/source rays exact. R1 wrong-target negative preserved;29/29 exact."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-SUBMERGED-COBBLE-M02-M04-M08",
+      "title": "Астра: читаемость фактуры затопленной мостовой",
+      "kind": "MODULE",
+      "scope": "A02/M02+M04+M08/selected-submerged-cobble-material-only",
+      "steps": [
+        "Exact R19 actual art diagnostic near submerged cobbles edge density .08201 vs owner ref .20166; inspect actual existing material normal/roughness/UV, source geometry visibility and current water transmission before deciding.",
+        "One physically justified multi-scale localized stone surface correction, source-derived real signals/marks and deterministic object coordinates, not global brightness/gain, no water optics/puddle/ground mesh change. Preserve all old inputs/masks and source identity; if not achievable without geometric change, report HOLD rather than fabricate."
+      ],
+      "acceptance": [
+        "Actual local near/far/macro A/B with exact old OFF and no unwanted changes; same accepted camera and physical source; material maps own provenance and exact previous remain. No full M02/M04/M08 claim."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "owner": "dot-astra-6.2-cobble-material",
+      "branch": "lab/astra-a02-submerged-cobble-material",
+      "claim_id": "dot-astra-a02-cobble-20261228",
+      "lease_until": "2026-12-29T18:20:00Z",
+      "note": "Scoped +21.59% near edge, .099720 vs .201660 reference; 9/9 original masks and reON exact on landscape. Actual prior portrait touch/return exact, but strict independent repeat detects HQ cold ON ≠ reON: Compact 11/11 exact, HQ OFF and reON historical exact, cold first frame different; stopped before HQ sides. Full per-side Q08, original 53px negative, M02/M04/M08 and art HOLD. No canonical promotion. Next isolate exact HQ cold readiness/state replay, no threshold relaxation. Independent startup diagnostic: two new exact HQ cold sequences matched historical ON/OFF/reON, seven previous HQ isolated views reproduced; prior intermittent mismatch not explained. Actual raw GL1281 isolated in both R19 and #454 (28 attempts texSubImage2D at 768² after preview allocation). Separate source-only #512 conditionally releases shared STD08 storage before size change; native portrait and landscape gl0, exact own return, 14 isolated views unchanged; new hero changes from actual texture residency. Nine optical masks/full Q08/art must be repeated on exact new candidate before any promotion. Existing #454 preserved, 10/85 unchanged. Independent corrected Compact pair now 9+9 unchanged masks pass; W05 cross-build negative still 53/34/max29; HQ masks/Q08/art HOLD. No criterion promotion. Paired corrected HQ 9+9 original masks/18 exact reON, 40 actual frames and 42 GL samples all zero, independent recount. HQ disabled-transmission negative 53/34>=3/max29 remains; direct-stage attribution proven only Compact. Extra 20 actual camera/phase captures and exact returns: close paving .977655/p95=9, geometry digest equal, source 512/768 maps differ. Full Q08, art, physical mobile and W05 cross-build equality remain HOLD, strict 10/85. Next isolate just close paving physical material channels. Independent Astra 6.2 selected-plate native C/N/ORM factorial: 34 actual captures, 111 and 000 exact historical HQ/Compact ×3 and all restore/hero exact. Macro normal-only 768 SSIM .99820906 vs .97765455, p95 RGB1 vs9, Shapley normal98.86455% MSE; D area512 .98659734 p95 7 (weaker). No production edit/new nine world masks. Next actual shared slab normal-only768 with 512 C/ORM, extra +1,310,720 B base storage and measured mip/upload, rerun nine frozen masks and old W05 residual. Full Q08/art/mobile remain HOLD, strict10/85.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/454",
+          "commit": "089cc722fe0316545e1a05e701e4cd18ae017e90",
+          "note": "Exact frozen R19 OFF, near .082013→.099720 +21.59%, reference .201660. Actual same53 raw signed vectors both opticsOFF and material-independent debug; no threshold change. Native macro26272>=3/far7796/rotating light29196/touch orbit49520, exact return. 16 files exact; all9/HQ/portrait full art HOLD."
+        },
+        {
+          "type": "native-mask-and-portrait-receipts",
+          "uri": "https://github.com/mpaykin1/skills/pull/454",
+          "commit": "886aac6b04c9183bc5df648be5de22b13be0c5e4",
+          "note": "42 actual frames,9/9 original mask limits and all reversals exact. Portrait hero SSIM .99335633, MAE .319098; 0/7 isolated paving cross-quality pixel exact, actual touch and return exact per variant; no physical iPhone, whole criterion/art HOLD."
+        },
+        {
+          "type": "native-strict-repeat-negative",
+          "uri": "https://github.com/mpaykin1/skills/pull/454",
+          "commit": "9bd3940113f94da48b0aeffb34a232099381b5f6",
+          "note": "Actual Compact 11/11 same PNG/RGBA as prior; HQ cold ON e88bce62 vs historical ccceab90, HQ OFF/reON exact history but not this cold ON. Guard stopped before HQ side0. 0/7 new pairs,0 JS/HTTP, no gate relaxation. Numerical receipt blob29455454afcecd27279c0368f284b49af94956c9."
+        },
+        {
+          "type": "native-texture-storage-diagnostic",
+          "uri": "https://github.com/mpaykin1/skills/pull/512",
+          "commit": "9beea4b344546fbe52062f0346b4863e4b1ebc45",
+          "note": "Source-only separate technical repair; old R19/#454 28+28 actual GL1281, fixture verified red failed update / green fixed, exact new compact/HQ +32 bytes; 0 GL errors portrait instrumented and landscape uninstrumented, same-view own return, 14 isolated views exact to previous per quality; cross-HQ macro SSIM .9776545, no Q08/criterion promotion. Previous 9 masks not transferred."
+        },
+        {
+          "type": "astra62-independent-paired-native-compact-masks",
+          "uri": "https://github.com/mpaykin1/skills/pull/520",
+          "commit": "44c880c4a10bd845ecfdc7818b60f61f6037f84d",
+          "note": "Astra 6.2 actual corrected original + exact #512, 9/9 masks each, all18 reON exact, 43 captures,46 GL checks 0, independent recount18/18. Separate W05 cross-build disabled-transmission negative 53 any/34 >=3/max29 remains HOLD. HQ masks/Q08 and art not done; strict 10/85 unchanged. Numeric proof SHA8a9735f485a1448f50fc702bbf727bebcdb36de8f7f069ce58863ad577cb1905."
+        },
+        {
+          "type": "astra62-independent-w05-stage-attribution",
+          "uri": "https://github.com/mpaykin1/skills/pull/527",
+          "commit": "ec4433de7614f48cd7cdbbbba60f66cbb89557ba",
+          "note": "Exact corrected compact pair actual 16 native captures, 0 GL/JS/HTTP, frozen pose. Historical 53/34>=3/max29 reproduced. All 53 direct-screen paving; offscreen-only and zero both equal baseline; toggling transmission changes zero bytes in these 53. ON 53+61,642 disjoint pixels =61,695 signed RGBA exact. No production code or threshold change; cross-build equality remains HOLD; full W05/Q08/HQ/art and strict 10/85 unchanged. Numerical summary SHA a43418d408da2b8dba504ddfdf5cb9e629335ffd50e59b1b7f9f73b5357318b5."
+        },
+        {
+          "type": "astra62-independent-paired-native-hq-and-q08-samples",
+          "uri": "https://github.com/mpaykin1/skills/pull/535",
+          "commit": "fedcbd8ef4439bcbf372ce4de586dd82ce4d5139",
+          "note": "Astra 6.2 original nine HQ masks both exact corrected builds,18 exact returns,40 native captures+20 Q08 sampled,42 driver samples GL0, JS/HTTP0. HQ +20.1835% ROI edge; 53/34>=3/29 negative preserved. Nine real HQ/Compact pairs+exact returns, close paving SSIM .977655/p95 RGB9; no full Q08/owner art/physical iPhone or criteria promotion. Numeric proof SHA 9d2e2a337a1ea52144c9169aedcd5b4c5f3f53674d1e9e390da40de0bf7c95af."
+        },
+        {
+          "type": "astra62-native-selected-paving-channel-factorial",
+          "uri": "https://github.com/mpaykin1/skills/pull/543",
+          "commit": "e0e0d77d527c07334d417c660b1e6e975e1c25c5",
+          "note": "Actual isolated 34 native captures, no JS/HTTP/GL, exact old hero, 000/111 historical Compact/HQ x3, return exact. Normal-only 768 macro SSIM .99820906, p95=1, MSE -98.7744%, factorial Shapley N98.86455%. D 512 fallback .98659734, p95=7. Numeric proof SHA435bd90d13610fbbc047d032095bb0eaf0f5bdf4c6dc02e4996a1de9d0aabbe4. No new scene masks or criterion promotion."
+        }
+      ]
+    },
+    {
+      "id": "A02-ASTRA-M12-TRAM-REPAIR-SKIN",
+      "title": "Астра: физические ремонтные заплаты и сварные швы трамвая (M12)",
+      "kind": "ASSETS",
+      "scope": "A02/materials/metal-repair-tram-exterior",
+      "steps": [
+        "Точная существующая геометрия R19; локальные ремонтные пластины на исходной наружной металлической обшивке, допустимые зоны вне дверей/окон/поручней/колёс.",
+        "Физически обоснованные соединения, остатки краски и различимые материалы с существующими картами, без глобального фильтра и замены моделей."
+      ],
+      "acceptance": [
+        "Источник и поддержка каждого элемента; реальные замкнутые детали/контакт, отсутствие новых непредусмотренных пересечений и сохранение исходных защищённых частей.",
+        "Сохранить HQ и компакт, все 9 frozen masks, реальные macro/rotate-light/native обе ориентации и точный OFF/reON: никаких ослаблений, не считать полный M12 закрытым без полного художественного прохождения."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Независимый M12 модуль, не дублирует активную C27/C28/C29, water W03/W04/W05/W07 или REVIEW C24/C25. CPU до освобождения Chromium, оригинал R19 и R2 отдельно. Не посылать A02 кадры до 85.\n31.12 00:41 Tbilisi: физически подтверждён 1 исходный сварной шов, 2 неподтверждённых исключены. Native scoped proof обе ориентации, 9/9 frozen masks, 6 signed temporal pairs и 7/7 старых slab views exact, 0 новых draw calls. Strict HOLD: linked portrait return один 1-LSB unrelated pixel; far-hero absolute 3/3 one static seam pixel; W05 inherited physical HOLD. Candidate default OFF, exact R2 retained, 10/85 (75 NEEDS_REWORK), не DONE, owner art не подтверждено. Без кадров до принятия 85.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/589",
+          "commit": "cfbeb3e9ac5dc3e7c223d8464965cfc47e6a1b30",
+          "note": "M12 scoped 136.572mm original seam, 66 vertices/128 triangles, 0 unintended contacts. Candidate 523076B SHA1d60d51f515198045b79764ab44c763a11f61a7b69a7f7e199cf6707ca409df0, source-only native receipt c62b2788529146cd5818c52c3822669352d3bde21a4eb0747d94808580f3a5a9, no criterion promotion, strict HOLD."
+        }
+      ],
+      "owner": "dot-astra-6.2-metal-repair",
+      "branch": "lab/astra-a02-m12-tram-repair-20261231",
+      "lease_until": "2026-12-31T00:02:00Z",
+      "claim_id": "dot-a02-m12-20261230T2002Z"
+    },
+    {
+      "id": "A02-ASTRA-M13-TRAM-TIMBER-GRAIN",
+      "title": "Астра: продольные волокна настоящих деревянных сидений и планок трамвая (M13)",
+      "kind": "ASSETS",
+      "scope": "A02/M13/tram-interior-seat-backrest-timber-uv-only",
+      "steps": [
+        "Точный проверенный R19 #453; существующие длинные деревянные сиденья, спинки и отдельные планки, без креплений C25, стекла, пола, новой геометрии или другой сцены.",
+        "Измерить фактическую длинную ось деталей, направление существующего barkwood-detail atlas и UV на видимых продольных гранях. Исправить лишь физически неверно ориентированные волокна исходных деталей, без глобального усиления/новых карт."
+      ],
+      "acceptance": [
+        "Идентичность исходных объектов, геометрии, нормалей, карт albedo/normal/ORM и реальных креплений; количественное подтверждение улучшения продольного направления на actual source triangles; никаких новых draw/sampler/colliders.",
+        "Native обе ориентации, свет/макро и реальные source OFF/reON, 9 frozen masks, строгие исходные фазы/возврат, неизменные эталоны и HQ/compact по мере доступности. Не считать весь M13 или 85 принятыми."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Независимый M13, exact R19 #453; прежний M12, C24/C25, грунт, вода, стекло и старые плиты защищены. CPU first, native after root slot. Строгий 10/85, ни одного художественного повышения; без кадров владельцу. Pre-existing full board validator HOLD retained; isolated new claim and exact G01 dependency passed.\n31.12 04:28 Tbilisi: реальные 40 исходных деревянных деталей/240 UV-треугольников; исходные nonUV buffers, карты, коллизии, draw/sampler и правильные карты UV сохранены. Исходный R19 на 151 и официальном историческом 143 даёт GL1281 до кандидата, отдельный compatibility #609, точная независимая композиция source-only. Native Compact 100 кадров L/P, обе реальные macro/2 rotate-light scoped PASS, внутри реального ID, zero outside, exact OFF/reON/return, 9/9 old frozen L masks exact reON; L strict HOLD: 3/9 absolute old phases exact, 3/6 signed exact, other signed max1, support IoU>=0.9996819. HQ CPU exact, native pending; proof opt-in default OFF. Strict 10/85, 75 NEEDS_REWORK, не DONE, owner art не подтверждено, без кадров. Legacy full board validator duplicate/missing leases pre-existing and unchanged; own isolated submit validated.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/611",
+          "commit": "6ca4f36ff02206f300acc97f41d1bb237bfa0165",
+          "note": "Independent exact child #609, actual source CPU 40 parts/240 triangles incl 108864 protected nonUV scalars and 11376 protected UV corners per batch, compact L/P100 native frames, 9/9 masks; strict L phase HOLD (3/9 and 3/6 exact), HQ native pending. Private candidate 517969 B Compact SHA bce8b9556862af75cac5cc5fee218ee5330df407cfdecae384cf569c6f6a38b1, HQ SHA 88887891854a2dbc8e417f10866f2e527af498463aacb349a1a899b48d0ece9c. Source numeric proof dff7c0a2db9b076ae72988104fb54f4d5b54be0a9ed66fe872f7d8b2d8db4fbb, full original/compatible preserved; no criterion/art promotion."
+        }
+      ],
+      "owner": "dot-astra-6.2-timber-grain",
+      "branch": "lab/astra-horror-a02-m13-wood-fiber-20261231",
+      "lease_until": "2026-12-31T03:10:01Z",
+      "claim_id": "9168600e-96a0-43ec-9bee-00d6a9c59748"
+    },
+    {
+      "id": "A02-ASTRA-M14-TRAM-END-GLASS-FRACTURE-FILM",
+      "title": "Астра: физически обоснованное выветривание краёв настоящих разбитых торцевых стёкол трамвая (M14)",
+      "kind": "ASSETS",
+      "scope": "A02/M14/tram-center-end-pane-fracture-and-seated-edge-material-only",
+      "steps": [
+        "Точные R19 совместимый #609/#615 и два оригинальных центральных пятиугольных торцевых стекла; не затрагивать крыши C11/C12/C14, C13 город, будку, часы, боковые стёкла, M12/M13 или геометрию.",
+        "Измерить реальные края стёкол и близость существующих рам, открытый край скола и неоднозначный край. Ввести только локальное физическое выветривание/грязь и прозрачность в обоснованной полосе, исключить неоднозначный край, не добавлять плоскости или рисунок нового стекла."
+      ],
+      "acceptance": [
+        "Идентичность исходных геометрических треугольников, карт, проёмов, коллизий, креплений, исходной прозрачности вне материальной полосы, источник физической границы. Реальные макро/обе ориентации/точный OFF/reON, источник отражений, 9 frozen masks, исходные временные фазы HQ/Compact и protected regions без ослабления.",
+        "Только scoped M14 материал; не считать критерий или весь 85 принятым. HQ сохранён. Без пользовательских кадров и без авто-включения."
+      ],
+      "status": "REVIEW",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Независимая материальная M14 область: 2 настоящих торцевых центральных стекла (3 исходных треугольника каждое), 6 подтверждённых seated edge, 2 exposed fracture edge, 2 ambiguous edge вне эффекта; 12/12 actual source first-hit, source preclaim SHA ad18d9aab3142ddccd9fa6670746073dfe44ba467d908219c6fb5f7611920a1d. R19Compat exact #609/#615; чужие C13, C11/C12/C14, M12/M13, вода и старые модели неизменны. CPU/Mesa first, native только slot root. Whole-board validator pre-existing duplicate/missing claim fields untouched; isolated exact claim validation PASS. Strict10/85, no owner art or media.\n31.12 06:37 Tbilisi: исходные два реальных торцевых стекла, 6 seated + 2 exposed + 2 ambiguous edge; 34 428 фактических CPU samples на стекло, 4 065 changed, 5 025 ambiguous exact, distant all exact; фактический shader Mesa GLES3 CPU/GPU max7.91e-6. Материал/геометрия/проёмы/14 остальных стёкол/ветровая и туманная цепь сохранены, 0 новых draw/sampler, default OFF. Compact native 124 кадров L80/P44, оба мира и 8 actual fixed-light inspection scoped PASS (0 outside≥3), исходные карты/геометрия/глубина/семантика/лучи проёмов, exact OFF/reON/return и hero, 9/9 frozen L masks exact reON. Все 6 signed temporal pairs exact, IoU1.0. STRICT HOLD: 3 абсолютные near-C24 phases — 104 статических pixels max2, changed≥3=0; 6/9 absolute exact. CPU geometric overlap 98/104 center и 104/104 fixed5×5 pixel footprint, не доказательство native occlusion/MSAA. HQ CPU подтверждено, candidate HQ native pending. 10/85 strict observed, 75 NEEDS_REWORK, 0 promotions, owner art/Q10 не приняты, нет кадров владельцу. Ни маски, ни пороги не изменены. Whole-board validator исторические duplicate scope/claim дефекты неизменны; isolated exact owner submit validated. Не DONE, не production.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/621",
+          "commit": "00b7b566a11503c571a06c2f161dad394800f4bc",
+          "note": "Exact child #615, only 13 original source-only files, each exact remote readback. Native numeric aggregate SHA 5b63609f8048c2a8b30872d81656a0265892e9ad97c222e6588c4254b1cfd7c0; actual physical band residual SHA 8223678dcdb7096e7248bf0ddc1bb2024e7ed7a4ec8849000a67dc7fc62f997f. Compact/HQ candidate 518541 B, SHA Compact eadd1b74abb025c64bcfddf99d67f483e95f8f77117b40539089ef06db3ca3fe, HQ 096773d76bdeca9d4ec44241592c22abab7d1a4cb019c11337ddd3f991cdc605; actual Compact L80/P44, 9/9 native frozen L masks + 6/6 signed temporal exact; absolute C24 HOLD at 3 phases. HQ native pending, no owner art/criterion. Private exact baseline and proofs retained."
+        }
+      ],
+      "owner": "dot-astra-6.2-tram-glass",
+      "branch": "lab/astra-horror-a02-m14-tram-end-glass-20261231",
+      "lease_until": "2026-12-31T06:02:45Z",
+      "claim_id": "1b64b975-f533-4f90-a116-34ecd3ef5fa2"
+    }
+  ]
+}

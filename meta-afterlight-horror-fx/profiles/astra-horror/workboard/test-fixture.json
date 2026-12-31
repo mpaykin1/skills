@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "updated_utc": "2026-12-27T10:36:00Z",
+  "project": "META Astra Horror",
+  "canonical": {
+    "repo": "mpaykin1/skills",
+    "branch": "meta/astra-horror-workboard",
+    "path": "meta-afterlight-horror-fx/profiles/astra-horror/workboard/task-board.json",
+    "url": "https://github.com/mpaykin1/skills/blob/meta/astra-horror-workboard/meta-afterlight-horror-fx/profiles/astra-horror/workboard/task-board.json"
+  },
+  "status_labels": {
+    "DONE": "ГОТОВО",
+    "IN_PROGRESS": "В РАБОТЕ / ЗАРЕЗЕРВИРОВАНО",
+    "FREE": "СВОБОДНО (при выполненных зависимостях)",
+    "REVIEW": "НА ПРОВЕРКЕ",
+    "BLOCKED": "ЗАБЛОКИРОВАНО"
+  },
+  "tasks": [
+    {
+      "id": "G01",
+      "title": "Художественные правила и исходные профили",
+      "kind": "DESIGN",
+      "scope": "profiles/astra-horror/profiles.json",
+      "steps": [
+        "Пять внешних визуальных ориентиров; три оригинальные художественные грамматики"
+      ],
+      "acceptance": [
+        "Нативный readback профилей GPT и закрепление исходных принципов."
+      ],
+      "status": "DONE",
+      "dependencies": [],
+      "note": "",
+      "evidence": [
+        {
+          "type": "plugin",
+          "uri": "https://chatgpt.com/plugins/plugins_6b2872aae2ec819194e70a4bd8a827af",
+          "version": "0.36.7",
+          "note": "Непосредственно прочитаны profiles.json с 3 originalArtProfiles и README; это правила, не готовые сцены."
+        }
+      ],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-PILOT",
+      "title": "Сигнальная станция: первый исполняемый пилот",
+      "kind": "SCENE",
+      "scope": "A01/scene",
+      "steps": [
+        "Оригинальный интерьер, три CC0 модели, 4 PBR поверхности; свет и осадки"
+      ],
+      "acceptance": [
+        "Действительный standalone HTML, фактические тесты окружения и 5 пар HQ/compact."
+      ],
+      "status": "DONE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/341",
+          "commit": "fd6aa044755e4a7ffb45009deec9d8c5485bce3d",
+          "note": "Пилот 5 030 804 B, SHA256 70b8269d97a92b0c7e711734ce5a894cc6e826ba14e12b87a6983fb90b46a012; min SSIM своей компрессии .99595; физический iPhone и графическое превосходство не доказаны."
+        }
+      ],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-ART",
+      "title": "Утопленный город: эскизы, оригинальные модели и генераторы",
+      "kind": "ASSETS",
+      "scope": "A02/art-assets",
+      "steps": [
+        "Крупные планы и ракурсы: арки, трамвайное депо, водные границы, погружённые фасады; собрать разрешённые GLB/PBR и процедурные рецепты"
+      ],
+      "acceptance": [
+        "Происхождение каждого файла, high-poly master / compact, конструктивная оригинальность, превью 4+ ракурса."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Задание передано владельцем в параллельный чат; принятых моделей пока нет. Назначение/резерв, не доказанная реализация.",
+      "evidence": [],
+      "owner": "art-lab",
+      "branch": "lab/astra-horror-a02-art",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A02-ART"
+    },
+    {
+      "id": "A03-ART",
+      "title": "Бездна: станция, иллюминаторы, существа и семейства моделей",
+      "kind": "ASSETS",
+      "scope": "A03/art-assets",
+      "steps": [
+        "Герметичные сооружения, швы, болты, изношенный металл, оригинальные силуэты морских сущностей и разрешённые движения"
+      ],
+      "acceptance": [
+        "Лицензии, многовидовые GLB, материалы, риг/исходные клипы при наличии; неподтверждённое движение HOLD."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Передано в арт-лабораторию; подтверждённой реализации ещё нет.",
+      "evidence": [],
+      "owner": "art-lab",
+      "branch": "lab/astra-horror-a03-art",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A03-ART"
+    },
+    {
+      "id": "A02-PILOT",
+      "title": "Утопленный город: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A02/scene",
+      "steps": [
+        "Собственное затопленное депо/порт, глубина воды, каустика, сине-зелёная экстинкция, сilt, водоросли, реальные проходы",
+        "Материалы мокрой кладки, ржавчина, свет и движение; исходные мастер-модели отдельно"
+      ],
+      "acceptance": [
+        "Физически мотивированный свет, несколько глубин, реальные отверстия и контакт объектов",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "Зарезервировано Дотом; следующий проход. Арт-лаборатория отдельно делает модели, пилот не обязан ждать их.",
+      "evidence": [],
+      "owner": "dot",
+      "branch": "lab/astra-horror-a02-pilot",
+      "lease_until": "2026-12-27T15:00:00Z",
+      "claim_id": "initial-A02-PILOT"
+    },
+    {
+      "id": "A03-PILOT",
+      "title": "Бездна: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A03/scene",
+      "steps": [
+        "Оригинальная станция давления, видимость по глубине, локальные фонари, контакт стекла/металла, взвесь, дальние силуэты"
+      ],
+      "acceptance": [
+        "Подводная оптика, живое окружение, реальные доступные пути",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-ART",
+      "title": "Ночной поезд: ассеты и художественный пакет",
+      "kind": "ASSETS",
+      "scope": "A04/art-assets",
+      "steps": [
+        "Самостоятельная конструкция вагона, сиденья, поручни, окна, панели, фурнитура, визуальные правила света"
+      ],
+      "acceptance": [
+        "Лицензии, модели с нескольких сторон, не копировать чужие знаки и планировку."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-PILOT",
+      "title": "Ночной поезд: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A04/scene",
+      "steps": [
+        "Вагон обслуживания с иной планировкой, глубокой перспективой, световыми полосами, движением поручней и внешнего света"
+      ],
+      "acceptance": [
+        "Неповторяющиеся детали, реальные прозрачные окна, никакого пересечения при движении",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-ART",
+      "title": "Космический хоррор: оригинальная оптическая композиция",
+      "kind": "ASSETS",
+      "scope": "A05/art-assets",
+      "steps": [
+        "Разработать уникальный горизонт и архитектуру, корону/световой разлом, атмосферные цвета и дальние силуэты"
+      ],
+      "acceptance": [
+        "Оригинальный силуэт и компоновка, без узнаваемой копии чужого объекта; исходные параметры."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-PILOT",
+      "title": "Космическая дорога: первая реальная сцена",
+      "kind": "SCENE",
+      "scope": "A05/scene",
+      "steps": [
+        "Собственный разлом неба, оптические слои, перспектива, параллакс, движение света и облаков"
+      ],
+      "acceptance": [
+        "Объёмная световая структура, собственный горизонт, реальные ходы и ориентиры",
+        "Реальный автономный HTML, 0 JS и внешних HTTP, портрет/ландшафт, видимые фазы, tap/360/возврат; HQ и compact сохранены."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-ART",
+      "title": "Башня штормов: детализированные механизмы",
+      "kind": "ASSETS",
+      "scope": "A01/art-assets",
+      "steps": [
+        "Вертикальная архитектура, витражи, спиральные лестницы, гигантские зубчатые приводы, ржавчина, пар, стёртые надписи, дерево"
+      ],
+      "acceptance": [
+        "Оригинальные модели, GLB+PBR, 6 ракурсов, реальные отверстия, движущиеся части."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-HQ",
+      "title": "Башня штормов: развитие пилота до эталонной графики",
+      "kind": "QUALITY",
+      "scope": "A01/hq",
+      "steps": [
+        "Детализировать фоновые объекты, настоящие объёмные световые лучи, вертикальные механизмы, геометрический износ, глубину и отражения"
+      ],
+      "acceptance": [
+        "Проверенные A01 исходник и новое демо, сравнение 6 критериев, качество не ухудшено, собственная композиция."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-HQ",
+      "title": "Утопленный город: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A02/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-PILOT",
+        "A02-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A03-HQ",
+      "title": "Бездна: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A03/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A03-PILOT",
+        "A03-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-HQ",
+      "title": "Ночной поезд: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A04/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A04-PILOT",
+        "A04-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-HQ",
+      "title": "Космический хоррор: графическая доработка с принятыми арт-ассетами",
+      "kind": "QUALITY",
+      "scope": "A05/hq",
+      "steps": [
+        "Проверить и интегрировать принятые оригинальные арт-ассеты; уточнить форму, материалы, свет, объём, анимацию и композицию; сравнить собственный HQ с эталоном по шести критериям"
+      ],
+      "acceptance": [
+        "Сохранять исходную композицию и предыдущую версию; реальные кадры вблизи и издали; художественная приёмка не выдаётся за измеренную без данных."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A05-PILOT",
+        "A05-ART"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S01",
+      "title": "Общие генераторы материалов и процедурной микродетали",
+      "kind": "MODULE",
+      "scope": "shared/materials",
+      "steps": [
+        "Мокрая кладка, коррозия, дерево, вода, стекло, осадки; общий MaterialX/GLSL маршрут лишь при доказанной лицензии и полезности"
+      ],
+      "acceptance": [
+        "Реальный воспроизводимый одиночный модуль, минимум 3 family seeds, нативный PBR close/far, цена памяти и времени."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "G01"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S02",
+      "title": "Переиспользуемая подводная оптика",
+      "kind": "MODULE",
+      "scope": "shared/underwater-optics",
+      "steps": [
+        "Упаковать проверенные из A02/A03 эффекты глубины, рассеивания, каустик, взвеси в общий интерфейс; не создавать второй движок"
+      ],
+      "acceptance": [
+        "Нативная проверка в обеих сценах; измерить затраты кадра и отсутствие регрессии."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-PILOT",
+        "A03-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S03",
+      "title": "Переиспользуемая живая архитектура",
+      "kind": "MODULE",
+      "scope": "shared/architecture",
+      "steps": [
+        "Переиспользовать оригинальные двери, окна, механизмы, вывески и конструктивные семейства, Organic Irregularity, реальные проёмы"
+      ],
+      "acceptance": [
+        "Не менее 3 вариантов каждой принятой семьи; коллизии и открывания; реальное движение; нет примитивных финальных моделей."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S04",
+      "title": "Единый тестовый комплект качества и производительности",
+      "kind": "QA",
+      "scope": "shared/qa",
+      "steps": [
+        "Матched near/far/macro ракурсы, световые фазы, движения, коллизии, HTML cold boot, WebGL ошибки, измерение памяти/drawcalls/frametime, Android/iPhone физический тест отдельно"
+      ],
+      "acceptance": [
+        "Исполняемый тест, положительные и отрицательные примеры; данные не выдавать за физический iPhone, если тест эмулирован."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-PILOT"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A01-ATLAS",
+      "title": "Башня штормов: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A01/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A02-ATLAS",
+      "title": "Утопленный город: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A02/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A02-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A03-ATLAS",
+      "title": "Бездна: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A03/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A03-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A04-ATLAS",
+      "title": "Ночной поезд: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A04/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A04-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "A05-ATLAS",
+      "title": "Космический хоррор: предельная оптимизация",
+      "kind": "OPTIMIZE",
+      "scope": "A05/atlas",
+      "steps": [
+        "Сохранить HQ; Atlas Lithium: shared PBR, instancing, кодо-рецепты, LOD, компрессия, микродеталь при приближении; каждый кандидат сравнить реальными кадрами"
+      ],
+      "acceptance": [
+        "Отчёт размер/память/FPS и пары кадров, сохранить лучшие обе версии; отклонить видимые потери, не обещать физический iPhone без теста."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A05-HQ"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    },
+    {
+      "id": "S05",
+      "title": "Соединённый демонстрационный мир и финальная регрессия",
+      "kind": "INTEGRATION",
+      "scope": "shared/world",
+      "steps": [
+        "Объединить пять принятых локаций без меню; согласовать переходы, свет, масштабы, анимацию и коллизии"
+      ],
+      "acceptance": [
+        "Все локации реально доступны; 0 непреднамеренных пересечений в тестах, офлайн запуск, живое окружение, повторный Atlas без регрессии."
+      ],
+      "status": "FREE",
+      "dependencies": [
+        "A01-ATLAS",
+        "A02-ATLAS",
+        "A03-ATLAS",
+        "A04-ATLAS",
+        "A05-ATLAS"
+      ],
+      "note": "",
+      "evidence": [],
+      "owner": null,
+      "branch": null,
+      "lease_until": null,
+      "claim_id": null
+    }
+  ]
+}
