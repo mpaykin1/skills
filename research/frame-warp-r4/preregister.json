@@ -1,0 +1,123 @@
+{
+  "scope": "Independent exact R3 source-only 4x4 conservative uint24 invalid-pixel reduction. No positive bypass, actual original owner camera analysis, no hardware or input latency claim. Preserve exact R3 shader (all validation predicates), R3 negative coverage, capture/current world/pose/target/reflection/translation/age/deadline/fallback guards, original fresh render and hand/FX layers. Only mask reduction grouping + scratch dimensions changed.",
+  "prior": {
+    "sourceCommit": "86b004676e39ac96daf028d3c03590f86f0412d2",
+    "sourceTree": "97ef993e0e596595e7c1c49c2468e9c069b4e1d9",
+    "moduleSHA": "be45d11e916c391a30f010cd98b31d7a5b4b9ded63244795d0e9691998e63940",
+    "maskSHA": "c8afc2d3a5183ac557d97fe1c8aad306c3d4974597beeca73bfadda0a4baa356",
+    "rotationSHA": "60f340639178b6b85dbb4363291e043980b66ad8eae1ddba4e0bf67a9bb69b8b",
+    "nativeReceiptSHA": "a77c6f246fb28afd662a1caa2c60fe2196f0943219068e2e4f5b32f3455f76fa",
+    "actualOwnerNativeRouteReceiptSHA": "69dbddb2901cc237bc7165054a77a508462901ea2c130bcd73dadd9b84843a72"
+  },
+  "ownerInputs": [
+    {
+      "name": "Time18",
+      "originalSHA": "6d33dfd586748449897bb1421e25e5f43ab5bbee3db820852993027e64ef156a",
+      "runtimeSHA": "3daf9f33815bbac926e2f16a3b07e7a4aff6c153aaa5fcc44e9340b1f191fe02",
+      "priorCPUExtractionSHA": "e523602da3045cdc518f3e97f0901d8e725b7a31b038a1e7f70d0908d2a40de0",
+      "priorCPUExtractionExact": false,
+      "bytes": 268894,
+      "originalTransportProof": {
+        "encodedBytes": 17138460,
+        "handPlaneRanges": 44,
+        "encodedCRC": 2820532761,
+        "rawBytes": 35108840,
+        "crc32": 3578192757,
+        "sharedBytes": 2346358,
+        "regionSizes": [
+          1945640,
+          1797732,
+          1191680,
+          18292292,
+          13576860
+        ],
+        "mainBytes": 268894
+      }
+    },
+    {
+      "name": "Time25",
+      "originalSHA": "130b16c862bd5c61e090012a602df14e5726fb97283d4c7f291b3feb674c1a9a",
+      "runtimeSHA": "f85edb228647a8b5711d2fa636c2e369661243ce2fa3310b48c14624de077227",
+      "priorCPUExtractionSHA": "301f08d475de238e502324eeae284a55d694578ae485f58d966aa460570b5e90",
+      "priorCPUExtractionExact": false,
+      "bytes": 269667,
+      "originalTransportProof": {
+        "encodedBytes": 17138537,
+        "handPlaneRanges": 44,
+        "encodedCRC": 356476317,
+        "rawBytes": 35109613,
+        "crc32": 2202395771,
+        "sharedBytes": 2346358,
+        "regionSizes": [
+          1945640,
+          1797732,
+          1191680,
+          18292292,
+          13576860
+        ],
+        "mainBytes": 269667
+      }
+    }
+  ],
+  "positiveProofRule": "Do not promote if actual source depth interval not certified for every sampled pixel and target clip, and every f32 arithmetic predicate not conservatively covered. Same-eye no disocclusion geometric intuition alone is insufficient. Test exact original source camera (both versions) from real prior two states each orientation: legal DEPTH_COMPONENT24 near values on fully geometrically contained 2deg/1.12 warp, demonstrate a counterexample if any. Legal-depth counterexample is adversarial source sample, not evidence actual current scene geometry at that depth.",
+  "maskRule": "Exact uint24 sum of old mask predicate (alpha<1 => invalid) over 4x4 blocks with explicit odd bounds, first pass texelFetch alpha, later pass unchanged packed normalized count round, arithmetic uint no overflow (total\u22640xffffff), same 1x1 PBO4B/fence and cancellation/result checks; no early positive trust. Both actual source target viewports expected 9\u21925 reduction draws, 1/4-ish pingpong scratch, fewer fragment outputs and valid texture fetches; compute exact measured counts, no speed/latency claim.",
+  "gates": {
+    "sourceWarpShaderAndAllNonMaskGuardCodeExact": true,
+    "sourceMaskPredicateAndAsyncTokenTransportExact": true,
+    "actualSourceCoverageCases": {
+      "ownerVersions": [
+        "Time18",
+        "Time25"
+      ],
+      "priorNativeStates": [
+        "gate-off",
+        "inside"
+      ],
+      "orientations": {
+        "landscape": [
+          480,
+          310
+        ],
+        "portrait": [
+          320,
+          480
+        ]
+      },
+      "anglesOverscan": [
+        [
+          0,
+          1.12
+        ],
+        [
+          2,
+          1.12
+        ],
+        [
+          -2,
+          1.12
+        ],
+        [
+          4,
+          1.0
+        ],
+        [
+          -4,
+          1.0
+        ],
+        [
+          4,
+          1.04
+        ]
+      ]
+    },
+    "realSoftwareGLES3ExactBothShaders": true,
+    "testOddSizesAndEdges": true,
+    "testAllValidAllInvalidAndAlpha254": true,
+    "testCountAbove65535AndMaximum24Bit": true,
+    "testInvalidDimensionsAndOverflowRejected": true,
+    "expectIdenticalCountsToIndependentDirectCPU": true,
+    "bothCurrentWorldAndAllNegativeFallbackSemanticsUnchanged": true,
+    "noBrowserUntilRootGrant": true,
+    "noRealHardwareFpsLatencyClaim": true
+  }
+}
