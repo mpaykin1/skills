@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import * as T from 'three';
+import {makeInterruptPlayer,resolveClipContract} from './clip-interrupt-r3.mjs';
+let checks=0;const ck=(v,m)=>{assert(v,m);checks++};
+const root=new T.Group();root.name='source';let arm=new T.Bone();arm.name='arm';root.add(arm);
+const Q=(a)=>[0,Math.sin(a/2),0,Math.cos(a/2)];
+const clip=(id,dir)=>new T.AnimationClip(id,1,[new T.VectorKeyframeTrack('arm.position',[0,.5,1],[0,0,0,dir,.5,0,0,0,0],dir<0?T.InterpolateDiscrete:T.InterpolateLinear),new T.QuaternionKeyframeTrack('arm.quaternion',[0,.5,1],[...Q(0),...Q(dir),...Q(0)])]);
+let clips=[clip('Alpha',1),clip('Beta',-1),clip('Gamma',.4)];
+const idx={schemaVersion:1,characters:{actor:{id:'actor',skeleton:{url:'/assets/actor.glb'},animationSource:{url:'/assets/actor.glb'},animations:clips.map((c,i)=>({id:['a','b','c'][i],sourceClipName:c.name,durationSec:c.duration,loop:i===1?'once':'repeat'})),defaults:{defaultAnimationId:'a',crossFadeSec:.2}}}};
+const C=resolveClipContract(idx,'actor',root,clips),p=makeInterruptPlayer(C,root);const pose=()=>[...arm.position.toArray(),...arm.quaternion.toArray()];const now=()=>p.inspect();const eq=()=>{let x=now();ck(Math.abs(x.slots.reduce((n,s)=>n+s.effectiveWeight,0)-1)<1e-12,'weight sum');ck(x.slots.every(s=>s.tracksShared),'source tracks not shared');};
+p.update(.24);p.play('b');p.update(.05);const P0=pose(),I0=now();p.play('c');p.update(0);ck(JSON.stringify(pose())===JSON.stringify(P0),'three-action interruption jump');eq();ck(now().slots.length===3,'three actions not present');ck(now().slots.find(s=>s.id==='a').weight===I0.slots.find(s=>s.id==='a').weight,'old weight reset');p.update(.03);const Q0=pose(),I1=now();p.play('a');p.update(0);ck(JSON.stringify(pose())===JSON.stringify(Q0),'re-enter snap');ck(now().slots.find(s=>s.id==='a').time===I1.slots.find(s=>s.id==='a').time,'phase reset');eq();p.update(.3);ck(now().slots.length===1,'retire');
+let t=now().slots[0].time;p.reverse();p.update(.01);ck(now().slots[0].time<t,'reverse time');let V=pose();p.play('a',{retrigger:true});p.update(0);ck(JSON.stringify(pose())===JSON.stringify(V),'retrigger snap');eq();p.update(.3);ck(now().slots.length===1,'replay retirement');ck(p.play('a')===false,'repeat no-op');
+let before=JSON.stringify(now());for(const f of [()=>p.play('absent'),()=>p.play('a',{direction:0}),()=>p.play('a',{fadeSec:Infinity}),()=>p.play('a',{retrigger:1}),()=>p.update(-1),()=>p.update(Infinity)]){assert.throws(f);checks++;ck(JSON.stringify(now())===before,'bad request changed mixture')}
+p.dispose();ck(p.mixer.stats.actions.total===0&&p.mixer.stats.bindings.total===0,'dispose leak');
+const cap=makeInterruptPlayer(C,root,{maxSlots:2});cap.update(.1);cap.play('b');cap.update(.04);let snap=JSON.stringify(cap.inspect());assert.throws(()=>cap.play('c',{retrigger:true}),/slot capacity/);checks++;ck(JSON.stringify(cap.inspect())===snap,'capacity mutation');cap.update(.3);ck(cap.inspect().slots.length===1,'capacity retirement');cap.dispose();
+const partial=clips[1].clone();partial.tracks.pop();assert.throws(()=>makeInterruptPlayer({...C,resolved:[C.resolved[0],{...C.resolved[1],clip:partial}]},root),/incompatible/);checks++;
+const additive=clips[1].clone();additive.blendMode=T.AdditiveAnimationBlendMode;assert.throws(()=>makeInterruptPlayer({...C,resolved:[C.resolved[0],{...C.resolved[1],clip:additive}]},root),/additive/);checks++;
+const dup=new T.Bone();dup.name='arm';root.add(dup);assert.throws(()=>makeInterruptPlayer(C,root),/unresolved/);checks++;root.remove(dup);
+console.log(JSON.stringify({three:T.REVISION,checks,scope:'independent synthetic 3-action full-pose regression; source tracks not copied'},null,2));
