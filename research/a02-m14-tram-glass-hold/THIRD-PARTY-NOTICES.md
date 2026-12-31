@@ -1,0 +1,3 @@
+# Third-party notices
+
+The M14 module and synthetic fixture are original authored code. They call the installed Three.js r160 API (MIT, https://github.com/mrdoob/three.js/tree/r160; existing R19 runtime license retained); no Three.js code or assets are bundled here. The standalone diagnostic used already installed Mesa llvmpipe/OpenGL ES and Chrome/SwiftShader software WebGL2. Tool versions and numeric receipts are included; no external renderer/runtime binaries, libraries, source assets or copyrighted geometry are redistributed. No protected game artwork was fetched or used in the independent synthetic fixture. Actual owner source comparison stays private and is referenced by hashes only.
