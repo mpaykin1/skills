@@ -4,3 +4,6 @@ Replay from authorized exact W33 HTML only: set W34_SOURCE_HTML and W34_SOURCE_D
 
 ## Independent Ironback W34 calibration
 See [scope and source-preserving verification](calibrations/ironback-w34.md) and [aggregate-only receipt](calibrations/ironback-w34-aggregate.json). Existing numeric codec unchanged; independently recover exact authorized W33 family source, do not reuse numeric streams. Current native scoped PASS; prior historical absolute HOLD, 500KB target and physical device gate remain open.
+
+## Independent Crownback W34 calibration
+See [Crownback verification](calibrations/crownback-w34.md) and [aggregate-only receipt](calibrations/crownback-w34-aggregate.json). Preserve the original 12-phase relaxed solver. Current native scoped PASS; previous absolute HOLD, 500KB target and physical device checks remain open.
