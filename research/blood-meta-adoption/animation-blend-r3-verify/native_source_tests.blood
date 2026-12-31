@@ -1,0 +1,21 @@
+// Run in native lane only; VM uses pure generated observations, no host Fs.
+test "native exact binary readback and all private VM packets match source" {
+ provide { std.sys.SystemFs } {
+  let source=std.sys.Fs.read("actual-private.bir")?
+  let embedded=blendqa.observed()?
+  assert source.len()==2506660 && embedded.len()==source.len()
+  for i in 0..source.len(){assert source[i]==embedded[i]}
+  let count:u64=0
+  for j in 0..76 {
+   let packet=blendqa.segment(j)?
+   let overlap=if j==0 {0}else{1}
+   let start=j*32
+   let n=blendqa.header(packet)
+   assert n>overlap
+   let off=16+(start-overlap)*1044
+   for k in 16..packet.len() {assert packet[k]==source[off+k-16]}
+   count+=n-overlap
+  }
+  assert count==2401
+ }
+}

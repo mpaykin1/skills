@@ -1,0 +1,10 @@
+// Intentional failing negative, excluded from default suite.
+// The actual observed zero-dt pose hash must not change even one bit.
+test "intentional ignored R3 pose snap" (seed:u64,mut tape:std.Tape) {
+ let i=tape.pick(16)
+ let bit=tape.pick(32)
+ let e=blendqa.witness(i)
+ let bad=e
+ bad.after.pose[0]=bad.after.pose[0]^(1<<bit)
+ assert blendqa.event(bad)==0
+}

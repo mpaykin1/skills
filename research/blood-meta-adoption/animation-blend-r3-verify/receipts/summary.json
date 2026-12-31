@@ -1,0 +1,141 @@
+{
+  "status": "scoped CPU PASS, optional offline QA; original R3 JS retained, not production migration",
+  "source": {
+    "sourceGLBSHA": "cc249eaac8bd364bfb22fc341fe8c15e6ae78b498a851e2ca15429c4d87a0a13",
+    "diagnosticSHA": "bfccaf5248c037f0a0818f0996adaf80044cf3fa0fd5feda33ec5d16ac6e8f13",
+    "sourceClipSHA": "28716dcc4c26c2a22aa972f484a575880843347fe2fe7404e21b9cb2f02558b7",
+    "r3CodeSHA": "ab2de578dbc114f590274742644ca0bc99276c335a456ec83312da0c3fbccf39",
+    "three": "185",
+    "events": 2401,
+    "poseCount": 7205,
+    "vertexCount": 1959760,
+    "maxSlots": 8,
+    "maxRawWeightError": 2.220446049250313e-16,
+    "counts": {
+      "accepted": 1903,
+      "noop": 325,
+      "rejected": 173,
+      "reverse": 338,
+      "retrigger": 747
+    },
+    "traceBytes": 2506660,
+    "traceSHA": "7b9fa56544b462aa557cbde947f82ba720d636ab7f4234fc03002d24ce015aa1"
+  },
+  "blood": {
+    "release": "0.0.28",
+    "pin": "c3b7430d145ebedb7248e0b92a86780d14c8c211",
+    "archiveSHA": "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b",
+    "actualVersion": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
+    "licenseBlob": "66aed1269d38e8aa2c090fbe20c52775e0fa9b32",
+    "compilerBinarySHA": "988ce52183d0709b86602a9cc49d8a83282b25a636c196c384806868568cba10",
+    "verifySourceFiles": 19,
+    "nativeCC": "Debian clang19.1.7-3+b1 local signed-index verified"
+  },
+  "actualNative": {
+    "tests": 8,
+    "passed": 8,
+    "sourceTraceAndEveryVMPacketByteExact": true,
+    "events": 2401,
+    "allGenericMutants": 9604,
+    "genericMutations": 4,
+    "verifyDifferentialTrials": 256,
+    "seededTapeAdditional": 64
+  },
+  "actualVM": {
+    "initialFullBufferRefusedAtByteCap": 67108864,
+    "initialWitnessTestsPassed": 2,
+    "resourceAwarePartitionSize": 32,
+    "segments": 76,
+    "actualRowsCountedOnce": 2401,
+    "overlappingPairBoundaries": 75,
+    "highestSerial": 678,
+    "finalTests": 80,
+    "passed": 80,
+    "refused": 0,
+    "allGenericMutants": 9604,
+    "verifyDifferentialTrials": 256,
+    "seededTapeAdditional": 64,
+    "actualFullTraceSameBytesViaNativeReadback": true
+  },
+  "negativeReasonCodes": {
+    "actualR2Snap": 4,
+    "sameIdRetriggerNoFreshBirth": 8,
+    "wrongReplayTarget": 6,
+    "localPhaseReset": 7,
+    "capacityRejectMutation": 5,
+    "balancedSumRampMutation": 11,
+    "duplicateSerial": 2,
+    "advanceGhostAction": 10,
+    "reorder": 9,
+    "malformedHeaderTruncation": 1,
+    "genericPose": 4,
+    "genericWeight": 3,
+    "genericTrackSharing": 1,
+    "genericTargetOwnership": 2
+  },
+  "model": {
+    "positive": {
+      "kind": "Proved",
+      "states": 1176,
+      "edges": 5880,
+      "stateDepth": 13,
+      "exploredEdgeDepth": 14
+    },
+    "snap": {
+      "kind": "Violated",
+      "failure": "zero-dt",
+      "steps": [
+        1,
+        3,
+        0
+      ],
+      "visited": 71
+    },
+    "reject": {
+      "kind": "Violated",
+      "failure": "transaction",
+      "steps": [
+        1,
+        2
+      ],
+      "visited": 29
+    },
+    "norm": {
+      "kind": "Violated",
+      "failure": "weight-sum",
+      "steps": [
+        3
+      ],
+      "visited": 13
+    }
+  },
+  "verifyModelDepthConvention": "Graph.depth deepest generated edge 14; JS maximum shortest-state depth13; prior metric assertion failed and retained, no gate widening; both graph state/edge counts exactly 1176/5880",
+  "intentionalShrinking": {
+    "seed": 42,
+    "originalTape": [
+      5,
+      3
+    ],
+    "minimalTape": [
+      0,
+      0
+    ],
+    "probes": 7,
+    "maxProbes": 128,
+    "token": "bt1_32_intentional ignored R3 pose snap_42_z2",
+    "negativeExit": 1,
+    "replayExit": 1,
+    "reason": "4 != 0",
+    "intentionalFixtureRemovedFromDefault": true
+  },
+  "timing": {
+    "same32ActualEventsAnd128Mutants": true,
+    "bloodNativeCaseMedianMs": 2,
+    "bloodVMCaseMedianMs": 275,
+    "bloodNativeWholeHarnessMedianMs": 252.07087099988712,
+    "bloodVMWholeHarnessMedianMs": 351.302790999398,
+    "jsWarmedParseOracleMedianMs": 4.941564980000001,
+    "scope": "native optimized release/VM interpreted test case and harness; JS warmed separate, excludes decompression/startup; no fair generalized throughput/FPS or replacement claim"
+  },
+  "limits": "fixed-point traces and actual pose hashes canonicalize signed zero; source extraction tested actual CPU skin, 272 sampled vertices each pose; no independent geometry reconstruction, contact/anatomy/aesthetics, whole-game, browser/device, compiler trust/security or performance winner claim. Keep JS runtime."
+}
