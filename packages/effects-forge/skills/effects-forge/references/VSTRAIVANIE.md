@@ -64,3 +64,8 @@ for (const e of ['click', 'touchend', 'pointerup', 'keydown']) addEventListener(
 ## Один файл без интернета
 
 `node scripts/build.mjs страница.html готово.html [новые-рецепты.js]`. В странице нужна метка `/*__IMPORTS__*/` внутри `<script type="module">`; после неё доступны `T`, `createFX`, `RECIPES`, `GROUPS`, `P`, `HEAT_GLSL`, `writeHeat`; `createOverlay`, если он упомянут; `createSound`, `SOUNDS` и `SOUND_FILES` (записи внутри файла), если упомянут `createSound`.
+
+
+## Дополнительные волны от контакта колёс с водой
+
+Для отдельного необязательного визуального слоя после уже совершившегося контакта см. [Optional wet-contact transaction](optional-wave-transaction/OPTIONAL-WAVE-TRANSACTION.md). Это не замена существующего FX-движка, коллизий, физики, воды или временной шкалы. Подключение только после исходных callback-ов; оригинальный эффект остаётся fallback. Unit-test и анонимизированная агрегированная проверка отдельного реального хоста не подтверждают целиком этот публичный движок, другие игры или FPS устройства. Предыдущий строгий HOLD сохранён; визуальная значимость измеренного эффекта мала.
