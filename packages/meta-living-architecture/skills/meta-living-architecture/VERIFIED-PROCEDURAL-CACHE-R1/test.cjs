@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),subtle=require('node:crypto').webcrypto.subtle;
+const {adapter,geometryParts,textureRoute,encodeRecord}=require('./verified-cache.cjs');
+(async()=>{
+ const q={array:new Float32Array([1,2,3,-0,4,5]),count:2,itemSize:3,normalized:false}, g={attributes:{position:q},index:null}, a={named:{one:g},transform:[1,2],texture:{colorSpace:'srgb-linear',flipY:false},seed:4,recipe:'synthetic-recipe-1'};let calls=0;
+ const opts={subtle,sourceMetadata:s=>({recipe:s.recipe,seed:s.seed,transform:s.transform,material:textureRoute(s.texture)}),sourceParts:s=>geometryParts(s.named),sourceIdentity:(s,p)=>p===undefined?{g:s.named.one,q:s.named.one.attributes.position,v:s.named.one.attributes.position.array}:s.named.one===p.g&&s.named.one.attributes.position===p.q&&s.named.one.attributes.position.array===p.v,generate:async s=>{calls++;return {data:{leaf:[-0,1.234567891234567]},proof:{seed:s.seed,contact:true}}},validate:(d,p,s)=>{assert.equal(p.seed,s.seed);assert.equal(p.contact,true);assert(Object.is(d.leaf[0],-0));assert.equal(d.leaf[1],1.234567891234567)}};
+ const A=adapter(opts),entry=await A.build(a),cache={[entry.key]:entry},hit=await A.read(a,cache);assert.equal(hit.mode,'EXACT_HIT');assert.equal(calls,1);
+ let tests=['exact float and source cache hit'];for(const [name,change,undo] of [['normal/attribute byte',()=>q.array[0]=1.25,()=>q.array[0]=1],['PMREM metadata',()=>a.texture.colorSpace='',()=>a.texture.colorSpace='srgb-linear'],['flipY',()=>a.texture.flipY=true,()=>a.texture.flipY=false],['transform',()=>a.transform[0]=2,()=>a.transform[0]=1],['recipe',()=>a.recipe+='x',()=>a.recipe='synthetic-recipe-1'],['seed',()=>a.seed=5,()=>a.seed=4]]){change();assert.notEqual((await A.key(a)).digest,entry.key);assert.equal((await A.read(a,cache)).mode,'MISS_REGENERATED');undo();tests.push(name+' miss')}
+ for(const bad of [{...entry,raw:entry.raw+' '},{...entry,proof:{...entry.proof,contact:false}},{...entry,metaSHA:'bad'}])await assert.rejects(()=>A.read(a,{[entry.key]:bad}),/corrupt cache/);tests.push('payload/proof/metadata corruption rejected');
+ assert.equal((await adapter({...opts,subtle:null}).read(a,cache)).mode,'NO_CRYPTO_REGENERATED');tests.push('no crypto regeneration');
+ await assert.rejects(()=>adapter({...opts,generate:async s=>{q.array[0]=1.1;return opts.generate(s)}}).read(a,{}),/source bytes changed/);q.array[0]=1;tests.push('source byte mutation rejected');
+ await assert.rejects(()=>adapter({...opts,subtle:null,generate:async s=>{q.array[0]=1.1;return opts.generate(s)}}).read(a,{}),/source bytes changed/);q.array[0]=1;tests.push('source mutation no crypto rejected');
+ assert.throws(()=>encodeRecord({a:Infinity}));assert.throws(()=>encodeRecord({$exactFloat:'-0'}));tests.push('nonfinite/reserved record rejected');console.log(JSON.stringify({status:'SYNTHETIC_GENERIC_CPU_PASS',tests,calls},null,2))
+})().catch(e=>{console.error(e);process.exit(1)})
