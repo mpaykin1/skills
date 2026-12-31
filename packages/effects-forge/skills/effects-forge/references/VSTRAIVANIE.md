@@ -69,3 +69,7 @@ for (const e of ['click', 'touchend', 'pointerup', 'keydown']) addEventListener(
 ## Дополнительные волны от контакта колёс с водой
 
 Для отдельного необязательного визуального слоя после уже совершившегося контакта см. [Optional wet-contact transaction](optional-wave-transaction/OPTIONAL-WAVE-TRANSACTION.md). Это не замена существующего FX-движка, коллизий, физики, воды или временной шкалы. Подключение только после исходных callback-ов; оригинальный эффект остаётся fallback. Unit-test и анонимизированная агрегированная проверка отдельного реального хоста не подтверждают целиком этот публичный движок, другие игры или FPS устройства. Предыдущий строгий HOLD сохранён; визуальная значимость измеренного эффекта мала.
+
+
+### Optional solver-driven crest foam
+Use [crest-foam/CREST-FOAM.md](crest-foam/CREST-FOAM.md) alongside the optional wave transaction guard. Original generic GLSL helper and scoped actual source aggregate, no extra texture reads, passes or geometry; preserve wet support and exact parent shader when disabled. Physical device and whole-game art gates remain open.
