@@ -95,3 +95,7 @@ Read [shared source-only route](../../../meta-living-architecture/skills/meta-li
 
 ### Violet Titan R3: stable inspection uniform
 See [source-only stable material uniform](../../../meta-living-architecture/skills/meta-living-architecture/INSPECT-UNIFORM-R1/README.md). Exact source pose and return in both orientations, prior historical HOLD preserved; no full-game, art or physical iPhone claim.
+
+
+### Astrobotany R4 — source stem leaflet growth
+See packages/meta-living-architecture/skills/meta-living-architecture/TITAN-LEAFLETS-R4/README.md. Actual original source stem seats, unchanged source skin/geometry/index prefix, source MIT blade shapes, affine bilinear envelope and shared existing draw. 72 leaves, 672 near triangles, zero new draw, 2,808 actual seated root poses, 36,504 sampled shader/source poses without unintended contact, 24 exact native pairs and actual two-clock leaf motion. No owner model, media, continuous trajectory or physical phone/full art claim.
