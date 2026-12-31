@@ -6,3 +6,6 @@ A technical source/CPU scope is not owner artistic acceptance. Review TIME-EFFEC
 R2: both exact owner-selected Sketchfab 2K assets acquired under CC BY 4.0; [source-only exact-hand materials adapter](exact-hand-adapter-r2/README.md) has scoped native proof using both real models, no substitute. Current city integration and full rig are not complete. Private R4 local time smoke passed both orientations, visibility of the tested local emissions remains HOLD.
 
 R34: [bounded local rewind of an existing mechanical source](../../../research/time-local-mechanism-rewind-r34/README.md) is a source-only follow-up with a guarded retained-history policy, source ownership partition and synthetic regression fixture. Actual authorized source CPU/native scope was verified separately; no owner runtime, source geometry, coordinates, assets, captures or HTML are published. Prior hand contact, global rewind, artistic acceptance and physical device gates remain open.
+
+
+R35: [bounded local material age](../../../research/time-local-surface-age-r35/README.md) adds a source-only generic selector and scoped rewind policy. Actual source material changed and returned exactly in two orientations; no physical device or artwork claim.
