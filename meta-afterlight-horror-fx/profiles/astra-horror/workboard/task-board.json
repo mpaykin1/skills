@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 116,
-  "updated_utc": "2026-12-30T23:10:01Z",
+  "revision": 117,
+  "updated_utc": "2026-12-31T00:36:07Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -2294,12 +2294,19 @@
         "Идентичность исходных объектов, геометрии, нормалей, карт albedo/normal/ORM и реальных креплений; количественное подтверждение улучшения продольного направления на actual source triangles; никаких новых draw/sampler/colliders.",
         "Native обе ориентации, свет/макро и реальные source OFF/reON, 9 frozen masks, строгие исходные фазы/возврат, неизменные эталоны и HQ/compact по мере доступности. Не считать весь M13 или 85 принятыми."
       ],
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "dependencies": [
         "G01"
       ],
-      "note": "Независимый M13, exact R19 #453; прежний M12, C24/C25, грунт, вода, стекло и старые плиты защищены. CPU first, native after root slot. Строгий 10/85, ни одного художественного повышения; без кадров владельцу. Pre-existing full board validator HOLD retained; isolated new claim and exact G01 dependency passed.",
-      "evidence": [],
+      "note": "Независимый M13, exact R19 #453; прежний M12, C24/C25, грунт, вода, стекло и старые плиты защищены. CPU first, native after root slot. Строгий 10/85, ни одного художественного повышения; без кадров владельцу. Pre-existing full board validator HOLD retained; isolated new claim and exact G01 dependency passed.\n31.12 04:28 Tbilisi: реальные 40 исходных деревянных деталей/240 UV-треугольников; исходные nonUV buffers, карты, коллизии, draw/sampler и правильные карты UV сохранены. Исходный R19 на 151 и официальном историческом 143 даёт GL1281 до кандидата, отдельный compatibility #609, точная независимая композиция source-only. Native Compact 100 кадров L/P, обе реальные macro/2 rotate-light scoped PASS, внутри реального ID, zero outside, exact OFF/reON/return, 9/9 old frozen L masks exact reON; L strict HOLD: 3/9 absolute old phases exact, 3/6 signed exact, other signed max1, support IoU>=0.9996819. HQ CPU exact, native pending; proof opt-in default OFF. Strict 10/85, 75 NEEDS_REWORK, не DONE, owner art не подтверждено, без кадров. Legacy full board validator duplicate/missing leases pre-existing and unchanged; own isolated submit validated.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/611",
+          "commit": "6ca4f36ff02206f300acc97f41d1bb237bfa0165",
+          "note": "Independent exact child #609, actual source CPU 40 parts/240 triangles incl 108864 protected nonUV scalars and 11376 protected UV corners per batch, compact L/P100 native frames, 9/9 masks; strict L phase HOLD (3/9 and 3/6 exact), HQ native pending. Private candidate 517969 B Compact SHA bce8b9556862af75cac5cc5fee218ee5330df407cfdecae384cf569c6f6a38b1, HQ SHA 88887891854a2dbc8e417f10866f2e527af498463aacb349a1a899b48d0ece9c. Source numeric proof dff7c0a2db9b076ae72988104fb54f4d5b54be0a9ed66fe872f7d8b2d8db4fbb, full original/compatible preserved; no criterion/art promotion."
+        }
+      ],
       "owner": "dot-astra-6.2-timber-grain",
       "branch": "lab/astra-horror-a02-m13-wood-fiber-20261231",
       "lease_until": "2026-12-31T03:10:01Z",
