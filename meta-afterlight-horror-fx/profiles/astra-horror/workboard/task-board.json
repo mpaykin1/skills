@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 118,
-  "updated_utc": "2026-12-31T02:02:45Z",
+  "revision": 119,
+  "updated_utc": "2026-12-31T02:46:53Z",
   "project": "META Astra Horror",
   "canonical": {
     "repo": "mpaykin1/skills",
@@ -2325,12 +2325,19 @@
         "Идентичность исходных геометрических треугольников, карт, проёмов, коллизий, креплений, исходной прозрачности вне материальной полосы, источник физической границы. Реальные макро/обе ориентации/точный OFF/reON, источник отражений, 9 frozen masks, исходные временные фазы HQ/Compact и protected regions без ослабления.",
         "Только scoped M14 материал; не считать критерий или весь 85 принятым. HQ сохранён. Без пользовательских кадров и без авто-включения."
       ],
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "dependencies": [
         "G01"
       ],
-      "note": "Независимая материальная M14 область: 2 настоящих торцевых центральных стекла (3 исходных треугольника каждое), 6 подтверждённых seated edge, 2 exposed fracture edge, 2 ambiguous edge вне эффекта; 12/12 actual source first-hit, source preclaim SHA ad18d9aab3142ddccd9fa6670746073dfe44ba467d908219c6fb5f7611920a1d. R19Compat exact #609/#615; чужие C13, C11/C12/C14, M12/M13, вода и старые модели неизменны. CPU/Mesa first, native только slot root. Whole-board validator pre-existing duplicate/missing claim fields untouched; isolated exact claim validation PASS. Strict10/85, no owner art or media.",
-      "evidence": [],
+      "note": "Независимая материальная M14 область: 2 настоящих торцевых центральных стекла (3 исходных треугольника каждое), 6 подтверждённых seated edge, 2 exposed fracture edge, 2 ambiguous edge вне эффекта; 12/12 actual source first-hit, source preclaim SHA ad18d9aab3142ddccd9fa6670746073dfe44ba467d908219c6fb5f7611920a1d. R19Compat exact #609/#615; чужие C13, C11/C12/C14, M12/M13, вода и старые модели неизменны. CPU/Mesa first, native только slot root. Whole-board validator pre-existing duplicate/missing claim fields untouched; isolated exact claim validation PASS. Strict10/85, no owner art or media.\n31.12 06:37 Tbilisi: исходные два реальных торцевых стекла, 6 seated + 2 exposed + 2 ambiguous edge; 34 428 фактических CPU samples на стекло, 4 065 changed, 5 025 ambiguous exact, distant all exact; фактический shader Mesa GLES3 CPU/GPU max7.91e-6. Материал/геометрия/проёмы/14 остальных стёкол/ветровая и туманная цепь сохранены, 0 новых draw/sampler, default OFF. Compact native 124 кадров L80/P44, оба мира и 8 actual fixed-light inspection scoped PASS (0 outside≥3), исходные карты/геометрия/глубина/семантика/лучи проёмов, exact OFF/reON/return и hero, 9/9 frozen L masks exact reON. Все 6 signed temporal pairs exact, IoU1.0. STRICT HOLD: 3 абсолютные near-C24 phases — 104 статических pixels max2, changed≥3=0; 6/9 absolute exact. CPU geometric overlap 98/104 center и 104/104 fixed5×5 pixel footprint, не доказательство native occlusion/MSAA. HQ CPU подтверждено, candidate HQ native pending. 10/85 strict observed, 75 NEEDS_REWORK, 0 promotions, owner art/Q10 не приняты, нет кадров владельцу. Ни маски, ни пороги не изменены. Whole-board validator исторические duplicate scope/claim дефекты неизменны; isolated exact owner submit validated. Не DONE, не production.",
+      "evidence": [
+        {
+          "type": "github",
+          "uri": "https://github.com/mpaykin1/skills/pull/621",
+          "commit": "00b7b566a11503c571a06c2f161dad394800f4bc",
+          "note": "Exact child #615, only 13 original source-only files, each exact remote readback. Native numeric aggregate SHA 5b63609f8048c2a8b30872d81656a0265892e9ad97c222e6588c4254b1cfd7c0; actual physical band residual SHA 8223678dcdb7096e7248bf0ddc1bb2024e7ed7a4ec8849000a67dc7fc62f997f. Compact/HQ candidate 518541 B, SHA Compact eadd1b74abb025c64bcfddf99d67f483e95f8f77117b40539089ef06db3ca3fe, HQ 096773d76bdeca9d4ec44241592c22abab7d1a4cb019c11337ddd3f991cdc605; actual Compact L80/P44, 9/9 native frozen L masks + 6/6 signed temporal exact; absolute C24 HOLD at 3 phases. HQ native pending, no owner art/criterion. Private exact baseline and proofs retained."
+        }
+      ],
       "owner": "dot-astra-6.2-tram-glass",
       "branch": "lab/astra-horror-a02-m14-tram-end-glass-20261231",
       "lease_until": "2026-12-31T06:02:45Z",
