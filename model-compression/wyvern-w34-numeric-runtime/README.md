@@ -10,3 +10,6 @@ See [Crownback verification](calibrations/crownback-w34.md) and [aggregate-only 
 
 ## Independent Reedclaw W34 calibration
 See [Reedclaw verification](calibrations/reedclaw-w34.md) and [aggregate-only receipt](calibrations/reedclaw-w34-aggregate.json). Existing codec unchanged. Current same-backend native scoped PASS; historical absolute HOLD, 500KB target and physical-device performance remain open.
+
+## W35 independent lossless dictionary layer
+[W35 source-only decoder/encoder and calibration](../wyvern-w35-dictionary/README.md). Needlewing current native scoped PASS. The other three are CPU-only candidates; target 500KB and device checks remain OPEN.
