@@ -15,3 +15,7 @@ R36: [spatial material age](../../../research/time-spatial-material-age-r36/READ
 
 ### R37 — global environmental stasis
 [Source-only world stasis helper and verification](../../../research/time-world-stasis-r37/README.md). The environment and four local temporal zones pause while the actor remains independent; no blocked-gate bypass and no catch-up. Native actual both orientations; no new hand gesture or physical device claim.
+
+
+### R38 — actor-clock source hand echo
+[Source-only bounded tape and native proof](../../../research/time-actor-echo-r38/README.md): record and replay the actual original player/hand pose in current scene depth, separate from source world time. Noninteractive visual echo, no full-body clone, action duplication, hardware or owner art claim.
