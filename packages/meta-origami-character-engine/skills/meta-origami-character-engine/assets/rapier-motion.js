@@ -60,7 +60,7 @@ export class PaperPhysics {
   // Airborne jump is ballistic; push-off transition keeps the native contact impulse.
   if(air&&s.action==='air'&&mode==='jump'&&previous.action==='air')dvy=0;
   if(!supported&&mode!=='fly'&&s.action!=='push'&&previous.action!=='push')dvy=0;
-  if(mode==='run'&&air)dvy=0;
+  if((mode==='run'&&air)||s.releaseThisStep)dvy=0;
   body.applyImpulse({x:mass*dvx*h,y:mass*dvy,z:mass*dvz*h},true);
   s.actualReaction=mass*Math.max(0,dvy/dt);
   // Dynamic effective-mass strike body, with finite servo effort, not an infinite-mass kinematic bat.
@@ -74,7 +74,7 @@ export class PaperPhysics {
   s.x=p.x;s.y=p.y;s.z=p.z;s.vy=v.y;s.v=Math.max(0,v.x*Math.sin(s.yaw)+v.z*Math.cos(s.yaw));
   if(this.active){
    let p=this.target.translation(),q=this.target.rotation();this.targetMesh.position.set(p.x,p.y,p.z);this.targetMesh.quaternion.set(q.x,q.y,q.z,q.w);
-   if(!this.hit){let impulse=0;this.world.contactPair(this.hitCollider,this.targetCollider,m=>{for(let i=0;i<m.numContacts();i++)impulse+=Math.abs(m.contactImpulse(i))});if(impulse>.08){this.hit=true;this.hits++;s.impact=clamp(impulse/7,.6,3.2);s.hitImpulse=impulse;s.recoilTime=.26;const tv=this.target.linvel(),length=Math.hypot(tv.x,tv.z);if(length>.01){const recoil=Math.min(impulse*.72,mass*.92);body.applyImpulse({x:-tv.x/length*recoil,y:0,z:-tv.z/length*recoil},true);}this.hitCollider.setCollisionGroups(0);}}
+   if(!this.hit){let impulse=0;this.world.contactPair(this.hitCollider,this.targetCollider,m=>{for(let i=0;i<m.numContacts();i++)impulse+=Math.abs(m.contactImpulse(i))});if(impulse>.08){this.hit=true;this.hits++;s.impact=clamp(impulse/7,.6,3.2);s.hitImpulse=impulse;s.hitPosition={x:p.x,y:p.y,z:p.z};s.recoilTime=.26;const tv=this.target.linvel(),length=Math.hypot(tv.x,tv.z);if(length>.01){const recoil=Math.min(impulse*.72,mass*.92);body.applyImpulse({x:-tv.x/length*recoil,y:0,z:-tv.z/length*recoil},true);}this.hitCollider.setCollisionGroups(0);}}
   }
  }
  afterPose(s,mode){

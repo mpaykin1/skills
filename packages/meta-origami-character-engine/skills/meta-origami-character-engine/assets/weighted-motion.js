@@ -90,6 +90,7 @@ function poseBody(a,s,m,f,dt){
  if(a.arms){for(let l of a.arms){let ss=l.s, swing=active?ss*Math.cos(p)*(fast?.63:.38):.03*Math.sin(t*1.7+ss);l.upper.rotation.z=(l.restZ??ss*.18)+ss*(1-f)*.2;l.upper.rotation.y=0;l.upper.rotation.x=swing-.14*jumpLoad;l.lower.rotation.x=-(fast?.67:.32)-Math.abs(swing)*.32-.28*jumpLoad;if(isJump&&s.action==='air'){l.upper.rotation.x=-.60;l.lower.rotation.x=-.93}if(attack){if(ss===1){l.upper.rotation.x=keyTrack(s.age,[[0,0],[.44,.75],[.69,-1.48],[.83,-1.02],[1.08,-.42],[1.50,0],[2.05,0]]);l.upper.rotation.z=keyTrack(s.age,[[0,.18],[.44,1.02],[.69,-.55],[.92,-.13],[1.50,.18],[2.05,.18]]);l.upper.rotation.y=keyTrack(s.age,[[0,0],[.44,-.64],[.69,.72],[1.1,.14],[1.50,0]]);l.lower.rotation.x=keyTrack(s.age,[[0,-.3],[.44,-1.35],[.69,-.18],[.91,-.60],[1.50,-.3]])}else{l.upper.rotation.x=-.20-wind*.37;l.upper.rotation.z=ss*.31;l.lower.rotation.x=-.60-wind*.18}}}if(a.cape)a.cape.rotation.x=.07*Math.sin(t*2.0-p*.05)+s.v*.16+wind*.14+((1-f)*.2);}
 }
 export function advanceMotion(a,s,dt,m,f=1){
+ s.releaseThisStep=false;
  const previous={x:s.x,y:s.y,z:s.z,yaw:s.yaw,action:s.action,v:s.v,phase:s.phase};
  if(m!==s.mode){if((s.mode==='jump'||s.mode==='fly')&&['push','air','land'].includes(s.action))m=s.mode;else startMode(a,s,m)}s.age+=dt;s.elapsed+=dt;s.phaseAt+=dt;s.impact*=Math.exp(-dt*8);s.recoilTime=Math.max(0,s.recoilTime-dt);
  const locomote=m==='walk'||m==='run',jump=m==='jump'||m==='fly',flight=m==='fly'&&a.wings.length,attack=m==='attack';const type=a.type;
@@ -139,11 +140,17 @@ export function advanceMotion(a,s,dt,m,f=1){
     else if(s.age>=end&&c.recoverStart){c.anchor.copy(c.recoverEnd);c.target.copy(c.anchor);c.recoverStart=null;c.recoverEnd=null;c.planted=true;}
    }
  }else{spring(s,restY,dt,140,21);s.force=s.mass*G}
+ // Roll over the actual lower support vertices, not a guessed raised foot.
+ for(let i=0;i<a.legs.length;i++){const l=a.legs[i],c=s.contacts[i];c.roll=0;if(jump&&s.action==='push'&&c.planted&&l.footSupport?.length){
+   const angle=.58*smooth(s.phaseAt/CONTACT_PROFILES.push.duration),co=Math.cos(angle),si=Math.sin(angle);let y=Infinity,z=0;
+   for(const [py,pz] of l.footSupport){const h=py*co-pz*si;if(h<y){y=h;z=pz}}
+   const sc=a.root.scale.x,shift=(z*(1-co)+l.sole*si)*sc;c.target.x=c.anchor.x+Math.sin(s.yaw)*shift;c.target.z=c.anchor.z+Math.cos(s.yaw)*shift;c.target.y=ground-y*sc;c.roll=angle;
+ }}
  poseBody(a,s,m,f,dt);
  if(!isAir&&s.action!=='air'){
   let maxY=Infinity;const sc=a.root.scale.x,invYaw=-s.yaw;
   for(let i=0;i<a.legs.length;i++){let l=a.legs[i],c=s.contacts[i];if(!c.planted)continue;let hip=l.restHip.clone();if(a.body&&a.bodyRest)hip.sub(a.bodyRest).applyQuaternion(a.body.quaternion).add(a.body.position);let hx=s.x+sc*(hip.x*Math.cos(s.yaw)+hip.z*Math.sin(s.yaw)),hz=s.z+sc*(-hip.x*Math.sin(s.yaw)+hip.z*Math.cos(s.yaw)),d=Math.hypot(c.target.x-hx,c.target.z-hz),reach=(l.L1+l.L2-.008)*sc;if(d<reach){let allowed=c.target.y+Math.sqrt(Math.max(0,reach*reach-d*d))-hip.y*sc;maxY=Math.min(maxY,allowed)}}
-  if(s.y>maxY){s.y=Math.max(-.31,maxY);s.vy=Math.min(s.vy,0);}
+  if(s.y>maxY){if(jump&&s.action==='push'&&s.phaseAt>.075&&s.vy>0){s.action='air';s.phaseAt=0;s.force=0;s.releaseThisStep=true;}else{s.y=Math.max(-.31,maxY);s.vy=Math.min(s.vy,0);}}
  }
  if(s.physics){s.physics.drive(s,dt,m,previous);
    const actualDistance=Math.hypot(s.x-previous.x,s.z-previous.z);
@@ -159,7 +166,7 @@ export function advanceMotion(a,s,dt,m,f=1){
   let l=a.legs[i],c=s.contacts[i];if(a.body&&a.bodyRest){let h=l.restHip.clone().sub(a.bodyRest).applyQuaternion(a.body.quaternion).add(a.body.position);l.hip.position.copy(h)}else l.hip.position.copy(l.restHip);
   let target=c.target;
   if(jump&&s.action==='air'){c.planted=false;let q=clamp(s.phaseAt/.26,0,1),extension=s.vy<0?smooth((s.y-restY)/.32):1,tuck=smooth(q)*extension;let neutral=ground+l.sole*a.root.scale.y;let tuckY=s.y+(l.restHip.y-(l.L1+l.L2)*(.80-.17*tuck))*a.root.scale.y;let y=lerp(neutral,tuckY,extension);target=localPoint(s.x,s.z,s.yaw,l.restHip.x*a.root.scale.x,(l.restHip.z+(i%2?.16:-.12)*tuck)*a.root.scale.z,y);c.target.copy(target);}
-  legIK(a,l,target,jump&&s.action==='air'?.23:0);
+  legIK(a,l,target,jump&&s.action==='air'?.23:c.roll||0);
  }
  if(s.physics)s.physics.afterPose(s,m);
  return s

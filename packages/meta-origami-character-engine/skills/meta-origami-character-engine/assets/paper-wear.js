@@ -115,6 +115,8 @@ export function metaWearMaterial(base){
  metaWearMaterials.set(base,m);return m
 }
 
+export function disposeWearMaterial(base){const m=metaWearMaterials.get(base);if(m){m.dispose();metaWearMaterials.delete(base)}}
+
 // Old marks in the paper itself (baked into color and tangent-space height).
 // These are prior use folds on the sheet, distinct from actual 3D fold edges.
 export function metaPaperScars(ctx,height,rng){

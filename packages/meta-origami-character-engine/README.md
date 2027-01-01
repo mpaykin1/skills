@@ -1,8 +1,8 @@
 # META Origami Character Engine
 
-Оригинальные анимированные 3D-персонажи по эскизам. Origami6: 20 видов светлой бумаги, ветхие сгибы, отдельный пластилин, динамическая физика движений и контакта.
+Origami7: 20 светлых ветхих бумажных материалов, самостоятельный режим пластилина, создание героев по эскизам, физический вес движений и переносимый GLB с запечёнными сгибами.
 
 - [SKILL.md](skills/meta-origami-character-engine/SKILL.md)
-- [Origami6.html](skills/meta-origami-character-engine/assets/Origami6.html) — новый автономный HTML.
-- [Origami5.html](skills/meta-origami-character-engine/assets/Origami5.html) — принятый эталон, не изменён.
 - [Инструкция по сборке](skills/meta-origami-character-engine/references/engineering.md)
+
+Автономные Origami5, Origami6 и Origami7 сохранены отдельно в библиотеке владельца. Репозиторий содержит воспроизводимые исходники, а не дубликаты собранного WASM. Сборка из папки скилла: `cd assets && npm install && cd ..`, затем `python scripts/build-standalone.py /absolute/output/Origami7.html`.

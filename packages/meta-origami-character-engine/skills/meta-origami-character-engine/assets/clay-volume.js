@@ -36,8 +36,17 @@ function clayGeometry(g){
  for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),q=amp*(.62*Math.sin(14*x+Math.sin(17*y)*1.7+21*z)+.29*Math.sin(31*z+19*y+7*x)+.12*Math.sin(67*x-41*y+51*z));pos.setXYZ(i,x+q*n.getX(i),y+q*n.getY(i),z+q*n.getZ(i))}
  geo.computeVertexNormals();return geo;
 }
+// Preserve the rig and skinning of sketch-derived bodies. Shared positions receive
+// the same small sculpting displacement so triangle seams cannot split.
+function sculptSkinned(g){const p=g.attributes.position,n=g.attributes.normal;if(!p||!n)return;const groups=new Map();
+ const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e5)).join(':');
+ for(let i=0;i<p.count;i++){const k=key(i);let q=groups.get(k);if(!q){q={ids:[],n:new THREE.Vector3(),p:new THREE.Vector3().fromBufferAttribute(p,i)};groups.set(k,q)}q.ids.push(i);q.n.add(new THREE.Vector3().fromBufferAttribute(n,i))}
+ g.computeBoundingBox();const box=g.boundingBox,sz=box.getSize(new THREE.Vector3),amp=clamp(Math.max(sz.x,sz.y,sz.z)*.007,.003,.015);
+ for(const q of groups.values()){let {x,y,z}=q.p,fade=clamp((y-box.min.y)/.09,0,1),d=amp*fade*(.63*Math.sin(14*x+Math.sin(17*y)*1.7+21*z)+.27*Math.sin(31*z+19*y+7*x)+.10*Math.sin(67*x-41*y+51*z));q.p.addScaledVector(q.n.normalize(),d);for(const i of q.ids)p.setXYZ(i,q.p.x,q.p.y,q.p.z)}
+ p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+}
 export function applyClay(actor,material){
  const remove=[];actor.root.traverse(o=>{if(o.isLineSegments){remove.push(o);return}if(!o.isMesh||/eye|visor slit/.test(o.name))return;
-  o.material=material;if(!o.isSkinnedMesh){let next=clayGeometry(o.geometry);if(next!==o.geometry){o.geometry.dispose();o.geometry=next}}
+  o.material=material;if(!o.isSkinnedMesh){let next=clayGeometry(o.geometry);if(next!==o.geometry){o.geometry.dispose();o.geometry=next}}else sculptSkinned(o.geometry);
  });for(const o of remove){o.removeFromParent();o.geometry.dispose()}
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { metaMathNotebook,metaPaperScars,amplifyPaperMarks } from './paper-wear.js';
+import { metaMathNotebook,metaPaperScars,amplifyPaperMarks,disposeWearMaterial } from './paper-wear.js';
 import { photoNotebookCanvas } from './notebook-photo.js';
 import { referenceStocks,referenceStockCanvas } from './reference-paper.js';
 import { clayStock } from './clay-volume.js';
@@ -63,7 +63,7 @@ function weather(ctx,bump,kind,r){const N=10,sz=SIZE/N,ps=[];for(let y=0;y<=N;y+
  for(let i=0;i<190;i++){let x=r()*SIZE,y=r()*SIZE;ellipse(ctx,x,y,.45+r()*2,.4+r()*1.4,r()*TAU,'rgba(117,104,82,.10)')}
 }
 const cache=new Map();
-export function stockMaterial(index,seed=1){let stock=stocks[index],key=index+':'+(seed%17);if(cache.has(key))return cache.get(key);const r=rng((seed%17+1)*3127+index*10721);let c=document.createElement('canvas'),b=document.createElement('canvas');c.width=c.height=b.width=b.height=SIZE;let ctx=c.getContext('2d'),bc=b.getContext('2d'),base=colorToRgb(stock.paper),im=ctx.createImageData(SIZE,SIZE);
+export function stockMaterial(index,seed=1){let stock=stocks[index],key=index+':'+(seed%17);if(cache.has(key)){const old=cache.get(key);cache.delete(key);cache.set(key,old);return old;}const r=rng((seed%17+1)*3127+index*10721);let c=document.createElement('canvas'),b=document.createElement('canvas');c.width=c.height=b.width=b.height=SIZE;let ctx=c.getContext('2d'),bc=b.getContext('2d'),base=colorToRgb(stock.paper),im=ctx.createImageData(SIZE,SIZE);
  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){let i=(y*SIZE+x)*4,v=(r()-.5)*9+Math.sin(x*.037+y*.045)*.85+Math.sin(x*.006+Math.cos(y*.008)*2)*2;im.data[i]=clamp(base[0]+v,0,255);im.data[i+1]=clamp(base[1]+v,0,255);im.data[i+2]=clamp(base[2]+v,0,255);im.data[i+3]=255}ctx.putImageData(im,0,0);bc.fillStyle='#808080';bc.fillRect(0,0,SIZE,SIZE);
  const isPhoto=stock.type==='photo-notebook'&&photoNotebookCanvas(ctx,seed);const isRef=stock.reference&&referenceStockCanvas(stock,ctx,bc,SIZE,seed);
  if(stock.clay)clayStock(ctx,bc,SIZE,r);
@@ -74,8 +74,11 @@ export function stockMaterial(index,seed=1){let stock=stocks[index],key=index+':
  let nc=document.createElement('canvas');nc.width=nc.height=SIZE;let nctx=nc.getContext('2d'),src=bc.getImageData(0,0,SIZE,SIZE).data,ni=nctx.createImageData(SIZE,SIZE),d=ni.data;
  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){let i=(y*SIZE+x)*4,dx=(src[(y*SIZE+(x+1)%SIZE)*4]-src[(y*SIZE+(x+SIZE-1)%SIZE)*4])/255*2.6,dy=(src[(((y+1)%SIZE)*SIZE+x)*4]-src[(((y+SIZE-1)%SIZE)*SIZE+x)*4])/255*2.6,l=Math.hypot(dx,dy,1);d[i]=127.5-127.5*dx/l;d[i+1]=127.5+127.5*dy/l;d[i+2]=127.5+127.5/l;d[i+3]=255}
  nctx.putImageData(ni,0,0);const nm=new THREE.CanvasTexture(nc);nm.wrapS=nm.wrapT=THREE.RepeatWrapping;nm.anisotropy=4;nm.colorSpace=THREE.NoColorSpace;
- const material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:!stock.clay,roughness:stock.clay?.86:.96,metalness:0,map:tx,normalMap:nm,normalScale:new THREE.Vector2(stock.clay?1.25:1.02,stock.clay?1.25:1.02),side:THREE.DoubleSide});material.name=stock.name;material.userData.clay=!!stock.clay;const result={material,canvas:c,bump:b};
- cache.set(key,result);while(cache.size>4){let first=cache.keys().next().value,old=cache.get(first); // material may still be used in a retained study; keep used references intact
- if(first===key)break;cache.delete(first)}
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:!stock.clay,roughness:stock.clay?.86:.96,metalness:0,map:tx,normalMap:nm,normalScale:new THREE.Vector2(stock.clay?1.25:1.02,stock.clay?1.25:1.02),side:THREE.DoubleSide});material.name=stock.name;material.userData.clay=!!stock.clay;const result={material,canvas:c,bump:b,refs:0};
+ cache.set(key,result);
  return result
 }
+
+function trimStocks(){while(cache.size>4){const found=[...cache].find(([,v])=>!v.refs);if(!found)break;const [key,v]=found;cache.delete(key);disposeWearMaterial(v.material);v.material.map?.dispose();v.material.normalMap?.dispose();v.material.dispose();}}
+export function retainStock(index,seed){const stock=stockMaterial(index,seed);stock.refs++;trimStocks();return stock}
+export function releaseStock(stock){if(stock){stock.refs=Math.max(0,stock.refs-1);trimStocks();}}
