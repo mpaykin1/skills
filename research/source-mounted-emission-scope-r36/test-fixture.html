@@ -1,0 +1,28 @@
+<!doctype html><html><body><canvas width="16" height="16"></canvas><script type="module">
+import {colorOnlyBlankReceiver} from "./color-only-blank-receiver.mjs";
+const gl=document.querySelector("canvas").getContext("webgl2",{antialias:false,preserveDrawingBuffer:true});
+function ck(v,m){if(!v)throw Error(m)}
+function sh(type,s){let x=gl.createShader(type);gl.shaderSource(x,s);gl.compileShader(x);ck(gl.getShaderParameter(x,gl.COMPILE_STATUS),gl.getShaderInfoLog(x));return x}
+function prog(f){let x=gl.createProgram();gl.attachShader(x,sh(gl.VERTEX_SHADER,`#version 300 es
+void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`));gl.attachShader(x,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(x);ck(gl.getProgramParameter(x,gl.LINK_STATUS),gl.getProgramInfoLog(x));return x}
+const a=prog(`#version 300 es
+precision highp float;layout(location=0)out vec4 col;layout(location=1)out vec4 emit;
+void main(){col=vec4(.2,.25,.3,1.);emit=gl_FragCoord.x<8.?vec4(.1,.2,.3,1.):vec4(0.,0.,0.,mod(floor(gl_FragCoord.y),2.));}`);
+const b=prog(`#version 300 es
+precision highp float;layout(location=0)out vec4 col;layout(location=1)out vec4 emit;
+void main(){col=vec4(.6,.4,.2,1.);emit=vec4(0.,0.,0.,1.);}`);
+const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+for(let i=0;i<2;i++){let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,16,16);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,tex,0);}
+gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);ck(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE,"FBO");
+gl.bindVertexArray(gl.createVertexArray());gl.viewport(0,0,16,16);
+function draw(p){gl.useProgram(p);gl.drawArrays(gl.TRIANGLES,0,3)}
+function read(i){gl.readBuffer(gl.COLOR_ATTACHMENT0+i);let q=new Uint8Array(16*16*4);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,q);return q}
+function dif(a,b){return a.reduce((n,v,i)=>n+(v!==b[i]),0)}
+draw(a);const old0=read(0),old1=read(1);gl.enable(gl.SCISSOR_TEST);gl.scissor(8,0,8,16);draw(b);const failed=read(1);ck(dif(old1,failed)>0,"negative failed");gl.disable(gl.SCISSOR_TEST);draw(a);
+gl.enable(gl.SCISSOR_TEST);gl.scissor(8,0,8,16);colorOnlyBlankReceiver(gl,true,()=>draw(b));
+const next0=read(0),next1=read(1);ck(dif(old1,next1)===0,"emission changed");ck(dif(old0,next0)>0,"color unchanged");
+let rejected=0;try{colorOnlyBlankReceiver(gl,false,()=>draw(b))}catch(e){rejected++}
+try{colorOnlyBlankReceiver(gl,true,()=>{throw Error("draw failed")})}catch(e){rejected++}
+ck(gl.getParameter(gl.DRAW_BUFFER0)===gl.COLOR_ATTACHMENT0&&gl.getParameter(gl.DRAW_BUFFER1)===gl.COLOR_ATTACHMENT1,"restore failure");
+ck(gl.getError()===0,"gl error");window.testResult={negativeEmissionBytes:dif(old1,failed),afterEmissionBytes:dif(old1,next1),changedColorBytes:dif(old0,next0),rejected,restored:true,gl:0};
+</script></body></html>
