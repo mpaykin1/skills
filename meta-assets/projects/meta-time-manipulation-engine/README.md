@@ -22,3 +22,5 @@ R36: [spatial material age](../../../research/time-spatial-material-age-r36/READ
 
 
 Time39: [atomic retained timeline anchor exchange](../../../research/time-atomic-timeline-r39/README.md). Actual four-scope reversible native local exchange; old source preserved, no full-world past/future or physical device claim.
+
+Time40: [source-grounded echo-assisted temporal gate lease](../../../research/time-echo-gate-r40/README.md), actual scoped gameplay in two orientations; hand visibility at pad partial, no full-body or hardware claim.
