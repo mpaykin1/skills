@@ -86,3 +86,7 @@ export function intuitiveCore(a) {
 
 ## Развитие
 Каждый следующий эталон добавляет новые семантические роли, исключения и адаптеры в этот же скилл. Не размножать дублирующие очереди. Сначала сравнить с текущими правилами и сохранить совместимость. Nipplejs skill предназначен для отдельного фиксированного joystick pipeline; не подменять его контракт без явной задачи. Здесь стандарт — Mayhem floating joystick.
+
+
+### CodingQuests R10: collision-authoritative buffered jump
+Optional fixed-60Hz module `modules/codingquests-jump-intent-r10/README.md` for applicable actual 2D platformers. Preserve original action bindings/HUD and source physics. Exact source MIT code; coyote/buffer ages during dash, external velocity not cut, no duplicate stale contact launch. Actual Godot contact tests and JS/native decision and state comparison; no full controller/game/device claims.
