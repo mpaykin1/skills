@@ -89,3 +89,7 @@ See packages/meta-living-architecture/skills/meta-living-architecture/TITAN-LEAF
 
 ### Violet Green Union R1
 See `VIOLET-GREEN-UNION/README.md`: reversible source-compatible composition of exact independent building, terrain and rigid bone vegetation; 14 combined native same-view OFF/house-only and returns exact, opt-in only. Actual added draw counts and triangle costs recorded; device FPS and full art remain open.
+
+
+### Conservative rigid-growth frustum guard
+Use `RIGID-GROWTH-FRUSTUM/README.md` in meta-living-architecture for original source-bound non-shadow-casting vegetation. Per-bone growth/wind interval, exact current skin matrices, conservative frustum miss and fail-open invalid input. Native source/OFF/on/return exact gates, not hardware FPS or full artwork acceptance.
