@@ -77,3 +77,7 @@ ChatGPT хранит и правит скилы у себя внутри, а в�
 
 ## Mandatory HTML release envelope (owner, 2026-12-29)
 For EVERY future standalone HTML game/scene/demo/atlas delivery across all META skills, follow `meta-cross-skill-orchestrator/quality/html-release-envelope/SKILL.md`: compact lossless direct HTML with short filename and exact decoded/source hashes, visible first paint before heavyweight init, actionable loading failure, actual native offline renderer and input checks in both orientations, readiness classified separately from document import and physical device proof. Preserve original, no visual/physics loss, no unsafe universal loader substitution. If a gate is unsupported, HOLD; do not claim iPhone or readiness. The owner confirmed exact Tide2 opens on iPhone, but original failure cause not uniquely isolated.
+
+
+## Mandatory «Визуал 6 + мох» (owner, 2027-01-01)
+For every owner-authored world and model at an authorized visual iteration, follow `meta-cross-skill-orchestrator/quality/visual6-moss/STANDARD.md`: actual PBR, AO, sky lighting, emissive bloom, volumetric fog, depth of field and source-bound moss on real concave corners and seams. Review every model and preserve protected surfaces, original art, physics, animation and performance. Record seven separate evidence statuses; use the receipt gate without mistaking it for runtime validation. Do not reopen paused projects or claim all-world completion from a standard alone.
