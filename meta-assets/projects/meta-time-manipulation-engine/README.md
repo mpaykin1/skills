@@ -19,3 +19,6 @@ R36: [spatial material age](../../../research/time-spatial-material-age-r36/READ
 
 ### R38 — actor-clock source hand echo
 [Source-only bounded tape and native proof](../../../research/time-actor-echo-r38/README.md): record and replay the actual original player/hand pose in current scene depth, separate from source world time. Noninteractive visual echo, no full-body clone, action duplication, hardware or owner art claim.
+
+
+Time39: [atomic retained timeline anchor exchange](../../../research/time-atomic-timeline-r39/README.md). Actual four-scope reversible native local exchange; old source preserved, no full-world past/future or physical device claim.
