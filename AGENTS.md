@@ -81,3 +81,7 @@ For EVERY future standalone HTML game/scene/demo/atlas delivery across all META 
 
 ## Mandatory «Визуал 6 + мох» (owner, 2027-01-01)
 For every owner-authored world and model at an authorized visual iteration, follow `meta-cross-skill-orchestrator/quality/visual6-moss/STANDARD.md`: actual PBR, AO, sky lighting, emissive bloom, volumetric fog, depth of field and source-bound moss on real concave corners and seams. Review every model and preserve protected surfaces, original art, physics, animation and performance. Record seven separate evidence statuses; use the receipt gate without mistaking it for runtime validation. Do not reopen paused projects or claim all-world completion from a standard alone.
+
+
+## META Grass HQ
+For every applicable grass region, follow `meta-cross-skill-orchestrator/quality/grass-hq/STANDARD.md`. Require near 3–4 nonparallel cards or verified equivalent true blade geometry, variation, rooted ground contact, living motion and measured LOD quality. This is an additional acceptance gate, not a substitute for Visual 6 + moss. No claim without actual scene evidence.
