@@ -1,0 +1,5 @@
+# Explicit optional source snapshot fields
+
+If a source reports an own enumerable optional data property as undefined and the receiver contract uses null, normalize only that specific field for its pinned source ID on the sender boundary. Keep absent fields absent, preserve null and all concrete values, reject different sources or undocumented undefineds through the unchanged strict wire validator. Do not recursively sanitize or silently omit fields. Do not change the source camera, renderer, clocks, transaction deadlines, or receiver schema. Record ready, active, presented and exact authoritative return, with current frame/token/generation.
+
+The portable checked helper has 2,021 synthetic checks; actual source repair previously passed a two-reference pressure-gallery return in both orientations after the source-specific normalization, maintaining the accepted snapshot and one active context. Neither this helper nor that scoped route constitutes full-world visual acceptance or device FPS evidence.
