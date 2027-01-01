@@ -106,3 +106,7 @@ Coordinate with META Living Architecture `VIOLET-GREEN-UNION/README.md`: do not 
 
 ### Conservative rigid-growth frustum guard
 Use `RIGID-GROWTH-FRUSTUM/README.md` in meta-living-architecture for original source-bound non-shadow-casting vegetation. Per-bone growth/wind interval, exact current skin matrices, conservative frustum miss and fail-open invalid input. Native source/OFF/on/return exact gates, not hardware FPS or full artwork acceptance.
+
+
+### Original true-blade grass pilot (scoped, art HOLD)
+Read the Grass HQ global standard and the Living Architecture `GRASS-HQ-PILOT/README.md`. Test actual rooted blade geometry, deterministic motion, bounds and same-camera source/OFF/reON in both orientations. Twelve-blade prototype increases most projected areas and preserves actual rooted source; sparse artistic coverage, far LOD, full contact and physical phone are unverified. Do not replace accepted visual quality with this prototype blindly.
