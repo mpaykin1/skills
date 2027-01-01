@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {creasePhoto} from './reference-paper.js';
 const LA=1024;
 // Original notebook texture and geometry-local crease abrasion for META Origami.
 // No photographed page copied; drawings are synthetic original strokes.
@@ -65,31 +66,50 @@ export function metaWearGeometry(g){
  g.setAttribute('_origamiWear',new THREE.Float32BufferAttribute(d,3));return g
 }
 export function metaWearMaterial(base){
+ if(base.userData.clay)return base;
  if(typeof location!=='undefined' && new URLSearchParams(location.search).has('wear-off'))return base;
  if(metaWearMaterials.has(base))return metaWearMaterials.get(base);
- let m=base.clone();m.name=base.name+' / worn fold fibres';m.customProgramCacheKey=()=> 'meta-origami-actual-edge-wear-r2';
+ let m=base.clone();m.name=base.name+' / worn fold fibres';m.customProgramCacheKey=()=> 'meta-origami-actual-edge-wear-r3';
  m.onBeforeCompile=shader=>{
+ const image=creasePhoto();shader.uniforms??={};shader.uniforms.owPhoto={value:image||base.map};shader.uniforms.owHasPhoto={value:image?1:0};
  shader.vertexShader='attribute vec3 _origamiWear; varying vec3 vOwDist; varying vec3 vOwP;\n'+shader.vertexShader;
  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOwDist=_origamiWear; vOwP=position;');
- shader.fragmentShader='varying vec3 vOwDist; varying vec3 vOwP;\nfloat owHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+shader.fragmentShader;
+ shader.fragmentShader='uniform sampler2D owPhoto; uniform float owHasPhoto; varying vec3 vOwDist; varying vec3 vOwP;\nfloat owHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat owWave(vec3 p){return .5+.5*sin(dot(p,vec3(1.9,2.3,1.3))+sin(p.y*1.7+p.z));}\n'+shader.fragmentShader;
  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float owD=min(vOwDist.x,min(vOwDist.y,vOwDist.z));
- float owN=owHash(floor(vOwP*480.0));
- float owBroad=owHash(floor(vOwP*72.0));
- float owW=.014+.023*owBroad+.004*owN;
- float owAA=clamp(fwidth(owD),.0007,.016);
- float owMask=1.0-smoothstep(owW,owW+owAA*1.35,owD);
- float owRidge=(1.0-smoothstep(.004,.013+owAA,owD))*(.55+.45*owN);
- float owGrain=smoothstep(.13,.92,owN);
- vec3 owPaper=vec3(.91,.885,.79)*(0.85+.15*owGrain);
- diffuseColor.rgb=mix(diffuseColor.rgb,owPaper,owMask*(.62+.32*owGrain));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.975,.91),owRidge*.72);
- float owSeam=1.0-smoothstep(.002,.008+owAA*.5,owD);
- float owBroken=step(.64,owHash(floor(vOwP*91.0)));
- float owDark=owSeam*owBroken*(.45+.55*owGrain);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.135,.105),owDark*.84);
- float owFib=owMask*step(.78,owHash(floor(vOwP*vec3(680.0,930.0,510.0))))*(1.0-owSeam*.55);
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.94,.84),owFib*.68);
+ float owN=owWave(vOwP*153.0+owWave(vOwP*41.0)*2.0);
+ float owBroad=owWave(vOwP*34.);
+ float owTorn=owWave(vOwP*37.0+owWave(vOwP*19.0)*3.0);
+ // The real crease photograph modulates the surface of actual 3D crease strips only.
+ vec2 owUv=fract(vec2(vOwP.x+vOwP.z*.78,vOwP.y+vOwP.z*.35)*2.2+.37);
+ vec3 owPhot=texture2D(owPhoto,owUv).rgb;
+ float owPhotoL=mix(.74,dot(owPhot,vec3(.2126,.7152,.0722)),owHasPhoto);
+ float owW=.0065+.013*owBroad+.005*owTorn;
+ float owAA=clamp(fwidth(owD),.0005,.018);
+ float owMask=1.0-smoothstep(owW,owW+owAA*1.4,owD);
+ float owInner=1.0-smoothstep(.0007,.0035+owAA*.52,owD);
+ float owRidge=(1.0-smoothstep(.003,.010+owAA,owD))*(.72+.28*owN);
+ float owBroken=smoothstep(.48,.82,owTorn)*smoothstep(.12,.73,owBroad+.16*owN);
+ float owCrack=owInner*owBroken*(.55+.45*owWave(vOwP*89.0));
+ // A broken, asymmetric ridge of exposed cellulose with lifted fibers and interrupted ink.
+ vec3 owPaper=mix(vec3(.87,.83,.74),vec3(.97,.94,.88),clamp(owPhotoL*.9+owN*.25,0.,1.));
+ diffuseColor.rgb=mix(diffuseColor.rgb,owPaper,owMask*(.72+.16*owN));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.98,.93),owRidge*.63*(1.-owCrack));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.185,.135),owCrack*.88);
+ float owF=owWave(vOwP*vec3(157.,210.,173.)+owWave(vOwP*32.)*4.);
+ float owFiber=owMask*smoothstep(.78,.96,owF)*smoothstep(.40,.80,owBroad)*(1.-owInner*.4);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.95,.86),owFiber*.48);
+ // Sub-millimeter relief: torn trough beside a lifted ridge. Normal reconstruction is view-space.
+ float owHeight=owMask*(.0015*owRidge+.0011*(owPhotoL-.5)+.0004*owFiber)-owCrack*.0025;
+ `);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ vec3 owDX=dFdx(-vViewPosition),owDY=dFdy(-vViewPosition);
+ vec3 owR1=cross(owDY,normal),owR2=cross(normal,owDX);
+ float owDet=dot(owDX,owR1);
+ if(abs(owDet)>1e-11){
+ vec3 owGradient=sign(owDet)*(dFdx(owHeight)*owR1+dFdy(owHeight)*owR2);
+ normal=normalize(abs(owDet)*normal-owGradient);
+ }
  `);
  };
  metaWearMaterials.set(base,m);return m
