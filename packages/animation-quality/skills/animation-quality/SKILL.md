@@ -102,3 +102,7 @@ See packages/meta-living-architecture/skills/meta-living-architecture/TITAN-LEAF
 
 ### Violet Green Union R1
 Coordinate with META Living Architecture `VIOLET-GREEN-UNION/README.md`: do not rebind original rigid bone anchors or reduce a previously selected source clip. Actual combined native source/house-only and returns verified in both orientations, full contact and phone FPS remain open. Use the canonical composition helper, not a second runtime.
+
+
+### Conservative rigid-growth frustum guard
+Use `RIGID-GROWTH-FRUSTUM/README.md` in meta-living-architecture for original source-bound non-shadow-casting vegetation. Per-bone growth/wind interval, exact current skin matrices, conservative frustum miss and fail-open invalid input. Native source/OFF/on/return exact gates, not hardware FPS or full artwork acceptance.
