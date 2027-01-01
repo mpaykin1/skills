@@ -27,3 +27,6 @@ Time40: [source-grounded echo-assisted temporal gate lease](../../../research/ti
 
 
 Time41: [source-grounded half-rate spatial field](../../../research/time-spatial-field-r41/README.md), actual occupancy and scoped native both orientations, original manual rate and actor physics preserved; no extra mesh, sampler or draw.
+
+
+Time42: [source-grounded structural pressure rewind](../../../research/time-repair-pressure-pad-r42/README.md), actual native occupancy and source support repair, manual stop and exit/re-entry, no additional geometry or draw.

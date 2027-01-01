@@ -1,0 +1,7 @@
+import {RepairPad} from './repair-pad.mjs';import assert from 'node:assert/strict';import fs from 'node:fs';
+let tests=0;const check=(a,b)=>{assert.deepEqual(a,b);tests++};
+const p=new RepairPad([0,0],[1,.5]);const req={player:{x:0,y:2,z:0},support:{y:2,original:true},age:120};check(p.sync(req).rate,0);p.toggle();check(p.sync(req).rate,-1);p.afterStep(120,119,true);check(p.ticks,1);p.manual();check(p.sync(req).rate,0);check(p.override,true);check(p.sync({...req,player:{x:2,y:2,z:0}}).rate,0);check(p.override,false);check(p.sync(req).rate,-1);
+for(const enabled of [false,true])for(const frozen of [false,true])for(const gateBlocked of [false,true])for(const echo of [false,true])for(const age of [0,1,120])for(const manualRate of [-1,0,2])for(const support of [null,{original:false,y:2},{original:true,y:3},{original:true,y:2}])for(const x of [-2,-.5,0,.5,2]){const v=new RepairPad([0,0],[1,.5]);if(enabled)v.toggle();const q=v.sync({player:{x,y:2,z:0},support,age,manualRate,frozen,gateBlocked,echo});const wanted=enabled&&!frozen&&!gateBlocked&&!echo&&age>0&&manualRate===0&&support?.original&&support.y===2&&Math.abs(x)<=1;check(v.applied,!!wanted);check(q.rate,wanted?-1:manualRate)}
+check(p.sync({...req,frozen:true}).rate,0);check(p.sync(req).rate,-1);p.afterStep(119,119,false);check(p.sync(req).rate,0);
+assert.throws(()=>new RepairPad([0,0],[0,.5]));tests++;
+fs.writeFileSync('test-receipt.json',JSON.stringify({status:'PASS',assertions:tests,scope:'synthetic control policy only; actual owner runtime evidence separate'},null,2));console.log(tests)
