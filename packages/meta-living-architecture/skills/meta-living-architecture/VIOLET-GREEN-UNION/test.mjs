@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import {composeVegetation} from './compose-vege-adapters.mjs';
+const source='old-fix;for(const a of CFG.titans)nativeDecode(a);let fullLOD=false;function setLOD(){} W20cull();setLOD();peelLOD();terrainLOD();VSTEP.activate(cam,inspect?.id);renderer.render(scene,cam);';
+const o={fixOld:'old-fix',fixNew:'new-fix',titanModule:'/* T */',groundModule:'/* G */'};const s=composeVegetation(source,o);assert(s.includes('AstroGround.update(t);')&&s.includes('VTitanPlants.update(t);')&&s.includes('new-fix')&&s.includes('/* T */')&&s.includes('/* G */'));
+for(const bad of ['','VSTEP.activate(cam,inspect?.id);renderer.render(scene,cam);','W20cull();setLOD();peelLOD();terrainLOD();','for(const a of CFG.titans)nativeDecode(a);','let fullLOD=false;function setLOD()','old-fix'])assert.throws(()=>composeVegetation(bad+source+(bad?'':'old-fix'),o));
+assert.throws(()=>composeVegetation(source,{...o,groundModule:''}));console.log(JSON.stringify({scope:'synthetic reversible exact-hook policy test, no owner geometry',passed:8}))

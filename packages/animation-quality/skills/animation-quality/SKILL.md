@@ -99,3 +99,6 @@ See [source-only stable material uniform](../../../meta-living-architecture/skil
 
 ### Astrobotany R4 — source stem leaflet growth
 See packages/meta-living-architecture/skills/meta-living-architecture/TITAN-LEAFLETS-R4/README.md. Actual original source stem seats, unchanged source skin/geometry/index prefix, source MIT blade shapes, affine bilinear envelope and shared existing draw. 72 leaves, 672 near triangles, zero new draw, 2,808 actual seated root poses, 36,504 sampled shader/source poses without unintended contact, 24 exact native pairs and actual two-clock leaf motion. No owner model, media, continuous trajectory or physical phone/full art claim.
+
+### Violet Green Union R1
+Coordinate with META Living Architecture `VIOLET-GREEN-UNION/README.md`: do not rebind original rigid bone anchors or reduce a previously selected source clip. Actual combined native source/house-only and returns verified in both orientations, full contact and phone FPS remain open. Use the canonical composition helper, not a second runtime.
