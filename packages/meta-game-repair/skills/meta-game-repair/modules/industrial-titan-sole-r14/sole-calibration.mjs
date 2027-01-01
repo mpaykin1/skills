@@ -1,0 +1,7 @@
+// Independent source-neutral planted-foot calibration. Geometry/rig-specific limits must be proved.
+export function soleWeight(y,low,high){if(![y,low,high].every(Number.isFinite)||!(high>low))throw RangeError('invalid collar');let t=Math.max(0,Math.min(1,(high-y)/(high-low)));return [t*t*(3-2*t),t>0&&t<1?-6*t*(1-t)/(high-low):0]}
+export function calibrateSole(vertices,mask,pivot,angle,low,high){if(!Array.isArray(vertices)||vertices.length!==mask.length||pivot.length!==3||!pivot.every(Number.isFinite)||!Number.isFinite(angle)||Math.abs(angle)>15)throw RangeError('invalid source'); const c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180),q=[],weights=[];let min=Infinity;
+ for(let i=0;i<vertices.length;i++){const v=vertices[i];if(v.length!==3||!v.every(Number.isFinite)||typeof mask[i]!=='boolean')throw RangeError('invalid vertex');const [x,y,z]=v,[w,dw]=mask[i]?soleWeight(y,low,high):[0,0];const dy=(c-1)*(y-pivot[1])-s*(z-pivot[2]),dz=s*(y-pivot[1])+(c-1)*(z-pivot[2]);weights.push([w,dw,dy,dz]);if(w>0)min=Math.min(min,y/w+dy)}
+ if(!Number.isFinite(min))throw RangeError('empty sole');let detMin=Infinity;
+ for(let i=0;i<vertices.length;i++){const [x,y,z]=vertices[i],[w,dw,dy,dz]=weights[i];const A=1+w*(c-1)+dw*(dy-min),B=-w*s,C=w*s+dw*dz,D=1+w*(c-1),det=A*D-B*C;if(!(det>.7))throw RangeError('source Jacobian invalid');detMin=Math.min(detMin,det);q.push([x,y+w*(dy-min),z+w*dz])}
+ return {positions:q,detMin,groundCorrection:-min}}
