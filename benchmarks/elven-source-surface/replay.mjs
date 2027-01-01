@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {violetElvenFace,violetElvenEyeSurface,violetElvenVines} from './elven_surface.mjs';
+const require=createRequire(import.meta.url);
+const [threePath,sourcePath,expectedPath,planPath]=process.argv.slice(2);const T=require(threePath);
+const a=JSON.parse(fs.readFileSync(sourcePath)),b=JSON.parse(fs.readFileSync(expectedPath)),d=JSON.parse(fs.readFileSync(planPath));
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p.flat(),3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(a.uv.flat(),2));g.setIndex(a.i);
+const obj=new T.Mesh(g,new T.MeshStandardMaterial());const r=violetElvenFace(obj);
+assert.deepEqual(Array.from(obj.geometry.attributes.position.array),b.p.flat());assert.deepEqual(Array.from(obj.geometry.attributes.normal.array),b.n.flat());assert.deepEqual(Array.from(obj.geometry.attributes.uv.array),a.uv.flat());assert.deepEqual(Array.from(obj.geometry.index.array),a.i);
+violetElvenEyeSurface(T,obj);let cls=Array.from(obj.geometry.attributes.aElvenEye.array);assert.equal(cls.filter(x=>x===1).length,276);assert.equal(cls.filter(x=>x===2).length,276);
+const group=new T.Group(),v=violetElvenVines(T,group,d);assert.equal(group.children.length,1);assert.equal(v.vertices,d.p.length/3);assert.equal(v.triangles,d.i.length/3);for(const [key,expected] of [['position',d.p.map(x=>Math.fround(x/1e5))],['color',d.c],['aVineFlex',d.w],['aVinePhase',d.s]])assert.deepEqual(Array.from(v.mesh.geometry.attributes[key].array),expected);assert.deepEqual(Array.from(v.mesh.geometry.index.array),d.i);
+console.log(JSON.stringify({faceVertices:g.attributes.position.count,faceChanged:r.count,protectedEyeVertices:r.protectedVertices,eyeClassCounts:[cls.filter(x=>x===1).length,cls.filter(x=>x===2).length],plantVertices:v.vertices,plantTriangles:v.triangles,exactSourceArrays:true,exactPlanArrays:true}))
