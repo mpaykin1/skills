@@ -1,0 +1,2 @@
+# Exact source rim chart transition
+Original generic harmonic disk embedding and source-surface barycentric inverse, preserving exact source rim with angular zipper. Only for valid oriented manifold disks. Validate actual 3D orientation, nonadjacent self/exterior contacts, both-way surface error and original attribute corner seams before production. Chart coordinates are not material UV. The demonstrated local geometry pilot passes but source UV seams remain unresolved; no production replacement.
