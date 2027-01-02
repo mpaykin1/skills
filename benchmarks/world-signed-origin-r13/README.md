@@ -1,0 +1,2 @@
+# Independent signed origin edge check
+A reverse traversal of a positive-origin edge does not prove the independent negative-origin destination. Test measured native origin→neighbor→origin, in both orientations, on the canonical matching edge, using actual input. Do not force a hidden source portal; approach its true boundary with real navigation. The validator evaluates records, not collision geometry or performance.
