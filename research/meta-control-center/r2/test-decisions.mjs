@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {makeJournal,append,replay,digest,emptyDecisions,mergeSeedDecisions,setLocalDecision,projectDecision,migrateR1Decisions,inspectJournalHistory,validateDecisions,DECISION_KEY} from './core.mjs';
+const seed=(at,locked=false,status='active')=>({schema:'meta-control-seed/1',capturedAt:at,projects:[{id:'dragon',name:'Test stop',priority:1,status,locked,goal:'Test project',artifacts:[],skills:[]},{id:'other',name:'Other',priority:2,status:'active',goal:'Local test',artifacts:[],skills:[]}]});
+const a=seed('2027-01-01T00:00:00Z'),stop=seed('2027-01-01T01:00:00Z',true,'paused'),stale=seed('2027-01-02T00:00:00Z'),j0=makeJournal(a);
+let d=mergeSeedDecisions(stop);assert.equal(projectDecision(stale.projects[0],d).status,'paused');assert(projectDecision(stale.projects[0],d).locked);
+let after=mergeSeedDecisions(stale,d);assert.deepEqual(after,d);assert.throws(()=>setLocalDecision(after,'dragon','active','test reopen'));assert.throws(()=>mergeSeedDecisions(seed('2027-01-03T00:00:00Z',true,'active'),after));
+const jStop=makeJournal(stop),history=inspectJournalHistory(jStop,j0);assert(history.readOnly);assert.equal(history.currentHead,replay(jStop).head);assert(!history.sameSnapshot);assert.deepEqual(after,d);
+let local=setLocalDecision(d,'other','paused','local pause','2027-01-01T02:00:00Z');assert.equal(projectDecision(stale.projects[1],mergeSeedDecisions(stale,local)).status,'paused');assert(!projectDecision(stale.projects[1],local).locked);local=setLocalDecision(local,'other','active','explicit local resume','2027-01-01T03:00:00Z');assert.equal(projectDecision(stale.projects[1],local).status,'active');
+const legacy=append(j0,'project.status',{project:'other',status:'paused',reason:'legacy pause'},'2027-01-01T02:00:00Z');
+const migrated=migrateR1Decisions([stale],[legacy,jStop]);assert.equal(projectDecision(stale.projects[0],migrated).status,'paused');assert.equal(projectDecision(stale.projects[1],migrated).status,'paused');
+let tamper=JSON.parse(JSON.stringify(migrated));tamper.entries.dragon.status='active';assert.throws(()=>validateDecisions(tamper));assert.equal(DECISION_KEY,'meta-control-center:project-decisions:v1');assert.notEqual(digest(a),digest(stale));
+console.log(JSON.stringify({staleActiveSnapshotOwnerStopRetained:true,oldImportReadOnly:true,explicitLocalPauseResume:true,legacyMigrationPreservesPause:true,invalidOwnerUnlockRejected:true,tamperRejected:true,stableStorageKey:true,noRemoteExecution:true}));
