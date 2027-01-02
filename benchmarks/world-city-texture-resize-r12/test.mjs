@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {upgradeRGBA8} from './resize-texture.mjs';
+function fixture(w,h){const a={data:new Uint8Array(w*h*4),width:w,height:h},events=[];let image=a;let t={get image(){return image},set image(x){events.push(['image',x.width,x.height]);image=x},dispose(){events.push(['dispose',image.width,image.height])},set needsUpdate(x){events.push(['needsUpdate',x])}};return {t,a,events}}
+let x=fixture(128,128),b=new Uint8Array(768*768*4),r=upgradeRGBA8(x.t,b,768,768);assert.equal(r.texture,x.t);assert.deepEqual(x.events,[['dispose',128,128],['image',768,768],['needsUpdate',true]]);assert.equal(x.t.image.data,b);assert.equal(x.a.width,128);assert.equal(x.a.data.length,128*128*4);
+x.events.length=0;let b2=new Uint8Array(768*768*4);r=upgradeRGBA8(x.t,b2,768,768);assert.equal(r.resized,false);assert.deepEqual(x.events,[['image',768,768],['needsUpdate',true]]);
+let reject=0;for(const f of [()=>upgradeRGBA8(null,b,768,768),()=>upgradeRGBA8(x.t,new Uint8Array(4),768,768),()=>upgradeRGBA8(x.t,b,0,768),()=>upgradeRGBA8(x.t,b,1.5,768),()=>upgradeRGBA8(x.t,b,9000,9000),()=>upgradeRGBA8({dispose(){},image:{data:new Uint8Array(1),width:1,height:1}},new Uint8Array(4),1,1)]){assert.throws(f);reject++}
+console.log(JSON.stringify({resizeOrdering:1,sameDimensionOrdering:1,identityPreserved:1,sourceBytesPreserved:1,negativeRejects:reject}))
