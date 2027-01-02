@@ -1,0 +1,1 @@
+Exact reversible radix transport: 13-byte blocks into 15 digits, exact 32-bit limbs, strict canonical padding and overflow. The in-memory data-URL adapter requires actual target GPU texture equality and source visual proof. No physical device/FPS claim.
