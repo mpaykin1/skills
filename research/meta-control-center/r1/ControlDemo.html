@@ -1,0 +1,258 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>META Control Center</title><style>:root{color-scheme:dark;--bg:#081017;--panel:#0e1924;--panel2:#111f2b;--line:#223643;--muted:#92a9b6;--fg:#e5eef3;--accent:#68e0c3;--blue:#8dc9ff;--amber:#f2bf74;--red:#efa19e;--shadow:0 12px 38px #0007;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg)}body{background:radial-gradient(ellipse at 18% 0%,#143348 0,transparent 42%),var(--bg);padding-bottom:62px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#152633;border-radius:9px;padding:10px 14px;text-align:left;transition:border-color .15s,background .15s}button:hover,button:focus-visible{border-color:var(--accent);outline:2px solid #68e0c344;outline-offset:1px}button:disabled{opacity:.45;cursor:not-allowed}a{color:var(--blue)}.app{max-width:1440px;margin:auto;padding:24px 26px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:5px 0 18px}.brand{display:flex;gap:12px;align-items:center}.logo{display:grid;place-items:center;width:42px;height:42px;border:1px solid #488778;background:linear-gradient(140deg,#19453f,#10232c);border-radius:12px;color:var(--accent);font-weight:800;letter-spacing:-1px;box-shadow:0 0 24px #51dfbc19}.top h1{margin:0;font-size:23px;letter-spacing:-.7px}.eyebrow{font:10px system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#1c2b34;font-size:11px;font-weight:650;white-space:nowrap}.pill.active,.pill.pass{color:#8ce2c4;background:#184137}.pill.paused,.pill.hold{color:#f4c67c;background:#493827}.pill.complete{color:#a4d2ff;background:#18364f}.pill.fail{color:#f2a5a2;background:#41282d}.pill.unknown{color:#a7bac4}.notice{font-size:12px;line-height:1.45;border:1px solid #334a55;border-radius:10px;background:#0b1b24;padding:11px 13px;margin-bottom:18px;display:flex;gap:10px;align-items:center}.notice b{color:var(--accent)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:0 0 16px}.stat{padding:16px 17px;background:linear-gradient(140deg,#142734,#101c29);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat strong{font-size:29px;letter-spacing:-1px;display:block;color:#edf6f8}.stat small{color:var(--muted);font-size:12px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow:auto;padding-bottom:8px}.tabs button{border:none;background:none;color:var(--muted);white-space:nowrap;border-radius:7px;font-weight:650}.tabs button.active{background:#204039;color:var(--accent)}.layout{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}.panel-head{padding:17px 17px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2,.panel-head h3{margin:0;font-size:15px;letter-spacing:.1px}.panel-body{padding:0 17px 17px}.controls{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.controls input,.controls select{min-width:0;background:#0a151d;border:1px solid var(--line);border-radius:8px;padding:9px 11px}.controls input{flex:1}.projects-list{display:grid;gap:7px}.project{display:block;width:100%;border:1px solid #243641;background:#101e29;padding:12px 11px;border-radius:10px;position:relative}.project.selected{border-color:#5dbaab;background:#162d33}.project-title{font-weight:720;font-size:14px;line-height:1.25;display:block;margin:5px 0}.project-top{display:flex;justify-content:space-between;gap:4px}.priority{font-size:11px;color:var(--blue);font-weight:650}.project small{color:var(--muted);font-size:11.5px;line-height:1.4;display:block}.detail{padding:20px}.detail h2{font-size:24px;letter-spacing:-.7px;margin:8px 0 7px;line-height:1.23}.detail p{line-height:1.55;margin:7px 0 13px}.section-title{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:1.3px;text-transform:uppercase;margin:21px 0 10px}.artifact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b1721}.artifact b{display:block;overflow-wrap:anywhere}.artifact small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow-wrap:anywhere}.hash{font:11px ui-monospace,monospace;color:#8fbbc7;overflow-wrap:anywhere}.gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gate{border:1px solid #263846;background:#101e27;border-radius:7px;padding:9px;display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;min-width:0}.gate span:first-child{overflow-wrap:anywhere}.gate .pill{font-size:10px}.action-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.primary{background:#1c4a42;color:#b1f9df;border-color:#377c6e;font-weight:680}.danger{color:var(--amber)}.line{border:0;border-top:1px solid var(--line);margin:16px 0}.preview{position:relative;background:#0a1018;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:16/9;min-width:0}.preview img{width:100%;height:100%;display:block;object-fit:contain;position:absolute;inset:0}.preview .after{clip-path:inset(0 0 0 50%)}.preview .bar{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--accent);pointer-events:none}.preview .label{position:absolute;top:9px;border-radius:5px;background:#071218d9;font-size:11px;padding:5px 7px;z-index:1;font-weight:700}.preview .label:first-of-type{left:8px}.preview .label2{right:8px}.slider{width:100%;accent-color:var(--accent);margin:11px 0 0}.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.list{display:grid;gap:8px}.row{padding:11px 12px;background:#101e28;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.row b{font-size:13px}.row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.row.selected{border-color:var(--accent)}.graph{width:100%;min-height:300px;aspect-ratio:2/1;background:radial-gradient(ellipse,#102f36,#0b1722);border:1px solid var(--line);border-radius:12px}.graph svg{width:100%;height:100%;display:block}.graph text{font-family:system-ui;fill:#cbd8e0;font-size:10px;pointer-events:none}.graph .center{fill:#b9f8dc;font-weight:750;font-size:12px}.scroll{max-height:470px;overflow:auto;scrollbar-width:thin}.stage{background:#101d27;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}.stage b{font-size:13px}.stage .tiny{margin-top:4px}.form{display:grid;gap:8px}.form label{font-size:12px;color:var(--muted)}.form input,.form textarea,.form select{width:100%;background:#0b1720;border:1px solid var(--line);border-radius:8px;padding:10px 11px;color:#dfeaf2;min-width:0}.form textarea{min-height:100px;resize:vertical}.form .check{display:flex;align-items:center;gap:6px}.form .check input{width:auto}.error-text{font-size:12px;color:var(--red);margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.ok-text{font-size:12px;color:var(--accent);margin-top:8px;overflow-wrap:anywhere}.statusbar{position:fixed;bottom:0;left:0;right:0;padding:10px 20px max(10px,env(safe-area-inset-bottom));background:#09141de8;border-top:1px solid #28424e;backdrop-filter:blur(9px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px 18px;font-size:11px;color:#b1c7d1;z-index:5}.statusbar span{white-space:nowrap}.statusbar .dot{color:var(--accent)}.dialog{border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--fg);width:min(92vw,550px);max-height:87dvh;padding:20px;box-shadow:var(--shadow);overflow:auto}.dialog::backdrop{background:#000b}.dialog h3{margin:0 0 12px}.dialog .form{margin-top:12px}#boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);text-align:center;padding:30px}#boot h2{margin:7px 0;font-size:24px}#boot[hidden]{display:none}.boot-dot{width:30px;height:30px;border:2px solid var(--accent);border-radius:50%;margin:auto;box-shadow:0 0 40px #68e0c34a}.empty{padding:25px;color:var(--muted);text-align:center}.tag{font-size:11px;color:#a2c9ce;margin:2px;padding:5px 8px;display:inline-block;background:#142b34;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:760px){.app{padding:13px 12px}.top{gap:8px;padding-bottom:12px}.top h1{font-size:19px}.top .tiny{display:none}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.stat{padding:10px 12px}.stat strong{font-size:24px}.layout{grid-template-columns:1fr}.projects-list{max-height:260px;overflow:auto}.panel-head{padding:14px 13px 10px}.panel-body{padding:0 13px 13px}.detail{padding:14px}.detail h2{font-size:21px}.grid-two{grid-template-columns:1fr}.gates{grid-template-columns:1fr}.tabs button{padding:9px 10px;font-size:12px}.statusbar{padding:7px 9px max(7px,env(safe-area-inset-bottom));font-size:10px;gap:4px 10px}.graph{min-height:250px}.notice{font-size:11px}.logo{width:36px;height:36px}.artifact{grid-template-columns:1fr}.preview{min-height:150px}.form input,.form textarea{font-size:16px}.top .pill{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+
+.layout{align-items:start}.projects-list{max-height:620px;overflow:auto}.detail{scroll-margin-top:10px}@media(max-width:760px){.tabs{flex-wrap:wrap;overflow:visible;gap:4px}.tabs button{flex:1 1 auto;text-align:center;min-width:0}.projects-list{max-height:235px}}
+</style></head><body>
+<div id="boot"><div><div class="boot-dot"></div><h2>META Control Center</h2><p id="bootStatus" class="muted">Открываю проверенный снимок данных…</p><noscript><p>Для панели требуется JavaScript. Сами проекты не изменены.</p></noscript></div></div>
+<main class="app" id="app" hidden>
+<header class="top"><div class="brand"><div class="logo">M</div><div><div class="eyebrow">PROJECT OPERATIONS</div><h1>META Control Center</h1><div class="tiny">Центр управления проектами и скиллами · R1</div></div></div><span class="pill active" id="localBadge">● Локально</span></header>
+<div class="notice"><b>Снимок, не онлайн-пульт.</b><span id="snapshotNotice">Локальный журнал не запускает реальные задачи и не меняет GitHub автоматически.</span></div>
+<section class="stats" id="stats"></section>
+<nav class="tabs" aria-label="Разделы"><button data-tab="projects" class="active">▤ Проекты</button><button data-tab="compare">◩ ДО / ПОСЛЕ</button><button data-tab="graph">⌘ Граф скиллов</button><button data-tab="journal">≡ Журнал</button><button data-tab="control">⚙ Проверки</button></nav>
+<div id="content"></div>
+</main><div class="statusbar" id="statusbar" hidden></div>
+<dialog class="dialog" id="dialog"><h3 id="dialogTitle"></h3><div id="dialogBody"></div><div class="error-text" id="dialogError"></div><div class="action-row"><button class="primary" id="dialogApply">Сохранить локально</button><button id="dialogClose">Закрыть</button></div></dialog>
+<script>(()=>{var _=function(){throw Error("Async worker path disabled in synchronous gzip bundle")},lr=_;var s=Uint8Array,x=Uint16Array,q=Uint32Array,b=new s([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),rr=new s([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),vr=new s([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),nr=function(r,n){for(var t=new x(31),i=0;i<31;++i)t[i]=n+=1<<r[i-1];for(var a=new q(t[30]),i=1;i<30;++i)for(var h=t[i];h<t[i+1];++h)a[h]=h-t[i]<<5|i;return[t,a]},tr=nr(b,2),er=tr[0],cr=tr[1];er[28]=258,cr[258]=28;var ir=nr(rr,0),pr=ir[0],Cr=ir[1],H=new x(32768);for(o=0;o<32768;++o)w=(o&43690)>>>1|(o&21845)<<1,w=(w&52428)>>>2|(w&13107)<<2,w=(w&61680)>>>4|(w&3855)<<4,H[o]=((w&65280)>>>8|(w&255)<<8)>>>1;var w,o,k=(function(r,n,t){for(var i=r.length,a=0,h=new x(n);a<i;++a)++h[r[a]-1];var y=new x(n);for(a=0;a<n;++a)y[a]=y[a-1]+h[a-1]<<1;var p;if(t){p=new x(1<<n);var e=15-n;for(a=0;a<i;++a)if(r[a])for(var f=a<<4|r[a],v=n-r[a],g=y[r[a]-1]++<<v,z=g|(1<<v)-1;g<=z;++g)p[H[g]>>>e]=f}else for(p=new x(i),a=0;a<i;++a)r[a]&&(p[a]=H[y[r[a]-1]++]>>>15-r[a]);return p}),F=new s(288);for(o=0;o<144;++o)F[o]=8;var o;for(o=144;o<256;++o)F[o]=9;var o;for(o=256;o<280;++o)F[o]=7;var o;for(o=280;o<288;++o)F[o]=8;var o,ar=new s(32);for(o=0;o<32;++o)ar[o]=5;var o;var gr=k(F,9,1);var wr=k(ar,5,1),j=function(r){for(var n=r[0],t=1;t<r.length;++t)r[t]>n&&(n=r[t]);return n},l=function(r,n,t){var i=n/8|0;return(r[i]|r[i+1]<<8)>>(n&7)&t},W=function(r,n){var t=n/8|0;return(r[t]|r[t+1]<<8|r[t+2]<<16)>>(n&7)},yr=function(r){return(r/8|0)+(r&7&&1)},mr=function(r,n,t){(n==null||n<0)&&(n=0),(t==null||t>r.length)&&(t=r.length);var i=new(r instanceof x?x:r instanceof q?q:s)(t-n);return i.set(r.subarray(n,t)),i},xr=function(r,n,t){var i=r.length;if(!i||t&&!t.l&&i<5)return n||new s(0);var a=!n||t,h=!t||t.i;t||(t={}),n||(n=new s(i*3));var y=function(X){var $=n.length;if(X>$){var d=new s(Math.max($*2,X));d.set(n),n=d}},p=t.f||0,e=t.p||0,f=t.b||0,v=t.l,g=t.d,z=t.m,D=t.n,T=i*8;do{if(!v){t.f=p=l(r,e,1);var Z=l(r,e+1,3);if(e+=3,Z)if(Z==1)v=gr,g=wr,z=9,D=5;else if(Z==2){var G=l(r,e,31)+257,L=l(r,e+10,15)+4,Y=G+l(r,e+5,31)+1;e+=14;for(var M=new s(Y),O=new s(19),u=0;u<L;++u)O[vr[u]]=l(r,e+u*3,7);e+=L*3;for(var J=j(O),fr=(1<<J)-1,sr=k(O,J,1),u=0;u<Y;){var K=sr[l(r,e,fr)];e+=K&15;var c=K>>>4;if(c<16)M[u++]=c;else{var A=0,S=0;for(c==16?(S=3+l(r,e,3),e+=2,A=M[u-1]):c==17?(S=3+l(r,e,7),e+=3):c==18&&(S=11+l(r,e,127),e+=7);S--;)M[u++]=A}}var N=M.subarray(0,G),m=M.subarray(G);z=j(N),D=j(m),v=k(N,z,1),g=k(m,D,1)}else throw"invalid block type";else{var c=yr(e)+4,B=r[c-4]|r[c-3]<<8,I=c+B;if(I>i){if(h)throw"unexpected EOF";break}a&&y(f+B),n.set(r.subarray(c,I),f),t.b=f+=B,t.p=e=I*8;continue}if(e>T){if(h)throw"unexpected EOF";break}}a&&y(f+131072);for(var hr=(1<<z)-1,ur=(1<<D)-1,E=e;;E=e){var A=v[W(r,e)&hr],U=A>>>4;if(e+=A&15,e>T){if(h)throw"unexpected EOF";break}if(!A)throw"invalid length/literal";if(U<256)n[f++]=U;else if(U==256){E=e,v=null;break}else{var Q=U-254;if(U>264){var u=U-257,C=b[u];Q=l(r,e,(1<<C)-1)+er[u],e+=C}var P=g[W(r,e)&ur],R=P>>>4;if(!P)throw"invalid distance";e+=P&15;var m=pr[R];if(R>3){var C=rr[R];m+=W(r,e)&(1<<C)-1,e+=C}if(e>T){if(h)throw"unexpected EOF";break}a&&y(f+131072);for(var V=f+Q;f<V;f+=4)n[f]=n[f-m],n[f+1]=n[f+1-m],n[f+2]=n[f+2-m],n[f+3]=n[f+3-m];f=V}}t.l=v,t.p=E,t.b=f,v&&(p=1,t.m=z,t.d=g,t.n=D)}while(!p);return f==n.length?n:mr(n,0,f)};var zr=new s(0);var Ar=function(r){if(r[0]!=31||r[1]!=139||r[2]!=8)throw"invalid gzip data";var n=r[3],t=10;n&4&&(t+=r[10]|(r[11]<<8)+2);for(var i=(n>>3&1)+(n>>4&1);i>0;i-=!r[t++]);return t+(n&2)},Ur=function(r){var n=r.length;return(r[n-4]|r[n-3]<<8|r[n-2]<<16|r[n-1]<<24)>>>0};function or(r,n){return xr(r.subarray(Ar(r),-8),n||new s(Ur(r)))}var Dr=typeof TextDecoder<"u"&&new TextDecoder,Mr=0;try{Dr.decode(zr,{stream:!0}),Mr=1}catch{}window.__clayGunzip=or;})();
+/*!
+fflate - fast JavaScript compression/decompression
+<https://101arrowz.github.io/fflate>
+Licensed under MIT. https://github.com/101arrowz/fflate/blob/master/LICENSE
+version 0.6.9
+*/
+</script>
+<script id="payload" type="application/octet-stream">H4sIAAAAAAACA21Sy27bMBD8FYFnK5F9KaBbD0FPRS85tciBoNYOW0oUKMptYAiw1UcKJMfck/6Ba0ConbTOLyx/oV/SJWUbKVrAgMjZ2dmdMWesAshYOmOVOIecs5TlYHksdGGNVrGvHg/ZgAle2tpA9twSZZSMnsXJME5Gp0mSht9r4lS6NgKojjfY4U/c4i+3cK2b49J9wbW/E3KFm8h9xSV+xwcPRb/nNxGu3QLv3UfiUweuqP/AbbHz4CAiqIvwkZoe3DX+oO+KlKns776fZmyIQAO3BN67lpYqjX4LwlYsfTNjkqyyDHJNhYLnYddboq9p287N/+rFZeiW2kh7wdIh+bPc1iTEuLByClSeaK72Gn6bzmuR4+vImyaHW3fZL7UmN97I3H0i+Y1b+LzqPOfmwgt8OxBaErj0jp/a2e13FOEddS+Df0rHfY5wRSGFSHw6fWgEH8a3ITXXHtE8bqwc8z6LMxr/TioVzs1ZQ14ML8//fQmBFYdieAiFzmAnANlkfxSEvtgL/I/S9PFVYcBucDJgBsZgoBBw0hMJUlpw9VJntXoCjqXaneqi5KbybzZcDFRaTSF7ZU4+WDCF/z+SpvHKE1lZn+6MlaqeyGK/R2lgKuE9S4taqeYP+aXgbQIDAAA=</script>
+<script>// Independent META implementation. Inspired by public Apache-2.0 Grok Build
+// workflow journal/checkpoint concepts; no source code copied.
+const MAX_ENTRIES=4096, MAX_TEXT=2000000, SCHEMA="meta-control-journal/1";
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const record=o=>o!==null&&typeof o==="object"&&!Array.isArray(o)&&(Object.getPrototypeOf(o)===Object.prototype||Object.getPrototypeOf(o)===null);
+const fail=x=>{throw Error(x)};
+const text=(v,max=2000)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
+const identifier=v=>typeof v==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(v);
+const hex=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+function canonical(value){
+ let nodes=0;
+ function go(v,d){
+  if(++nodes>100000||d>32)fail("JSON depth/size limit");
+  if(v===null||typeof v==="boolean"||typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"){if(!Number.isFinite(v))fail("Nonfinite JSON number");return JSON.stringify(v)}
+  if(Array.isArray(v)){if(v.length>MAX_ENTRIES)fail("Array too large");return "["+v.map((x)=>go(x,d+1)).join(",")+"]"}
+  if(!record(v))fail("Unsupported JSON value");
+  const keys=Object.keys(v).sort();if(keys.length>256||keys.some(k=>["__proto__","prototype","constructor"].includes(k)))fail("Unsafe JSON key");
+  return "{"+keys.map(k=>JSON.stringify(k)+":"+go(v[k],d+1)).join(",")+"}";
+ }
+ const out=go(value,0);if(out.length>MAX_TEXT)fail("Journal JSON cap");return out;
+}
+// Standard SHA-256, synchronous and byte-only for restricted file hosts.
+function sha256Bytes(input){
+ if(!(input instanceof Uint8Array))fail("Expected bytes");
+ const K=Uint32Array.from([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]); 
+ const H=Uint32Array.from([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+ const n=Math.ceil((input.length+9)/64)*64,b=new Uint8Array(n);b.set(input);b[input.length]=128;const dv=new DataView(b.buffer),bits=input.length*8;dv.setUint32(n-8,Math.floor(bits/4294967296));dv.setUint32(n-4,bits>>>0);const w=new Uint32Array(64),ror=(x,s)=>(x>>>s)|(x<<(32-s));
+ for(let i=0;i<n;i+=64){for(let j=0;j<16;j++)w[j]=dv.getUint32(i+4*j);for(let j=16;j<64;j++){const a=w[j-15],z=w[j-2];w[j]=(w[j-16]+(ror(a,7)^ror(a,18)^(a>>>3))+w[j-7]+(ror(z,17)^ror(z,19)^(z>>>10)))>>>0}
+  let [a,c,d,e,f,g,h,k]=H;for(let j=0;j<64;j++){const t=(k+(ror(f,6)^ror(f,11)^ror(f,25))+((f&g)^(~f&h))+K[j]+w[j])>>>0,u=((ror(a,2)^ror(a,13)^ror(a,22))+((a&c)^(a&d)^(c&d)))>>>0;k=h;h=g;g=f;f=(e+t)>>>0;e=d;d=c;c=a;a=(t+u)>>>0}for(const [j,v]of [a,c,d,e,f,g,h,k].entries())H[j]=(H[j]+v)>>>0;
+ }
+ return Array.from(H,x=>x.toString(16).padStart(8,"0")).join("");
+}
+const digest=x=>sha256Bytes(new TextEncoder().encode(canonical(x)));
+const clone=x=>JSON.parse(canonical(x));
+const GATES=["provenance","native_landscape","native_portrait","source_nonregression","readback","art_acceptance","physical_device"];
+const validStatus=new Set(["active","paused","complete","hold"]);
+function checkArtifact(a){
+ if(!record(a)||!identifier(a.id)||!text(a.name,150)||!hex(a.sha)||!Number.isSafeInteger(a.bytes)||a.bytes<0||!text(a.scope,300)||!["candidate","checkpoint","accepted"].includes(a.kind))fail("Invalid artifact");
+ if(a.gates!==undefined){if(!record(a.gates))fail("Invalid gate map");for(const [k,v] of Object.entries(a.gates))if(!GATES.includes(k)||!["pass","hold","fail","unknown"].includes(v))fail("Invalid recorded gate")}
+ if(a.proofSha!==undefined&&!hex(a.proofSha))fail("Invalid proof hash");return a;
+}
+function initial(seed){
+ if(!record(seed)||seed.schema!=="meta-control-seed/1"||!Array.isArray(seed.projects)||seed.projects.length>128)fail("Invalid seed");
+ const projects=Object.create(null);
+ for(const x of seed.projects){if(!record(x)||!identifier(x.id)||!text(x.name,120)||!validStatus.has(x.status)||!Number.isInteger(x.priority)||x.priority<0||x.priority>999||own(projects,x.id))fail("Invalid project");
+  const artifacts=Array.isArray(x.artifacts)?x.artifacts.map(checkArtifact):[];if(new Set(artifacts.map(a=>a.id)).size!==artifacts.length)fail("Duplicate artifact");
+  if(x.current!==undefined&&!artifacts.some(a=>a.id===x.current))fail("Unknown current artifact");
+  projects[x.id]={...clone(x),artifacts:clone(artifacts),current:x.current??null,stages:[],notes:[]}
+ }
+ return {projects};
+}
+function getProject(state,id){if(!identifier(id)||!own(state.projects,id))fail("Unknown project");return state.projects[id]}
+function gatesPass(a,required){return Array.isArray(required)&&required.length>0&&required.every(k=>GATES.includes(k)&&a.gates?.[k]==="pass")&&hex(a.proofSha)}
+function transition(state,type,p){
+ if(!record(p))fail("Invalid payload");
+ if(type==="project.create"){if(!identifier(p.project)||own(state.projects,p.project)||Object.keys(state.projects).length>=128||!text(p.name,120)||!text(p.goal,300)||!Number.isInteger(p.priority)||p.priority<0||p.priority>999)fail("Invalid or duplicate local project");state.projects[p.project]={id:p.project,name:p.name,priority:p.priority,status:"active",goal:p.goal,summary:"Новый локальный план; исполнения нет.",artifacts:[],current:null,skills:[],stages:[],notes:[]};return state}
+ const project=getProject(state,p.project);
+ switch(type){
+ case "project.status":
+  if(!["active","paused","hold"].includes(p.status)||!text(p.reason,300))fail("Invalid local status");
+  if(project.status==="complete"||project.locked===true)fail("Owner-locked or completed project");
+  if(project.stages.some(s=>s.status==="running"))fail("Reconcile in-flight stage first");project.status=p.status;project.notes.push({text:p.reason,kind:"status"});break;
+ case "stage.begin":{
+  if(project.status!=="active")fail("Project paused/held/completed");
+  if(!identifier(p.stage)||!text(p.goal,300)||!hex(p.inputSha)||!Array.isArray(p.required)||new Set(p.required).size!==p.required.length||p.required.length===0||p.required.some(x=>!GATES.includes(x)))fail("Invalid stage");
+  if(project.stages.some(s=>s.id===p.stage||s.status==="running"))fail("Duplicate or pending stage");
+  project.stages.push({id:p.stage,goal:p.goal,inputSha:p.inputSha,required:clone(p.required),requestHash:digest(p),status:"running"});break;
+ }
+ case "stage.result":{
+  const s=project.stages.find(x=>x.id===p.stage);if(!s||s.status!=="running"||p.requestHash!==s.requestHash||!["pass","hold","fail"].includes(p.status)||!text(p.summary,500))fail("Missing/mismatched stage");
+  let a=null;if(p.artifact!==undefined){a=checkArtifact(p.artifact);if(project.artifacts.some(x=>x.id===a.id||x.sha===a.sha))fail("Duplicate artifact");if(a.kind==="accepted")fail("Acceptance requires separate explicit stage");}
+  if(p.status==="pass"&&(!a||!gatesPass(a,s.required)))fail("Required evidence not present");
+  if(a)project.artifacts.push(clone(a));s.status=p.status;s.summary=p.summary;s.artifact=a?.id??null;s.resultHash=digest(p);break;
+ }
+ case "artifact.select":{
+  if(!text(p.reason,300)||project.stages.some(s=>s.status==="running"))fail("Pending stage or missing reason");
+  const a=project.artifacts.find(x=>x.id===p.artifact);if(!a)fail("Unknown checkpoint");
+  if(a.kind!=="accepted"&&a.kind!=="checkpoint")fail("Candidate not selectable as validated checkpoint");
+  project.current=a.id;project.notes.push({kind:"select",text:p.reason,artifact:a.id});break;
+ }
+ case "artifact.accept":{
+  if(project.stages.some(s=>s.status==="running")||!identifier(p.artifact)||!text(p.reason,300)||!Array.isArray(p.required)||new Set(p.required).size!==p.required.length)fail("Invalid acceptance");
+  const a=project.artifacts.find(x=>x.id===p.artifact);if(!a||a.kind==="accepted"||!gatesPass(a,p.required)||!GATES.every(k=>p.required.includes(k)))fail("Full acceptance evidence absent");
+  a.kind="accepted";project.current=a.id;project.notes.push({kind:"accept",text:p.reason,artifact:a.id});break;
+ }
+ case "project.note":
+  if(!text(p.note,1000))fail("Invalid note");project.notes.push({kind:"note",text:p.note});break;
+ default:fail("Unknown event type");
+ }
+ return state;
+}
+function makeJournal(seed){initial(seed);return {schema:SCHEMA,seed:clone(seed),seedHash:digest(seed),entries:[]}}
+function replay(j){
+ if(!record(j)||j.schema!==SCHEMA||digest(j.seed)!==j.seedHash||!Array.isArray(j.entries)||j.entries.length>MAX_ENTRIES)fail("Invalid journal header");
+ let state=initial(j.seed),prev=j.seedHash;
+ for(let i=0;i<j.entries.length;i++){
+  const e=j.entries[i];if(!record(e))fail("Bad journal entry");const {hash,...body}=e;
+  if(e.seq!==i+1||e.prev!==prev||e.requestHash!==digest({type:e.type,payload:e.payload})||hash!==digest(body)||!text(e.at,50)||!Number.isFinite(Date.parse(e.at)))fail("Broken journal chain at "+(i+1));
+  state=transition(state,e.type,e.payload);prev=hash;
+ }
+ return {state,head:prev,seq:j.entries.length};
+}
+function append(j,type,payload,at=new Date().toISOString()){
+ const {state,head,seq}=replay(j);if(seq>=MAX_ENTRIES)fail("Journal full");const p=clone(payload);transition(state,type,p);
+ const body={seq:seq+1,prev:head,at,type,payload:p,requestHash:digest({type,payload:p})};const entry={...body,hash:digest(body)};
+ const out={...clone(j),entries:[...clone(j.entries),entry]};replay(out);return out;
+}
+function approval(j,projectId,stageId){
+ const {state}=replay(j),p=getProject(state,projectId),s=p.stages.find(x=>x.id===stageId);
+ return {ok:!!s&&s.status==="pass",status:s?.status??"missing",project:projectId,stage:stageId,artifact:s?.artifact??null,scope:"recorded evidence only"};
+}
+
+const PACK_META={"packedSHA":"e42991f6a70b79b7c03fd451c92904f12ecfeabd5b028cf16455e53d23247892","rawSHA":"3bf885e5991117d55245cbe3195ea9136adef81e3e1b39668c66b2c8b208ff4a","rawBytes":770};
+const E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n>=1048576?(n/1048576).toFixed(2)+" МиБ":n>=1024?(n/1024).toFixed(1)+" КиБ":n+" Б";
+const labels={active:"В работе",paused:"Пауза",complete:"Завершено",hold:"HOLD",pass:"Проверено",fail:"Ошибка",unknown:"Не проверено",running:"Записан этап",candidate:"Кандидат",checkpoint:"Контрольная точка",accepted:"Принят"};
+const gateNames={provenance:"Происхождение",native_landscape:"Native landscape",native_portrait:"Native portrait",source_nonregression:"Исходник сохранён",readback:"Чтение обратно",art_acceptance:"Художественная приёмка",physical_device:"Физ. устройство"};
+const $=id=>document.getElementById(id);const pill=s=>'<span class="pill '+E(s)+'">'+E(labels[s]||s)+'</span>';
+let data,journal,state,head,selected,tab="projects",projectFilter="all",projectSearch="",graphMode="skills",graphSearch="",graphSelected="meta-cross-skill-orchestrator",storageOK=true,dispatcher=null,dialogAction=null,started=Date.now();
+const storageKey=()=> "meta-control-center-r1:"+journal.seedHash;
+function safelySave(){try{localStorage.setItem(storageKey(),canonical(journal));storageOK=true}catch(e){storageOK=false}}
+function refresh(){const r=replay(journal);state=r.state;head=r.head;render()}
+function event(type,payload){const next=append(journal,type,payload);journal=next;safelySave();refresh()}
+function selectedProject(){return state.projects[selected]??Object.values(state.projects)[0]}
+function currentArtifact(p){return p.artifacts.find(x=>x.id===p.current)??p.artifacts[0]??null}
+function closeDialog(){const d=$("dialog");if(d.open&&typeof d.close==="function")d.close();else d.removeAttribute("open");dialogAction=null}
+function dialog(title,html,action,label="Сохранить локально"){
+ $("dialogTitle").textContent=title;$("dialogBody").innerHTML=html;$("dialogError").textContent="";$("dialogApply").textContent=label;dialogAction=action;
+ const d=$("dialog");if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
+}
+$("dialogClose").onclick=closeDialog;$("dialogApply").onclick=()=>{try{if(dialogAction){const r=dialogAction();if(r!==false)closeDialog()}}catch(e){$("dialogError").textContent=e.message}};
+function renderStats(){const p=Object.values(state.projects),g=data.graph.stats;$("stats").innerHTML=[["В работе",p.filter(x=>x.status==="active").length],["Пауза / HOLD",p.filter(x=>["paused","hold"].includes(x.status)).length],["Плагины · реестр",data.registry.plugins.length],["Скиллы · граф",g.skills]].map(([n,v])=>'<div class="stat"><strong>'+E(v)+'</strong><small>'+E(n)+'</small></div>').join("")}
+function renderStatus(){
+ const p=selectedProject(),a=p?currentArtifact(p):null,sec=Math.floor((Date.now()-started)/1000);$("statusbar").innerHTML='<span class="dot">● '+(storageOK?"Локальное сохранение":"Только в памяти")+'</span><span>'+E(a?.name||"Нет версии")+'</span><span>Вес: '+E(a?fmt(a.bytes):"—")+'</span><span>iPhone FPS: не измерено</span><span>Расходы: нет данных</span><span>Записей: '+journal.entries.length+'</span><span class="hash">SHA '+E(head.slice(0,10))+'</span><span>'+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")+'</span>';
+}
+function render(){renderStats();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="projects")renderProjects();else if(tab==="compare")renderCompare();else if(tab==="graph")renderGraph();else if(tab==="journal")renderJournal();else renderControl();renderStatus()}
+function renderProjects(){
+ const p=selectedProject(),a=currentArtifact(p),list=Object.values(state.projects).sort((x,y)=>x.priority-y.priority||x.name.localeCompare(y.name,"ru")).filter(x=>(projectFilter==="all"||x.status===projectFilter)&&(x.name+" "+x.summary).toLowerCase().includes(projectSearch.toLowerCase()));
+ $("content").innerHTML='<div class="layout"><section class="panel"><div class="panel-head"><h2>Приоритеты</h2><button class="primary" data-action="new-project" style="padding:6px 10px;font-size:12px">+ Новый</button><span class="tiny">'+list.length+' проектов</span></div><div class="panel-body"><div class="controls"><input id="projectSearch" placeholder="Найти проект" value="'+E(projectSearch)+'" aria-label="Найти проект"><select id="projectFilter" aria-label="Фильтр статусов">'+["all","active","paused","hold","complete"].map(s=>'<option value="'+s+'" '+(s===projectFilter?"selected":"")+'>'+E(s==="all"?"Все":labels[s])+'</option>').join("")+'</select></div><div class="projects-list">'+list.map(x=>'<button class="project '+(x.id===p.id?"selected":"")+'" data-action="select-project" data-id="'+E(x.id)+'"><span class="project-top"><span class="priority">'+(x.priority===99?"Остановлен":x.priority>=10?"Доп.":("№"+x.priority))+'</span>'+pill(x.status)+'</span><span class="project-title">'+E(x.name)+'</span><small>'+E(currentArtifact(x)?.name||x.goal)+'</small></button>').join("")+'</div></div></section><section class="panel detail"><div class="project-top"><span class="priority">'+(p.priority===99?"Приостановленный проект":p.priority>=10?"Дополнительное направление":"ПРИОРИТЕТ №"+p.priority)+'</span>'+pill(p.status)+'</div><h2>'+E(p.name)+'</h2><p>'+E(p.goal)+'</p><p class="muted">'+E(p.summary||"")+'</p><div class="action-row">'+(p.locked?'<button disabled>Остановлено владельцем</button>':'<button data-action="local-status">'+(p.status==="active"?"Пауза локального плана":"Возобновить локальный план")+'</button>')+'<button class="primary" data-action="begin-stage" '+(p.status!=="active"||p.stages.some(s=>s.status==="running")?"disabled":"")+'>Записать этап</button><button data-action="note">Заметка</button></div><div class="section-title">Последняя контрольная точка</div>'+
+ (a?'<div class="artifact"><div><b>'+E(a.name)+'</b><small>'+E(a.scope)+'</small><small class="hash">'+E(a.sha)+'</small></div><div><b>'+fmt(a.bytes)+'</b>'+pill(a.kind)+'</div></div><div class="section-title">Проверки этой версии</div><div class="gates">'+GATES.map(k=>'<div class="gate"><span>'+E(gateNames[k])+'</span>'+pill(a.gates?.[k]||"unknown")+'</div>').join("")+'</div><div class="action-row">'+(a.sourceLink&&/^https:\/\/github\.com\/mpaykin1\/skills\/pull\/\d+$/.test(a.sourceLink)?'<a href="'+E(a.sourceLink)+'" target="_blank" rel="noopener noreferrer">Исходник методики ↗</a>':"")+(p.id===data.preview?.project?'<button data-action="go-compare">Кадры ДО / ПОСЛЕ</button>':'')+'</div>':'<div class="empty">Нет записанной контрольной точки. Исходники не удалены.</div>')+
+ '<div class="section-title">Связанные скиллы</div>'+((p.skills||[]).map(n=>'<button class="tag" data-action="go-skill" data-id="'+E(n)+'">'+E(n)+'</button>').join("")||'<p class="tiny">Нет записанной зависимости.</p>')+
+ '<div class="section-title">Этапы локального журнала</div>'+(p.stages.length?p.stages.map(s=>'<div class="stage"><div class="project-top"><b>'+E(s.goal)+'</b>'+pill(s.status)+'</div><div class="tiny">ID '+E(s.id)+' · '+E(s.summary||"Ожидает проверенный результат")+'</div>'+(s.status==="running"?'<button data-action="stage-result" data-id="'+E(s.id)+'">Записать результат</button>':"")+'</div>').join(""):'<p class="tiny">Нет локально записанных этапов. Рабочие задачи продолжаются отдельно.</p>')+
+ (p.artifacts.length>1?'<div class="section-title">Контрольные точки</div>'+p.artifacts.map(x=>'<div class="row"><b>'+E(x.name)+'</b> '+pill(x.kind)+'<small>'+E(x.scope)+'</small>'+((x.kind==="checkpoint"||x.kind==="accepted")&&x.id!==p.current?'<button data-action="select-artifact" data-id="'+E(x.id)+'">Выбрать ссылку</button>':"")+'</div>').join(""):"")+
+ (p.notes.length?'<div class="section-title">Заметки</div>'+p.notes.slice(-5).map(n=>'<div class="tiny">'+E(n.text)+'</div>').join(""):"")+'</section></div>';
+ $("projectSearch").oninput=e=>{projectSearch=e.target.value;const pos=e.target.selectionStart;renderProjects();$("projectSearch").focus();$("projectSearch").setSelectionRange(pos,pos)};
+ $("projectFilter").onchange=e=>{projectFilter=e.target.value;renderProjects()}
+}
+function renderCompare(){
+ const p=data.preview; if(!p||!p.images||p.images.length!==2){$("content").innerHTML='<section class="panel detail"><h2>ДО / ПОСЛЕ</h2><p>В этом шаблоне нет приватных кадров. Подставьте реальные подтверждённые пары кадров в сборку.</p></section>';return}
+ const [a,b]=p.images;const safe=x=>typeof x==="string"&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(x);
+ if(!safe(a.data)||!safe(b.data))throw Error("Invalid preview");
+ $("content").innerHTML='<section class="panel detail"><div class="eyebrow">ФАКТИЧЕСКИЕ КАДРЫ · ОДНА КАМЕРА</div><h2>'+E(p.title)+'</h2><p class="muted">'+E(p.scope)+'</p><div class="preview" id="preview"><img alt="Исходная версия" src="'+a.data+'"><img class="after" id="afterImage" alt="Новая версия" src="'+b.data+'"><span class="label">ДО</span><span class="label label2">ПОСЛЕ</span><span class="bar" id="compareBar"></span></div><label class="tiny" for="slide">Проведите ползунок для сравнения</label><input id="slide" class="slider" aria-label="Доля изображения до и после" type="range" min="0" max="100" value="50"><div class="grid-two"><div class="row"><b>Исходный кадр</b><small class="hash">'+E(a.sourceSHA)+'</small></div><div class="row"><b>Новый кадр</b><small class="hash">'+E(b.sourceSHA)+'</small></div></div><p class="tiny">Предпросмотр перекодирован в WebP без потерь; декодированные пиксели совпадают. Ссылка на контрольную точку — не физическое восстановление файла.</p></section>';
+ $("slide").oninput=e=>{const v=Number(e.target.value);$("afterImage").style.clipPath="inset(0 0 0 "+v+"%)";$("compareBar").style.left=v+"%"}
+}
+function renderGraph(){
+ const g=data.graph,skill=graphMode==="skills",nodes=skill?g.nodes:g.codeGraph.nodes.map(id=>({id,name:id})),edges=skill?g.edges:g.codeGraph.edges;const matches=nodes.filter(n=>n.name.toLowerCase().includes(graphSearch.toLowerCase())).slice(0,90);const n=nodes.find(x=>x.id===graphSelected)??matches[0]??nodes[0];graphSelected=n?.id??"";
+ const links=edges.filter(x=>x.from===graphSelected||x.to===graphSelected);const others=[...new Set(links.map(x=>x.from===graphSelected?x.to:x.from))].slice(0,18);
+ const linksHtml=links.slice(0,80).map(x=>'<button class="row" data-action="graph-node" data-id="'+E(x.from===graphSelected?x.to:x.from)+'"><b>'+E(x.from===graphSelected?"→ "+x.to:"← "+x.from)+'</b><small>'+E(x.kind==="documented-reference"?"Документированное упоминание":x.kind)+" · не доказательство запуска"+'</small></button>').join("");
+ const w=700,h=340,cx=w/2,cy=h/2;let svg='<svg viewBox="0 0 700 340" role="img" aria-label="Локальные связи выбранного элемента"><circle cx="'+cx+'" cy="'+cy+'" r="54" fill="#1e514d" stroke="#68e0c3"/><text class="center" x="'+cx+'" y="'+cy+'" text-anchor="middle">'+E((n?.name||"").split("/").at(-1).slice(0,22))+'</text>';
+ others.forEach((id,i)=>{const a=i*Math.PI*2/Math.max(others.length,1)-Math.PI/2,x=cx+260*Math.cos(a),y=cy+131*Math.sin(a);svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#477381" stroke-width="1"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#8dc9ff"/><text x="'+x+'" y="'+(y+15)+'" text-anchor="middle">'+E(id.split("/").at(-1).slice(0,25))+'</text>'});svg+="</svg>";
+ const live=skill?data.registry.plugins.find(x=>x.name===n?.installedPackage):null;
+ $("content").innerHTML='<section class="panel detail"><div class="eyebrow">ИНДЕКС ИСХОДНИКОВ</div><h2>Граф проекта META</h2><p class="muted">'+E(g.stats.skills)+' скиллов · '+E(g.stats.referenceEdges)+' документированных связей · '+E(g.stats.localModuleEdges)+' статических импортов. Это не граф исполнения.</p><div class="action-row"><button data-action="graph-mode" data-id="skills" class="'+(skill?"primary":"")+'">Скиллы</button><button data-action="graph-mode" data-id="code" class="'+(!skill?"primary":"")+'">Код · импорты</button></div><div class="grid-two"><div><div class="controls"><input id="graphSearch" placeholder="Поиск по имени" aria-label="Поиск по графу" value="'+E(graphSearch)+'"></div><div class="list scroll">'+matches.map(x=>'<button class="row '+(x.id===graphSelected?"selected":"")+'" data-action="graph-node" data-id="'+E(x.id)+'"><b>'+E(x.name)+'</b></button>').join("")+'</div><p class="tiny">Показано '+matches.length+' из '+nodes.length+' элементов; используйте поиск.</p></div><div><div class="graph">'+svg+'</div><h3 style="font-size:15px;overflow-wrap:anywhere">'+E(n?.name||"")+'</h3><p class="tiny">'+(skill&&n?E("Установленный источник "+n.installedVersion+(live?" · реестр "+live.version:"")):"Статический локальный импорт, не выполнение.")+' · '+links.length+' связей.</p><div class="list scroll">'+(linksHtml||'<div class="tiny">Нет разрешённых локальных связей.</div>')+'</div></div></div><p class="tiny">Индекс: '+g.stats.files+' файлов, '+g.stats.unparsed+' не разобрано; '+g.stats.unresolvedOrExternal+' внешних или неразрешённых импортов. Динамические импорты и полный анализ символов пока не доказаны.</p></section>';
+ $("graphSearch").oninput=e=>{graphSearch=e.target.value;const pos=e.target.selectionStart;renderGraph();$("graphSearch").focus();$("graphSearch").setSelectionRange(pos,pos)}
+}
+function renderJournal(){
+ $("content").innerHTML='<section class="panel detail"><div class="eyebrow">DURABLE WORKFLOW JOURNAL</div><h2>Журнал этапов</h2><p>Записи имеют последовательный номер, хеш содержимого и ссылку на предыдущую запись. Изменённая запись блокирует восстановление. Это контроль целостности, не цифровая подпись.</p><div class="action-row"><button class="primary" data-action="export">Экспорт JSON</button><button data-action="import">Импорт JSON</button><button data-action="check-journal">Проверить цепочку</button></div><p class="hash">HEAD '+E(head)+'</p><div id="journalMessage"></div><div class="list">'+journal.entries.slice().reverse().map(e=>'<div class="row"><div class="project-top"><b>#'+e.seq+' · '+E(e.type)+'</b><span class="tiny">'+E(e.at.slice(0,19))+'</span></div><small>'+E(e.payload.project)+' · '+E(e.payload.goal||e.payload.summary||e.payload.note||e.payload.reason||"")+'</small><span class="hash">'+E(e.hash.slice(0,16))+' ← '+E(e.prev.slice(0,16))+'</span></div>').join("")+(journal.entries.length?"":'<div class="empty">Нет новых этапов. Снимок проектов загружен; начните запись этапа на странице проекта.</div>')+'</div></section>'
+}
+function renderControl(){
+ $("content").innerHTML='<section class="panel detail"><div class="eyebrow">PRE-FLIGHT / POST-FLIGHT</div><h2>Контроль качества</h2><div class="grid-two"><div class="row"><b>До работы: pre-tool</b><small>Проверить локальную область, активный этап, защищённые ветки и пути. Не разрешает хост-доступ.</small></div><div class="row"><b>После работы: hash</b><small>Считать фактический SHA-256 и размер выходного файла.</small></div><div class="row"><b>Перед окончанием: stop-gate</b><small>Проверить записанный результат и необходимые доказательства; HOLD не превращается в PASS.</small></div><div class="row"><b>Чекпоинт и откат</b><small>Меняет локальную активную ссылку, не удаляет файлы и не вызывает git reset.</small></div></div><div class="section-title">Снимок существующего диспетчера</div><p class="tiny">CLI экспортирует реальные статусы и перечитывает локальные байты. Сохранённые локально файлы не считаются опубликованными или художественно принятыми.</p><button class="primary" data-action="import-dispatcher">Импортировать JSON диспетчера</button>'+(dispatcher?'<div class="section-title">Импортированный снимок · '+E(dispatcher.runId)+'</div><div class="list">'+dispatcher.jobs.map(x=>'<div class="row"><b>'+E(x.target)+'</b> <span class="pill">'+E(x.status)+'</span><small>'+E(x.skill)+'</small>'+x.artifacts.map(a=>'<small>'+E(a.name)+' · '+fmt(a.bytes)+' · '+E(a.sha.slice(0,12))+'</small>').join("")+'</div>').join("")+'</div>':"")+'<p class="tiny">Панель не подключена к удалённому исполнителю. Команды проверки выполняются существующим скиллом, а не HTML.</p></section>'
+}
+function handleAction(action,id){
+ const p=selectedProject();
+ switch(action){
+ case "select-project":selected=id;render();if(innerWidth<=760)document.querySelector(".detail")?.scrollIntoView({block:"start"});break;
+ case "new-project":dialog("Новый локальный проект",'<div class="form"><p class="tiny">Создаёт запись плана, не запускает удалённого агента.</p><label>ID (латиница)</label><input id="newId" placeholder="project-name"><label>Название</label><input id="newName" placeholder="Название проекта"><label>Приоритет</label><input id="newPriority" type="number" min="0" max="999" value="10"><label>Цель</label><input id="newGoal" placeholder="Проверяемая цель"></div>',()=>{const id=$("newId").value;event("project.create",{project:id,name:$("newName").value,priority:Number($("newPriority").value),goal:$("newGoal").value});selected=id;projectFilter="all";projectSearch="";render()});break;
+ case "go-compare":tab="compare";render();break;
+ case "go-skill":tab="graph";graphMode="skills";graphSelected=id;graphSearch="";render();break;
+ case "graph-mode":graphMode=id;graphSearch="";graphSelected="";render();break;
+ case "graph-node":graphSelected=id;renderGraph();break;
+ case "local-status":dialog("Локальный статус",'<div class="form"><p class="tiny">Только запись плана в этой панели. Не управляет автоматизациями Dot.</p><label>Причина</label><input id="reason" placeholder="Причина изменения" value=""></div>',()=>event("project.status",{project:p.id,status:p.status==="active"?"paused":"active",reason:$("reason").value}));break;
+ case "note":dialog("Заметка по проекту",'<div class="form"><textarea id="note" placeholder="Что важно сохранить"></textarea></div>',()=>event("project.note",{project:p.id,note:$("note").value}));break;
+ case "begin-stage":dialog("Записать новый этап",'<div class="form"><p class="tiny">Это локальная запись, не запуск внешнего агента.</p><label>ID этапа</label><input id="stageId" value="stage-'+(journal.entries.length+1)+'"><label>Цель</label><input id="goal" placeholder="Что должно быть проверено"><label>Исходный SHA-256</label><input id="inputSha" value="'+E(currentArtifact(p)?.sha||"")+'"><label>Обязательные проверки для этого этапа</label>'+GATES.map((g,i)=>'<label class="check"><input type="checkbox" data-gate="'+g+'" '+(i===0||i===1||i===2||i===3||i===4?"checked":"")+'>'+E(gateNames[g])+'</label>').join("")+'</div>',()=>event("stage.begin",{project:p.id,stage:$("stageId").value,goal:$("goal").value,inputSha:$("inputSha").value,required:[...document.querySelectorAll("[data-gate]:checked")].map(x=>x.dataset.gate)}));break;
+ case "stage-result":{const s=p.stages.find(x=>x.id===id);if(!s)throw Error("Unknown stage");dialog("Записать подтверждённый результат",'<div class="form"><p class="tiny">PASS требует фактический SHA артефакта, SHA доказательства и все обязательные отметки. HOLD можно записать без артефакта.</p><label>Статус</label><select id="resultStatus"><option value="hold">HOLD</option><option value="fail">Ошибка</option><option value="pass">Проверено (ограниченный этап)</option></select><label>Результат / блокер</label><input id="resultSummary" placeholder="Что реально проверено"><label>JSON артефакта (необязательно для HOLD)</label><textarea id="resultArtifact" placeholder=\'{"id":"version","name":"Название","sha":"...","bytes":123,"scope":"локальный тест","kind":"checkpoint","proofSha":"...","gates":{"native_landscape":"pass"}}\'></textarea><small class="hash">REQUEST '+E(s.requestHash)+'</small></div>',()=>{const a=$("resultArtifact").value.trim();event("stage.result",{project:p.id,stage:s.id,requestHash:s.requestHash,status:$("resultStatus").value,summary:$("resultSummary").value,...(a?{artifact:JSON.parse(a)}:{})})});break}
+ case "select-artifact":dialog("Выбрать контрольную точку",'<p class="tiny">Меняется только локальная активная ссылка. Файлы, GitHub и работающие задачи остаются прежними.</p><div class="form"><input id="reason" placeholder="Причина выбора"></div>',()=>event("artifact.select",{project:p.id,artifact:id,reason:$("reason").value}));break;
+ case "export":dialog("Экспорт проверяемого журнала",'<div class="form"><textarea id="journalText" readonly></textarea><p class="tiny">Сохраните или скопируйте JSON. Это работает без доступа к файловому API.</p><button id="copyText">Выделить / скопировать</button><a id="downloadJson" download="META-Journal.json">Скачать JSON</a></div>',()=>false,"Оставить открытым");$("journalText").value=canonical(journal);$("copyText").onclick=()=>{$("journalText").select();try{document.execCommand("copy")}catch{}};$("downloadJson").href="data:application/json;charset=utf-8,"+encodeURIComponent(canonical(journal));break;
+ case "import":dialog("Импорт журнала",'<div class="form"><textarea id="journalImport" placeholder="Вставьте ранее сохранённый JSON"></textarea><p class="tiny">Сначала будет проверена вся цепочка. Текущий журнал заменится только при успешной проверке.</p></div>',()=>{const v=JSON.parse($("journalImport").value);replay(v);journal=v;selected=Object.keys(replay(journal).state.projects)[0];safelySave();refresh()},"Импортировать");break;
+ case "check-journal":{const r=replay(journal);$("journalMessage").innerHTML='<div class="ok-text">Цепочка цела · '+r.seq+' записей · '+E(r.head.slice(0,16))+'</div>';break}
+ case "import-dispatcher":dialog("Снимок диспетчера META",'<div class="form"><textarea id="dispatchInput" placeholder="JSON из dispatcher_snapshot.py"></textarea><p class="tiny">Отображается локальный снимок, не подтверждение онлайн-исполнения.</p></div>',()=>{const v=JSON.parse($("dispatchInput").value);canonical(v);if(v.schema!=="meta-dispatcher-snapshot/1"||!Array.isArray(v.jobs)||v.jobs.length>4096||!v.jobs.every(x=>Array.isArray(x.artifacts)&&x.artifacts.every(a=>hex(a.sha)&&Number.isSafeInteger(a.bytes)&&a.bytes>=0)))throw Error("Неверный снимок");dispatcher=v;renderControl()},"Показать");break;
+ default:throw Error("Unknown action");
+ }
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;render();return}const a=e.target.closest("[data-action]");if(a)try{handleAction(a.dataset.action,a.dataset.id)}catch(err){console.error(err.message)}});
+function boot() {
+ try{
+  $("bootStatus").textContent="Проверяю целостность снимка…";const raw=atob($("payload").textContent.trim());const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  if(sha256Bytes(bytes)!==PACK_META.packedSHA)throw Error("Контрольная сумма упаковки");
+  const decoded=window.__clayGunzip(bytes);if(decoded.length!==PACK_META.rawBytes||sha256Bytes(decoded)!==PACK_META.rawSHA)throw Error("Контрольная сумма данных");
+  data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(decoded));journal=makeJournal(data.seed);selected=Object.keys(replay(journal).state.projects)[0];
+  try{const stored=localStorage.getItem(storageKey());if(stored){const v=JSON.parse(stored);replay(v);if(v.seedHash===journal.seedHash)journal=v}}catch(e){storageOK=false}
+  $("snapshotNotice").textContent=(data.seed.source||"Локальный снимок")+" · "+data.seed.capturedAt;
+  refresh();$("app").hidden=false;$("statusbar").hidden=false;$("boot").hidden=true;window.__metaControlReady=true;window.__metaQA={getJournal:()=>clone(journal),getHead:()=>replay(journal).head,graphStats:()=>data.graph.stats,getSelected:()=>selected,storage:()=>storageOK};setInterval(renderStatus,1000);
+ }catch(e){$("bootStatus").textContent="Не удалось открыть данные: "+e.message;window.__metaControlError=e.message;}
+}
+if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(boot,0));else setTimeout(boot,0);
+
+</script></body></html>
+
+<!-- fflate decoder license:
+MIT License
+
+Copyright (c) 2020 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
