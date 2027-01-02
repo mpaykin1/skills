@@ -1,0 +1,2 @@
+# Sampled head attachment guard
+Evaluate actual source and candidate articulated mesh contact-pair counts in matched body coordinates. Fail closed for missing pose coverage, detached neck, increased neck overlap and unrelated contact increases. Counts do not prove continuous swept contact or paired triangle identity; use an independent BVH and real native rendering. The included validator is not a geometry solver. Source-neutral aggregate receipt only.
