@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path'),z=require('zlib'),assert=require('assert/strict'),vm=require('vm');const w={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'memory-inflate.js'),'utf8'),{window:w,Uint8Array,Uint16Array,Int32Array,ArrayBuffer,DataView,TextDecoder,TextEncoder});
+let exact=0,reject=0;for(let i=0;i<20;i++){let data=Buffer.from(Array.from({length:777+i*573},(_,j)=>(j*53+i*7)&255));for(const [kind,b]of [['gzip',z.gzipSync(data)],['deflate',z.deflateSync(data)]]){let d=w.DGMemoryInflate(Uint8Array.from(b),kind);assert(Buffer.from(d).equals(data));exact++;let bad=Uint8Array.from(b);bad[bad.length-1]^=1;assert.throws(()=>w.DGMemoryInflate(bad,kind));reject++;}}
+for(const b of [new Uint8Array(0),new Uint8Array(5),new Uint8Array(10)]){assert.throws(()=>w.DGMemoryInflate(b,'gzip'));reject++}
+console.log(JSON.stringify({exact,reject,scope:'pure byte inflater synthetic fixtures; actual source native gate separately'}))
