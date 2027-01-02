@@ -1,0 +1,2 @@
+const {filterTriangleRuns}=require('./chest-runs.cjs'),assert=require('node:assert/strict');
+const a=new Uint16Array([0,1,2,3,4,5,6,7,8,9,10,11]);const b=filterTriangleRuns(a,[[1,1],[3,1]]);assert.deepEqual([...b],[0,1,2,6,7,8]);assert.deepEqual([...a],[0,1,2,3,4,5,6,7,8,9,10,11]);for(const r of [[[1,2],[2,1]],[[4,1]],[[1,0]],[[-1,1]],[[.4,1]]])assert.throws(()=>filterTriangleRuns(a,r));console.log(JSON.stringify({cases:6,invalidRejected:5,sourceOrderExact:true}));
